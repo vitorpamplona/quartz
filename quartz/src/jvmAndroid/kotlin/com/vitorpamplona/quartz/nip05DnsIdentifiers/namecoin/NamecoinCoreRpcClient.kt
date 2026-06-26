@@ -36,8 +36,12 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.coroutines.executeAsync
 import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.net.ConnectException
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.net.URI
+import java.net.UnknownHostException
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -46,6 +50,7 @@ import java.security.cert.X509Certificate
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLException
 import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
@@ -152,7 +157,135 @@ class NamecoinCoreRpcClient(
      * [NamecoinLookupException.ServersUnreachable] for transport / config
      * problems (so the [CompositeNamecoinBackend] can cascade to fallbacks).
      */
-    override suspend fun nameShow(identifier: String): NameShowResult? = callNameShow(config, identifier)
+    override suspend fun nameShow(identifier: String): NameShowResult? =
+        try {
+            callNameShow(config, identifier)
+        } catch (e: NamecoinLookupException.ServersUnreachable) {
+            // Attach a per-server attempt entry so the composite
+            // backend's merged attempt list shows "Core RPC at
+            // <url> failed with <reason>" alongside any ElectrumX
+            // attempts that came after it. Without this the UI
+            // would only see the cascade's last tier.
+            throw enrichWithCoreRpcAttempt(e)
+        }
+
+    /**
+     * Re-throw the original [NamecoinLookupException.ServersUnreachable] with
+     * a [ElectrumxServerAttempt] describing the Core RPC endpoint that
+     * actually failed. We synthesise host/port from the configured URL
+     * so the UI can show the same "host:port, reason" shape it uses
+     * for ElectrumX servers; classification reuses the existing
+     * exception-cause categories so a TLS handshake failure from Core
+     * RPC reads the same as one from an ElectrumX server.
+     */
+    private fun enrichWithCoreRpcAttempt(e: NamecoinLookupException.ServersUnreachable): NamecoinLookupException.ServersUnreachable {
+        val cfg = config
+        val (host, port) = parseHostPort(cfg.url)
+        val (category, message) = classifyRpcFailure(e)
+        val attempt =
+            ElectrumxServerAttempt(
+                host = host,
+                port = port,
+                useSsl = cfg.url.startsWith("https://", ignoreCase = true),
+                category = category,
+                message = "Core RPC: $message",
+            )
+        // Preserve any attempts already on the exception (none today,
+        // but keep the shape forward-compatible) so we don't drop info.
+        return NamecoinLookupException.ServersUnreachable(
+            lastError = e.lastError ?: e.cause,
+            attempts = e.attempts + attempt,
+        )
+    }
+
+    private fun classifyRpcFailure(e: NamecoinLookupException.ServersUnreachable): Pair<ElectrumxFailureCategory, String> {
+        val cause = e.lastError ?: e.cause
+        return when (cause) {
+            is ConnectException -> {
+                ElectrumxFailureCategory.ConnectionRefused to "Connection refused"
+            }
+
+            is SocketTimeoutException -> {
+                ElectrumxFailureCategory.Timeout to "Connection timed out"
+            }
+
+            is UnknownHostException -> {
+                ElectrumxFailureCategory.DnsFailure to
+                    "Server unreachable (DNS resolution failed)"
+            }
+
+            is SSLHandshakeException -> {
+                val msg = cause.message.orEmpty()
+                val detail =
+                    if (msg.contains("self-signed", ignoreCase = true) ||
+                        msg.contains("anchor", ignoreCase = true) ||
+                        msg.contains("trust", ignoreCase = true)
+                    ) {
+                        "TLS handshake failed (untrusted certificate)"
+                    } else {
+                        "TLS handshake failed: ${msg.take(100).ifBlank { "unknown error" }}"
+                    }
+                ElectrumxFailureCategory.TlsHandshake to detail
+            }
+
+            is SSLException -> {
+                ElectrumxFailureCategory.TlsHandshake to
+                    "TLS error: ${cause.message?.take(100) ?: "unknown"}"
+            }
+
+            is IllegalArgumentException -> {
+                // Used by [callRpc] when the URL isn't configured.
+                ElectrumxFailureCategory.Unknown to
+                    (cause.message?.take(150) ?: "RPC not configured")
+            }
+
+            is IllegalStateException -> {
+                // Used by [callRpc] for HTTP-level / RPC-level errors
+                // (HTTP 401, JSON-RPC error code, missing result, etc.).
+                ElectrumxFailureCategory.ProtocolError to
+                    (cause.message?.take(150) ?: "RPC protocol error")
+            }
+
+            is IOException -> {
+                ElectrumxFailureCategory.IoError to
+                    "I/O error: ${cause.message?.take(100) ?: "unknown"}"
+            }
+
+            null -> {
+                ElectrumxFailureCategory.Unknown to
+                    (e.message?.take(150) ?: "RPC unreachable")
+            }
+
+            else -> {
+                ElectrumxFailureCategory.Unknown to
+                    (cause.message?.take(150) ?: cause::class.simpleName ?: "Unknown error")
+            }
+        }
+    }
+
+    /**
+     * Best-effort `host:port` extraction from an RPC URL. Falls back to
+     * the raw URL string + port 0 so we never throw for a malformed
+     * config; the attempt entry is purely a diagnostic and shouldn't
+     * mask the underlying transport failure.
+     */
+    private fun parseHostPort(url: String): Pair<String, Int> {
+        if (url.isBlank()) return "<not configured>" to 0
+        return try {
+            val uri = URI(url)
+            val host = uri.host ?: url
+            val port =
+                when {
+                    uri.port > 0 -> uri.port
+                    url.startsWith("https://", ignoreCase = true) -> 443
+                    url.startsWith("http://", ignoreCase = true) -> 80
+                    else -> 0
+                }
+            host to port
+        } catch (_: Exception) {
+            url to 0
+        }
+    }
 
     /**
      * Public testable form — used by the Settings "Test RPC connection"

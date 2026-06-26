@@ -79,10 +79,20 @@ sealed class NamecoinResolveOutcome {
         val limit: Int,
     ) : NamecoinResolveOutcome()
 
-    /** All ElectrumX servers were unreachable. */
+    /** All ElectrumX servers were unreachable, with optional per-server diagnostics. */
     data class ServersUnreachable(
         val message: String,
-    ) : NamecoinResolveOutcome()
+    ) : NamecoinResolveOutcome() {
+        var attempts: List<ElectrumxServerAttempt> = emptyList()
+            private set
+
+        constructor(
+            message: String,
+            attempts: List<ElectrumxServerAttempt>,
+        ) : this(message) {
+            this.attempts = attempts
+        }
+    }
 
     /** The identifier could not be parsed as a Namecoin name. */
     data class InvalidIdentifier(

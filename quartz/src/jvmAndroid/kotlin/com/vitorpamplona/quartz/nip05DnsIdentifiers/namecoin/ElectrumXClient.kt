@@ -52,10 +52,14 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.BufferedReader
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.io.InputStreamReader
 import java.io.PrintWriter
+import java.net.ConnectException
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -65,6 +69,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import javax.net.SocketFactory
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLException
+import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManager
 import javax.net.ssl.TrustManagerFactory
@@ -196,7 +202,10 @@ class ElectrumXClient(
     ): NameShowResult? =
         coroutineScope {
             if (servers.isEmpty()) {
-                throw NamecoinLookupException.ServersUnreachable(null)
+                throw NamecoinLookupException.ServersUnreachable(
+                    lastError = IllegalStateException("No ElectrumX servers configured"),
+                    attempts = emptyList(),
+                )
             }
             HedgedRace(this, identifier, servers).run()
         }
@@ -217,6 +226,7 @@ class ElectrumXClient(
         private var running = 0
         private var negative: NamecoinLookupException? = null
         private var lastError: Exception? = null
+        private val attempts = mutableListOf<ElectrumxServerAttempt>()
 
         suspend fun run(): NameShowResult {
             startNext()
@@ -247,7 +257,7 @@ class ElectrumXClient(
                 }
             try {
                 val result = queryServer(identifier, server)
-                if (result != null) answer.complete(result) else failed(null)
+                if (result != null) answer.complete(result) else failed(server, null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: NamecoinLookupException.NameNotFound) {
@@ -256,7 +266,7 @@ class ElectrumXClient(
                 negativeAnswer(e)
             } catch (e: Exception) {
                 logFailure(identifier, server, e)
-                failed(e)
+                failed(server, e)
             } catch (e: Throwable) {
                 // An Error must reach the caller, not the global exception
                 // handler that SupervisorJob children report to.
@@ -266,10 +276,25 @@ class ElectrumXClient(
             }
         }
 
-        private fun failed(error: Exception?) {
+        private fun failed(
+            server: ElectrumxServer,
+            error: Exception?,
+        ) {
             synchronized(lock) {
                 running--
                 if (error != null) lastError = error
+                attempts +=
+                    if (error == null) {
+                        ElectrumxServerAttempt(
+                            host = server.host,
+                            port = server.port,
+                            useSsl = server.useSsl,
+                            category = ElectrumxFailureCategory.ProtocolError,
+                            message = "Server returned no usable answer",
+                        )
+                    } else {
+                        classifyAttempt(server, error)
+                    }
             }
             startNext()
             settleIfDone()
@@ -296,10 +321,71 @@ class ElectrumXClient(
             val outcome =
                 synchronized(lock) {
                     if (running > 0 || (negative == null && nextIndex < servers.size)) return
-                    negative ?: NamecoinLookupException.ServersUnreachable(lastError)
+                    negative
+                        ?: NamecoinLookupException.ServersUnreachable(
+                            lastError = lastError,
+                            attempts = attempts.toList(),
+                        )
                 }
             answer.completeExceptionally(outcome)
         }
+    }
+
+    private fun classifyAttempt(
+        server: ElectrumxServer,
+        e: Exception,
+    ): ElectrumxServerAttempt {
+        val (category, message) =
+            when (e) {
+                is ConnectException -> {
+                    ElectrumxFailureCategory.ConnectionRefused to "Connection refused"
+                }
+
+                is SocketTimeoutException -> {
+                    ElectrumxFailureCategory.Timeout to
+                        "Connection timed out after ${connectTimeoutMs / 1000}s"
+                }
+
+                is UnknownHostException -> {
+                    ElectrumxFailureCategory.DnsFailure to
+                        "Server unreachable (DNS resolution failed)"
+                }
+
+                is SSLHandshakeException -> {
+                    val msg = e.message.orEmpty()
+                    val detail =
+                        if (msg.contains("self-signed", ignoreCase = true) ||
+                            msg.contains("anchor", ignoreCase = true)
+                        ) {
+                            "TLS handshake failed (self-signed certificate rejected)"
+                        } else {
+                            "TLS handshake failed: ${msg.take(100).ifBlank { "unknown error" }}"
+                        }
+                    ElectrumxFailureCategory.TlsHandshake to detail
+                }
+
+                is SSLException -> {
+                    ElectrumxFailureCategory.TlsHandshake to
+                        "TLS error: ${e.message?.take(100) ?: "unknown"}"
+                }
+
+                is IOException -> {
+                    ElectrumxFailureCategory.IoError to
+                        "I/O error: ${e.message?.take(100) ?: "unknown"}"
+                }
+
+                else -> {
+                    ElectrumxFailureCategory.Unknown to
+                        (e.message?.take(150) ?: e::class.simpleName ?: "Unknown error")
+                }
+            }
+        return ElectrumxServerAttempt(
+            host = server.host,
+            port = server.port,
+            useSsl = server.useSsl,
+            category = category,
+            message = message,
+        )
     }
 
     /**
