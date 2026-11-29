@@ -325,11 +325,18 @@ class CashuMintOperations(
      * `amount + fee_reserve`. Sizing selection + the swap-down with this
      * fee included keeps the subsequent [meltProofs] from coming up short
      * ("Inputs total X < required Y").
+     *
+     * The fee comes from `/v1/keys` when the mint puts it there, else from
+     * `/v1/keysets`: NUT-01 makes `input_fee_ppk` optional in the keys
+     * response, and Nutshell before 0.19 leaves it out, while [meltProofs]
+     * prices its inputs from `/v1/keysets`. Read from the keys alone, the
+     * estimate was 0 at such a mint and every swapped-down melt fell short.
      */
     suspend fun activeKeysetInputFeeFor(amount: Long): Long {
         if (amount <= 0L) return 0L
         val keyset = fetchKeyset()
-        return computeInputFee(splitAmounts(amount).size, keyset.inputFeePpk)
+        val ppk = keyset.inputFeePpk ?: fetchKeysetList().firstOrNull { it.id == keyset.id }?.inputFeePpk
+        return computeInputFee(splitAmounts(amount).size, ppk)
     }
 
     /**
