@@ -148,6 +148,7 @@ class GitMergePlannerGitTest {
             val patchText = git.git(work, "format-patch", "-1", "--stdout", "HEAD")
             val authorTime = git.git(work, "log", "-1", "--format=%at")
             val committerTime = git.git(work, "log", "-1", "--format=%ct")
+            val zones = git.git(work, "log", "-1", "--date=format:%z", "--format=%ad%n%cd").lines()
             git.git(work, "reset", "-q", "--hard", base)
 
             val patch =
@@ -158,8 +159,8 @@ class GitMergePlannerGitTest {
                     arrayOf(
                         arrayOf("commit", commit),
                         arrayOf("parent-commit", base),
-                        arrayOf("author", "Ann", "ann@x.org", authorTime, "0"),
-                        arrayOf("committer", "Ann", "ann@x.org", committerTime, "0"),
+                        arrayOf("author", "Ann", "ann@x.org", authorTime, zones[0]),
+                        arrayOf("committer", "Ann", "ann@x.org", committerTime, zones[1]),
                         arrayOf("t", "root"),
                     ),
                     patchText,
@@ -182,6 +183,8 @@ class GitMergePlannerGitTest {
         id: Char = '0',
     ): GitPatchEvent {
         val commit = git.git(work, "rev-parse", "HEAD")
+        // The zones git wrote the commit in: a tag that says another zone rebuilds another commit.
+        val zones = git.git(work, "log", "-1", "--date=format:%z", "--format=%ad%n%cd").lines()
         return GitPatchEvent(
             id.toString().repeat(64),
             "1".repeat(64),
@@ -189,8 +192,8 @@ class GitMergePlannerGitTest {
             arrayOf(
                 arrayOf("commit", commit),
                 arrayOf("parent-commit", base),
-                arrayOf("author", "Ann", "ann@x.org", git.git(work, "log", "-1", "--format=%at"), "0"),
-                arrayOf("committer", "Ann", "ann@x.org", git.git(work, "log", "-1", "--format=%ct"), "0"),
+                arrayOf("author", "Ann", "ann@x.org", git.git(work, "log", "-1", "--format=%at"), zones[0]),
+                arrayOf("committer", "Ann", "ann@x.org", git.git(work, "log", "-1", "--format=%ct"), zones[1]),
                 arrayOf("t", "root"),
             ),
             git.git(work, "format-patch", "-1", "--stdout", "HEAD"),
