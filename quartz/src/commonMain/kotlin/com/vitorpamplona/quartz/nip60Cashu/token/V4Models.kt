@@ -31,7 +31,16 @@ import kotlinx.serialization.cbor.Cbor
  * [CashuTokenB64Parser] instead of allocating one per call.
  */
 @OptIn(ExperimentalSerializationApi::class)
-internal val CashuV4Cbor: Cbor = Cbor { ignoreUnknownKeys = true }
+internal val CashuV4Cbor: Cbor =
+    Cbor {
+        ignoreUnknownKeys = true
+        // Write arrays and maps with a definite length. kotlinx-serialization defaults to the
+        // indefinite form (headers 0x9f/0xbf closed by a 0xff break). That is valid CBOR, but a
+        // wallet whose reader has no indefinite-length support cannot redeem the token: cashu-ts
+        // 4 (Minibits) fails with "Unsupported length: 31". Decoding keeps accepting both forms,
+        // so tokens encoded before this flag still parse.
+        useDefiniteLengthEncoding = true
+    }
 
 @Serializable
 class V4Token(
