@@ -110,15 +110,18 @@ class CashuMintOperations(
                 )
             }
 
-        val response =
-            client.mintBolt11(
-                MintBolt11RequestDto(
-                    quote = quote,
-                    outputs = outputDtos,
-                    signature = signature,
-                ),
-            )
-        val proofs = unblindAll(outputs, response.signatures, keyset)
+        val signatures =
+            signedOrRecovered(outputs, executed = { mintQuoteStatus(quote).state == "ISSUED" }) {
+                client
+                    .mintBolt11(
+                        MintBolt11RequestDto(
+                            quote = quote,
+                            outputs = outputDtos,
+                            signature = signature,
+                        ),
+                    ).signatures
+            }
+        val proofs = unblindAll(outputs, signatures, keyset)
         return MintedProofs(proofs, keyset.id)
     }
 
@@ -177,26 +180,20 @@ class CashuMintOperations(
 
         val allOutputs = sendOutputs + keepOutputs
 
-        val response =
-            client.swap(
-                SwapRequestDto(
-                    inputs = inputs.map { it.toDto() },
-                    outputs = allOutputs.map { it.toDto() },
-                ),
-            )
+        val signatures = swapOrRecover(inputs, allOutputs)
 
         // The mint MUST return one signature per output, in the same order.
         // We cannot match by content alone (signatures only echo `amount` +
         // `id`, not the blinded message `B_`), so the protocol relies on
         // positional correspondence. nutshell + cdk + cashu-ts all preserve
         // this — kept here as an invariant, not a heuristic.
-        if (response.signatures.size != allOutputs.size) {
+        if (signatures.size != allOutputs.size) {
             throw MintProtocolException(
-                "Mint returned ${response.signatures.size} signatures for ${allOutputs.size} outputs",
+                "Mint returned ${signatures.size} signatures for ${allOutputs.size} outputs",
             )
         }
 
-        val unblinded = unblindAll(allOutputs, response.signatures, keyset)
+        val unblinded = unblindAll(allOutputs, signatures, keyset)
         val sendProofs = unblinded.subList(0, sendOutputs.size)
         val keepProofs = unblinded.subList(sendOutputs.size, unblinded.size)
         return SwapResult(send = sendProofs, keep = keepProofs, keysetId = keyset.id)
@@ -283,21 +280,17 @@ class CashuMintOperations(
             if (keepAmount > 0L) secretOutputsFor(splitAmounts(keepAmount), keyset) else emptyList()
         val allOutputs = sendOutputs + keepOutputs
 
-        val response =
-            client.swap(
-                SwapRequestDto(
-                    inputs = inputs.map { it.toDto() },
-                    outputs = allOutputs.map { it.toDto() },
-                ),
-            )
+        // The recipient-locked outputs carry random secrets and blinding factors that exist
+        // only here, so a lost answer is recovered now or never: see [signedOrRecovered].
+        val signatures = swapOrRecover(inputs, allOutputs)
 
-        if (response.signatures.size != allOutputs.size) {
+        if (signatures.size != allOutputs.size) {
             throw MintProtocolException(
-                "Mint returned ${response.signatures.size} signatures for ${allOutputs.size} outputs",
+                "Mint returned ${signatures.size} signatures for ${allOutputs.size} outputs",
             )
         }
 
-        val unblinded = unblindAll(allOutputs, response.signatures, keyset)
+        val unblinded = unblindAll(allOutputs, signatures, keyset)
         val sendProofs = unblinded.subList(0, sendOutputs.size)
         val keepProofs = unblinded.subList(sendOutputs.size, unblinded.size)
         return SwapResult(send = sendProofs, keep = keepProofs, keysetId = keyset.id)
@@ -1168,6 +1161,75 @@ class CashuMintOperations(
         }
     }
 
+    /** `/v1/swap` of [inputs] for [outputs], its signatures recovered when the answer is lost. */
+    private suspend fun swapOrRecover(
+        inputs: List<CashuProof>,
+        outputs: List<BlindOutput>,
+    ): List<BlindSignatureDto> =
+        signedOrRecovered(outputs, executed = { inputsSpent(inputs) }) {
+            client
+                .swap(
+                    SwapRequestDto(
+                        inputs = inputs.map { it.toDto() },
+                        outputs = outputs.map { it.toDto() },
+                    ),
+                ).signatures
+        }
+
+    /**
+     * The signatures [request] gets for [outputs], or, when it fails in a way that leaves
+     * unknown whether the mint signed them ([mayHaveBeenExecuted]), the signatures the mint
+     * holds for those very blinded messages (NUT-09 `/v1/restore`).
+     *
+     * A request's answer can be lost after the mint did the work: a dropped connection, a
+     * timeout, a proxy's 5xx. The HTTP client may also send the request again, and a mint
+     * without NUT-19 caching then answers the resend with "proofs already spent" or "outputs
+     * already signed". Taken as a failure, the swap's outputs exist only at the mint: those
+     * from the seed until a NUT-09 scan, and a nutzap's recipient-locked outputs, whose
+     * secrets and blinding factors are random and live only in [outputs], never.
+     *
+     * Every output must come back signed, and [executed] must confirm that the request ran:
+     * a swap's inputs are spent, a mint quote is issued. Another install of the same seed
+     * derives the same blinded messages, so signatures alone could be its own outputs;
+     * without that confirmation the original failure is rethrown.
+     */
+    private suspend fun signedOrRecovered(
+        outputs: List<BlindOutput>,
+        executed: suspend () -> Boolean,
+        request: suspend () -> List<BlindSignatureDto>,
+    ): List<BlindSignatureDto> {
+        try {
+            return request()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (outputs.isEmpty() || !e.mayHaveBeenExecuted()) throw e
+            val recovered =
+                runCatchingCancellable { signaturesHeldFor(outputs)?.takeIf { executed() } }
+                    .onFailure { Log.w(TAG, "Could not check whether the mint signed the outputs of a failed request", it) }
+                    .getOrNull()
+                    ?: throw e
+            Log.w(TAG, "The mint signed ${outputs.size} output(s) whose answer was lost; recovered them via NUT-09", e)
+            return recovered
+        }
+    }
+
+    /** The mint's signatures for every one of [outputs], in their order, or null unless it holds them all. */
+    private suspend fun signaturesHeldFor(outputs: List<BlindOutput>): List<BlindSignatureDto>? {
+        val dtos = outputs.map { it.toDto() }
+        val response = client.restore(RestoreRequestDto(outputs = dtos))
+        val byBlindedMessage = HashMap<String, BlindSignatureDto>(response.signatures.size)
+        response.signatures.forEachIndexed { i, signature ->
+            response.outputs.getOrNull(i)?.let { byBlindedMessage[it.bTick] = signature }
+        }
+        return dtos.map { byBlindedMessage[it.bTick] ?: return null }
+    }
+
+    private suspend fun inputsSpent(inputs: List<CashuProof>): Boolean {
+        val states = checkStates(inputs)
+        return inputs.all { states[it.secret] == ProofState.SPENT }
+    }
+
     private data class BlindOutput(
         val amount: Long,
         val keysetId: String,
@@ -1257,3 +1319,34 @@ data class RestoreResult(
     val proofs: List<RecoveredProof>,
     val nextCounterAfterScan: Long,
 )
+
+/**
+ * Whether this failure of a signing request leaves unknown whether the mint did the work:
+ * no readable answer (a dropped connection, a timeout, an unparseable body), a 5xx or a
+ * proxy's 408/499, or a refusal a mint gives to a resend of a request it already ran (the
+ * inputs spent or pending, the outputs signed or pending, the quote issued). A refusal of
+ * the request itself (an invalid proof, an unbalanced transaction, a rate limit) is not.
+ */
+private fun Throwable.mayHaveBeenExecuted(): Boolean =
+    when (this) {
+        is MintHttpException -> {
+            val text = detail?.lowercase().orEmpty()
+            httpStatus >= 500 ||
+                httpStatus == 408 ||
+                httpStatus == 499 ||
+                code in RESEND_REFUSAL_CODES ||
+                "already spent" in text ||
+                "already signed" in text ||
+                "already been signed" in text ||
+                "duplicate output" in text ||
+                "already issued" in text
+        }
+        else -> true
+    }
+
+/**
+ * NUT-00 codes a mint answers a resend of a request it already ran with: 11001 proofs spent,
+ * 11002 proofs pending, 11003 outputs signed, 11004 outputs pending, 11008 duplicate outputs,
+ * 20002 quote issued, and Nutshell before 0.19's 10002 for signed outputs.
+ */
+private val RESEND_REFUSAL_CODES = setOf(10002, 11001, 11002, 11003, 11004, 11008, 20002)
