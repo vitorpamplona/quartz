@@ -107,11 +107,12 @@ it before stating it: write the failing case first, watch it fail, then explain.
 ## Build and test
 
 ```bash
-./gradlew installGitHook                        # pre-commit (spotless) and pre-push (checks + tests)
+./gradlew installGitHook                        # git config core.hooksPath git-hooks: pre-commit (spotless), pre-push (checks + tests)
 ./gradlew spotlessApply
 ./gradlew :quartz:jvmTest                       # also `./gradlew test`
 ./gradlew :quartz:jvmTest --tests "com.vitorpamplona.quartz.nip52Calendar.*"
 ./gradlew :quartz:verifyKmpPurity :quartz:compileCommonMainKotlinMetadata :quartz:compileAppleMainKotlinMetadata
+./gradlew :quartz:checkKotlinAbi                # public API vs quartz/api/; :quartz:updateKotlinAbi rewrites the dumps
 ./gradlew :quartz:linuxX64Test                  # the whole suite on Linux Native (slow)
 ./gradlew :quartz:iosSimulatorArm64Test         # macOS only
 ```
@@ -120,8 +121,16 @@ it before stating it: write the failing case first, watch it fail, then explain.
 `test`, the pre-push hook or CI. Run it explicitly when touching relay-server or store code.
 
 Before pushing, the pre-push hook runs `spotlessCheck`, `verifyKmpPurity`, the common and Apple
-metadata compiles, `compileAndroidHostTest` (it holds the Android README samples) and `jvmTest`,
-the same list as CI's `build` and `test-jvm` jobs.
+metadata compiles, `compileAndroidHostTest` (it holds the Android README samples), `checkKotlinAbi`
+and `jvmTest`, the same list as CI's `build` and `test-jvm` jobs. It runs only once
+`installGitHook` has pointed git at `git-hooks/` (cloud setups do it for you); without it, run
+`bash git-hooks/pre-push` yourself before pushing.
+
+A fresh cloud container (any agent) gets JDK 25, the Android SDK, proxy and TLS settings for
+Gradle, the Gradle distribution and the git hooks from `QUARTZ_AGENT_SETUP=1
+tools/agent-hooks/setup-env.sh`; Claude Code on the web runs it at session start. Use it as the
+setup script of another agent's cloud environment. Kotlin/Native downloads its own toolchain on
+first use (`~/.konan`).
 
 ## Dependency licensing
 
@@ -157,7 +166,7 @@ POM, not your memory. Quartz is MIT and ships inside apps.
 
 ## Agent configuration (Claude Code + Codex)
 
-Both agents read the same rules, skills and checks, laid out like Amethyst's:
+Both agents read the same rules, skills, checks and environment setup, laid out like Amethyst's:
 
 - **This file is the single source of rules.** Codex reads `AGENTS.md`; Claude Code reads
   `.claude/CLAUDE.md`, which imports it with `@../AGENTS.md` and adds only Claude-specific notes.
@@ -165,13 +174,15 @@ Both agents read the same rules, skills and checks, laid out like Amethyst's:
 - **Skills are written once**, in `.claude/skills/<name>/`, and symlinked from
   `.agents/skills/<name>`. Never copy a skill into `.agents/`. Here: `nostr-expert` (event
   classes, tags, NIP-19, NIP-44, mapping a NIP to Quartz), `event-store-semantics` (the
-  `IEventStore` contract and NIP-50 search) and `ngit-pr` (PRs on GitHub or as nostr proposals).
+  `IEventStore` contract and NIP-50 search), `ngit-pr` (PRs on GitHub or as nostr proposals) and
+  `release` (picking the version, the release workflow).
 - **A skill's `description` is how both agents decide to load it.** Keep its concrete class
   names, paths and commands; 120–300 characters, strongest triggers first.
-- **Shared checks live in `tools/agent-hooks/`.** `.claude/settings.json` and `.codex/hooks.json`
-  run the same pre-push scripts (spotless, agent config), and CI runs `agent_config_check.py`,
-  which also checks that every path a skill cites exists and that the distributed skill's GitHub
-  links point at real files.
+- **Shared checks and setup live in `tools/agent-hooks/`.** `.claude/settings.json` and
+  `.codex/hooks.json` run the same pre-push scripts (spotless, agent config); `setup-env.sh`
+  prepares a cloud container for any agent. CI runs `agent_config_check.py`, which also checks
+  that every path, `<doc>.md › <Section>` and skill a skill cites exists, that the distributed
+  skill's GitHub links point at real files, and that `quartz/plans/README.md` lists every plan.
 
 ## Versioning
 
@@ -184,6 +195,14 @@ against it, so a signature they call must still exist at runtime), and the Swift
   removes. Amethyst pins a version, so a major needs a matching change there.
 - **Minors are batched**: one goes out when a dependent needs the new API or a few weeks of
   features have piled up, not after each merged feature. Patches go out whenever a fix is needed.
+
+The public API is dumped in `quartz/api/` (JVM, Android and one klib dump for the native
+targets) and `:quartz:checkKotlinAbi` (in `check`, the pre-push hook and CI) fails when the code no
+longer matches it. After an intended API change, run `./gradlew :quartz:updateKotlinAbi` and
+commit the dumps with the change. Read their diff: added lines are a minor, a removed or changed
+line breaks compiled dependents and needs the deprecation path below. A declaration that shows up
+in the dump by accident (a member left `public`) is API too: make it `internal` or `private`
+before it ships.
 
 Between majors, a breaking change ships as a deprecation:
 
@@ -217,21 +236,7 @@ asks, and before opening, revising or merging one by either path, use the `ngit-
 
 ## Releasing
 
-Merge a PR that sets `VERSION_NAME=X.Y.Z` in `gradle.properties`: the push to `main` starts the
-`Release` workflow (`release.yml`), which releases `X.Y.Z` when `VERSION_NAME` changed and `vX.Y.Z`
-isn't tagged yet. It can also be run from the Actions tab on `main`, with the version. Never push
-the tag by hand: Swift Package Manager reads `Package.swift` at the tag, so it must already name
-that release's `QuartzKit.xcframework.zip` and checksum. The workflow links each Apple framework
-in its own macOS job and combines them into the XCFramework, waits for `Test/Build` (`build.yml`)
-to pass on the same commit (it runs no tests of its own), commits `Package.swift` (and
-`VERSION_NAME`) with `tools/release/prepare-release.sh` on that commit, tags it `v<version>`,
-opens the GitHub release with the zip, merges that commit into `main` (which may have moved
-meanwhile) and publishes to Nostr + Blossom, reusing the build job's build cache. If `Test/Build`
-failed or was cancelled on that commit, re-run it, then re-run the release's `tested` job. Only one
-release waits behind a running one: a third version bump in that window cancels the waiting run,
-so that version is never released by its push; run it from the Actions tab if it should exist.
-GitHub Actions must be allowed to push to `main`. The `nostr` job publishes with Magpie's
-`publishToNostr` from the tag; if only it fails, re-run it. It needs `MAGPIE_BUNKER`, a NIP-46
-`bunker://` URI for the release key that `vitorpamplona.com/.well-known/nostr.json` names as
-`releases` (the signer approves each release, and the job waits for it). A Nostr release is
-immutable: a version already published there fails the job.
+Merge a PR that sets `VERSION_NAME=X.Y.Z` in `gradle.properties`; the `Release` workflow does the
+rest. Never push the tag by hand: `Package.swift` must already name the release's XCFramework at
+the tag. Picking the version from the commits and the `quartz/api/` diff, what the workflow does
+and how to re-run its failed jobs: the `release` skill.

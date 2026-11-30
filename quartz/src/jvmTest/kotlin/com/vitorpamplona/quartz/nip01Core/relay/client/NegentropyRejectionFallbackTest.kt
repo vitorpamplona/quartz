@@ -40,7 +40,7 @@ import kotlin.test.assertTrue
 
 /**
  * Regression guard for the primal.net / purplepag.es negentropy stall
- * (`quartz/plans/2026-07-27-negentropy-notice-rejection-stall.md`).
+ * (`quartz/plans/archive/2026-07-27-negentropy-notice-rejection-stall.md`).
  *
  * These relays advertise NIP-77 in NIP-11 but refuse it at runtime, answering
  * `NEG-OPEN` with a connection-level `NOTICE` (which carries no subId) instead of

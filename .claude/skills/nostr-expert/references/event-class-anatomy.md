@@ -92,7 +92,7 @@ Implement `PubKeyHintProvider`, `EventHintProvider` and `AddressHintProvider`
     or `fastMapNotNullDense`.
   - `GcPressureBenchmark.hintProvidersByKindAndMethod` measures the bytes per kind.
 
-Record what each reference means in `quartz/plans/2026-09-29-graph-link-vocabulary-appendix.md`, one
+Record what each reference means in `references/graph-link-appendix.md`, one
 row per class.
 
 ### Searchable or not
@@ -206,7 +206,7 @@ the kind's name is not this event's. Then:
 | `nip50Search/` | `SearchableKinds.ALL` and the golden file, when searchable | `SearchableKindsTest`, `IndexableContentGoldenTest` |
 | `kinds/ContentFormats.kt` | `KINDS`, when the NIP names its content's format | `ContentFormatsTest` |
 | skill references | `searchable-kinds.md` row; `nip-catalog.md` regenerated with `scripts/nip-catalog.py` (never hand-edited) | review |
-| graph-link appendix | one row per class | review |
+| `references/graph-link-appendix.md` | one row per class | review |
 | Amethyst `EventCache.justConsumeInnerInner` | a branch, or the event is dropped with "Event Not Supported" | its tests |
 | Amethyst `NoteCompose` `RenderNoteRow` | a card, the unknown-kind card, or an explicit "draw nothing" branch | `NoteComposeKindCoverageTest` |
 | Amethyst `RepostRenderability` / `RenderableKinds` | `TYPED_WITHOUT_A_CARD` and search's omitted list, when there is no card | `RepostRenderabilityTest`, `RenderableKindsTest` |

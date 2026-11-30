@@ -1197,7 +1197,7 @@ class QueryBuilder(
         //    plan (the 150-author home feed), so leave it to the planner;
         //  - d-tag/addressable filters have their own index.
         // Order is preserved (the ORDER BY stays); this only redirects the
-        // index. See quartz/plans/2026-07-04-profiles-query-plan.md.
+        // index. See quartz/plans/archive/2026-07-04-profiles-query-plan.md.
         val pinKindPubkeyIndex =
             project &&
                 kinds != null &&

@@ -44,11 +44,13 @@ subprojects {
     }
 }
 
-tasks.register<Copy>("installGitHook") {
-    from("git-hooks/pre-commit")
-    from("git-hooks/pre-push")
-    into(".git/hooks")
-    filePermissions { unix("rwxrwxrwx") }
+// Points git at git-hooks/ (pre-commit: spotless; pre-push: CI's build and test-jvm checks)
+// instead of copying them into .git/hooks, so they stay current and work in a git worktree,
+// where .git is a file.
+tasks.register<Exec>("installGitHook") {
+    group = "git hooks"
+    description = "Runs git-hooks/ on commit and push (git config core.hooksPath git-hooks)."
+    commandLine("git", "config", "core.hooksPath", "git-hooks")
 }
 
 // Kotlin/Native and Kotlin/JS klibs record the path of every source file. Recording it relative to

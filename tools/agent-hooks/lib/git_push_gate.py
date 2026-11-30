@@ -2,7 +2,7 @@
 """Decide whether a PreToolUse payload on stdin is a push/PR boundary.
 
 Shared by every pre-push hook in this directory (pre-push-spotless.sh,
-pre-push-orphan-strings.sh) so the gate condition is defined once. Each hook is
+pre-push-agent-config.sh) so the gate condition is defined once. Each hook is
 a separate process with its own stdin, so this is exec'd per hook rather than
 run once and shared.
 

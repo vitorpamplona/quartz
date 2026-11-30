@@ -5,7 +5,7 @@ always start at an event (no user-to-user shortcuts); the author of acted-on con
 relation; the kind stays on the source event only; names follow Nostr's own words (rule 7);
 **no fallback** — every class states the meaning of every reference it carries (rule 5). The
 per-class table for all 410 Quartz classes is the
-[appendix](2026-09-29-graph-link-vocabulary-appendix.md).
+[appendix](../../.claude/skills/nostr-expert/references/graph-link-appendix.md).
 
 ## Why
 
@@ -217,7 +217,7 @@ property of the current graph schema: "user-wide reports of X" is
 The review of all 410 classes needed **115 relations** beyond the tables above, for kinds the
 tables did not reach (NIP-29 groups, NIP-90 DVMs, NIP-34 git roles, NIP-54 wiki merges, NIP-60
 cashu, NIP-71 video credits, buzz, marmot, experimental kinds…). They are listed with their
-kinds and justification at the top of the [appendix](2026-09-29-graph-link-vocabulary-appendix.md)
+kinds and justification at the top of the [appendix](../../.claude/skills/nostr-expert/references/graph-link-appendix.md)
 and need the same review these tables had before they are final.
 
 ## Reading it back
@@ -299,7 +299,7 @@ Found by the per-class review (details in the appendix rows):
 
 ## Coverage
 
-`EventFactory` types **410** classes. The [appendix](2026-09-29-graph-link-vocabulary-appendix.md)
+`EventFactory` types **410** classes. The [appendix](../../.claude/skills/nostr-expert/references/graph-link-appendix.md)
 classifies every one of them from its code and its NIP: **340** carry references, **70** carry
 none. The first estimate below came from a text scan and is kept for the record; the appendix
 supersedes it.
@@ -367,7 +367,7 @@ implementing (each is detailed in its appendix row):
 ## Plan
 
 1. This review: the vocabulary, the model, the open questions. The per-class
-   [appendix](2026-09-29-graph-link-vocabulary-appendix.md) is done; the open decisions above
+   [appendix](../../.claude/skills/nostr-expert/references/graph-link-appendix.md) is done; the open decisions above
    and the 115 new relation names remain.
 2. Quartz: `nip01Core/links/`, the every-kind tags on `Event`, and the coverage test; then
    `links()` class by class from the appendix, starting with the NIPs the graph already

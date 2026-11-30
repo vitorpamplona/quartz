@@ -46,7 +46,9 @@ House rules visible there:
 
 - The constructor takes no `kind`; it passes its `KIND` constant up.
 - Construction goes through a `companion` `build(...)` that returns an `EventTemplate<T>`
-  (unsigned); a `NostrSigner` signs it (`signer.sign(template)`, see `auth-signers`).
+  (unsigned); a `NostrSigner` signs it (`signer.sign(template)`; `nip01Core/signers/NostrSigner.kt`:
+  `NostrSignerInternal` holds a local key, NIP-46's `NostrSignerRemote` and NIP-55's
+  `NostrSignerExternal` implement the same interface).
 - References to other events come in as `EventHintBundle<T>` (`nip01Core/hints/`), which
   carries the relay hint along with the event.
 
@@ -54,7 +56,7 @@ House rules visible there:
 
 | Interface | File | Purpose |
 |---|---|---|
-| `EventHintProvider` / `AddressHintProvider` / `PubKeyHintProvider` | `nip01Core/hints/HintProviders.kt` | `eventHints()`/`linkedEventIds()` etc. — feed the relay-hint indexes and `LocalCache` gatherers |
+| `EventHintProvider` / `AddressHintProvider` / `PubKeyHintProvider` | `nip01Core/hints/HintProviders.kt` | `eventHints()`/`linkedEventIds()` etc. — feed the relay-hint indexes (and Amethyst's `LocalCache` gatherers) |
 | `SearchableEvent` | `nip50Search/SearchableEvent.kt` | NIP-50 full-text indexing — see the `event-store-semantics` skill |
 | `PrivateTagArrayEvent` / `PrivateReplaceableTagArrayEvent` | `nip51Lists/` | lists with NIP-44-encrypted private tags in `content` |
 

@@ -32,7 +32,7 @@ import androidx.sqlite.SQLiteStatement
  *     through a LIMIT-bounded sorter — O(the followed set's whole matching
  *     history). For prolific follows on a cold on-disk DB that was the
  *     `follow-feed` regression (relayBench: 97 ms vs strfry 17 ms). See
- *     `quartz/plans/2026-07-04-follow-feed-read-tradeoff.md`.
+ *     `quartz/plans/archive/2026-07-04-follow-feed-read-tradeoff.md`.
  *  2. **tag watcher** — `#<x>=[hundreds of values] (+ kinds=[…])
  *     [+ since/until] limit=N`, the reactions/replies archetype
  *     (`kinds=[7] AND #e=[note ids]`). The per-value streams come sorted off
