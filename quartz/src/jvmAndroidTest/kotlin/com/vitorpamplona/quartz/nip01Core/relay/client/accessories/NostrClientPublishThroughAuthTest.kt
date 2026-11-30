@@ -28,9 +28,13 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.OkMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.FullAuthPolicy
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.PolicyResult
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocket
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
 import com.vitorpamplona.quartz.testing.InProcessRelays
@@ -59,10 +63,13 @@ class NostrClientPublishThroughAuthTest {
     private var hub: InProcessRelays? = null
     private var client: NostrClient? = null
 
-    private fun start(policy: () -> IRelayPolicy): NostrClient {
+    private fun start(
+        sockets: (InProcessRelays) -> WebsocketBuilder = { it },
+        policy: () -> IRelayPolicy,
+    ): NostrClient {
         val h = InProcessRelays(defaultPolicy = policy)
         hub = h
-        val c = NostrClient(h, scope)
+        val c = NostrClient(sockets(h), scope)
         client = c
         RelayAuthenticator(c, scope) { _, template, _ -> listOf(signer.sign(template)) }
         return c
@@ -133,5 +140,34 @@ class NostrClientPublishThroughAuthTest {
             assertFalse(result.accepted)
             assertEquals("blocked: you are banned from this community", result.message)
             assertTrue(started.elapsedNow().inWholeSeconds < 10, "answered without waiting out the timeout: ${started.elapsedNow()}")
+        }
+
+    /**
+     * A socket whose send of an AUTH returns only after the relay has had time to answer it, so the
+     * relay's OK to the AUTH reaches the listeners before their `onSent` for it. On a fast relay
+     * (in process, or local) that order happens on its own now and then.
+     */
+    private class AuthAnsweredBeforeSendReturns(
+        private val inner: WebsocketBuilder,
+    ) : WebsocketBuilder by inner {
+        override fun build(
+            url: NormalizedRelayUrl,
+            out: WebSocketListener,
+        ): WebSocket {
+            val socket = inner.build(url, out)
+            return object : WebSocket by socket {
+                override fun send(msg: String): Boolean = socket.send(msg).also { if (msg.startsWith("[\"AUTH\"")) Thread.sleep(500) }
+            }
+        }
+    }
+
+    @Test
+    fun aBlockedAuthAnsweredBeforeItsSendReturnsStillEndsThePublish() =
+        runBlocking {
+            val c = start(sockets = { AuthAnsweredBeforeSendReturns(it) }) { BanningPolicy() }
+            val note = signer.sign(TextNoteEvent.build("from a banned key, on a fast relay"))
+            val result = c.publishAwaitingOkThroughAuth(note, setOf(url), timeoutInSeconds = 15).getValue(url)
+            assertFalse(result.accepted)
+            assertEquals("blocked: you are banned from this community", result.message)
         }
 }
