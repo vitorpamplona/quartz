@@ -36,6 +36,11 @@ import com.vitorpamplona.quartz.nip51Lists.muteList.tags.UserTag
 import com.vitorpamplona.quartz.nip51Lists.remove
 import com.vitorpamplona.quartz.utils.TimeUtils
 
+/**
+ * A NIP-51 kind mute set: people muted for one kind, addressed by that kind as its `d`. Not the
+ * same as [com.vitorpamplona.quartz.nip51Lists.muteSet.MuteSetEvent], a named mute set others can
+ * subscribe to.
+ */
 @Immutable
 class KindMuteSetEvent(
     id: HexKey,

@@ -37527,6 +37527,43 @@ public final class com/vitorpamplona/quartz/nip51Lists/muteList/tags/WordTag$Com
 	public final fun parseId ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun description ()Ljava/lang/String;
+	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
+	public fun indexableContent ()Ljava/lang/String;
+	public fun indexableSeparator ()Ljava/lang/String;
+	public final fun title ()Ljava/lang/String;
+	public final fun words ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion {
+	public final fun addWord (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun addWord$default (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun createAddress (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun removeWord (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun removeWord$default (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun updateMetadata (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun updateMetadata$default (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip51Lists/muteSet/TagArrayBuilderExtKt {
+	public static final fun description (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun title (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun word (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun words (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip51Lists/muteSet/TagArrayExtKt {
+	public static final fun description ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun title ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun words ([[Ljava/lang/String;)Ljava/util/List;
+}
+
 public final class com/vitorpamplona/quartz/nip51Lists/peopleList/DeprecatedKt {
 	public static final fun description (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun image (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -37970,6 +38007,52 @@ public final class com/vitorpamplona/quartz/nip51Lists/starterPack/TagArrayExtKt
 	public static final fun followIdSet ([[Ljava/lang/String;)Ljava/util/Set;
 	public static final fun followIds ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun follows ([[Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListDiff : com/vitorpamplona/quartz/nip01Core/diff/EventDiff {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;Lcom/vitorpamplona/quartz/nip01Core/diff/ContentChange;)V
+	public final fun getMuteSets ()Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;
+	public final fun getPrivateItems ()Lcom/vitorpamplona/quartz/nip01Core/diff/ContentChange;
+	public fun removesData ()Z
+}
+
+public final class com/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent : com/vitorpamplona/quartz/nip51Lists/PrivateTagArrayEvent, com/vitorpamplona/quartz/nip01Core/diff/DiffableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent$Companion;
+	public static final field FIXED_D_TAG Ljava/lang/String;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun addressHints ()Ljava/util/List;
+	public synthetic fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/diff/EventDiff;
+	public fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListDiff;
+	public fun linkedAddressIds ()Ljava/util/List;
+	public final fun privateSubscribedMuteSets (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun publicSubscribedMuteSets ()Ljava/util/List;
+	public final fun subscribedAddressIds ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent$Companion {
+	public final fun add (Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun add$default (Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun build (Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent$Companion;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun create (Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun create (Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent$Companion;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun createAddress (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun remove (Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun remove$default (Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun resign (Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun resign ([[Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun resign$default (Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent$Companion;Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun resign$default (Lcom/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListEvent$Companion;[[Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip51Lists/subscribedMuteSetsList/SubscribedMuteSetsListExtKt {
+	public static final fun subscribedMuteSet (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun subscribedMuteSetBookmarks ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun subscribedMuteSets (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun subscribedMuteSetsSet ([[Ljava/lang/String;)Ljava/util/Set;
 }
 
 public final class com/vitorpamplona/quartz/nip51Lists/tags/DescriptionTag {

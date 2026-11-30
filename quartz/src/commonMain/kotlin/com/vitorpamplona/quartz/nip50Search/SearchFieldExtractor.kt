@@ -112,6 +112,7 @@ import com.vitorpamplona.quartz.nip51Lists.bookmarkSet.BookmarkSetEvent
 import com.vitorpamplona.quartz.nip51Lists.followSet.FollowSetEvent
 import com.vitorpamplona.quartz.nip51Lists.interestSet.InterestSetEvent
 import com.vitorpamplona.quartz.nip51Lists.mediaStarterPack.MediaStarterPackEvent
+import com.vitorpamplona.quartz.nip51Lists.muteSet.MuteSetEvent
 import com.vitorpamplona.quartz.nip51Lists.pictureCurationSet.PictureCurationSetEvent
 import com.vitorpamplona.quartz.nip51Lists.relaySets.RelaySetEvent
 import com.vitorpamplona.quartz.nip51Lists.releaseArtifactSet.ReleaseArtifactSetEvent
@@ -549,6 +550,12 @@ object SearchFieldExtractor {
 
             is InterestSetEvent -> {
                 tiers(event, event.title(), event.description(), null)
+            }
+
+            // kind 30029 -- a mute set's `t` tags are hashtags to MUTE, not its topics, so they skip
+            // the hashtag role: a spam list must not be found by searching for the spam it lists.
+            is MuteSetEvent -> {
+                markerTaggedTiers(listOf(event.title()), listOf(event.description()), null)
             }
 
             is StarterPackEvent -> {
@@ -1018,8 +1025,9 @@ object SearchFieldExtractor {
     )
 
     /**
-     * [tiers] for kinds whose `t` tags are protocol markers rather than topics: the same
-     * cleaning, but no hashtag role (and no location role: none of these kinds carries one).
+     * [tiers] for kinds whose `t` tags are not the event's topics (protocol markers, or the
+     * hashtags a mute set mutes): the same cleaning, but no hashtag role (and no location
+     * role: none of these kinds carries one).
      */
     private fun markerTaggedTiers(
         primary: List<String?>,

@@ -318,6 +318,7 @@ import com.vitorpamplona.quartz.nip51Lists.kindMuteSet.KindMuteSetEvent
 import com.vitorpamplona.quartz.nip51Lists.mediaFollowList.MediaFollowListEvent
 import com.vitorpamplona.quartz.nip51Lists.mediaStarterPack.MediaStarterPackEvent
 import com.vitorpamplona.quartz.nip51Lists.muteList.MuteListEvent
+import com.vitorpamplona.quartz.nip51Lists.muteSet.MuteSetEvent
 import com.vitorpamplona.quartz.nip51Lists.pictureCurationSet.PictureCurationSetEvent
 import com.vitorpamplona.quartz.nip51Lists.relayLists.BlockedRelayListEvent
 import com.vitorpamplona.quartz.nip51Lists.relayLists.BroadcastRelayListEvent
@@ -329,6 +330,7 @@ import com.vitorpamplona.quartz.nip51Lists.relaySets.RelaySetEvent
 import com.vitorpamplona.quartz.nip51Lists.releaseArtifactSet.ReleaseArtifactSetEvent
 import com.vitorpamplona.quartz.nip51Lists.simpleGroupList.SimpleGroupListEvent
 import com.vitorpamplona.quartz.nip51Lists.starterPack.StarterPackEvent
+import com.vitorpamplona.quartz.nip51Lists.subscribedMuteSetsList.SubscribedMuteSetsListEvent
 import com.vitorpamplona.quartz.nip51Lists.videoCurationSet.VideoCurationSetEvent
 import com.vitorpamplona.quartz.nip52Calendar.appt.day.CalendarDateSlotEvent
 import com.vitorpamplona.quartz.nip52Calendar.appt.time.CalendarTimeSlotEvent
@@ -826,6 +828,7 @@ object KindNames {
             KeyPackageRelayListEvent.KIND to KindName("MLS KeyPackage Relays", null),
             FavoriteAlgoFeedsListEvent.KIND to KindName("Favorite Feeds", "51"),
             FavoriteFollowSetsListEvent.KIND to KindName("Favorite Follow Sets", "51"),
+            SubscribedMuteSetsListEvent.KIND to KindName("Subscribed Mute Sets", "51"),
             GoodWikiAuthorListEvent.KIND to KindName("Wiki Authors", "51"),
             GoodWikiRelayListEvent.KIND to KindName("Wiki Relays", "51"),
             UserGraspListEvent.KIND to KindName("GRASP Servers", "34"),
@@ -855,6 +858,7 @@ object KindNames {
             VideoCurationSetEvent.KIND to KindName("Video Sets", "51"),
             PictureCurationSetEvent.KIND to KindName("Picture Sets", "51"),
             KindMuteSetEvent.KIND to KindName("Kind Mute Sets", "51"),
+            MuteSetEvent.KIND to KindName("Mute Sets", "51"),
             InterestSetEvent.KIND to KindName("Interest Sets", "51"),
             StallEvent.KIND to KindName("Marketplace Stall", "15"),
             ProductEvent.KIND to KindName("Marketplace Product", "15"),

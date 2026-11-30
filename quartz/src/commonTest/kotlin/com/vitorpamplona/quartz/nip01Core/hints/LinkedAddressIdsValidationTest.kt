@@ -33,6 +33,7 @@ import com.vitorpamplona.quartz.nip51Lists.favoriteFollowSetsList.FavoriteFollow
 import com.vitorpamplona.quartz.nip51Lists.interestList.InterestListEvent
 import com.vitorpamplona.quartz.nip51Lists.pictureCurationSet.PictureCurationSetEvent
 import com.vitorpamplona.quartz.nip51Lists.relayLists.FavoriteRelayListEvent
+import com.vitorpamplona.quartz.nip51Lists.subscribedMuteSetsList.SubscribedMuteSetsListEvent
 import com.vitorpamplona.quartz.nip68Picture.PictureEvent
 import com.vitorpamplona.quartz.nip7DThreads.ThreadEvent
 import com.vitorpamplona.quartz.nip87Ecash.recommendation.MintRecommendationEvent
@@ -70,6 +71,7 @@ class LinkedAddressIdsValidationTest {
             "ChatMessage" to { t -> ChatMessageEvent(id, pk, 1, t, "", sig) },
             "FavoriteAlgoFeeds" to { t -> FavoriteAlgoFeedsListEvent(id, pk, 1, t, "", sig) },
             "FavoriteFollowSets" to { t -> FavoriteFollowSetsListEvent(id, pk, 1, t, "", sig) },
+            "SubscribedMuteSets" to { t -> SubscribedMuteSetsListEvent(id, pk, 1, t, "", sig) },
             "InterestList" to { t -> InterestListEvent(id, pk, 1, t, "", sig) },
             "PictureCurationSet" to { t -> PictureCurationSetEvent(id, pk, 1, t, "", sig) },
             "FavoriteRelayList" to { t -> FavoriteRelayListEvent(id, pk, 1, t, "", sig) },
