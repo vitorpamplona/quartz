@@ -584,6 +584,7 @@ open class BasicRelayClient(
         // Through the command, not the mapper: an EVENT carrying its own JSON is sent as it is.
         val msg = cmd.toJson()
         noteSent(msg, cmd.label())
+        listener.onSending(this@BasicRelayClient, msg, cmd)
         val success = socket.send(msg)
         listener.onSent(this@BasicRelayClient, msg, cmd, success)
         return success

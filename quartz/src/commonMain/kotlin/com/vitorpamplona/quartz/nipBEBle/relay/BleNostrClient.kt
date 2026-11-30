@@ -134,6 +134,7 @@ class BleNostrClient(
         val json = cmd.toJson()
         val chunks = BleMessageChunker.splitIntoChunks(json, chunkSize)
 
+        listener.onSending(this, json, cmd)
         sendQueue.trySend(chunks)
         if (!isSending.exchange(true)) {
             sendNextMessage()

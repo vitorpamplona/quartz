@@ -20480,6 +20480,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/NostrClient :
 	public fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
 	public fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onSending (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
 	public fun pendingPublishRelaysFor (Ljava/lang/String;)Ljava/util/Set;
 	public fun publish (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/util/Set;)V
@@ -20533,6 +20534,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/A
 	public fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
 	public fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onSending (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
 	public final fun rateDelayOf (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)J
 	public final fun snapshot ()Ljava/util/Map;
@@ -21361,6 +21363,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/listeners/Emp
 	public fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
 	public fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onSending (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
 }
 
@@ -21373,6 +21376,7 @@ public class com/vitorpamplona/quartz/nip01Core/relay/client/listeners/RedirectC
 	public fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
 	public fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onSending (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
 }
 
@@ -21383,6 +21387,7 @@ public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/client/
 	public fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
 	public fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onSending (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
 }
 
@@ -21393,6 +21398,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/listeners/Rel
 	public static fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener;Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public static fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener;Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
 	public static fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener;Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun onSending (Lcom/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener;Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public static fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener;Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
 }
 
@@ -21611,6 +21617,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/RelayPoo
 	public fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
 	public fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onSending (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
 	public final fun reconnectIfNeedsTo (Z)V
 	public static synthetic fun reconnectIfNeedsTo$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/pool/RelayPool;ZILjava/lang/Object;)V
@@ -44284,6 +44291,7 @@ public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/Relay
 	public fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
 	public fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onSending (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
 	public final fun record (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ZLjava/lang/Long;Ljava/lang/String;)V
 	public static synthetic fun record$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayObserver;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ZLjava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)V
@@ -47332,6 +47340,7 @@ public final class com/vitorpamplona/quartz/nip77Negentropy/NegentropyManager : 
 	public fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
 	public fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onSending (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
 	public final fun startSync (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Ljava/util/List;J)V
 	public static synthetic fun startSync$default (Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropyManager;Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Ljava/util/List;JILjava/lang/Object;)V

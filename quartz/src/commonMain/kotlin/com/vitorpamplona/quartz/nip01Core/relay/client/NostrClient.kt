@@ -562,6 +562,14 @@ class NostrClient(
         forEachListener { it.onConnected(relay, pingMillis, compressed) }
     }
 
+    override fun onSending(
+        relay: IRelayClient,
+        cmdStr: String,
+        cmd: Command,
+    ) {
+        forEachListener { it.onSending(relay, cmdStr, cmd) }
+    }
+
     override fun onSent(
         relay: IRelayClient,
         cmdStr: String,

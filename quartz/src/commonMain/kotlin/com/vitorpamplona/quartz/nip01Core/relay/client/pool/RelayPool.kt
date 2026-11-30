@@ -378,6 +378,12 @@ class RelayPool(
         errorMessage: String,
     ) = listener.onCannotConnect(relay, errorMessage)
 
+    override fun onSending(
+        relay: IRelayClient,
+        cmdStr: String,
+        cmd: Command,
+    ) = listener.onSending(relay, cmdStr, cmd)
+
     override fun onSent(
         relay: IRelayClient,
         cmdStr: String,

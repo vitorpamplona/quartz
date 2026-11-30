@@ -177,29 +177,21 @@ suspend fun INostrClient.publishAndCollectResults(
 
     Log.d("publishAndConfirm") { "Waiting for ${relayList.size} responses" }
 
-    // Watches the AUTH events sent to the listed relays while we wait: a relay that answers one of them
+    // AUTH events sent to the listed relays while we wait: a relay that answers one of them
     // `blocked:` has refused the key itself (a ban, a block list), so nothing it says about the
     // event will change. Reporting that at once beats waiting out the timeout through the
-    // reconnect-and-re-AUTH loop a relay that hangs up after the refusal causes.
-    val authBlocks = AuthBlockWatch(relayList)
+    // reconnect-and-re-AUTH loop a relay that hangs up after the refusal causes. Recorded in
+    // onSending, not onSent: a fast relay answers the AUTH before the send returns.
+    val authSent = MutableStateFlow<Set<HexKey>>(emptySet())
 
     val subscription =
         object : RelayConnectionListener {
-            override fun onSent(
+            override fun onSending(
                 relay: IRelayClient,
                 cmdStr: String,
                 cmd: Command,
-                success: Boolean,
             ) {
-                if (cmd is AuthCmd) authBlocks.onAuthSent(relay.url, cmd)?.let { reportAuthBlocked(relay, it) }
-            }
-
-            fun reportAuthBlocked(
-                relay: IRelayClient,
-                msg: OkMessage,
-            ) {
-                resultChannel.trySend(DetailedResult(relay.url, false, msg.message, mark.elapsedNow().inWholeMilliseconds, authBlocked = true))
-                Log.d("publishAndConfirm") { "Relay ${relay.url} refused our AUTH: ${msg.message}" }
+                if (cmd is AuthCmd && relay.url in relayList) authSent.update { it + cmd.event.id }
             }
 
             override fun onCannotConnect(
@@ -259,8 +251,9 @@ suspend fun INostrClient.publishAndCollectResults(
                         if (msg.eventId == event.id && relay.url in relayList) {
                             resultChannel.trySend(DetailedResult(relay.url, msg.success, msg.message, mark.elapsedNow().inWholeMilliseconds, msg.retryAfterMs))
                             Log.d("publishAndConfirm") { "onSendResponse Received response for ${msg.eventId} from relay ${relay.url} message ${msg.message} success ${msg.success}" }
-                        } else if (authBlocks.isBlocked(relay.url, msg)) {
-                            reportAuthBlocked(relay, msg)
+                        } else if (isAuthBlocked(msg, relay.url, relayList, authSent.value)) {
+                            resultChannel.trySend(DetailedResult(relay.url, false, msg.message, mark.elapsedNow().inWholeMilliseconds, authBlocked = true))
+                            Log.d("publishAndConfirm") { "Relay ${relay.url} refused our AUTH: ${msg.message}" }
                         }
                     }
                 }
@@ -448,51 +441,13 @@ private class DetailedResult(
 )
 
 /**
- * Tells which of a relay's `OK false "blocked: …"` answers refuse one of the AUTH events we sent the
- * listed relays: the relay refuses the key itself, whatever event it publishes. Only `blocked:`
- * counts. Any other AUTH refusal (`invalid:` for a stale challenge, `restricted:`) may pass on the
- * next challenge.
- *
- * The two can arrive in either order. A relay client reports `onSent` once the socket has taken the
- * frame, and a fast relay (in process, on the same host) may have answered the AUTH before then, so
- * a `blocked:` OK for an id we have not seen sent is held until that AUTH's send is reported.
+ * True when [msg] is [relay]'s `OK false "blocked: …"` to one of the AUTH events in [authSent]: the
+ * relay refuses the key itself, whatever event it publishes. Only `blocked:` counts. Any other AUTH
+ * refusal (`invalid:` for a stale challenge, `restricted:`) may pass on the next challenge.
  */
-internal class AuthBlockWatch(
-    private val relays: Set<NormalizedRelayUrl>,
-) {
-    private class State(
-        val sent: Set<HexKey> = emptySet(),
-        val early: Map<HexKey, Pair<NormalizedRelayUrl, OkMessage>> = emptyMap(),
-    )
-
-    private val state = MutableStateFlow(State())
-
-    /** Records [cmd] as sent to [relay]; returns the `blocked:` refusal of it that came first, if one did. */
-    fun onAuthSent(
-        relay: NormalizedRelayUrl,
-        cmd: AuthCmd,
-    ): OkMessage? {
-        if (relay !in relays) return null
-        val id = cmd.event.id
-        var earlyRefusal: OkMessage? = null
-        state.update { s ->
-            earlyRefusal = s.early[id]?.takeIf { it.first == relay }?.second
-            State(s.sent + id, s.early - id)
-        }
-        return earlyRefusal
-    }
-
-    /** True when [msg] is [relay]'s `blocked:` refusal of an AUTH already sent; holds one for an AUTH not yet reported. */
-    fun isBlocked(
-        relay: NormalizedRelayUrl,
-        msg: OkMessage,
-    ): Boolean {
-        if (msg.success || relay !in relays || MachineReadablePrefix.parse(msg.message) != MachineReadablePrefix.BLOCKED) return false
-        var known = false
-        state.update { s ->
-            known = msg.eventId in s.sent
-            if (known) s else State(s.sent, s.early + (msg.eventId to (relay to msg)))
-        }
-        return known
-    }
-}
+internal fun isAuthBlocked(
+    msg: OkMessage,
+    relay: NormalizedRelayUrl,
+    relayList: Set<NormalizedRelayUrl>,
+    authSent: Set<HexKey>,
+): Boolean = !msg.success && relay in relayList && msg.eventId in authSent && MachineReadablePrefix.parse(msg.message) == MachineReadablePrefix.BLOCKED

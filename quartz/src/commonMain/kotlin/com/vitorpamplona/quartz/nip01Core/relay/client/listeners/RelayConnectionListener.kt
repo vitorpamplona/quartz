@@ -39,6 +39,16 @@ interface RelayConnectionListener {
     ) {}
 
     /**
+     * Triggers just before [cmd] is put on the socket. Record here whatever a reply to [cmd] must
+     * be matched against: a fast relay can answer before [onSent] runs.
+     */
+    fun onSending(
+        relay: IRelayClient,
+        cmdStr: String,
+        cmd: Command,
+    ) {}
+
+    /**
      * Triggers after the event has been sent.
      * Success means that the event was successfully sent, not
      * that it received receipt confirmation from the relay

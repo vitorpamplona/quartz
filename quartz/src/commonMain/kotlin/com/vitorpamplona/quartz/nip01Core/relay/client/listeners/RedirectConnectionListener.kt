@@ -40,6 +40,14 @@ open class RedirectConnectionListener(
         listener.onConnected(relay, pingMillis, compressed)
     }
 
+    override fun onSending(
+        relay: IRelayClient,
+        cmdStr: String,
+        cmd: Command,
+    ) {
+        listener.onSending(relay, cmdStr, cmd)
+    }
+
     override fun onSent(
         relay: IRelayClient,
         cmdStr: String,

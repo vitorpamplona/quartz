@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.nip01Core.relay.client.accessories
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
@@ -85,18 +86,18 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
     val accepted = MutableStateFlow<Map<NormalizedRelayUrl, PublishResult>>(emptyMap())
     // Relays that refused one of our AUTH events `blocked:`.
     val blocked = MutableStateFlow<Map<NormalizedRelayUrl, PublishResult>>(emptyMap())
-    val authBlocks = AuthBlockWatch(relays)
+    // Recorded in onSending, not onSent: a fast relay answers the AUTH before the send returns.
+    val authSent = MutableStateFlow<Set<HexKey>>(emptySet())
     // Relays that answered [event] `duplicate:`: it was applied, or is being applied, elsewhere.
     val duplicated = MutableStateFlow<Set<NormalizedRelayUrl>>(emptySet())
     val watcher =
         object : RelayConnectionListener {
-            override fun onSent(
+            override fun onSending(
                 relay: IRelayClient,
                 cmdStr: String,
                 cmd: Command,
-                success: Boolean,
             ) {
-                if (cmd is AuthCmd) authBlocks.onAuthSent(relay.url, cmd)?.let { markBlocked(relay, it) }
+                if (cmd is AuthCmd && relay.url in relays) authSent.update { it + cmd.event.id }
             }
 
             override suspend fun onIncomingMessage(
@@ -110,16 +111,9 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
                     accepted.update { if (relay.url in it) it else it + (relay.url to PublishResult(true, msg.message)) }
                 } else if (msg.eventId == event.id && duplicate) {
                     duplicated.update { it + relay.url }
-                } else if (authBlocks.isBlocked(relay.url, msg)) {
-                    markBlocked(relay, msg)
+                } else if (isAuthBlocked(msg, relay.url, relays, authSent.value)) {
+                    blocked.update { if (relay.url in it) it else it + (relay.url to PublishResult(false, msg.message)) }
                 }
-            }
-
-            fun markBlocked(
-                relay: IRelayClient,
-                msg: OkMessage,
-            ) {
-                blocked.update { if (relay.url in it) it else it + (relay.url to PublishResult(false, msg.message)) }
             }
         }
 
