@@ -35,6 +35,12 @@ class CashuTokenB64ParserTest {
     private val cashuTokenB2 =
         "cashuBpGFkb01pbmliaXRzIHJ1bGVzIWFteEpodHRwOi8vbGJ1dGxoNWxmZ2dxNXI3eHBpd2hyYWpkbDdzeHB1cGdhZ2F6eGw2NXc0YzVjZzcyd3RvZmFzYWQub25pb246MzMzOGF0gaJhaUgAm7I9OpEuTmFwg6NhYRhAYWNYIQPfWR0mG80XbGnj6DO8q1NIyjHSGGIEkoWTA6H16HTpx2FzeEA3YThkY2Y5YjNlOGEyNDdjZTMzOWU3MzY5ZTliNGExOWYzMWVhY2I2OWQ4YjBjNjVkYWFlYjcyZDFhY2I5YWQzo2FhGCBhY1ghA55SwCFBc46dwnjbkb87Mzo30T2EE9Ws_nemuFneDegGYXN4QDlkODFjMWEyNjE2ODUzYWQ4MDQ5Y2JjZDFjN2MyNDdhZGQ4M2IzNzM4Mjg2MjBiYWMyZmQ3ZjNlNWE1OGFjZWKjYWEEYWNYIQM-yAQQTR2t6pIAmfmGM8Wxy7ajKVLOaUg7TrV8o-EdVWFzeEBmNmViMTI4ZmJlMDM3MTEzZTkzZjM3NjllYTYwMTk1NmY1N2NkZWNhNTYwOGY0NWUzMDhhZDU0ZmQ4YTQxNWVhYXVjc2F0"
 
+    // [cashuTokenB1]'s first mint and keyset with both of its proofs, written by kotlinx-serialization
+    // with its default indefinite-length maps and arrays (0xbf, 0x9f, closed by 0xff): the form
+    // every cashuB token Amethyst sent before V4Encoder switched to definite lengths.
+    private val cashuTokenBIndefinite =
+        "cashuBv2FtdWh0dHA6Ly9sb2NhbGhvc3Q6MzMzOGF1Y3NhdGF0n79haUgAmh8pMlPkHmFwn79hYQFhc3hAYWNjMTI0MzVlN2I4NDg0YzNjZjE4NTAxNDkyMThhZjkwZjcxNmE1MmJmNGE1ZWQzNDdlNDhlY2MxM2Y3NzM4OGFjWCECRFODGdVIXVW-07KaZCvuWHk32rnnpiDhHki6SCTxzz__v2FhAmFzeEAxMzIzZDNkNDcwN2E1OGFkMmUyM2FkYTRlOWYxZjQ5ZjVhNWI0YWM3YjcwOGViMGQ2MWY3MzhmNDgzMDdlOGVlYWNYIQI0VqoRDYS0rHR669gsOwBaylC_RX69VzekQU-sOufYxf______"
+
     @Test
     fun parseCashuA() {
         val parsed = CashuTokenB64Parser.parse(cashuTokenA)!![0]
@@ -109,6 +115,18 @@ class CashuTokenB64ParserTest {
 
         assertEquals(original.map { it.secret }.toSet(), reParsed.map { it.secret }.toSet())
         assertEquals(original.sumOf { it.amount }, reParsed.sumOf { it.amount })
+    }
+
+    @Test
+    fun parsesIndefiniteLengthCborFromEarlierBuilds() {
+        // Indefinite length is valid CBOR, and tokens in that form are still out there, so the
+        // decoder keeps accepting it: useDefiniteLengthEncoding changes what is written, not read.
+        val parsed = CashuTokenB64Parser.parse(cashuTokenBIndefinite)!!.flatMap { it.proofs }
+
+        assertEquals(listOf(1L, 2L), parsed.map { it.amount })
+        assertEquals(List(2) { "009a1f293253e41e" }, parsed.map { it.id })
+        assertEquals("acc12435e7b8484c3cf1850149218af90f716a52bf4a5ed347e48ecc13f77388", parsed[0].secret)
+        assertEquals("023456aa110d84b4ac747aebd82c3b005aca50bf457ebd5737a4414fac3ae7d8c5", parsed[1].c)
     }
 
     @Test

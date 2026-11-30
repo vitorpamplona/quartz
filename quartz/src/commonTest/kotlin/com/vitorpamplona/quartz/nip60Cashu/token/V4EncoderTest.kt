@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip60Cashu.token
 
+import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.cbor.Cbor
 import kotlinx.serialization.decodeFromByteArray
@@ -69,6 +70,29 @@ class V4EncoderTest {
         assertEquals(
             proofs.map { it.secret }.toSet(),
             decodedProofs.map { it.s }.toSet(),
+        )
+    }
+
+    @Test
+    @OptIn(ExperimentalEncodingApi::class)
+    fun encodesDefiniteLengthCbor() {
+        // Every array and map carries its length in its header, as in the NUT-00 v4 example.
+        // kotlinx-serialization writes the indefinite form by default (0xbf, 0x9f … 0xff), and a
+        // wallet with a strict reader cannot redeem it: cashu-ts 4, hence Minibits, fails with
+        // "Unsupported length: 31".
+        val bytes =
+            Base64.UrlSafe
+                .withPadding(Base64.PaddingOption.PRESENT_OPTIONAL)
+                .decode(V4Encoder.encode(mintUrl, proofs, unit = "sat", memo = null).removePrefix("cashuB"))
+
+        assertEquals(
+            "a3616d75687474703a2f2f6c6f63616c686f73743a33333338617563736174617481a2616948009a1f293253e41e" +
+                "617082a3616101617378406163633132343335653762383438346333636631383530313439323138616639306637" +
+                "3136613532626634613565643334376534386563633133663737333838616358210244538319d5485d55bed3b29" +
+                "a642bee587937dab9e7a620e11e48ba4824f1cf3fa3616102617378403133323364336434373037613538616432" +
+                "65323361646134653966316634396635613562346163376237303865623064363166373338663438333037653865" +
+                "6561635821023456aa110d84b4ac747aebd82c3b005aca50bf457ebd5737a4414fac3ae7d8c5",
+            bytes.toHexKey(),
         )
     }
 
