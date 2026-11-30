@@ -21,14 +21,12 @@
 package com.vitorpamplona.quartz.nip01Core.relay.client.accessories
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MachineReadablePrefix
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.OkMessage
-import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
@@ -86,7 +84,11 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
     val accepted = MutableStateFlow<Map<NormalizedRelayUrl, PublishResult>>(emptyMap())
     // Relays that refused one of our AUTH events `blocked:`.
     val blocked = MutableStateFlow<Map<NormalizedRelayUrl, PublishResult>>(emptyMap())
-    val authSent = MutableStateFlow<Set<HexKey>>(emptySet())
+    val authBlocks = AuthBlockTracker(relays)
+
+    fun recordBlocked(refusal: AuthRefusal) {
+        blocked.update { if (refusal.relay in it) it else it + (refusal.relay to PublishResult(false, refusal.message)) }
+    }
     // Relays that answered [event] `duplicate:`: it was applied, or is being applied, elsewhere.
     val duplicated = MutableStateFlow<Set<NormalizedRelayUrl>>(emptySet())
     val watcher =
@@ -97,7 +99,7 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
                 cmd: Command,
                 success: Boolean,
             ) {
-                if (cmd is AuthCmd && relay.url in relays) authSent.update { it + cmd.event.id }
+                authBlocks.onSent(relay.url, cmd)?.let(::recordBlocked)
             }
 
             override suspend fun onIncomingMessage(
@@ -111,8 +113,8 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
                     accepted.update { if (relay.url in it) it else it + (relay.url to PublishResult(true, msg.message)) }
                 } else if (msg.eventId == event.id && duplicate) {
                     duplicated.update { it + relay.url }
-                } else if (isAuthBlocked(msg, relay.url, relays, authSent.value)) {
-                    blocked.update { if (relay.url in it) it else it + (relay.url to PublishResult(false, msg.message)) }
+                } else if (msg.eventId != event.id) {
+                    authBlocks.onOk(relay.url, msg)?.let(::recordBlocked)
                 }
             }
         }

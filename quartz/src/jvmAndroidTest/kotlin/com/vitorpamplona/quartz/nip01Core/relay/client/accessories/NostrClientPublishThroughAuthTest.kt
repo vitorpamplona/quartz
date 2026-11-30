@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.OkMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.FullAuthPolicy
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.PolicyResult
@@ -133,5 +134,32 @@ class NostrClientPublishThroughAuthTest {
             assertFalse(result.accepted)
             assertEquals("blocked: you are banned from this community", result.message)
             assertTrue(started.elapsedNow().inWholeSeconds < 10, "answered without waiting out the timeout: ${started.elapsedNow()}")
+        }
+
+    /**
+     * The socket is written before `onSent` reaches the listeners, so a relay can refuse our AUTH
+     * before the publish has learnt that AUTH's id. A slow earlier listener holds that window open
+     * on every run; without it the race lost the refusal now and then on CI.
+     */
+    @Test
+    fun aBlockedAuthAnsweredBeforeOnSentStillEndsThePublish() =
+        runBlocking {
+            val c = start { BanningPolicy() }
+            c.addConnectionListener(
+                object : RelayConnectionListener {
+                    override fun onSent(
+                        relay: IRelayClient,
+                        cmdStr: String,
+                        cmd: Command,
+                        success: Boolean,
+                    ) {
+                        if (cmd is AuthCmd) Thread.sleep(300)
+                    }
+                },
+            )
+            val note = signer.sign(TextNoteEvent.build("from a banned key, answered fast"))
+            val result = c.publishAwaitingOkThroughAuth(note, setOf(url), timeoutInSeconds = 15).getValue(url)
+            assertFalse(result.accepted)
+            assertEquals("blocked: you are banned from this community", result.message)
         }
 }
