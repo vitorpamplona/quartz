@@ -46,7 +46,8 @@ jobs:
       - name: Cache Kotlin/Native toolchain
         uses: ./.github/actions/cache-konan
 
-      # The metadata compiles resolve commonMain against only the deps every target shares,
+      # checkKotlinAbi compares the public API with the dumps in quartz/api/ (AGENTS.md ›
+      # Versioning). The metadata compiles resolve commonMain against only the deps every target shares,
       # which is the Apple classpath: a dependency that reaches the JVM transitively (okio via
       # OkHttp) but is missing for iOS fails here, on Linux, instead of in test-apple. The
       # git-hooks/pre-push hook runs this same list.
@@ -56,7 +57,8 @@ jobs:
             :quartz:verifyKmpPurity \
             :quartz:compileCommonMainKotlinMetadata \
             :quartz:compileAppleMainKotlinMetadata \
-            :quartz:compileAndroidHostTest
+            :quartz:compileAndroidHostTest \
+            :quartz:checkKotlinAbi
 
       - name: Build (gradle)
         run: ./gradlew :quartz:assemble

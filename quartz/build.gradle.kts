@@ -1,6 +1,7 @@
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.SourcesJar
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
@@ -19,6 +20,17 @@ plugins {
 kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
+    // The public API, dumped to quartz/api/ and committed: `checkKotlinAbi` (part of `check`)
+    // fails when the compiled API no longer matches the dump; `updateKotlinAbi` rewrites it. A
+    // removed or changed line in the dump's diff is a break for compiled dependents (marmot-kmp,
+    // cordn-kmp): see AGENTS.md › Versioning. Linux builds the Apple klibs too, so every host
+    // produces the same dump.
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation {
+        // A host that can't build a target keeps that target's part of the committed dump.
+        keepLocallyUnsupportedTargets.set(true)
     }
     jvm {
         compilerOptions {
