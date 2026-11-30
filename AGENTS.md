@@ -124,7 +124,9 @@ Before pushing, the pre-push hook runs `spotlessCheck`, `verifyKmpPurity`, the c
 metadata compiles, `compileAndroidHostTest` (it holds the Android README samples), `checkKotlinAbi`
 and `jvmTest`, the same list as CI's `build` and `test-jvm` jobs. It runs only once
 `installGitHook` has pointed git at `git-hooks/` (cloud setups do it for you); without it, run
-`bash git-hooks/pre-push` yourself before pushing.
+`bash git-hooks/pre-push` yourself before pushing. It takes about 9 minutes in a 4-core cloud
+container (most of it `jvmTest`), near or past a foreground tool call's time limit, so run the
+push, or the hook by hand, as a background command.
 
 A fresh cloud container (any agent) gets JDK 25, the Android SDK, proxy and TLS settings for
 Gradle, the Gradle distribution and the git hooks from `QUARTZ_AGENT_SETUP=1
