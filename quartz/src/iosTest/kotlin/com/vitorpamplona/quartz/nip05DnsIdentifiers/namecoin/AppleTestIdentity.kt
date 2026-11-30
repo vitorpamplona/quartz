@@ -20,7 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin
 
-import com.vitorpamplona.quartz.security.quartz_sec_identity_create_from_pkcs12
+import com.vitorpamplona.quartz.testfixtures.quartz_sec_identity_create_from_pkcs12
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.reinterpret

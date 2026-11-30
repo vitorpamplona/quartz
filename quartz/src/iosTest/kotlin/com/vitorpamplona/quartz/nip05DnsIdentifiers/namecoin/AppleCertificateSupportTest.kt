@@ -20,7 +20,8 @@
  */
 package com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin
 
-import com.vitorpamplona.quartz.security.quartz_sec_trust_create_with_der
+import com.vitorpamplona.quartz.testfixtures.quartz_sec_trust_anchor_der
+import com.vitorpamplona.quartz.testfixtures.quartz_sec_trust_create_with_der
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.reinterpret
@@ -74,16 +75,43 @@ class AppleCertificateSupportTest {
         )
     }
 
+    @Test
+    fun platformTrustedCertificateDoesNotSatisfyAPinnedIpLiteral() {
+        // The anchor stands in for a CA-issued certificate: valid for some name, not the pin.
+        assertTrue(withTrust("localhost", platformTrusted = true) { AppleCertificateSupport.evaluate(it, emptyList()) })
+        assertFalse(
+            withTrust("wrong.example", platformTrusted = true) {
+                AppleCertificateSupport.evaluate(it, listOf(RELAY_TESTLS_BIT_CERT_PEM), verifyHostname = false)
+            },
+        )
+        assertTrue(
+            withTrust("wrong.example", platformTrusted = true) {
+                AppleCertificateSupport.evaluate(it, listOf(AppleTestIdentity.PEM), verifyHostname = false)
+            },
+        )
+    }
+
     private fun withTrust(
         hostname: String,
+        platformTrusted: Boolean = false,
         block: (SecTrustRef) -> Boolean,
     ): Boolean {
         val trust = trustFor(hostname)
+        if (platformTrusted) anchor(trust)
         return try {
             block(trust)
         } finally {
             CFRelease(trust)
         }
+    }
+
+    private fun anchor(trust: SecTrustRef) {
+        val der = assertNotNull(AppleCertificateSupport.derFromPem(AppleTestIdentity.PEM))
+        val anchored =
+            der.usePinned { pinned ->
+                quartz_sec_trust_anchor_der(trust, pinned.addressOf(0).reinterpret(), der.size.toULong())
+            }
+        assertTrue(anchored, "Could not anchor the test certificate")
     }
 
     private fun trustFor(hostname: String): SecTrustRef {

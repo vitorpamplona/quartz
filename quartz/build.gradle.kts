@@ -72,6 +72,11 @@ kotlin {
                     definitionFile.set(project.file("src/nativeInterop/cinterop/$name.def"))
                 }
             }
+            // Loopback SOCKS5 server and Security fixtures: test compilations only, so they
+            // stay out of the published klib and the public API.
+            target.compilations.getByName("test").cinterops.create("appleTestFixtures") {
+                definitionFile.set(project.file("src/nativeInterop/cinterop/appleTestFixtures.def"))
+            }
         }
 
         target.binaries.framework {
@@ -126,6 +131,20 @@ kotlin {
         environment("SIMCTL_CHILD_TEST_RESOURCES_ROOT", rootDir)
     }
 
+    // A non-standalone test run needs its simulator booted already. CI boots one itself; this
+    // boots the test task's device (a name or a UDID) everywhere else, so a plain local
+    // `iosSimulatorArm64Test` works. `simctl boot` fails on a device that is already booted,
+    // so only `bootstatus` decides the outcome.
+    val bootIosTestSimulator =
+        tasks.register<Exec>("bootIosTestSimulator") {
+            group = "verification"
+            description = "Boots the simulator iosSimulatorArm64Test runs on, if it is not booted."
+            val device =
+                tasks.named<KotlinNativeSimulatorTest>("iosSimulatorArm64Test").flatMap { it.device }
+            commandLine("sh", "-c", "xcrun simctl boot \"$1\" 2>/dev/null; xcrun simctl bootstatus \"$1\" -b", "sh")
+            argumentProviders.add(CommandLineArgumentProvider { listOf(device.get()) })
+        }
+
     tasks.named<KotlinNativeSimulatorTest>("iosSimulatorArm64Test") {
         // Standalone simctl children cannot reach trustd (SecTrustEvaluateWithError fails
         // with OSStatus -26276). Run in the simulator's normal launchd session for TLS tests.
@@ -135,6 +154,7 @@ kotlin {
         if (testSimulator.isPresent) {
             device.set(testSimulator)
         }
+        dependsOn(bootIosTestSimulator)
     }
 
     // Enable LLVM optimizations for the linuxX64 test binary only. Added for the

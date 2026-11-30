@@ -156,6 +156,15 @@ class NetworkElectrumXConnectionFactoryTest {
         }
 
     @Test
+    fun directRouteRefusesOnionHost() =
+        runBlocking {
+            assertFailsWith<NamecoinLookupException.ServersUnreachable> {
+                factory.connect(ElectrumxServer("abcdef.onion", 50001, useSsl = false), ElectrumXRoute.Direct, emptyList())
+            }
+            Unit
+        }
+
+    @Test
     fun rejectedTlsHandshakeCapturesCertificateForUserPinning() =
         runBlocking {
             val fixture = LoopbackElectrumXFixture(socks5 = false, tlsIdentity = AppleTestIdentity.create())
