@@ -26,6 +26,7 @@ import com.vitorpamplona.quartz.nip51Lists.interestList.InterestListEvent
 import com.vitorpamplona.quartz.nip51Lists.muteList.MuteListEvent
 import com.vitorpamplona.quartz.nip51Lists.pictureCurationSet.PictureCurationSetEvent
 import com.vitorpamplona.quartz.nip51Lists.relayLists.FavoriteRelayListEvent
+import com.vitorpamplona.quartz.nip51Lists.subscribedMuteSetsList.SubscribedMuteSetsListEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -42,6 +43,7 @@ class ListAddressHintProviderTest {
     private val relaySet = "30002:$b:fast"
     private val interestSet = "30015:$c:cooking"
     private val feed = "31990:$c:feed"
+    private val muteSet = "30029:$c:spam"
 
     private fun algo(
         vararg tags: Array<String>,
@@ -59,6 +61,18 @@ class ListAddressHintProviderTest {
         vararg tags: Array<String>,
         content: String = "",
     ) = FavoriteFollowSetsListEvent(
+        id = "00".repeat(32),
+        pubKey = a,
+        createdAt = 1700000000,
+        tags = arrayOf(*tags),
+        content = content,
+        sig = "00".repeat(64),
+    )
+
+    private fun subscriptions(
+        vararg tags: Array<String>,
+        content: String = "",
+    ) = SubscribedMuteSetsListEvent(
         id = "00".repeat(32),
         pubKey = a,
         createdAt = 1700000000,
@@ -121,6 +135,7 @@ class ListAddressHintProviderTest {
             listOf(
                 algo(arrayOf("a", feed, relay), arrayOf("a", followSet)) to listOf(feed, followSet),
                 follows(arrayOf("a", followSet, relay), arrayOf("a", relaySet)) to listOf(followSet, relaySet),
+                subscriptions(arrayOf("a", muteSet, relay), arrayOf("a", followSet)) to listOf(muteSet, followSet),
                 interests(arrayOf("t", "food"), arrayOf("a", interestSet, relay), arrayOf("a", followSet)) to listOf(interestSet, followSet),
                 relays(arrayOf("relay", "wss://nos.lol/"), arrayOf("a", relaySet, relay), arrayOf("a", followSet)) to listOf(relaySet, followSet),
             )

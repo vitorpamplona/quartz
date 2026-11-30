@@ -33,6 +33,7 @@ import com.vitorpamplona.quartz.nip34Git.patch.GitPatchEvent
 import com.vitorpamplona.quartz.nip51Lists.favoriteFollowSetsList.FavoriteFollowSetsListEvent
 import com.vitorpamplona.quartz.nip51Lists.interestList.InterestListEvent
 import com.vitorpamplona.quartz.nip51Lists.relayLists.FavoriteRelayListEvent
+import com.vitorpamplona.quartz.nip51Lists.subscribedMuteSetsList.SubscribedMuteSetsListEvent
 import com.vitorpamplona.quartz.nip52Calendar.rsvp.CalendarRSVPEvent
 import com.vitorpamplona.quartz.nip58Badges.accepted.AcceptedBadgeSetEvent
 import com.vitorpamplona.quartz.nip58Badges.award.BadgeAwardEvent
@@ -182,6 +183,15 @@ class SemanticLinkMethodsTest {
         assertEquals(validAddressIds, event.favoriteAddressIds())
         assertEquals(validAddressIds, event.linkedAddressIds())
         assertEquals(listOf(followSet), event.publicFavoriteFollowSets().map { it.address.toValue() })
+    }
+
+    @Test
+    fun subscribedMuteSetsLinksEveryKind() {
+        val muteSet = "30029:$pk2:spam"
+        val event = SubscribedMuteSetsListEvent(id, pk1, 1, tags + arrayOf(arrayOf("a", muteSet)), "", sig)
+        assertEquals(validAddressIds + muteSet, event.subscribedAddressIds())
+        assertEquals(validAddressIds + muteSet, event.linkedAddressIds())
+        assertEquals(listOf(muteSet), event.publicSubscribedMuteSets().map { it.address.toValue() })
     }
 
     @Test

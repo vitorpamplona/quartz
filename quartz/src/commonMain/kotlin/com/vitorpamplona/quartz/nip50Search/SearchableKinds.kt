@@ -159,6 +159,7 @@ object SearchableKinds {
             30020, // AuctionEvent
             30023, // LongFormContentEvent
             30024, // LongFormDraftEvent
+            30029, // MuteSetEvent
             30030, // EmojiPackEvent
             30031, // StickerPackEvent
             30040, // PublicationIndexEvent
