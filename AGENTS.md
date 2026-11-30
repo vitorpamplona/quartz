@@ -46,7 +46,8 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     it into their own skills folder; it isn't loaded here). Its `references/` hold the NIP-85 and
     search/store guides dependents need. Update it, and `quartz/CLIENT.md`, when the public API
     changes; `DocSnippetsTest` compiles the code in both, so add a block's code to its sample file.
-  - `quartz/plans/`: design docs, `YYYY-MM-DD-<slug>.md`; finished ones go to `plans/archive/`.
+  - `quartz/plans/`: design docs, `YYYY-MM-DD-<slug>.md`, each with a row in `plans/README.md`
+    (the agent-config check enforces it); finished ones go to `plans/archive/`, row and all.
 - `quartz/src/jvmAndroidTest/kotlin/com/vitorpamplona/quartz/testing/`: the in-process test
   relay (`TestRelay`, `InProcessRelays`, `RelayClientTest`, `SyntheticEvents`, `preload`,
   `collectUntilEose`). Relay-client tests run against it, with no socket and no network.
