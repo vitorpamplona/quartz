@@ -19,3 +19,6 @@ swift/QuartzKitSmoke/QuartzKit.xcframework
 swift/QuartzKitSmoke/.build
 .build
 .swiftpm
+
+# Claude Code worktree isolation (one checkout per subagent).
+.claude/worktrees/

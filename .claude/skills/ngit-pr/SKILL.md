@@ -41,10 +41,10 @@ git remote add nostr nostr://npub1gcxzte5zlkncx26j68ez60fzkvtkm9e0vrwdcvsjakxf9m
 ## The build gate (both paths, every create, revise and merge)
 
 ```bash
-bash git-hooks/pre-push   # spotlessCheck, verifyKmpPurity, the common and Apple metadata compiles, compileAndroidHostTest, jvmTest: CI's build and test-jvm jobs
+bash git-hooks/pre-push   # spotlessCheck, verifyKmpPurity, the common and Apple metadata compiles, compileAndroidHostTest, checkKotlinAbi, jvmTest: CI's build and test-jvm jobs
 ```
 
-`git push` runs that script from `.git/hooks/pre-push` once `./gradlew installGitHook` has copied it there; a fresh clone or web container has none, so run that once per checkout. `ngit send` publishes without a `git push`, so run the script by hand before it. Relay-server or store changes also need `./gradlew :quartz:testAndroidHostTest`, which neither the hook nor CI runs; Apple code runs only in CI's `test-apple` job.
+`git push` runs that script once `./gradlew installGitHook` has pointed git at `git-hooks/` (`git config core.hooksPath`; `tools/agent-hooks/setup-env.sh` does it in cloud containers). Check with `git config core.hooksPath`; if it is empty, run the installer once per clone. `ngit send` publishes without a `git push`, so run the script by hand before it. Relay-server or store changes also need `./gradlew :quartz:testAndroidHostTest`, which neither the hook nor CI runs; Apple code runs only in CI's `test-apple` job.
 
 An ngit merge publishes `main` directly, with no GitHub PR checks, so this gate is the only check it gets before landing. On the GitHub path, merge only once the PR's checks are green.
 
@@ -56,6 +56,19 @@ Branch off `main`, `git push -u "$GH_REMOTE" feat/<slug>`, then
 `gh pr create --repo vitorpamplona/quartz --base main --head feat/<slug>`.
 Revise by pushing more commits to the same branch; review with `gh pr view <n> --repo vitorpamplona/quartz --comments`;
 the maintainer merges with `gh pr merge <n> --merge` (or `--squash`) once `gh pr checks <n>` is green. GitHub is the source of truth here: no three-mains gate. The nostr `main` catches up on the next nostr push or `ngit sync --trust-server` (below).
+
+Where only the REST API works (Claude Code on the web refuses `gh pr …` and GraphQL), the same steps are:
+
+```bash
+gh api repos/vitorpamplona/quartz/pulls -X POST -f base=main -f head=feat/<slug> \
+  -f title='feat: …' -F body=@pr.md                                # create (body from a file)
+gh api repos/vitorpamplona/quartz/pulls/<n>                         # view
+gh api 'repos/vitorpamplona/quartz/issues/<n>/comments?per_page=100' # conversation
+gh api 'repos/vitorpamplona/quartz/pulls/<n>/comments?per_page=100'  # review comments
+gh api "repos/vitorpamplona/quartz/commits/$(git rev-parse HEAD)/check-runs" --jq '.check_runs[] | "\(.name): \(.conclusion)"'
+```
+
+`.github/pull_request_template.md` is the body's layout.
 
 ---
 

@@ -1,7 +1,7 @@
 # Tag patterns in Quartz
 
 `TagArray = Array<Array<String>>` (raw JVM arrays on purpose — see AGENTS.md › Kotlin
-Style on the `fast*` operators). Quartz never passes tags around as `List`s of objects;
+style on the `fast*` operators). Quartz never passes tags around as `List`s of objects;
 each tag type is a small codec class plus extension files.
 
 ## The per-tag file layout

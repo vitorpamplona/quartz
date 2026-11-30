@@ -33,7 +33,7 @@ import kotlin.test.assertFalse
  * Audits the SQLite plan for every relayBench query scenario against a
  * realistic multi-kind, tagged store — the same `EXPLAIN QUERY PLAN`
  * method that caught the `profiles` regression (see
- * `plans/2026-07-04-profiles-query-plan.md`). Prints each scenario's plan
+ * `plans/archive/2026-07-04-profiles-query-plan.md`). Prints each scenario's plan
  * and flags the two shapes that mean "the planner is walking more than it
  * should": a full `SCAN` of `event_headers`/`event_tags`, or a
  * `USE TEMP B-TREE FOR ORDER BY` (an unindexed sort).

@@ -21,10 +21,17 @@ The layout this enforces (see "Agent Configuration" in AGENTS.md):
 - Every path a skill cites resolves: a `references/`, `scripts/` or `assets/`
   path must exist in that skill (or in another skill, for a cross-reference), a
   `.claude/skills/<name>/…` path must exist, and so must any full repo path (one
-  that contains `/src/`). Shorthand like `commons/ui/StringRes.kt` is not checked.
+  that contains `/src/`). Shorthand like `nip01Core/core/Kind.kt` is not checked.
+- Every `<doc>.md › <Section>` a skill cites names a heading of that doc (`AGENTS.md › Rules`,
+  `event-class-anatomy.md › Searchable or not`), and every skill a skill cites ("the `x`
+  skill", a "Related skills:" list) exists. Skills that moved here from Amethyst kept pointers
+  to its sections and skills; this catches the next one.
 - Skills shipped for other projects (`quartz/agent-skill/<name>/`) get the same
   name/description checks, and their links back into this repo (GitHub URLs on
   `main`) must point at files that exist.
+
+- `quartz/plans/README.md` lists every plan (`quartz/plans/*.md` and `archive/*.md`), and every
+  plan it links exists, so agents can find a design by reading the index.
 
 Exit 0 = consistent. Exit 1 = prints every problem found.
 """
@@ -181,6 +188,51 @@ def check_skill_paths(problems, root=SKILLS):
                     problems.append(problem)
 
 
+# `AGENTS.md › Rules`, `event-class-anatomy.md › Searchable or not`: the section ends at
+# punctuation. Docs wrap lines, so whitespace is collapsed before matching.
+SECTION_REF = re.compile(r"`?([\w.-]+\.md)`? › ([^.,;:()\[\]`\"]+)")
+HEADING = re.compile(r"^#+\s+(.*?)\s*$", re.M)
+# `the `x` skill`, ``x` skill`, `skill `x``: a backticked kebab-case name next to "skill".
+SKILL_MENTION = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)+)` skill|skills? `([a-z0-9]+(?:-[a-z0-9]+)+)`")
+RELATED_SKILLS = re.compile(r"Related skills?:(.*?)(?:\n\s*\n|\Z)", re.S)
+BACKTICKED_NAME = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`")
+
+
+def headings_of(path):
+    text = path.read_text(encoding="utf-8")
+    return [re.sub(r"[`*]", "", h).strip().lower() for h in HEADING.findall(text)]
+
+
+def check_skill_cross_references(problems):
+    """Section and skill references in skill docs must name things that exist."""
+    roots = [SKILLS, DISTRIBUTED_SKILLS] if DISTRIBUTED_SKILLS.is_dir() else [SKILLS]
+    skill_dirs = [d for root in roots for d in root.iterdir() if (d / "SKILL.md").is_file()]
+    known_skills = {d.name for d in skill_dirs}
+    for skill in skill_dirs:
+        for doc in sorted(skill.rglob("*.md")):
+            text = re.sub(r"\s+", " ", doc.read_text(encoding="utf-8"))
+            where = doc.relative_to(ROOT)
+            for name, section in SECTION_REF.findall(text):
+                if name == "AGENTS.md":
+                    target = ROOT / "AGENTS.md"
+                else:
+                    target = next(
+                        (c for c in [doc.parent / name, skill / name, skill / "references" / name] if c.is_file()),
+                        None,
+                    )
+                if target is None:
+                    problems.append(f"{where}: cites `{name} › {section.strip()}`, but finds no {name}")
+                    continue
+                cited = section.strip().lower()
+                if not any(cited.startswith(h) for h in headings_of(target) if h):
+                    problems.append(f"{where}: cites `{name} › {section.strip()}`, which is not a heading of {name}")
+            names = {a or b for a, b in SKILL_MENTION.findall(text)}
+            for block in RELATED_SKILLS.findall(doc.read_text(encoding="utf-8")):
+                names.update(BACKTICKED_NAME.findall(block))
+            for name in sorted(names - known_skills):
+                problems.append(f"{where}: cites the `{name}` skill, which is not in .claude/skills/ or quartz/agent-skill/")
+
+
 def check_guidance(problems):
     root_agents = ROOT / "AGENTS.md"
     if not root_agents.is_file():
@@ -207,14 +259,34 @@ def check_guidance(problems):
             problems.append(f"{rel}: must contain only `@AGENTS.md`; put the rules in the AGENTS.md beside it")
 
 
+PLANS = ROOT / "quartz" / "plans"
+
+
+def check_plans_index(problems):
+    index = PLANS / "README.md"
+    if not index.is_file():
+        return
+    links = set(re.findall(r"\]\(([^)#\s]+\.md)\)", index.read_text(encoding="utf-8")))
+    for link in sorted(links):
+        if not (PLANS / link).is_file():
+            problems.append(f"quartz/plans/README.md: links `{link}`, which does not exist")
+    plans = [p for p in PLANS.glob("*.md") if p.name != "README.md"] + list(PLANS.glob("archive/*.md"))
+    for plan in sorted(plans):
+        rel = plan.relative_to(PLANS).as_posix()
+        if rel not in links:
+            problems.append(f"quartz/plans/README.md: no row for `{rel}`; add one (archived plans under Archived)")
+
+
 def main():
     problems = []
     check_skills(problems)
     check_skill_paths(problems)
     check_distributed_skills(problems)
+    check_skill_cross_references(problems)
+    check_plans_index(problems)
     check_guidance(problems)
     if problems:
-        print("Agent configuration is out of sync between Claude Code and Codex:", file=sys.stderr)
+        print("Agent configuration check failed (rules, skills and plans both agents read):", file=sys.stderr)
         for problem in problems:
             print(f"  {problem}", file=sys.stderr)
         print("See 'Agent Configuration' in AGENTS.md.", file=sys.stderr)

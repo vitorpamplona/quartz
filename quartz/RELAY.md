@@ -10,12 +10,14 @@ Both `NostrServer` and `EventStore` implement `AutoCloseable`.
 
 ### 1. Add Dependencies
 
-```kotlin
+```kotlin build.gradle.kts
 dependencies {
-    implementation("io.ktor:ktor-server-core:3.1.1")
-    implementation("io.ktor:ktor-server-netty:3.1.1")
-    implementation("io.ktor:ktor-server-websockets:3.1.1")
-    implementation(project(":quartz"))
+    implementation("io.ktor:ktor-server-core:3.6.2")
+    implementation("io.ktor:ktor-server-netty:3.6.2")
+    implementation("io.ktor:ktor-server-websockets:3.6.2")
+
+    // Quartz, served by Magpie: see the README's Install section for the settings plugin
+    implementation("com.vitorpamplona.quartz:quartz:<version>")
 }
 ```
 
@@ -71,15 +73,27 @@ queue its task (never run it inline) and run tasks one at a time, in order. Sink
 executor get their live frames on the thread that accepted the event, as before.
 
 ```kotlin
-class LoopSessions(private val loop: EventLoop) : FanoutExecutor {
+class LoopSessions(
+    private val loop: EventLoop,
+) : FanoutExecutor {
     override fun execute(task: () -> Unit) = loop.execute(task)
 }
 
-class SocketSink(private val channel: Channel, override val liveExecutor: LoopSessions) : LiveFrameSink {
-    override fun liveEvent(framePrefix: String, body: String) {
+class SocketSink(
+    private val channel: Channel,
+    override val liveExecutor: LoopSessions,
+) : LiveFrameSink {
+    override fun liveEvent(
+        framePrefix: String,
+        body: String,
+    ) {
         // Called on channel.eventLoop(): write directly.
     }
+
     // message/raw still arrive from the engine's coroutines.
+    override fun message(message: Message) {}
+
+    override fun raw(json: String) {}
 }
 ```
 
@@ -104,16 +118,18 @@ val store = EventStore(null)
 Control which indexes are created:
 
 ```kotlin
-val store = EventStore(
-    dbName = "relay-events.db",
-    indexStrategy = DefaultIndexingStrategy(
-        indexEventsByCreatedAtAlone = false,
-        indexTagsByCreatedAtAlone = false,
-        indexTagsWithKindAndPubkey = false,
-        useAndIndexIdOnOrderBy = false,
-        indexFullTextSearch = true,
-    ),
-)
+val store =
+    EventStore(
+        dbName = "relay-events.db",
+        indexStrategy =
+            DefaultIndexingStrategy(
+                indexEventsByCreatedAtAlone = false,
+                indexTagsByCreatedAtAlone = false,
+                indexTagsWithKindAndPubkey = false,
+                useAndIndexIdOnOrderBy = false,
+                indexFullTextSearch = true,
+            ),
+    )
 ```
 
 By default, all single-letter tags with values are indexed. Override `shouldIndex(kind, tag)` for custom behavior. More indexes = faster queries but larger database.
@@ -132,26 +148,34 @@ protocol (challenge/auth, command parsing, policy, `EVENT`/`EOSE`/`CLOSED`
 framing, subscription lifecycle), so there's no hand-written read loop.
 
 ```kotlin
-class SearchEventSource(private val backend: SearchApi) : EventSource {
-    override fun events(ctx: RequestContext, filters: List<Filter>): Flow<Event> = flow {
-        // ctx says who is asking — score/restrict results from their perspective.
-        val viewer = ctx.authenticatedUsers.firstOrNull()
-        filters.forEach { f ->
-            f.search?.let { raw ->
-                val q = SearchQuery.parse(raw)
-                backend.search(q.terms, domain = q.domain, language = q.language, viewer = viewer)
-                    .forEach { emit(it) }
+class SearchEventSource(
+    private val backend: SearchApi,
+) : EventSource {
+    override fun events(
+        ctx: RequestContext,
+        filters: List<Filter>,
+    ): Flow<Event> =
+        flow {
+            // ctx says who is asking — score/restrict results from their perspective.
+            val viewer = ctx.authenticatedUsers.firstOrNull()
+            filters.forEach { f ->
+                f.search?.let { raw ->
+                    val q = SearchQuery.parse(raw)
+                    backend
+                        .search(q.terms, domain = q.domain, language = q.language, viewer = viewer)
+                        .forEach { emit(it) }
+                }
             }
         }
-    }
     // COUNT defaults to counting events(); override for a cheaper backend count.
 }
 
 fun main() {
-    val server = EventSourceServer(
-        source = SearchEventSource(searchApi),
-        policyBuilder = { VerifyPolicy + FullAuthPolicy(relay) }, // optional NIP-42 gating
-    )
+    val server =
+        EventSourceServer(
+            source = SearchEventSource(searchApi),
+            policyBuilder = { VerifyPolicy + FullAuthPolicy(relay) }, // optional NIP-42 gating
+        )
 
     embeddedServer(Netty, port = 7777) {
         install(WebSockets)
@@ -192,15 +216,23 @@ working through `queryRaw` as before; to move it onto the cheaper path, implemen
 `LiveSubscription`'s replay for the stored ones:
 
 ```kotlin
-override fun openSubscription(ctx: RequestContext, filters: List<Filter>, onLive: LiveListener): LiveSubscription {
+override fun openSubscription(
+    ctx: RequestContext,
+    filters: List<Filter>,
+    onLive: LiveListener,
+): LiveSubscription {
     val inner = store.openSubscription(ctx, filters) { event, body -> if (admits(event)) onLive.onLive(event, body) }
     return object : LiveSubscription by inner {
-        override suspend fun replayRaw(onEachStored: (RawEvent) -> Unit, onEose: () -> Unit) =
-            timed { inner.replayRaw(onEachStored, onEose) }
+        override suspend fun replayRaw(
+            onEachStored: (RawEvent) -> Unit,
+            onEose: () -> Unit,
+        ) = timed { inner.replayRaw(onEachStored, onEose) }
 
         // The path for sessions whose policy screens events: gate it too.
-        override suspend fun replay(onEach: (Event) -> Unit, onEose: () -> Unit) =
-            timed { inner.replay(onEach, onEose) }
+        override suspend fun replay(
+            onEach: (Event) -> Unit,
+            onEose: () -> Unit,
+        ) = timed { inner.replay(onEach, onEose) }
     }
 }
 ```
@@ -262,12 +294,13 @@ val server = NostrServer(store, policyBuilder = { EmptyPolicy })
 **`FullAuthPolicy`** — Requires NIP-42 authentication before accepting any command.
 
 ```kotlin
-val server = NostrServer(
-    store = store,
-    policyBuilder = {
-        VerifyPolicy + FullAuthPolicy(relay = "wss://myrelay.example.com/".normalizeRelayUrl()!!)
-    },
-)
+val server =
+    NostrServer(
+        store = store,
+        policyBuilder = {
+            VerifyPolicy + FullAuthPolicy(relay = "wss://myrelay.example.com/".normalizeRelayUrl())
+        },
+    )
 ```
 
 Always stack it after `VerifyPolicy` (or `VerifyAuthOnlyPolicy` with `parallelVerify`).
@@ -288,12 +321,13 @@ same address.
 Chain policies with `+` or `PolicyStack`. All must approve; first rejection wins.
 
 ```kotlin
-val server = NostrServer(
-    store = store,
-    policyBuilder = {
-        VerifyPolicy + FullAuthPolicy(relay = "wss://myrelay.example.com/".normalizeRelayUrl()!!)
-    },
-)
+val server =
+    NostrServer(
+        store = store,
+        policyBuilder = {
+            VerifyPolicy + FullAuthPolicy(relay = "wss://myrelay.example.com/".normalizeRelayUrl())
+        },
+    )
 ```
 
 ### Writing a Custom Policy
@@ -304,8 +338,10 @@ Implement `IRelayPolicy`:
 class KindWhitelistPolicy(
     private val allowedKinds: Set<Int>,
 ) : IRelayPolicy {
-
-    override fun onConnect(send: (Message) -> Unit) { }
+    override fun onConnect(
+        scope: RequestContext,
+        send: (Message) -> Unit,
+    ) { }
 
     override fun accept(cmd: EventCmd): PolicyResult<EventCmd> =
         if (cmd.event.kind in allowedKinds) {
@@ -315,7 +351,9 @@ class KindWhitelistPolicy(
         }
 
     override fun accept(cmd: ReqCmd) = PolicyResult.Accepted(cmd)
+
     override fun accept(cmd: CountCmd) = PolicyResult.Accepted(cmd)
+
     override fun accept(cmd: AuthCmd) = PolicyResult.Accepted(cmd)
 }
 ```
@@ -323,12 +361,13 @@ class KindWhitelistPolicy(
 Use it:
 
 ```kotlin
-val server = NostrServer(
-    store = store,
-    policyBuilder = {
-        VerifyPolicy + KindWhitelistPolicy(allowedKinds = setOf(0, 1, 3, 7, 30023))
-    },
-)
+val server =
+    NostrServer(
+        store = store,
+        policyBuilder = {
+            VerifyPolicy + KindWhitelistPolicy(allowedKinds = setOf(0, 1, 3, 7, 30023))
+        },
+    )
 ```
 
 ## NIP-50 Search Queries
@@ -341,8 +380,8 @@ have to re-parse the string. Unknown extensions are preserved and readable via
 
 ```kotlin
 val q = SearchQuery.parse(filter.search) // "best apps domain:example.com nsfw:false"
-q.terms        // "best apps"
-q.domain       // "example.com"
+q.terms // "best apps"
+q.domain // "example.com"
 q.nsfwIncluded // false  (NIP-50 default is true when the token is absent)
 ```
 
@@ -427,7 +466,7 @@ override fun accept(cmd: ReqCmd): PolicyResult<ReqCmd> {
 for the mapper directly:
 
 ```kotlin
-val cmd = Command.fromJson(text)   // ["REQ", "sub", {...}] -> ReqCmd
+val cmd = Command.fromJson(text) // ["REQ", "sub", {...}] -> ReqCmd
 val json = EoseMessage("sub").toJson()
 val msg = Message.fromJson(json)
 ```
@@ -446,27 +485,27 @@ MachineReadablePrefix.parse("rate-limited: slow down") // -> RATE_LIMITED
 ```kotlin
 @OptIn(ExperimentalCoroutinesApi::class)
 class MyRelayTest {
-
     @Test
-    fun clientCanPublishAndSubscribe() = runTest {
-        val dispatcher = UnconfinedTestDispatcher(testScheduler)
+    fun clientCanPublishAndSubscribe() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
 
-        NostrServer(
-            store = EventStore(null),
-            policyBuilder = { EmptyPolicy },
-            parentContext = dispatcher,
-        ).use { server ->
-            val messages = mutableListOf<String>()
-            val session = server.connect { messages.add(it) }
+            NostrServer(
+                store = EventStore(null),
+                policyBuilder = { EmptyPolicy },
+                parentContext = dispatcher,
+            ).use { server ->
+                val messages = mutableListOf<String>()
+                val session = server.connect { messages.add(it) }
 
-            session.receive("""["EVENT",{"id":"${"0".repeat(64)}","pubkey":"${"a".repeat(64)}","created_at":1000,"kind":1,"tags":[],"content":"hello","sig":"${"b".repeat(128)}"}]""")
-            assertTrue(messages.any { it.contains("OK") })
+                session.receive("""["EVENT",{"id":"${"0".repeat(64)}","pubkey":"${"a".repeat(64)}","created_at":1000,"kind":1,"tags":[],"content":"hello","sig":"${"b".repeat(128)}"}]""")
+                assertTrue(messages.any { it.contains("OK") })
 
-            session.receive("""["REQ","sub1",{"kinds":[1]}]""")
-            assertTrue(messages.any { it.contains("EVENT") })
-            assertTrue(messages.any { it.contains("EOSE") })
+                session.receive("""["REQ","sub1",{"kinds":[1]}]""")
+                assertTrue(messages.any { it.contains("EVENT") })
+                assertTrue(messages.any { it.contains("EOSE") })
+            }
         }
-    }
 }
 ```
 
@@ -498,16 +537,17 @@ Pass it to the server and every limit is enforced; call `toNip11Limitation()`
 and the *same* numbers are advertised in your NIP-11 document — they can't drift.
 
 ```kotlin
-val limits = RelayLimits(
-    maxMessageLength = 65_536,
-    maxSubscriptions = 20,
-    maxFilters = 10,
-    maxLimit = 500,
-    maxContentLength = 8_196,
-    maxEventTags = 2_000,
-    createdAtUpperLimit = TimeUtils.now() + 900,
-    authRequired = true,
-)
+val limits =
+    RelayLimits(
+        maxMessageLength = 65_536,
+        maxSubscriptions = 20,
+        maxFilters = 10,
+        maxLimit = 500,
+        maxContentLength = 8_196,
+        maxEventTags = 2_000,
+        createdAtUpperLimit = TimeUtils.now() + 900,
+        authRequired = true,
+    )
 
 val server = NostrServer(store, policyBuilder = { VerifyPolicy + FullAuthPolicy(relay) }, limits = limits)
 ```
@@ -581,11 +621,12 @@ Build a `Nip11RelayInformation`, fold in the same `limits`, and serve it at the
 relay root with the NIP-11 media type:
 
 ```kotlin
-val info = Nip11RelayInformation(
-    name = "My Relay",
-    supported_nips = listOf("1", "11", "42", "45"),
-    limitation = server.limits?.toNip11Limitation(),
-)
+val info =
+    Nip11RelayInformation(
+        name = "My Relay",
+        supported_nips = listOf("1", "11", "42", "45"),
+        limitation = server.limits?.toNip11Limitation(),
+    )
 
 // Ktor: answer GET / when the client asks for application/nostr+json
 get("/") {
@@ -605,10 +646,13 @@ mergeable HyperLogLog estimate instead — for the six canonical NIP-45 queries
 into an `HllBuilder` and return its `CountResult`:
 
 ```kotlin
-override suspend fun countResult(ctx: RequestContext, filters: List<Filter>): CountResult {
+override suspend fun countResult(
+    ctx: RequestContext,
+    filters: List<Filter>,
+): CountResult {
     val filter = filters.first()
     val hll = HyperLogLog.builderFor(filter) ?: return CountResult(count(ctx, filters))
-    store.query(filter) { event -> hll.add(event.pubKey) }
+    store.query<Event>(filter) { event -> hll.add(event.pubKey) }
     return hll.toCountResult() // count = estimate, approximate = true, hll = registers
 }
 ```
@@ -629,7 +673,7 @@ and a stranger, or a stale, forged or misbound token, is refused before a byte i
 val handler = Nip86HttpHandler(Nip86Server(banStore, info, purge, admins), "https://relay.example.com/")
 
 handler.preauthorize(authorization)?.let { refusal -> return respond(refusal) } // 401 / 403
-val body = readBodyAtMost(handler.maxBodyBytes)                                    // the adapter bounds the read
+val body = readBodyAtMost(handler.maxBodyBytes) // the adapter bounds the read
 respond(handler.handle(authorization, body))
 ```
 
@@ -653,13 +697,16 @@ callbacks), so you can correlate the open/close of the same connection in logs
 and metrics:
 
 ```kotlin
-val server = NostrServer(
-    store = store,
-    listener = object : RelayServerListener {
-        override fun onConnect(connectionId: Long) = metrics.connections.inc()
-        override fun onDisconnect(connectionId: Long) = metrics.connections.dec()
-    },
-)
+val server =
+    NostrServer(
+        store = store,
+        listener =
+            object : RelayServerListener {
+                override fun onConnect(connectionId: Long) = metrics.connections.inc()
+
+                override fun onDisconnect(connectionId: Long) = metrics.connections.dec()
+            },
+    )
 server.activeConnections // Long, current count
 ```
 

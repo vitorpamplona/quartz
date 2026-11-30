@@ -24,12 +24,12 @@ Quartz provides a complete, transport-agnostic client engine:
 
 In your `build.gradle.kts`:
 
-```kotlin
+```kotlin build.gradle.kts
 dependencies {
     // Ktor WebSocket client
-    implementation("io.ktor:ktor-client-core:3.1.1")
-    implementation("io.ktor:ktor-client-cio:3.1.1")
-    implementation("io.ktor:ktor-client-websockets:3.1.1")
+    implementation("io.ktor:ktor-client-core:3.6.2")
+    implementation("io.ktor:ktor-client-cio:3.6.2")
+    implementation("io.ktor:ktor-client-websockets:3.6.2")
 
     // Quartz, served by Magpie: see the README's Install section for the settings plugin
     implementation("com.vitorpamplona.quartz:quartz:<version>")
@@ -38,28 +38,48 @@ dependencies {
 
 ### 2. Implement the Ktor WebSocket Transport
 
-Quartz uses two interfaces for WebSocket connectivity:
+Quartz uses three interfaces for WebSocket connectivity (abridged: see `relay/sockets/` for the
+optional members with defaults):
 
 ```kotlin
 // WebSocket — a single connection to a relay
 interface WebSocket {
     fun needsReconnect(): Boolean
+
     fun connect()
+
     fun disconnect()
+
     fun send(msg: String): Boolean
 }
 
 // WebsocketBuilder — factory that creates WebSocket instances
 interface WebsocketBuilder {
-    fun build(url: NormalizedRelayUrl, out: WebSocketListener): WebSocket
+    fun build(
+        url: NormalizedRelayUrl,
+        out: WebSocketListener,
+    ): WebSocket
 }
 
 // WebSocketListener — callbacks from the transport layer
 interface WebSocketListener {
-    fun onOpen(pingMillis: Int, compression: Boolean)
-    fun onMessage(text: String)          // must deliver messages in order
-    fun onClosed(code: Int, reason: String)
-    fun onFailure(t: Throwable, code: Int?, response: String?)
+    fun onOpen(
+        pingMillis: Int,
+        compression: Boolean,
+    )
+
+    suspend fun onMessage(text: String) // must deliver messages in order
+
+    fun onClosed(
+        code: Int,
+        reason: String,
+    )
+
+    fun onFailure(
+        t: Throwable,
+        code: Int?,
+        response: String?,
+    )
 }
 ```
 
@@ -70,11 +90,18 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocket
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
-import io.ktor.client.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.websocket.*
-import io.ktor.websocket.*
-import kotlinx.coroutines.*
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
+import io.ktor.client.plugins.websocket.webSocket
+import io.ktor.websocket.Frame
+import io.ktor.websocket.readText
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 class KtorWebSocket(
     private val url: NormalizedRelayUrl,
@@ -88,33 +115,34 @@ class KtorWebSocket(
     override fun needsReconnect() = session == null
 
     override fun connect() {
-        job = scope.launch {
-            try {
-                client.webSocket(url.url) {
-                    session = this
-                    out.onOpen(0, false)
+        job =
+            scope.launch {
+                try {
+                    client.webSocket(url.url) {
+                        session = this
+                        out.onOpen(0, false)
 
-                    try {
-                        for (frame in incoming) {
-                            if (frame is Frame.Text) {
-                                out.onMessage(frame.readText())
+                        try {
+                            for (frame in incoming) {
+                                if (frame is Frame.Text) {
+                                    out.onMessage(frame.readText())
+                                }
                             }
+                        } finally {
+                            val reason = closeReason.await()
+                            session = null
+                            out.onClosed(
+                                reason?.code?.toInt() ?: 1000,
+                                reason?.message ?: "Connection closed",
+                            )
                         }
-                    } finally {
-                        val reason = closeReason.await()
-                        session = null
-                        out.onClosed(
-                            reason?.code?.toInt() ?: 1000,
-                            reason?.message ?: "Connection closed",
-                        )
                     }
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    session = null
+                    out.onFailure(e, null, e.message)
                 }
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                session = null
-                out.onFailure(e, null, e.message)
             }
-        }
     }
 
     override fun disconnect() {
@@ -152,46 +180,56 @@ The simplest way to receive events — `subscribeAsFlow` returns a `Flow<List<Ev
 import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.subscribeAsFlow
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
-import io.ktor.client.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.websocket.*
-import kotlinx.coroutines.*
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.websocket.WebSockets
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
-fun main() = runBlocking {
-    // 1. Create the Ktor HTTP client with WebSocket support
-    val httpClient = HttpClient(CIO) {
-        install(WebSockets)
-    }
-
-    // 2. Create the NostrClient
-    val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    val client = NostrClient(KtorWebSocket.Builder(httpClient), scope)
-
-    // 3. Subscribe to text notes (kind 1) from a relay
-    val flow = client.subscribeAsFlow(
-        relay = "wss://nos.lol",
-        filter = Filter(kinds = listOf(1), limit = 20),
-    )
-
-    // 4. Collect events as they arrive
-    val job = launch {
-        flow.collect { events ->
-            println("Got ${events.size} events so far")
-            events.forEach { event ->
-                println("  [${event.pubKey.take(8)}...] ${event.content.take(80)}")
+fun main() =
+    runBlocking {
+        // 1. Create the Ktor HTTP client with WebSocket support
+        val httpClient =
+            HttpClient(CIO) {
+                install(WebSockets)
             }
-        }
+
+        // 2. Create the NostrClient
+        val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        val client = NostrClient(KtorWebSocket.Builder(httpClient), scope)
+
+        // 3. Subscribe to text notes (kind 1) from a relay
+        val flow =
+            client.subscribeAsFlow(
+                relay = "wss://nos.lol",
+                filter = Filter(kinds = listOf(1), limit = 20),
+            )
+
+        // 4. Collect events as they arrive
+        val job =
+            launch {
+                flow.collect { events ->
+                    println("Got ${events.size} events so far")
+                    events.forEach { event ->
+                        println("  [${event.pubKey.take(8)}...] ${event.content.take(80)}")
+                    }
+                }
+            }
+
+        // Let it run for 10 seconds
+        delay(10_000)
+        job.cancel()
+
+        // 5. Clean up
+        client.disconnect()
+        scope.cancel()
+        httpClient.close()
     }
-
-    // Let it run for 10 seconds
-    delay(10_000)
-    job.cancel()
-
-    // 5. Clean up
-    client.disconnect()
-    scope.cancel()
-    httpClient.close()
-}
 ```
 
 ### 4. Subscribe to Events (Callback API)
@@ -205,48 +243,63 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.SubscriptionListener
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
-import kotlinx.coroutines.*
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.websocket.WebSockets
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 
-fun main() = runBlocking {
-    val httpClient = HttpClient(CIO) { install(WebSockets) }
-    val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    val client = NostrClient(KtorWebSocket.Builder(httpClient), scope)
+fun main() =
+    runBlocking {
+        val httpClient = HttpClient(CIO) { install(WebSockets) }
+        val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        val client = NostrClient(KtorWebSocket.Builder(httpClient), scope)
 
-    // Define a listener for subscription events
-    val listener = object : SubscriptionListener {
-        override fun onEvent(
-            event: Event,
-            isLive: Boolean,
-            relay: NormalizedRelayUrl,
-            forFilters: List<Filter>?,
-        ) {
-            val label = if (isLive) "LIVE" else "STORED"
-            println("[$label] ${event.pubKey.take(8)}...: ${event.content.take(80)}")
-        }
+        // Define a listener for subscription events
+        val listener =
+            object : SubscriptionListener {
+                override suspend fun onEvent(
+                    event: Event,
+                    isLive: Boolean,
+                    relay: NormalizedRelayUrl,
+                    forFilters: List<Filter>?,
+                ) {
+                    val label = if (isLive) "LIVE" else "STORED"
+                    println("[$label] ${event.pubKey.take(8)}...: ${event.content.take(80)}")
+                }
 
-        override fun onEose(relay: NormalizedRelayUrl, forFilters: List<Filter>?) {
-            println("--- End of stored events from $relay ---")
-        }
+                override fun onEose(
+                    relay: NormalizedRelayUrl,
+                    forFilters: List<Filter>?,
+                ) {
+                    println("--- End of stored events from $relay ---")
+                }
+            }
+
+        // Build filters per relay
+        val filters =
+            mapOf(
+                RelayUrlNormalizer.normalize("wss://nos.lol") to
+                    listOf(
+                        Filter(kinds = listOf(1), limit = 50),
+                    ),
+            )
+
+        // Subscribe
+        client.subscribe("my-feed", filters, listener)
+
+        delay(15_000)
+
+        // Unsubscribe and clean up
+        client.unsubscribe("my-feed")
+        client.disconnect()
+        scope.cancel()
+        httpClient.close()
     }
-
-    // Build filters per relay
-    val filters = mapOf(
-        RelayUrlNormalizer.normalize("wss://nos.lol") to listOf(
-            Filter(kinds = listOf(1), limit = 50),
-        ),
-    )
-
-    // Subscribe
-    client.subscribe("my-feed", filters, listener)
-
-    delay(15_000)
-
-    // Unsubscribe and clean up
-    client.unsubscribe("my-feed")
-    client.disconnect()
-    scope.cancel()
-    httpClient.close()
-}
 ```
 
 A listener can also override `filtersForSync(relay, filters)`. The pool calls it each time it
@@ -314,37 +367,47 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.publishAndCon
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.normalizeRelayUrl
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
-import kotlinx.coroutines.*
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.websocket.WebSockets
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 
-fun main() = runBlocking {
-    val httpClient = HttpClient(CIO) { install(WebSockets) }
-    val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    val client = NostrClient(KtorWebSocket.Builder(httpClient), scope)
+fun main() =
+    runBlocking {
+        val httpClient = HttpClient(CIO) { install(WebSockets) }
+        val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        val client = NostrClient(KtorWebSocket.Builder(httpClient), scope)
 
-    // 1. Create a key pair (generates random keys)
-    val signer = NostrSignerInternal(KeyPair())
-    println("Public key: ${signer.pubKey}")
+        // 1. Create a key pair (generates random keys)
+        val signer = NostrSignerInternal(KeyPair())
+        println("Public key: ${signer.pubKey}")
 
-    // 2. Build and sign a text note (kind 1)
-    val event = signer.sign(TextNoteEvent.build("Hello from Quartz!"))
-    println("Event ID: ${event.id}")
+        // 2. Build and sign a text note (kind 1)
+        val event = signer.sign(TextNoteEvent.build("Hello from Quartz!"))
+        println("Event ID: ${event.id}")
 
-    // 3. Publish and wait for relay confirmation
-    val accepted = client.publishAndConfirm(
-        event = event,
-        relayList = setOf(
-            "wss://nos.lol".normalizeRelayUrl(),
-            "wss://relay.damus.io".normalizeRelayUrl(),
-        ),
-    )
+        // 3. Publish and wait for relay confirmation
+        val accepted =
+            client.publishAndConfirm(
+                event = event,
+                relayList =
+                    setOf(
+                        "wss://nos.lol".normalizeRelayUrl(),
+                        "wss://relay.damus.io".normalizeRelayUrl(),
+                    ),
+            )
 
-    println("Published: $accepted")
+        println("Published: $accepted")
 
-    // 4. Clean up
-    client.disconnect()
-    scope.cancel()
-    httpClient.close()
-}
+        // 4. Clean up
+        client.disconnect()
+        scope.cancel()
+        httpClient.close()
+    }
 ```
 
 Every event class has a `build(...)` like `TextNoteEvent.build`: it returns an unsigned template
@@ -383,10 +446,12 @@ each verdict to a callback as it lands, with one listener for the whole stream:
 
 ```kotlin
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.publishStream
+import kotlinx.coroutines.flow.asFlow
 
-val result = client.publishStream(relay, events.asFlow(), maxInFlight = 1024) { event, ok ->
-    if (!ok.accepted) println("${event.id}: ${ok.message}")
-}
+val result =
+    client.publishStream(relay, events.asFlow(), maxInFlight = 1024) { event, ok ->
+        if (!ok.accepted) println("${event.id}: ${ok.message}")
+    }
 println("${result.answered} answered, ${result.unanswered} unanswered, stalled=${result.stalled}")
 ```
 
@@ -437,6 +502,7 @@ import them by name:
 
 ```kotlin
 import com.vitorpamplona.quartz.nip01Core.metadata.MetadataEvent
+import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.PagedFetchResult
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.count
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.fetchAll
@@ -445,7 +511,10 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.fetchFirst
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.normalizeRelayUrl
 
-suspend fun readExamples(client: NostrClient, pubkey: String) {
+suspend fun readExamples(
+    client: NostrClient,
+    pubkey: String,
+) {
     // Every event matching the filter, deduped by id, until EOSE.
     val notes = client.fetchAll("wss://nos.lol", Filter(kinds = listOf(1), authors = listOf(pubkey), limit = 50))
 
@@ -603,9 +672,10 @@ Filter(kinds = listOf(1), limit = 20)
 // Metadata for specific authors
 Filter(
     kinds = listOf(0),
-    authors = listOf(
-        "32e1827635450ebb3c5a7d12c1f8e7b2b514439ac10a67eef3d9fd9c5c68e245",
-    ),
+    authors =
+        listOf(
+            "32e1827635450ebb3c5a7d12c1f8e7b2b514439ac10a67eef3d9fd9c5c68e245",
+        ),
 )
 
 // Events since a timestamp
@@ -641,10 +711,10 @@ Filter(kinds = listOf(1), search = "bitcoin", limit = 10)
 val keyPair = KeyPair()
 
 // Import an existing private key (32 bytes)
-val keyPair = KeyPair(privKey = hexToByteArray("your-64-char-hex-private-key"))
+val imported = KeyPair(privKey = "your-64-char-hex-private-key".hexToByteArray())
 
 // Read-only (public key only, cannot sign)
-val keyPair = KeyPair(pubKey = hexToByteArray("your-64-char-hex-public-key"))
+val readOnly = KeyPair(pubKey = "your-64-char-hex-public-key".hexToByteArray())
 
 // Create a signer for signing events
 val signer = NostrSignerInternal(keyPair)
@@ -674,14 +744,17 @@ Common event kinds you'll work with:
 Subscribe to different filters on different relays:
 
 ```kotlin
-val filters = mapOf(
-    RelayUrlNormalizer.normalize("wss://nos.lol") to listOf(
-        Filter(kinds = listOf(1), limit = 50),
-    ),
-    RelayUrlNormalizer.normalize("wss://relay.damus.io") to listOf(
-        Filter(kinds = listOf(0, 3), authors = listOf(myPubKey)),
-    ),
-)
+val filters =
+    mapOf(
+        RelayUrlNormalizer.normalize("wss://nos.lol") to
+            listOf(
+                Filter(kinds = listOf(1), limit = 50),
+            ),
+        RelayUrlNormalizer.normalize("wss://relay.damus.io") to
+            listOf(
+                Filter(kinds = listOf(0, 3), authors = listOf(myPubKey)),
+            ),
+    )
 
 client.subscribe("multi-relay-feed", filters, listener)
 ```
@@ -691,13 +764,16 @@ client.subscribe("multi-relay-feed", filters, listener)
 Quartz ships with a built-in OkHttp WebSocket implementation for JVM/Android:
 
 ```kotlin
+import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.BasicOkHttpWebSocket
 import okhttp3.OkHttpClient
 
-val httpClient = OkHttpClient.Builder()
-    .followRedirects(true)
-    .followSslRedirects(true)
-    .build()
+val httpClient =
+    OkHttpClient
+        .Builder()
+        .followRedirects(true)
+        .followSslRedirects(true)
+        .build()
 
 val socketBuilder = BasicOkHttpWebSocket.Builder { url -> httpClient }
 val client = NostrClient(socketBuilder, scope)
@@ -712,15 +788,22 @@ reconnect resolves nothing, and its default `BoundedDns` asks at most 64 names a
 resolver handed one lookup per relay in the same instant drops a share of them.
 
 ```kotlin
+import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.BasicOkHttpWebSocket
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.SurgeDns
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 
-val fleetHttpClient = OkHttpClient.Builder()
-    .dispatcher(Dispatcher().apply { maxRequests = 4096; maxRequestsPerHost = 20 })
-    .dns(SurgeDns())
-    .build()
+val fleetHttpClient =
+    OkHttpClient
+        .Builder()
+        .dispatcher(
+            Dispatcher().apply {
+                maxRequests = 4096
+                maxRequestsPerHost = 20
+            },
+        ).dns(SurgeDns())
+        .build()
 
 val fleetClient = NostrClient(BasicOkHttpWebSocket.Builder { fleetHttpClient }, scope)
 ```
@@ -775,35 +858,42 @@ decoder.knownEvents = KnownEventLookup { id -> appEvents[id] }
 import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.subscribeAsFlow
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
-import io.ktor.client.*
-import io.ktor.client.engine.cio.*
-import io.ktor.client.plugins.websocket.*
-import kotlinx.coroutines.*
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.websocket.WebSockets
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.runBlocking
 
-fun main() = runBlocking {
-    val httpClient = HttpClient(CIO) { install(WebSockets) }
-    val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    val client = NostrClient(KtorWebSocket.Builder(httpClient), scope)
+fun main() =
+    runBlocking {
+        val httpClient = HttpClient(CIO) { install(WebSockets) }
+        val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        val client = NostrClient(KtorWebSocket.Builder(httpClient), scope)
 
-    println("Connecting to relay...")
+        println("Connecting to relay...")
 
-    client.subscribeAsFlow(
-        relay = "wss://nos.lol",
-        filter = Filter(kinds = listOf(1), limit = 10),
-    ).take(1).collect { events ->
-        println("\n=== Latest ${events.size} text notes ===\n")
-        events.forEach { event ->
-            println("Author:  ${event.pubKey.take(16)}...")
-            println("Content: ${event.content.take(120)}")
-            println("---")
-        }
+        client
+            .subscribeAsFlow(
+                relay = "wss://nos.lol",
+                filter = Filter(kinds = listOf(1), limit = 10),
+            ).take(1)
+            .collect { events ->
+                println("\n=== Latest ${events.size} text notes ===\n")
+                events.forEach { event ->
+                    println("Author:  ${event.pubKey.take(16)}...")
+                    println("Content: ${event.content.take(120)}")
+                    println("---")
+                }
+            }
+
+        client.disconnect()
+        scope.cancel()
+        httpClient.close()
     }
-
-    client.disconnect()
-    scope.cancel()
-    httpClient.close()
-}
 ```
 
 ## Key Source Files

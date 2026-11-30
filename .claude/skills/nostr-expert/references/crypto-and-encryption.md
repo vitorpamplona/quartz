@@ -12,7 +12,9 @@
 | `EventExt.kt` | `Event.generateId()`, `verifyId()`, `verifySignature()`, `verify()`, `checkSignature()` |
 
 App code signs through a `NostrSigner` (`signer.sign(template)`), never `Nip01Crypto`
-directly, so NIP-46 and NIP-55 signers keep working — see the `auth-signers` skill.
+directly, so NIP-46 and NIP-55 signers keep working (`nip01Core/signers/NostrSigner.kt`:
+`NostrSignerInternal` holds a local key, NIP-46's `NostrSignerRemote` and NIP-55's
+`NostrSignerExternal` implement the same interface).
 
 `utils/Secp256k1Instance.kt` is a plain common `object` over secp256k1-kmp
 (`signSchnorr`, `verifySchnorr`, `compressedPubKeyFor`, tweaks); the platform binding

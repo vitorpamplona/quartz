@@ -21,6 +21,7 @@ TASKS=(
     :quartz:compileCommonMainKotlinMetadata
     :quartz:compileAppleMainKotlinMetadata
     :quartz:compileAndroidHostTest
+    :quartz:checkKotlinAbi
     :quartz:jvmTest
 )
 

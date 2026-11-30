@@ -1,9 +1,8 @@
 # LargeCache
 
 `quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/cache/LargeCache.kt` —
-`expect class LargeCache<K, V>()` implementing `ICacheOperations<K, V>`. It is the store
-behind `LocalCache` (`commons/.../model/cache/`: `notes`, `addressables`, `users`);
-see the `account-state` skill for how `LocalCache` uses it.
+`expect class LargeCache<K, V>()` implementing `ICacheOperations<K, V>`. Amethyst's
+`LocalCache` (in Amethyst's `commons` module: `notes`, `addressables`, `users`) is built on it.
 
 Actuals:
 

@@ -9,6 +9,7 @@ holds what is specific to Claude Code.
 - **Hooks** (`.claude/settings.json`): before any `git push` or PR tool call, the
   shared scripts in `tools/agent-hooks/` run spotless and the agent-config check, and
   block the call on failure. A Stop hook runs `./gradlew spotlessApply` when Kotlin
-  files changed. `session-start.sh` sets up proxy, SSL, the Android SDK and the
-  Kotlin/Native toolchain on Claude Code on the web.
+  files changed. On Claude Code on the web,
+  `session-start.sh` runs the shared `tools/agent-hooks/setup-env.sh` (proxy, TLS, JDK 25, the
+  Android SDK, the Gradle distribution, `core.hooksPath`) and exports its env vars to the session.
 - **Skills** load from `.claude/skills/`; each one is also invocable as `/<name>`.

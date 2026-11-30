@@ -1,6 +1,7 @@
 # Appendix: every Quartz event class, and what its references mean
 
-Companion to [`2026-09-29-graph-link-vocabulary.md`](2026-09-29-graph-link-vocabulary.md).
+Companion to the design draft [`quartz/plans/2026-09-29-graph-link-vocabulary.md`](../../../../quartz/plans/2026-09-29-graph-link-vocabulary.md).
+It lives with the skill because every new event class adds a row here (`event-class-anatomy.md`).
 Generated 2026-09-29 from `utils/EventFactory.kt`: **410 classes**, each read against its tags,
 its tag parsers and its NIP (or, for Quartz-only families, its package docs). **340** carry
 references; **70** carry none (they get only `AUTHOR`, and `ADDRESS` when addressable).

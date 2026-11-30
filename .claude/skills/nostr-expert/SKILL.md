@@ -6,10 +6,10 @@ description: Quartz Nostr code: adding or fixing an event class (tags/ codecs, T
 # Nostr in Quartz
 
 Quartz (`quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/`) has one package per
-NIP — about 95 `nipXX<Name>/` directories (hex ids too: `nip5aStaticWebsites`,
+NIP — `nipXX<Name>/` directories (hex ids too: `nip5aStaticWebsites`,
 `nipB7Blossom`, `nipXX…` for unnumbered drafts) — plus `experimental/` and the non-NIP
 protocol families (`marmot/`, `concord/`, `contextvm/`, `buzz/`, …)
-listed in AGENTS.md › Project Overview. `references/nip-catalog.md` maps every package
+listed at the top of AGENTS.md. `references/nip-catalog.md` maps every package
 to its event classes and kinds.
 
 ## Look up a NIP
@@ -32,7 +32,9 @@ registration with the test that enforces it. `scripts/event-pattern-audit.py <pa
 classes that drift from it; fix what it lists in the package you touch.
 
 Every event class has `const val KIND` and a companion `build(...)` returning an unsigned
-`EventTemplate<T>`; a `NostrSigner` signs it (see `auth-signers`).
+`EventTemplate<T>`; a `NostrSigner` signs it (`nip01Core/signers/NostrSigner.kt`:
+`NostrSignerInternal` holds a local key; NIP-46's `NostrSignerRemote` and NIP-55's
+`NostrSignerExternal` implement the same interface).
 `references/event-hierarchy.md` covers the base classes.
 
 ```kotlin
@@ -52,9 +54,10 @@ val signed: TextNoteEvent = signer.sign(template)
 - Kind ranges (`nip01Core/core/Kind.kt`): `isRegular()` is `> 0 && < 10_000 && != 3`
   (kind 0 and 3 are replaceable), `isReplaceable()` is 0, 3 and 10000–19999,
   `isEphemeral()` 20000–29999, `isAddressable()` 30000–39999.
-- A new kind needs a class, an `EventFactory` branch, a `KindNames` entry **and** a
-  `LocalCache` dispatch branch, or it is silently dropped: `references/event-factory.md`,
-  and the registration table in `references/event-class-anatomy.md`.
+- A new kind needs a class, an `EventFactory` branch and a `KindNames` entry here, or it
+  parses as a plain `Event`: `references/event-factory.md`, and the registration table in
+  `references/event-class-anatomy.md`. Amethyst then needs its own `LocalCache` dispatch
+  branch (a separate repo, after the release that ships the kind), or the app drops the event.
 
 ## Hex (`nip01Core/core/HexKey.kt`, `utils/Hex.kt`)
 
@@ -122,9 +125,9 @@ val pubkey = resolveUserHexOrNull(userInput, nip05Client)
 - Tries the synchronous hex/bech32 path first (`decodePublicKeyAsHexOrNull`); only
   NIP-05-shaped input hits the network. `suspend`; re-throws only
   `CancellationException`. Pass `nip05Client = null` offline.
-- Client: `Nip05Client(fetcher = OkHttpNip05Fetcher { _ -> okHttp })` (as in
-  `cli/.../commands/LoginCommand.kt`). The fetcher runs on IO and refuses redirects per
-  NIP-05 — don't re-implement `.well-known/nostr.json`.
+- Client: `Nip05Client(fetcher = OkHttpNip05Fetcher { _ -> okHttp })`
+  (`jvmAndroid/.../nip05DnsIdentifiers/OkHttpNip05Fetcher.kt`). The fetcher runs on IO and
+  refuses redirects per NIP-05 — don't re-implement `.well-known/nostr.json`.
 - Verify a claimed identifier: `nip05Client.verify(Nip05Id.parse(id)!!, pubkey)`.
 
 Full API (`Nip05Id`, `Nip05Parser`, `KeyInfoSet`, Namecoin `.bit`) and the anti-pattern:
@@ -133,8 +136,9 @@ Full API (`Nip05Id`, `Nip05Parser`, `KeyInfoSet`, Namecoin `.bit`) and the anti-
 ## Relays
 
 Relay operations (fetch, page, publish-and-confirm, count, negentropy) are
-`INostrClient` extensions — see AGENTS.md › Feature Workflow. Compose-scoped
-subscriptions are the `relay-client` skill.
+`INostrClient` extensions — see AGENTS.md › Rules ("Reuse before writing") and the catalog in
+`quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md`.
+`quartz/CLIENT.md` walks through a client end to end; `quartz/RELAY.md` covers the relay server.
 
 ## References
 
@@ -143,14 +147,16 @@ subscriptions are the `relay-client` skill.
   `scripts/nip-catalog.py`; regenerate, don't hand-edit)
 - `references/event-hierarchy.md` — `Event` / `BaseReplaceableEvent` / `BaseAddressableEvent`, kind ranges, hint interfaces
 - `references/tag-patterns.md` — tag codec layout, `TagArrayBuilder`, core tags, readers
-- `references/event-factory.md` — `EventFactory` and the three registrations a new kind needs
+- `references/event-factory.md` — `EventFactory` and the registrations a new kind needs
 - `references/nip19-bech32.md` — `Nip19Parser`, entities, encoders
 - `references/nip05-identifiers.md` — `resolveUserHexOrNull`, `Nip05Client`, Namecoin
 - `references/crypto-and-encryption.md` — `EventHasher`, `Nip01Crypto`, NIP-44
-- `references/large-cache.md` — `LargeCache`, the store under `LocalCache`
+- `references/graph-link-appendix.md` — every event class and what each of its references means
+  (one row per class; add yours)
+- `references/large-cache.md` — `LargeCache`, Quartz's concurrent map (Amethyst's `LocalCache` sits on it)
 - `scripts/nip-lookup.sh` — files of one NIP package, or a text search
 - `scripts/event-pattern-audit.py [package]` — event classes that drift from the anatomy
 
-Related skills: `auth-signers` (signing), `event-store-semantics` (stores, NIP-50
-search), `nip85-trusted-assertions`, `relay-client`, `kotlin-multiplatform`
-(expect/actual in Quartz).
+Related: the `event-store-semantics` skill (stores, NIP-50 search); NIP-85 assertions in
+`quartz/agent-skill/quartz/references/nip85-trusted-assertions.md`; source sets and
+expect/actual in AGENTS.md › Layout.

@@ -48,7 +48,7 @@ import kotlin.test.assertTrue
  * `ANALYZE` does **not** help — even a connection that reads fresh stats
  * keeps the scan, because with the ORDER BY the scan genuinely avoids a
  * sort. **Applied fix** (`QueryBuilder.makeSimpleQuery`, see
- * `plans/2026-07-04-profiles-query-plan.md`): for a **multi-author**
+ * `plans/archive/2026-07-04-profiles-query-plan.md`): for a **multi-author**
  * (`pubkey IN (…)`) filter with `kinds`, no `limit`, and no d-tags, pin
  * `INDEXED BY query_by_kind_pubkey_created` — SQLite then seeks the authors
  * and sorts the small result, keeping the newest-first ORDER BY (zero

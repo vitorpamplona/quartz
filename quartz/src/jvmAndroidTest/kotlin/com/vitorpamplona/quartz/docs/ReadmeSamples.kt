@@ -39,7 +39,7 @@ import kotlinx.coroutines.SupervisorJob
 import okhttp3.OkHttpClient
 
 /**
- * The code blocks of the root README.md, compiled. [ReadmeSnippetsTest] fails when a README block
+ * The code blocks of the root README.md, compiled. [DocSnippetsTest] fails when a README block
  * is not found here verbatim, so edit a sample here first and copy it into the README after
  * `spotlessApply` has formatted it. Nothing calls these functions: compiling them is the check.
  */

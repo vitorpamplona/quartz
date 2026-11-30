@@ -28,7 +28,7 @@ Two references beside this file go deeper, read them when the task touches them:
 
 ## Setup
 
-```kotlin
+```kotlin build.gradle.kts
 // commonMain, or a JVM/Android module. Take the latest version from the GitHub releases:
 // https://github.com/vitorpamplona/quartz/releases
 implementation("com.vitorpamplona.quartz:quartz:<version>")
@@ -38,7 +38,7 @@ Since 2.19.0, Quartz and its crypto-kmp and libschnorr256k1-kotlin dependencies 
 2.19.1, negentropy-kmp) are released on Nostr + Blossom, not Maven Central, so the build needs Magpie's settings plugin, in
 `settings.gradle.kts`:
 
-```kotlin
+```kotlin settings.gradle.kts
 plugins {
     id("com.vitorpamplona.magpie") version "0.2.3"
 }

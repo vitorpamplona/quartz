@@ -38,7 +38,7 @@ the rest. Unknown kinds round-trip as plain `Event`.
 ## Adding a kind — the registrations
 
 The full list, with the test that enforces each, is the table in `event-class-anatomy.md`. The
-three that silently lose events when missed:
+three that silently lose events when missed (two here, one in Amethyst):
 
 1. **The class**, in its `nipXX…/` package (or `experimental/…`): subclass `Event`,
    `BaseReplaceableEvent` or `BaseAddressableEvent` (see `event-hierarchy.md`), add
@@ -46,7 +46,8 @@ three that silently lose events when missed:
    extensions (see `tag-patterns.md`).
 2. **`EventFactory.create`** — a branch, or the kind parses as plain `Event`. Also a
    `KindNames` entry (`kinds/KindNames.kt`), which `KindNamesCoverageTest` requires.
-3. **`LocalCache` dispatch** — `justConsumeInnerInner` in
+3. **Amethyst's `LocalCache` dispatch** (a separate repo, done after a Quartz release ships
+   the kind; nothing in this repo can add it) — `justConsumeInnerInner` in
    Amethyst's [`EventCache.kt`](https://github.com/vitorpamplona/amethyst/blob/main/commons/src/commonMain/kotlin/com/vitorpamplona/amethyst/commons/model/cache/EventCache.kt)
    (`LocalCache` is `object LocalCache : EventCache()`). Without a branch the event hits the
    `else` and is dropped with only a `Log.w("Event Not Supported")` — including the

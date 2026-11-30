@@ -151,7 +151,7 @@ class Bolt12ZapValidator(
         // NB: even a bound proof only proves payment to the *embedded* offer. The NIP
         // has no offer↔recipient-identity binding, so nothing here proves the offer
         // belongs to the p-tagged recipient — see
-        // quartz/plans/2026-07-23-bolt12-zap-interop-vectors.md.
+        // quartz/plans/archive/2026-07-23-bolt12-zap-interop-vectors.md.
         val cryptoVerified = cryptoOk && isInvoiceBoundToOffer(offerParsed, proof)
 
         val paymentHash = proof.invoicePaymentHash() ?: return invalid(Reason.PROOF_MISSING_REQUIRED_FIELDS)
