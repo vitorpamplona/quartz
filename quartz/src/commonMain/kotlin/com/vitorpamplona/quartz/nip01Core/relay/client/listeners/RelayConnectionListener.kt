@@ -39,8 +39,13 @@ interface RelayConnectionListener {
     ) {}
 
     /**
-     * Triggers just before [cmd] is put on the socket. Record here whatever a reply to [cmd] must
-     * be matched against: a fast relay can answer before [onSent] runs.
+     * Triggers just before [cmd] goes out (on the socket, or into the transport's send queue).
+     * Record here whatever a reply to [cmd] must be matched against: a fast relay can answer
+     * before [onSent] runs.
+     *
+     * Runs synchronously on the sending thread, which may be a socket reader re-sending after a
+     * reconnect or an AUTH, so keep it short, non-blocking and non-throwing: a throw here drops
+     * the frame. A send that then fails is still reported to [onSent], with `success` false.
      */
     fun onSending(
         relay: IRelayClient,

@@ -156,6 +156,8 @@ class NostrClientPublishThroughAuthTest {
         ): WebSocket {
             val socket = inner.build(url, out)
             return object : WebSocket by socket {
+                // Blocks the sending thread on purpose: what is being tested is a listener that
+                // runs after send() returns. One AUTH per publish holds one thread for 0.5 s.
                 override fun send(msg: String): Boolean = socket.send(msg).also { if (msg.startsWith("[\"AUTH\"")) Thread.sleep(500) }
             }
         }
