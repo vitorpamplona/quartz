@@ -21,13 +21,14 @@
 package com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin
 
 import com.vitorpamplona.quartz.network.quartz_nw_connection_receive
-import com.vitorpamplona.quartz.network.quartz_nw_socks5_server_create_options
+import com.vitorpamplona.quartz.testfixtures.quartz_nw_socks5_server_create_options
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.pin
 import kotlinx.cinterop.readBytes
 import kotlinx.cinterop.toKString
 import kotlinx.coroutines.suspendCancellableCoroutine
+import platform.Network.nw_connection_cancel
 import platform.Network.nw_connection_send
 import platform.Network.nw_connection_send_completion_t
 import platform.Network.nw_connection_set_queue
@@ -134,7 +135,7 @@ internal class LoopbackElectrumXFixture(
     fun close() {
         listener?.let { nw_listener_cancel(it) }
         listener = null
-        connections.forEach { platform.Network.nw_connection_cancel(it) }
+        connections.forEach { nw_connection_cancel(it) }
         connections.clear()
     }
 

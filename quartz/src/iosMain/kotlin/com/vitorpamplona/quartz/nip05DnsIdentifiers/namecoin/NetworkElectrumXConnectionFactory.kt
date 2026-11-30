@@ -90,7 +90,13 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
                 require(route.host.isNotEmpty()) { "SOCKS5 host must not be empty" }
                 require(route.port in 1..65535) { "SOCKS5 port is out of range" }
             }
-            ElectrumXRoute.Direct -> Unit
+            ElectrumXRoute.Direct ->
+                if (isOnionHost(server.host)) {
+                    // A direct attempt would hand the onion name to the system resolver.
+                    throw NamecoinLookupException.ServersUnreachable(
+                        IllegalStateException("No SOCKS5 route to " + server.host + ":" + server.port),
+                    )
+                }
         }
 
         require(server.host.isNotEmpty()) { "ElectrumX host must not be empty" }
@@ -112,11 +118,14 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
                         } else {
                             try {
                                 if (captured == null) captured = AppleCertificateSupport.captureLeaf(nativeTrust)
-                                AppleCertificateSupport.evaluate(
-                                    nativeTrust,
-                                    pinnedCertsPem,
-                                    verifyHostname = requiresHostnameValidation(server, pinnedCertsPem),
-                                )
+                                when (tlsTrustMode(server, pinnedCertsPem)) {
+                                    // The onion address authenticates the peer, as on JVM/Android.
+                                    TlsTrustMode.ONION -> true
+                                    TlsTrustMode.HOSTNAME ->
+                                        AppleCertificateSupport.evaluate(nativeTrust, pinnedCertsPem, verifyHostname = true)
+                                    TlsTrustMode.PINNED_ADDRESS ->
+                                        AppleCertificateSupport.evaluate(nativeTrust, pinnedCertsPem, verifyHostname = false)
+                                }
                             } finally {
                                 CFRelease(nativeTrust)
                             }
@@ -166,7 +175,9 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
                         }
                     nw_connection_state_ready -> {
                         result.readTlsVersion()
-                        if (continuation.isActive) continuation.resume(result)
+                        // A cancellation that lands after this resume drops the value, and
+                        // invokeOnCancellation no longer runs: close the connection here instead.
+                        if (continuation.isActive) continuation.resume(result) { _, _, _ -> nw_connection_cancel(connection) }
                     }
                     nw_connection_state_failed ->
                         if (continuation.isActive) {
@@ -241,18 +252,29 @@ private fun createSocks5TcpParameters(
     return parameters
 }
 
-private fun requiresHostnameValidation(
+private enum class TlsTrustMode {
+    /** Platform roots or pins, always against the server's hostname. */
+    HOSTNAME,
+
+    /** A pinned IP literal: the pins are the only anchors, with no hostname to check. */
+    PINNED_ADDRESS,
+
+    /** An onion service, reached only through SOCKS5: any certificate. */
+    ONION,
+}
+
+private fun normalizedHost(host: String) = host.trim().trimEnd('.').lowercase()
+
+internal fun isOnionHost(host: String) = normalizedHost(host).endsWith(".onion")
+
+private fun tlsTrustMode(
     server: ElectrumxServer,
     pinnedCertsPem: List<String>,
-): Boolean {
-    val host =
-        server.host
-            .trim()
-            .trimEnd('.')
-            .lowercase()
-    if (host.endsWith(".onion")) return false
+): TlsTrustMode {
+    val host = normalizedHost(server.host)
+    if (host.endsWith(".onion")) return TlsTrustMode.ONION
     val pinnedIpLiteral = pinnedCertsPem.isNotEmpty() && (host.contains(':') || IPV4_LITERAL.matches(host))
-    return !pinnedIpLiteral
+    return if (pinnedIpLiteral) TlsTrustMode.PINNED_ADDRESS else TlsTrustMode.HOSTNAME
 }
 
 private val IPV4_LITERAL = Regex("[0-9]{1,3}(\\.[0-9]{1,3}){3}")

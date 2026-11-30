@@ -70,9 +70,9 @@ internal object AppleCertificateSupport {
                     )
                 }
             }
-            // Native code retains normal platform trust as the first choice, then tries explicit
-            // pin anchors without relaxing the SSL hostname policy. Chain-only mode is restricted
-            // to the existing pinned-IP/onion compatibility path.
+            // With verifyHostname, native code tries platform trust first, then the pins as the
+            // only anchors, never relaxing the SSL hostname policy. Without it (a pinned IP
+            // literal), the pins are the only anchors and platform roots are not consulted.
             quartz_sec_trust_evaluate_with_pins(trust, pins, verifyHostname)
         } finally {
             CFRelease(pins)

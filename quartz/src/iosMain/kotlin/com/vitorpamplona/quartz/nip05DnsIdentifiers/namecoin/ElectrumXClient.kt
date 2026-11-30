@@ -27,6 +27,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.coroutineScope
@@ -36,6 +37,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -45,7 +47,11 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /** The explicit network route for one ElectrumX server. */
 sealed interface ElectrumXRoute {
-    /** An explicit direct (or app-session-bypass) decision. Quartz never infers this from a missing proxy. */
+    /**
+     * An explicit direct (or app-session-bypass) decision. Quartz never infers this from a missing
+     * proxy. A `.onion` server is never reached directly: with this route its lookup fails, so the
+     * onion name never reaches the system resolver.
+     */
     data object Direct : ElectrumXRoute
 
     /** Carry the target hostname through SOCKS5, then negotiate TLS with that same target hostname. */
@@ -239,11 +245,23 @@ class ElectrumXClient(
                 IllegalStateException("No permitted route to " + server.host + ":" + server.port),
             )
         }
-        val connection =
+        if (route is ElectrumXRoute.Direct && isOnionHost(server.host)) {
+            throw NamecoinLookupException.ServersUnreachable(
+                IllegalStateException("No SOCKS5 route to " + server.host + ":" + server.port),
+            )
+        }
+        // withTimeout can fire right as the block returns and discard its value, so keep the
+        // connection outside the block and close it if the timeout or a cancellation wins.
+        var opened: ElectrumXConnection? = null
+        try {
             withOperationTimeout(connectTimeoutMs, "ElectrumX connection") {
-                connectionFactory.connect(server, route, trustPinsFor(server))
+                opened = connectionFactory.connect(server, route, trustPinsFor(server))
             }
-        return TimeoutConnection(connection)
+        } catch (e: Throwable) {
+            opened?.let { withContext(NonCancellable) { it.close() } }
+            throw e
+        }
+        return TimeoutConnection(checkNotNull(opened))
     }
 
     private inner class TimeoutConnection(

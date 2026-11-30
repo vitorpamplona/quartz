@@ -22,10 +22,13 @@ package com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin
 
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -150,6 +153,53 @@ class ElectrumXClientTest {
             assertEquals(0, connections)
         }
 
+    @Test
+    fun onionServerIsNeverReachedDirectly() =
+        runTest {
+            var connections = 0
+            val client =
+                ElectrumXClient(
+                    connectTimeoutMs = 100,
+                    readTimeoutMs = 100,
+                    routeProvider = ElectrumXRouteProvider { ElectrumXRoute.Direct },
+                    hedgeDelayMs = 0,
+                    connectionFactory =
+                        ElectrumXConnectionFactory { _, _, _ ->
+                            connections++
+                            error("An onion host must not be dialled directly")
+                        },
+                )
+
+            assertFailsWith<NamecoinLookupException.ServersUnreachable> {
+                client.nameShowWithFallback("d/testls", listOf(ElectrumxServer("abcdef.onion", 50002)))
+            }
+            assertEquals(0, connections)
+        }
+
+    @Test
+    fun connectionThatOutlivesTheConnectTimeoutIsClosed() =
+        runTest {
+            val connection = FakeConnection { _, _, _ -> error("The lookup must not run on a timed-out connection") }
+            val client =
+                ElectrumXClient(
+                    connectTimeoutMs = 10,
+                    readTimeoutMs = 100,
+                    routeProvider = ElectrumXRouteProvider { ElectrumXRoute.Direct },
+                    hedgeDelayMs = 0,
+                    connectionFactory =
+                        ElectrumXConnectionFactory { _, _, _ ->
+                            // Finishes after the deadline, so withTimeout discards the value.
+                            withContext(NonCancellable) { delay(50) }
+                            connection
+                        },
+                )
+
+            assertFailsWith<NamecoinLookupException.ServersUnreachable> {
+                client.nameShowWithFallback("d/testls", listOf(server))
+            }
+            assertEquals(1, connection.closeCount)
+        }
+
     private fun clientFor(
         connection: ElectrumXConnection,
         readTimeoutMs: Long = 1_000,
@@ -174,7 +224,12 @@ class ElectrumXClientTest {
             params: List<JsonElement>,
         ): JsonElement = handler(requestId, method, params)
 
-        override suspend fun close() = Unit
+        var closeCount = 0
+            private set
+
+        override suspend fun close() {
+            closeCount++
+        }
     }
 
     private companion object {
