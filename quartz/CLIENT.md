@@ -617,6 +617,8 @@ What happens to an EVENT is the relay's answer or the connection's fate. Any `OK
 
 Why a connection ended is on the relay: inside `RelayConnectionListener.onDisconnected(relay)`, `relay.lastDisconnect` says who ended the session (`RELAY` with the close frame's code and reason, `CLIENT` with the reason passed to `relay.disconnect(reason)`, or `TRANSPORT` with the error), how long it was open, and the frames it sent (count, largest and last, in UTF-8 bytes). It is set before the callback runs and replaced by the next session's end; `relay.sentFrames` gives the same counts for the session still open. A custom `WebSocket` whose relay can end a session while its last messages still drain overrides `endedByPeer()`, so a `disconnect()` in that window is recorded as the relay's end, not ours.
 
+A `RelayConnectionListener` hears of each command twice: `onSending(relay, cmdStr, cmd)` just before it goes out and `onSent(relay, cmdStr, cmd, success)` after, with `success` false when the socket refused it. Record in `onSending` whatever the relay's reply must be matched against (an AUTH's id, a REQ's start time): a fast relay can answer before `onSent` runs. Both run on the sending thread, so keep them short and non-throwing.
+
 `NostrClient` starts active by default and connects on demand — there's no need to call `client.connect()` at startup. That method only matters for resuming after a prior `disconnect()` (e.g., a user-toggled offline mode). Conversely, `client.disconnect()` is what you want when the app is going to background or being shut down: it tears down every socket and stops the auto-reconnect loop.
 
 ### Subscription Flow
