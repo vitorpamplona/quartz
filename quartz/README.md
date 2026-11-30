@@ -28,11 +28,12 @@ object AppGraph {
     val client = NostrClient(websocketBuilder = KtorWebSocket.Builder())
 
     // sends all events, regardless of the subscription, to the local db
-    val collector = EventCollector(client) { event, _ ->
-        runCatching {
-            db.insert(event)
+    val collector =
+        EventCollector(client) { event, _ ->
+            scope.launch {
+                runCatching { db.insert(event) }
+            }
         }
-    }
 
     // update this variable when a user logs in, starts with a guest
     var signer: NostrSigner = NostrSignerInternal(KeyPair())
@@ -61,7 +62,7 @@ class NotesFeed(
 ) {
     private val subId = newSubId()
     private val filter = Filter(kinds = listOf(TextNoteEvent.KIND), limit = 100)
-    private val relays =
+    val relays =
         setOf(
             "wss://relay.damus.io".normalizeRelayUrl(),
             "wss://nos.lol".normalizeRelayUrl(),
@@ -82,16 +83,20 @@ class FeedViewModel(
 ) : ViewModel() {
     val notesFeed = NotesFeed(db, client)
 
-    val feed = notesFeed
-        .notes
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProjectionState.Loading)
+    val feed =
+        notesFeed
+            .notes
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProjectionState.Loading)
 
-    fun send(text: String, signer: NostrSigner) {
+    fun send(
+        text: String,
+        signer: NostrSigner,
+    ) {
         viewModelScope.launch {
             val signed = signer.sign<TextNoteEvent>(TextNoteEvent.build(text))
             // Hits the bus → projection picks it up alongside any inbound relay copy.
             db.insert(signed)
-            client.publish(signed, relays)
+            client.publish(signed, notesFeed.relays)
         }
     }
 }
@@ -109,7 +114,7 @@ A feed screen reads from the view model's feed flow, which only updates when
 new events arrive or are deleted due to kind 5 deletions, vanish requests or
 expirations.
 
-```kotlin
+```kotlin no-compile
 fun main() {
     application {
         val state = rememberWindowState(size = DpSize(560.dp, 720.dp))

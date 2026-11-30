@@ -32,15 +32,20 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     `androidDeviceTest`, `nativeTest`, `appleTest`, `iosTest`, `linuxTest`).
   - `quartz/README.md` (client architecture), `quartz/CLIENT.md` (API guide),
     `quartz/RELAY.md` (running a relay on quartz's server code).
-  - The root `README.md`'s Kotlin blocks are compiled: `ReadmeSnippetsTest` (in
-    `jvmAndroidTest/.../quartz/docs/`) fails unless each one appears in `ReadmeSamples.kt` beside
-    it or, for Android-only code, `androidHostTest/.../docs/ReadmeAndroidSamples.kt`. Change the
-    sample first, run `spotlessApply`, then copy it into the README. Mark a Gradle script block
-    ```` ```kotlin build.gradle.kts ```` so the test skips it.
+  - The Kotlin blocks of the root `README.md`, `quartz/README.md`, `CLIENT.md`, `RELAY.md` and the
+    agent skill (`SKILL.md`, `references/*.md`) are compiled: `DocSnippetsTest` (in
+    `jvmAndroidTest/.../quartz/docs/`) fails unless each one appears, trimmed and contiguous, in a
+    sample file of that `docs` package: one per doc (`ReadmeSamples.kt`, `AgentSkillSamples.kt`
+    beside it; `ClientDocSamples.kt`, `RelayDocSamples.kt`, `ModuleReadmeSamples.kt` in `jvmTest`,
+    whose classpath has Ktor; Android-only code in `androidHostTest/.../docs/`), with the block's
+    imports among that file's. Change the sample first, run `spotlessApply`, then copy it into the
+    doc; a block that no longer compiles is fixed to the current API, not the API to the doc. Mark
+    a Gradle script block ```` ```kotlin build.gradle.kts ```` so the test skips it, and only a
+    deliberate anti-pattern or code Quartz can't build (Compose UI) ```` ```kotlin no-compile ````.
   - `quartz/agent-skill/quartz/`: a skill for *other* projects that depend on Quartz (they copy
     it into their own skills folder; it isn't loaded here). Its `references/` hold the NIP-85 and
     search/store guides dependents need. Update it, and `quartz/CLIENT.md`, when the public API
-    changes, and compile any code you add to either.
+    changes; `DocSnippetsTest` compiles the code in both, so add a block's code to its sample file.
   - `quartz/plans/`: design docs, `YYYY-MM-DD-<slug>.md`; finished ones go to `plans/archive/`.
 - `quartz/src/jvmAndroidTest/kotlin/com/vitorpamplona/quartz/testing/`: the in-process test
   relay (`TestRelay`, `InProcessRelays`, `RelayClientTest`, `SyntheticEvents`, `preload`,

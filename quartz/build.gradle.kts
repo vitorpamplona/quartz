@@ -106,6 +106,17 @@ kotlin {
     tasks.withType<Test>().configureEach {
         maxHeapSize = "4g"
         environment("TEST_RESOURCES_ROOT", rootDir)
+        // DocSnippetsTest reads the docs whose Kotlin blocks it checks: declare them, so a
+        // doc-only change runs the tests again instead of reusing an up-to-date or cached result.
+        inputs
+            .files(
+                rootProject.file("README.md"),
+                "README.md",
+                "CLIENT.md",
+                "RELAY.md",
+                fileTree("agent-skill") { include("**/*.md") },
+            ).withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName("docSnippetSources")
         // Opt-in gate for ProductionReceiverBenchmark (opens sockets to live
         // relays). `-PprodRelayBench=1` reaches the daemon even when an env
         // var would not survive daemon reuse.
@@ -267,6 +278,14 @@ kotlin {
 
                 // SQLite bundled driver for JVM tests
                 implementation(libs.androidx.sqlite.bundled.jvm)
+
+                // The docs' Ktor client and relay samples (docs/ClientDocSamples.kt and the like)
+                implementation(libs.ktor.client.core)
+                implementation(libs.ktor.client.cio)
+                implementation(libs.ktor.client.websockets)
+                implementation(libs.ktor.server.core)
+                implementation(libs.ktor.server.netty)
+                implementation(libs.ktor.server.websockets)
             }
         }
 

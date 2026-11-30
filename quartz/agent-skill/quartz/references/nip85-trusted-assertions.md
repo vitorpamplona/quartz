@@ -79,6 +79,16 @@ the kind.
 ## Building
 
 ```kotlin
+import com.vitorpamplona.quartz.nip85TrustedAssertions.events.EventAssertionEvent
+import com.vitorpamplona.quartz.nip85TrustedAssertions.events.rank
+import com.vitorpamplona.quartz.nip85TrustedAssertions.list.TrustProviderListEvent
+import com.vitorpamplona.quartz.nip85TrustedAssertions.list.tags.ProviderTypes
+import com.vitorpamplona.quartz.nip85TrustedAssertions.list.tags.ServiceProviderTag
+import com.vitorpamplona.quartz.nip85TrustedAssertions.users.UserAssertionEvent
+import com.vitorpamplona.quartz.nip85TrustedAssertions.users.followers
+import com.vitorpamplona.quartz.nip85TrustedAssertions.users.hops
+import com.vitorpamplona.quartz.nip85TrustedAssertions.users.rank
+
 val tag = ServiceProviderTag(ProviderTypes.rank, providerPubKey, relay)
 val list = TrustProviderListEvent.create(tag, isPrivate = false, signer)
 val updated = TrustProviderListEvent.add(list, tag, isPrivate = false, signer)

@@ -27,7 +27,7 @@ import com.vitorpamplona.quartz.nip55AndroidSigner.client.NostrSignerExternal
 
 /**
  * The Android-only code blocks of the root README.md, compiled. See ReadmeSamples in
- * jvmAndroidTest, whose ReadmeSnippetsTest also looks for README blocks in this file.
+ * jvmAndroidTest, whose DocSnippetsTest also looks for README blocks in this file.
  */
 @Suppress("unused", "UNUSED_VARIABLE")
 private object ReadmeAndroidSamples {
