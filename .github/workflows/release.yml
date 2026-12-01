@@ -90,13 +90,18 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "release=true" >> "$GITHUB_OUTPUT"
 
-  # Compiles every target for the nostr job, which builds the same sources (the release commit
-  # only changes Package.swift and VERSION_NAME): it restores this cache instead of compiling
-  # them all again after the tag. The tests and linters are Test/Build's; see the tested job.
+  # Compiles every publication for the nostr job, which builds the same sources (the release
+  # commit only changes Package.swift and VERSION_NAME): it restores this cache instead of
+  # compiling them all again after the tag. The tests and linters are Test/Build's; see the
+  # tested job.
+  #
+  # macOS, like the nostr job, for the same reason: the iOS targets have cinterops, which only an
+  # Apple host can build. It publishes to Magpie's local repository rather than running
+  # `assemble`, which on macOS would also link all six debug and release frameworks.
   build:
     needs: check-version
     if: needs.check-version.outputs.release == 'true'
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 45
     env:
       # The version the nostr job publishes with, so its compiles match these and come from the
@@ -119,7 +124,7 @@ jobs:
         uses: ./.github/actions/cache-konan
 
       - name: Build (gradle)
-        run: ./gradlew :quartz:assemble
+        run: ./gradlew :quartz:publishAllPublicationsToMagpieLocalRepository --no-configuration-cache
 
       - name: Save the build cache for the nostr job
         uses: actions/cache/save@v6
@@ -376,9 +381,14 @@ jobs:
   # MAGPIE_BUNKER is a NIP-46 bunker URI, so the signer approves the release (the job waits for
   # it), and vitorpamplona.com/.well-known/nostr.json must name the key as "releases" or Magpie
   # refuses to sign. A version already on Nostr fails the job: releases are immutable.
+  #
+  # It runs on macOS because the iOS targets have cinterops (networkReceive, securityTrust,
+  # socks5Framer). Kotlin cross-compiles Apple klibs on Linux, but not cinterops: there it turns
+  # the iOS targets off, yet the root module's metadata still points at their modules, and Magpie
+  # refuses a release whose metadata names files it doesn't publish.
   nostr:
     needs: [check-version, tag]
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 60
     env:
       VERSION: ${{ needs.check-version.outputs.version }}
