@@ -279,15 +279,35 @@ class UnixSocketListener private constructor(
 ) : Nip5fListener {
     @Volatile private var closed = false
 
+    // Non-blocking, waiting in a selector: runInterruptible cancels by interrupting the thread, and
+    // an interrupted blocking accept() throws even when it has just accepted a client, whose socket
+    // is then lost, open, with that client waiting for a greeting. Here an interrupt only wakes the
+    // selector.
+    private val acceptSelector: Selector =
+        Selector.open().also {
+            server.configureBlocking(false)
+            server.register(it, SelectionKey.OP_ACCEPT)
+        }
+
     override suspend fun accept(): Nip5fConnection? {
         var accepted: SocketChannel? = null
         val channel =
             try {
                 runInterruptible(Dispatchers.IO) {
-                    if (closed) return@runInterruptible null
                     try {
-                        server.accept().also { accepted = it }
+                        while (!closed) {
+                            server.accept()?.let {
+                                accepted = it
+                                return@runInterruptible it
+                            }
+                            if (Thread.interrupted()) throw InterruptedException()
+                            acceptSelector.select()
+                            acceptSelector.selectedKeys().clear()
+                        }
+                        null
                     } catch (e: ClosedChannelException) {
+                        null
+                    } catch (e: ClosedSelectorException) {
                         null
                     } catch (e: IOException) {
                         if (closed) null else throw e
@@ -309,6 +329,12 @@ class UnixSocketListener private constructor(
             server.close()
         } catch (e: IOException) {
             Log.d(TAG, "close", e)
+        }
+        // Wakes an accept() waiting on it, which then finds the listener closed.
+        try {
+            acceptSelector.close()
+        } catch (e: IOException) {
+            Log.d(TAG, "close selector", e)
         }
         try {
             Files.deleteIfExists(path)
@@ -371,11 +397,12 @@ class UnixSocketListener private constructor(
                 try {
                     server.bind(UnixDomainSocketAddress.of(path))
                     if (posix) Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rw-------"))
+                    return UnixSocketListener(path, server, lockChannel, lock)
                 } catch (e: Exception) {
                     server.close()
+                    Files.deleteIfExists(path)
                     throw e
                 }
-                return UnixSocketListener(path, server, lockChannel, lock)
             } catch (e: Exception) {
                 lock.release()
                 lockChannel.close()
