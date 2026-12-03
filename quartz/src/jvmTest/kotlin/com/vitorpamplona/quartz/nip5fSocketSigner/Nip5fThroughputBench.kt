@@ -21,19 +21,24 @@
 package com.vitorpamplona.quartz.nip5fSocketSigner
 
 import com.sun.management.ThreadMXBean
+import com.vitorpamplona.crypto.random.RandomInstance
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
+import com.vitorpamplona.quartz.nip01Core.crypto.EventHasher
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
+import com.vitorpamplona.quartz.nip01Core.crypto.verify
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient
+import com.vitorpamplona.quartz.nip5fSocketSigner.client.NostrSignerSocket
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fCaller
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fLoginDecision
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fLoginRequest
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fOperation
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerHost
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerServer
+import com.vitorpamplona.quartz.utils.Secp256k1Instance
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -195,6 +200,48 @@ class Nip5fThroughputBench {
                 val plain = content(60_000)
                 val cipher = client.nip44Encrypt(peer, plain, pubKey)
                 measure("socket nip44_encrypt 60KB", (plain.length + cipher.length).toLong(), 3_000) { runBlocking { client.nip44Encrypt(peer, plain, pubKey) } }
+            }
+        } finally {
+            client.close()
+            server.stop()
+            scope.cancel()
+            dir.toFile().deleteRecursively()
+        }
+    }
+
+    /** Where one small sign_event's time goes, piece by piece, as an app calls it. */
+    @Test
+    fun breakdown() {
+        if (!enabled) return
+        val dir = Files.createTempDirectory("n5fk")
+        val path = dir.resolve("s.sock")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val keys = KeyPair()
+        val signer = NostrSignerInternal(keys)
+        val server = Nip5fSignerServer(UnixSocketListener.bind(path), OpenHost(signer))
+        server.start(scope)
+        val client = Nip5fClient(UnixSocketConnector(path), { Nip5fClientHello(client = "bench") })
+        val tags = tags(3)
+        val note = content(100)
+        try {
+            runBlocking(Dispatchers.Default) {
+                val pubKey = client.getPublicKey()
+                val socketSigner = NostrSignerSocket(pubKey, client)
+                val sample = signer.sign<Event>(1_700_000_000, 1, tags, note)
+                val id = EventHasher.hashIdBytes(pubKey, 1_700_000_000, 1, tags, note)
+                val privKey = keys.privKey!!
+                val wire = Nip5fJson.write(Nip5fResponse("1", Nip5fValue.event(sample), null))
+                measure("hash id", 1, 3_000) { EventHasher.hashIdBytes(pubKey, 1_700_000_000, 1, tags, note) }
+                measure("schnorr sign", 1, 3_000) { Secp256k1Instance.signSchnorr(id, privKey, RandomInstance.bytes(32)) }
+                measure("verify event", 1, 3_000) { sample.verify() }
+                measure("signer.sign in process", 1, 3_000) { signer.sign<Event>(1_700_000_000, 1, tags, note) }
+                measure("codec request+response", 1, 3_000) {
+                    Nip5fJson.parse(Nip5fJson.write(Nip5fRequest("1", Nip5f.METHOD_SIGN_EVENT, listOf(Nip5fValue.template(1_700_000_000, 1, tags, note), Nip5fValue.string(pubKey)))))
+                    (Nip5fJson.parse(wire) as Nip5fResponse).result!!.eventOrNull()
+                }
+                measure("socket ping", 1, 3_000) { client.ping(pubKey) }
+                measure("socket client.signEvent", 1, 3_000) { client.signEvent(1_700_000_000, 1, tags, note, pubKey) }
+                measure("socket NostrSignerSocket.sign", 1, 3_000) { socketSigner.sign<Event>(1_700_000_000, 1, tags, note) }
             }
         } finally {
             client.close()
