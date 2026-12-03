@@ -1919,6 +1919,10 @@ abstract fun interface com.vitorpamplona.quartz.nip57Zaps.validate/LnurlEndpoint
     abstract suspend fun resolve(kotlin/String): com.vitorpamplona.quartz.nip57Zaps.validate/LnurlEndpointInfo? // com.vitorpamplona.quartz.nip57Zaps.validate/LnurlEndpointResolver.resolve|resolve(kotlin.String){}[0]
 }
 
+abstract fun interface com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnector { // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnector|null[0]
+    abstract suspend fun connect(): com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnector.connect|connect(){}[0]
+}
+
 abstract fun interface com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCheckpoint { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCheckpoint|null[0]
     abstract fun save(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCheckpoint.save|save(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkPartial){}[0]
 }
@@ -2635,6 +2639,32 @@ abstract interface com.vitorpamplona.quartz.nip5dNapplets/NappletManifest : com.
         final const val INDEX_PATH // com.vitorpamplona.quartz.nip5dNapplets/NappletManifest.Companion.INDEX_PATH|{}INDEX_PATH[0]
             final fun <get-INDEX_PATH>(): kotlin/String // com.vitorpamplona.quartz.nip5dNapplets/NappletManifest.Companion.INDEX_PATH.<get-INDEX_PATH>|<get-INDEX_PATH>(){}[0]
     }
+}
+
+abstract interface com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost|null[0]
+    abstract val name // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.name|{}name[0]
+        abstract fun <get-name>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.name.<get-name>|<get-name>(){}[0]
+    open val supportsNip04 // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.supportsNip04|{}supportsNip04[0]
+        open fun <get-supportsNip04>(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.supportsNip04.<get-supportsNip04>|<get-supportsNip04>(){}[0]
+
+    abstract suspend fun authorize(com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller, kotlin/String, com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.authorize|authorize(com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fCaller;kotlin.String;com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fOperation){}[0]
+    abstract suspend fun isKnownClient(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.isKnownClient|isKnownClient(kotlin.String){}[0]
+    abstract suspend fun isLoggedIn(kotlin/String, kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.isLoggedIn|isLoggedIn(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun login(com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.login|login(com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fLoginRequest){}[0]
+    abstract suspend fun logout(kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.logout|logout(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun signerFor(kotlin/String): com.vitorpamplona.quartz.nip01Core.signers/NostrSigner? // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.signerFor|signerFor(kotlin.String){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection { // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection|null[0]
+    abstract fun close() // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection.close|close(){}[0]
+    abstract suspend fun readLine(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection.readLine|readLine(){}[0]
+    abstract suspend fun writeLine(kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection.writeLine|writeLine(kotlin.String){}[0]
+    open fun hasBufferedInput(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection.hasBufferedInput|hasBufferedInput(){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fListener { // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fListener|null[0]
+    abstract fun close() // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fListener.close|close(){}[0]
+    abstract suspend fun accept(): com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection? // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fListener.accept|accept(){}[0]
 }
 
 abstract interface com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpTransport { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpTransport|null[0]
@@ -4188,6 +4218,8 @@ sealed interface com.vitorpamplona.quartz.nip5aStaticWebsites.resolver/StaticSit
         final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5aStaticWebsites.resolver/StaticSiteResolution.PathNotInManifest.toString|toString(){}[0]
     }
 }
+
+sealed interface com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage|null[0]
 
 sealed interface com.vitorpamplona.quartz.nip71Video.credits/CreditTarget { // com.vitorpamplona.quartz.nip71Video.credits/CreditTarget|null[0]
     final class Event : com.vitorpamplona.quartz.nip71Video.credits/CreditTarget { // com.vitorpamplona.quartz.nip71Video.credits/CreditTarget.Event|null[0]
@@ -37681,6 +37713,338 @@ final class com.vitorpamplona.quartz.nip5dNapplets.tags/SourceTag { // com.vitor
     }
 }
 
+final class com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient { // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnector, kotlin/Function0<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello>, kotlin.coroutines/SuspendFunction1<kotlin/String, kotlin/Unit> = ..., kotlin/Long = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.<init>|<init>(com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnector;kotlin.Function0<com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fClientHello>;kotlin.coroutines.SuspendFunction1<kotlin.String,kotlin.Unit>;kotlin.Long;kotlin.Long){}[0]
+
+    final val signerHello // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.signerHello|{}signerHello[0]
+        final fun <get-signerHello>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello? // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.signerHello.<get-signerHello>|<get-signerHello>(){}[0]
+
+    final fun close() // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.close|close(){}[0]
+    final suspend fun disconnect(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.disconnect|disconnect(kotlin.String){}[0]
+    final suspend fun getPublicKey(kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission> = ...): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.getPublicKey|getPublicKey(kotlin.collections.List<com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission>){}[0]
+    final suspend fun nip04Decrypt(kotlin/String, kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.nip04Decrypt|nip04Decrypt(kotlin.String;kotlin.String;kotlin.String){}[0]
+    final suspend fun nip04Encrypt(kotlin/String, kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.nip04Encrypt|nip04Encrypt(kotlin.String;kotlin.String;kotlin.String){}[0]
+    final suspend fun nip44Decrypt(kotlin/String, kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.nip44Decrypt|nip44Decrypt(kotlin.String;kotlin.String;kotlin.String){}[0]
+    final suspend fun nip44Encrypt(kotlin/String, kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.nip44Encrypt|nip44Encrypt(kotlin.String;kotlin.String;kotlin.String){}[0]
+    final suspend fun ping(kotlin/String? = ...): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.ping|ping(kotlin.String?){}[0]
+    final suspend fun request(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue>): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.request|request(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fValue>){}[0]
+    final suspend fun signEvent(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.signEvent|signEvent(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final suspend fun supports(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.supports|supports(kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.Companion|null[0]
+        final const val DEFAULT_HELLO_TIMEOUT_MS // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.Companion.DEFAULT_HELLO_TIMEOUT_MS|{}DEFAULT_HELLO_TIMEOUT_MS[0]
+            final fun <get-DEFAULT_HELLO_TIMEOUT_MS>(): kotlin/Long // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.Companion.DEFAULT_HELLO_TIMEOUT_MS.<get-DEFAULT_HELLO_TIMEOUT_MS>|<get-DEFAULT_HELLO_TIMEOUT_MS>(){}[0]
+        final const val DEFAULT_REQUEST_TIMEOUT_MS // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.Companion.DEFAULT_REQUEST_TIMEOUT_MS|{}DEFAULT_REQUEST_TIMEOUT_MS[0]
+            final fun <get-DEFAULT_REQUEST_TIMEOUT_MS>(): kotlin/Long // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient.Companion.DEFAULT_REQUEST_TIMEOUT_MS.<get-DEFAULT_REQUEST_TIMEOUT_MS>|<get-DEFAULT_REQUEST_TIMEOUT_MS>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fTimeoutException : kotlin/Exception { // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fTimeoutException|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fTimeoutException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket : com.vitorpamplona.quartz.nip01Core.signers/NostrSigner { // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket|null[0]
+    constructor <init>(kotlin/String, com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient) // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient){}[0]
+
+    final val client // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.client|{}client[0]
+        final fun <get-client>(): com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.client.<get-client>|<get-client>(){}[0]
+
+    final fun hasForegroundSupport(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.hasForegroundSupport|hasForegroundSupport(){}[0]
+    final fun isWriteable(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.isWriteable|isWriteable(){}[0]
+    final suspend fun <#A1: com.vitorpamplona.quartz.nip01Core.core/Event> sign(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): #A1 // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.sign|sign(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
+    final suspend fun decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.decryptZapEvent|decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
+    final suspend fun deriveKey(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.deriveKey|deriveKey(kotlin.String){}[0]
+    final suspend fun isLoggedIn(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.isLoggedIn|isLoggedIn(){}[0]
+    final suspend fun logout(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.logout|logout(){}[0]
+    final suspend fun nip04Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.nip04Decrypt|nip04Decrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun nip04Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.nip04Encrypt|nip04Encrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun nip44Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.nip44Decrypt|nip44Decrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun nip44Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.nip44Encrypt|nip44Encrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun signPsbt(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.signPsbt|signPsbt(kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.Companion|null[0]
+        final fun convert(kotlin/String, kotlin/Exception): kotlin/Exception // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.Companion.convert|convert(kotlin.String;kotlin.Exception){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.client/SignerConnectionLostException : kotlin/Exception { // com.vitorpamplona.quartz.nip5fSocketSigner.client/SignerConnectionLostException|null[0]
+    constructor <init>(kotlin/Throwable?) // com.vitorpamplona.quartz.nip5fSocketSigner.client/SignerConnectionLostException.<init>|<init>(kotlin.Throwable?){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller|null[0]
+    constructor <init>(kotlin/String, com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello, kotlin/Boolean) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fClientHello;kotlin.Boolean){}[0]
+
+    final val hello // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.hello|{}hello[0]
+        final fun <get-hello>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.hello.<get-hello>|<get-hello>(){}[0]
+    final val id // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.id.<get-id>|<get-id>(){}[0]
+    final val isNew // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.isNew|{}isNew[0]
+        final fun <get-isNew>(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.isNew.<get-isNew>|<get-isNew>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.component1|component1(){}[0]
+    final fun component2(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello = ..., kotlin/Boolean = ...): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.copy|copy(kotlin.String;com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fClientHello;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller, kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission>) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.<init>|<init>(com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fCaller;kotlin.collections.List<com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission>){}[0]
+
+    final val client // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.client|{}client[0]
+        final fun <get-client>(): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.client.<get-client>|<get-client>(){}[0]
+    final val permissions // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.permissions|{}permissions[0]
+        final fun <get-permissions>(): kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission> // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.permissions.<get-permissions>|<get-permissions>(){}[0]
+
+    final fun component1(): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission> // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.component2|component2(){}[0]
+    final fun copy(com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fCaller = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission> = ...): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.copy|copy(com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fCaller;kotlin.collections.List<com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginRequest.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSession { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSession|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection, com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSession.<init>|<init>(com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection;com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerHost){}[0]
+
+    final suspend fun run() // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSession.run|run(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSession.Companion|null[0]
+        final const val PONG // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSession.Companion.PONG|{}PONG[0]
+            final fun <get-PONG>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSession.Companion.PONG.<get-PONG>|<get-PONG>(){}[0]
+
+        final fun idOf(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSession.Companion.idOf|idOf(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fListener, com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.<init>|<init>(com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fListener;com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerHost){}[0]
+
+    final val connections // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.connections|{}connections[0]
+        final fun <get-connections>(): kotlinx.coroutines.flow/StateFlow<kotlin/Int> // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.connections.<get-connections>|<get-connections>(){}[0]
+
+    final fun start(kotlinx.coroutines/CoroutineScope, kotlin/Function1<kotlin/Exception?, kotlin/Unit> = ...): kotlinx.coroutines/Job // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.start|start(kotlinx.coroutines.CoroutineScope;kotlin.Function1<kotlin.Exception?,kotlin.Unit>){}[0]
+    final fun stop() // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.stop|stop(){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fLineTooLongException : kotlin/Exception { // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fLineTooLongException|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fLineTooLongException.<init>|<init>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSignerUnavailableException : kotlin/Exception { // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSignerUnavailableException|null[0]
+    constructor <init>(kotlin/String, kotlin/Throwable? = ...) // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSignerUnavailableException.<init>|<init>(kotlin.String;kotlin.Throwable?){}[0]
+
+    final val path // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSignerUnavailableException.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSignerUnavailableException.path.<get-path>|<get-path>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSocketInUseException : kotlin/Exception { // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSocketInUseException|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSocketInUseException.<init>|<init>(kotlin.String){}[0]
+
+    final val path // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSocketInUseException.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fSocketInUseException.path.<get-path>|<get-path>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello : com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+
+    final val client // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.client|{}client[0]
+        final fun <get-client>(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.client.<get-client>|<get-client>(){}[0]
+    final val image // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.image|{}image[0]
+        final fun <get-image>(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.image.<get-image>|<get-image>(){}[0]
+    final val secret // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.secret|{}secret[0]
+        final fun <get-secret>(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.secret.<get-secret>|<get-secret>(){}[0]
+    final val url // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.url|{}url[0]
+        final fun <get-url>(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.url.<get-url>|<get-url>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.component4|component4(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.copy|copy(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fClientHello.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError|null[0]
+    constructor <init>(kotlin/Int, kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.<init>|<init>(kotlin.Int;kotlin.String){}[0]
+
+    final val code // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.code|{}code[0]
+        final fun <get-code>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.code.<get-code>|<get-code>(){}[0]
+    final val message // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.message.<get-message>|<get-message>(){}[0]
+
+    final fun component1(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.component2|component2(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.copy|copy(kotlin.Int;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion|null[0]
+        final const val DECLINED // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.DECLINED|{}DECLINED[0]
+            final fun <get-DECLINED>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.DECLINED.<get-DECLINED>|<get-DECLINED>(){}[0]
+        final const val INTERNAL // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.INTERNAL|{}INTERNAL[0]
+            final fun <get-INTERNAL>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.INTERNAL.<get-INTERNAL>|<get-INTERNAL>(){}[0]
+        final const val INVALID_PARAMS // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.INVALID_PARAMS|{}INVALID_PARAMS[0]
+            final fun <get-INVALID_PARAMS>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.INVALID_PARAMS.<get-INVALID_PARAMS>|<get-INVALID_PARAMS>(){}[0]
+        final const val INVALID_REQUEST // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.INVALID_REQUEST|{}INVALID_REQUEST[0]
+            final fun <get-INVALID_REQUEST>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.INVALID_REQUEST.<get-INVALID_REQUEST>|<get-INVALID_REQUEST>(){}[0]
+        final const val METHOD_NOT_SUPPORTED // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.METHOD_NOT_SUPPORTED|{}METHOD_NOT_SUPPORTED[0]
+            final fun <get-METHOD_NOT_SUPPORTED>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.METHOD_NOT_SUPPORTED.<get-METHOD_NOT_SUPPORTED>|<get-METHOD_NOT_SUPPORTED>(){}[0]
+        final const val NOT_LOGGED_IN // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.NOT_LOGGED_IN|{}NOT_LOGGED_IN[0]
+            final fun <get-NOT_LOGGED_IN>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.NOT_LOGGED_IN.<get-NOT_LOGGED_IN>|<get-NOT_LOGGED_IN>(){}[0]
+
+        final val KNOWN_CODES // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.KNOWN_CODES|{}KNOWN_CODES[0]
+            final fun <get-KNOWN_CODES>(): kotlin.collections/Set<kotlin/Int> // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.KNOWN_CODES.<get-KNOWN_CODES>|<get-KNOWN_CODES>(){}[0]
+
+        final fun declined(kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.declined|declined(kotlin.String){}[0]
+        final fun internal(kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.internal|internal(kotlin.String){}[0]
+        final fun invalidParams(kotlin/String): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.invalidParams|invalidParams(kotlin.String){}[0]
+        final fun invalidRequest(kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.invalidRequest|invalidRequest(kotlin.String){}[0]
+        final fun normalize(kotlin/Int): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.normalize|normalize(kotlin.Int){}[0]
+        final fun notLoggedIn(kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.notLoggedIn|notLoggedIn(kotlin.String){}[0]
+        final fun notSupported(kotlin/String): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError.Companion.notSupported|notSupported(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fException : kotlin/Exception { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fException|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError) // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fException.<init>|<init>(com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fError){}[0]
+
+    final val code // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fException.code|{}code[0]
+        final fun <get-code>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fException.code.<get-code>|<get-code>(){}[0]
+    final val error // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fException.error|{}error[0]
+        final fun <get-error>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fException.error.<get-error>|<get-error>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage : com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage|null[0]
+    constructor <init>(kotlin/String?, kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.<init>|<init>(kotlin.String?;kotlin.String){}[0]
+
+    final val id // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.id|{}id[0]
+        final fun <get-id>(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.id.<get-id>|<get-id>(){}[0]
+    final val reason // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.reason.<get-reason>|<get-reason>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.component2|component2(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.copy|copy(kotlin.String?;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fInvalidMessage.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission|null[0]
+    constructor <init>(kotlin/String, kotlin/Int? = ...) // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.<init>|<init>(kotlin.String;kotlin.Int?){}[0]
+
+    final val kind // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.kind|{}kind[0]
+        final fun <get-kind>(): kotlin/Int? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.kind.<get-kind>|<get-kind>(){}[0]
+    final val type // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.type|{}type[0]
+        final fun <get-type>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.type.<get-type>|<get-type>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.component1|component1(){}[0]
+    final fun component2(): kotlin/Int? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.copy|copy(kotlin.String;kotlin.Int?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest : com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue>) // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.<init>|<init>(kotlin.String;kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fValue>){}[0]
+
+    final val id // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.id.<get-id>|<get-id>(){}[0]
+    final val method // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.method|{}method[0]
+        final fun <get-method>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.method.<get-method>|<get-method>(){}[0]
+    final val params // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.params|{}params[0]
+        final fun <get-params>(): kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue> // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.params.<get-params>|<get-params>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue> // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue> = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.copy|copy(kotlin.String;kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fValue>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fRequest.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse : com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse|null[0]
+    constructor <init>(kotlin/String?, com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue?, com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError?, kotlin/String? = ...) // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.<init>|<init>(kotlin.String?;com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fValue?;com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fError?;kotlin.String?){}[0]
+
+    final val error // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.error|{}error[0]
+        final fun <get-error>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.error.<get-error>|<get-error>(){}[0]
+    final val id // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.id|{}id[0]
+        final fun <get-id>(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.id.<get-id>|<get-id>(){}[0]
+    final val result // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.result|{}result[0]
+        final fun <get-result>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.result.<get-result>|<get-result>(){}[0]
+    final val secret // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.secret|{}secret[0]
+        final fun <get-secret>(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.secret.<get-secret>|<get-secret>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.component1|component1(){}[0]
+    final fun component2(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.component2|component2(){}[0]
+    final fun component3(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.component4|component4(){}[0]
+    final fun copy(kotlin/String? = ..., com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue? = ..., com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fError? = ..., kotlin/String? = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.copy|copy(kotlin.String?;com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fValue?;com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fError?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fResponse.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello : com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<kotlin/String>) // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.<init>|<init>(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+
+    final val name // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.name.<get-name>|<get-name>(){}[0]
+    final val supportedMethods // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.supportedMethods|{}supportedMethods[0]
+        final fun <get-supportedMethods>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.supportedMethods.<get-supportedMethods>|<get-supportedMethods>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin.collections/List<kotlin/String> = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.copy|copy(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue|null[0]
+    final val isNull // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.isNull|{}isNull[0]
+        final fun <get-isNull>(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.isNull.<get-isNull>|<get-isNull>(){}[0]
+    final val json // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.json|{}json[0]
+        final fun <get-json>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.json.<get-json>|<get-json>(){}[0]
+    final val length // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.length|{}length[0]
+        final fun <get-length>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.length.<get-length>|<get-length>(){}[0]
+
+    final fun booleanOrNull(): kotlin/Boolean? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.booleanOrNull|booleanOrNull(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.equals|equals(kotlin.Any?){}[0]
+    final fun eventOrNull(): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.eventOrNull|eventOrNull(){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.hashCode|hashCode(){}[0]
+    final fun permissionsOrNull(): kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission>? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.permissionsOrNull|permissionsOrNull(){}[0]
+    final fun stringOrNull(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.stringOrNull|stringOrNull(){}[0]
+    final fun template(): kotlin/Result<com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip01Core.core/Event>> // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.template|template(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion|null[0]
+        final val JSON_FALSE // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_FALSE|{}JSON_FALSE[0]
+            final fun <get-JSON_FALSE>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_FALSE.<get-JSON_FALSE>|<get-JSON_FALSE>(){}[0]
+        final val JSON_NULL // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_NULL|{}JSON_NULL[0]
+            final fun <get-JSON_NULL>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_NULL.<get-JSON_NULL>|<get-JSON_NULL>(){}[0]
+        final val JSON_TRUE // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_TRUE|{}JSON_TRUE[0]
+            final fun <get-JSON_TRUE>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_TRUE.<get-JSON_TRUE>|<get-JSON_TRUE>(){}[0]
+
+        final fun bool(kotlin/Boolean): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.bool|bool(kotlin.Boolean){}[0]
+        final fun event(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.event|event(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+        final fun ofJson(kotlin/String): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.ofJson|ofJson(kotlin.String){}[0]
+        final fun permissions(kotlin.collections/List<com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fPermission>): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.permissions|permissions(kotlin.collections.List<com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission>){}[0]
+        final fun string(kotlin/String): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.string|string(kotlin.String){}[0]
+        final fun template(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.template|template(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){}[0]
+    }
+}
+
 final class com.vitorpamplona.quartz.nip60Cashu.history/CashuSpendingHistoryEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.nip60Cashu.history/CashuSpendingHistoryEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.history/CashuSpendingHistoryEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
@@ -53393,6 +53757,92 @@ sealed class com.vitorpamplona.quartz.nip47WalletConnect.rpc/Request : com.vitor
         final fun <set-method>(kotlin/String?) // com.vitorpamplona.quartz.nip47WalletConnect.rpc/Request.method.<set-method>|<set-method>(kotlin.String?){}[0]
 }
 
+sealed class com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision|null[0]
+    final class Approved : com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved|null[0]
+        constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved.<init>|<init>(kotlin.String){}[0]
+
+        final val pubKey // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved.pubKey|{}pubKey[0]
+            final fun <get-pubKey>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved.pubKey.<get-pubKey>|<get-pubKey>(){}[0]
+
+        final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Approved.toString|toString(){}[0]
+    }
+
+    final class Declined : com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined|null[0]
+        constructor <init>(kotlin/String = ...) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fLoginDecision.Declined.toString|toString(){}[0]
+    }
+}
+
+sealed class com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation|null[0]
+    abstract val method // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.method|{}method[0]
+        abstract fun <get-method>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.method.<get-method>|<get-method>(){}[0]
+
+    final class Decrypt : com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt|null[0]
+        constructor <init>(kotlin/String, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.<init>|<init>(kotlin.String;kotlin.String;kotlin.String){}[0]
+
+        final val ciphertext // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.ciphertext|{}ciphertext[0]
+            final fun <get-ciphertext>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.ciphertext.<get-ciphertext>|<get-ciphertext>(){}[0]
+        final val method // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.method|{}method[0]
+            final fun <get-method>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.method.<get-method>|<get-method>(){}[0]
+        final val peer // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.peer|{}peer[0]
+            final fun <get-peer>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.peer.<get-peer>|<get-peer>(){}[0]
+
+        final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.component2|component2(){}[0]
+        final fun component3(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.component3|component3(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.copy|copy(kotlin.String;kotlin.String;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Decrypt.toString|toString(){}[0]
+    }
+
+    final class Encrypt : com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt|null[0]
+        constructor <init>(kotlin/String, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.<init>|<init>(kotlin.String;kotlin.String;kotlin.String){}[0]
+
+        final val method // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.method|{}method[0]
+            final fun <get-method>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.method.<get-method>|<get-method>(){}[0]
+        final val peer // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.peer|{}peer[0]
+            final fun <get-peer>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.peer.<get-peer>|<get-peer>(){}[0]
+        final val plaintext // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.plaintext|{}plaintext[0]
+            final fun <get-plaintext>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.plaintext.<get-plaintext>|<get-plaintext>(){}[0]
+
+        final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.component2|component2(){}[0]
+        final fun component3(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.component3|component3(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.copy|copy(kotlin.String;kotlin.String;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.Encrypt.toString|toString(){}[0]
+    }
+
+    final class SignEvent : com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent|null[0]
+        constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip01Core.core/Event>) // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.EventTemplate<com.vitorpamplona.quartz.nip01Core.core.Event>){}[0]
+
+        final val method // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.method|{}method[0]
+            final fun <get-method>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.method.<get-method>|<get-method>(){}[0]
+        final val template // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.template|{}template[0]
+            final fun <get-template>(): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip01Core.core/Event> // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.template.<get-template>|<get-template>(){}[0]
+
+        final fun component1(): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip01Core.core/Event> // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.component1|component1(){}[0]
+        final fun copy(com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip01Core.core/Event> = ...): com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.copy|copy(com.vitorpamplona.quartz.nip01Core.signers.EventTemplate<com.vitorpamplona.quartz.nip01Core.core.Event>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fOperation.SignEvent.toString|toString(){}[0]
+    }
+}
+
 final object com.vitorpamplona.quartz.buzz.aeEngrams/EngramDTag { // com.vitorpamplona.quartz.buzz.aeEngrams/EngramDTag|null[0]
     final const val DOMAIN // com.vitorpamplona.quartz.buzz.aeEngrams/EngramDTag.DOMAIN|{}DOMAIN[0]
         final fun <get-DOMAIN>(): kotlin/String // com.vitorpamplona.quartz.buzz.aeEngrams/EngramDTag.DOMAIN.<get-DOMAIN>|<get-DOMAIN>(){}[0]
@@ -56884,6 +57334,46 @@ final object com.vitorpamplona.quartz.nip5aStaticWebsites/SiteAggregateHash { //
 
 final object com.vitorpamplona.quartz.nip5dNapplets.tags/ServerOrigin { // com.vitorpamplona.quartz.nip5dNapplets.tags/ServerOrigin|null[0]
     final fun isValid(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip5dNapplets.tags/ServerOrigin.isValid|isValid(kotlin.String){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f|null[0]
+    final const val DEFAULT_SOCKET_RELATIVE_PATH // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.DEFAULT_SOCKET_RELATIVE_PATH|{}DEFAULT_SOCKET_RELATIVE_PATH[0]
+        final fun <get-DEFAULT_SOCKET_RELATIVE_PATH>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.DEFAULT_SOCKET_RELATIVE_PATH.<get-DEFAULT_SOCKET_RELATIVE_PATH>|<get-DEFAULT_SOCKET_RELATIVE_PATH>(){}[0]
+    final const val MAX_LINE_BYTES // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.MAX_LINE_BYTES|{}MAX_LINE_BYTES[0]
+        final fun <get-MAX_LINE_BYTES>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.MAX_LINE_BYTES.<get-MAX_LINE_BYTES>|<get-MAX_LINE_BYTES>(){}[0]
+    final const val METHOD_DISCONNECT // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_DISCONNECT|{}METHOD_DISCONNECT[0]
+        final fun <get-METHOD_DISCONNECT>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_DISCONNECT.<get-METHOD_DISCONNECT>|<get-METHOD_DISCONNECT>(){}[0]
+    final const val METHOD_GET_PUBLIC_KEY // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_GET_PUBLIC_KEY|{}METHOD_GET_PUBLIC_KEY[0]
+        final fun <get-METHOD_GET_PUBLIC_KEY>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_GET_PUBLIC_KEY.<get-METHOD_GET_PUBLIC_KEY>|<get-METHOD_GET_PUBLIC_KEY>(){}[0]
+    final const val METHOD_NIP04_DECRYPT // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_NIP04_DECRYPT|{}METHOD_NIP04_DECRYPT[0]
+        final fun <get-METHOD_NIP04_DECRYPT>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_NIP04_DECRYPT.<get-METHOD_NIP04_DECRYPT>|<get-METHOD_NIP04_DECRYPT>(){}[0]
+    final const val METHOD_NIP04_ENCRYPT // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_NIP04_ENCRYPT|{}METHOD_NIP04_ENCRYPT[0]
+        final fun <get-METHOD_NIP04_ENCRYPT>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_NIP04_ENCRYPT.<get-METHOD_NIP04_ENCRYPT>|<get-METHOD_NIP04_ENCRYPT>(){}[0]
+    final const val METHOD_NIP44_DECRYPT // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_NIP44_DECRYPT|{}METHOD_NIP44_DECRYPT[0]
+        final fun <get-METHOD_NIP44_DECRYPT>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_NIP44_DECRYPT.<get-METHOD_NIP44_DECRYPT>|<get-METHOD_NIP44_DECRYPT>(){}[0]
+    final const val METHOD_NIP44_ENCRYPT // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_NIP44_ENCRYPT|{}METHOD_NIP44_ENCRYPT[0]
+        final fun <get-METHOD_NIP44_ENCRYPT>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_NIP44_ENCRYPT.<get-METHOD_NIP44_ENCRYPT>|<get-METHOD_NIP44_ENCRYPT>(){}[0]
+    final const val METHOD_PING // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_PING|{}METHOD_PING[0]
+        final fun <get-METHOD_PING>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_PING.<get-METHOD_PING>|<get-METHOD_PING>(){}[0]
+    final const val METHOD_SIGN_EVENT // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_SIGN_EVENT|{}METHOD_SIGN_EVENT[0]
+        final fun <get-METHOD_SIGN_EVENT>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.METHOD_SIGN_EVENT.<get-METHOD_SIGN_EVENT>|<get-METHOD_SIGN_EVENT>(){}[0]
+    final const val SECRET_BYTES // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.SECRET_BYTES|{}SECRET_BYTES[0]
+        final fun <get-SECRET_BYTES>(): kotlin/Int // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.SECRET_BYTES.<get-SECRET_BYTES>|<get-SECRET_BYTES>(){}[0]
+    final const val SOCKET_ENV_VAR // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.SOCKET_ENV_VAR|{}SOCKET_ENV_VAR[0]
+        final fun <get-SOCKET_ENV_VAR>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.SOCKET_ENV_VAR.<get-SOCKET_ENV_VAR>|<get-SOCKET_ENV_VAR>(){}[0]
+
+    final val NIP04_METHODS // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.NIP04_METHODS|{}NIP04_METHODS[0]
+        final fun <get-NIP04_METHODS>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.NIP04_METHODS.<get-NIP04_METHODS>|<get-NIP04_METHODS>(){}[0]
+    final val REQUIRED_METHODS // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.REQUIRED_METHODS|{}REQUIRED_METHODS[0]
+        final fun <get-REQUIRED_METHODS>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.REQUIRED_METHODS.<get-REQUIRED_METHODS>|<get-REQUIRED_METHODS>(){}[0]
+
+    final fun isPubKey(kotlin/String?): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.isPubKey|isPubKey(kotlin.String?){}[0]
+    final fun socketPath(kotlin/String, kotlin/Function1<kotlin/String, kotlin/String?> = ...): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5f.socketPath|socketPath(kotlin.String;kotlin.Function1<kotlin.String,kotlin.String?>){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fJson { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fJson|null[0]
+    final fun parse(kotlin/String): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fJson.parse|parse(kotlin.String){}[0]
+    final fun write(com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fJson.write|write(com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fMessage){}[0]
 }
 
 final object com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke { // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke|null[0]
@@ -61406,6 +61896,7 @@ final suspend fun (com.vitorpamplona.quartz.nip01Core.store.sqlite/SQLiteEventSt
 final suspend fun (com.vitorpamplona.quartz.nip01Core.store/IEventStore).com.vitorpamplona.quartz.nip01Core.store/deletionsCovering(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event>, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event> // com.vitorpamplona.quartz.nip01Core.store/deletionsCovering|deletionsCovering@com.vitorpamplona.quartz.nip01Core.store.IEventStore(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.core.Event>;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip01Core.store/IEventStore).com.vitorpamplona.quartz.nip01Core.store/verifyAndInsert(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.store/verifyAndInsert|verifyAndInsert@com.vitorpamplona.quartz.nip01Core.store.IEventStore(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource).com.vitorpamplona.quartz.nip34Git.merge/commitChanges(kotlin/String, kotlin.collections/Map<kotlin.collections/List<kotlin/String>, kotlin/ByteArray?>, com.vitorpamplona.quartz.nip34Git.git/GitPerson, kotlin/String): com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit // com.vitorpamplona.quartz.nip34Git.merge/commitChanges|commitChanges@com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource(kotlin.String;kotlin.collections.Map<kotlin.collections.List<kotlin.String>,kotlin.ByteArray?>;com.vitorpamplona.quartz.nip34Git.git.GitPerson;kotlin.String){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnector).com.vitorpamplona.quartz.nip5fSocketSigner.client/probe(kotlin/Long = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello? // com.vitorpamplona.quartz.nip5fSocketSigner.client/probe|probe@com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnector(kotlin.Long){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip85TrustedAssertions.list/TrustProviderListEvent).com.vitorpamplona.quartz.experimental.decentralizedLists.assistant/dListAssistant(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner): com.vitorpamplona.quartz.experimental.decentralizedLists.assistant.tags/AssistantDesignation? // com.vitorpamplona.quartz.experimental.decentralizedLists.assistant/dListAssistant|dListAssistant@com.vitorpamplona.quartz.nip85TrustedAssertions.list.TrustProviderListEvent(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip85TrustedAssertions.list/TrustProviderListEvent).com.vitorpamplona.quartz.experimental.decentralizedLists.assistant/dListCurations(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner): kotlin.collections/List<com.vitorpamplona.quartz.experimental.decentralizedLists.assistant.tags/DListCuration> // com.vitorpamplona.quartz.experimental.decentralizedLists.assistant/dListCurations|dListCurations@com.vitorpamplona.quartz.nip85TrustedAssertions.list.TrustProviderListEvent(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip85TrustedAssertions.list/TrustProviderListEvent).com.vitorpamplona.quartz.experimental.trustedLists.treasureMap/removeTrustedListProvider(kotlin/Int, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ...): com.vitorpamplona.quartz.nip85TrustedAssertions.list/TrustProviderListEvent // com.vitorpamplona.quartz.experimental.trustedLists.treasureMap/removeTrustedListProvider|removeTrustedListProvider@com.vitorpamplona.quartz.nip85TrustedAssertions.list.TrustProviderListEvent(kotlin.Int;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long){}[0]

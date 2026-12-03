@@ -726,6 +726,31 @@ user's key and of the requested kind; anything else fails `sign` with an `Illega
 or moves `created_at` before signing (some NDK-based ones do) still works. The user's key from
 `get_public_key` is compared ignoring case.
 
+A signer on the same computer speaks NIP-5F over a Unix socket (JVM: `UnixSocketConnector`).
+`getPublicKey` is the login: the signer asks the user to pick an account, and may hand back a
+`secret` that identifies this program on its next run.
+
+```kotlin
+// Log in to the signer on this computer (NIP-5F): it asks the user to pick an account
+var secret: String? = loadSavedSecret()
+val client =
+    Nip5fClient(
+        connector = UnixSocketConnector(), // $NOSTR_SIGNER_SOCKET or ~/.local/share/nostr/signer.sock
+        hello = { Nip5fClientHello(client = "my-tool", secret = secret) },
+        onSecret = { secret = it }, // store it where only the user can read it
+    )
+val pubKey = client.getPublicKey(listOf(Nip5fPermission("sign_event", 1)))
+val localSigner = NostrSignerSocket(pubKey, client)
+```
+
+To find out whether a signer is running before offering that login, `UnixSocketConnector().probe()`
+returns the signer's hello (its `name` and `supportedMethods`) or null when none answers. It reads
+the hello and hangs up, so it asks the user nothing and is cheap enough to poll from a login screen.
+
+The signer side is `Nip5fSignerServer` over a `UnixSocketListener`, with the app's decisions
+(which account, when to ask) in a `Nip5fSignerHost`. `UnixSocketListener.bind` refuses to take
+over a socket another signer listens on (`Nip5fSocketInUseException`).
+
 ## Event Kinds
 
 Common event kinds you'll work with:
