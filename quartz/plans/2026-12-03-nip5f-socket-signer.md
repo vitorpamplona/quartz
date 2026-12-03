@@ -7,7 +7,7 @@ signer; Amethyst as the local signer). Spec: [nips#2565](https://github.com/nost
 
 | Piece | Where | Notes |
 | ----- | ----- | ----- |
-| Wire | `Nip5fJson`, `Nip5fMessage`, `Nip5fError`, `Nip5fPermission` | One JSON object per line through kotlinx's tree; not a hot path. |
+| Wire | `Nip5fJson`, `Nip5fMessage`, `Nip5fValue`, `Nip5fError`, `Nip5fPermission` | One JSON object per line, read and written by Kite (`nip5fSocketSigner/kite/`) in one pass. Params and results stay `Nip5fValue` slices of their line until the method decodes them, so a 1 MiB template is never copied into a tree. |
 | Client | `client/Nip5fClient`, `client/NostrSignerSocket` | One socket, reopened after it drops; responses matched by id; `onSecret` hands the secret to the app to store. Signed events are verified, and checked for the account and kind. |
 | Signer | `server/Nip5fSignerServer`, `server/Nip5fSession`, `server/Nip5fSignerHost` | Validates the wire (lowercase hex keys, exact template, account last, error codes), issues and checks secrets, answers concurrently. Every decision (which account, ask or not, where logins live) is the host's. |
 | Socket | `transport/*` (common), `UnixSocketConnector` / `UnixSocketListener` (jvmMain) | JDK 16+ `UnixDomainSocketAddress`: Linux, macOS, Windows 10+. Android and native have no transport yet. |

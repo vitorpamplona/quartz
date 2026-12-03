@@ -31,6 +31,7 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fRequest
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fResponse
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fSignerHello
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fValue
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnector
 import com.vitorpamplona.quartz.utils.Log
@@ -44,10 +45,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlin.concurrent.Volatile
 
 /**
@@ -162,8 +159,8 @@ class Nip5fClient(
     /** Sends [method] with [params] and returns its result, or throws [Nip5fException]. */
     suspend fun request(
         method: String,
-        params: List<JsonElement>,
-    ): JsonElement {
+        params: List<Nip5fValue>,
+    ): Nip5fValue {
         val session = session()
         val waiter = CompletableDeferred<Nip5fResponse>()
         val id =
@@ -173,7 +170,7 @@ class Nip5fClient(
             }
         try {
             session.writeLock.withLock {
-                session.connection.writeLine(Nip5fJson.write(Nip5fRequest(id, method, JsonArray(params))))
+                session.connection.writeLine(Nip5fJson.write(Nip5fRequest(id, method, params)))
             }
             // Our own timeout is a failure of this request, not a cancellation: a caller's
             // withTimeout around this still cancels as usual.
@@ -196,7 +193,7 @@ class Nip5fClient(
      * login is asked again without permissions.
      */
     suspend fun getPublicKey(permissions: List<Nip5fPermission> = emptyList()): HexKey {
-        val params = if (permissions.isEmpty()) emptyList() else listOf(Nip5fJson.permissions(permissions))
+        val params = if (permissions.isEmpty()) emptyList() else listOf(Nip5fValue.permissions(permissions))
         val result =
             try {
                 request(Nip5f.METHOD_GET_PUBLIC_KEY, params)
@@ -214,13 +211,13 @@ class Nip5fClient(
     /** True when this client is logged in to [pubKey]; without one, whether the signer is up. */
     suspend fun ping(pubKey: HexKey? = null): Boolean =
         try {
-            request(Nip5f.METHOD_PING, listOfNotNull(pubKey?.let(::JsonPrimitive))).asString() == "pong"
+            request(Nip5f.METHOD_PING, listOfNotNull(pubKey?.let(Nip5fValue::string))).asString() == "pong"
         } catch (e: Nip5fException) {
             if (e.code == Nip5fError.NOT_LOGGED_IN) false else throw e
         }
 
     /** Logs out of [pubKey]. */
-    suspend fun disconnect(pubKey: HexKey): Boolean = (request(Nip5f.METHOD_DISCONNECT, listOf(JsonPrimitive(pubKey))) as? JsonPrimitive)?.booleanOrNull == true
+    suspend fun disconnect(pubKey: HexKey): Boolean = request(Nip5f.METHOD_DISCONNECT, listOf(Nip5fValue.string(pubKey))).booleanOrNull() == true
 
     /** Signs the template as [pubKey]; the result is checked by the caller. */
     suspend fun signEvent(
@@ -230,8 +227,8 @@ class Nip5fClient(
         content: String,
         pubKey: HexKey,
     ): Event {
-        val result = request(Nip5f.METHOD_SIGN_EVENT, listOf(Nip5fJson.template(createdAt, kind, tags, content), JsonPrimitive(pubKey)))
-        return Nip5fJson.parseEvent(result) ?: throw Nip5fException(Nip5fError.internal("the signer returned an invalid event"))
+        val result = request(Nip5f.METHOD_SIGN_EVENT, listOf(Nip5fValue.template(createdAt, kind, tags, content), Nip5fValue.string(pubKey)))
+        return result.eventOrNull() ?: throw Nip5fException(Nip5fError.internal("the signer returned an invalid event"))
     }
 
     suspend fun nip44Encrypt(
@@ -263,7 +260,7 @@ class Nip5fClient(
         peer: HexKey,
         text: String,
         pubKey: HexKey,
-    ): String = request(method, listOf(JsonPrimitive(peer), JsonPrimitive(text), JsonPrimitive(pubKey))).asString()
+    ): String = request(method, listOf(Nip5fValue.string(peer), Nip5fValue.string(text), Nip5fValue.string(pubKey))).asString()
 
     /**
      * Closes the socket: requests in flight fail with [SignerConnectionLostException], and the next
@@ -274,8 +271,8 @@ class Nip5fClient(
         session?.connection?.close()
     }
 
-    private fun JsonElement.asString(): String =
-        (this as? JsonPrimitive)?.takeIf { it.isString }?.content
+    private fun Nip5fValue.asString(): String =
+        stringOrNull()
             ?: throw Nip5fException(Nip5fError.internal("expected a string result"))
 
     companion object {

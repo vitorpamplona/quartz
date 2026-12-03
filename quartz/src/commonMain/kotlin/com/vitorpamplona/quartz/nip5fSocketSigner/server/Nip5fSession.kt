@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fJson
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fRequest
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fResponse
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fSignerHello
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fValue
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fLineTooLongException
 import com.vitorpamplona.quartz.utils.Log
@@ -43,8 +44,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * One client connection on a NIP-5F signer: greets it, reads its hello, and answers its requests,
@@ -203,12 +202,12 @@ class Nip5fSession(
             if (params.isEmpty()) {
                 emptyList()
             } else {
-                Nip5fJson.parsePermissions(params[0]) ?: return error(request, Nip5fError.invalidParams("permissions must be [{\"type\":…,\"kind\":…}]"))
+                params[0].permissionsOrNull() ?: return error(request, Nip5fError.invalidParams("permissions must be [{\"type\":…,\"kind\":…}]"))
             }
         return when (val decision = host.login(Nip5fLoginRequest(who, permissions))) {
             is Nip5fLoginDecision.Approved -> {
                 if (!Nip5f.isPubKey(decision.pubKey)) return error(request, Nip5fError.internal("the signer picked an invalid account"))
-                Nip5fResponse(request.id, JsonPrimitive(decision.pubKey), null, takeSecret())
+                Nip5fResponse(request.id, Nip5fValue.string(decision.pubKey), null, takeSecret())
             }
 
             is Nip5fLoginDecision.Declined -> {
@@ -223,9 +222,9 @@ class Nip5fSession(
     ): Nip5fResponse {
         val params = request.params
         if (params.size > 1) return error(request, Nip5fError.invalidParams("ping takes [pubkey?]"))
-        if (params.isEmpty()) return ok(request, JsonPrimitive(PONG))
+        if (params.isEmpty()) return ok(request, PONG_VALUE)
         val pubKey = pubKeyOf(params[0]) ?: return error(request, invalidPubKey())
-        return if (host.isLoggedIn(who.id, pubKey)) ok(request, JsonPrimitive(PONG)) else error(request, Nip5fError.notLoggedIn())
+        return if (host.isLoggedIn(who.id, pubKey)) ok(request, PONG_VALUE) else error(request, Nip5fError.notLoggedIn())
     }
 
     private suspend fun disconnect(
@@ -236,7 +235,7 @@ class Nip5fSession(
         if (params.size != 1) return error(request, Nip5fError.invalidParams("disconnect takes [pubkey]"))
         val pubKey = pubKeyOf(params[0]) ?: return error(request, invalidPubKey())
         host.logout(who.id, pubKey)
-        return ok(request, JsonPrimitive(true))
+        return ok(request, Nip5fValue.TRUE)
     }
 
     private suspend fun signEvent(
@@ -246,13 +245,13 @@ class Nip5fSession(
         val params = request.params
         if (params.size != 2) return error(request, Nip5fError.invalidParams("sign_event takes [template, pubkey]"))
         val pubKey = pubKeyOf(params[1]) ?: return error(request, invalidPubKey())
-        val template = Nip5fJson.parseTemplate(params[0]).getOrElse { return error(request, Nip5fError.invalidParams(it.message ?: "invalid template")) }
+        val template = params[0].template().getOrElse { return error(request, Nip5fError.invalidParams(it.message ?: "invalid template")) }
         if (!host.isLoggedIn(who.id, pubKey)) return error(request, Nip5fError.notLoggedIn())
         // A locked signer is error 10 before anyone is asked: there is nothing to approve.
         val signer = host.signerFor(pubKey) ?: return error(request, Nip5fError.internal("signer locked"))
         if (!host.authorize(who, pubKey, Nip5fOperation.SignEvent(template))) return error(request, Nip5fError.declined())
         val signed = signer.sign<Event>(template.createdAt, template.kind, template.tags, template.content)
-        return ok(request, Nip5fJson.event(signed))
+        return ok(request, Nip5fValue.event(signed))
     }
 
     private suspend fun crypt(
@@ -262,7 +261,7 @@ class Nip5fSession(
         val params = request.params
         if (params.size != 3) return error(request, Nip5fError.invalidParams("${request.method} takes [peer pubkey, text, pubkey]"))
         val peer = pubKeyOf(params[0]) ?: return error(request, invalidPubKey())
-        val text = (params[1] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return error(request, Nip5fError.invalidParams("text must be a string"))
+        val text = params[1].stringOrNull() ?: return error(request, Nip5fError.invalidParams("text must be a string"))
         val pubKey = pubKeyOf(params[2]) ?: return error(request, invalidPubKey())
         if (!host.isLoggedIn(who.id, pubKey)) return error(request, Nip5fError.notLoggedIn())
         val signer = host.signerFor(pubKey) ?: return error(request, Nip5fError.internal("signer locked"))
@@ -280,16 +279,16 @@ class Nip5fSession(
                 Nip5f.METHOD_NIP04_ENCRYPT -> signer.nip04Encrypt(text, peer)
                 else -> signer.nip04Decrypt(text, peer)
             }
-        return ok(request, JsonPrimitive(result))
+        return ok(request, Nip5fValue.string(result))
     }
 
-    private fun pubKeyOf(element: JsonElement): HexKey? = (element as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf(Nip5f::isPubKey)
+    private fun pubKeyOf(value: Nip5fValue): HexKey? = value.stringOrNull()?.takeIf(Nip5f::isPubKey)
 
     private fun invalidPubKey() = Nip5fError.invalidParams("public keys must be 64 lowercase hex characters")
 
     private fun ok(
         request: Nip5fRequest,
-        result: JsonElement,
+        result: Nip5fValue,
     ) = Nip5fResponse(request.id, result, null)
 
     private fun error(
@@ -316,6 +315,7 @@ class Nip5fSession(
         private const val TAG = "Nip5fSession"
 
         const val PONG = "pong"
+        private val PONG_VALUE = Nip5fValue.string(PONG)
 
         /** [Nip5fCaller.id] for [secret]: its SHA-256, so hosts never store the secret itself. */
         fun idOf(secret: String): String = sha256(secret.encodeToByteArray()).toHexKey()

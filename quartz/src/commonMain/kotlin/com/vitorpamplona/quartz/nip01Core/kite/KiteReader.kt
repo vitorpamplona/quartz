@@ -103,11 +103,13 @@ internal class KiteReader {
     private inline fun <T> parse(
         json: String,
         wholeInput: Boolean = true,
+        from: Int = 0,
+        to: Int = json.length,
         read: () -> T,
     ): T {
         s = json
-        n = json.length
-        i = 0
+        n = to
+        i = from
         nextEscape = -1
         frameClosed = false
         inUse = true
@@ -1016,6 +1018,18 @@ internal class KiteReader {
             json: String,
             read: KiteReader.() -> T,
         ): T = acquire().run { parse(json, wholeInput = false) { read() } }
+
+        /**
+         * Runs [read] on the one JSON value at `json[from until to]`, in place, for formats read
+         * outside this package: a value kept as a slice of the line it came in is decoded without
+         * copying it out first. Anything in the range after the value but whitespace fails.
+         */
+        internal fun <T> readRange(
+            json: String,
+            from: Int,
+            to: Int,
+            read: KiteReader.() -> T,
+        ): T = acquire().run { parse(json, from = from, to = to) { read() } }
 
         /** A tag array on its own. */
         fun readTagArray(json: String): TagArray = acquire().run { parse(json) { readTagArray() } }

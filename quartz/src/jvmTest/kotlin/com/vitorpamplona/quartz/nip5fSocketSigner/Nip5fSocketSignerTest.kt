@@ -53,8 +53,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonPrimitive
 import java.io.IOException
 import java.net.StandardProtocolFamily
 import java.net.UnixDomainSocketAddress
@@ -281,17 +279,17 @@ class Nip5fSocketSignerTest {
 
                 suspend fun code(
                     method: String,
-                    vararg params: JsonElement,
+                    vararg params: Nip5fValue,
                 ) = assertFailsWith<Nip5fException> { client.request(method, params.toList()) }.code
 
-                val str = { s: String -> JsonPrimitive(s) }
+                val str = { s: String -> Nip5fValue.string(s) }
                 assertEquals(Nip5fError.METHOD_NOT_SUPPORTED, code("sign_psbt", str(pubKey)))
                 assertEquals(Nip5fError.INVALID_PARAMS, code("ping", str(pubKey.uppercase())))
                 assertEquals(Nip5fError.INVALID_PARAMS, code("disconnect"))
                 assertEquals(Nip5fError.INVALID_PARAMS, code("sign_event", str("""{"kind":1,"content":"","tags":[],"created_at":1}"""), str(pubKey)))
                 assertEquals(Nip5fError.INVALID_PARAMS, code("nip44_encrypt", str("npub1xyz"), str("x"), str(pubKey)))
                 assertEquals(Nip5fError.NOT_LOGGED_IN, code("nip44_encrypt", str(pubKey), str("x"), str("b".repeat(64))))
-                assertEquals("pong", (client.request("ping", emptyList()) as JsonPrimitive).content)
+                assertEquals("pong", client.request("ping", emptyList()).stringOrNull())
                 client.close()
             }
         }
@@ -367,7 +365,7 @@ class Nip5fSocketSignerTest {
                             seen.add(request.params.toString())
                             val response =
                                 if (request.params.isEmpty()) {
-                                    Nip5fResponse(request.id, JsonPrimitive(account), null, secret = "ab".repeat(32))
+                                    Nip5fResponse(request.id, Nip5fValue.string(account), null, secret = "ab".repeat(32))
                                 } else {
                                     Nip5fResponse(request.id, null, Nip5fError.invalidParams("account must be a hex pubkey or npub"))
                                 }

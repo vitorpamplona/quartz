@@ -20,9 +20,6 @@
  */
 package com.vitorpamplona.quartz.nip5fSocketSigner
 
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-
 /** Any line on a NIP-5F socket, parsed by [Nip5fJson]. */
 sealed interface Nip5fMessage
 
@@ -44,11 +41,11 @@ data class Nip5fClientHello(
     val secret: String? = null,
 ) : Nip5fMessage
 
-/** `{"id","method","params"}`. [params] stays a JSON tree: each method reads its own. */
+/** `{"id","method","params"}`. Each param stays a slice of the line until its method reads it. */
 data class Nip5fRequest(
     val id: String,
     val method: String,
-    val params: JsonArray,
+    val params: List<Nip5fValue>,
 ) : Nip5fMessage
 
 /**
@@ -57,7 +54,7 @@ data class Nip5fRequest(
  */
 data class Nip5fResponse(
     val id: String?,
-    val result: JsonElement?,
+    val result: Nip5fValue?,
     val error: Nip5fError?,
     val secret: String? = null,
 ) : Nip5fMessage

@@ -30,7 +30,6 @@ import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.StandardProtocolFamily
 import java.net.UnixDomainSocketAddress
@@ -56,14 +55,17 @@ class UnixSocketConnection(
 ) : Nip5fConnection {
     // The channel itself, not Channels.newInputStream/newOutputStream: those may lock the channel
     // for a whole blocking read, which would stall every write while the client waits.
-    private val buffer = ByteArray(8192)
+    private val buffer = ByteArray(READ_BUFFER_BYTES)
     private val readBuffer = ByteBuffer.wrap(buffer)
     private var start = 0
     private var end = 0
 
+    /** A line that spans reads, gathered here; kept between lines only while small. */
+    private var pending = ByteArray(0)
+
     override suspend fun readLine(): String? =
         runInterruptible(Dispatchers.IO) {
-            val line = ByteArrayOutputStream()
+            var length = 0
             var tooLong = false
             while (true) {
                 if (start == end) {
@@ -77,24 +79,33 @@ class UnixSocketConnection(
                             -1
                         }
                     if (read < 0) {
-                        return@runInterruptible if (line.size() > 0 && !tooLong) line.toString(Charsets.UTF_8) else null
+                        return@runInterruptible if (length > 0 && !tooLong) takePending(length) else null
                     }
                     start = 0
                     end = read
                 }
-                var i = start
-                while (i < end && buffer[i] != NEWLINE) i++
-                if (!tooLong) {
-                    line.write(buffer, start, i - start)
-                    if (line.size() > Nip5f.MAX_LINE_BYTES) tooLong = true
+                var k = start
+                while (k < end && buffer[k] != NEWLINE) k++
+                if (k < end && length == 0) {
+                    // The whole line is in the read buffer: decoded from there, copied nowhere.
+                    val from = start
+                    start = k + 1
+                    return@runInterruptible decode(buffer, from, k)
                 }
-                if (i < end) {
-                    start = i + 1
+                val chunk = k - start
+                if (!tooLong) {
+                    if (length + chunk > Nip5f.MAX_LINE_BYTES) {
+                        tooLong = true
+                    } else {
+                        if (length + chunk > pending.size) pending = pending.copyOf(maxOf(length + chunk, pending.size * 2, READ_BUFFER_BYTES))
+                        buffer.copyInto(pending, length, start, k)
+                        length += chunk
+                    }
+                }
+                if (k < end) {
+                    start = k + 1
                     if (tooLong) throw Nip5fLineTooLongException()
-                    val bytes = line.toByteArray()
-                    // Tolerate CRLF.
-                    val size = if (bytes.isNotEmpty() && bytes.last() == CR) bytes.size - 1 else bytes.size
-                    return@runInterruptible String(bytes, 0, size, Charsets.UTF_8)
+                    return@runInterruptible takePending(length)
                 }
                 start = end
             }
@@ -102,12 +113,29 @@ class UnixSocketConnection(
             null
         }
 
-    // Not runInterruptible: an interrupt closes a SocketChannel, so one cancelled request
-    // would end every other request on this connection. A write is short; it finishes.
+    private fun takePending(length: Int): String {
+        val line = decode(pending, 0, length)
+        if (pending.size > READ_BUFFER_BYTES) pending = ByteArray(0)
+        return line
+    }
+
+    /** `bytes[from until to]` as UTF-8, without a trailing CR (CRLF is tolerated). */
+    private fun decode(
+        bytes: ByteArray,
+        from: Int,
+        to: Int,
+    ): String {
+        val last = if (to > from && bytes[to - 1] == CR) to - 1 else to
+        return String(bytes, from, last - from, Charsets.UTF_8)
+    }
+
+    // Not runInterruptible: interrupting a thread blocked on a channel closes the channel, so a
+    // cancelled write would take the whole connection (and every request on it) down. The line
+    // and its newline go out in one gathering write, without copying the line to append one.
     override suspend fun writeLine(line: String) {
         withContext(Dispatchers.IO) {
-            val bytes = ByteBuffer.wrap((line + "\n").toByteArray(Charsets.UTF_8))
-            while (bytes.hasRemaining()) channel.write(bytes)
+            val buffers = arrayOf(ByteBuffer.wrap(line.encodeToByteArray()), ByteBuffer.wrap(NEWLINE_BYTES))
+            while (buffers[1].hasRemaining()) channel.write(buffers)
         }
     }
 
@@ -123,6 +151,10 @@ class UnixSocketConnection(
         private const val TAG = "UnixSocketConnection"
         private const val NEWLINE = '\n'.code.toByte()
         private const val CR = '\r'.code.toByte()
+        private val NEWLINE_BYTES = byteArrayOf(NEWLINE)
+
+        /** Most lines fit in one read; a 1 MiB one takes 16. */
+        private const val READ_BUFFER_BYTES = 64 * 1024
 
         /** Opens [path], or throws [Nip5fSignerUnavailableException] when nobody listens there. */
         fun open(path: Path): UnixSocketConnection {
