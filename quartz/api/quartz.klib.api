@@ -2659,6 +2659,7 @@ abstract interface com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fCon
     abstract fun close() // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection.close|close(){}[0]
     abstract suspend fun readLine(): kotlin/String? // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection.readLine|readLine(){}[0]
     abstract suspend fun writeLine(kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection.writeLine|writeLine(kotlin.String){}[0]
+    open fun hasBufferedInput(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection.hasBufferedInput|hasBufferedInput(){}[0]
 }
 
 abstract interface com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fListener { // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fListener|null[0]

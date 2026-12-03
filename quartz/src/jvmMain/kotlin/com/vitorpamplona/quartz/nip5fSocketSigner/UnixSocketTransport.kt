@@ -180,6 +180,8 @@ class UnixSocketConnection(
         }
     }
 
+    override fun hasBufferedInput(): Boolean = start < end
+
     override fun close() {
         try {
             channel.close()

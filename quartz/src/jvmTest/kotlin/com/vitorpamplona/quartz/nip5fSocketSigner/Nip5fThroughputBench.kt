@@ -173,6 +173,16 @@ class Nip5fThroughputBench {
                     // 16 in flight at once on one socket.
                     measure("socket ping x16 concurrent", 16 * 60, 3_000) { (1..16).map { async { client.ping(pubKey) } }.awaitAll() }
                 }
+                // Does one socket sign in parallel? 16 small sign_events in flight against 16 in a row,
+                // and the in-process floor for both.
+                val small = tags(3)
+                val note = content(100)
+                withContext(Dispatchers.Default) {
+                    measure("direct sign x16 sequential", 16, 3_000) { repeat(16) { signer.sign<Event>(1_700_000_000, 1, small, note) } }
+                    measure("direct sign x16 parallel", 16, 3_000) { (1..16).map { async { signer.sign<Event>(1_700_000_000, 1, small, note) } }.awaitAll() }
+                    measure("socket sign_event x16 sequential", 16, 3_000) { repeat(16) { client.signEvent(1_700_000_000, 1, small, note, pubKey) } }
+                    measure("socket sign_event x16 concurrent", 16, 3_000) { (1..16).map { async { client.signEvent(1_700_000_000, 1, small, note, pubKey) } }.awaitAll() }
+                }
                 for ((size, nTags) in listOf(100 to 3, 10_000 to 20, 100_000 to 100, 900_000 to 200)) {
                     val tags = tags(nTags)
                     val text = content(size)

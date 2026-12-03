@@ -95,11 +95,13 @@ class Nip5fSession(
                         is Nip5fRequest -> {
                             // Pin the identity before the next line can change it.
                             val who = identify()
-                            // A small request is answered on this thread until it waits on
-                            // something (the user, the host): handing it to another thread
-                            // costs more than answering it. A large one (a big template to
-                            // hash and sign) goes to another, so the next line is read meanwhile.
-                            val start = if (line.length <= INLINE_ANSWER_MAX_CHARS) CoroutineStart.UNDISPATCHED else CoroutineStart.DEFAULT
+                            // A small request with nothing behind it is answered on this thread
+                            // until it waits on something (the user, the host): handing it to
+                            // another thread costs more than answering it. A large one (a big
+                            // template to hash and sign), or one with more requests already
+                            // buffered behind it, goes to another, so those are signed in parallel.
+                            val inline = line.length <= INLINE_ANSWER_MAX_CHARS && !connection.hasBufferedInput()
+                            val start = if (inline) CoroutineStart.UNDISPATCHED else CoroutineStart.DEFAULT
                             launch(Dispatchers.Default, start) { send(Nip5fJson.write(answer(who, message))) }
                         }
 

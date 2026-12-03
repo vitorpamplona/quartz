@@ -42122,8 +42122,13 @@ public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSigner
 
 public abstract interface class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnection {
 	public abstract fun close ()V
+	public fun hasBufferedInput ()Z
 	public abstract fun readLine (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun writeLine (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnection$DefaultImpls {
+	public static fun hasBufferedInput (Lcom/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnection;)Z
 }
 
 public abstract interface class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnector {

@@ -31,6 +31,13 @@ interface Nip5fConnection {
      */
     suspend fun readLine(): String?
 
+    /**
+     * True when the peer has already sent more than the lines read so far, so [readLine] can
+     * return without waiting. The signer answers a request on the reading thread only when
+     * nothing else is waiting; a transport that can't tell keeps the default.
+     */
+    fun hasBufferedInput(): Boolean = false
+
     /** Writes [line] and a newline. Callers serialize their writes. */
     suspend fun writeLine(line: String)
 

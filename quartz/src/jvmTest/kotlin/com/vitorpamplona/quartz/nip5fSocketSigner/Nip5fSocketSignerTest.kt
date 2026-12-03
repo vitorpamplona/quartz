@@ -65,7 +65,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -101,6 +103,13 @@ class Nip5fSocketSignerTest {
 
         /** When set, every request waits on it before it is authorized. */
         @Volatile var holdSigns: CompletableDeferred<Unit>? = null
+
+        /**
+         * When set, authorizing holds its thread (like CPU work, which never suspends) until
+         * this many requests are being authorized at once, or a few seconds pass.
+         */
+        @Volatile var meetInAuthorize: CountDownLatch? = null
+        val metInAuthorize = ConcurrentHashMap.newKeySet<Boolean>()
 
         override suspend fun isKnownClient(clientId: String) = clientId in knownClients
 
@@ -139,6 +148,10 @@ class Nip5fSocketSignerTest {
         ): Boolean {
             authorizeCalls++
             holdSigns?.await()
+            meetInAuthorize?.let {
+                it.countDown()
+                metInAuthorize.add(it.await(5, TimeUnit.SECONDS))
+            }
             return approveOps
         }
 
@@ -476,6 +489,39 @@ class Nip5fSocketSignerTest {
                 writer.close()
                 reader.close()
                 listener.close()
+            }
+        }
+
+    @Test
+    fun requestsSentTogetherAreSignedInParallel() =
+        runBlocking {
+            val connection = UnixSocketConnector(path).connect()
+            try {
+                withTimeout(20_000) {
+                    // Answers come in the order they finish, not the order they were asked.
+                    val answers = HashMap<String, Nip5fResponse>()
+
+                    suspend fun answerTo(id: String): Nip5fResponse {
+                        while (id !in answers) {
+                            val message = Nip5fJson.parse(assertNotNull(connection.readLine()))
+                            if (message is Nip5fResponse && message.id != null) answers[message.id] = message
+                        }
+                        return answers.getValue(id)
+                    }
+                    connection.writeLine(Nip5fJson.write(Nip5fClientHello(client = "raw")))
+                    connection.writeLine(Nip5fJson.write(Nip5fRequest("login", Nip5f.METHOD_GET_PUBLIC_KEY, emptyList())))
+                    val pubKey = assertNotNull(answerTo("login").result?.stringOrNull())
+
+                    host.meetInAuthorize = CountDownLatch(2)
+                    val sign = { id: String -> Nip5fJson.write(Nip5fRequest(id, Nip5f.METHOD_SIGN_EVENT, listOf(Nip5fValue.template(1L, 1, emptyArray(), id), Nip5fValue.string(pubKey)))) }
+                    // Both in one write, so the session finds the second buffered behind the first.
+                    connection.writeLine(sign("a") + "\n" + sign("b"))
+                    assertNotNull(answerTo("a").result?.eventOrNull())
+                    assertNotNull(answerTo("b").result?.eventOrNull())
+                    assertEquals(setOf(true), host.metInAuthorize, "both requests were authorized at the same time")
+                }
+            } finally {
+                connection.close()
             }
         }
 

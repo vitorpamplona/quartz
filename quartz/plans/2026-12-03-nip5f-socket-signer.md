@@ -25,7 +25,11 @@ between threads about 15 us, and a request crossed six or seven. Now (`Nip5fThro
 
 - Read loops (the session's, the client's) run on IO, so reading a line needs no hop.
 - The session answers a request up to 16 KiB on the thread that read it until the answer waits on
-  something; a larger one (CPU-heavy hashing and signing) goes to `Default` so reading goes on.
+  something, but only when no other request is already buffered behind it
+  (`Nip5fConnection.hasBufferedInput`). A larger one (CPU-heavy hashing and signing), or one with
+  more waiting, goes to `Default`, so requests a client sends together are signed in parallel.
+  Answering every small one inline signed a burst one at a time, because a local signature never
+  suspends: 16 in flight took 95 us each, now 46-52 us (the in-process floor on 4 cores is 21 us).
 - Writes go out on the caller's thread when the socket has room (non-blocking channel), instead of
   hopping to IO and back.
 
