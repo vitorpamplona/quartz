@@ -1,0 +1,314 @@
+/*
+ * Copyright (c) 2025 Vitor Pamplona
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of
+ * this software and associated documentation files (the "Software"), to deal in
+ * the Software without restriction, including without limitation the rights to use,
+ * copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+ * Software, and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+ * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+ * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+package com.vitorpamplona.quartz.nip5fSocketSigner.server
+
+import com.vitorpamplona.crypto.random.RandomInstance
+import com.vitorpamplona.crypto.sha2.sha256
+import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.core.toHexKey
+import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5f
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fClientHello
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fError
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fInvalidMessage
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fJson
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fRequest
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fResponse
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fSignerHello
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fLineTooLongException
+import com.vitorpamplona.quartz.utils.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+
+/**
+ * One client connection on a NIP-5F signer: greets it, reads its hello, and answers its requests,
+ * concurrently, in whatever order they finish. Every decision goes to [host].
+ *
+ * Identity: a client that presents a secret [host] knows is that client; any other is new, and
+ * gets a fresh secret beside the result of its first successful login. Secrets are never stored
+ * here or replaced: the host only sees their SHA-256, [Nip5fCaller.id].
+ */
+class Nip5fSession(
+    private val connection: Nip5fConnection,
+    private val host: Nip5fSignerHost,
+) {
+    private val writeLock = Mutex()
+    private val identityLock = Mutex()
+
+    private var hello = Nip5fClientHello()
+    private var caller: Nip5fCaller? = null
+
+    /** The secret to hand this client, until it is handed. */
+    private var secretToIssue: String? = null
+
+    /** Runs until the client closes the socket or sends a line over 1 MiB. */
+    suspend fun run() {
+        try {
+            val methods = Nip5f.REQUIRED_METHODS + if (host.supportsNip04) Nip5f.NIP04_METHODS else emptyList()
+            send(Nip5fJson.write(Nip5fSignerHello(host.name, methods)))
+            coroutineScope {
+                while (true) {
+                    val line =
+                        try {
+                            connection.readLine() ?: break
+                        } catch (e: Nip5fLineTooLongException) {
+                            send(Nip5fJson.write(Nip5fResponse(null, null, Nip5fError.invalidRequest("line over 1 MiB"))))
+                            break
+                        }
+                    if (line.isBlank()) continue
+
+                    when (val message = Nip5fJson.parse(line)) {
+                        is Nip5fClientHello -> {
+                            onHello(message)
+                        }
+
+                        is Nip5fRequest -> {
+                            // Pin the identity before the next line can change it.
+                            val who = identify()
+                            launch { send(Nip5fJson.write(answer(who, message))) }
+                        }
+
+                        is Nip5fInvalidMessage -> {
+                            send(Nip5fJson.write(message))
+                        }
+
+                        is Nip5fResponse, is Nip5fSignerHello -> {
+                            send(Nip5fJson.write(Nip5fResponse(message.idOrNull(), null, Nip5fError.invalidRequest("not a request"))))
+                        }
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.d(TAG) { "NIP-5F connection ended: ${e.message}" }
+        } finally {
+            connection.close()
+        }
+    }
+
+    private fun Any.idOrNull(): String? = (this as? Nip5fResponse)?.id
+
+    private suspend fun send(line: String) {
+        writeLock.withLock { connection.writeLine(line) }
+    }
+
+    /** A hello counts until the first request; after that, the client is who it said it was. */
+    private suspend fun onHello(message: Nip5fClientHello) {
+        identityLock.withLock {
+            if (caller == null) hello = message
+        }
+    }
+
+    private suspend fun identify(): Nip5fCaller =
+        identityLock.withLock {
+            caller?.let { return it }
+            val offered = hello.secret
+            val known = offered?.let { idOf(it) }?.takeIf { host.isKnownClient(it) }
+            val resolved =
+                if (known != null) {
+                    Nip5fCaller(known, hello, isNew = false)
+                } else {
+                    val secret = RandomInstance.bytes(Nip5f.SECRET_BYTES).toHexKey()
+                    secretToIssue = secret
+                    Nip5fCaller(idOf(secret), hello, isNew = true)
+                }
+            caller = resolved
+            resolved
+        }
+
+    /** The secret to send beside a successful login, once. */
+    private suspend fun takeSecret(): String? = identityLock.withLock { secretToIssue.also { secretToIssue = null } }
+
+    private suspend fun answer(
+        who: Nip5fCaller,
+        request: Nip5fRequest,
+    ): Nip5fResponse =
+        try {
+            when (request.method) {
+                Nip5f.METHOD_GET_PUBLIC_KEY -> {
+                    login(who, request)
+                }
+
+                Nip5f.METHOD_PING -> {
+                    ping(who, request)
+                }
+
+                Nip5f.METHOD_DISCONNECT -> {
+                    disconnect(who, request)
+                }
+
+                Nip5f.METHOD_SIGN_EVENT -> {
+                    signEvent(who, request)
+                }
+
+                Nip5f.METHOD_NIP44_ENCRYPT, Nip5f.METHOD_NIP44_DECRYPT -> {
+                    crypt(who, request)
+                }
+
+                Nip5f.METHOD_NIP04_ENCRYPT, Nip5f.METHOD_NIP04_DECRYPT -> {
+                    if (host.supportsNip04) crypt(who, request) else error(request, Nip5fError.notSupported(request.method))
+                }
+
+                else -> {
+                    error(request, Nip5fError.notSupported(request.method))
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            error(request, errorOf(e))
+        }
+
+    private suspend fun login(
+        who: Nip5fCaller,
+        request: Nip5fRequest,
+    ): Nip5fResponse {
+        val params = request.params
+        if (params.size > 1) return error(request, Nip5fError.invalidParams("get_public_key takes [permissions?]"))
+        val permissions =
+            if (params.isEmpty()) {
+                emptyList()
+            } else {
+                Nip5fJson.parsePermissions(params[0]) ?: return error(request, Nip5fError.invalidParams("permissions must be [{\"type\":…,\"kind\":…}]"))
+            }
+        return when (val decision = host.login(Nip5fLoginRequest(who, permissions))) {
+            is Nip5fLoginDecision.Approved -> {
+                if (!Nip5f.isPubKey(decision.pubKey)) return error(request, Nip5fError.internal("the signer picked an invalid account"))
+                Nip5fResponse(request.id, JsonPrimitive(decision.pubKey), null, takeSecret())
+            }
+
+            is Nip5fLoginDecision.Declined -> {
+                error(request, Nip5fError.declined(decision.reason))
+            }
+        }
+    }
+
+    private suspend fun ping(
+        who: Nip5fCaller,
+        request: Nip5fRequest,
+    ): Nip5fResponse {
+        val params = request.params
+        if (params.size > 1) return error(request, Nip5fError.invalidParams("ping takes [pubkey?]"))
+        if (params.isEmpty()) return ok(request, JsonPrimitive(PONG))
+        val pubKey = pubKeyOf(params[0]) ?: return error(request, invalidPubKey())
+        return if (host.isLoggedIn(who.id, pubKey)) ok(request, JsonPrimitive(PONG)) else error(request, Nip5fError.notLoggedIn())
+    }
+
+    private suspend fun disconnect(
+        who: Nip5fCaller,
+        request: Nip5fRequest,
+    ): Nip5fResponse {
+        val params = request.params
+        if (params.size != 1) return error(request, Nip5fError.invalidParams("disconnect takes [pubkey]"))
+        val pubKey = pubKeyOf(params[0]) ?: return error(request, invalidPubKey())
+        host.logout(who.id, pubKey)
+        return ok(request, JsonPrimitive(true))
+    }
+
+    private suspend fun signEvent(
+        who: Nip5fCaller,
+        request: Nip5fRequest,
+    ): Nip5fResponse {
+        val params = request.params
+        if (params.size != 2) return error(request, Nip5fError.invalidParams("sign_event takes [template, pubkey]"))
+        val pubKey = pubKeyOf(params[1]) ?: return error(request, invalidPubKey())
+        val template = Nip5fJson.parseTemplate(params[0]).getOrElse { return error(request, Nip5fError.invalidParams(it.message ?: "invalid template")) }
+        if (!host.isLoggedIn(who.id, pubKey)) return error(request, Nip5fError.notLoggedIn())
+        if (!host.authorize(who, pubKey, Nip5fOperation.SignEvent(template))) return error(request, Nip5fError.declined())
+        val signer = host.signerFor(pubKey) ?: return error(request, Nip5fError.internal("signer locked"))
+        val signed = signer.sign<Event>(template.createdAt, template.kind, template.tags, template.content)
+        return ok(request, Nip5fJson.event(signed))
+    }
+
+    private suspend fun crypt(
+        who: Nip5fCaller,
+        request: Nip5fRequest,
+    ): Nip5fResponse {
+        val params = request.params
+        if (params.size != 3) return error(request, Nip5fError.invalidParams("${request.method} takes [peer pubkey, text, pubkey]"))
+        val peer = pubKeyOf(params[0]) ?: return error(request, invalidPubKey())
+        val text = (params[1] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return error(request, Nip5fError.invalidParams("text must be a string"))
+        val pubKey = pubKeyOf(params[2]) ?: return error(request, invalidPubKey())
+        if (!host.isLoggedIn(who.id, pubKey)) return error(request, Nip5fError.notLoggedIn())
+
+        val operation =
+            when (request.method) {
+                Nip5f.METHOD_NIP44_ENCRYPT, Nip5f.METHOD_NIP04_ENCRYPT -> Nip5fOperation.Encrypt(request.method, peer, text)
+                else -> Nip5fOperation.Decrypt(request.method, peer, text)
+            }
+        if (!host.authorize(who, pubKey, operation)) return error(request, Nip5fError.declined())
+        val signer = host.signerFor(pubKey) ?: return error(request, Nip5fError.internal("signer locked"))
+        val result =
+            when (request.method) {
+                Nip5f.METHOD_NIP44_ENCRYPT -> signer.nip44Encrypt(text, peer)
+                Nip5f.METHOD_NIP44_DECRYPT -> signer.nip44Decrypt(text, peer)
+                Nip5f.METHOD_NIP04_ENCRYPT -> signer.nip04Encrypt(text, peer)
+                else -> signer.nip04Decrypt(text, peer)
+            }
+        return ok(request, JsonPrimitive(result))
+    }
+
+    private fun pubKeyOf(element: JsonElement): HexKey? = (element as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf(Nip5f::isPubKey)
+
+    private fun invalidPubKey() = Nip5fError.invalidParams("public keys must be 64 lowercase hex characters")
+
+    private fun ok(
+        request: Nip5fRequest,
+        result: JsonElement,
+    ) = Nip5fResponse(request.id, result, null)
+
+    private fun error(
+        request: Nip5fRequest,
+        error: Nip5fError,
+    ) = Nip5fResponse(request.id, null, error)
+
+    private fun errorOf(e: Exception): Nip5fError =
+        when (e) {
+            is SignerExceptions.ManuallyUnauthorizedException,
+            is SignerExceptions.AutomaticallyUnauthorizedException,
+            is SignerExceptions.RunningOnBackgroundWithoutAutomaticPermissionException,
+            is SignerExceptions.TimedOutException,
+            -> Nip5fError.declined(e.message ?: "declined")
+
+            is SignerExceptions.UnsupportedMethodException -> Nip5fError(Nip5fError.METHOD_NOT_SUPPORTED, e.message ?: "not supported")
+
+            is SignerExceptions.ReadOnlyException -> Nip5fError.internal("signer locked")
+
+            else -> Nip5fError.internal(e.message ?: "internal error")
+        }
+
+    companion object {
+        private const val TAG = "Nip5fSession"
+
+        const val PONG = "pong"
+
+        /** [Nip5fCaller.id] for [secret]: its SHA-256, so hosts never store the secret itself. */
+        fun idOf(secret: String): String = sha256(secret.encodeToByteArray()).toHexKey()
+    }
+}

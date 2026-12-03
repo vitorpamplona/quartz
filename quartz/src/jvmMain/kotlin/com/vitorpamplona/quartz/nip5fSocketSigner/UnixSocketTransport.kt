@@ -1,0 +1,276 @@
+/*
+ * Copyright (c) 2025 Vitor Pamplona
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of
+ * this software and associated documentation files (the "Software"), to deal in
+ * the Software without restriction, including without limitation the rights to use,
+ * copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+ * Software, and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+ * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+ * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+package com.vitorpamplona.quartz.nip5fSocketSigner
+
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnector
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fLineTooLongException
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fListener
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fSignerUnavailableException
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fSocketInUseException
+import com.vitorpamplona.quartz.utils.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.net.StandardProtocolFamily
+import java.net.UnixDomainSocketAddress
+import java.nio.ByteBuffer
+import java.nio.channels.ClosedChannelException
+import java.nio.channels.FileChannel
+import java.nio.channels.FileLock
+import java.nio.channels.OverlappingFileLockException
+import java.nio.channels.ServerSocketChannel
+import java.nio.channels.SocketChannel
+import java.nio.file.FileSystems
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.PosixFilePermissions
+
+/** The NIP-5F socket path for this process: `$NOSTR_SIGNER_SOCKET`, else `~/.local/share/nostr/signer.sock`. */
+fun Nip5f.defaultSocketPath(): Path = Path.of(socketPath(System.getProperty("user.home"), System::getenv))
+
+/** A [Nip5fConnection] over a connected Unix domain [SocketChannel]. */
+class UnixSocketConnection(
+    private val channel: SocketChannel,
+) : Nip5fConnection {
+    // The channel itself, not Channels.newInputStream/newOutputStream: those may lock the channel
+    // for a whole blocking read, which would stall every write while the client waits.
+    private val buffer = ByteArray(8192)
+    private val readBuffer = ByteBuffer.wrap(buffer)
+    private var start = 0
+    private var end = 0
+
+    override suspend fun readLine(): String? =
+        runInterruptible(Dispatchers.IO) {
+            val line = ByteArrayOutputStream()
+            var tooLong = false
+            while (true) {
+                if (start == end) {
+                    val read =
+                        try {
+                            readBuffer.clear()
+                            channel.read(readBuffer)
+                        } catch (e: ClosedChannelException) {
+                            -1
+                        } catch (e: IOException) {
+                            -1
+                        }
+                    if (read < 0) {
+                        return@runInterruptible if (line.size() > 0 && !tooLong) line.toString(Charsets.UTF_8) else null
+                    }
+                    start = 0
+                    end = read
+                }
+                var i = start
+                while (i < end && buffer[i] != NEWLINE) i++
+                if (!tooLong) {
+                    line.write(buffer, start, i - start)
+                    if (line.size() > Nip5f.MAX_LINE_BYTES) tooLong = true
+                }
+                if (i < end) {
+                    start = i + 1
+                    if (tooLong) throw Nip5fLineTooLongException()
+                    val bytes = line.toByteArray()
+                    // Tolerate CRLF.
+                    val size = if (bytes.isNotEmpty() && bytes.last() == CR) bytes.size - 1 else bytes.size
+                    return@runInterruptible String(bytes, 0, size, Charsets.UTF_8)
+                }
+                start = end
+            }
+            @Suppress("UNREACHABLE_CODE")
+            null
+        }
+
+    override suspend fun writeLine(line: String) {
+        runInterruptible(Dispatchers.IO) {
+            val bytes = ByteBuffer.wrap((line + "\n").toByteArray(Charsets.UTF_8))
+            while (bytes.hasRemaining()) channel.write(bytes)
+        }
+    }
+
+    override fun close() {
+        try {
+            channel.close()
+        } catch (e: IOException) {
+            Log.d(TAG) { "close: ${e.message}" }
+        }
+    }
+
+    companion object {
+        private const val TAG = "UnixSocketConnection"
+        private const val NEWLINE = '\n'.code.toByte()
+        private const val CR = '\r'.code.toByte()
+
+        /** Opens [path], or throws [Nip5fSignerUnavailableException] when nobody listens there. */
+        fun open(path: Path): UnixSocketConnection {
+            val channel = SocketChannel.open(StandardProtocolFamily.UNIX)
+            try {
+                channel.connect(UnixDomainSocketAddress.of(path))
+            } catch (e: IOException) {
+                channel.close()
+                throw Nip5fSignerUnavailableException(path.toString(), e)
+            }
+            return UnixSocketConnection(channel)
+        }
+
+        /** True when a signer answers at [path]. */
+        fun isListening(path: Path): Boolean {
+            if (!Files.exists(path)) return false
+            return try {
+                SocketChannel.open(StandardProtocolFamily.UNIX).use { it.connect(UnixDomainSocketAddress.of(path)) }
+                true
+            } catch (e: IOException) {
+                false
+            }
+        }
+    }
+}
+
+/** Connects to the signer at [path], by default [Nip5f.defaultSocketPath]. */
+class UnixSocketConnector(
+    val path: Path = Nip5f.defaultSocketPath(),
+) : Nip5fConnector {
+    override suspend fun connect(): Nip5fConnection = runInterruptible(Dispatchers.IO) { UnixSocketConnection.open(path) }
+}
+
+/**
+ * Listens at [path] as a NIP-5F signer. Use [bind]: it makes the folder `0700` and the socket
+ * `0600` where the file system has POSIX permissions, and refuses to take over a socket another
+ * signer listens on.
+ */
+class UnixSocketListener private constructor(
+    val path: Path,
+    private val server: ServerSocketChannel,
+    private val lockChannel: FileChannel?,
+    private val lock: FileLock?,
+) : Nip5fListener {
+    @Volatile private var closed = false
+
+    override suspend fun accept(): Nip5fConnection? =
+        runInterruptible(Dispatchers.IO) {
+            if (closed) return@runInterruptible null
+            try {
+                UnixSocketConnection(server.accept())
+            } catch (e: ClosedChannelException) {
+                null
+            } catch (e: IOException) {
+                if (closed) null else throw e
+            }
+        }
+
+    override fun close() {
+        if (closed) return
+        closed = true
+        try {
+            server.close()
+        } catch (e: IOException) {
+            Log.d(TAG) { "close: ${e.message}" }
+        }
+        try {
+            Files.deleteIfExists(path)
+        } catch (e: IOException) {
+            Log.w(TAG, "Could not remove the NIP-5F socket $path", e)
+        }
+        try {
+            lock?.release()
+            lockChannel?.close()
+        } catch (e: IOException) {
+            Log.d(TAG) { "unlock: ${e.message}" }
+        }
+    }
+
+    companion object {
+        private const val TAG = "UnixSocketListener"
+
+        private val posix = FileSystems.getDefault().supportedFileAttributeViews().contains("posix")
+
+        /**
+         * Binds a signer socket at [path].
+         *
+         * Signers MUST NOT take over a socket another signer listens on, so this throws
+         * [Nip5fSocketInUseException] when:
+         * - another process holds `<path>.lock` (a signer that binds through this class), or
+         * - something answers at [path] (any other NIP-5F signer).
+         *
+         * A socket file nobody answers on is left over from a signer that died: it is removed. The
+         * lock file serializes that check between two signers starting at once, which would
+         * otherwise each see a stale socket and the second would delete the first's.
+         */
+        fun bind(path: Path = Nip5f.defaultSocketPath()): UnixSocketListener {
+            val parent = path.toAbsolutePath().parent
+            createPrivateDirectory(parent)
+
+            val lockPath = path.resolveSibling(path.fileName.toString() + ".lock")
+            val lockChannel = FileChannel.open(lockPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE)
+            val lock =
+                try {
+                    lockChannel.tryLock()
+                } catch (e: OverlappingFileLockException) {
+                    // This process already serves there.
+                    null
+                } catch (e: IOException) {
+                    lockChannel.close()
+                    throw e
+                }
+            if (lock == null) {
+                lockChannel.close()
+                throw Nip5fSocketInUseException(path.toString())
+            }
+
+            try {
+                if (Files.exists(path)) {
+                    if (UnixSocketConnection.isListening(path)) throw Nip5fSocketInUseException(path.toString())
+                    Files.delete(path)
+                }
+
+                val server = ServerSocketChannel.open(StandardProtocolFamily.UNIX)
+                try {
+                    server.bind(UnixDomainSocketAddress.of(path))
+                    if (posix) Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rw-------"))
+                } catch (e: Exception) {
+                    server.close()
+                    throw e
+                }
+                return UnixSocketListener(path, server, lockChannel, lock)
+            } catch (e: Exception) {
+                lock.release()
+                lockChannel.close()
+                throw e
+            }
+        }
+
+        private fun createPrivateDirectory(dir: Path) {
+            if (!Files.exists(dir)) {
+                if (posix) {
+                    Files.createDirectories(dir, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
+                } else {
+                    Files.createDirectories(dir)
+                }
+            }
+            if (posix) {
+                // Only its user may reach the socket, even if the folder came from someone else's tool.
+                Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("rwx------"))
+            }
+        }
+    }
+}

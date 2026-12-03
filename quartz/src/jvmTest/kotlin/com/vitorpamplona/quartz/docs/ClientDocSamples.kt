@@ -50,6 +50,11 @@ import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.BasicOkHttpWebSoc
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.SurgeDns
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fClientHello
+import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission
+import com.vitorpamplona.quartz.nip5fSocketSigner.UnixSocketConnector
+import com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient
+import com.vitorpamplona.quartz.nip5fSocketSigner.client.NostrSignerSocket
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
@@ -401,6 +406,19 @@ private object ClientDocSamples {
 
         // Create a signer for signing events
         val signer = NostrSignerInternal(keyPair)
+    }
+
+    suspend fun localSigner(loadSavedSecret: () -> String?) {
+        // Log in to the signer on this computer (NIP-5F): it asks the user to pick an account
+        var secret: String? = loadSavedSecret()
+        val client =
+            Nip5fClient(
+                connector = UnixSocketConnector(), // $NOSTR_SIGNER_SOCKET or ~/.local/share/nostr/signer.sock
+                hello = { Nip5fClientHello(client = "my-tool", secret = secret) },
+                onSecret = { secret = it }, // store it where only the user can read it
+            )
+        val pubKey = client.getPublicKey(listOf(Nip5fPermission("sign_event", 1)))
+        val localSigner = NostrSignerSocket(pubKey, client)
     }
 
     fun multiRelay(

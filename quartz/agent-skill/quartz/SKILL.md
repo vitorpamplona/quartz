@@ -191,8 +191,9 @@ suspend fun post(client: NostrClient) {
   a kind-1 note decides that itself.
 - `NostrSigner` is the abstraction to code against (`sign`, `nip44Encrypt` /
   `nip44Decrypt`, `nip04Encrypt` / `nip04Decrypt`, all `suspend`).
-  `NostrSignerInternal` holds a local key; remote (NIP-46) and Android external-app
-  (NIP-55) signers implement the same class. `NostrSignerExternal` streams payloads over 128 KB
+  `NostrSignerInternal` holds a local key; remote (NIP-46), local-socket (NIP-5F,
+  `NostrSignerSocket`, see `CLIENT.md`) and Android external-app (NIP-55) signers implement the
+  same class. `NostrSignerExternal` streams payloads over 128 KB
   through the signer's `content://<package>.PAYLOADS` handles when it exports them
   (`Nip55PayloadStreams`, NIP-55's large-payloads extension); don't cap payload sizes for such a
   signer yourself.

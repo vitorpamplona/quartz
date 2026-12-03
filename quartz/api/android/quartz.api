@@ -41731,6 +41731,394 @@ public final class com/vitorpamplona/quartz/nip5dNapplets/tags/SourceTag$Compani
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5f {
+	public static final field DEFAULT_SOCKET_RELATIVE_PATH Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5f;
+	public static final field MAX_LINE_BYTES I
+	public static final field METHOD_DISCONNECT Ljava/lang/String;
+	public static final field METHOD_GET_PUBLIC_KEY Ljava/lang/String;
+	public static final field METHOD_NIP04_DECRYPT Ljava/lang/String;
+	public static final field METHOD_NIP04_ENCRYPT Ljava/lang/String;
+	public static final field METHOD_NIP44_DECRYPT Ljava/lang/String;
+	public static final field METHOD_NIP44_ENCRYPT Ljava/lang/String;
+	public static final field METHOD_PING Ljava/lang/String;
+	public static final field METHOD_SIGN_EVENT Ljava/lang/String;
+	public static final field SECRET_BYTES I
+	public static final field SOCKET_ENV_VAR Ljava/lang/String;
+	public final fun getNIP04_METHODS ()Ljava/util/List;
+	public final fun getREQUIRED_METHODS ()Ljava/util/List;
+	public final fun isPubKey (Ljava/lang/String;)Z
+	public final fun socketPath (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public static synthetic fun socketPath$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5f;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fClientHello : com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fMessage {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fClientHello;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fClientHello;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fClientHello;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClient ()Ljava/lang/String;
+	public final fun getImage ()Ljava/lang/String;
+	public final fun getSecret ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError$Companion;
+	public static final field DECLINED I
+	public static final field INTERNAL I
+	public static final field INVALID_PARAMS I
+	public static final field INVALID_REQUEST I
+	public static final field METHOD_NOT_SUPPORTED I
+	public static final field NOT_LOGGED_IN I
+	public fun <init> (ILjava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;ILjava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()I
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError$Companion {
+	public final fun declined (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public static synthetic fun declined$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError$Companion;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public final fun getKNOWN_CODES ()Ljava/util/Set;
+	public final fun internal (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public static synthetic fun internal$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError$Companion;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public final fun invalidParams (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public final fun invalidRequest (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public static synthetic fun invalidRequest$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError$Companion;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public final fun normalize (I)I
+	public final fun notLoggedIn (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public static synthetic fun notLoggedIn$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError$Companion;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public final fun notSupported (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fException : java/lang/Exception {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;)V
+	public final fun getCode ()I
+	public final fun getError ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fInvalidMessage : com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fMessage {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fInvalidMessage;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fInvalidMessage;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fInvalidMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fJson {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fJson;
+	public final fun event (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lkotlinx/serialization/json/JsonElement;
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fMessage;
+	public final fun parseEvent (Lkotlinx/serialization/json/JsonElement;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun parsePermissions (Lkotlinx/serialization/json/JsonElement;)Ljava/util/List;
+	public final fun parseTemplate-IoAF18A (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/Object;
+	public final fun permissions (Ljava/util/List;)Lkotlinx/serialization/json/JsonArray;
+	public final fun template (JI[[Ljava/lang/String;Ljava/lang/String;)Lkotlinx/serialization/json/JsonObject;
+	public final fun write (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fMessage;)Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fMessage {
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fPermission {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fPermission;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fPermission;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fPermission;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Ljava/lang/Integer;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fRequest : com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fMessage {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonArray;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonArray;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonArray;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fRequest;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fRequest;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonArray;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/json/JsonArray;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fResponse : com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fMessage {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component3 ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fResponse;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fResponse;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fError;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getResult ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getSecret ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fSignerHello : com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fMessage {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fSignerHello;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fSignerHello;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fSignerHello;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSupportedMethods ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient$Companion;
+	public static final field DEFAULT_HELLO_TIMEOUT_MS J
+	public static final field DEFAULT_REQUEST_TIMEOUT_MS J
+	public fun <init> (Lcom/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnector;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;JJ)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnector;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun close ()V
+	public final fun disconnect (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getPublicKey (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getPublicKey$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getSignerHello ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fSignerHello;
+	public final fun nip04Decrypt (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun nip04Encrypt (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun nip44Decrypt (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun nip44Encrypt (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun ping (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ping$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun request (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun signEvent (JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun supports (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient;)V
+	public fun decryptZapEvent (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deriveKey (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getClient ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient;
+	public fun hasForegroundSupport ()Z
+	public final fun isLoggedIn (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun isWriteable ()Z
+	public final fun logout (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nip04Decrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nip04Encrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nip44Decrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nip44Encrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket$Companion {
+	public final fun convert (Ljava/lang/String;Ljava/lang/Exception;)Ljava/lang/Exception;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/SignerConnectionLostException : java/lang/Exception {
+	public fun <init> (Ljava/lang/Throwable;)V
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller {
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fClientHello;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fClientHello;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fClientHello;Z)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fClientHello;ZILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHello ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fClientHello;
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isNew ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision {
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision$Approved : com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision$Approved;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision$Approved;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision$Approved;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPubKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision$Declined : com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision$Declined;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision$Declined;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginDecision$Declined;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginRequest {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller;Ljava/util/List;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginRequest;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginRequest;Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClient ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller;
+	public final fun getPermissions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation {
+	public abstract fun getMethod ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$Decrypt : com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$Decrypt;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$Decrypt;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$Decrypt;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCiphertext ()Ljava/lang/String;
+	public fun getMethod ()Ljava/lang/String;
+	public final fun getPeer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$Encrypt : com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$Encrypt;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$Encrypt;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$Encrypt;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getMethod ()Ljava/lang/String;
+	public final fun getPeer ()Ljava/lang/String;
+	public final fun getPlaintext ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$SignEvent : com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun copy (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$SignEvent;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$SignEvent;Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation$SignEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getMethod ()Ljava/lang/String;
+	public final fun getTemplate ()Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSession {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSession$Companion;
+	public static final field PONG Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnection;Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerHost;)V
+	public final fun run (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSession$Companion {
+	public final fun idOf (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerHost {
+	public abstract fun authorize (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fCaller;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fOperation;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getName ()Ljava/lang/String;
+	public fun getSupportsNip04 ()Z
+	public abstract fun isKnownClient (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun isLoggedIn (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun login (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fLoginRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun logout (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun signerFor (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerHost$DefaultImpls {
+	public static fun getSupportsNip04 (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerHost;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerServer {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerServer$Companion;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fListener;Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerHost;)V
+	public final fun getConnections ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun start (Lkotlinx/coroutines/CoroutineScope;)Lkotlinx/coroutines/Job;
+	public final fun stop ()V
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerServer$Companion {
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnection {
+	public abstract fun close ()V
+	public abstract fun readLine (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun writeLine (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnector {
+	public abstract fun connect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fLineTooLongException : java/lang/Exception {
+	public fun <init> ()V
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fListener {
+	public abstract fun accept (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun close ()V
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fSignerUnavailableException : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getPath ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fSocketInUseException : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getPath ()Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/nip60Cashu/bdhke/Bdhke {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/bdhke/Bdhke;
 	public final fun blind ([B[B)[B

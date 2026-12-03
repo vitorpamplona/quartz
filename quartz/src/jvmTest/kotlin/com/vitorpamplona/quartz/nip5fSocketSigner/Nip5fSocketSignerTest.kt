@@ -1,0 +1,329 @@
+/*
+ * Copyright (c) 2025 Vitor Pamplona
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of
+ * this software and associated documentation files (the "Software"), to deal in
+ * the Software without restriction, including without limitation the rights to use,
+ * copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+ * Software, and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+ * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+ * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+package com.vitorpamplona.quartz.nip5fSocketSigner
+
+import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
+import com.vitorpamplona.quartz.nip01Core.crypto.verify
+import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
+import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
+import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
+import com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient
+import com.vitorpamplona.quartz.nip5fSocketSigner.client.NostrSignerSocket
+import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fCaller
+import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fLoginDecision
+import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fLoginRequest
+import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fOperation
+import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSession
+import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerHost
+import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerServer
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fSocketInUseException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import java.net.StandardProtocolFamily
+import java.net.UnixDomainSocketAddress
+import java.nio.channels.ServerSocketChannel
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class Nip5fSocketSignerTest {
+    /** A host that signs for one key and lets the test decide what the user answers. */
+    private class TestHost(
+        val account: NostrSignerInternal,
+    ) : Nip5fSignerHost {
+        override val name = "test-signer"
+        val knownClients = ConcurrentHashMap.newKeySet<String>()
+        val logins = ConcurrentHashMap.newKeySet<Pair<String, HexKey>>()
+        val loginRequests = mutableListOf<Nip5fLoginRequest>()
+
+        @Volatile var approveLogin = true
+
+        @Volatile var approveOps = true
+
+        override suspend fun isKnownClient(clientId: String) = clientId in knownClients
+
+        override suspend fun login(request: Nip5fLoginRequest): Nip5fLoginDecision {
+            loginRequests.add(request)
+            if (!approveLogin) return Nip5fLoginDecision.Declined()
+            knownClients.add(request.client.id)
+            logins.add(request.client.id to account.pubKey)
+            return Nip5fLoginDecision.Approved(account.pubKey)
+        }
+
+        override suspend fun isLoggedIn(
+            clientId: String,
+            pubKey: HexKey,
+        ) = (clientId to pubKey) in logins
+
+        override suspend fun logout(
+            clientId: String,
+            pubKey: HexKey,
+        ) {
+            logins.remove(clientId to pubKey)
+        }
+
+        override suspend fun authorize(
+            client: Nip5fCaller,
+            pubKey: HexKey,
+            operation: Nip5fOperation,
+        ) = approveOps
+
+        override suspend fun signerFor(pubKey: HexKey): NostrSigner? = account.takeIf { it.pubKey == pubKey }
+    }
+
+    private lateinit var dir: Path
+    private lateinit var path: Path
+    private lateinit var scope: CoroutineScope
+    private lateinit var host: TestHost
+    private lateinit var server: Nip5fSignerServer
+
+    @BeforeTest
+    fun setUp() {
+        dir = Files.createTempDirectory("nip5f")
+        path = dir.resolve("nostr").resolve("signer.sock")
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        host = TestHost(NostrSignerInternal(KeyPair()))
+        server = Nip5fSignerServer(UnixSocketListener.bind(path), host)
+        server.start(scope)
+    }
+
+    @AfterTest
+    fun tearDown() {
+        server.stop()
+        scope.cancel()
+        dir.toFile().deleteRecursively()
+    }
+
+    private fun client(
+        secret: () -> String? = { null },
+        onSecret: suspend (String) -> Unit = {},
+    ) = Nip5fClient(
+        connector = UnixSocketConnector(path),
+        hello = { Nip5fClientHello(client = "test", secret = secret()) },
+        onSecret = onSecret,
+        requestTimeoutMs = 10_000,
+    )
+
+    @Test
+    fun socketIsPrivate() {
+        assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(path)))
+        assertEquals("rwx------", PosixFilePermissions.toString(Files.getPosixFilePermissions(path.parent)))
+    }
+
+    @Test
+    fun logsInSignsEncryptsAndLogsOut() =
+        runBlocking {
+            withTimeout(20_000) {
+                var stored: String? = null
+                val client = client({ stored }) { stored = it }
+
+                val pubKey = client.getPublicKey(listOf(Nip5fPermission("sign_event", 1)))
+                assertEquals(host.account.pubKey, pubKey)
+                assertEquals(listOf(Nip5fPermission("sign_event", 1)), host.loginRequests.single().permissions)
+                assertTrue(
+                    host.loginRequests
+                        .single()
+                        .client.isNew,
+                )
+                assertNotNull(stored, "a new client gets a secret with its first login")
+                assertTrue(stored!!.length >= 32)
+                assertEquals(
+                    Nip5fSession.idOf(stored!!),
+                    host.loginRequests
+                        .single()
+                        .client.id,
+                )
+
+                val signer = NostrSignerSocket(pubKey, client)
+                val event = signer.sign<Event>(1700000000, 1, arrayOf(arrayOf("t", "nostr")), "hello")
+                assertTrue(event.verify())
+                assertEquals(pubKey, event.pubKey)
+                assertEquals("hello", event.content)
+
+                val peer = NostrSignerInternal(KeyPair())
+                val cipher = signer.nip44Encrypt("secret message", peer.pubKey)
+                assertEquals("secret message", peer.nip44Decrypt(cipher, pubKey))
+                assertEquals("back", signer.nip44Decrypt(peer.nip44Encrypt("back", pubKey), peer.pubKey))
+                assertEquals("old", signer.nip04Decrypt(peer.nip04Encrypt("old", pubKey), peer.pubKey))
+
+                assertTrue(signer.isLoggedIn())
+                assertTrue(signer.logout())
+                assertFalse(signer.isLoggedIn())
+                assertFailsWith<SignerExceptions.CouldNotPerformException> { signer.sign<Event>(1, 1, emptyArray(), "") }
+                client.close()
+            }
+        }
+
+    @Test
+    fun aKnownSecretIsTheSameClientAndKeepsItsLogins() =
+        runBlocking {
+            withTimeout(20_000) {
+                var stored: String? = null
+                val first = client({ stored }) { stored = it }
+                val pubKey = first.getPublicKey()
+                first.close()
+                val secret = assertNotNull(stored)
+
+                var secondGot: String? = null
+                val second = client({ secret }) { secondGot = it }
+                assertTrue(second.ping(pubKey), "the login survives a new connection")
+                assertEquals(pubKey, second.getPublicKey())
+                assertNull(secondGot, "a valid secret is never replaced")
+                assertFalse(
+                    host.loginRequests
+                        .last()
+                        .client.isNew,
+                )
+
+                val stranger = client({ "not-a-secret-this-signer-gave" })
+                assertFalse(stranger.ping(pubKey))
+                assertFailsWith<Nip5fException> { stranger.signEvent(1, 1, emptyArray(), "", pubKey) }.also { assertEquals(Nip5fError.NOT_LOGGED_IN, it.code) }
+                second.close()
+                stranger.close()
+            }
+        }
+
+    @Test
+    fun declinesKeepTheLogin() =
+        runBlocking {
+            withTimeout(20_000) {
+                val client = client()
+                host.approveLogin = false
+                assertEquals(Nip5fError.DECLINED, assertFailsWith<Nip5fException> { client.getPublicKey() }.code)
+
+                host.approveLogin = true
+                val pubKey = client.getPublicKey()
+                host.approveOps = false
+                val signer = NostrSignerSocket(pubKey, client)
+                assertFailsWith<SignerExceptions.ManuallyUnauthorizedException> { signer.sign<Event>(1, 1, emptyArray(), "") }
+                assertTrue(client.ping(pubKey))
+                client.close()
+            }
+        }
+
+    @Test
+    fun invalidCallsGetTheRightCodes() =
+        runBlocking {
+            withTimeout(20_000) {
+                val client = client()
+                val pubKey = client.getPublicKey()
+
+                suspend fun code(
+                    method: String,
+                    vararg params: JsonElement,
+                ) = assertFailsWith<Nip5fException> { client.request(method, params.toList()) }.code
+
+                val str = { s: String -> JsonPrimitive(s) }
+                assertEquals(Nip5fError.METHOD_NOT_SUPPORTED, code("sign_psbt", str(pubKey)))
+                assertEquals(Nip5fError.INVALID_PARAMS, code("ping", str(pubKey.uppercase())))
+                assertEquals(Nip5fError.INVALID_PARAMS, code("disconnect"))
+                assertEquals(Nip5fError.INVALID_PARAMS, code("sign_event", str("""{"kind":1,"content":"","tags":[],"created_at":1}"""), str(pubKey)))
+                assertEquals(Nip5fError.INVALID_PARAMS, code("nip44_encrypt", str("npub1xyz"), str("x"), str(pubKey)))
+                assertEquals(Nip5fError.NOT_LOGGED_IN, code("nip44_encrypt", str(pubKey), str("x"), str("b".repeat(64))))
+                assertEquals("pong", (client.request("ping", emptyList()) as JsonPrimitive).content)
+                client.close()
+            }
+        }
+
+    @Test
+    fun manyRequestsInFlightOnOneSocket() =
+        runBlocking {
+            withTimeout(20_000) {
+                val client = client()
+                val pubKey = client.getPublicKey()
+                val signer = NostrSignerSocket(pubKey, client)
+                val results =
+                    (1..20)
+                        .map { i -> async { signer.sign<Event>(1700000000L + i, 1, emptyArray(), "n$i") } }
+                        .map { it.await() }
+                assertEquals((1..20).map { "n$it" }, results.map { it.content })
+                client.close()
+            }
+        }
+
+    @Test
+    fun noSignerIsSignerNotFound() =
+        runBlocking {
+            val missing = Nip5fClient(UnixSocketConnector(dir.resolve("none.sock")), { Nip5fClientHello() })
+            assertFailsWith<SignerExceptions.SignerNotFoundException> { NostrSignerSocket("a".repeat(64), missing).nip44Encrypt("x", "b".repeat(64)) }
+            Unit
+        }
+
+    @Test
+    fun aSecondSignerDoesNotTakeOverTheSocket() {
+        assertFailsWith<Nip5fSocketInUseException> { UnixSocketListener.bind(path) }
+        assertTrue(UnixSocketConnection.isListening(path), "the first signer still serves")
+    }
+
+    @Test
+    fun aSignerThatDoesNotUseTheLockIsStillRespected() {
+        val other = dir.resolve("other.sock")
+        ServerSocketChannel.open(StandardProtocolFamily.UNIX).use { foreign ->
+            foreign.bind(UnixDomainSocketAddress.of(other))
+            assertFailsWith<Nip5fSocketInUseException> { UnixSocketListener.bind(other) }
+        }
+    }
+
+    @Test
+    fun aStaleSocketIsReplaced() {
+        val stale = dir.resolve("stale.sock")
+        ServerSocketChannel.open(StandardProtocolFamily.UNIX).use { it.bind(UnixDomainSocketAddress.of(stale)) }
+        assertTrue(Files.exists(stale), "a dead signer leaves its socket file behind")
+        val listener = UnixSocketListener.bind(stale)
+        assertTrue(UnixSocketConnection.isListening(stale))
+        listener.close()
+        assertFalse(Files.exists(stale))
+    }
+
+    @Test
+    fun aLineOverOneMebibyteIsRejected() =
+        runBlocking {
+            withTimeout(20_000) {
+                val connection = UnixSocketConnection.open(path)
+                assertTrue(Nip5fJson.parse(connection.readLine()!!) is Nip5fSignerHello)
+                connection.writeLine("{\"id\":\"1\",\"method\":\"ping\",\"params\":[\"" + "a".repeat(Nip5f.MAX_LINE_BYTES) + "\"]}")
+                val response = Nip5fJson.parse(connection.readLine()!!) as Nip5fResponse
+                assertNull(response.id)
+                assertEquals(Nip5fError.INVALID_REQUEST, response.error?.code)
+                assertNull(connection.readLine(), "the signer hangs up")
+                connection.close()
+            }
+        }
+}
