@@ -46,9 +46,18 @@ class Nip5fSignerServer(
 
     private var job: Job? = null
 
-    fun start(scope: CoroutineScope): Job =
+    /**
+     * Accepts clients in [scope] until [stop]. [onStopped] runs once accepting ends: with the
+     * error that ended it, or null after [stop] or a cancelled scope, so the owner can tell a
+     * signer that died from one that was turned off.
+     */
+    fun start(
+        scope: CoroutineScope,
+        onStopped: (Exception?) -> Unit = {},
+    ): Job =
         scope
             .launch {
+                var failure: Exception? = null
                 try {
                     while (true) {
                         val connection = listener.accept() ?: break
@@ -65,8 +74,10 @@ class Nip5fSignerServer(
                     throw e
                 } catch (e: Exception) {
                     Log.w(TAG, "NIP-5F signer stopped accepting clients", e)
+                    failure = e
                 } finally {
                     listener.close()
+                    onStopped(failure)
                 }
             }.also { job = it }
 

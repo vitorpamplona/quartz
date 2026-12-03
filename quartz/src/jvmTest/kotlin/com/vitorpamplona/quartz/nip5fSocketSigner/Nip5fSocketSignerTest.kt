@@ -29,6 +29,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient
+import com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fTimeoutException
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.NostrSignerSocket
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.probe
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fCaller
@@ -38,16 +39,23 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fOperation
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSession
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerHost
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerServer
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fListener
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fSocketInUseException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import java.io.IOException
 import java.net.StandardProtocolFamily
 import java.net.UnixDomainSocketAddress
 import java.nio.channels.ServerSocketChannel
@@ -79,10 +87,25 @@ class Nip5fSocketSignerTest {
 
         @Volatile var approveOps = true
 
+        /** When set, a login waits on it, as if the user hadn't answered yet. */
+        @Volatile var holdLogin: CompletableDeferred<Unit>? = null
+        val loginCancelled = CompletableDeferred<Unit>()
+
+        /** When set, every request waits on it before it is authorized. */
+        @Volatile var holdSigns: CompletableDeferred<Unit>? = null
+
         override suspend fun isKnownClient(clientId: String) = clientId in knownClients
 
         override suspend fun login(request: Nip5fLoginRequest): Nip5fLoginDecision {
             loginRequests.add(request)
+            holdLogin?.let {
+                try {
+                    it.await()
+                } catch (e: CancellationException) {
+                    loginCancelled.complete(Unit)
+                    throw e
+                }
+            }
             if (!approveLogin) return Nip5fLoginDecision.Declined()
             knownClients.add(request.client.id)
             logins.add(request.client.id to account.pubKey)
@@ -105,7 +128,10 @@ class Nip5fSocketSignerTest {
             client: Nip5fCaller,
             pubKey: HexKey,
             operation: Nip5fOperation,
-        ) = approveOps
+        ): Boolean {
+            holdSigns?.await()
+            return approveOps
+        }
 
         override suspend fun signerFor(pubKey: HexKey): NostrSigner? = account.takeIf { it.pubKey == pubKey }
     }
@@ -378,6 +404,79 @@ class Nip5fSocketSignerTest {
                 it.bind(UnixDomainSocketAddress.of(silent))
                 assertNull(UnixSocketConnector(silent).probe(timeoutMs = 300), "a listener that never greets")
             }
+        }
+
+    @Test
+    fun aPromptEndsWhenItsClientHangsUp() =
+        runBlocking {
+            withTimeout(20_000) {
+                host.holdLogin = CompletableDeferred()
+                val client = client()
+                val login = scope.async { runCatching { client.getPublicKey() } }
+                while (host.loginRequests.isEmpty()) delay(20)
+                client.close()
+                host.loginCancelled.await()
+                assertTrue(login.await().isFailure)
+                assertTrue(host.logins.isEmpty(), "no login is recorded for a client that left")
+            }
+        }
+
+    @Test
+    fun theClientsOwnTimeoutIsAnErrorButTheCallersIsACancellation() =
+        runBlocking {
+            withTimeout(20_000) {
+                val pubKey = client().getPublicKey()
+                host.holdLogin = CompletableDeferred()
+                val impatient = Nip5fClient(UnixSocketConnector(path), { Nip5fClientHello(client = "test") }, requestTimeoutMs = 200)
+                assertFailsWith<Nip5fTimeoutException> { impatient.getPublicKey() }
+                host.holdLogin = null
+
+                // A signer that never answers a sign request.
+                val slow = client()
+                slow.getPublicKey()
+                val signer = NostrSignerSocket(pubKey, slow)
+                host.holdSigns = CompletableDeferred()
+                assertNull(withTimeoutOrNull(300) { signer.sign<Event>(1L, 1, emptyArray(), "x") }, "the caller's timeout returns null")
+                impatient.close()
+                slow.close()
+            }
+        }
+
+    @Test
+    fun bindLeavesAnExistingFolderAloneButTightensTheSpecFolder() {
+        val shared = Files.createDirectories(dir.resolve("shared"))
+        Files.setPosixFilePermissions(shared, PosixFilePermissions.fromString("rwxr-xr-x"))
+        UnixSocketListener.bind(shared.resolve("s.sock")).close()
+        assertEquals("rwxr-xr-x", PosixFilePermissions.toString(Files.getPosixFilePermissions(shared)))
+
+        val spec = Files.createDirectories(dir.resolve(".local").resolve("share").resolve("nostr"))
+        Files.setPosixFilePermissions(spec, PosixFilePermissions.fromString("rwxr-xr-x"))
+        UnixSocketListener.bind(spec.resolve("signer.sock")).close()
+        assertEquals("rwx------", PosixFilePermissions.toString(Files.getPosixFilePermissions(spec)))
+    }
+
+    @Test
+    fun theServerReportsWhyItStoppedAccepting() =
+        runBlocking {
+            val broken =
+                object : Nip5fListener {
+                    override suspend fun accept(): Nip5fConnection = throw IOException("too many open files")
+
+                    override fun close() {}
+                }
+            val stopped = CompletableDeferred<Exception?>()
+            Nip5fSignerServer(broken, host).start(scope) { stopped.complete(it) }
+            assertEquals("too many open files", withTimeout(5_000) { stopped.await() }?.message)
+
+            val closed = CompletableDeferred<Exception?>()
+            val fine =
+                object : Nip5fListener {
+                    override suspend fun accept(): Nip5fConnection? = null
+
+                    override fun close() {}
+                }
+            Nip5fSignerServer(fine, host).start(scope) { closed.complete(it) }
+            assertNull(withTimeout(5_000) { closed.await() }, "a listener that was closed is no failure")
         }
 
     @Test

@@ -43,7 +43,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -97,11 +97,11 @@ class Nip5fClient(
         val connection = connector.connect()
         try {
             val signerHello =
-                withTimeout(helloTimeoutMs) {
+                withTimeoutOrNull(helloTimeoutMs) {
                     // The signer speaks first. Anything else is not a NIP-5F signer.
                     val line = connection.readLine() ?: throw Nip5fException(Nip5fError.internal("the signer closed the socket"))
                     Nip5fJson.parse(line) as? Nip5fSignerHello ?: throw Nip5fException(Nip5fError.internal("the socket did not greet as a NIP-5F signer"))
-                }
+                } ?: throw Nip5fTimeoutException("the signer did not greet within $helloTimeoutMs ms")
             connection.writeLine(Nip5fJson.write(hello()))
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             val session = Session(connection, signerHello, scope)
@@ -175,7 +175,9 @@ class Nip5fClient(
             session.writeLock.withLock {
                 session.connection.writeLine(Nip5fJson.write(Nip5fRequest(id, method, JsonArray(params))))
             }
-            val response = withTimeout(requestTimeoutMs) { waiter.await() }
+            // Our own timeout is a failure of this request, not a cancellation: a caller's
+            // withTimeout around this still cancels as usual.
+            val response = withTimeoutOrNull(requestTimeoutMs) { waiter.await() } ?: throw Nip5fTimeoutException("$method: the signer did not answer within $requestTimeoutMs ms")
             response.error?.let { throw Nip5fException(it) }
             return response.result ?: throw Nip5fException(Nip5fError.internal("empty result"))
         } finally {
@@ -286,6 +288,14 @@ class Nip5fClient(
         const val DEFAULT_HELLO_TIMEOUT_MS = 5_000L
     }
 }
+
+/**
+ * The signer didn't greet a new connection, or didn't answer a request, in time. An ordinary
+ * exception, not a cancellation, so callers can tell it apart from their own timeouts.
+ */
+class Nip5fTimeoutException(
+    message: String,
+) : Exception(message)
 
 /** The socket to the signer closed while a request was waiting. */
 class SignerConnectionLostException(

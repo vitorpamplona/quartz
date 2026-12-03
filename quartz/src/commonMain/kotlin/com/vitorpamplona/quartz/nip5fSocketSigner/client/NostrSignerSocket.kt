@@ -33,7 +33,6 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fError
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fException
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fSignerUnavailableException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.TimeoutCancellationException
 
 /**
  * A [NostrSigner] backed by a NIP-5F local signer: every request names [pubKey], the account the
@@ -113,8 +112,6 @@ class NostrSignerSocket(
     ): R =
         try {
             block()
-        } catch (e: TimeoutCancellationException) {
-            throw SignerExceptions.TimedOutException("$title: the local signer did not answer", e)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -137,6 +134,10 @@ class NostrSignerSocket(
                         Nip5fError.METHOD_NOT_SUPPORTED -> SignerExceptions.UnsupportedMethodException("$title: ${e.error.message}", e)
                         else -> SignerExceptions.CouldNotPerformException("$title: ${e.error.message}", e)
                     }
+                }
+
+                is Nip5fTimeoutException -> {
+                    SignerExceptions.TimedOutException("$title: the local signer did not answer", e)
                 }
 
                 is Nip5fSignerUnavailableException -> {

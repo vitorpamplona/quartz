@@ -38,6 +38,7 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fLineTooLongException
 import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -66,7 +67,10 @@ class Nip5fSession(
     /** The secret to hand this client, until it is handed. */
     private var secretToIssue: String? = null
 
-    /** Runs until the client closes the socket or sends a line over 1 MiB. */
+    /**
+     * Runs until the client closes the socket or sends a line over 1 MiB. Requests still waiting
+     * on the user then are cancelled.
+     */
     suspend fun run() {
         try {
             val methods = Nip5f.REQUIRED_METHODS + if (host.supportsNip04) Nip5f.NIP04_METHODS else emptyList()
@@ -102,11 +106,15 @@ class Nip5fSession(
                         }
                     }
                 }
+                // The client hung up: drop what it was waiting for, so no prompt outlives it and
+                // no login is approved that nobody can use. (Clients keep the socket open while
+                // they wait, as the spec says.)
+                coroutineContext.cancelChildren()
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.d(TAG) { "NIP-5F connection ended: ${e.message}" }
+            Log.d(TAG, "NIP-5F connection ended", e)
         } finally {
             connection.close()
         }

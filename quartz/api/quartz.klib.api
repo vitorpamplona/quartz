@@ -37738,6 +37738,10 @@ final class com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient { // c
     }
 }
 
+final class com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fTimeoutException : kotlin/Exception { // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fTimeoutException|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fTimeoutException.<init>|<init>(kotlin.String){}[0]
+}
+
 final class com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket : com.vitorpamplona.quartz.nip01Core.signers/NostrSigner { // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket|null[0]
     constructor <init>(kotlin/String, com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient) // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient){}[0]
 
@@ -37820,7 +37824,7 @@ final class com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer 
     final val connections // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.connections|{}connections[0]
         final fun <get-connections>(): kotlinx.coroutines.flow/StateFlow<kotlin/Int> // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.connections.<get-connections>|<get-connections>(){}[0]
 
-    final fun start(kotlinx.coroutines/CoroutineScope): kotlinx.coroutines/Job // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.start|start(kotlinx.coroutines.CoroutineScope){}[0]
+    final fun start(kotlinx.coroutines/CoroutineScope, kotlin/Function1<kotlin/Exception?, kotlin/Unit> = ...): kotlinx.coroutines/Job // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.start|start(kotlinx.coroutines.CoroutineScope;kotlin.Function1<kotlin.Exception?,kotlin.Unit>){}[0]
     final fun stop() // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.stop|stop(){}[0]
 
     final object Companion // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerServer.Companion|null[0]

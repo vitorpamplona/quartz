@@ -41930,6 +41930,10 @@ public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fProbeK
 	public static synthetic fun probe$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnector;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fTimeoutException : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;)V
+}
+
 public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket$Companion;
 	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient;)V
@@ -42087,7 +42091,8 @@ public final class com/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSigner
 	public static final field Companion Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerServer$Companion;
 	public fun <init> (Lcom/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fListener;Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerHost;)V
 	public final fun getConnections ()Lkotlinx/coroutines/flow/StateFlow;
-	public final fun start (Lkotlinx/coroutines/CoroutineScope;)Lkotlinx/coroutines/Job;
+	public final fun start (Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/Job;
+	public static synthetic fun start$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/server/Nip5fSignerServer;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlinx/coroutines/Job;
 	public final fun stop ()V
 }
 

@@ -29,6 +29,7 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fSocketInUseExce
 import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.StandardProtocolFamily
@@ -101,8 +102,10 @@ class UnixSocketConnection(
             null
         }
 
+    // Not runInterruptible: an interrupt closes a SocketChannel, so one cancelled request
+    // would end every other request on this connection. A write is short; it finishes.
     override suspend fun writeLine(line: String) {
-        runInterruptible(Dispatchers.IO) {
+        withContext(Dispatchers.IO) {
             val bytes = ByteBuffer.wrap((line + "\n").toByteArray(Charsets.UTF_8))
             while (bytes.hasRemaining()) channel.write(bytes)
         }
@@ -112,7 +115,7 @@ class UnixSocketConnection(
         try {
             channel.close()
         } catch (e: IOException) {
-            Log.d(TAG) { "close: ${e.message}" }
+            Log.d(TAG, "close", e)
         }
     }
 
@@ -184,7 +187,7 @@ class UnixSocketListener private constructor(
         try {
             server.close()
         } catch (e: IOException) {
-            Log.d(TAG) { "close: ${e.message}" }
+            Log.d(TAG, "close", e)
         }
         try {
             Files.deleteIfExists(path)
@@ -195,7 +198,7 @@ class UnixSocketListener private constructor(
             lock?.release()
             lockChannel?.close()
         } catch (e: IOException) {
-            Log.d(TAG) { "unlock: ${e.message}" }
+            Log.d(TAG, "unlock", e)
         }
     }
 
@@ -259,6 +262,15 @@ class UnixSocketListener private constructor(
             }
         }
 
+        /** The spec's own folder, `~/.local/share/nostr`: one only signers use. */
+        private val SPEC_FOLDER: Path = Path.of(".local", "share", "nostr")
+
+        /**
+         * Makes the socket's folder, `0700`, when it is missing. An existing folder keeps its
+         * permissions (the socket itself is `0600`), unless it is the spec's own folder and the
+         * user's: another tool may have made that one open. A folder like `/tmp` or `$HOME`,
+         * named through `$NOSTR_SIGNER_SOCKET`, is never changed.
+         */
         private fun createPrivateDirectory(dir: Path) {
             if (!Files.exists(dir)) {
                 if (posix) {
@@ -266,9 +278,7 @@ class UnixSocketListener private constructor(
                 } else {
                     Files.createDirectories(dir)
                 }
-            }
-            if (posix) {
-                // Only its user may reach the socket, even if the folder came from someone else's tool.
+            } else if (posix && dir.endsWith(SPEC_FOLDER) && Files.getOwner(dir).name == System.getProperty("user.name")) {
                 Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("rwx------"))
             }
         }
