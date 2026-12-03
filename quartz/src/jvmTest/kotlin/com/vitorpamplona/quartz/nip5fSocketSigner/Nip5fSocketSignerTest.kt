@@ -91,6 +91,11 @@ class Nip5fSocketSignerTest {
         @Volatile var holdLogin: CompletableDeferred<Unit>? = null
         val loginCancelled = CompletableDeferred<Unit>()
 
+        /** A locked signer: still logged in, but no key to sign with. */
+        @Volatile var locked = false
+
+        @Volatile var authorizeCalls = 0
+
         /** When set, every request waits on it before it is authorized. */
         @Volatile var holdSigns: CompletableDeferred<Unit>? = null
 
@@ -129,11 +134,12 @@ class Nip5fSocketSignerTest {
             pubKey: HexKey,
             operation: Nip5fOperation,
         ): Boolean {
+            authorizeCalls++
             holdSigns?.await()
             return approveOps
         }
 
-        override suspend fun signerFor(pubKey: HexKey): NostrSigner? = account.takeIf { it.pubKey == pubKey }
+        override suspend fun signerFor(pubKey: HexKey): NostrSigner? = account.takeIf { it.pubKey == pubKey && !locked }
     }
 
     private lateinit var dir: Path
@@ -477,6 +483,22 @@ class Nip5fSocketSignerTest {
                 }
             Nip5fSignerServer(fine, host).start(scope) { closed.complete(it) }
             assertNull(withTimeout(5_000) { closed.await() }, "a listener that was closed is no failure")
+        }
+
+    @Test
+    fun aLockedSignerAnswersTenWithoutAsking() =
+        runBlocking {
+            withTimeout(20_000) {
+                val client = client()
+                val pubKey = client.getPublicKey()
+                host.locked = true
+                val calls = host.authorizeCalls
+                val e = assertFailsWith<Nip5fException> { client.signEvent(1L, 1, emptyArray(), "x", pubKey) }
+                assertEquals(Nip5fError.INTERNAL, e.code)
+                assertTrue(client.ping(pubKey), "the login stays")
+                assertEquals(calls, host.authorizeCalls, "nobody is asked to approve what can't be signed")
+                client.close()
+            }
         }
 
     @Test

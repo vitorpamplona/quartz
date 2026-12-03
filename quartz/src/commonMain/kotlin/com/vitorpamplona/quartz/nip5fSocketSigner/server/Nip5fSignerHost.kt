@@ -79,7 +79,11 @@ interface Nip5fSignerHost {
         operation: Nip5fOperation,
     ): Boolean
 
-    /** The signer for [pubKey], or null while it is locked or gone (error `10`). */
+    /**
+     * The signer for [pubKey], or null while it is locked or gone (error `10`). Asked before
+     * [authorize], so a locked account answers `10` without a prompt; a host that keeps logins
+     * while an account is unavailable says so here, not by answering false from [isLoggedIn].
+     */
     suspend fun signerFor(pubKey: HexKey): NostrSigner?
 }
 

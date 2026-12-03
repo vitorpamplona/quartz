@@ -248,8 +248,9 @@ class Nip5fSession(
         val pubKey = pubKeyOf(params[1]) ?: return error(request, invalidPubKey())
         val template = Nip5fJson.parseTemplate(params[0]).getOrElse { return error(request, Nip5fError.invalidParams(it.message ?: "invalid template")) }
         if (!host.isLoggedIn(who.id, pubKey)) return error(request, Nip5fError.notLoggedIn())
-        if (!host.authorize(who, pubKey, Nip5fOperation.SignEvent(template))) return error(request, Nip5fError.declined())
+        // A locked signer is error 10 before anyone is asked: there is nothing to approve.
         val signer = host.signerFor(pubKey) ?: return error(request, Nip5fError.internal("signer locked"))
+        if (!host.authorize(who, pubKey, Nip5fOperation.SignEvent(template))) return error(request, Nip5fError.declined())
         val signed = signer.sign<Event>(template.createdAt, template.kind, template.tags, template.content)
         return ok(request, Nip5fJson.event(signed))
     }
@@ -264,6 +265,7 @@ class Nip5fSession(
         val text = (params[1] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return error(request, Nip5fError.invalidParams("text must be a string"))
         val pubKey = pubKeyOf(params[2]) ?: return error(request, invalidPubKey())
         if (!host.isLoggedIn(who.id, pubKey)) return error(request, Nip5fError.notLoggedIn())
+        val signer = host.signerFor(pubKey) ?: return error(request, Nip5fError.internal("signer locked"))
 
         val operation =
             when (request.method) {
@@ -271,7 +273,6 @@ class Nip5fSession(
                 else -> Nip5fOperation.Decrypt(request.method, peer, text)
             }
         if (!host.authorize(who, pubKey, operation)) return error(request, Nip5fError.declined())
-        val signer = host.signerFor(pubKey) ?: return error(request, Nip5fError.internal("signer locked"))
         val result =
             when (request.method) {
                 Nip5f.METHOD_NIP44_ENCRYPT -> signer.nip44Encrypt(text, peer)
