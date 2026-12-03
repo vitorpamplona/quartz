@@ -24,6 +24,8 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fListener
 import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,7 +63,9 @@ class Nip5fSignerServer(
                 try {
                     while (true) {
                         val connection = listener.accept() ?: break
-                        launch {
+                        // On IO, where the session's reads block: reading a line then needs no
+                        // hop into IO and back, which costs a thread wake-up each way.
+                        launch(Dispatchers.IO) {
                             _connections.update { it + 1 }
                             try {
                                 Nip5fSession(connection, host).run()

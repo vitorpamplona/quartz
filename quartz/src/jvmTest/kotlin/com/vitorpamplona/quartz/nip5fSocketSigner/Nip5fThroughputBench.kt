@@ -34,13 +34,28 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fLoginRequest
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fOperation
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerHost
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerServer
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.lang.management.ManagementFactory
+import java.net.StandardProtocolFamily
+import java.net.UnixDomainSocketAddress
+import java.nio.ByteBuffer
+import java.nio.channels.ServerSocketChannel
+import java.nio.channels.SocketChannel
 import java.nio.file.Files
+import kotlin.concurrent.thread
 import kotlin.test.Test
 
 /**
@@ -152,6 +167,12 @@ class Nip5fThroughputBench {
             runBlocking {
                 val pubKey = client.getPublicKey()
                 measure("socket ping", 60, 3_000) { runBlocking { client.ping(pubKey) } }
+                // As an app calls it: from a coroutine on Dispatchers.Default, not a blocked thread.
+                withContext(Dispatchers.Default) { measure("socket ping (caller on Default)", 60, 3_000) { client.ping(pubKey) } }
+                withContext(Dispatchers.Default) {
+                    // 16 in flight at once on one socket.
+                    measure("socket ping x16 concurrent", 16 * 60, 3_000) { (1..16).map { async { client.ping(pubKey) } }.awaitAll() }
+                }
                 for ((size, nTags) in listOf(100 to 3, 10_000 to 20, 100_000 to 100, 900_000 to 200)) {
                     val tags = tags(nTags)
                     val text = content(size)
@@ -170,6 +191,86 @@ class Nip5fThroughputBench {
             server.stop()
             scope.cancel()
             dir.toFile().deleteRecursively()
+        }
+    }
+
+    /** Where a round trip's time goes: raw sockets, then Quartz's transport, then the protocol. */
+    @Test
+    fun latency() {
+        if (!enabled) return
+        val dir = Files.createTempDirectory("n5fl")
+        val line = """{"id":"1","method":"ping","params":[]}"""
+
+        // 1. The floor: two threads, blocking channels, one small write and read each way.
+        val rawPath = dir.resolve("raw.sock")
+        val server = ServerSocketChannel.open(StandardProtocolFamily.UNIX).apply { bind(UnixDomainSocketAddress.of(rawPath)) }
+        val echo =
+            thread(isDaemon = true) {
+                val c = server.accept()
+                val buf = ByteBuffer.allocate(4096)
+                while (true) {
+                    buf.clear()
+                    if (c.read(buf) < 0) break
+                    buf.flip()
+                    while (buf.hasRemaining()) c.write(buf)
+                }
+            }
+        SocketChannel.open(StandardProtocolFamily.UNIX).use { c ->
+            c.connect(UnixDomainSocketAddress.of(rawPath))
+            val out = (line + "\n").encodeToByteArray()
+            val buf = ByteBuffer.allocate(4096)
+            measure("raw socket echo", 2L * out.size, 3_000) {
+                c.write(ByteBuffer.wrap(out))
+                buf.clear()
+                c.read(buf)
+            }
+        }
+        server.close()
+        echo.join(1000)
+
+        // 2. Quartz's transport: readLine/writeLine on both ends, an echo coroutine as the signer.
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val tPath = dir.resolve("t.sock")
+        val listener = UnixSocketListener.bind(tPath)
+        scope.launch {
+            val c = listener.accept()!!
+            while (true) c.writeLine(c.readLine() ?: break)
+        }
+        val conn = runBlocking { UnixSocketConnector(tPath).connect() }
+        measure("transport echo (runBlocking per op)", 2L * line.length, 3_000) {
+            runBlocking {
+                conn.writeLine(line)
+                conn.readLine()
+            }
+        }
+        runBlocking(Dispatchers.Default) {
+            measure("transport echo (caller on Default)", 2L * line.length, 3_000) {
+                conn.writeLine(line)
+                conn.readLine()
+            }
+        }
+        conn.close()
+        listener.close()
+        scope.cancel()
+        dir.toFile().deleteRecursively()
+    }
+
+    /** What the coroutine plumbing around each read and write costs on its own, with no I/O. */
+    @Test
+    fun dispatch() {
+        if (!enabled) return
+        runBlocking(Dispatchers.Default) {
+            measure("withContext(IO) {} from Default", 1, 2_000) { withContext(Dispatchers.IO) { } }
+            measure("runInterruptible(IO) {} from Default", 1, 2_000) { runInterruptible(Dispatchers.IO) { } }
+            measure("launch+join on Default", 1, 2_000) { launch { }.join() }
+            measure("CompletableDeferred handoff", 1, 2_000) {
+                val d = CompletableDeferred<Unit>()
+                launch(Dispatchers.IO) { d.complete(Unit) }
+                d.await()
+            }
+            measure("withTimeoutOrNull(5 min) {}", 1, 2_000) { withTimeoutOrNull(300_000) { } }
+            val m = Mutex()
+            measure("Mutex.withLock {}", 1, 2_000) { m.withLock { } }
         }
     }
 }

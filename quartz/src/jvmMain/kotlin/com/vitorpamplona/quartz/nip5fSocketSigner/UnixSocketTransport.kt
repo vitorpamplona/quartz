@@ -35,9 +35,12 @@ import java.net.StandardProtocolFamily
 import java.net.UnixDomainSocketAddress
 import java.nio.ByteBuffer
 import java.nio.channels.ClosedChannelException
+import java.nio.channels.ClosedSelectorException
 import java.nio.channels.FileChannel
 import java.nio.channels.FileLock
 import java.nio.channels.OverlappingFileLockException
+import java.nio.channels.SelectionKey
+import java.nio.channels.Selector
 import java.nio.channels.ServerSocketChannel
 import java.nio.channels.SocketChannel
 import java.nio.file.FileSystems
@@ -49,12 +52,29 @@ import java.nio.file.attribute.PosixFilePermissions
 /** The NIP-5F socket path for this process: `$NOSTR_SIGNER_SOCKET`, else `~/.local/share/nostr/signer.sock`. */
 fun Nip5f.defaultSocketPath(): Path = Path.of(socketPath(System.getProperty("user.home"), System::getenv))
 
-/** A [Nip5fConnection] over a connected Unix domain [SocketChannel]. */
+/**
+ * A [Nip5fConnection] over a connected Unix domain [SocketChannel], in non-blocking mode.
+ *
+ * A write goes out on the caller's thread whenever the socket has room, which is nearly always:
+ * hopping to [Dispatchers.IO] and back for it costs a thread wake-up each way, about a third of
+ * a request's round trip. Only a write the peer is too slow to take waits, on IO, for room.
+ * Reads wait in a [Selector] on the reader's thread. Non-blocking, a channel is also not closed
+ * when the thread using it is interrupted, so cancelling a read or a write leaves it open.
+ */
 class UnixSocketConnection(
     private val channel: SocketChannel,
 ) : Nip5fConnection {
-    // The channel itself, not Channels.newInputStream/newOutputStream: those may lock the channel
-    // for a whole blocking read, which would stall every write while the client waits.
+    private val readSelector: Selector
+    private val writeSelector: Selector
+
+    init {
+        channel.configureBlocking(false)
+        readSelector = Selector.open()
+        writeSelector = Selector.open()
+        channel.register(readSelector, SelectionKey.OP_READ)
+        channel.register(writeSelector, SelectionKey.OP_WRITE)
+    }
+
     private val buffer = ByteArray(READ_BUFFER_BYTES)
     private val readBuffer = ByteBuffer.wrap(buffer)
     private var start = 0
@@ -72,8 +92,10 @@ class UnixSocketConnection(
                     val read =
                         try {
                             readBuffer.clear()
-                            channel.read(readBuffer)
+                            readSome()
                         } catch (e: ClosedChannelException) {
+                            -1
+                        } catch (e: ClosedSelectorException) {
                             -1
                         } catch (e: IOException) {
                             -1
@@ -113,6 +135,18 @@ class UnixSocketConnection(
             null
         }
 
+    /** Reads what has arrived, waiting for something when nothing has; -1 at the end of the stream. */
+    private fun readSome(): Int {
+        while (true) {
+            val read = channel.read(readBuffer)
+            if (read != 0) return read
+            // runInterruptible interrupts this thread to cancel: the selector wakes, and this ends it.
+            if (Thread.interrupted()) throw InterruptedException()
+            readSelector.select()
+            readSelector.selectedKeys().clear()
+        }
+    }
+
     private fun takePending(length: Int): String {
         val line = decode(pending, 0, length)
         if (pending.size > READ_BUFFER_BYTES) pending = ByteArray(0)
@@ -129,13 +163,20 @@ class UnixSocketConnection(
         return String(bytes, from, last - from, Charsets.UTF_8)
     }
 
-    // Not runInterruptible: interrupting a thread blocked on a channel closes the channel, so a
-    // cancelled write would take the whole connection (and every request on it) down. The line
-    // and its newline go out in one gathering write, without copying the line to append one.
+    // The line and its newline go out in one gathering write, without copying the line to append
+    // one. What the socket takes right away goes from this thread; the rest waits on IO for room,
+    // and is not cancellable there: half a line would corrupt every message after it.
     override suspend fun writeLine(line: String) {
+        val buffers = arrayOf(ByteBuffer.wrap(line.encodeToByteArray()), ByteBuffer.wrap(NEWLINE_BYTES))
+        channel.write(buffers)
+        if (!buffers[1].hasRemaining()) return
         withContext(Dispatchers.IO) {
-            val buffers = arrayOf(ByteBuffer.wrap(line.encodeToByteArray()), ByteBuffer.wrap(NEWLINE_BYTES))
-            while (buffers[1].hasRemaining()) channel.write(buffers)
+            while (buffers[1].hasRemaining()) {
+                if (channel.write(buffers) == 0L) {
+                    writeSelector.select()
+                    writeSelector.selectedKeys().clear()
+                }
+            }
         }
     }
 
@@ -144,6 +185,13 @@ class UnixSocketConnection(
             channel.close()
         } catch (e: IOException) {
             Log.d(TAG, "close", e)
+        }
+        // Wakes a reader or a writer waiting on them, which then finds the channel closed.
+        try {
+            readSelector.close()
+            writeSelector.close()
+        } catch (e: IOException) {
+            Log.d(TAG, "close selectors", e)
         }
     }
 

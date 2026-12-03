@@ -47,10 +47,14 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
@@ -61,6 +65,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -443,6 +448,57 @@ class Nip5fSocketSignerTest {
                 assertNull(withTimeoutOrNull(300) { signer.sign<Event>(1L, 1, emptyArray(), "x") }, "the caller's timeout returns null")
                 impatient.close()
                 slow.close()
+            }
+        }
+
+    @Test
+    fun aWriteThePeerCannotTakeYetWaitsWithoutBlockingTheCallersThread() =
+        runBlocking {
+            val rawPath = dir.resolve("w.sock")
+            val listener = UnixSocketListener.bind(rawPath)
+            val accepted = scope.async { listener.accept()!! }
+            val writer = UnixSocketConnector(rawPath).connect()
+            val reader = accepted.await()
+            // Far more than a socket buffer holds, so most of it must wait for the reader.
+            val line = "x".repeat(Nip5f.MAX_LINE_BYTES - 1)
+            val single = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+            try {
+                withTimeout(20_000) {
+                    val write = launch(single) { writer.writeLine(line) }
+                    // The same single thread still runs other work while that write waits.
+                    assertEquals(42, withContext(single) { 42 })
+                    assertTrue(write.isActive, "the write waits for the reader")
+                    assertEquals(line, reader.readLine())
+                    write.join()
+                }
+            } finally {
+                single.close()
+                writer.close()
+                reader.close()
+                listener.close()
+            }
+        }
+
+    @Test
+    fun cancellingAReadLeavesTheConnectionOpen() =
+        runBlocking {
+            val rawPath = dir.resolve("r.sock")
+            val listener = UnixSocketListener.bind(rawPath)
+            val accepted = scope.async { listener.accept()!! }
+            val client = UnixSocketConnector(rawPath).connect()
+            val server = accepted.await()
+            try {
+                withTimeout(10_000) {
+                    val waiting = launch { server.readLine() }
+                    delay(100)
+                    waiting.cancelAndJoin()
+                    client.writeLine("after")
+                    assertEquals("after", server.readLine(), "the cancelled read did not close the socket")
+                }
+            } finally {
+                client.close()
+                server.close()
+                listener.close()
             }
         }
 

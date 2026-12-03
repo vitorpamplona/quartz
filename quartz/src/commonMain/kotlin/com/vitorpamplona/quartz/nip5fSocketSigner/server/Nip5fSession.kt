@@ -39,6 +39,8 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fLineTooLongException
 import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -93,7 +95,12 @@ class Nip5fSession(
                         is Nip5fRequest -> {
                             // Pin the identity before the next line can change it.
                             val who = identify()
-                            launch { send(Nip5fJson.write(answer(who, message))) }
+                            // A small request is answered on this thread until it waits on
+                            // something (the user, the host): handing it to another thread
+                            // costs more than answering it. A large one (a big template to
+                            // hash and sign) goes to another, so the next line is read meanwhile.
+                            val start = if (line.length <= INLINE_ANSWER_MAX_CHARS) CoroutineStart.UNDISPATCHED else CoroutineStart.DEFAULT
+                            launch(Dispatchers.Default, start) { send(Nip5fJson.write(answer(who, message))) }
                         }
 
                         is Nip5fInvalidMessage -> {
@@ -315,6 +322,9 @@ class Nip5fSession(
         private const val TAG = "Nip5fSession"
 
         const val PONG = "pong"
+
+        /** Requests up to this long are answered on the thread that read them. */
+        private const val INLINE_ANSWER_MAX_CHARS = 16 * 1024
         private val PONG_VALUE = Nip5fValue.string(PONG)
 
         /** [Nip5fCaller.id] for [secret]: its SHA-256, so hosts never store the secret itself. */

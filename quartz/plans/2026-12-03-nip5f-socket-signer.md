@@ -10,11 +10,28 @@ signer; Amethyst as the local signer). Spec: [nips#2565](https://github.com/nost
 | Wire | `Nip5fJson`, `Nip5fMessage`, `Nip5fValue`, `Nip5fError`, `Nip5fPermission` | One JSON object per line, read and written by Kite (`nip5fSocketSigner/kite/`) in one pass. Params and results stay `Nip5fValue` slices of their line until the method decodes them, so a 1 MiB template is never copied into a tree. |
 | Client | `client/Nip5fClient`, `client/NostrSignerSocket` | One socket, reopened after it drops; responses matched by id; `onSecret` hands the secret to the app to store. Signed events are verified, and checked for the account and kind. |
 | Signer | `server/Nip5fSignerServer`, `server/Nip5fSession`, `server/Nip5fSignerHost` | Validates the wire (lowercase hex keys, exact template, account last, error codes), issues and checks secrets, answers concurrently. Every decision (which account, ask or not, where logins live) is the host's. |
-| Socket | `transport/*` (common), `UnixSocketConnector` / `UnixSocketListener` (jvmMain) | JDK 16+ `UnixDomainSocketAddress`: Linux, macOS, Windows 10+. Android and native have no transport yet. |
+| Socket | `transport/*` (common), `UnixSocketConnector` / `UnixSocketListener` (jvmMain) | JDK 16+ `UnixDomainSocketAddress`: Linux, macOS, Windows 10+. Android and native have no transport yet. Non-blocking channels: a write goes out on the caller's thread when the socket has room and waits on IO only when it doesn't; reads wait in a `Selector` on the read loop's IO thread. See "Latency". |
 
 Secrets never reach the host: a client is named by `sha256(secret)`, so a host stores hashes only.
 A client that presents no secret, or an unknown one, is new and gets a fresh secret beside the result
 of its first successful login; a known one is never given another.
+
+## Latency
+
+A `ping` round trip was 180-250 us on a 4-core cloud VM where a bare two-thread socket echo takes
+31 us. Each `withContext(Dispatchers.IO)` from `Default` costs about 10 us there and each handoff
+between threads about 15 us, and a request crossed six or seven. Now (`Nip5fThroughputBench`,
+`NIP5F_BENCH=1`):
+
+- Read loops (the session's, the client's) run on IO, so reading a line needs no hop.
+- The session answers a request up to 16 KiB on the thread that read it until the answer waits on
+  something; a larger one (CPU-heavy hashing and signing) goes to `Default` so reading goes on.
+- Writes go out on the caller's thread when the socket has room (non-blocking channel), instead of
+  hopping to IO and back.
+
+That leaves two socket wake-ups and one handoff back to the caller: 70 us from a `Default`
+coroutine, 26 us each with 16 in flight. A non-blocking channel also stays open when a cancelled
+read is interrupted, which a blocking one did not.
 
 ## Several signers on one computer
 

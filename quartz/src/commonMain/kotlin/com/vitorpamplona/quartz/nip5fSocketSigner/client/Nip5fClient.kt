@@ -39,6 +39,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -100,7 +101,8 @@ class Nip5fClient(
                     Nip5fJson.parse(line) as? Nip5fSignerHello ?: throw Nip5fException(Nip5fError.internal("the socket did not greet as a NIP-5F signer"))
                 } ?: throw Nip5fTimeoutException("the signer did not greet within $helloTimeoutMs ms")
             connection.writeLine(Nip5fJson.write(hello()))
-            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            // The read loop waits on the socket: on IO, reading a line needs no hop into IO and back.
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             val session = Session(connection, signerHello, scope)
             scope.launch { readLoop(session) }
             return session
