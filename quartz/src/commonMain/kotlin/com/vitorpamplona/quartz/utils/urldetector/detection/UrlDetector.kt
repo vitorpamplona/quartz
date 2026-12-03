@@ -223,7 +223,12 @@ class UrlDetector(
                         // threat changes in char as a space
                         if (buffer.isNotEmpty() && hasScheme) {
                             reader.goBack()
-                            readDomainName(buffer.substring(length))
+                            // An invalid host must end the url like in every other branch: kept,
+                            // the scheme stays in the buffer while `length` drops to 0, and the
+                            // next ':' rewinds to the scheme and loops forever (`ws://rñ:`).
+                            if (!readDomainName(buffer.substring(length))) {
+                                readEnd(ReadEndState.InvalidUrl)
+                            }
                         }
                         length = 0
                     }
