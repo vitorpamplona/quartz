@@ -27,7 +27,9 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fListener
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fSignerUnavailableException
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fSocketInUseException
 import com.vitorpamplona.quartz.utils.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -88,62 +90,76 @@ class UnixSocketConnection(
     private var length = 0
     private var tooLong = false
 
-    override suspend fun readLine(): String? =
-        runInterruptible(Dispatchers.IO) {
-            while (true) {
-                if (start == end) {
-                    val read =
-                        try {
-                            readBuffer.clear()
-                            readSome()
-                        } catch (e: ClosedChannelException) {
-                            -1
-                        } catch (e: ClosedSelectorException) {
-                            -1
-                        } catch (e: IOException) {
-                            -1
-                        }
-                    if (read < 0) {
-                        val last = if (length > 0 && !tooLong) takePending() else null
-                        length = 0
-                        tooLong = false
-                        return@runInterruptible last
-                    }
-                    start = 0
-                    end = read
-                }
-                var k = start
-                while (k < end && buffer[k] != NEWLINE) k++
-                if (k < end && length == 0) {
-                    // The whole line is in the read buffer: decoded from there, copied nowhere.
-                    val from = start
-                    start = k + 1
-                    return@runInterruptible decode(buffer, from, k)
-                }
-                val chunk = k - start
-                if (!tooLong) {
-                    if (length + chunk > Nip5f.MAX_LINE_BYTES) {
-                        tooLong = true
-                    } else {
-                        if (length + chunk > pending.size) pending = pending.copyOf(maxOf(length + chunk, pending.size * 2, READ_BUFFER_BYTES))
-                        buffer.copyInto(pending, length, start, k)
-                        length += chunk
-                    }
-                }
-                if (k < end) {
-                    start = k + 1
-                    if (tooLong) {
-                        length = 0
-                        tooLong = false
-                        throw Nip5fLineTooLongException()
-                    }
-                    return@runInterruptible takePending()
-                }
-                start = end
-            }
-            @Suppress("UNREACHABLE_CODE")
-            null
+    /**
+     * A line taken out of the buffer by a read that was then cancelled: `runInterruptible` drops
+     * the result of a block that finished as it was cancelled, so the line waits here for the next
+     * read instead of being lost with it.
+     */
+    private var ready: String? = null
+
+    override suspend fun readLine(): String? {
+        ready?.let {
+            ready = null
+            return it
         }
+        val line = runInterruptible(Dispatchers.IO) { readLineBlocking()?.also { ready = it } }
+        ready = null
+        return line
+    }
+
+    private fun readLineBlocking(): String? {
+        while (true) {
+            if (start == end) {
+                val read =
+                    try {
+                        readBuffer.clear()
+                        readSome()
+                    } catch (e: ClosedChannelException) {
+                        -1
+                    } catch (e: ClosedSelectorException) {
+                        -1
+                    } catch (e: IOException) {
+                        -1
+                    }
+                if (read < 0) {
+                    val last = if (length > 0 && !tooLong) takePending() else null
+                    length = 0
+                    tooLong = false
+                    return last
+                }
+                start = 0
+                end = read
+            }
+            var k = start
+            while (k < end && buffer[k] != NEWLINE) k++
+            if (k < end && length == 0) {
+                // The whole line is in the read buffer: decoded from there, copied nowhere.
+                val from = start
+                start = k + 1
+                return decode(buffer, from, k)
+            }
+            val chunk = k - start
+            if (!tooLong) {
+                if (length + chunk > Nip5f.MAX_LINE_BYTES) {
+                    tooLong = true
+                } else {
+                    if (length + chunk > pending.size) pending = pending.copyOf(maxOf(length + chunk, pending.size * 2, READ_BUFFER_BYTES))
+                    buffer.copyInto(pending, length, start, k)
+                    length += chunk
+                }
+            }
+            if (k < end) {
+                start = k + 1
+                if (tooLong) {
+                    length = 0
+                    tooLong = false
+                    throw Nip5fLineTooLongException()
+                }
+                return takePending()
+            }
+            start = end
+        }
+    }
 
     /** Reads what has arrived, waiting for something when nothing has; -1 at the end of the stream. */
     private fun readSome(): Int {
@@ -176,12 +192,13 @@ class UnixSocketConnection(
 
     // The line and its newline go out in one gathering write, without copying the line to append
     // one. What the socket takes right away goes from this thread; the rest waits on IO for room,
-    // and is not cancellable there: half a line would corrupt every message after it.
+    // and is not cancellable there, not even before it starts: half a line would corrupt every
+    // message after it. close() ends the wait.
     override suspend fun writeLine(line: String) {
         val buffers = arrayOf(ByteBuffer.wrap(line.encodeToByteArray()), ByteBuffer.wrap(NEWLINE_BYTES))
         channel.write(buffers)
         if (!buffers[1].hasRemaining()) return
-        withContext(Dispatchers.IO) {
+        withContext(Dispatchers.IO + NonCancellable) {
             while (buffers[1].hasRemaining()) {
                 if (channel.write(buffers) == 0L) {
                     writeSelector.select()
@@ -191,7 +208,7 @@ class UnixSocketConnection(
         }
     }
 
-    override fun hasBufferedInput(): Boolean = start < end
+    override fun hasBufferedInput(): Boolean = ready != null || start < end
 
     override fun close() {
         try {
@@ -262,17 +279,28 @@ class UnixSocketListener private constructor(
 ) : Nip5fListener {
     @Volatile private var closed = false
 
-    override suspend fun accept(): Nip5fConnection? =
-        runInterruptible(Dispatchers.IO) {
-            if (closed) return@runInterruptible null
+    override suspend fun accept(): Nip5fConnection? {
+        var accepted: SocketChannel? = null
+        val channel =
             try {
-                UnixSocketConnection(server.accept())
-            } catch (e: ClosedChannelException) {
-                null
-            } catch (e: IOException) {
-                if (closed) null else throw e
-            }
-        }
+                runInterruptible(Dispatchers.IO) {
+                    if (closed) return@runInterruptible null
+                    try {
+                        server.accept().also { accepted = it }
+                    } catch (e: ClosedChannelException) {
+                        null
+                    } catch (e: IOException) {
+                        if (closed) null else throw e
+                    }
+                }
+            } catch (e: CancellationException) {
+                // Accepted as this was cancelled: runInterruptible drops the result, and the
+                // client would wait for a greeting on a socket nobody holds.
+                accepted?.close()
+                throw e
+            } ?: return null
+        return UnixSocketConnection(channel)
+    }
 
     override fun close() {
         if (closed) return

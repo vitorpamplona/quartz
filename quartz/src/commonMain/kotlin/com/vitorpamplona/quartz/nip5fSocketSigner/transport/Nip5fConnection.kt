@@ -28,6 +28,10 @@ interface Nip5fConnection {
     /**
      * The next line without its terminator, or null at the end of the stream. Throws
      * [Nip5fLineTooLongException] for a line over [com.vitorpamplona.quartz.nip5fSocketSigner.Nip5f.MAX_LINE_BYTES].
+     *
+     * Cancellable, and a cancelled call loses nothing: the client cancels the request that is
+     * reading when its caller gives up, and the line it was reading may answer another request.
+     * Whatever it had taken off the socket goes to the next call.
      */
     suspend fun readLine(): String?
 
@@ -38,9 +42,13 @@ interface Nip5fConnection {
      */
     fun hasBufferedInput(): Boolean = false
 
-    /** Writes [line] and a newline. Callers serialize their writes. */
+    /**
+     * Writes [line] and a newline. Callers serialize their writes. Once any of the line is out,
+     * all of it goes, even if the call is cancelled: half a line would corrupt every line after it.
+     */
     suspend fun writeLine(line: String)
 
+    /** Closes the socket, and ends a [readLine] or [writeLine] waiting on it. May be called again. */
     fun close()
 }
 
@@ -52,7 +60,10 @@ fun interface Nip5fConnector {
 
 /** Accepts client connections: the signer side. */
 interface Nip5fListener {
-    /** The next client, or null once [close] was called. */
+    /**
+     * The next client, or null once [close] was called. A client accepted as the call is
+     * cancelled is closed, not dropped open.
+     */
     suspend fun accept(): Nip5fConnection?
 
     /** Stops listening and removes the socket. */

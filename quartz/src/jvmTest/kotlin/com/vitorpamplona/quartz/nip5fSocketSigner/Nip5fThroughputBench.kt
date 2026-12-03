@@ -43,6 +43,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -493,6 +494,8 @@ class Nip5fThroughputBench {
                 d.await()
             }
             measure("withTimeoutOrNull(5 min) {}", 1, 2_000) { withTimeoutOrNull(300_000) { } }
+            // What the client adds per answer, so a cancelled reader still delivers the line it read.
+            measure("withContext(NonCancellable) {}", 1, 2_000) { withContext(NonCancellable) { } }
             val m = Mutex()
             measure("Mutex.withLock {}", 1, 2_000) { m.withLock { } }
         }

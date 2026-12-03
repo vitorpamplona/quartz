@@ -72,6 +72,10 @@ class Nip5fSignerServer(
                             } finally {
                                 _connections.update { it - 1 }
                             }
+                        }.invokeOnCompletion {
+                            // The session closes it, but a session stopped before it started
+                            // never runs, and its client would wait for a greeting.
+                            connection.close()
                         }
                     }
                 } catch (e: CancellationException) {

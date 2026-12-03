@@ -36,6 +36,12 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission
  * Clients are named by [Nip5fCaller.id], the SHA-256 of the secret this signer gave them, so the
  * app stores logins under it and never needs the secret itself. Everything is `suspend` so an
  * implementation may wait on disk or on the user.
+ *
+ * The server calls these on the thread that read the request (on IO) or on Default, where
+ * requests are signed: signing is CPU work, and measured faster there than on IO. So they must
+ * suspend, never block: Default has as many threads as cores (two on some phones), and one blocked
+ * on disk or a prompt holds back every other request. Wrap blocking work in
+ * `withContext(Dispatchers.IO)`.
  */
 interface Nip5fSignerHost {
     /** The `name` this signer greets clients with. */

@@ -8,7 +8,7 @@ signer; Amethyst as the local signer). Spec: [nips#2565](https://github.com/nost
 | Piece | Where | Notes |
 | ----- | ----- | ----- |
 | Wire | `Nip5fJson`, `Nip5fMessage`, `Nip5fValue`, `Nip5fError`, `Nip5fPermission` | One JSON object per line, read and written by Kite (`nip5fSocketSigner/kite/`) in one pass. Params and results stay `Nip5fValue` slices of their line until the method decodes them, so a 1 MiB template is never copied into a tree. |
-| Client | `client/Nip5fClient`, `client/NostrSignerSocket` | One socket, reopened after it drops; responses matched by id; `onSecret` hands the secret to the app to store. Signed events are verified, and checked for the account and kind. |
+| Client | `client/Nip5fClient`, `client/NostrSignerSocket` | One socket, reopened after it drops; responses matched by id; `onSecret` hands the secret to the app to store. Signed events are verified and must be the template asked for: same account, kind, `created_at`, content and tags (an unsigned private zap, signed by a throwaway key by design, is checked for its kind only). |
 | Signer | `server/Nip5fSignerServer`, `server/Nip5fSession`, `server/Nip5fSignerHost` | Validates the wire (lowercase hex keys, exact template, account last, error codes), issues and checks secrets, answers concurrently. Every decision (which account, ask or not, where logins live) is the host's. |
 | Socket | `transport/*` (common), `UnixSocketConnector` / `UnixSocketListener` (jvmMain) | JDK 16+ `UnixDomainSocketAddress`: Linux, macOS, Windows 10+. Android and native have no transport yet. Non-blocking channels: a write goes out on the caller's thread when the socket has room and waits on IO only when it doesn't; reads wait in a `Selector` on the read loop's IO thread. See "Latency". |
 
@@ -48,9 +48,48 @@ stops when none do. That costs a lone `Default` or `runBlocking` request 8-20 us
 that was always there; with several in flight it is the same as before.
 
 With nothing reading an idle socket, a signer that went away is found by the next request's
-write, which failed and never left, so it goes again on a new connection. A read cancelled halfway
-through a line keeps what it read, since the request that reads can now be cancelled. A non-blocking channel also stays open when a cancelled
-read is interrupted, which a blocking one did not.
+write, which failed and never left, so it goes again on a new connection. Since the request that
+reads can be cancelled, a cancelled read loses nothing: half a line stays for the next read, and a
+whole line taken off the socket as the read was cancelled (`runInterruptible` drops such a result)
+waits for the next one, then goes to its request even if the reader is cancelled. A non-blocking
+channel also stays open when a cancelled read is interrupted, which a blocking one did not.
+
+Several requests from IO still cost more than from `Default` (about 69 us each against 41 with 16
+in flight): the first reads for everyone and resumes the others from a thread that goes back to
+block on the socket. The reader yields before blocking again when it just handed answers out, which
+took that from 87 to 68 us.
+
+The session's answers stay on `Default`. Answering on IO, beside the read loop, made bursts twice as
+slow (16 pings 418 to 925 us, 16 signatures 782 to 1091 us) and did nothing for phones, where the
+risk with `Default` is a blocked thread: it has as many threads as cores, two on some phones. So
+nothing in NIP-5F blocks there. Socket reads, accepts and full-buffer writes run on IO, the client
+never blocks its caller's thread, and `Nip5fSignerHost` says its callbacks must suspend: a host that
+reads a disk or waits for the user wraps that in `withContext(Dispatchers.IO)`, or holds back every
+other request.
+
+## Concurrency tests
+
+`Nip5fConcurrencyStressTest` runs requests from IO, `Default`, a one-thread `Default`, a single
+thread, `Unconfined` and `runBlocking` at once, of every method and size, some timing out, and
+checks that each gets its own answer and that every client ends idle. Others cancel half of 24
+waiting requests, close the client or restart the signer in the middle of traffic, hold 200 requests
+waiting from a one-thread dispatcher while checking that no thread is blocked, and have a signer
+sign something other than what was asked. `NIP5F_STRESS_ROUNDS` and `NIP5F_STRESS_SEED` run it
+longer or differently. At 10 rounds it found four races, each now pinned by a test in
+`Nip5fSocketSignerTest`:
+
+- A read cancelled just as it took a line lost the line (`readsCancelledAtAnyMomentLoseNoLine`).
+- A write cancelled after the socket took part of a large line left half of it on the wire, and the
+  next request was glued to it (`aWriteCancelledHalfwayStillSendsTheWholeLine`). The rest of a line
+  now goes out whatever happens to its caller; only `close()` stops it.
+- `close()` while one request read for others left them waiting for a reader that never came
+  (`aClientClosedWhileAnAnswerArrivesFailsTheOtherRequests`).
+- A signer stopped while it accepted a client left that socket open, and the client waited out the
+  greeting (`aSignerStoppedWhileClientsConnectLeavesNoneWaiting`).
+
+Each stress test was also checked against a planted bug: an answer given to the wrong request, a
+cancelled reader that hands the socket to nobody, a caller that blocks its thread, and a signer's
+event accepted unchecked.
 
 ## Several signers on one computer
 

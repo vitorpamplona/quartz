@@ -31,6 +31,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fTimeoutException
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.NostrSignerSocket
+import com.vitorpamplona.quartz.nip5fSocketSigner.client.SignerConnectionLostException
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.probe
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fCaller
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fLoginDecision
@@ -40,6 +41,7 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSession
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerHost
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fSignerServer
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection
+import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnector
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fListener
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fSocketInUseException
 import kotlinx.coroutines.CancellationException
@@ -51,8 +53,10 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -584,6 +588,150 @@ class Nip5fSocketSignerTest {
                     assertEquals("hello world", reader.readLine())
                 }
             } finally {
+                writer.close()
+                reader.close()
+                listener.close()
+            }
+        }
+
+    @Test
+    fun aWriteCancelledHalfwayStillSendsTheWholeLine() =
+        runBlocking {
+            val rawPath = dir.resolve("w.sock")
+            val listener = UnixSocketListener.bind(rawPath)
+            val accepted = scope.async { listener.accept()!! }
+            val writer = UnixSocketConnector(rawPath).connect()
+            val reader = accepted.await()
+            try {
+                withTimeout(10_000) {
+                    // Larger than the socket's buffer, so most of it goes out after the first write.
+                    val big = "x".repeat(900_000)
+                    val lines = async(Dispatchers.IO) { listOf(reader.readLine(), reader.readLine()) }
+                    launch {
+                        // Already cancelled when it starts writing.
+                        coroutineContext.job.cancel()
+                        try {
+                            writer.writeLine(big)
+                        } catch (e: CancellationException) {
+                            // expected
+                        }
+                    }.join()
+                    writer.writeLine("next")
+                    val (first, second) = lines.await()
+                    assertEquals(big.length, first?.length, "the cancelled line went out whole")
+                    assertEquals("next", second)
+                }
+            } finally {
+                writer.close()
+                reader.close()
+                listener.close()
+            }
+        }
+
+    @Test
+    fun aSignerStoppedWhileClientsConnectLeavesNoneWaiting() =
+        runBlocking {
+            repeat(300) { i ->
+                val socket = dir.resolve("stop$i.sock")
+                val signer = Nip5fSignerServer(UnixSocketListener.bind(socket), host).also { it.start(scope) }
+                val client = Nip5fClient(UnixSocketConnector(socket), { Nip5fClientHello(client = "test") }, helloTimeoutMs = 3_000)
+                val ping = async(Dispatchers.IO) { runCatching { client.ping() } }
+                // Stopped at a varying moment: before, while or after the signer accepts.
+                repeat((i * 37) % 3_000) { Thread.onSpinWait() }
+                signer.stop()
+                val failure = withTimeout(10_000) { ping.await() }.exceptionOrNull()
+                // Any answer, or a closed socket, is fine; waiting out the greeting is not.
+                assertFalse(failure is Nip5fTimeoutException, "attempt $i: the signer left a connection open")
+                client.close()
+            }
+        }
+
+    /** A connection whose lines the test hands over one by one. */
+    private class ScriptedConnection : Nip5fConnection {
+        val toClient = Channel<String>(Channel.UNLIMITED)
+        val fromClient = Channel<String>(Channel.UNLIMITED)
+        val reading = Channel<Unit>(Channel.UNLIMITED)
+
+        @Volatile var closed = false
+
+        override suspend fun readLine(): String? {
+            toClient.tryReceive().getOrNull()?.let { return it }
+            if (closed) return null
+            reading.send(Unit)
+            return toClient.receive()
+        }
+
+        override suspend fun writeLine(line: String) {
+            if (closed) throw IOException("closed")
+            fromClient.send(line)
+        }
+
+        // Unlike a socket, does not wake a waiting read: the test answers it.
+        override fun close() {
+            closed = true
+        }
+    }
+
+    @Test
+    fun aClientClosedWhileAnAnswerArrivesFailsTheOtherRequests() =
+        runBlocking {
+            val connection = ScriptedConnection()
+            connection.toClient.send(Nip5fJson.write(Nip5fSignerHello("scripted", Nip5f.REQUIRED_METHODS)))
+            val client =
+                Nip5fClient(
+                    object : Nip5fConnector {
+                        override suspend fun connect(): Nip5fConnection = connection
+                    },
+                    { Nip5fClientHello(client = "test") },
+                )
+            withTimeout(10_000) {
+                // From IO with nobody reading: reads its own answer.
+                val reads = async(Dispatchers.IO) { client.ping() }
+                connection.fromClient.receive() // its hello
+                val readsId = (Nip5fJson.parse(connection.fromClient.receive()) as Nip5fRequest).id
+                connection.reading.receive()
+                // From Default: waits for the first to hand the socket over.
+                val waits = async(Dispatchers.Default) { runCatching { client.ping() } }
+                connection.fromClient.receive()
+                delay(100)
+                // Closed just as the first one's answer arrives: the first gets it, and the other
+                // must learn that the connection is gone instead of waiting for a reader.
+                client.close()
+                connection.toClient.send(Nip5fJson.write(Nip5fResponse(readsId, Nip5fValue.string("pong"), null)))
+                assertTrue(reads.await())
+                val failure = waits.await().exceptionOrNull()
+                assertTrue(failure is SignerConnectionLostException, "got $failure")
+            }
+        }
+
+    @Test
+    fun readsCancelledAtAnyMomentLoseNoLine() =
+        runBlocking {
+            val rawPath = dir.resolve("l.sock")
+            val listener = UnixSocketListener.bind(rawPath)
+            val accepted = scope.async { listener.accept()!! }
+            val writer = SocketChannel.open(StandardProtocolFamily.UNIX).apply { connect(UnixDomainSocketAddress.of(rawPath)) }
+            val reader = accepted.await()
+            val lines = 5_000
+            val writing =
+                Thread {
+                    for (i in 0 until lines) writer.write(ByteBuffer.wrap("$i\n".encodeToByteArray()))
+                }.apply { start() }
+            try {
+                withTimeout(60_000) {
+                    val got = ArrayList<String>()
+                    var spin = 0
+                    while (synchronized(got) { got.lastOrNull() } != "${lines - 1}") {
+                        // Cancelled after a short and varying while: sometimes waiting for data,
+                        // sometimes just as a line is taken out of the buffer.
+                        val read = launch(Dispatchers.IO) { reader.readLine()?.let { synchronized(got) { got.add(it) } } }
+                        repeat(spin++ % 2_000) { Thread.onSpinWait() }
+                        read.cancelAndJoin()
+                    }
+                    assertEquals((0 until lines).map { it.toString() }, synchronized(got) { got.toList() })
+                }
+            } finally {
+                writing.join()
                 writer.close()
                 reader.close()
                 listener.close()

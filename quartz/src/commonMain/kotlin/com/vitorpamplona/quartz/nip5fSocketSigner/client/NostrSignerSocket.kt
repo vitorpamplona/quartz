@@ -38,8 +38,9 @@ import kotlinx.coroutines.CancellationException
  * A [NostrSigner] backed by a NIP-5F local signer: every request names [pubKey], the account the
  * user picked when this client logged in with [Nip5fClient.getPublicKey].
  *
- * Signed events are checked before they are returned: valid, under [pubKey] and of the kind
- * asked for. NIP-5F errors become [SignerExceptions]: `5` (declined) is
+ * Signed events are checked before they are returned: valid, and the template asked for, signed
+ * by [pubKey] (an unsigned private zap, which a throwaway key signs by design, only for its kind).
+ * NIP-5F errors become [SignerExceptions]: `5` (declined) is
  * [SignerExceptions.ManuallyUnauthorizedException], `4` (logged out) and `10` are
  * [SignerExceptions.CouldNotPerformException], `2` is
  * [SignerExceptions.UnsupportedMethodException], and no signer on the socket is
@@ -62,9 +63,16 @@ class NostrSignerSocket(
         val event = call("sign") { client.signEvent(createdAt, kind, tags, content, pubKey) }
         if (!event.verify()) throw SignerExceptions.CouldNotPerformException("The local signer returned an invalid event")
         if (event.kind != kind) throw SignerExceptions.CouldNotPerformException("The local signer signed a different kind")
-        // An unsigned private zap is signed by a throwaway key by design (NIP-57 Appendix).
+        // An unsigned private zap is signed by a throwaway key, with its content and tags
+        // rewritten, by design (NIP-57 Appendix).
         val anonymous = kind == ZapRequestEvent.KIND && tags.any(AnonTag::isUnsignedPrivate)
-        if (!anonymous && event.pubKey != pubKey) throw SignerExceptions.CouldNotPerformException("The local signer signed as another account")
+        if (!anonymous) {
+            if (event.pubKey != pubKey) throw SignerExceptions.CouldNotPerformException("The local signer signed as another account")
+            // Otherwise this would publish whatever the signer chose to sign, under this account.
+            if (event.createdAt != createdAt || event.content != content || !event.tags.contentDeepEquals(tags)) {
+                throw SignerExceptions.CouldNotPerformException("The local signer signed a different event than the one asked")
+            }
+        }
         @Suppress("UNCHECKED_CAST")
         return event as? T ?: throw SignerExceptions.CouldNotPerformException("The local signer returned an unexpected event type")
     }
