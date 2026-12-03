@@ -65,3 +65,20 @@ process, so Amethyst can't show the caller's command line as the spec suggests.
   with NIP-46's trust levels and consent windows. Login is the `nostrconnect://` consent, asked for
   each eligible account in turn (the one on screen first) until the user connects one. The switch
   lives on the Nostr Signer screen; the app stays in the tray while it serves.
+
+## Interop with older-draft signers (tested against Amber desktop)
+
+Amber desktop implements the closed draft (nips#1862), which differs from PR 2565 in ways a client
+hits:
+
+- `get_public_key` takes `[account?]`, so the permissions array is error 3. `Nip5fClient` asks
+  again without permissions on error 3, so the login still works and the user grants access in
+  the signer's own prompt.
+- No `disconnect` (error 2): Amethyst logs it and finishes the logout locally.
+- An unknown client gets error 5, not 4, so `ping` throws instead of returning false; callers
+  treat it as "keep the login, this request failed".
+- npub accounts are accepted; 32-byte secrets.
+
+Verified end to end in Amethyst Desktop: login through Amber's approval, relay AUTHs signed,
+a declined request surfacing as `ManuallyUnauthorizedException`, the login kept across a restart,
+and logout. amy (`amy signer`) serves PR 2565 as written and passes the same flow.

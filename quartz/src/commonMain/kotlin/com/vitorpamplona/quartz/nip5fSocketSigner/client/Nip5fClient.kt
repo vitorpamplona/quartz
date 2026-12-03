@@ -186,10 +186,25 @@ class Nip5fClient(
     /** Whether the signer said it supports [method] on the current connection. */
     suspend fun supports(method: String): Boolean = method in session().signer.supportedMethods
 
-    /** Logs in: the signer always asks the user to pick an account, and returns its pubkey. */
+    /**
+     * Logs in: the signer always asks the user to pick an account, and returns its pubkey.
+     *
+     * Signers on the older draft (nips#1862, e.g. Amber desktop) read the first param of
+     * `get_public_key` as an account and refuse the permissions array with error 3, so the
+     * login is asked again without permissions.
+     */
     suspend fun getPublicKey(permissions: List<Nip5fPermission> = emptyList()): HexKey {
         val params = if (permissions.isEmpty()) emptyList() else listOf(Nip5fJson.permissions(permissions))
-        val result = request(Nip5f.METHOD_GET_PUBLIC_KEY, params).asString()
+        val result =
+            try {
+                request(Nip5f.METHOD_GET_PUBLIC_KEY, params)
+            } catch (e: Nip5fException) {
+                if (e.code == Nip5fError.INVALID_PARAMS && params.isNotEmpty()) {
+                    request(Nip5f.METHOD_GET_PUBLIC_KEY, emptyList())
+                } else {
+                    throw e
+                }
+            }.asString()
         if (!Nip5f.isPubKey(result)) throw Nip5fException(Nip5fError.internal("the signer returned an invalid pubkey"))
         return result
     }

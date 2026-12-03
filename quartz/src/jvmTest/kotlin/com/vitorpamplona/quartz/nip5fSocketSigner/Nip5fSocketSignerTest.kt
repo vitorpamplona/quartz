@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip5fSocketSigner
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.crypto.verify
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
@@ -311,6 +312,46 @@ class Nip5fSocketSignerTest {
         listener.close()
         assertFalse(Files.exists(stale))
     }
+
+    /**
+     * Signers on the closed draft (nips#1862, e.g. Amber desktop) read `get_public_key`'s param as an
+     * account and answer a permission list with error 3. The login still works: without permissions.
+     */
+    @Test
+    fun loginFallsBackForSignersOnTheOlderDraft() =
+        runBlocking {
+            withTimeout(20_000) {
+                val oldPath = dir.resolve("old.sock")
+                val account = KeyPair().pubKey.toHexKey()
+                val seen = mutableListOf<String>()
+                val listener = UnixSocketListener.bind(oldPath)
+                val fake =
+                    scope.async {
+                        val connection = listener.accept()!!
+                        connection.writeLine(Nip5fJson.write(Nip5fSignerHello("old", listOf("get_public_key", "sign_event", "ping"))))
+                        while (true) {
+                            val request = Nip5fJson.parse(connection.readLine() ?: break) as? Nip5fRequest ?: continue
+                            seen.add(request.params.toString())
+                            val response =
+                                if (request.params.isEmpty()) {
+                                    Nip5fResponse(request.id, JsonPrimitive(account), null, secret = "ab".repeat(32))
+                                } else {
+                                    Nip5fResponse(request.id, null, Nip5fError.invalidParams("account must be a hex pubkey or npub"))
+                                }
+                            connection.writeLine(Nip5fJson.write(response))
+                        }
+                    }
+                var saved: String? = null
+                val client = Nip5fClient(UnixSocketConnector(oldPath), { Nip5fClientHello(client = "test") }, onSecret = { saved = it })
+                assertEquals(account, client.getPublicKey(listOf(Nip5fPermission("sign_event", 1))))
+                assertEquals(2, seen.size, "asked once with permissions, once without")
+                assertEquals("[]", seen[1])
+                assertEquals("ab".repeat(32), saved)
+                client.close()
+                listener.close()
+                fake.cancel()
+            }
+        }
 
     @Test
     fun aLineOverOneMebibyteIsRejected() =
