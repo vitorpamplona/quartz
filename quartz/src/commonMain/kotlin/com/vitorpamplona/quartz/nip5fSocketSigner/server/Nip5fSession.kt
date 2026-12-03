@@ -242,7 +242,7 @@ class Nip5fSession(
         if (params.size != 1) return error(request, Nip5fError.invalidParams("disconnect takes [pubkey]"))
         val pubKey = pubKeyOf(params[0]) ?: return error(request, invalidPubKey())
         host.logout(who.id, pubKey)
-        return ok(request, Nip5fValue.TRUE)
+        return ok(request, Nip5fValue.JSON_TRUE)
     }
 
     private suspend fun signEvent(

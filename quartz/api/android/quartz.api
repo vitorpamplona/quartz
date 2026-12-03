@@ -41912,9 +41912,9 @@ public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue {
 public final class com/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue$Companion {
 	public final fun bool (Z)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
 	public final fun event (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
-	public final fun getFALSE ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
-	public final fun getNULL ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
-	public final fun getTRUE ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
+	public final fun getJSON_FALSE ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
+	public final fun getJSON_NULL ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
+	public final fun getJSON_TRUE ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
 	public final fun ofJson (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
 	public final fun permissions (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;
 	public final fun string (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5fSocketSigner/Nip5fValue;

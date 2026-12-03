@@ -113,13 +113,15 @@ class Nip5fValue internal constructor(
     override fun toString(): String = json
 
     companion object {
-        val NULL = Nip5fValue("null", 0, 4)
-        val TRUE = Nip5fValue("true", 0, 4)
-        val FALSE = Nip5fValue("false", 0, 5)
+        // Not NULL, TRUE and FALSE: those are C macros, and the Objective-C header of
+        // QuartzKit would not compile with properties of those names.
+        val JSON_NULL = Nip5fValue("null", 0, 4)
+        val JSON_TRUE = Nip5fValue("true", 0, 4)
+        val JSON_FALSE = Nip5fValue("false", 0, 5)
 
         fun string(value: String): Nip5fValue = whole(KiteWriter.write { string(value) })
 
-        fun bool(value: Boolean): Nip5fValue = if (value) TRUE else FALSE
+        fun bool(value: Boolean): Nip5fValue = if (value) JSON_TRUE else JSON_FALSE
 
         /** The `sign_event` template: exactly `created_at`, `kind`, `tags` and `content`. */
         fun template(

@@ -38028,12 +38028,12 @@ final class com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue { // com.vitor
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.toString|toString(){}[0]
 
     final object Companion { // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion|null[0]
-        final val FALSE // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.FALSE|{}FALSE[0]
-            final fun <get-FALSE>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.FALSE.<get-FALSE>|<get-FALSE>(){}[0]
-        final val NULL // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.NULL|{}NULL[0]
-            final fun <get-NULL>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.NULL.<get-NULL>|<get-NULL>(){}[0]
-        final val TRUE // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.TRUE|{}TRUE[0]
-            final fun <get-TRUE>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.TRUE.<get-TRUE>|<get-TRUE>(){}[0]
+        final val JSON_FALSE // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_FALSE|{}JSON_FALSE[0]
+            final fun <get-JSON_FALSE>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_FALSE.<get-JSON_FALSE>|<get-JSON_FALSE>(){}[0]
+        final val JSON_NULL // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_NULL|{}JSON_NULL[0]
+            final fun <get-JSON_NULL>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_NULL.<get-JSON_NULL>|<get-JSON_NULL>(){}[0]
+        final val JSON_TRUE // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_TRUE|{}JSON_TRUE[0]
+            final fun <get-JSON_TRUE>(): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.JSON_TRUE.<get-JSON_TRUE>|<get-JSON_TRUE>(){}[0]
 
         final fun bool(kotlin/Boolean): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.bool|bool(kotlin.Boolean){}[0]
         final fun event(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fValue.Companion.event|event(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]

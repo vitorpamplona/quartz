@@ -89,7 +89,7 @@ class Nip5fJsonTest {
 
     @Test
     fun writesResponsesWithNullFields() {
-        val line = Nip5fJson.write(Nip5fResponse("2", Nip5fValue.TRUE, null))
+        val line = Nip5fJson.write(Nip5fResponse("2", Nip5fValue.JSON_TRUE, null))
         assertEquals("""{"id":"2","result":true,"error":null}""", line)
         val err = Nip5fJson.write(Nip5fResponse(null, null, Nip5fError.invalidRequest("x")))
         assertEquals("""{"id":null,"result":null,"error":{"code":1,"message":"x"}}""", err)
