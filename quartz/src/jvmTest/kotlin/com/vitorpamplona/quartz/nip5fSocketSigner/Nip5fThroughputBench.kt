@@ -53,13 +53,17 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
 import java.lang.management.ManagementFactory
 import java.net.StandardProtocolFamily
 import java.net.UnixDomainSocketAddress
 import java.nio.ByteBuffer
+import java.nio.channels.SelectionKey
+import java.nio.channels.Selector
 import java.nio.channels.ServerSocketChannel
 import java.nio.channels.SocketChannel
 import java.nio.file.Files
+import java.util.concurrent.SynchronousQueue
 import kotlin.concurrent.thread
 import kotlin.test.Test
 
@@ -309,6 +313,161 @@ class Nip5fThroughputBench {
         conn.close()
         listener.close()
         scope.cancel()
+        dir.toFile().deleteRecursively()
+    }
+
+    /**
+     * Why a raw round trip costs what it does: the same small echo with one cost added at a time.
+     * Each step runs on a fresh connected pair; the echo side is a plain thread.
+     */
+    @Test
+    fun wakeups() {
+        if (!enabled) return
+        val dir = Files.createTempDirectory("n5fw")
+        val out = """{"id":"1","method":"ping","params":[]}""".plus("\n").encodeToByteArray()
+        var n = 0
+
+        fun pair(): Pair<SocketChannel, SocketChannel> {
+            val path = dir.resolve("p${n++}.sock")
+            val server = ServerSocketChannel.open(StandardProtocolFamily.UNIX).apply { bind(UnixDomainSocketAddress.of(path)) }
+            val a = SocketChannel.open(StandardProtocolFamily.UNIX).apply { connect(UnixDomainSocketAddress.of(path)) }
+            val b = server.accept()
+            server.close()
+            return a to b
+        }
+
+        fun echoThread(
+            b: SocketChannel,
+            waitForInput: (SocketChannel) -> Unit,
+        ) = thread(isDaemon = true) {
+            val buf = ByteBuffer.allocate(4096)
+            try {
+                while (true) {
+                    buf.clear()
+                    var read = b.read(buf)
+                    while (read == 0) {
+                        waitForInput(b)
+                        read = b.read(buf)
+                    }
+                    if (read < 0) break
+                    buf.flip()
+                    while (buf.hasRemaining()) b.write(buf)
+                }
+            } catch (e: IOException) {
+                // closed
+            }
+        }
+
+        fun readSome(
+            a: SocketChannel,
+            buf: ByteBuffer,
+            waitForInput: (SocketChannel) -> Unit,
+        ) {
+            buf.clear()
+            while (a.read(buf) == 0) waitForInput(a)
+        }
+
+        val spin: (SocketChannel) -> Unit = { Thread.onSpinWait() }
+
+        fun selecting(): (SocketChannel) -> Unit {
+            var selector: Selector? = null
+            return { c ->
+                val s =
+                    selector ?: Selector.open().also {
+                        c.register(it, SelectionKey.OP_READ)
+                        selector = it
+                    }
+                s.select()
+                s.selectedKeys().clear()
+            }
+        }
+
+        val inA = ByteBuffer.allocate(4096)
+
+        // 1. One thread drives both ends: the system calls and copies alone, no thread wakes up.
+        pair().let { (a, b) ->
+            val inB = ByteBuffer.allocate(4096)
+            measure("1 thread, both ends", 2L * out.size, 3_000) {
+                a.write(ByteBuffer.wrap(out))
+                inB.clear()
+                b.read(inB)
+                inB.flip()
+                b.write(inB)
+                inA.clear()
+                a.read(inA)
+            }
+            a.close()
+            b.close()
+        }
+
+        // 2. Two threads, blocking reads: each direction wakes a sleeping thread.
+        pair().let { (a, b) ->
+            val t = echoThread(b) { }
+            measure("2 threads, blocking", 2L * out.size, 3_000) {
+                a.write(ByteBuffer.wrap(out))
+                inA.clear()
+                a.read(inA)
+            }
+            a.close()
+            t.join(1000)
+        }
+
+        // 3. Two threads that never sleep: they spin on non-blocking reads, so nothing wakes up.
+        pair().let { (a, b) ->
+            a.configureBlocking(false)
+            b.configureBlocking(false)
+            val t = echoThread(b, spin)
+            measure("2 threads, spinning", 2L * out.size, 3_000) {
+                a.write(ByteBuffer.wrap(out))
+                readSome(a, inA, spin)
+            }
+            a.close()
+            t.join(1000)
+        }
+
+        // 4. Two threads that sleep in a Selector (epoll), as Quartz's transport does.
+        pair().let { (a, b) ->
+            a.configureBlocking(false)
+            b.configureBlocking(false)
+            val t = echoThread(b, selecting())
+            val wait = selecting()
+            measure("2 threads, Selector", 2L * out.size, 3_000) {
+                a.write(ByteBuffer.wrap(out))
+                readSome(a, inA, wait)
+            }
+            a.close()
+            t.join(1000)
+        }
+
+        // 5. As 2, plus a reader thread that hands each reply to the caller: a third wake-up,
+        // the shape of a client whose read loop and callers are different threads.
+        pair().let { (a, b) ->
+            val t = echoThread(b) { }
+            val replies = SynchronousQueue<Int>()
+            val reader =
+                thread(isDaemon = true) {
+                    val buf = ByteBuffer.allocate(4096)
+                    try {
+                        while (true) {
+                            buf.clear()
+                            val read = a.read(buf)
+                            if (read < 0) break
+                            replies.put(read)
+                        }
+                    } catch (e: IOException) {
+                        // closed
+                    } catch (e: InterruptedException) {
+                        // stopped
+                    }
+                }
+            measure("2 threads + handoff to caller", 2L * out.size, 3_000) {
+                a.write(ByteBuffer.wrap(out))
+                replies.take()
+            }
+            a.close()
+            reader.interrupt()
+            t.join(1000)
+        }
         dir.toFile().deleteRecursively()
     }
 
