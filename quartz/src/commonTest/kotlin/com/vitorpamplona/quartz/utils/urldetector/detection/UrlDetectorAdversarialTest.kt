@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.utils.urldetector.detection
 
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 import com.vitorpamplona.quartz.nip36SensitiveContent.ContentWarningTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,6 +51,27 @@ class UrlDetectorAdversarialTest {
     fun userPassUrlsStillParse() {
         assertEquals(listOf("http://user:pass@example.com/path"), UrlDetector("see http://user:pass@example.com/path now").detect().map { it.originalUrl })
         assertEquals(listOf("user@example.com"), UrlDetector("mail user@example.com").detect().map { it.originalUrl })
+    }
+
+    @Test
+    fun asciiThenNonAsciiBeforePortColonTerminates() {
+        // An ASCII letter then a non-ASCII one right before ':' spun forever (issue #189).
+        listOf(
+            "ws://r\u00F1:",
+            "wss://a\u00C9:80",
+            "ws://r\u00D1:",
+            "ws://a\u00D1:80",
+            "ws://\u00F1r:",
+            "ws://r\u00F1r:",
+            "ws://r\u00F1%3a",
+            "ws://r\u00F1:80/x",
+            "ws://r\u00F1@x:",
+            "r\u00F1:",
+            "see ws://r\u00F1:80 now",
+        ).forEach {
+            UrlDetector(it).detect()
+            RelayUrlNormalizer.normalizeOrNull(it)
+        }
     }
 
     @Test
