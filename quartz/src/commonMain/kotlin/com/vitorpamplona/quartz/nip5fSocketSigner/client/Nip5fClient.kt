@@ -40,17 +40,27 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
+import kotlin.coroutines.ContinuationInterceptor
 
 /**
  * The client side of NIP-5F: one socket to the local signer, opened on the first request and
  * again after it drops, with responses matched to requests by id so many can be in flight.
+ *
+ * Nothing reads the socket while no request waits. A request made from [Dispatchers.IO] with
+ * nobody else reading reads its own answer, on its own thread: no other thread has to wake up and
+ * hand it over, which costs about as much as the socket round trip. Otherwise a reader on IO runs
+ * until every waiting request has its answer; a caller on another dispatcher would only hop to IO
+ * to wait and back, and that costs what the handoff does.
  *
  * The signer may hand this client a `secret` beside a result; [onSecret] gets it, and must store
  * it where only the user can read it. [hello] is read on every (re)connect, so a new secret
@@ -68,12 +78,20 @@ class Nip5fClient(
     private class Session(
         val connection: Nip5fConnection,
         val signer: Nip5fSignerHello,
-        val scope: CoroutineScope,
     ) {
         val writeLock = Mutex()
+
+        /** Guards [pending] and [reading]. */
+        val lock = Mutex()
         val pending = HashMap<String, CompletableDeferred<Nip5fResponse>>()
-        val pendingLock = Mutex()
-        var closed = false
+
+        /** Whether a request or the background reader is reading the socket. */
+        var reading = false
+
+        @Volatile var closed = false
+
+        /** Runs the background reader; cancelled when the session closes. */
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 
     private val sessionLock = Mutex()
@@ -85,10 +103,11 @@ class Nip5fClient(
     /** The signer's hello on the current connection, or null when not connected. */
     val signerHello: Nip5fSignerHello? get() = session?.signer
 
-    private suspend fun session(): Session =
+    /** The current session, and whether it was just opened. */
+    private suspend fun session(): Pair<Session, Boolean> =
         sessionLock.withLock {
-            session?.takeIf { !it.closed }?.let { return it }
-            open().also { session = it }
+            session?.takeIf { !it.closed }?.let { return it to false }
+            open().also { session = it } to true
         }
 
     private suspend fun open(): Session {
@@ -101,44 +120,170 @@ class Nip5fClient(
                     Nip5fJson.parse(line) as? Nip5fSignerHello ?: throw Nip5fException(Nip5fError.internal("the socket did not greet as a NIP-5F signer"))
                 } ?: throw Nip5fTimeoutException("the signer did not greet within $helloTimeoutMs ms")
             connection.writeLine(Nip5fJson.write(hello()))
-            // The read loop waits on the socket: on IO, reading a line needs no hop into IO and back.
-            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-            val session = Session(connection, signerHello, scope)
-            scope.launch { readLoop(session) }
-            return session
+            return Session(connection, signerHello)
         } catch (e: Throwable) {
             connection.close()
             throw e
         }
     }
 
-    private suspend fun readLoop(session: Session) {
-        var failure: Throwable? = null
+    /** Sends [method] with [params] and returns its result, or throws [Nip5fException]. */
+    suspend fun request(
+        method: String,
+        params: List<Nip5fValue>,
+    ): Nip5fValue {
+        var (session, fresh) = session()
+        val waiter = CompletableDeferred<Nip5fResponse>()
+        var id = send(session, waiter, method, params)
+        if (id == null) {
+            // Nothing reads an idle socket, so a signer that went away is found by the first write
+            // after it. That request never left, so it goes again on a new connection.
+            if (fresh) throw SignerConnectionLostException(null)
+            session = session().first
+            id = send(session, waiter, method, params) ?: throw SignerConnectionLostException(null)
+        }
         try {
-            while (true) {
-                val line = session.connection.readLine() ?: break
-                val message = Nip5fJson.parse(line)
-                // Lines without an id (and errors that matched no request) are not ours to handle.
-                if (message !is Nip5fResponse || message.id == null) continue
-                message.secret?.let {
-                    try {
-                        onSecret(it)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Could not store the NIP-5F client secret", e)
-                    }
-                }
-                val waiter = session.pendingLock.withLock { session.pending.remove(message.id) }
-                waiter?.complete(message)
+            // Our own timeout is a failure of this request, not a cancellation: a caller's
+            // withTimeout around this still cancels as usual.
+            val response = withTimeoutOrNull(requestTimeoutMs) { awaitResponse(session, id, waiter) } ?: throw Nip5fTimeoutException("$method: the signer did not answer within $requestTimeoutMs ms")
+            response.error?.let { throw Nip5fException(it) }
+            return response.result ?: throw Nip5fException(Nip5fError.internal("empty result"))
+        } finally {
+            withContext(NonCancellable) { session.lock.withLock { session.pending.remove(id) } }
+        }
+    }
+
+    /** Registers [waiter] and writes the request; null when the socket turned out to be closed. */
+    private suspend fun send(
+        session: Session,
+        waiter: CompletableDeferred<Nip5fResponse>,
+        method: String,
+        params: List<Nip5fValue>,
+    ): String? {
+        val id =
+            session.lock.withLock {
+                if (session.closed) return null
+                (++nextId).toString().also { session.pending[it] = waiter }
+            }
+        try {
+            session.writeLock.withLock {
+                session.connection.writeLine(Nip5fJson.write(Nip5fRequest(id, method, params)))
             }
         } catch (e: CancellationException) {
-            failure = e
+            withContext(NonCancellable) { session.lock.withLock { session.pending.remove(id) } }
+            throw e
         } catch (e: Exception) {
-            failure = e
-        } finally {
-            closeSession(session, failure)
+            withContext(NonCancellable) {
+                session.lock.withLock { session.pending.remove(id) }
+                closeSession(session, e)
+            }
+            return null
         }
+        return id
+    }
+
+    /** Waits for [waiter]'s answer: reads it here when this is the right thread for it, see the class doc. */
+    private suspend fun awaitResponse(
+        session: Session,
+        id: String,
+        waiter: CompletableDeferred<Nip5fResponse>,
+    ): Nip5fResponse {
+        val readHere =
+            session.lock.withLock {
+                when {
+                    waiter.isCompleted || session.reading -> {
+                        false
+                    }
+
+                    currentCoroutineContext()[ContinuationInterceptor] === Dispatchers.IO -> {
+                        session.reading = true
+                        true
+                    }
+
+                    else -> {
+                        startReader(session)
+                        false
+                    }
+                }
+            }
+        if (readHere) readUntilAnswered(session, id, waiter)
+        return waiter.await()
+    }
+
+    /** Starts the background reader. Call with [Session.lock] held and nobody reading. */
+    private fun startReader(session: Session) {
+        session.reading = true
+        session.scope.launch {
+            read(session) {
+                // Under the lock: stops once nobody waits, so a request that comes after finds
+                // nobody reading and starts a reader of its own.
+                session.pending.isEmpty().also { if (it) session.reading = false }
+            }
+        }
+    }
+
+    /** Reads on this thread until [waiter] has its answer, then hands any others to the background reader. */
+    private suspend fun readUntilAnswered(
+        session: Session,
+        id: String,
+        waiter: CompletableDeferred<Nip5fResponse>,
+    ) {
+        try {
+            read(session) { waiter.isCompleted }
+        } finally {
+            withContext(NonCancellable) {
+                session.lock.withLock {
+                    session.pending.remove(id)
+                    session.reading = false
+                    if (session.pending.isNotEmpty() && !session.closed) startReader(session)
+                }
+            }
+        }
+    }
+
+    /**
+     * Reads answers and hands each to its request until [done], checked with [Session.lock] held
+     * after each one, says to stop. Closes the session when the socket ends or fails.
+     */
+    private suspend fun read(
+        session: Session,
+        done: () -> Boolean,
+    ) {
+        try {
+            while (true) {
+                if (session.lock.withLock(action = done)) return
+                val line = session.connection.readLine()
+                if (line == null) {
+                    closeSession(session, null)
+                    return
+                }
+                deliver(session, line)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            closeSession(session, e)
+        }
+    }
+
+    private suspend fun deliver(
+        session: Session,
+        line: String,
+    ) {
+        val message = Nip5fJson.parse(line)
+        // Lines without an id (and errors that matched no request) are not ours to handle.
+        if (message !is Nip5fResponse || message.id == null) return
+        message.secret?.let {
+            try {
+                onSecret(it)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not store the NIP-5F client secret", e)
+            }
+        }
+        val waiter = session.lock.withLock { session.pending.remove(message.id) }
+        waiter?.complete(message)
     }
 
     private suspend fun closeSession(
@@ -146,8 +291,9 @@ class Nip5fClient(
         cause: Throwable?,
     ) {
         val waiters =
-            session.pendingLock.withLock {
+            session.lock.withLock {
                 session.closed = true
+                session.reading = false
                 session.pending.values
                     .toList()
                     .also { session.pending.clear() }
@@ -158,34 +304,8 @@ class Nip5fClient(
         session.scope.cancel()
     }
 
-    /** Sends [method] with [params] and returns its result, or throws [Nip5fException]. */
-    suspend fun request(
-        method: String,
-        params: List<Nip5fValue>,
-    ): Nip5fValue {
-        val session = session()
-        val waiter = CompletableDeferred<Nip5fResponse>()
-        val id =
-            session.pendingLock.withLock {
-                if (session.closed) throw SignerConnectionLostException(null)
-                (++nextId).toString().also { session.pending[it] = waiter }
-            }
-        try {
-            session.writeLock.withLock {
-                session.connection.writeLine(Nip5fJson.write(Nip5fRequest(id, method, params)))
-            }
-            // Our own timeout is a failure of this request, not a cancellation: a caller's
-            // withTimeout around this still cancels as usual.
-            val response = withTimeoutOrNull(requestTimeoutMs) { waiter.await() } ?: throw Nip5fTimeoutException("$method: the signer did not answer within $requestTimeoutMs ms")
-            response.error?.let { throw Nip5fException(it) }
-            return response.result ?: throw Nip5fException(Nip5fError.internal("empty result"))
-        } finally {
-            session.pendingLock.withLock { session.pending.remove(id) }
-        }
-    }
-
     /** Whether the signer said it supports [method] on the current connection. */
-    suspend fun supports(method: String): Boolean = method in session().signer.supportedMethods
+    suspend fun supports(method: String): Boolean = method in session().first.signer.supportedMethods
 
     /**
      * Logs in: the signer always asks the user to pick an account, and returns its pubkey.
@@ -269,8 +389,11 @@ class Nip5fClient(
      * request opens a new one.
      */
     fun close() {
-        // The read loop sees the socket close and fails whatever was waiting.
-        session?.connection?.close()
+        // A request reading the socket sees it close and fails whatever was waiting.
+        session?.let {
+            it.closed = true
+            it.connection.close()
+        }
     }
 
     private fun Nip5fValue.asString(): String =

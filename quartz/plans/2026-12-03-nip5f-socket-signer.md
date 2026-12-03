@@ -34,7 +34,22 @@ between threads about 15 us, and a request crossed six or seven. Now (`Nip5fThro
   hopping to IO and back.
 
 That leaves two socket wake-ups and one handoff back to the caller: 70 us from a `Default`
-coroutine, 26 us each with 16 in flight. A non-blocking channel also stays open when a cancelled
+coroutine, 26 us each with 16 in flight.
+
+The handoff is the expensive part. On that VM waking a sleeping thread costs about 13 us, against
+2.5 us for the system calls and copies of a whole round trip (`Nip5fThroughputBench.wakeups`). And
+for a caller on `Dispatchers.IO`, which is where Amethyst signs (`launchSigner`), it was far worse:
+a reply that the client's reader handed over took 240-260 us, because the reader resumed the
+caller from an IO thread that then blocked on the socket again. So the client has no read loop of
+its own any more. A request made from IO with nobody else reading reads its own answer, on its own
+thread: 38-44 us a ping, 105-116 us a `sign_event` (was 347-361). From any other dispatcher a
+caller would only hop to IO to wait and back, so there a reader on IO runs while requests wait, and
+stops when none do. That costs a lone `Default` or `runBlocking` request 8-20 us more than a reader
+that was always there; with several in flight it is the same as before.
+
+With nothing reading an idle socket, a signer that went away is found by the next request's
+write, which failed and never left, so it goes again on a new connection. A read cancelled halfway
+through a line keeps what it read, since the request that reads can now be cancelled. A non-blocking channel also stays open when a cancelled
 read is interrupted, which a blocking one did not.
 
 ## Several signers on one computer

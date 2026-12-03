@@ -42,6 +42,7 @@ import com.vitorpamplona.quartz.utils.Secp256k1Instance
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -178,6 +179,7 @@ class Nip5fThroughputBench {
                 measure("socket ping", 60, 3_000) { runBlocking { client.ping(pubKey) } }
                 // As an app calls it: from a coroutine on Dispatchers.Default, not a blocked thread.
                 withContext(Dispatchers.Default) { measure("socket ping (caller on Default)", 60, 3_000) { client.ping(pubKey) } }
+                withContext(Dispatchers.IO) { measure("socket ping (caller on IO)", 60, 3_000) { client.ping(pubKey) } }
                 withContext(Dispatchers.Default) {
                     // 16 in flight at once on one socket.
                     measure("socket ping x16 concurrent", 16 * 60, 3_000) { (1..16).map { async { client.ping(pubKey) } }.awaitAll() }
@@ -191,6 +193,12 @@ class Nip5fThroughputBench {
                     measure("direct sign x16 parallel", 16, 3_000) { (1..16).map { async { signer.sign<Event>(1_700_000_000, 1, small, note) } }.awaitAll() }
                     measure("socket sign_event x16 sequential", 16, 3_000) { repeat(16) { client.signEvent(1_700_000_000, 1, small, note, pubKey) } }
                     measure("socket sign_event x16 concurrent", 16, 3_000) { (1..16).map { async { client.signEvent(1_700_000_000, 1, small, note, pubKey) } }.awaitAll() }
+                }
+                // As Amethyst calls it: from Dispatchers.IO.
+                withContext(Dispatchers.IO) {
+                    measure("socket ping x16 concurrent (IO)", 16 * 60, 3_000) { (1..16).map { async { client.ping(pubKey) } }.awaitAll() }
+                    measure("socket sign_event x16 sequential (IO)", 16, 3_000) { repeat(16) { client.signEvent(1_700_000_000, 1, small, note, pubKey) } }
+                    measure("socket sign_event x16 concurrent (IO)", 16, 3_000) { (1..16).map { async { client.signEvent(1_700_000_000, 1, small, note, pubKey) } }.awaitAll() }
                 }
                 for ((size, nTags) in listOf(100 to 3, 10_000 to 20, 100_000 to 100, 900_000 to 200)) {
                     val tags = tags(nTags)

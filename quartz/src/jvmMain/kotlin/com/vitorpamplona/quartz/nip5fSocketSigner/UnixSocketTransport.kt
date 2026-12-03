@@ -83,10 +83,13 @@ class UnixSocketConnection(
     /** A line that spans reads, gathered here; kept between lines only while small. */
     private var pending = ByteArray(0)
 
+    // How much of a line that spans reads is gathered so far, and whether it is already too long.
+    // Fields, not locals: a read cancelled halfway through a line picks it up again next time.
+    private var length = 0
+    private var tooLong = false
+
     override suspend fun readLine(): String? =
         runInterruptible(Dispatchers.IO) {
-            var length = 0
-            var tooLong = false
             while (true) {
                 if (start == end) {
                     val read =
@@ -101,7 +104,10 @@ class UnixSocketConnection(
                             -1
                         }
                     if (read < 0) {
-                        return@runInterruptible if (length > 0 && !tooLong) takePending(length) else null
+                        val last = if (length > 0 && !tooLong) takePending() else null
+                        length = 0
+                        tooLong = false
+                        return@runInterruptible last
                     }
                     start = 0
                     end = read
@@ -126,8 +132,12 @@ class UnixSocketConnection(
                 }
                 if (k < end) {
                     start = k + 1
-                    if (tooLong) throw Nip5fLineTooLongException()
-                    return@runInterruptible takePending(length)
+                    if (tooLong) {
+                        length = 0
+                        tooLong = false
+                        throw Nip5fLineTooLongException()
+                    }
+                    return@runInterruptible takePending()
                 }
                 start = end
             }
@@ -147,8 +157,9 @@ class UnixSocketConnection(
         }
     }
 
-    private fun takePending(length: Int): String {
+    private fun takePending(): String {
         val line = decode(pending, 0, length)
+        length = 0
         if (pending.size > READ_BUFFER_BYTES) pending = ByteArray(0)
         return line
     }

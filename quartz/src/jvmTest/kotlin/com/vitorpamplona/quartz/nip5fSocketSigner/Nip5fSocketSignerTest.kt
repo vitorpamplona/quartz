@@ -52,6 +52,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -60,7 +61,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.net.StandardProtocolFamily
 import java.net.UnixDomainSocketAddress
+import java.nio.ByteBuffer
 import java.nio.channels.ServerSocketChannel
+import java.nio.channels.SocketChannel
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
@@ -522,6 +525,68 @@ class Nip5fSocketSignerTest {
                 }
             } finally {
                 connection.close()
+            }
+        }
+
+    @Test
+    fun aRequestThatStopsReadingHandsTheSocketToTheOthers() =
+        runBlocking(Dispatchers.IO) {
+            withTimeout(20_000) {
+                val client = client()
+                val pubKey = client.getPublicKey()
+                host.holdSigns = CompletableDeferred()
+                val calls = host.authorizeCalls
+                // From IO with nobody reading: this request reads the socket itself.
+                val reader = launch { client.signEvent(1L, 1, emptyArray(), "a", pubKey) }
+                while (host.authorizeCalls < calls + 1) delay(10)
+                val other = async { client.signEvent(1L, 1, emptyArray(), "b", pubKey) }
+                while (host.authorizeCalls < calls + 2) delay(10)
+                reader.cancelAndJoin()
+                host.holdSigns!!.complete(Unit)
+                assertEquals("b", withTimeout(5_000) { other.await() }.content, "someone else read the answer")
+                client.close()
+            }
+        }
+
+    @Test
+    fun aSignerThatRestartsIsReachedAgain() =
+        runBlocking {
+            withTimeout(20_000) {
+                val client = client()
+                assertTrue(client.ping())
+                server.stop()
+                server.connections.first { it == 0 }
+                server = Nip5fSignerServer(UnixSocketListener.bind(path), host)
+                server.start(scope)
+                // Nothing read the idle socket, so this request finds it closed when it writes, and
+                // goes again on a new connection.
+                assertTrue(client.ping(), "the first request after the restart reaches the new signer")
+                client.close()
+            }
+        }
+
+    @Test
+    fun aReadCancelledHalfwayThroughALineKeepsWhatItRead() =
+        runBlocking {
+            val rawPath = dir.resolve("h.sock")
+            val listener = UnixSocketListener.bind(rawPath)
+            val accepted = scope.async { listener.accept()!! }
+            val writer = SocketChannel.open(StandardProtocolFamily.UNIX).apply { connect(UnixDomainSocketAddress.of(rawPath)) }
+            val reader = accepted.await()
+            try {
+                withTimeout(10_000) {
+                    writer.write(ByteBuffer.wrap("hello ".encodeToByteArray()))
+                    // Takes "hello " and waits for the rest of the line, then is cancelled.
+                    val waiting = launch { reader.readLine() }
+                    delay(100)
+                    waiting.cancelAndJoin()
+                    writer.write(ByteBuffer.wrap("world\n".encodeToByteArray()))
+                    assertEquals("hello world", reader.readLine())
+                }
+            } finally {
+                writer.close()
+                reader.close()
+                listener.close()
             }
         }
 
