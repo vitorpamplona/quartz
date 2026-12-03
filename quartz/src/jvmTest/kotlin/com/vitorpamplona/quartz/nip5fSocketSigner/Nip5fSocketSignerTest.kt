@@ -30,6 +30,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.NostrSignerSocket
+import com.vitorpamplona.quartz.nip5fSocketSigner.client.probe
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fCaller
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fLoginDecision
 import com.vitorpamplona.quartz.nip5fSocketSigner.server.Nip5fLoginRequest
@@ -350,6 +351,32 @@ class Nip5fSocketSignerTest {
                 client.close()
                 listener.close()
                 fake.cancel()
+            }
+        }
+
+    @Test
+    fun probeNamesTheSignerWithoutLoggingIn() =
+        runBlocking {
+            val hello = assertNotNull(UnixSocketConnector(path).probe())
+            assertEquals("test-signer", hello.name)
+            assertTrue(host.loginRequests.isEmpty(), "a probe asks the user nothing")
+            assertTrue(host.knownClients.isEmpty())
+        }
+
+    @Test
+    fun probeFindsNoSignerWhereNoneAnswers() =
+        runBlocking {
+            assertNull(UnixSocketConnector(dir.resolve("none.sock")).probe(), "no socket")
+
+            val stale = dir.resolve("stale.sock")
+            ServerSocketChannel.open(StandardProtocolFamily.UNIX).use { it.bind(UnixDomainSocketAddress.of(stale)) }
+            assertTrue(Files.exists(stale))
+            assertNull(UnixSocketConnector(stale).probe(), "a socket file nobody listens on")
+
+            val silent = dir.resolve("silent.sock")
+            ServerSocketChannel.open(StandardProtocolFamily.UNIX).use {
+                it.bind(UnixDomainSocketAddress.of(silent))
+                assertNull(UnixSocketConnector(silent).probe(timeoutMs = 300), "a listener that never greets")
             }
         }
 

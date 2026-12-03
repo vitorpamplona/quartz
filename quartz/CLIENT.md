@@ -743,6 +743,10 @@ val pubKey = client.getPublicKey(listOf(Nip5fPermission("sign_event", 1)))
 val localSigner = NostrSignerSocket(pubKey, client)
 ```
 
+To find out whether a signer is running before offering that login, `UnixSocketConnector().probe()`
+returns the signer's hello (its `name` and `supportedMethods`) or null when none answers. It reads
+the hello and hangs up, so it asks the user nothing and is cheap enough to poll from a login screen.
+
 The signer side is `Nip5fSignerServer` over a `UnixSocketListener`, with the app's decisions
 (which account, when to ask) in a `Nip5fSignerHost`. `UnixSocketListener.bind` refuses to take
 over a socket another signer listens on (`Nip5fSocketInUseException`).

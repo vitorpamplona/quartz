@@ -41314,6 +41314,11 @@ public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient
 public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient$Companion {
 }
 
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fProbeKt {
+	public static final fun probe (Lcom/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnector;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun probe$default (Lcom/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fConnector;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
 public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket$Companion;
 	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient;)V
