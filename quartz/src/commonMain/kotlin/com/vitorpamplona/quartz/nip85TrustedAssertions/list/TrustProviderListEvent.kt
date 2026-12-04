@@ -118,14 +118,14 @@ class TrustProviderListEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(provider.toTagArray()),
+                    privateTags = privateTags.plusElement(provider.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(provider.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(provider.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

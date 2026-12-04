@@ -166,15 +166,23 @@ class Nip44v2(
      * math, which rounds `len - 1` to the nearest Float above 2^24 and so sometimes jumps a bucket.
      * Only [unpad] uses it, to keep decrypting payloads those builds encrypted. Replicates the old
      * code exactly, Int overflow included; lengths that never fit an Int could not have been padded.
+     *
+     * The old code was `floor(log2(len - 1f))` and `floor((len - 1f) / chunk)`. Kotlin/JS keeps a
+     * Float in a 64-bit number and doesn't round its arithmetic, so [float32] does each rounding the
+     * JVM and Native did.
      */
     private fun legacyCalcPaddedLen(len: Long): Long {
         if (len <= 0 || len > Int.MAX_VALUE) return -1
         val intLen = len.toInt()
         if (intLen <= 32) return 32
-        val nextPower = 1 shl (floor(log2(intLen - 1f)) + 1).toInt()
+        val lenMinusOne = float32((intLen - 1).toDouble())
+        val nextPower = 1 shl (floor(float32(log2(lenMinusOne))) + 1).toInt()
         val chunk = if (nextPower <= 256) 32 else nextPower / 8
-        return (chunk * (floor((intLen - 1f) / chunk).toInt() + 1)).toLong()
+        return (chunk * (floor(float32(lenMinusOne / chunk)).toInt() + 1)).toLong()
     }
+
+    /** [x] rounded to the nearest Float, on every target: the trip through its bits rounds on JS too. */
+    private fun float32(x: Double): Double = Float.fromBits(x.toFloat().toRawBits()).toDouble()
 
     fun pad(plaintext: String): ByteArray {
         val unpadded = plaintext.encodeToByteArray()

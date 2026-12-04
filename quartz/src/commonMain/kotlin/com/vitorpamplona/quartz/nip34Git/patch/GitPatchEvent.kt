@@ -199,8 +199,8 @@ class GitPatchEvent(
         const val REVISION_ROOT = "revision-root"
 
         private const val SUBJECT_HEADER = "Subject:"
-        private val PATCH_PREFIX = Regex("^\\[PATCH[^]]*]\\s*")
-        private val COVER_LETTER = Regex("^\\[PATCH[^]]*?\\s+0/\\d+]")
+        private val PATCH_PREFIX = Regex("^\\[PATCH[^\\]]*\\]\\s*")
+        private val COVER_LETTER = Regex("^\\[PATCH[^\\]]*?\\s+0/\\d+\\]")
 
         /**
          * Build a NIP-34 kind-1617 patch event with all required tags.

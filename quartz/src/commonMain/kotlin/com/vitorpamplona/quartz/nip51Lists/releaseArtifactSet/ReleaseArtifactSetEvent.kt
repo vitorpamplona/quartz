@@ -235,7 +235,7 @@ class ReleaseArtifactSetEvent(
         ): ReleaseArtifactSetEvent =
             resign(
                 content = earlierVersion.content,
-                tags = earlierVersion.tags.plus(item.toTagArray()),
+                tags = earlierVersion.tags.plusElement(item.toTagArray()),
                 signer = signer,
                 createdAt = createdAt,
             )

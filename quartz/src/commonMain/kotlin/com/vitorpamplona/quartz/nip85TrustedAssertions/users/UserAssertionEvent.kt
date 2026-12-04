@@ -214,8 +214,8 @@ class UserAssertionEvent(
                     .remove(arrayOf(SummaryTag.TAG_NAME))
                     .remove(arrayOf(EmojiUrlTag.TAG_NAME))
 
-            petName?.let { newPrivateTags = newPrivateTags.plus(PetNameTag.assemble(it)) }
-            summary?.let { newPrivateTags = newPrivateTags.plus(SummaryTag.assemble(it)) }
+            petName?.let { newPrivateTags = newPrivateTags.plusElement(PetNameTag.assemble(it)) }
+            summary?.let { newPrivateTags = newPrivateTags.plusElement(SummaryTag.assemble(it)) }
             if (emojis.isNotEmpty()) {
                 newPrivateTags = newPrivateTags.plus(emojis.map { it.toTagArray() })
             }

@@ -53,10 +53,11 @@ magpie {
 
 Commit the `gradle/magpie.lock` it writes; Gradle has to run on Java 21 or newer.
 
-Targets: Android, JVM, iosArm64, iosSimulatorArm64, macosArm64, linuxX64 (per-target
-artifacts such as `quartz-jvm` and `quartz-android` exist for non-KMP builds). Ktor is not
-a dependency: on JVM and Android, Quartz talks to relays through OkHttp. JSON is Quartz's
-own code on every target (Kite plus kotlinx.serialization); there is no Jackson.
+Targets: Android, JVM, iosArm64, iosSimulatorArm64, macosArm64, linuxX64, js, wasmJs (the web
+targets have no SQLite store, `nip01Core.store.sqlite`, and sign with a pure-Kotlin secp256k1 that
+is not constant-time; per-target artifacts such as `quartz-jvm` and `quartz-android`
+exist for non-KMP builds). Ktor is not a dependency: on JVM and Android, Quartz talks to
+relays through OkHttp. JSON is Quartz's own code on every target (Kite plus kotlinx.serialization); there is no Jackson.
 
 ## Where things are
 

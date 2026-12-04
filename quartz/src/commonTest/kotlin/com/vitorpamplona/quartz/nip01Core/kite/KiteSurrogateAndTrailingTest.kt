@@ -43,22 +43,23 @@ class KiteSurrogateAndTrailingTest {
         return Event(Hex.encode(id), pub, at, 1, tags, content, Hex.encode(sig))
     }
 
+    // The lone surrogates below are built at runtime: Kotlin/JS writes one in a string literal as '?'.
     @Test
     fun aLoneSurrogateIsEscapedInTextModeSoTheWireKeepsTheId() {
         // A cut emoji. Written raw, the UTF-8 wire turns it into '?', and the id no longer matches.
-        val e = signed("cut emoji \uD83D")
+        val e = signed("cut emoji ${Char(0xD83D)}")
         assertTrue(e.verify())
         val json = e.toJson()
         assertTrue(json.contains("\\ud83d"), json)
         val wire = json.encodeToByteArray().decodeToString()
         val back = Event.fromJson(wire)
-        assertEquals("cut emoji \uD83D", back.content)
+        assertEquals("cut emoji ${Char(0xD83D)}", back.content)
         assertTrue(back.verify())
     }
 
     @Test
     fun aValidPairAndALoneLowSurrogateRoundTrip() {
-        val e = signed("ok 😀 then \uDE00 and \uD83D😀")
+        val e = signed("ok 😀 then ${Char(0xDE00)} and ${Char(0xD83D)}😀")
         val json = e.toJson()
         assertTrue(json.contains("😀"), "a valid pair stays as is")
         val back = Event.fromJson(json.encodeToByteArray().decodeToString())
@@ -80,10 +81,10 @@ class KiteSurrogateAndTrailingTest {
         assertTrue(KiteWriter.hasNoControlChar("gm 🌍🚀 nostr"))
         assertTrue(KiteWriter.hasNoControlChar("😀"))
         assertTrue(KiteWriter.hasNoControlChar("family 👩‍👧"))
-        assertFalse(KiteWriter.hasNoControlChar("cut \uD83D"))
-        assertFalse(KiteWriter.hasNoControlChar("\uDE00 low first"))
-        assertFalse(KiteWriter.hasNoControlChar("\uD83D😀"))
-        assertFalse(KiteWriter.hasNoControlChar("😀\uDE00"))
+        assertFalse(KiteWriter.hasNoControlChar("cut ${Char(0xD83D)}"))
+        assertFalse(KiteWriter.hasNoControlChar("${Char(0xDE00)} low first"))
+        assertFalse(KiteWriter.hasNoControlChar("${Char(0xD83D)}😀"))
+        assertFalse(KiteWriter.hasNoControlChar("😀${Char(0xDE00)}"))
         assertFalse(KiteWriter.hasNoControlChar("tab\there"))
 
         val e = signed("gm 🌍🚀 nostr")

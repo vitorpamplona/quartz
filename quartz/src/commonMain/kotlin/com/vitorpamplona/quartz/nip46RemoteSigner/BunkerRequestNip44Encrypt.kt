@@ -36,6 +36,6 @@ class BunkerRequestNip44Encrypt(
         fun parse(
             id: String,
             params: Array<String>,
-        ): BunkerRequestNip44Encrypt = BunkerRequestNip44Encrypt(id, params[0], params.get(1))
+        ): BunkerRequestNip44Encrypt = BunkerRequestNip44Encrypt(id, params.param(0), params.param(1))
     }
 }

@@ -103,7 +103,7 @@ class Sha256MidstateTest {
         desiredPoW: Int,
     ): Boolean {
         val nonce = "00000"
-        val bytes = EventHasherSerializer.fastMakeJsonForId(pubKey, template.createdAt, template.kind, template.tags + PoWTag.assemble(nonce, desiredPoW), template.content)
+        val bytes = EventHasherSerializer.fastMakeJsonForId(pubKey, template.createdAt, template.kind, template.tags.plusElement(PoWTag.assemble(nonce, desiredPoW)), template.content)
         return prefersMidstate(bytes, bytes.indexOf(nonce.encodeToByteArray()), nonce.length, desiredPoW)
     }
 

@@ -29,7 +29,6 @@ import com.vitorpamplona.quartz.nip01Core.store.IEventStore
 import com.vitorpamplona.quartz.nip01Core.store.IdAndTime
 import com.vitorpamplona.quartz.nip01Core.store.RawEvent
 import com.vitorpamplona.quartz.nip01Core.store.StoreQueryContext
-import com.vitorpamplona.quartz.nip01Core.store.sqlite.EventStore
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
 import com.vitorpamplona.quartz.utils.concurrent.withLock
@@ -97,7 +96,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  *  cached across it. A store whose answers also follow something a write feeds (an observer's
  *  trust built from follow lists or provider lists, a spam score built from reports) answers
  *  false for those events, and each of them drops every cached snapshot. `null`: true for every
- *  event on Quartz's SQLite [EventStore], false for every event on any other store, a wrapper of
+ *  event on Quartz's SQLite `EventStore`, false for every event on any other store, a wrapper of
  *  it included, since it may gate (STORE-O01). Called once per accepted write, before its `OK`,
  *  on the ingest's callback thread: keep it cheap. A throw counts as false.
  * @param searchIsFilterLocal Whether a NEG-OPEN filter's NIP-50 `search` only narrows the set its
@@ -110,7 +109,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  *  match, supersede or delete). False: any accepted write may change its set, and drops it, as
  *  for every search before this hook. Decided per filter; one filter of a snapshot that is not
  *  local is enough for every write to drop it. `null`: true for every filter on Quartz's SQLite
- *  [EventStore], whose snapshot of a search is each event's own FTS match cut to `limit` by
+ *  `EventStore`, whose snapshot of a search is each event's own FTS match cut to `limit` by
  *  `created_at` (its REQs rank by bm25, its NEG-OPEN sets do not), and false for every filter on
  *  any other store, a wrapper of it included. Called when a NEG-OPEN of the filter arrives, once
  *  per search filter, on the opener's coroutine, never per write: keep it cheap. A throw counts
@@ -139,9 +138,9 @@ class LiveEventStore(
         require(maxHeldBeforeEose >= 0) { "maxHeldBeforeEose must not be negative: $maxHeldBeforeEose" }
     }
 
-    private val writeIsFilterLocal: (Event) -> Boolean = writeIsFilterLocal ?: if (store is EventStore) EVERY_WRITE else NO_WRITE
+    private val writeIsFilterLocal: (Event) -> Boolean = writeIsFilterLocal ?: if (isQuartzSqliteStore(store)) EVERY_WRITE else NO_WRITE
 
-    private val searchIsFilterLocal: (Filter) -> Boolean = searchIsFilterLocal ?: if (store is EventStore) EVERY_SEARCH else NO_SEARCH
+    private val searchIsFilterLocal: (Filter) -> Boolean = searchIsFilterLocal ?: if (isQuartzSqliteStore(store)) EVERY_SEARCH else NO_SEARCH
 
     /**
      * Subscriptions whose connection declares no [FanoutExecutor]: matched and delivered on
@@ -996,7 +995,7 @@ class LiveEventStore(
      * a wrapper of it included, may be observer-relative (STORE-O01): it keeps a snapshot per
      * caller, and an authenticated caller's full set is walked under its lens.
      */
-    private val answersEveryCallerAlike = store is EventStore
+    private val answersEveryCallerAlike = isQuartzSqliteStore(store)
 
     /**
      * Serves repeated NEG-OPENs of the same filter from one sealed storage while no write

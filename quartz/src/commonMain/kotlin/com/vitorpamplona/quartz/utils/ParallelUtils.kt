@@ -20,11 +20,11 @@
  */
 package com.vitorpamplona.quartz.utils
 
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
@@ -316,7 +316,7 @@ suspend fun <T, U> firstNotNullOrNullAsync(
 
         val jobs =
             inputs.map { input ->
-                launch(Dispatchers.IO) {
+                launch(ioDispatcher) {
                     val result = map(input)
                     if (result != null) {
                         channel.trySend(result)

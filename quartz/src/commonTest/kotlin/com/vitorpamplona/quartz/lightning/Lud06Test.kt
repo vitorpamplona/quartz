@@ -39,7 +39,7 @@ class Lud06Test {
 
     // The regex the indexOf parser replaced, kept as the oracle for valid inputs. Never run it
     // on hostile input: its `((.+)\/)*` backtracks through every '/' of the path.
-    private val oldPattern = Regex("(?i:http|https):\\/\\/((.+)\\/)*\\.well-known\\/lnurlp\\/(.*)")
+    private val oldPattern = Regex("(?:[hH][tT][tT][pP][sS]?):\\/\\/((.+)\\/)*\\.well-known\\/lnurlp\\/(.*)")
 
     private fun oldLud16(url: String): String? = oldPattern.find(url)?.let { "${it.groups[3]?.value}@${it.groups[2]?.value}" }
 

@@ -99,14 +99,14 @@ class EphemeralChatListEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(room.toTagArray()),
+                    privateTags = privateTags.plusElement(room.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(room.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(room.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

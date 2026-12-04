@@ -92,14 +92,14 @@ class GitRepositoryListEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(repository.toTagArray()),
+                    privateTags = privateTags.plusElement(repository.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(repository.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(repository.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

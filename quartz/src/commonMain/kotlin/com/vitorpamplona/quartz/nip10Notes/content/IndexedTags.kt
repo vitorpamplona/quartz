@@ -24,9 +24,10 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArray
 
 /**
  * this is the old way of linking an e tag on the content by [index] the tag
+ *
+ * `\s` is spelled out: on Kotlin/JS it also matches Unicode spaces, which the JVM's does not.
  */
-
-val tagSearch = Regex("(?:\\s|\\A)\\#\\[([0-9]+)\\]")
+val tagSearch = Regex("(?:[ \\t\\n\\x0B\\f\\r]|^)#\\[([0-9]+)\\]")
 
 /**
  * Walks every `#[n]` reference in [content], handing each callback the digits between the brackets.
@@ -75,8 +76,9 @@ fun findIndexTagsWithPeople(
 ): List<String> {
     forEachIndexTag(content) { digits ->
         try {
-            // Out-of-range indexes and non-numeric digits land in the catch below.
-            val tag = tags[digits.toInt()]
+            // An index too long for an Int lands in the catch below. One past the array is skipped
+            // here: Kotlin/JS doesn't check an array's bounds, so tags[i] wouldn't throw there.
+            val tag = tags.getOrNull(digits.toInt()) ?: return@forEachIndexTag
             if (tag.size > 1 && tag[0] == "p") {
                 output.add(tag[1])
             }
@@ -97,8 +99,9 @@ fun findIndexTagsWithEventsOrAddresses(
 ): Set<String> {
     forEachIndexTag(content) { digits ->
         try {
-            // Out-of-range indexes and non-numeric digits land in the catch below.
-            val tag = tags[digits.toInt()]
+            // An index too long for an Int lands in the catch below. One past the array is skipped
+            // here: Kotlin/JS doesn't check an array's bounds, so tags[i] wouldn't throw there.
+            val tag = tags.getOrNull(digits.toInt()) ?: return@forEachIndexTag
             if (tag.size > 1 && tag[0] == "e") {
                 output.add(tag[1])
             }

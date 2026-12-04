@@ -35,11 +35,10 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fValue
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnection
 import com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnector
 import com.vitorpamplona.quartz.utils.Log
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -57,7 +56,7 @@ import kotlin.coroutines.ContinuationInterceptor
  * The client side of NIP-5F: one socket to the local signer, opened on the first request and
  * again after it drops, with responses matched to requests by id so many can be in flight.
  *
- * Nothing reads the socket while no request waits. A request made from [Dispatchers.IO] with
+ * Nothing reads the socket while no request waits. A request made from [ioDispatcher] with
  * nobody else reading reads its own answer, on its own thread: no other thread has to wake up and
  * hand it over, which costs about as much as the socket round trip. Otherwise a reader on IO runs
  * until every waiting request has its answer; a caller on another dispatcher would only hop to IO
@@ -92,7 +91,7 @@ class Nip5fClient(
         @Volatile var closed = false
 
         /** Runs the background reader; cancelled when the session closes. */
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
     }
 
     private val sessionLock = Mutex()
@@ -201,7 +200,7 @@ class Nip5fClient(
                         false
                     }
 
-                    currentCoroutineContext()[ContinuationInterceptor] === Dispatchers.IO -> {
+                    currentCoroutineContext()[ContinuationInterceptor] === ioDispatcher -> {
                         session.reading = true
                         true
                     }

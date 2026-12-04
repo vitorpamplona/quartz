@@ -65,7 +65,9 @@ class ZapSplitHintsTest {
         // The serializer used to drop the empty relay slot, writing ["zap", pk, "2.0"], which the
         // parser then read as a zero-weight split and discarded.
         val tag = ZapSplitSetupSerializer.toTagArray(ZapSplitSetup(bob, null, 2.0))
-        assertEquals(listOf("zap", bob, "", "2.0"), tag.toList())
+        // Kotlin/JS prints 2.0 as "2", the JVM and Native as "2.0": both read back as 2.0.
+        assertEquals(listOf("zap", bob, ""), tag.toList().take(3))
+        assertEquals(2.0, tag[3].toDouble())
         assertEquals(ZapSplitSetup(bob, null, 2.0), ZapSplitSetupParser.parse(tag))
     }
 

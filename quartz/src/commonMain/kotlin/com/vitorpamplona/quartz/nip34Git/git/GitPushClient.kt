@@ -21,8 +21,7 @@
 package com.vitorpamplona.quartz.nip34Git.git
 
 import com.vitorpamplona.quartz.utils.ByteArrayOutputStream
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.withContext
 
 /** The id git uses for "no object": the old value of a ref being created, the new one of a deletion. */
@@ -225,7 +224,7 @@ internal class GitReceivePackClient(
     private val authorization: GitHttpAuth?,
 ) {
     suspend fun advertisement(cloneUrl: String): GitReceivePackAdvertisement =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val url = "${base(cloneUrl)}/info/refs?service=git-receive-pack"
             GitReceivePack.parseAdvertisement(PktLines.parse(successful(url, http.get(url, authorized(cloneUrl, linkedMapOf("Accept" to "*/*"))))))
         }
@@ -236,7 +235,7 @@ internal class GitReceivePackClient(
         objects: Collection<GitObject>,
         advertisement: GitReceivePackAdvertisement?,
     ): GitPushReport =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val advertised = advertisement ?: advertisement(cloneUrl)
             val capabilities = GitReceivePack.chooseCapabilities(advertised.capabilities, updates.size, agent)
             val body = GitReceivePack.request(updates, capabilities, PackfileWriter.write(objects))

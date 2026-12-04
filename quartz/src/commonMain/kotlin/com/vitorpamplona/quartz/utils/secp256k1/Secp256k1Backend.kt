@@ -25,7 +25,7 @@ package com.vitorpamplona.quartz.utils.secp256k1
  * Cashu's blinding and NUT-20 signing), behind one seam so each platform picks the implementation:
  * libsecp256k1 (ACINQ's secp256k1-kmp, constant-time) wherever it builds, and the pure-Kotlin
  * [KotlinSecp256k1Backend] where it doesn't. secp256k1-kmp has no JS or Wasm build, so that is
- * the web targets, once Quartz has them.
+ * the web targets (js and wasmJs).
  *
  * The contract is libsecp256k1's, as secp256k1-kmp exposes it: points come back as 65-byte
  * uncompressed encodings, and invalid input, or a result that is zero or the point at infinity,

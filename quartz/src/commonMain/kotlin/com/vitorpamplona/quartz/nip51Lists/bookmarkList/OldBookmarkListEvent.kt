@@ -125,14 +125,14 @@ class OldBookmarkListEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(bookmarkIdTag.toTagArray()),
+                    privateTags = privateTags.plusElement(bookmarkIdTag.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(bookmarkIdTag.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(bookmarkIdTag.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

@@ -92,14 +92,14 @@ class GoodWikiAuthorListEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(author.toTagArray()),
+                    privateTags = privateTags.plusElement(author.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(author.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(author.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

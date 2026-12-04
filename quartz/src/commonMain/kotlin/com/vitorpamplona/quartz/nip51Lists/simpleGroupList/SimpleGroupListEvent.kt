@@ -98,14 +98,14 @@ class SimpleGroupListEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(group.toTagArray()),
+                    privateTags = privateTags.plusElement(group.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(group.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(group.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
@@ -157,9 +157,9 @@ class SimpleGroupListEvent(
             val newPrivate = privateTags.remove(isFromOrTo)
 
             return if (wasPrivateOnly) {
-                resign(tags = newPublic, privateTags = newPrivate.plus(to.toTagArray()), signer = signer, createdAt = createdAt)
+                resign(tags = newPublic, privateTags = newPrivate.plusElement(to.toTagArray()), signer = signer, createdAt = createdAt)
             } else {
-                resign(tags = newPublic.plus(to.toTagArray()), privateTags = newPrivate, signer = signer, createdAt = createdAt)
+                resign(tags = newPublic.plusElement(to.toTagArray()), privateTags = newPrivate, signer = signer, createdAt = createdAt)
             }
         }
 

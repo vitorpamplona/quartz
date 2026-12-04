@@ -108,14 +108,14 @@ class FavoriteFollowSetsListEvent(
                         ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.remove(followSet.toTagIdOnly()) + followSet.toTagArray(),
+                    privateTags = privateTags.remove(followSet.toTagIdOnly()).plusElement(followSet.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.remove(followSet.toTagIdOnly()) + followSet.toTagArray(),
+                    tags = earlierVersion.tags.remove(followSet.toTagIdOnly()).plusElement(followSet.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

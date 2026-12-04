@@ -81,7 +81,7 @@ object ConcordDisappearing {
         expiration: Long?,
     ): TagArray {
         if (expiration == null) return tags
-        return tags.filterNot { it.isNotEmpty() && it[0] == ExpirationTag.TAG_NAME }.toTypedArray() + ExpirationTag.assemble(expiration)
+        return tags.filterNot { it.isNotEmpty() && it[0] == ExpirationTag.TAG_NAME }.toTypedArray().plusElement(ExpirationTag.assemble(expiration))
     }
 
     /**

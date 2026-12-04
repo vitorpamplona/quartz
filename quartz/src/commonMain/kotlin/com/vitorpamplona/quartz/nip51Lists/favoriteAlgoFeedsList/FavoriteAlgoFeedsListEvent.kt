@@ -106,14 +106,14 @@ class FavoriteAlgoFeedsListEvent(
                         ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.remove(feed.toTagIdOnly()) + feed.toTagArray(),
+                    privateTags = privateTags.remove(feed.toTagIdOnly()).plusElement(feed.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.remove(feed.toTagIdOnly()) + feed.toTagArray(),
+                    tags = earlierVersion.tags.remove(feed.toTagIdOnly()).plusElement(feed.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

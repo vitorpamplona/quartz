@@ -94,7 +94,7 @@ class KiteReaderEventTest {
 
     @Test
     fun keepsLoneSurrogatesLikeJackson() {
-        assertEquals("lone \uD800 high", contentOf("\"lone \\uD800 high\""))
+        assertEquals("lone ${Char(0xD800)} high", contentOf("\"lone \\uD800 high\""))
         assertEquals("lone \uDC00 low", contentOf("\"lone \\uDC00 low\""))
     }
 

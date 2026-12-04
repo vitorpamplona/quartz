@@ -31,8 +31,8 @@ import kotlin.test.assertTrue
 
 /**
  * [KotlinSecp256k1Backend], the backend for targets libsecp256k1 doesn't build for, answers as
- * this platform's [secp256k1Backend] does: libsecp256k1 on every target Quartz has today, so
- * this is a parity test against it (on a web target it would compare the backend with itself).
+ * this platform's [secp256k1Backend] does: libsecp256k1 on every target but the web, so
+ * this is a parity test against it (on the web targets it compares the backend with itself).
  */
 class KotlinSecp256k1BackendTest {
     private val lib = secp256k1Backend

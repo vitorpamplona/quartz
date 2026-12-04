@@ -134,7 +134,9 @@ class VideoViewEventTest {
 
         assertContentEquals(arrayOf("phase", "end"), template.tags[2])
         assertContentEquals(arrayOf("viewed", "0", "12"), template.tags[3])
-        assertContentEquals(arrayOf("loops", "2.0"), template.tags[4])
+        // Kotlin/JS prints 2.0 as "2", the JVM and Native as "2.0": both read back as 2.0.
+        assertEquals("loops", template.tags[4][0])
+        assertEquals(2.0, template.tags[4][1].toDouble())
         assertContentEquals(arrayOf("source", "profile"), template.tags[5])
     }
 }

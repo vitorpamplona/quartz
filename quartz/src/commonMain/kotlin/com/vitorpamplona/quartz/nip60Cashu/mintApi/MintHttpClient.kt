@@ -21,8 +21,7 @@
 package com.vitorpamplona.quartz.nip60Cashu.mintApi
 
 import com.vitorpamplona.quartz.utils.TimeUtils
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
@@ -126,7 +125,7 @@ class MintHttpClient(
     suspend fun restore(request: RestoreRequestDto): RestoreResponseDto = post("/v1/restore", request, RestoreRequestDto.serializer())
 
     private suspend inline fun <reified R> get(path: String): R =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val resp = transport.get(baseUrl + path)
             if (!resp.isSuccessful) throw decodeError(resp.status, resp.body)
             json.decodeFromString<R>(resp.body)
@@ -137,7 +136,7 @@ class MintHttpClient(
         body: T,
         serializer: KSerializer<T>,
     ): R =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val resp = transport.postJson(baseUrl + path, json.encodeToString(serializer, body))
             if (!resp.isSuccessful) throw decodeError(resp.status, resp.body)
             json.decodeFromString<R>(resp.body)

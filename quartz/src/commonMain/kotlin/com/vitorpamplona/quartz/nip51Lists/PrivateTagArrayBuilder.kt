@@ -52,12 +52,12 @@ class PrivateTagArrayBuilder {
                 val privateTags = current.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 val encryptedTags =
                     PrivateTagsInContent.encryptNip44(
-                        privateTags = privateTags.plus(newTag),
+                        privateTags = privateTags.plusElement(newTag),
                         signer = signer,
                     )
                 Pair(encryptedTags, current.tags)
             } else {
-                Pair(current.content, current.tags.plus(newTag))
+                Pair(current.content, current.tags.plusElement(newTag))
             }
 
         suspend fun addAll(
@@ -131,7 +131,7 @@ class PrivateTagArrayBuilder {
                     privateTags = privateTags.remove(oldTagStartsWith),
                     signer = signer,
                 )
-            return Pair(encryptedTags, current.tags.remove(oldTagStartsWith).plus(newTag))
+            return Pair(encryptedTags, current.tags.remove(oldTagStartsWith).plusElement(newTag))
         }
 
         suspend fun removeAllFromPrivate(

@@ -43,10 +43,9 @@ import com.vitorpamplona.quartz.nip65RelayList.AdvertisedRelayListEvent
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.concurrent.ConcurrentMap
 import com.vitorpamplona.quartz.utils.concurrent.ConcurrentSet
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -342,7 +341,7 @@ class GrapeRankCrawler(
         // with the lone thread pegged at 100% while 3 cores idled. IO (not
         // Default): the store's blocking SQLite calls must not starve the
         // small cores-sized pool.
-        return withContext(Dispatchers.IO) { CrawlRun(observer, builder).run() }
+        return withContext(ioDispatcher) { CrawlRun(observer, builder).run() }
     }
 
     /**
