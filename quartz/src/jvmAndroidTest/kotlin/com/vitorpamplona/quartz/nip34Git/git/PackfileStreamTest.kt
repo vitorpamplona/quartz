@@ -68,7 +68,7 @@ class PackfileStreamTest {
         input: ByteArray?,
         vararg args: String,
     ): ByteArray {
-        val process = ProcessBuilder(listOf("git") + args).directory(dir).start()
+        val process = ProcessBuilder(listOf("git") + args).directory(dir).apply { environment().forgetInheritedRepository() }.start()
         if (input != null) process.outputStream.use { it.write(input) } else process.outputStream.close()
         val out = process.inputStream.readBytes()
         process.waitFor(60, TimeUnit.SECONDS)
