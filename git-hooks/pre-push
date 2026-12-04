@@ -3,6 +3,13 @@
 GREEN='\033[0;32m'
 NO_COLOR='\033[0m'
 
+# From a worktree, git runs this hook with GIT_DIR naming the worktree's repository, and every
+# process below inherits it. The nip34Git tests run `git init --bare`, `git config` and
+# `git commit` in temp directories; with GIT_DIR set those land on this repository instead (a run
+# set core.bare=true in the shared config, breaking every checkout). Drop the repository-locating
+# variables, as git's own scripts do. The hook runs no git after this, and Gradle needs none.
+unset $(git rev-parse --local-env-vars)
+
 echo "*********************************************************"
 echo "Running git pre-push hook."
 echo "*********************************************************"
