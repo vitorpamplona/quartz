@@ -26,8 +26,10 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
 ## Layout
 
 - `quartz/`: the library module. `quartz/src/<sourceSet>/kotlin/com/vitorpamplona/quartz/…`.
-  - Source sets: `commonMain`; `jvmAndroid` (OkHttp; shared by `jvmMain` and
-    `androidMain`); `nativeMain` above `appleMain` (`iosMain`, `macosMain`) and `linuxMain`.
+  - Source sets: `commonMain`; `nonWebMain` (every target but the web ones, of which there are
+    none yet: code on libraries with no JS or Wasm build, such as secp256k1-kmp) above `jvmAndroid`
+    (OkHttp; shared by `jvmMain` and `androidMain`) and `nativeMain`, which is above `appleMain`
+    (`iosMain`, `macosMain`) and `linuxMain`.
     Tests mirror them (`commonTest`, `jvmAndroidTest`, `jvmTest`, `androidHostTest`,
     `androidDeviceTest`, `nativeTest`, `appleTest`, `iosTest`, `linuxTest`).
   - `quartz/README.md` (client architecture), `quartz/CLIENT.md` (API guide),
@@ -60,7 +62,9 @@ crypto-kmp (`libs.crypto`, `com.vitorpamplona.crypto.*`). crypto-kmp, libschnorr
 negentropy-kmp are released on Nostr + Blossom: the Magpie settings plugin (`settings.gradle.kts`) resolves their
 groups, and `gradle/magpie.lock` pins their release key and files. Commit the lock's changes with a
 version bump; a lock failure means a key or a release changed, so ask before editing it. secp256k1
-is libsecp256k1 through ACINQ's secp256k1-kmp (`Secp256k1Instance`, everything secret) and the
+is libsecp256k1 through ACINQ's secp256k1-kmp (`Secp256k1Instance`, everything secret; only `nonWebMain`
+imports it, behind the internal `utils/secp256k1/Secp256k1Backend`, whose pure-Kotlin
+`KotlinSecp256k1Backend` is for targets it doesn't build for) and the
 pure-Kotlin [libschnorr256k1-kotlin](https://github.com/vitorpamplona/libschnorr256k1-kotlin)
 (`libs.schnorr256k1.kotlin`, `com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1`: Cashu's public
 points, `Secp256k1InstanceKotlin`); benchmarks of both are in

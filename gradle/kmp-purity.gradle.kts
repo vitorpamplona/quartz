@@ -18,6 +18,7 @@ val verifyKmpPurity = tasks.register("verifyKmpPurity") {
     val checkedDirs =
         listOf(
             "src/commonMain", "src/commonTest",
+            "src/nonWebMain", "src/nonWebTest",
             "src/appleMain", "src/appleTest",
             "src/nativeMain", "src/nativeTest",
             "src/iosMain", "src/iosTest",

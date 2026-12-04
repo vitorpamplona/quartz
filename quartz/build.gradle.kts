@@ -220,9 +220,6 @@ kotlin {
                 // @Immutable and @Stable
                 implementation(libs.androidx.compose.runtime.annotation)
 
-                // Bitcoin secp256k1 bindings
-                api(libs.secp256k1.kmp.common)
-
                 // Kotlin serialization for the times where we need the Json tree and performance is not that important.
                 implementation(libs.kotlinx.serialization.json)
 
@@ -260,10 +257,22 @@ kotlin {
             }
         }
 
+        // Every target but the web ones (none yet): code on libraries with no JS or Wasm build.
+        // Must be defined before jvmAndroid and nativeMain.
+        val nonWebMain =
+            create("nonWebMain") {
+                dependsOn(commonMain.get())
+
+                dependencies {
+                    // Bitcoin secp256k1 bindings: libsecp256k1, behind utils/secp256k1/Secp256k1Backend.
+                    api(libs.secp256k1.kmp.common)
+                }
+            }
+
         // Must be defined before androidMain and jvmMain
         val jvmAndroid =
             create("jvmAndroid") {
-                dependsOn(commonMain.get())
+                dependsOn(nonWebMain)
 
                 dependencies {
                     // Websockets API
@@ -350,7 +359,7 @@ kotlin {
         // Must be defined before appleMain, linuxMain, etc.
         val nativeMain =
             create("nativeMain") {
-                dependsOn(commonMain.get())
+                dependsOn(nonWebMain)
             }
 
         val nativeTest =
