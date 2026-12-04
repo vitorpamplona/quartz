@@ -92,8 +92,10 @@ alongside quartz, build a local checkout: `./gradlew -PcryptoKmpDir=../crypto-km
   `quartz/plans/2026-10-29-local-relays-are-the-apps-call.md` (the parser can't know whose data
   it holds, so the dial decision went to the app as a predicate).
 - `commonMain` and `commonTest` stay free of JVM-only APIs: the Linux and Apple targets compile
-  them as common code. `verifyKmpPurity` and the metadata compiles catch most of it on Linux; CI's
-  `test-apple` job is the authoritative check. For `@Volatile` import `kotlin.concurrent.Volatile`;
+  them as common code. `verifyKmpPurity`, the metadata compiles and the macosArm64 compiles catch
+  most of it on Linux; the Apple tests on macOS are the authoritative check. A macOS runner can
+  take hours to start, so CI's `test-apple` job runs only on PRs that change Apple or native
+  sources or the build, and every release runs the Apple tests before it tags. For `@Volatile` import `kotlin.concurrent.Volatile`;
   in tests use `assertTrue`, not `assert`.
 - JVM target is 21: a dependency can't need a newer JVM than its users, so every dependency
   targets 21 or lower (crypto-kmp: 17, libschnorr256k1-kotlin: 21).

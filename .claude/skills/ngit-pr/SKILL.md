@@ -44,7 +44,7 @@ git remote add nostr nostr://npub1gcxzte5zlkncx26j68ez60fzkvtkm9e0vrwdcvsjakxf9m
 bash git-hooks/pre-push   # spotlessCheck, verifyKmpPurity, the common and Apple metadata compiles, compileAndroidHostTest, checkKotlinAbi, jvmTest: CI's build and test-jvm jobs
 ```
 
-`git push` runs that script once `./gradlew installGitHook` has pointed git at `git-hooks/` (`git config core.hooksPath`; `tools/agent-hooks/setup-env.sh` does it in cloud containers). Check with `git config core.hooksPath`; if it is empty, run the installer once per clone. `ngit send` publishes without a `git push`, so run the script by hand before it. Relay-server or store changes also need `./gradlew :quartz:testAndroidHostTest`, which neither the hook nor CI runs; Apple code runs only in CI's `test-apple` job.
+`git push` runs that script once `./gradlew installGitHook` has pointed git at `git-hooks/` (`git config core.hooksPath`; `tools/agent-hooks/setup-env.sh` does it in cloud containers). Check with `git config core.hooksPath`; if it is empty, run the installer once per clone. `ngit send` publishes without a `git push`, so run the script by hand before it. Relay-server or store changes also need `./gradlew :quartz:testAndroidHostTest`, which neither the hook nor CI runs; Apple code runs only on macOS: CI's `test-apple` job runs on a PR that changes Apple or native sources or the build, and on any branch when Test/Build is run from the Actions tab with `apple-tests`; every release runs the Apple tests too.
 
 An ngit merge publishes `main` directly, with no GitHub PR checks, so this gate is the only check it gets before landing. On the GitHub path, merge only once the PR's checks are green.
 
