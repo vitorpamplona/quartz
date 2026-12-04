@@ -4,8 +4,9 @@
 //
 // It registers `verifyKmpPurity` (wired into `check`) which fails when an
 // iOS-targeted source set references a JVM-only API. `verifyKmpPurity` is the
-// fast Linux pre-check that runs in the build job; the macOS test-apple job is
-// the authoritative one. Amethyst keeps the same file for :commons and
+// fast Linux pre-check that runs in the build job; the Apple tests on macOS
+// (test-apple on PRs that touch Apple code, and every release) are the
+// authoritative one. Amethyst keeps the same file for :commons and
 // :commonsUI: add a forbidden API to both copies.
 
 val verifyKmpPurity = tasks.register("verifyKmpPurity") {

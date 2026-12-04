@@ -7,7 +7,13 @@ on:
     branches: [main]
   # For a commit on main that has no run: pushes made by GitHub Actions (the release workflow's
   # merge of a release commit) start none, and the release workflow tags only a tested commit.
+  # Also runs test-apple on any branch when asked.
   workflow_dispatch:
+    inputs:
+      apple-tests:
+        description: 'Run test-apple too (waits for a macOS runner, which can take hours)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +25,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Decides whether test-apple runs. A macOS runner can take hours to start, so it runs only where
+  # the Linux jobs can't stand in for it: on a PR that changes Apple or native sources, the
+  # cinterops, the Swift package, or the build (Gradle files, versions, this workflow). A change to
+  # commonMain alone is covered by test-jvm, test-linux-native (the same suite on a Kotlin/Native
+  # backend) and build's Apple compiles; Apple-only behaviour lives in the Apple source sets.
+  #
+  # Not on pushes to main: their PRs ran it when it mattered, and every release runs the Apple
+  # tests on the commit it releases (release.yml), so nothing waits for a Mac after a merge.
+  # From the Actions tab, the apple-tests input runs it on any branch.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apple: ${{ steps.apple.outputs.apple }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Does this change reach the Apple targets?
+        id: apple
+        env:
+          APPLE_TESTS: ${{ inputs.apple-tests }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]]; then
+            echo "apple=${APPLE_TESTS:-false}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A PR's checkout is its merge into the base branch, whose first parent is the base.
+          pattern='^(quartz/src/(native|apple|ios|macos)[^/]*/|(quartz/)?build\.gradle\.kts$|settings\.gradle\.kts$|gradle/|gradlew$|Package\.swift$|swift/|\.github/workflows/build\.yml$|\.github/actions/)'
+          matched="$(git diff --name-only HEAD^1 HEAD | grep -E "$pattern" || true)"
+          # gradle.properties holds Kotlin/Native settings, and VERSION_NAME, which every release
+          # PR changes: the release runs the Apple tests itself, so that line alone doesn't count.
+          if git diff HEAD^1 HEAD -- gradle.properties | grep -E '^[-+][^-+]' | grep -qv '^[-+]VERSION_NAME='; then
+            matched+=$'\ngradle.properties'
+          fi
+          matched="$(sed '/^$/d' <<< "$matched")"
+          if [[ -n "$matched" ]]; then
+            echo "test-apple runs: this PR changes"
+            echo "$matched"
+            echo "apple=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::test-apple skipped: nothing here reaches the Apple targets beyond what the Linux jobs check. Run Test/Build from the Actions tab with apple-tests to run it anyway."
+            echo "apple=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -60,8 +114,10 @@ jobs:
             :quartz:compileAndroidHostTest \
             :quartz:checkKotlinAbi
 
+      # Linux compiles the macosArm64 klibs (no cinterops there, unlike the iOS targets), so the
+      # Apple test sources compile here on every PR, with or without test-apple.
       - name: Build (gradle)
-        run: ./gradlew :quartz:assemble
+        run: ./gradlew :quartz:assemble :quartz:compileTestKotlinMacosArm64
 
   # Its own job, beside build: lint, JVM tests and assemble one after the other took ~18 min.
   test-jvm:
@@ -110,8 +166,8 @@ jobs:
   # a copy-on-write LargeCache with O(n) writes and a non-atomic read-copy-write sat
   # unnoticed, and TestResourceLoader stayed a TODO() that failed every vector suite there.
   #
-  # This job and test-apple start beside build, not after it: waiting on build (~18 min) made
-  # the run take ~35 min, and a release waits for this workflow on the commit it releases.
+  # This job starts beside build, not after it: waiting on build (~18 min) made the run take
+  # ~35 min, and a release waits for this job on the commit it releases.
   test-linux-native:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -156,8 +212,12 @@ jobs:
   # Apple test binaries link and run only on macOS. macos-latest is 3 M1 cores and 7 GB of
   # RAM, 5 to 10x slower than a laptop on Kotlin/Native links, so the daemon heap is capped at
   # 4 GB (gradle.properties asks for 6) and the test binaries link unoptimized (see
-  # quartz/build.gradle.kts): an optimized iOS test link alone took 12 minutes here.
+  # quartz/build.gradle.kts): an optimized iOS test link alone took 12 minutes here. A macOS
+  # runner can also take hours to start: the changes job says when this job is worth that wait.
+  # When it is skipped, a required check on it still passes.
   test-apple:
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
 
@@ -179,29 +239,10 @@ jobs:
       - name: Cache Kotlin/Native toolchain
         uses: ./.github/actions/cache-konan
 
-      # Non-standalone tests need a normal simulator launchd session for trustd. Boot a device
-      # and pass its UDID to Kotlin so boot and test cannot select different simulators.
       - name: Boot iOS simulator for tests
         id: boot-simulator
         run: |
-          device_id="$(xcrun simctl list devices available | python3 -c '
-          import re, sys
-          in_ios = False
-          for line in sys.stdin:
-              if line.startswith("-- "):
-                  in_ios = line.startswith("-- iOS ")
-              elif in_ios:
-                  match = re.search(r"[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}", line)
-                  if match:
-                      print(match.group(0))
-                      break
-          ')"
-          if [[ -z "$device_id" ]]; then
-            echo "No available iOS simulator found"
-            exit 1
-          fi
-          xcrun simctl boot "$device_id" || true
-          xcrun simctl bootstatus "$device_id" -b
+          device_id="$(tools/ci/boot-ios-simulator.sh)"
           echo "device_id=$device_id" >> "$GITHUB_OUTPUT"
 
       # iosSimulatorArm64Test runs the suite on the simulator, exercising secp256k1 and the
