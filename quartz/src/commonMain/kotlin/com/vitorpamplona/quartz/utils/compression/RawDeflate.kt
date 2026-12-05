@@ -22,14 +22,16 @@ package com.vitorpamplona.quartz.utils.compression
 
 /**
  * A raw DEFLATE (RFC 1951) encoder in pure Kotlin, for targets with no zlib (the web): LZ77
- * over a 32 KiB window with hash chains, written as one block of the fixed Huffman codes. Its
- * output is valid DEFLATE that any inflater reads; it compresses less than zlib's dynamic codes.
+ * over a 32 KiB window with hash chains, written as one block of the fixed Huffman codes, or as
+ * stored blocks when those would be smaller (incompressible data), as zlib does. Its output is
+ * valid DEFLATE that any inflater reads; it compresses less than zlib's dynamic codes.
  */
 internal object RawDeflate {
     private const val WINDOW = 32768
     private const val MIN_MATCH = 3
     private const val MAX_MATCH = 258
     private const val MAX_CHAIN = 128
+    private const val MAX_STORED = 65535
     private const val HASH_BITS = 15
     private const val HASH_SIZE = 1 shl HASH_BITS
 
@@ -77,24 +79,26 @@ internal object RawDeflate {
         capacity: Int,
     ) {
         val out = ByteSink(capacity)
-        private var buf = 0L
+
+        // Int, not Long (emulated on Kotlin/JS): under 8 bits wait between writes of at most 13.
+        private var buf = 0
         private var count = 0
 
         fun write(
             value: Int,
             bits: Int,
         ) {
-            buf = buf or (value.toLong() shl count)
+            buf = buf or (value shl count)
             count += bits
             while (count >= 8) {
-                out.add((buf and 0xFF).toInt())
+                out.add(buf and 0xFF)
                 buf = buf ushr 8
                 count -= 8
             }
         }
 
         fun flush(): ByteArray {
-            if (count > 0) out.add((buf and 0xFF).toInt())
+            if (count > 0) out.add(buf and 0xFF)
             buf = 0
             count = 0
             return out.toByteArray()
@@ -110,6 +114,33 @@ internal object RawDeflate {
     }
 
     fun deflate(data: ByteArray): ByteArray {
+        val fixed = fixedCodes(data)
+        val blocks = maxOf(1, (data.size + MAX_STORED - 1) / MAX_STORED)
+        return if (fixed.size > data.size + 5 * blocks) stored(data, blocks) else fixed
+    }
+
+    /** [data] as stored blocks: a byte for BFINAL and BTYPE = 00, LEN, NLEN, then the bytes. */
+    private fun stored(
+        data: ByteArray,
+        blocks: Int,
+    ): ByteArray {
+        val out = ByteArray(data.size + 5 * blocks)
+        var at = 0
+        for (b in 0 until blocks) {
+            val from = b * MAX_STORED
+            val len = minOf(MAX_STORED, data.size - from)
+            out[at] = if (b == blocks - 1) 1 else 0
+            out[at + 1] = len.toByte()
+            out[at + 2] = (len ushr 8).toByte()
+            out[at + 3] = len.inv().toByte()
+            out[at + 4] = (len.inv() ushr 8).toByte()
+            data.copyInto(out, at + 5, from, from + len)
+            at += 5 + len
+        }
+        return out
+    }
+
+    private fun fixedCodes(data: ByteArray): ByteArray {
         val n = data.size
         val w = BitWriter(n / 2 + 16)
         // One final block of the fixed codes: BFINAL = 1, BTYPE = 01.

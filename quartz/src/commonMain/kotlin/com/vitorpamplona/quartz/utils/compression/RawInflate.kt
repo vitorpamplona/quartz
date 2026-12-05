@@ -186,7 +186,8 @@ internal class RawInflate(
     }
 
     private fun room(n: Int) {
-        if (out.size.toLong() + n > maxBytes) throw TooLarge()
+        // Int math (Long is emulated on Kotlin/JS): both sides are non-negative, so no overflow.
+        if (n > maxBytes - out.size) throw TooLarge()
     }
 
     private fun block() {

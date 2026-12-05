@@ -27,13 +27,14 @@ internal fun adler32(
     length: Int = data.size,
     initial: Int = 1,
 ): Int {
-    // Long: zlib's NMAX, 5552 bytes between modulos, keeps b under 2^32, which overflows an Int.
-    var a = (initial and 0xFFFF).toLong()
-    var b = (initial ushr 16).toLong()
+    // Int, not Long, which Kotlin/JS emulates in software: 3800 bytes between modulos keep b
+    // under 2^31 (zlib's NMAX, 5552, keeps it under 2^32, which overflows a signed Int).
+    var a = initial and 0xFFFF
+    var b = initial ushr 16
     var i = offset
     val end = offset + length
     while (i < end) {
-        val stop = minOf(end, i + 5552)
+        val stop = minOf(end, i + 3800)
         while (i < stop) {
             a += data[i++].toInt() and 0xFF
             b += a
@@ -41,7 +42,7 @@ internal fun adler32(
         a %= 65521
         b %= 65521
     }
-    return ((b shl 16) or a).toInt()
+    return (b shl 16) or a
 }
 
 private val CRC_TABLE =

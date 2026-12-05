@@ -103,6 +103,10 @@ class KotlinCompressionTest {
         val repetitive = ByteArray(100_000) { 'a'.code.toByte() }
         assertTrue(KotlinCompression.deflateRaw(repetitive).size < 1_000)
         assertTrue(KotlinCompression.deflateRaw(nostr.encodeToByteArray()).size < 300)
+        // Incompressible data goes out as stored blocks: 5 bytes of header per 64 KiB, as zlib does.
+        val noise = Random(3).nextBytes(200_000)
+        assertEquals(200_000 + 5 * 4, KotlinCompression.deflateRaw(noise).size)
+        assertContentEquals(noise, KotlinCompression.inflateRaw(KotlinCompression.deflateRaw(noise)))
     }
 
     @Test
