@@ -91,10 +91,17 @@ class RelayAuthStatus {
     private var signingChallenge: String? = null
     private var signingInteractive = false
 
-    // Whether the signer gave the running round's challenge an answer (at least one AUTH). A round
-    // that came back empty (the app declining the relay, a signer that failed) answered nothing, so a
-    // request for the same challenge queued behind it is signed instead of dropped as answered.
-    private var signingAnswered = false
+    // Whether the running round's signer declined its challenge: returned no AUTH, the app not having
+    // approved the relay yet. Such a round answered nothing, so a request for the same challenge queued
+    // behind it is checked again instead of dropped. Only [RelayAuthenticator] reports a decline: a
+    // caller that drives rounds itself keeps the rule that a repeated challenge is answered, and so does
+    // a signer that threw (another pass would only meet the same failure).
+    private var signingDeclined = false
+
+    // The challenge of the round [endRound] last closed, and whether it was answered, until the next
+    // round begins. Read only while that round's coroutine is still finishing: see [answeredByClosingRound].
+    private var closedChallenge: String? = null
+    private var closedAnswered = false
 
     // Frames (REQ/COUNT ids, EVENT ids) refused `auth-required:` after an AUTH on this connection
     // was accepted, each with the challenge it was retried on. See [firstLateRefusal].
@@ -120,7 +127,9 @@ class RelayAuthStatus {
                 signingRound = true
                 signingChallenge = challenge
                 signingInteractive = interactive
-                signingAnswered = false
+                signingDeclined = false
+                closedChallenge = null
+                closedAnswered = false
                 true
             }
         }
@@ -128,9 +137,11 @@ class RelayAuthStatus {
     /**
      * The current round ended. Returns the challenge queued meanwhile, with whether it may prompt,
      * for the caller to sign next in the same round; null when nothing is queued (the round is over).
-     * A queued challenge equal to the one just signed is dropped when that signature answered it:
-     * the round returned an AUTH ([answeredRound]) and either could prompt or the queued one may not.
-     * A round that returned none answered nothing, and the queued request is signed.
+     * A queued challenge equal to the one just signed is dropped, unless it may prompt and the
+     * round just signed could not: that signature already answered it. If the round declined it
+     * ([declinedRound]), the queued request is signed again, never with a prompt the round already
+     * showed: the app may have approved the relay while the decline closed, and a user who declined
+     * is not asked twice for one challenge.
      */
     fun endRound(): Pair<String, Boolean>? =
         roundLock.withLock {
@@ -138,17 +149,21 @@ class RelayAuthStatus {
             val interactive = queuedInteractive
             queuedChallenge = null
             queuedInteractive = false
-            if (next == null || (next == signingChallenge && signingAnswered && (signingInteractive || !interactive))) {
+            val repeat = next == signingChallenge
+            if (next == null || (repeat && !signingDeclined && (signingInteractive || !interactive))) {
+                closedChallenge = signingChallenge
+                closedAnswered = !signingDeclined
                 signingRound = false
                 signingChallenge = null
                 signingInteractive = false
-                signingAnswered = false
+                signingDeclined = false
                 null
             } else {
+                val prompt = interactive && !(repeat && signingInteractive)
                 signingChallenge = next
-                signingInteractive = interactive
-                signingAnswered = false
-                next to interactive
+                signingInteractive = prompt
+                signingDeclined = false
+                next to prompt
             }
         }
 
@@ -160,14 +175,24 @@ class RelayAuthStatus {
             queuedInteractive = false
             signingChallenge = null
             signingInteractive = false
-            signingAnswered = false
+            signingDeclined = false
+            closedChallenge = null
+            closedAnswered = false
         }
     }
 
-    /** The running round's signer returned at least one AUTH for its challenge. See [endRound]. */
-    internal fun answeredRound() {
-        roundLock.withLock { signingAnswered = true }
+    /** The running round's signer returned no AUTH for its challenge: the app declined the relay. See [endRound]. */
+    internal fun declinedRound() {
+        roundLock.withLock { signingDeclined = true }
     }
+
+    /**
+     * Whether the round [endRound] just closed answered [challenge] and is still finishing: between
+     * [endRound] and [signingFinished] no round is open, so a request for the stored challenge would
+     * otherwise start a second pass on what that round just answered. False once it has finished, so
+     * an identity approved afterwards still answers the challenge.
+     */
+    internal fun answeredByClosingRound(challenge: String): Boolean = isSigning() && roundLock.withLock { !signingRound && closedAnswered && closedChallenge == challenge }
 
     /** An AUTH was accepted: the connection is owed one re-sync, whatever else lands first. */
     fun oweResync() {

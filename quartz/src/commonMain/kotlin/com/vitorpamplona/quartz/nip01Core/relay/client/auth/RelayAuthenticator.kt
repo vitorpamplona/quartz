@@ -263,7 +263,7 @@ class RelayAuthenticator(
         try {
             val ev = RelayAuthEvent.build(relay.url, challenge)
             val signed = signWithAllLoggedInUsers(relay.url, ev, interactive)
-            if (signed.isNotEmpty()) status.answeredRound()
+            if (signed.isEmpty()) status.declinedRound()
             signed.forEach { authEvent ->
                 // destroy() may have run while the signer worked. A signer that
                 // returns without suspending never hits a cancellation point, so
@@ -351,8 +351,9 @@ class RelayAuthenticator(
      * approved after the relay's challenge was answered without it (a permission the user granted
      * from a dialog that did not hold up the rest of that answer). The AUTH's `OK` then re-sends the
      * refused REQs. A no-op with no live connection, no stored challenge, or an AUTH in flight.
-     * Called while a round signs, it is queued behind it, and signed when that round returned no AUTH:
-     * the app declined the relay at its challenge and approved it while that answer was closing.
+     * Called while a round signs, it is queued behind it, and signed without a prompt when that round
+     * returned no AUTH: the app declined the relay at its challenge and approved it while that answer
+     * was closing.
      */
     fun reauthenticate(relay: NormalizedRelayUrl) {
         reauthenticateWithStoredChallenge(connections.get(relay) ?: return)
@@ -368,16 +369,19 @@ class RelayAuthenticator(
         //
         // A signature is not instantaneous, and that half of "in flight" is the signing round's to
         // coalesce: [authenticate] queues this request behind a round still signing, and
-        // [RelayAuthStatus.endRound] drops it if that round returned an AUTH for the same challenge. The
-        // relay challenges at connect and refuses the first REQ before the signature comes back, so
-        // starting a second pass there was a second user-facing prompt on a NIP-55/NIP-46 signer. See
+        // [RelayAuthStatus.endRound] drops it unless that round declined the same challenge. The relay
+        // challenges at connect and refuses the first REQ before the signature comes back, so starting
+        // a second pass there was a second user-facing prompt on a NIP-55/NIP-46 signer. See
         // RelayAuthenticatorReauthOnClosedTest.aSlowSignatureIsNotSignedTwiceForOneChallenge. A round
         // that returned no AUTH (the app declining a relay it had not approved yet) answered nothing,
         // so the request is signed when it ends: skipping it lost the approval that landed while the
         // decline closed, and the connection never signed in. See
         // RelayAuthenticatorSigningRoundsTest.aReauthenticateDuringADecliningRoundIsSignedWhenTheRoundEnds.
+        // A round that has just closed is still finishing for an instant, with no round open to queue
+        // behind: what it answered is not signed again then.
         if (!status.hasFinishedAllAuths()) return
         val challenge = status.lastChallenge() ?: return
+        if (status.answeredByClosingRound(challenge)) return
         authenticate(relay, challenge, interactive = false)
     }
 
