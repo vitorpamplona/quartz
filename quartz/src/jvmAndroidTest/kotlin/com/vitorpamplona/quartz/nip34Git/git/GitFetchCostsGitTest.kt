@@ -96,6 +96,7 @@ class GitFetchCostsGitTest {
         vararg args: String,
     ): String {
         val process = ProcessBuilder(listOf("git") + args).directory(work).redirectErrorStream(true)
+        process.environment().forgetInheritedRepository()
         clock += 100
         process.environment()["GIT_AUTHOR_DATE"] = "@$clock +0000"
         process.environment()["GIT_COMMITTER_DATE"] = "@$clock +0000"

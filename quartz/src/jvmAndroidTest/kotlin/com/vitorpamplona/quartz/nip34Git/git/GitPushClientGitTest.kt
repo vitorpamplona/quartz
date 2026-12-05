@@ -48,7 +48,12 @@ class GitPushClientGitTest {
         dir: File,
         vararg args: String,
     ): String {
-        val process = ProcessBuilder(listOf("git") + args).directory(dir).redirectErrorStream(true).start()
+        val process =
+            ProcessBuilder(listOf("git") + args)
+                .directory(dir)
+                .redirectErrorStream(true)
+                .apply { environment().forgetInheritedRepository() }
+                .start()
         val out = process.inputStream.readBytes().decodeToString()
         process.waitFor(30, TimeUnit.SECONDS)
         return out.trim()
@@ -65,6 +70,7 @@ class GitPushClientGitTest {
                         ProcessBuilder(backend!!.path)
                             .apply {
                                 environment().apply {
+                                    forgetInheritedRepository()
                                     put("GIT_PROJECT_ROOT", root.path)
                                     put("GIT_HTTP_EXPORT_ALL", "1")
                                     put("REMOTE_USER", "tester")

@@ -95,6 +95,7 @@ class GitFileHistoryGitTest {
         vararg args: String,
     ): String {
         val process = ProcessBuilder(listOf("git") + args).directory(work).redirectErrorStream(true)
+        process.environment().forgetInheritedRepository()
         process.environment()["GIT_AUTHOR_DATE"] = "@$author +0000"
         process.environment()["GIT_COMMITTER_DATE"] = "@$committer +0000"
         val running = process.start()
