@@ -26,9 +26,12 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.testing.FakeRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.AuthMessage
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.ClosedMessage
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MachineReadablePrefix
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
+import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,9 +44,10 @@ import kotlin.test.assertTrue
 
 /**
  * One signing round per connection at a time: AUTH frames that arrive while the signer works are
- * coalesced onto the newest challenge, an AUTH signed for a connection that has since been replaced
- * is not sent on the new one, and an authenticator attached after the connection opened still
- * answers its challenges.
+ * coalesced onto the newest challenge, a request to answer the stored challenge that arrives while a
+ * round declines it is signed once that round ends, an AUTH signed for a connection that has since
+ * been replaced is not sent on the new one, and an authenticator attached after the connection opened
+ * still answers its challenges.
  */
 class RelayAuthenticatorSigningRoundsTest {
     private class CapturingClient(
@@ -89,6 +93,160 @@ class RelayAuthenticatorSigningRoundsTest {
             gates[1].complete(Unit)
 
             assertEquals(listOf("chal-3"), challengesSent(relay), "only the current challenge is answered")
+            scope.cancel()
+        }
+
+    /**
+     * The app declines a relay's challenge at connect (the signer returns nothing: the relay is not
+     * approved yet), then approves it and asks for the stored challenge to be answered while that
+     * declining round is still closing. The request used to be dropped as "an AUTH is in flight",
+     * though the round in flight sent nothing, and the connection never signed in.
+     */
+    @Test
+    fun aReauthenticateDuringADecliningRoundIsSignedWhenTheRoundEnds() =
+        runBlocking {
+            val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+            val user = NostrSignerInternal(KeyPair())
+            val declining = CompletableDeferred<Unit>()
+            var approved = false
+            val prompts = mutableListOf<Boolean>()
+            val client = CapturingClient()
+            val authenticator =
+                RelayAuthenticator(client, scope) { _, template, interactive ->
+                    prompts += interactive
+                    if (approved) {
+                        listOf(user.sign(template))
+                    } else {
+                        declining.await()
+                        emptyList()
+                    }
+                }
+            val listener = client.captured!!
+            val relay = FakeRelayClient(url)
+            listener.onConnecting(relay)
+            listener.onIncomingMessage(relay, "", AuthMessage("chal-1"))
+
+            approved = true
+            authenticator.reauthenticate(url)
+            assertEquals(emptyList(), challengesSent(relay), "nothing is signed beside the round still running")
+            declining.complete(Unit)
+
+            assertEquals(listOf("chal-1"), challengesSent(relay), "the stored challenge is answered once the declining round ends")
+            assertEquals(listOf(true, false), prompts, "and the second pass may not prompt")
+            scope.cancel()
+        }
+
+    /** The same race through quartz's own trigger: an `auth-required:` CLOSED landing while the connect round declines. */
+    @Test
+    fun anAuthRequiredClosedDuringADecliningRoundIsSignedWhenTheRoundEnds() =
+        runBlocking {
+            val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+            val user = NostrSignerInternal(KeyPair())
+            val declining = CompletableDeferred<Unit>()
+            var approved = false
+            val client = CapturingClient()
+            RelayAuthenticator(client, scope) { _, template, _ ->
+                if (approved) {
+                    listOf(user.sign(template))
+                } else {
+                    declining.await()
+                    emptyList()
+                }
+            }
+            val listener = client.captured!!
+            val relay = FakeRelayClient(url)
+            listener.onConnecting(relay)
+            listener.onIncomingMessage(relay, "", AuthMessage("chal-1"))
+
+            approved = true
+            listener.onIncomingMessage(relay, "", ClosedMessage("sub", MachineReadablePrefix.AUTH_REQUIRED.format("sign in")))
+            declining.complete(Unit)
+
+            assertEquals(listOf("chal-1"), challengesSent(relay), "the refusal's request survives the declining round")
+            scope.cancel()
+        }
+
+    /** A round that did answer the challenge answers a same-challenge request made while it signed: one signature, not two. */
+    @Test
+    fun aReauthenticateDuringAnAnsweringRoundIsNotSignedAgain() =
+        runBlocking {
+            val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+            val user = NostrSignerInternal(KeyPair())
+            val gate = CompletableDeferred<Unit>()
+            var signCalls = 0
+            val client = CapturingClient()
+            val authenticator =
+                RelayAuthenticator(client, scope) { _, template, _ ->
+                    signCalls++
+                    gate.await()
+                    listOf(user.sign(template))
+                }
+            val listener = client.captured!!
+            val relay = FakeRelayClient(url)
+            listener.onConnecting(relay)
+            listener.onIncomingMessage(relay, "", AuthMessage("chal-1"))
+
+            authenticator.reauthenticate(url)
+            gate.complete(Unit)
+
+            assertEquals(1, signCalls, "the round in flight already answered the challenge")
+            assertEquals(listOf("chal-1"), challengesSent(relay))
+            scope.cancel()
+        }
+
+    /**
+     * A relay that repeats its challenge while the user's prompt for it is being declined must not
+     * prompt them again: the second pass may only re-attach identities already approved.
+     */
+    @Test
+    fun aChallengeRepeatedWhileItsPromptIsDeclinedDoesNotPromptAgain() =
+        runBlocking {
+            val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+            val declining = CompletableDeferred<Unit>()
+            val prompts = mutableListOf<Boolean>()
+            val client = CapturingClient()
+            RelayAuthenticator(client, scope) { _, _, interactive ->
+                prompts += interactive
+                if (prompts.size == 1) declining.await()
+                emptyList()
+            }
+            val listener = client.captured!!
+            val relay = FakeRelayClient(url)
+            listener.onConnecting(relay)
+            listener.onIncomingMessage(relay, "", AuthMessage("chal-1"))
+            listener.onIncomingMessage(relay, "", AuthMessage("chal-1"))
+            declining.complete(Unit)
+
+            assertEquals(listOf(true, false), prompts, "the repeat is re-checked without a prompt")
+            assertEquals(emptyList(), challengesSent(relay))
+            scope.cancel()
+        }
+
+    /**
+     * A signer that failed (an ignored NIP-55 prompt, a bunker that timed out) declined nothing: the
+     * refusals that arrived meanwhile would only hit the same signer again, so they are answered by
+     * the round that failed, as before.
+     */
+    @Test
+    fun refusalsQueuedBehindAFailedSignatureAreNotSignedAgain() =
+        runBlocking {
+            val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+            val failing = CompletableDeferred<Unit>()
+            var signCalls = 0
+            val client = CapturingClient()
+            RelayAuthenticator(client, scope) { _, _, _ ->
+                signCalls++
+                failing.await()
+                throw SignerExceptions.TimedOutException("the user ignored the prompt")
+            }
+            val listener = client.captured!!
+            val relay = FakeRelayClient(url)
+            listener.onConnecting(relay)
+            listener.onIncomingMessage(relay, "", AuthMessage("chal-1"))
+            repeat(3) { listener.onIncomingMessage(relay, "", ClosedMessage("sub-$it", MachineReadablePrefix.AUTH_REQUIRED.format("sign in"))) }
+            failing.complete(Unit)
+
+            assertEquals(1, signCalls, "one call to a signer that failed, not one more for the refusals")
             scope.cancel()
         }
 

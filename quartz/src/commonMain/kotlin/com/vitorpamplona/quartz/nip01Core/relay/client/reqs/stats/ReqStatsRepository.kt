@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
 import com.vitorpamplona.quartz.utils.concurrent.withLock
 import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.incrementAndFetch
 
@@ -78,9 +79,8 @@ class ReqStatsRepository(
         @Volatile
         var kinds: Array<KindCount> = arrayOf(KindCount(firstKind))
 
-        /** The [epoch] of this subscription's latest event: higher is more recent. */
-        @Volatile
-        var lastSeen: Long = lastSeen
+        /** The [epoch] of this subscription's latest event: higher is more recent. Only moves forward. */
+        val lastSeen = AtomicLong(lastSeen)
     }
 
     private val bySubscription = LargeCache<String, SubCounts>()
@@ -108,8 +108,14 @@ class ReqStatsRepository(
     ) {
         val counts = bySubscription.get(subscriptionId) ?: track(subscriptionId, eventKind)
         val now = epoch
-        // Only forward: a thread that read an older epoch must not undo a newer stamp.
-        if (counts.lastSeen < now) counts.lastSeen = now
+        // Only forward: a thread that read an older stamp must not undo a newer one. A plain
+        // check-then-set did: preempted between the two, it wrote back a stamp dozens of new
+        // subscriptions old, and the busiest subscription was evicted with all its counts. The
+        // compare-and-set writes only when the stamp moves, so a busy stretch still writes nothing.
+        while (true) {
+            val seen = counts.lastSeen.load()
+            if (seen >= now || counts.lastSeen.compareAndSet(seen, now)) break
+        }
         val kinds = counts.kinds
         for (i in kinds.indices) {
             if (kinds[i].kind == eventKind) {
@@ -162,7 +168,7 @@ class ReqStatsRepository(
         if (stamps.size < tracked) stamps = LongArray(tracked + slack)
         val stamps = stamps
         var n = 0
-        bySubscription.forEach { _, counts -> if (n < stamps.size) stamps[n++] = counts.lastSeen }
+        bySubscription.forEach { _, counts -> if (n < stamps.size) stamps[n++] = counts.lastSeen.load() }
         if (n <= keep) return
         stamps.sort(0, n)
         val toEvict = n - keep
@@ -175,7 +181,7 @@ class ReqStatsRepository(
         var tiesToEvict = toEvict - olderThanCutoff
         val victims = victims
         bySubscription.forEach { subscriptionId, counts ->
-            val seen = counts.lastSeen
+            val seen = counts.lastSeen.load()
             if (seen < cutoff) {
                 victims.add(subscriptionId)
             } else if (seen == cutoff && tiesToEvict > 0) {
