@@ -78,14 +78,14 @@ class KindMuteSetEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(user.toTagArray()),
+                    privateTags = privateTags.plusElement(user.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(user.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(user.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

@@ -111,11 +111,14 @@ class Nip44v2PaddingTest {
         assertEquals(len, nip44v2.unpad(extendedPadded(len, paddedLen = 41_943_040)).length)
     }
 
-    // The old Float formula, verbatim, as an independent oracle for the crafted arrays above.
+    // The old Float formula, as an independent oracle for the crafted arrays above. Kotlin/JS doesn't
+    // round Float arithmetic to 32 bits, so each Float result goes through its bits, which rounds.
     private fun extendedPaddedLenLegacy(len: Int): Int {
-        val nextPower = 1 shl (floor(log2(len - 1f)) + 1).toInt()
+        fun f(x: Float) = Float.fromBits(x.toRawBits())
+        val lenMinusOne = f((len - 1).toFloat())
+        val nextPower = 1 shl (floor(f(log2(lenMinusOne))) + 1).toInt()
         val chunk = if (nextPower <= 256) 32 else nextPower / 8
-        return chunk * (floor((len - 1f) / chunk).toInt() + 1)
+        return chunk * (floor(f(lenMinusOne / chunk)).toInt() + 1)
     }
 
     private fun extendedPadded(

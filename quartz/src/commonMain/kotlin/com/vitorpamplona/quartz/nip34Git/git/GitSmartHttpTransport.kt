@@ -20,8 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip34Git.git
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.withContext
 
 /** A ref returned by `ls-refs`: an oid, its full name, and (for symrefs) its target. */
@@ -120,7 +119,7 @@ internal class GitSmartHttp(
     private val authorization: GitHttpAuth?,
 ) {
     suspend fun fetchCapabilities(cloneUrl: String): GitCapabilities =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val url = "${base(cloneUrl)}/info/refs?service=git-upload-pack"
             val headers = linkedMapOf("Git-Protocol" to "version=2", "Accept" to "*/*")
             GitUploadPack.parseCapabilities(PktLines.parse(successful(url, http.get(url, authorized(cloneUrl, headers)))))
@@ -130,7 +129,7 @@ internal class GitSmartHttp(
         cloneUrl: String,
         caps: GitCapabilities,
     ): List<GitRef> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val body = GitUploadPack.lsRefsRequest(caps.objectFormat)
             GitUploadPack.parseRefs(PktLines.parse(postUploadPack(cloneUrl, body)))
         }
@@ -142,7 +141,7 @@ internal class GitSmartHttp(
         deepen: Int?,
         filter: String?,
     ): ByteArray =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             require(wants.isNotEmpty()) { "fetch requires at least one want" }
             val body =
                 GitUploadPack.fetchRequest(
@@ -162,7 +161,7 @@ internal class GitSmartHttp(
         deepen: Int?,
         filter: String?,
     ): ByteArray =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             require(wants.isNotEmpty()) { "fetch requires at least one want" }
             val body =
                 GitUploadPack.fetchRequest(
@@ -183,7 +182,7 @@ internal class GitSmartHttp(
         filter: String?,
         read: (GitByteSource) -> T,
     ): T =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             require(wants.isNotEmpty()) { "fetch requires at least one want" }
             val body =
                 GitUploadPack.fetchRequest(

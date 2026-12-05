@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip69P2pOrderEvents.mostroRating.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.utils.toJvmString
 
 /** `total_rating`: The rated user's average rating, on the 1..5 scale. */
 class TotalRatingTag {
@@ -35,6 +36,6 @@ class TotalRatingTag {
             return tag[1].toDoubleOrNull()?.takeIf { it.isFinite() }
         }
 
-        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toString())
+        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toJvmString())
     }
 }

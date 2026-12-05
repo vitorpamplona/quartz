@@ -20,7 +20,8 @@
  */
 package com.vitorpamplona.quartz.nip10Notes.content
 
-val hashtagSearch = Regex("(?:\\s|\\A)#([^\\s!@#\$%^&*()=+./,\\[{\\]};:'\"?><]+)")
+// `\s` spelled out: on Kotlin/JS it also matches Unicode spaces, which the JVM's does not.
+val hashtagSearch = Regex("(?:[ \\t\\n\\x0B\\f\\r]|^)#([^ \\t\\n\\x0B\\f\\r!@#\$%^&*()=+./,\\[\\{\\]\\};:'\"?><]+)")
 
 /**
  * Characters that end a hashtag: the punctuation class spelled out in [hashtagSearch], plus ASCII

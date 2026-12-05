@@ -21,7 +21,7 @@
 package com.vitorpamplona.quartz.utils
 
 import com.vitorpamplona.crypto.random.RandomInstance
-import fr.acinq.secp256k1.Secp256k1
+import com.vitorpamplona.quartz.utils.secp256k1.secp256k1Backend
 
 /**
  * Thin wrapper over secp256k1-kmp. The library exposes the same [Secp256k1] API on
@@ -30,7 +30,9 @@ import fr.acinq.secp256k1.Secp256k1
  */
 object Secp256k1Instance {
     private val h02 = Hex.decode("02")
-    private val secp256k1 = Secp256k1.get()
+
+    // libsecp256k1 wherever it builds; see Secp256k1Backend.
+    private val secp256k1 = secp256k1Backend
 
     fun compressedPubKeyFor(privKey: ByteArray): ByteArray = secp256k1.pubKeyCompress(secp256k1.pubkeyCreate(privKey))
 
@@ -47,7 +49,7 @@ object Secp256k1Instance {
         privKey: ByteArray,
     ): ByteArray = secp256k1.signSchnorr(data, privKey, null)
 
-    // Native C lib always derives pubkey internally — ignore the cached pubkey.
+    // The backend always derives the pubkey itself: ignore the cached one.
     fun signSchnorrWithXOnlyPubKey(
         data: ByteArray,
         privKey: ByteArray,

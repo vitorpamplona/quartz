@@ -5,8 +5,8 @@ description: Quartz IEventStore/SQLite store contract (STORE-* rules) and NIP-50
 
 # Event store semantics and NIP-50 search
 
-The SQLite `EventStore` (`quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/store/sqlite/`)
-is the reference implementation of a Quartz event store. The filesystem store
+The SQLite `EventStore` (`quartz/src/nonWebMain/kotlin/com/vitorpamplona/quartz/nip01Core/store/sqlite/`)
+is the reference implementation of a Quartz event store (on every target but js and wasmJs). The filesystem store
 (`quartz/src/jvmMain/.../nip01Core/store/fs/`, held to parity by
 `quartz/src/jvmTest/.../store/fs/FsParityTest.kt`), geode and external engines (e.g. a
 Vespa-backed store) reimplement its observable behavior. Every behavior is a numbered rule
@@ -28,7 +28,7 @@ behavior, update that rule and its changelog in the same PR.
 | Index / feature toggles | `sqlite/IndexingStrategy.kt` (client default); geode's [`RelayIndexingStrategy.kt`](https://github.com/vitorpamplona/amethyst/blob/main/geode/src/main/kotlin/com/vitorpamplona/geode/RelayIndexingStrategy.kt) (relay preset) |
 | Operations (concurrency, pragmas, maintenance) | `sqlite/README.md` |
 
-Executable spec: `quartz/src/commonTest/.../nip01Core/store/sqlite/` (`BasicTest`,
+Executable spec: `quartz/src/nonWebTest/.../nip01Core/store/sqlite/` (`BasicTest`,
 `ReplaceableTest`, `AddressableTest`, `DeletionTest`, `ExpirationTest`, `RightToVanishTest`,
 `SearchTest`, `SearchRelevanceOrderTest`, `NoFullTextSearchTest`, `MergeQueryCorrectnessTest`,
 `TagMergeCorrectnessTest`, `QueryAssemblerTest`, `SnapshotIdsForNegentropyTest`,
@@ -156,7 +156,7 @@ Run the conformance battery first: `nip01Core/store/conformance/` (`ConformanceC
 `StoreConformance.load` / `battery` / `compare`) diffs a candidate `IEventStore` against the SQLite
 reference (sets, order, counts) and keys each mismatch to the rules below (`report.suspectRules`).
 It lives in `commonMain` so external stores get it from the published artifact;
-`jvmTest/.../store/fs/FsParityTest.kt` and `commonTest/.../store/conformance/StoreConformanceTest.kt`
+`jvmTest/.../store/fs/FsParityTest.kt` and `nonWebTest/.../store/conformance/StoreConformanceTest.kt`
 run it. Add a check there when you add a rule.
 
 Cite rule ids in divergence notes ("diverges from STORE-F08: we break same-second ties by id").

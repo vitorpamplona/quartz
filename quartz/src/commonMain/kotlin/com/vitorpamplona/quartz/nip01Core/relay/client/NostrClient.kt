@@ -45,10 +45,9 @@ import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
 import com.vitorpamplona.quartz.utils.cache.LargeCache
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -92,7 +91,7 @@ import kotlinx.coroutines.launch
  */
 class NostrClient(
     private val websocketBuilder: WebsocketBuilder,
-    private val parentScope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+    private val parentScope: CoroutineScope = CoroutineScope(ioDispatcher + SupervisorJob()),
     /**
      * Per-frame decode strategy shared by every relay connection. Pass a
      * [com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CachingEventDecoder]

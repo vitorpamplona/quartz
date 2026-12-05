@@ -58,3 +58,10 @@ object BunkerRequestParser {
             BunkerRequestInvalid(id, method, params, e.message ?: e::class.simpleName ?: "malformed params")
         }
 }
+
+/**
+ * The [index]th param, or an [IllegalArgumentException] that [BunkerRequestParser] turns into a
+ * [BunkerRequestInvalid]. `params[index]` would throw only on the JVM and Native: Kotlin/JS
+ * doesn't check an array's bounds and reads `undefined`.
+ */
+internal fun Array<String>.param(index: Int): String = getOrNull(index) ?: throw IllegalArgumentException("missing param ${index + 1}")

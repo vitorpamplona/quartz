@@ -126,14 +126,14 @@ class MuteListEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     publicTags = earlierVersion.tags,
-                    privateTags = privateTags.plus(mute.toTagArray()),
+                    privateTags = privateTags.plusElement(mute.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(mute.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(mute.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

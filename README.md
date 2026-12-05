@@ -1,6 +1,6 @@
 # Quartz
 
-A Nostr library for Kotlin Multiplatform: JVM, Android, iOS, macOS and Linux. Quartz has the
+A Nostr library for Kotlin Multiplatform: JVM, Android, iOS, macOS, Linux and the web (JS and Wasm). Quartz has the
 event classes, tags and builders for the NIPs, signing (secp256k1) and NIP-04/NIP-44 encryption,
 a relay client with subscriptions, paging, publish-and-confirm, NIP-45 counts and NIP-77 sync, a
 SQLite event store with NIP-50 search, and the server side to run a relay on. It also carries
@@ -51,6 +51,7 @@ need none of this.
 | Android | minSdk 26 |
 | Apple | iosArm64, iosSimulatorArm64, macosArm64 (Kotlin), iOS 15 / macOS 12 (Swift) |
 | Linux | linuxX64 |
+| Web | js, wasmJs (browser and Node; no SQLite store, and secp256k1 is pure Kotlin) |
 
 ### Swift Package Manager
 
@@ -230,7 +231,9 @@ to `onPause` methods.
 ## Dependencies
 
 Crypto primitives come from [crypto-kmp](https://github.com/vitorpamplona/crypto-kmp), secp256k1 from
-[secp256k1-kmp](https://github.com/ACINQ/secp256k1-kmp) and NIP-77 from
+[secp256k1-kmp](https://github.com/ACINQ/secp256k1-kmp) (on the web, from the pure-Kotlin
+[libschnorr256k1-kotlin](https://github.com/vitorpamplona/libschnorr256k1-kotlin), which is not
+constant-time) and NIP-77 from
 [negentropy-kmp](https://github.com/vitorpamplona/negentropy-kmp). JSON is Quartz's own: Kite reads and
 writes events and relay traffic, and kotlinx.serialization handles everything else. On the JVM and
 Android, OkHttp is the bundled WebSocket transport.
@@ -243,6 +246,7 @@ Android, OkHttp is the bundled WebSocket transport.
 ./gradlew :quartz:jvmTest
 ./gradlew :quartz:verifyKmpPurity :quartz:compileCommonMainKotlinMetadata :quartz:compileAppleMainKotlinMetadata
 ./gradlew :quartz:linuxX64Test      # the whole suite on Linux Native
+./gradlew :quartz:jsNodeTest :quartz:wasmJsNodeTest   # the suite on Node
 ./gradlew :quartz:iosSimulatorArm64Test   # macOS only
 ```
 

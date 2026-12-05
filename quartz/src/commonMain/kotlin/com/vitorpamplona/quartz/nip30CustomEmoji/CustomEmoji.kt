@@ -28,7 +28,7 @@ import kotlinx.collections.immutable.toImmutableList
 class CustomEmoji {
     companion object {
         val customEmojiPattern: Regex =
-            Regex("\\:([A-Za-z0-9_\\-]+)\\:", RegexOption.IGNORE_CASE)
+            Regex(":([A-Za-z0-9_\\-]+):", RegexOption.IGNORE_CASE)
 
         fun fastMightContainEmoji(
             input: String,

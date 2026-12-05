@@ -103,14 +103,15 @@ class KiteWriterTest {
         val tags = arrayOf(arrayOf("t", "\u001b\u007f"))
         val content = "a\u0001\u001fb 😀 lone "
         assertEquals("1e5fb2855abe11d9b7550d25ce149d2c7d6c9f493ea2c619ba73ee47f4786611", EventHasher.hashId(pk, 1, 1, tags, content))
-        assertEquals("3a647fbb32d59d7c2bbf929493795822621c21c49bb09022c1935e3691fe87b2", EventHasher.hashId(pk, 1, 1, tags, content + "\uD800"))
+        assertEquals("3a647fbb32d59d7c2bbf929493795822621c21c49bb09022c1935e3691fe87b2", EventHasher.hashId(pk, 1, 1, tags, content + Char(0xD800)))
     }
 
     @Test
     fun loneSurrogatesAreEscapedInTextAndUtf8() {
         // The text form escapes a lone surrogate too: written raw it has no UTF-8 form and reaches
         // the wire as '?', so the id hashed over `\uxxxx` no longer matched what was sent.
-        val lone = "x\uD83Dy\uDE00"
+        // Built at runtime: Kotlin/JS writes a lone surrogate in a string literal as '?'.
+        val lone = "x${Char(0xD83D)}y${Char(0xDE00)}"
         assertEquals("[0,\"$pk\",1,1,[],\"x\\ud83dy\\ude00\"]", KiteWriter.idPreimageJson(pk, 1, 1, emptyArray(), lone))
         val pair = "\uD83D\uDE00"
         assertEquals("[0,\"$pk\",1,1,[],\"$pair\"]", KiteWriter.idPreimageJson(pk, 1, 1, emptyArray(), pair))

@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip71Video.views.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.utils.toJvmString
 
 /**
  * How many times the video played through, partial passes included (`0.75`). Informational:
@@ -43,7 +44,7 @@ class LoopsTag {
 
         fun assemble(loops: Double): Array<String> {
             require(loops.isFinite() && loops >= 0.0) { "Invalid loop count: $loops" }
-            return arrayOf(TAG_NAME, loops.toString())
+            return arrayOf(TAG_NAME, loops.toJvmString())
         }
     }
 }

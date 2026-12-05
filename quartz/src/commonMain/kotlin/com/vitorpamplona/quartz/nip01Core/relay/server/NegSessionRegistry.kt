@@ -34,12 +34,12 @@ import com.vitorpamplona.quartz.nip77Negentropy.NegOpenCmd
 import com.vitorpamplona.quartz.nip77Negentropy.NegentropyServerSession
 import com.vitorpamplona.quartz.nip77Negentropy.NegentropySettings
 import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import com.vitorpamplona.quartz.utils.concurrent.withLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
@@ -121,7 +121,7 @@ class NegSessionRegistry(
      */
     private val buildContext: CoroutineContext =
         when (scope?.coroutineContext?.get(ContinuationInterceptor)) {
-            null, Dispatchers.Default -> Dispatchers.IO
+            null, Dispatchers.Default -> ioDispatcher
             else -> EmptyCoroutineContext
         }
 

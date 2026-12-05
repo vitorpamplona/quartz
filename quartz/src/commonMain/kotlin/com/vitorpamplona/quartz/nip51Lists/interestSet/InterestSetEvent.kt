@@ -91,14 +91,14 @@ class InterestSetEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.removeAny(listOf(hashtagTag)).plus(hashtagTag),
+                    privateTags = privateTags.removeAny(listOf(hashtagTag)).plusElement(hashtagTag),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.removeAny(listOf(hashtagTag)).plus(hashtagTag),
+                    tags = earlierVersion.tags.removeAny(listOf(hashtagTag)).plusElement(hashtagTag),
                     signer = signer,
                     createdAt = createdAt,
                 )

@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.llamagarden.torrent.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.utils.toJvmString
 
 /** llama.garden's `quant_bpw` tag. Approximate bits per weight. */
 class QuantBpwTag {
@@ -35,6 +36,6 @@ class QuantBpwTag {
             return tag[1].toDoubleOrNull()
         }
 
-        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toString())
+        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toJvmString())
     }
 }

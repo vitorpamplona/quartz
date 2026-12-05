@@ -100,7 +100,7 @@ class NostrConnectSignerServiceTest {
             tags: Array<Array<String>>,
             content: String,
         ): T {
-            val unique = if (kind == NostrConnectEvent.KIND) tags + arrayOf("nonce", RandomInstance.randomChars(16)) else tags
+            val unique = if (kind == NostrConnectEvent.KIND) tags.plusElement(arrayOf("nonce", RandomInstance.randomChars(16))) else tags
             return NostrSignerSync(keys).signNormal(createdAt, kind, unique, content)
         }
 

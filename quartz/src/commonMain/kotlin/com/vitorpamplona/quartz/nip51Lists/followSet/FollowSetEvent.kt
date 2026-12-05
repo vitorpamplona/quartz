@@ -153,14 +153,14 @@ class FollowSetEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     publicTags = earlierVersion.tags,
-                    privateTags = privateTags.plus(person.toTagArray()),
+                    privateTags = privateTags.plusElement(person.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(person.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(person.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

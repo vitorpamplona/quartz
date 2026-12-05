@@ -23,15 +23,16 @@ package com.vitorpamplona.quartz.nip01Core.relay.client.accessories
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.crypto.verify
 import com.vitorpamplona.quartz.utils.Log
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
+import com.vitorpamplona.quartz.utils.concurrent.sendBlocking
+import com.vitorpamplona.quartz.utils.concurrent.threadsCanBlock
 import com.vitorpamplona.quartz.utils.forEachIndexInParallel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.channels.ClosedSendChannelException
-import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -51,7 +52,7 @@ import kotlin.concurrent.Volatile
  *
  *  - [submit] is cheap (a channel send) and returns immediately, freeing the
  *    receiver coroutine for the next frame;
- *  - one drain coroutine (on its own view of [Dispatchers.IO], see [drainDispatcher]) pulls a batch greedily (up to
+ *  - one drain coroutine (on its own view of [ioDispatcher], see [drainDispatcher]) pulls a batch greedily (up to
  *    [maxBatch]), fans the batch's verifies across [Dispatchers.Default],
  *    then dispatches [onVerified]/[onInvalid] in submission order. Nothing
  *    but the pure Schnorr verify ever runs on Default: [preVerified] and the
@@ -98,7 +99,8 @@ class ParallelEventVerifier<C>(
         val context: C,
     )
 
-    private val incoming = Channel<Pending<C>>(capacity)
+    // On the web [submit] can't block for backpressure (one thread), so the backlog is unbounded there.
+    private val incoming = Channel<Pending<C>>(if (threadsCanBlock) capacity else Channel.UNLIMITED)
 
     // Written only by the drain coroutine, read from anywhere.
     @Volatile
@@ -110,15 +112,15 @@ class ParallelEventVerifier<C>(
         private set
 
     /**
-     * Where the drain runs: a one-thread view of [Dispatchers.IO] with its own permit. Submitters
-     * are usually relay delivery coroutines on [Dispatchers.IO] itself, and [submit] blocks its
+     * Where the drain runs: a one-thread view of [ioDispatcher] with its own permit. Submitters
+     * are usually relay delivery coroutines on [ioDispatcher] itself, and [submit] blocks its
      * thread on a full backlog. On the shared IO pool, 64 such blocked submitters held every IO
      * permit, and the drain, suspended on the Default fan-out, could never resume to take from
      * the backlog: every submitter and the drain waited on each other for good, and the relays'
      * unbounded delivery channels grew behind them. A view of IO does not count against IO's own
      * limit, so the drain always has a thread to resume on.
      */
-    private val drainDispatcher = Dispatchers.IO.limitedParallelism(1)
+    private val drainDispatcher = ioDispatcher.limitedParallelism(1)
 
     private val drainJob =
         scope.launch(drainDispatcher) {
@@ -149,13 +151,15 @@ class ParallelEventVerifier<C>(
      * Hands one event to the verify stage. Returns fast (a channel send);
      * blocks the calling thread only when the verify backlog exceeds the
      * capacity — that is the backpressure path, by design. From a coroutine,
-     * prefer [send], which suspends there instead of holding the thread.
+     * prefer [send], which suspends there instead of holding the thread. On the
+     * web, whose one thread can't block, the backlog has no limit and this
+     * never waits.
      */
     fun submit(
         event: Event,
         context: C,
     ) {
-        incoming.trySendBlocking(Pending(event, context))
+        incoming.sendBlocking(Pending(event, context))
     }
 
     /**

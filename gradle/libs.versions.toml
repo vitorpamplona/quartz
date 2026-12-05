@@ -10,7 +10,8 @@ coreKtx = "1.19.1"
 # SHA, HMAC, HKDF, AES, ChaCha20, X25519, Ed25519 (vitorpamplona/crypto-kmp).
 cryptoKmp = "2.1.2"
 # Pure-Kotlin BIP-340 Schnorr on secp256k1 (vitorpamplona/libschnorr256k1-kotlin), released on
-# Nostr + Blossom through Magpie (settings.gradle.kts). 1.1.0 depends on nothing but kotlin-stdlib;
+# Nostr + Blossom through Magpie (settings.gradle.kts). 1.1.0 depends on nothing but kotlin-stdlib
+# and has the js and wasmJs targets Quartz's web targets need;
 # 1.0.3 took crypto-kmp 2.1.1 from Nostr, 1.0.2 crypto-kmp 2.1.0 from Maven Central.
 schnorr256k1Kotlin = "1.1.0"
 espressoCore = "3.7.0"

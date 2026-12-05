@@ -24,8 +24,8 @@ import com.vitorpamplona.crypto.random.RandomInstance
 import com.vitorpamplona.crypto.sha2.sha256
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
+import com.vitorpamplona.quartz.utils.secp256k1.secp256k1Backend
 import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
-import fr.acinq.secp256k1.Secp256k1 as LibSecp256k1
 
 /**
  * Blind Diffie-Hellman Key Exchange (BDHKE) — the cryptographic primitive
@@ -44,12 +44,13 @@ import fr.acinq.secp256k1.Secp256k1 as LibSecp256k1
  * ecash. See NUT-00 for the full security argument.
  *
  * Every multiplication by a secret scalar (the blinding factor `r`, the mint
- * key `a`, the DLEQ nonce) runs on libsecp256k1, which is constant-time. The
+ * key `a`, the DLEQ nonce) runs on the platform's secp256k1 backend: libsecp256k1,
+ * constant-time, wherever it builds (see Secp256k1Backend). The
  * pure-Kotlin curve code (schnorr256k1-kotlin) is variable-time by design, so it
  * only handles public values here: hash-to-curve, point checks and DLEQ verification.
  */
 object Bdhke {
-    private val libsecp = LibSecp256k1.get()
+    private val libsecp = secp256k1Backend
 
     /** Cashu hash-to-curve domain separator (NUT-00). */
     private val DOMAIN_SEPARATOR = "Secp256k1_HashToCurve_Cashu_".encodeToByteArray()
@@ -355,7 +356,7 @@ object Bdhke {
         require(isValidPoint(blindedMessage)) { "Invalid B'" }
         val cTick = sign(blindedMessage, mintPrivKey)
 
-        // libsecp256k1 returns 65-byte uncompressed points — exactly what
+        // The backend returns 65-byte uncompressed points — exactly what
         // NUT-12 wants in the hash input. Don't compress.
         val r1Uncompressed = libsecp.pubkeyCreate(rPrime)
         val r2Uncompressed = libsecp.pubKeyTweakMul(blindedMessage, rPrime)

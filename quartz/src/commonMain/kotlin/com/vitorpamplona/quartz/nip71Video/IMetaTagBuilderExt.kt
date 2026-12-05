@@ -43,6 +43,7 @@ import com.vitorpamplona.quartz.nip94FileMetadata.tags.ThumbTag
 import com.vitorpamplona.quartz.nip94FileMetadata.tags.ThumbhashTag
 import com.vitorpamplona.quartz.nip94FileMetadata.tags.TorrentInfoHash
 import com.vitorpamplona.quartz.nipA0VoiceMessages.tags.WaveformTag
+import com.vitorpamplona.quartz.utils.toJvmString
 
 /**
  * Contains the IMeta tags that are used by Video events.
@@ -83,7 +84,7 @@ fun IMetaTagBuilder.hls(manifestUrl: String) = add(HlsImetaTag.TAG_NAME, manifes
 
 fun IMetaTagBuilder.bitrate(bitsPerSecond: Int) = add(BitrateTag.TAG_NAME, bitsPerSecond.toString())
 
-fun IMetaTagBuilder.duration(seconds: Double) = add(DurationTag.TAG_NAME, seconds.toString())
+fun IMetaTagBuilder.duration(seconds: Double) = add(DurationTag.TAG_NAME, seconds.toJvmString())
 
 fun IMetaTagBuilder.duration(seconds: Int) = add(DurationTag.TAG_NAME, seconds.toString())
 

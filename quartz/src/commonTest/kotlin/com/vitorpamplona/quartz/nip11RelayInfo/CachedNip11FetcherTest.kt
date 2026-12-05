@@ -26,8 +26,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -59,7 +59,7 @@ class CachedNip11FetcherTest {
 
     @Test
     fun freshSuccessIsServedFromCache() =
-        runBlocking {
+        runTest {
             val net = FakeFetcher()
             var now = 0L
             val fetcher = cached(net) { now }
@@ -72,7 +72,7 @@ class CachedNip11FetcherTest {
 
     @Test
     fun successExpiresAfterTtl() =
-        runBlocking {
+        runTest {
             val net = FakeFetcher()
             var now = 0L
             val fetcher = cached(net) { now }
@@ -86,7 +86,7 @@ class CachedNip11FetcherTest {
 
     @Test
     fun failureIsCachedForItsOwnShorterTtl() =
-        runBlocking {
+        runTest {
             val net = FakeFetcher().apply { failing = true }
             var now = 0L
             val fetcher = cached(net) { now }
@@ -104,7 +104,7 @@ class CachedNip11FetcherTest {
 
     @Test
     fun invalidateForcesAFreshFetch() =
-        runBlocking {
+        runTest {
             val net = FakeFetcher()
             val fetcher = cached(net) { 0 }
 
@@ -116,7 +116,7 @@ class CachedNip11FetcherTest {
 
     @Test
     fun cachedOrNullNeverTouchesTheNetwork() =
-        runBlocking {
+        runTest {
             val net = FakeFetcher()
             var now = 0L
             val fetcher = cached(net) { now }
@@ -133,7 +133,7 @@ class CachedNip11FetcherTest {
 
     @Test
     fun concurrentFetchesOfOneRelayShareOneNetworkFetch() =
-        runBlocking {
+        runTest {
             val gate = CompletableDeferred<Unit>()
             var calls = 0
             val slow =
@@ -155,7 +155,7 @@ class CachedNip11FetcherTest {
 
     @Test
     fun aLeaderThatFailsWithAnErrorDoesNotHangItsWaiters() =
-        runBlocking {
+        runTest {
             // An Error, not an Exception: a stack overflow on a hostile document's nesting.
             val gate = CompletableDeferred<Unit>()
             val hostile =

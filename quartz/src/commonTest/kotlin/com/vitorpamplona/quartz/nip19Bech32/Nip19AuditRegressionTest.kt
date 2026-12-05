@@ -52,7 +52,7 @@ class Nip19AuditRegressionTest {
      */
     @Test
     fun loneSurrogatesInADTagMatchWhatTheEncoderWrites() {
-        for (dTag in listOf("a\uD800b", "\uDC00", "x\uD83D", "\uD83D\uDE00\uD800")) {
+        for (dTag in listOf("a${Char(0xD800)}b", Char(0xDC00).toString(), "x${Char(0xD83D)}", "\uD83D\uDE00${Char(0xD800)}")) {
             assertEquals(
                 reference("naddr") {
                     addString(0, dTag)

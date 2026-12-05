@@ -40,7 +40,7 @@ class SourceTag {
 
         private val URL_SCHEMES = setOf("http", "https", "ssh", "git")
         private val HOST = Regex("[A-Za-z0-9][A-Za-z0-9.-]*")
-        private val IP_LITERAL = Regex("\\[[0-9A-Fa-f:.]+]")
+        private val IP_LITERAL = Regex("\\[[0-9A-Fa-f:.]+\\]")
 
         fun isTag(tag: Array<String>) = tag.has(0) && tag[0] == TAG_NAME
 

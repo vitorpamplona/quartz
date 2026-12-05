@@ -86,7 +86,7 @@ class BunkerRequestConnect(
         ): BunkerRequestConnect =
             BunkerRequestConnect(
                 id = id,
-                remoteKey = params[0],
+                remoteKey = params.param(0),
                 secret = params.getOrNull(1)?.takeIf { it.isNotEmpty() },
                 permissions = params.getOrNull(2)?.takeIf { it.isNotEmpty() },
                 clientMetadata = params.getOrNull(3)?.let(::parseMetadata),

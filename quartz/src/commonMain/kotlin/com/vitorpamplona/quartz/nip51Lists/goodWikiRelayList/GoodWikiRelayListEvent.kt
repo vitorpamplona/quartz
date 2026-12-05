@@ -90,14 +90,14 @@ class GoodWikiRelayListEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(RelayTag.assemble(relay)),
+                    privateTags = privateTags.plusElement(RelayTag.assemble(relay)),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(RelayTag.assemble(relay)),
+                    tags = earlierVersion.tags.plusElement(RelayTag.assemble(relay)),
                     signer = signer,
                     createdAt = createdAt,
                 )

@@ -29,8 +29,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.store.IEventStore
 import com.vitorpamplona.quartz.nip02FollowList.ContactListEvent
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -105,7 +104,7 @@ class FollowerCrawler(
      * the store. Returns [Stats].
      */
     suspend fun crawl(observer: HexKey): Stats =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             if (config.relays.isEmpty()) return@withContext Stats(0, 0, 0, 0L, 0L)
 
             val mark = TimeSource.Monotonic.markNow()
@@ -128,7 +127,7 @@ class FollowerCrawler(
 
             coroutineScope {
                 val persister =
-                    launch(Dispatchers.IO) {
+                    launch(ioDispatcher) {
                         val flushAt = config.insertBatchSize.coerceAtLeast(1)
                         val buffer = ArrayList<Event>(flushAt)
 

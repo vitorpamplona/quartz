@@ -169,7 +169,7 @@ class PoWMinerCreatedAtTest {
                 pubKey = pubKey,
                 createdAt = originalCreatedAt,
                 kind = baseTemplate.kind,
-                tags = baseTemplate.tags + PoWTag.assemble(nonce, 8),
+                tags = baseTemplate.tags.plusElement(PoWTag.assemble(nonce, 8)),
                 content = baseTemplate.content,
             )
         val start = bytes.indexOf(nonce.encodeToByteArray())

@@ -102,7 +102,7 @@ class AppCurationSetEvent(
         ): AppCurationSetEvent =
             resign(
                 content = earlierVersion.content,
-                tags = earlierVersion.tags.plus(app.toTagArray()),
+                tags = earlierVersion.tags.plusElement(app.toTagArray()),
                 signer = signer,
                 createdAt = createdAt,
             )

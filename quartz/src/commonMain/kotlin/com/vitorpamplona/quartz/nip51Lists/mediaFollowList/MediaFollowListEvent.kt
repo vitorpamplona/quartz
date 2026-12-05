@@ -92,14 +92,14 @@ class MediaFollowListEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(follow.toTagArray()),
+                    privateTags = privateTags.plusElement(follow.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(follow.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(follow.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )

@@ -1,7 +1,7 @@
 # Quartz
 
 Quartz is the Nostr protocol library behind [Amethyst](https://github.com/vitorpamplona/amethyst),
-a Kotlin Multiplatform library for JVM, Android, iOS, macOS and Linux, published as
+a Kotlin Multiplatform library for JVM, Android, iOS, macOS, Linux and the web (JS and Wasm), published as
 `com.vitorpamplona.quartz:quartz` on Nostr + Blossom through [Magpie](https://github.com/vitorpamplona/magpie)
 (Maven Central up to 2.18.0). It holds implementations of Nostr specifications and the
 utilities to build on them: NIPs under `nipXX` packages, and whole non-NIP protocol families beside
@@ -26,10 +26,18 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
 ## Layout
 
 - `quartz/`: the library module. `quartz/src/<sourceSet>/kotlin/com/vitorpamplona/quartz/…`.
-  - Source sets: `commonMain`; `jvmAndroid` (OkHttp; shared by `jvmMain` and
-    `androidMain`); `nativeMain` above `appleMain` (`iosMain`, `macosMain`) and `linuxMain`.
-    Tests mirror them (`commonTest`, `jvmAndroidTest`, `jvmTest`, `androidHostTest`,
-    `androidDeviceTest`, `nativeTest`, `appleTest`, `iosTest`, `linuxTest`).
+  - Source sets: `commonMain`, with two branches that meet in `nativeMain`:
+    - `nonWebMain` (every target but `js` and `wasmJs`: secp256k1-kmp and the SQLite store,
+      `nip01Core/store/sqlite/`, which have no web build) above `jvmAndroid` (OkHttp; shared by
+      `jvmMain` and `androidMain`) and `nativeMain`;
+    - `nonJvmMain` (the pure-Kotlin actuals of every target without a JVM) above `nativeMain` and
+      `linuxAndWebMain`, which is above `linuxMain` and `webMain` (`jsMain`, `wasmJsMain`: no
+      threads that block, `ioDispatcher` is `Dispatchers.Default`, DEFLATE is the pure-Kotlin
+      `utils/compression/`).
+    - `nativeMain` is above `appleMain` (`iosMain`, `macosMain`) and `linuxMain`.
+    Tests mirror them (`commonTest`, `nonWebTest`, which holds every test that needs the SQLite
+    store, `nonJvmTest`, `webTest`, `jsTest`, `wasmJsTest`, `jvmAndroidTest`, `jvmTest`,
+    `androidHostTest`, `androidDeviceTest`, `nativeTest`, `appleTest`, `iosTest`, `linuxTest`).
   - `quartz/README.md` (client architecture), `quartz/CLIENT.md` (API guide),
     `quartz/RELAY.md` (running a relay on quartz's server code).
   - The Kotlin blocks of the root `README.md`, `quartz/README.md`, `CLIENT.md`, `RELAY.md` and the
@@ -60,7 +68,9 @@ crypto-kmp (`libs.crypto`, `com.vitorpamplona.crypto.*`). crypto-kmp, libschnorr
 negentropy-kmp are released on Nostr + Blossom: the Magpie settings plugin (`settings.gradle.kts`) resolves their
 groups, and `gradle/magpie.lock` pins their release key and files. Commit the lock's changes with a
 version bump; a lock failure means a key or a release changed, so ask before editing it. secp256k1
-is libsecp256k1 through ACINQ's secp256k1-kmp (`Secp256k1Instance`, everything secret) and the
+is libsecp256k1 through ACINQ's secp256k1-kmp (`Secp256k1Instance`, everything secret; only `nonWebMain`
+imports it, behind the internal `utils/secp256k1/Secp256k1Backend`, whose pure-Kotlin
+`KotlinSecp256k1Backend` is for targets it doesn't build for) and the
 pure-Kotlin [libschnorr256k1-kotlin](https://github.com/vitorpamplona/libschnorr256k1-kotlin)
 (`libs.schnorr256k1.kotlin`, `com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1`: Cashu's public
 points, `Secp256k1InstanceKotlin`); benchmarks of both are in
@@ -91,8 +101,14 @@ alongside quartz, build a local checkout: `./gradlew -PcryptoKmpDir=../crypto-km
   dependent had to copy is a bug report: make it public. Precedent:
   `quartz/plans/2026-10-29-local-relays-are-the-apps-call.md` (the parser can't know whose data
   it holds, so the dial decision went to the app as a predicate).
-- `commonMain` and `commonTest` stay free of JVM-only APIs: the Linux and Apple targets compile
-  them as common code. `verifyKmpPurity`, the metadata compiles and the macosArm64 compiles catch
+- `commonMain` and `commonTest` stay free of JVM-only APIs: the Linux, Apple and web targets compile
+  them as common code. On the web, use `ioDispatcher` (not `Dispatchers.IO`), `runTest` (not
+  `runBlocking`), `plusElement` to append one tag (`tags + tag` picks `Array<Any>` on Kotlin/JS),
+  `getOrNull` where an index may be out of range (Kotlin/JS reads `undefined` instead of
+  throwing), and regexes valid in a JS unicode-mode `RegExp`: escape every literal `]` and `}`, no
+  `\A`, `\Z` or needless escapes such as `\:`, and `[ \t\n\x0B\f\r]` for an ASCII `\s` (JS's
+  matches Unicode spaces too). A lone surrogate in a string literal compiles to `?` on Kotlin/JS:
+  build one with `Char(0xD800)`. `verifyKmpPurity`, the metadata compiles and the macosArm64 compiles catch
   most of it on Linux; the Apple tests on macOS are the authoritative check. A macOS runner can
   take hours to start, so CI's `test-apple` job runs only on PRs that change Apple or native
   sources or the build, and every release runs the Apple tests before it tags. For `@Volatile` import `kotlin.concurrent.Volatile`;
@@ -122,6 +138,7 @@ it before stating it: write the failing case first, watch it fail, then explain.
 ./gradlew :quartz:verifyKmpPurity :quartz:compileCommonMainKotlinMetadata :quartz:compileAppleMainKotlinMetadata
 ./gradlew :quartz:checkKotlinAbi                # public API vs quartz/api/; :quartz:updateKotlinAbi rewrites the dumps
 ./gradlew :quartz:linuxX64Test                  # the whole suite on Linux Native (slow)
+./gradlew :quartz:jsNodeTest :quartz:wasmJsNodeTest   # the suite on Node, minus the SQLite store's tests
 ./gradlew :quartz:iosSimulatorArm64Test         # macOS only
 ```
 

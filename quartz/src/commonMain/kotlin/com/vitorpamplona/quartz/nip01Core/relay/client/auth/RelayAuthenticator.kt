@@ -36,11 +36,10 @@ import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.cache.LargeCache
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
@@ -95,7 +94,7 @@ object EmptyIAuthStatus : IAuthStatus {
 
 class RelayAuthenticator(
     val client: INostrClient,
-    val scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+    val scope: CoroutineScope = CoroutineScope(ioDispatcher + SupervisorJob()),
     /**
      * Signs the auth template for every currently-logged-in account and returns the signed events.
      * The [relay] parameter allows callers to check per-relay auth policy before signing.

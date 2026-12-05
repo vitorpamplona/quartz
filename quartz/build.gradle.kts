@@ -1,8 +1,10 @@
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.SourcesJar
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
 
@@ -105,6 +107,21 @@ kotlin {
 
     linuxX64()
 
+    // The web targets. Node runs their tests; a browser app consumes the same klibs.
+    // Mocha's default timeout is 2 s a test: the suite's vector and benchmark tests take longer.
+    js {
+        nodejs {
+            testTask { useMocha { timeout = "600s" } }
+        }
+    }
+
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        nodejs {
+            testTask { useMocha { timeout = "600s" } }
+        }
+    }
+
     // This makes sure that the resource file directory is visible for iOS tests.
     val rootDir = "${projectDir.path}/src/commonTest/resources"
 
@@ -146,6 +163,10 @@ kotlin {
         (project.findProperty("negProfile") as? String)?.let {
             jvmArgs("-XX:+FlightRecorder", "-XX:StartFlightRecording=filename=$it,settings=profile,dumponexit=true")
         }
+    }
+
+    tasks.withType<KotlinJsTest>().configureEach {
+        environment("TEST_RESOURCES_ROOT", rootDir)
     }
 
     tasks.withType<KotlinNativeTest>().configureEach {
@@ -220,9 +241,6 @@ kotlin {
                 // @Immutable and @Stable
                 implementation(libs.androidx.compose.runtime.annotation)
 
-                // Bitcoin secp256k1 bindings
-                api(libs.secp256k1.kmp.common)
-
                 // Kotlin serialization for the times where we need the Json tree and performance is not that important.
                 implementation(libs.kotlinx.serialization.json)
 
@@ -234,7 +252,6 @@ kotlin {
 
                 // SQLite KMP driver for event store
                 api(libs.androidx.sqlite)
-                implementation(libs.androidx.sqlite.bundled)
 
                 // Negentropy set reconciliation (NIP-77)
                 api(libs.negentropy.kmp)
@@ -253,17 +270,74 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(libs.kotlinx.coroutines.test)
-
-                // SQLite bundled driver for tests
-                api(libs.androidx.sqlite)
-                implementation(libs.androidx.sqlite.bundled)
             }
+        }
+
+        // Every target but the web ones: code on libraries with no JS or Wasm build, and on
+        // blocking APIs the web has no form of. Must be defined before jvmAndroid and nativeMain.
+        val nonWebMain =
+            create("nonWebMain") {
+                dependsOn(commonMain.get())
+
+                dependencies {
+                    // Bitcoin secp256k1 bindings: libsecp256k1, behind utils/secp256k1/Secp256k1Backend.
+                    api(libs.secp256k1.kmp.common)
+
+                    // The SQLite event store's bundled driver. The store runs SQLite's blocking API,
+                    // which the web driver doesn't offer.
+                    implementation(libs.androidx.sqlite.bundled)
+                }
+            }
+
+        val nonWebTest =
+            create("nonWebTest") {
+                dependsOn(commonTest.get())
+
+                dependencies {
+                    // SQLite bundled driver for the store's tests
+                    implementation(libs.androidx.sqlite.bundled)
+                }
+            }
+
+        // Native and web: pure-Kotlin actuals both share, where the JVM has its own (java.util,
+        // java.math, java.net).
+        val nonJvmMain =
+            create("nonJvmMain") {
+                dependsOn(commonMain.get())
+            }
+
+        val nonJvmTest =
+            create("nonJvmTest") {
+                dependsOn(commonTest.get())
+            }
+
+        // Linux and the web: the pure-Kotlin actuals for a platform with no library to lean on
+        // (no java.net or Foundation): URI parsing, BigDecimal, NFKC.
+        val linuxAndWebMain =
+            create("linuxAndWebMain") {
+                dependsOn(nonJvmMain)
+            }
+
+        // js and wasmJs: Kotlin/JS and Kotlin/Wasm on a JavaScript host (a browser or Node).
+        val webMain =
+            create("webMain") {
+                dependsOn(linuxAndWebMain)
+            }
+
+        val webTest =
+            create("webTest") {
+                dependsOn(nonJvmTest)
+            }
+
+        listOf("js", "wasmJs").forEach {
+            getByName("${it}Main").dependsOn(webMain)
+            getByName("${it}Test").dependsOn(webTest)
         }
 
         // Must be defined before androidMain and jvmMain
         val jvmAndroid =
             create("jvmAndroid") {
-                dependsOn(commonMain.get())
+                dependsOn(nonWebMain)
 
                 dependencies {
                     // Websockets API
@@ -275,7 +349,7 @@ kotlin {
         // Must be defined before androidMain and jvmMain
         val jvmAndroidTest =
             create("jvmAndroidTest") {
-                dependsOn(commonTest.get())
+                dependsOn(nonWebTest)
                 dependencies {
                     implementation(libs.kotlin.test)
                     implementation(libs.kotlinx.coroutines.test)
@@ -320,6 +394,7 @@ kotlin {
         }
 
         getByName("androidHostTest") {
+            dependsOn(nonWebTest)
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(libs.kotlinx.coroutines.test)
@@ -350,12 +425,14 @@ kotlin {
         // Must be defined before appleMain, linuxMain, etc.
         val nativeMain =
             create("nativeMain") {
-                dependsOn(commonMain.get())
+                dependsOn(nonWebMain)
+                dependsOn(nonJvmMain)
             }
 
         val nativeTest =
             create("nativeTest") {
-                dependsOn(commonTest.get())
+                dependsOn(nonWebTest)
+                dependsOn(nonJvmTest)
             }
 
         // Must be defined before iosMain and macosMain
@@ -414,6 +491,7 @@ kotlin {
         val linuxMain =
             create("linuxMain") {
                 dependsOn(nativeMain)
+                dependsOn(linuxAndWebMain)
             }
 
         val linuxTest =

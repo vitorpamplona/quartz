@@ -27,10 +27,9 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.EventHasherSerializer
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip13Pow.tags.PoWTag
+import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -193,7 +192,7 @@ class PoWMiner(
          * blocking calls either. The cap is a ceiling only: callers pick the actual
          * parallelism through `workers`.
          */
-        val MiningDispatcher: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(MAX_MINING_THREADS)
+        val MiningDispatcher: CoroutineDispatcher = ioDispatcher.limitedParallelism(MAX_MINING_THREADS)
 
         private const val MAX_MINING_THREADS = 64
 
@@ -292,7 +291,7 @@ class PoWMiner(
                             pubKey = pubKey,
                             createdAt = createdAt,
                             kind = template.kind,
-                            tags = template.tags + PoWTag.assemble(initialNonce, desiredPoW),
+                            tags = template.tags.plusElement(PoWTag.assemble(initialNonce, desiredPoW)),
                             content = template.content,
                         )
 
@@ -335,7 +334,7 @@ class PoWMiner(
                     return EventTemplate(
                         createdAt,
                         template.kind,
-                        template.tags + PoWTag.assemble(buffer.nonce(), desiredPoW),
+                        template.tags.plusElement(PoWTag.assemble(buffer.nonce(), desiredPoW)),
                         template.content,
                     )
                 } else if (!miner.passedOver) {

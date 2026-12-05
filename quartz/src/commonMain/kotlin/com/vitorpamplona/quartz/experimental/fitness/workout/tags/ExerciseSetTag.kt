@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.nip01Core.hints.types.AddressHint
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.utils.toJvmString
 
 /**
  * A single logged set in the POWR / NIP-101e strength dialect.
@@ -127,7 +128,7 @@ class ExerciseSetTag(
         fun assemble(set: ExerciseSetTag) = assemble(set.reference, set.relayHint, set.weightKg, set.reps, set.rpe, set.setType, set.setNumber)
 
         /** `80.0` -> `80`, `82.5` -> `82.5`: whole numbers without a trailing `.0`. */
-        private fun formatNumber(value: Double): String = if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
+        private fun formatNumber(value: Double): String = if (value % 1.0 == 0.0) value.toLong().toString() else value.toJvmString()
 
         fun parse(tag: Array<String>): ExerciseSetTag? {
             ensure(tag.has(1)) { return null }

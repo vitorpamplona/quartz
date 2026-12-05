@@ -107,7 +107,7 @@ class FavoritePodcastsListEvent(
                 // being made private must not stay visible in the unencrypted tag list.
                 resign(
                     tags = earlierVersion.tags.remove(podcast.toTagIdOnly()),
-                    privateTags = privateTags.remove(podcast.toTagIdOnly()) + podcast.toTagArray(),
+                    privateTags = privateTags.remove(podcast.toTagIdOnly()).plusElement(podcast.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
@@ -117,7 +117,7 @@ class FavoritePodcastsListEvent(
                 val privateTags = earlierVersion.privateTags(signer)
                 if (privateTags != null) {
                     resign(
-                        tags = earlierVersion.tags.remove(podcast.toTagIdOnly()) + podcast.toTagArray(),
+                        tags = earlierVersion.tags.remove(podcast.toTagIdOnly()).plusElement(podcast.toTagArray()),
                         privateTags = privateTags.remove(podcast.toTagIdOnly()),
                         signer = signer,
                         createdAt = createdAt,
@@ -125,7 +125,7 @@ class FavoritePodcastsListEvent(
                 } else {
                     resign(
                         content = earlierVersion.content,
-                        tags = earlierVersion.tags.remove(podcast.toTagIdOnly()) + podcast.toTagArray(),
+                        tags = earlierVersion.tags.remove(podcast.toTagIdOnly()).plusElement(podcast.toTagArray()),
                         signer = signer,
                         createdAt = createdAt,
                     )

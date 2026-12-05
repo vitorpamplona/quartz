@@ -82,7 +82,7 @@ class PinListEvent(
             createdAt: Long = TimeUtils.now(),
         ): PinListEvent =
             resign(
-                tags = earlierVersion.tags.plus(pin.toTagArray()),
+                tags = earlierVersion.tags.plusElement(pin.toTagArray()),
                 signer = signer,
                 createdAt = createdAt,
             )

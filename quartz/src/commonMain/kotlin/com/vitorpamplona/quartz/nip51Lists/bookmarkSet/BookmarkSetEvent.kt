@@ -151,14 +151,14 @@ class BookmarkSetEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     tags = earlierVersion.tags,
-                    privateTags = privateTags.plus(bookmarkIdTag.toTagArray()),
+                    privateTags = privateTags.plusElement(bookmarkIdTag.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 resign(
                     content = earlierVersion.content,
-                    tags = earlierVersion.tags.plus(bookmarkIdTag.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(bookmarkIdTag.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
@@ -175,14 +175,14 @@ class BookmarkSetEvent(
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
                     privateTags = privateTags.remove(bookmarkIdTag.toTagArray()),
-                    tags = earlierVersion.tags.plus(bookmarkIdTag.toTagArray()),
+                    tags = earlierVersion.tags.plusElement(bookmarkIdTag.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
                 )
             } else {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
                 resign(
-                    privateTags = privateTags.plus(bookmarkIdTag.toTagArray()),
+                    privateTags = privateTags.plusElement(bookmarkIdTag.toTagArray()),
                     tags = earlierVersion.tags.remove(bookmarkIdTag.toTagArray()),
                     signer = signer,
                     createdAt = createdAt,
