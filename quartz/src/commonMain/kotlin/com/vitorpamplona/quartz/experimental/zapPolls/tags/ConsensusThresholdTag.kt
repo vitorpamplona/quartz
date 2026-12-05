@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.experimental.zapPolls.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.utils.toJvmString
 import kotlin.math.round
 
 class ConsensusThresholdTag {
@@ -35,6 +36,6 @@ class ConsensusThresholdTag {
             return tag[1].toLongOrNull()?.toDouble()?.div(100)
         }
 
-        fun assemble(percentage: Double) = arrayOf(TAG_NAME, (round(percentage * 100)).toString())
+        fun assemble(percentage: Double) = arrayOf(TAG_NAME, round(percentage * 100).toJvmString())
     }
 }

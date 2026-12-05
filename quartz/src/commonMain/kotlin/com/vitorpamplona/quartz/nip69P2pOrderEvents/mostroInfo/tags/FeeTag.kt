@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip69P2pOrderEvents.mostroInfo.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.utils.toJvmString
 
 /** `fee`: The instance's trade fee as a fraction: `0.006` is 0.6%. */
 class FeeTag {
@@ -35,6 +36,6 @@ class FeeTag {
             return tag[1].toDoubleOrNull()?.takeIf { it.isFinite() }
         }
 
-        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toString())
+        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toJvmString())
     }
 }

@@ -41,7 +41,7 @@ import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission
  * requests are signed: signing is CPU work, and measured faster there than on IO. So they must
  * suspend, never block: Default has as many threads as cores (two on some phones), and one blocked
  * on disk or a prompt holds back every other request. Wrap blocking work in
- * `withContext(ioDispatcher)`.
+ * `withContext(Dispatchers.IO)` (`Dispatchers.Default` on the web, which has no IO).
  */
 interface Nip5fSignerHost {
     /** The `name` this signer greets clients with. */

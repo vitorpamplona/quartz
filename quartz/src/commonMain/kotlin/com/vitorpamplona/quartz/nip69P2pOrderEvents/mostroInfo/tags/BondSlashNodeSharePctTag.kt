@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip69P2pOrderEvents.mostroInfo.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.utils.toJvmString
 
 /**
  * `bond_slash_node_share_pct`: The fraction (0..1) of a slashed bond the instance keeps; the rest
@@ -38,6 +39,6 @@ class BondSlashNodeSharePctTag {
             return tag[1].toDoubleOrNull()?.takeIf { it.isFinite() }
         }
 
-        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toString())
+        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toJvmString())
     }
 }

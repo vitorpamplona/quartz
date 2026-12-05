@@ -174,6 +174,28 @@ class KotlinCompressionTest {
     }
 
     @Test
+    fun aGzipMemberCannotReachBackIntoTheOneBefore() {
+        // "xyz", then a member whose only symbol copies 3 bytes from 1 back: "zzz" if it could see "xyz".
+        val twoMembers =
+            (
+                "1f8b08000000000002ffaba8ac020067ba8eeb03000000" +
+                    "1f8b08000000000000ff030200ca3d27c303000000"
+            ).hexToByteArray()
+        val e = assertFailsWith<ZlibDataFormatException> { KotlinCompression.gunzip(twoMembers) }
+        assertEquals("invalid distance too far back", e.message)
+    }
+
+    @Test
+    fun zlibHeaderWithAWindowOver32KiBIsRejected() {
+        // CINFO 8 (a 64 KiB window), which zlib refuses though the header passes its check bits.
+        val stream = "881ccbc80400013b00d2".hexToByteArray()
+        val inflater = KotlinZlibInflater()
+        inflater.setInput(stream, 0, stream.size)
+        val e = assertFailsWith<ZlibDataFormatException> { inflater.inflate(ByteArray(16), 0, 16) }
+        assertEquals("invalid window size", e.message)
+    }
+
+    @Test
     fun checksums() {
         assertEquals(0x11E60398, adler32("Wikipedia".encodeToByteArray()))
         assertEquals(0xCBF43926.toInt(), crc32("123456789".encodeToByteArray()))

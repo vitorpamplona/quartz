@@ -30,13 +30,17 @@ import com.vitorpamplona.quartz.utils.ZlibDataFormatException
  * It decodes incrementally: [setInput] hands it bytes and [inflate] decodes until the stream
  * ends ([finished]), the input runs out ([starved]), or the output reaches a target. When the
  * input runs out in the middle of a block header or a symbol, it rewinds to where that started
- * and keeps those few bytes for the next [setInput], so no call ever decodes anything twice.
+ * and keeps those few bytes for the next [setInput]. Literals and matches are never decoded twice;
+ * a dynamic block's header is one unit, so input that ends inside it decodes it again.
  * Literal/length and distance codes up to [FAST_BITS] long come from a lookup table.
  */
 internal class RawInflate(
     private val out: ByteSink,
     private val maxBytes: Int = Int.MAX_VALUE,
 ) {
+    // Output already in the sink belongs to another stream (an earlier gzip member): out of reach.
+    private val floor = out.size
+
     /** The input ends before the stream does. */
     class Truncated : Exception()
 
@@ -44,7 +48,7 @@ internal class RawInflate(
     class TooLarge : Exception()
 
     /** The input ran out in the middle of a unit: [inflate] rewinds to the unit's start. */
-    private class Starved : Exception()
+    private object Starved : Exception()
 
     private var input = EMPTY
     private var pos = 0
@@ -176,7 +180,7 @@ internal class RawInflate(
     private fun bits(n: Int): Int {
         var v = bitBuf
         while (bitCount < n) {
-            if (pos >= end) throw Starved()
+            if (pos >= end) throw Starved
             v = v or ((input[pos++].toInt() and 0xFF) shl bitCount)
             bitCount += 8
         }
@@ -199,7 +203,7 @@ internal class RawInflate(
                 bitBuf = 0
                 bitCount = bitCount and 7.inv()
                 unreadWholeBytes()
-                if (end - pos < 4) throw Starved()
+                if (end - pos < 4) throw Starved
                 val len = (input[pos].toInt() and 0xFF) or ((input[pos + 1].toInt() and 0xFF) shl 8)
                 val nlen = (input[pos + 2].toInt() and 0xFF) or ((input[pos + 3].toInt() and 0xFF) shl 8)
                 if (len != (nlen.inv() and 0xFFFF)) throw ZlibDataFormatException("invalid stored block lengths")
@@ -238,7 +242,7 @@ internal class RawInflate(
     private fun stored(outputTarget: Int) {
         if (storedLeft > 0) {
             mark()
-            if (pos >= end) throw Starved()
+            if (pos >= end) throw Starved
             val n = minOf(storedLeft, end - pos, maxOf(1, outputTarget - out.size))
             room(n)
             out.add(input, pos, n)
@@ -305,7 +309,7 @@ internal class RawInflate(
                     val d = decode(distances)
                     if (d >= 30) throw ZlibDataFormatException("invalid distance code")
                     val distance = DIST_BASE[d] + bits(DIST_EXTRA[d])
-                    if (distance > out.size) throw ZlibDataFormatException("invalid distance too far back")
+                    if (distance > out.size - floor) throw ZlibDataFormatException("invalid distance too far back")
                     room(length)
                     out.copyBack(distance, length)
                 }

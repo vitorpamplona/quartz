@@ -72,6 +72,7 @@ internal class KotlinZlibInflater {
             val cmf = header[0].toInt() and 0xFF
             val flg = header[1].toInt() and 0xFF
             if (cmf and 0x0F != 8 || (cmf shl 8 or flg) % 31 != 0) throw ZlibDataFormatException("incorrect header check")
+            if (cmf ushr 4 > 7) throw ZlibDataFormatException("invalid window size")
             if (flg and 0x20 != 0) {
                 dictionary = true
                 phase = DONE
@@ -80,8 +81,9 @@ internal class KotlinZlibInflater {
             phase = BODY
         }
         if (phase == BODY) {
-            // Everything was handed out: keep only what back-references can reach.
-            if (window.size > 2 * WINDOW) {
+            // Everything was handed out: keep only what back-references can reach, once the dead
+            // prefix is big enough that the 32 KiB copy stays a small share of what was decoded.
+            if (window.size - WINDOW >= maxOf(wanted, COMPACT_AT)) {
                 window.keepLast(WINDOW)
                 outPos = window.size
                 checked = window.size
@@ -128,6 +130,7 @@ internal class KotlinZlibInflater {
     private companion object {
         const val WINDOW = 32 * 1024
         const val INITIAL_WINDOW = 64 * 1024
+        const val COMPACT_AT = 8 * WINDOW
 
         const val HEADER = 0
         const val BODY = 1

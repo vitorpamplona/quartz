@@ -24,8 +24,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.SendChannel
 
 /**
- * The dispatcher for blocking I/O and long CPU work: ioDispatcher where threads can block (JVM,
- * Android, native), Dispatchers.Default on the web, which has one thread and no ioDispatcher.
+ * The dispatcher for blocking I/O and long CPU work: Dispatchers.IO where threads can block (JVM,
+ * Android, native), Dispatchers.Default on the web, which has one thread and no Dispatchers.IO.
  */
 internal expect val ioDispatcher: CoroutineDispatcher
 

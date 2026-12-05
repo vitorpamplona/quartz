@@ -246,20 +246,23 @@ object AsciiDocToMarkdown {
 
     private const val QUOTE_DELIMITER = "____"
 
-    private val HEADING = Regex("""^(={1,6})\s+(\S.*)$""")
-    private val UNORDERED_ITEM = Regex("""^(\*{1,5})\s+(\S.*)$""")
-    private val ORDERED_ITEM = Regex("""^(\.{1,5})\s+(\S.*)$""")
-    private val ADMONITION = Regex("""^(NOTE|TIP|IMPORTANT|WARNING|CAUTION):\s+(\S.*)$""")
-    private val BLOCK_ATTRIBUTE = Regex("""^\s*\[[^\]]*\]\s*$""")
-    private val SOURCE_ATTRIBUTE = Regex("""^\[source\s*,\s*([^\],]*)(?:,[^\]]*)?\]$""")
+    // ASCII whitespace for the class `\s` stands for: on Kotlin/JS `\s` also matches Unicode spaces.
+    private const val S = " \\t\\n\\x0B\\f\\r"
+
+    private val HEADING = Regex("""^(={1,6})[$S]+([^$S].*)$""")
+    private val UNORDERED_ITEM = Regex("""^(\*{1,5})[$S]+([^$S].*)$""")
+    private val ORDERED_ITEM = Regex("""^(\.{1,5})[$S]+([^$S].*)$""")
+    private val ADMONITION = Regex("""^(NOTE|TIP|IMPORTANT|WARNING|CAUTION):[$S]+([^$S].*)$""")
+    private val BLOCK_ATTRIBUTE = Regex("""^[$S]*\[[^\]]*\][$S]*$""")
+    private val SOURCE_ATTRIBUTE = Regex("""^\[source[$S]*,[$S]*([^\],]*)(?:,[^\]]*)?\]$""")
     private val DOC_ATTRIBUTE = Regex("""^:[A-Za-z][A-Za-z0-9_-]*!?:.*$""")
-    private val HARDBREAKS_ATTRIBUTE = Regex("""^:hardbreaks(-option)?:\s*$""")
+    private val HARDBREAKS_ATTRIBUTE = Regex("""^:hardbreaks(-option)?:[$S]*$""")
     private val HARDBREAKS_OPTION = Regex("""(^|[\[,])%hardbreaks([\],])""")
-    private val BLOCK_IMAGE = Regex("""^image::(\S+?)\[(.*)\]$""")
-    private val INLINE_IMAGE = Regex("""image:(\S+?)\[([^\]]*)\]""")
-    private val LINK_MACRO = Regex("""link:(\S+?)\[([^\]]*)\]""")
-    private val BARE_URL_WITH_LABEL = Regex("""(?<!\()\b(https?://[^\s\[\]]+)\[([^\]]*)\]""")
+    private val BLOCK_IMAGE = Regex("""^image::([^$S]+?)\[(.*)\]$""")
+    private val INLINE_IMAGE = Regex("""image:([^$S]+?)\[([^\]]*)\]""")
+    private val LINK_MACRO = Regex("""link:([^$S]+?)\[([^\]]*)\]""")
+    private val BARE_URL_WITH_LABEL = Regex("""(?<!\()\b(https?://[^$S\[\]]+)\[([^\]]*)\]""")
     private val WIKILINK = Regex("""\[\[([^\[\]]+)\]\]""")
-    private val BOLD = Regex("""(?<![\w*])\*([^\s*][^*]*?)\*(?![\w*])""")
-    private val ITALIC = Regex("""(?<![\w_])_([^\s_][^_]*?)_(?![\w_])""")
+    private val BOLD = Regex("""(?<![\w*])\*([^$S*][^*]*?)\*(?![\w*])""")
+    private val ITALIC = Regex("""(?<![\w_])_([^${S}_][^_]*?)_(?![\w_])""")
 }

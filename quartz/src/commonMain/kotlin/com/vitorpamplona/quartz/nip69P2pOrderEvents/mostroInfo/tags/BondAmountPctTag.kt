@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip69P2pOrderEvents.mostroInfo.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.utils.toJvmString
 
 /**
  * `bond_amount_pct`: Bond size as a fraction of the trade amount. The bond is `max(bond_amount_pct
@@ -38,6 +39,6 @@ class BondAmountPctTag {
             return tag[1].toDoubleOrNull()?.takeIf { it.isFinite() }
         }
 
-        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toString())
+        fun assemble(value: Double) = arrayOf(TAG_NAME, value.toJvmString())
     }
 }
