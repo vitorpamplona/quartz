@@ -91,7 +91,7 @@ class PublishAwaitingOkThroughAuthScriptedTest {
             url: NormalizedRelayUrl,
             message: String,
         ) {
-            val ok = OkMessage(id, success = !message.startsWith("auth-required:") && !message.startsWith("invalid:"), message = message)
+            val ok = OkMessage(id, success = !message.startsWith("auth-required:") && !message.startsWith("invalid:") && !message.startsWith("restricted:"), message = message)
             scope.launch { listeners.toList().forEach { it.onIncomingMessage(FakeRelay(url), "", ok) } }
         }
     }
@@ -204,5 +204,23 @@ class PublishAwaitingOkThroughAuthScriptedTest {
                     }
                 }
             assertTrue(results.answer().accepted)
+        }
+
+    /**
+     * The pool's post-AUTH re-send was refused for what the event is, and the retry still met an
+     * `auth-required:` (the socket it went out on was not the authenticated one). The refusal is the
+     * relay's answer; `auth-required:` only says the retry never reached the check.
+     */
+    @Test
+    fun aRefusalAfterTheAuthWinsOverTheRetrysAuthRequired() =
+        runTest {
+            val refusal = "restricted: only people can share a DM's history"
+            val client = ScriptedClient(this, listOf(listOf(authRequired), listOf(authRequired)))
+            val results =
+                client.publishAwaitingOkThroughAuth(event, setOf(relay), timeoutInSeconds = 5) {
+                    client.deliver(event.id, relay, refusal)
+                }
+            assertFalse(results.answer().accepted)
+            assertEquals(refusal, results.answer().message)
         }
 }

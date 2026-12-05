@@ -29,6 +29,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.OkMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.FullAuthPolicy
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.PolicyResult
@@ -40,6 +41,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -162,4 +164,35 @@ class NostrClientPublishThroughAuthTest {
             assertFalse(result.accepted)
             assertEquals("blocked: you are banned from this community", result.message)
         }
+
+    /** Takes the AUTH, then refuses every event for what it is: the refusal a caller must see. */
+    private inner class RefusesAfterAuthPolicy : FullAuthPolicy(url) {
+        override fun accept(cmd: EventCmd): PolicyResult<EventCmd> = if (isAuthenticated()) PolicyResult.Rejected(REFUSAL) else super.accept(cmd)
+    }
+
+    /**
+     * Live Buzz run, 52cbc6113 (interop nightly, 2026-12-05): an agent's DM add-member came back
+     * `auth-required:` although the relay had answered the pool's post-AUTH re-send with its real
+     * refusal. Nothing held the socket once the warm-up read ended, so the pool's relay-set update
+     * closed it, and the retry dialed a fresh, unauthenticated socket that answered `auth-required:`
+     * again. The warm-up here outlives its read by more than that update's window.
+     */
+    @Test
+    fun theRetryGoesOutOnTheAuthedSocketAndKeepsTheRelaysRefusal() =
+        runBlocking {
+            val c = start { RefusesAfterAuthPolicy() }
+            val note = signer.sign(TextNoteEvent.build("an agent adds someone"))
+            val result =
+                c
+                    .publishAwaitingOkThroughAuth(note, setOf(url), timeoutInSeconds = 5) { needAuth ->
+                        c.warmUpAuth(needAuth, note.kind)
+                        delay(1_000)
+                    }.getValue(url)
+            assertFalse(result.accepted)
+            assertEquals(REFUSAL, result.message)
+        }
+
+    private companion object {
+        const val REFUSAL = "restricted: only people can share a DM's history"
+    }
 }

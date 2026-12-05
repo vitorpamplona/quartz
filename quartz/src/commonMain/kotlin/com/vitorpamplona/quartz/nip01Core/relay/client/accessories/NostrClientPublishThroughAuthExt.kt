@@ -69,9 +69,15 @@ const val IN_FLIGHT_OK_GRACE_MS = 1_000L
  *
  * An accepted OK seen at any point wins over a later `duplicate:` or refusal from the same relay,
  * and a relay that answered the retry without accepting gets [IN_FLIGHT_OK_GRACE_MS] more for a
- * copy it is still applying. A relay
+ * copy it is still applying. A refusal of [event] seen after the AUTH (the re-send's) wins over a
+ * later `auth-required:`. A relay
  * that refuses our AUTH `blocked:` (a banned key) answers with that refusal at once instead of
  * an `auth-required:` loop. Relays that answered anything else keep their first answer.
+ *
+ * Every relay is held with [INostrClient.keepConnected] until this returns. Between the warm-up
+ * read and the retry, and during the grace, nothing else may want the relay, and the pool would
+ * drop the socket: the retry then dials a fresh, unauthenticated one and gets `auth-required:`
+ * again, and an OK still in flight on the old one is lost.
  */
 suspend fun INostrClient.publishAwaitingOkThroughAuth(
     event: Event,
@@ -91,6 +97,8 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
     }
     // Relays that answered [event] `duplicate:`: it was applied, or is being applied, elsewhere.
     val duplicated = MutableStateFlow<Set<NormalizedRelayUrl>>(emptySet())
+    // The latest refusal of [event] each relay gave for a reason other than `auth-required:`.
+    val refused = MutableStateFlow<Map<NormalizedRelayUrl, PublishResult>>(emptyMap())
     val watcher =
         object : RelayConnectionListener {
             override fun onSent(
@@ -113,6 +121,8 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
                     accepted.update { if (relay.url in it) it else it + (relay.url to PublishResult(true, msg.message)) }
                 } else if (msg.eventId == event.id && duplicate) {
                     duplicated.update { it + relay.url }
+                } else if (msg.eventId == event.id && !msg.success && !isAuthRequired(msg.message)) {
+                    refused.update { it + (relay.url to PublishResult(false, msg.message)) }
                 } else if (msg.eventId != event.id) {
                     authBlocks.onOk(relay.url, msg)?.let(::recordBlocked)
                 }
@@ -124,10 +134,13 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
             accepted.value[relay]
                 ?: results[relay]?.takeIf { it.accepted }
                 ?: blocked.value[relay]
+                ?: results[relay]?.takeUnless { isAuthRequired(it.message) }
+                ?: refused.value[relay]
                 ?: results[relay]
                 ?: PublishResult(false, PublishResult.NO_RESPONSE)
         }
 
+    relays.forEach(::keepConnected)
     addConnectionListener(watcher)
     try {
         val first = publishAndCollectResults(event, relays, timeoutInSeconds = timeoutInSeconds)
@@ -136,7 +149,7 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
 
         val needAuth =
             first
-                .filter { (relay, result) -> !result.accepted && !answered(relay) && MachineReadablePrefix.parse(result.message) == MachineReadablePrefix.AUTH_REQUIRED }
+                .filter { (relay, result) -> !result.accepted && !answered(relay) && isAuthRequired(result.message) }
                 .keys
         if (needAuth.isEmpty()) return merged(first)
 
@@ -163,8 +176,11 @@ suspend fun INostrClient.publishAwaitingOkThroughAuth(
         return merged(first + retry)
     } finally {
         removeConnectionListener(watcher)
+        relays.forEach(::releaseConnection)
     }
 }
+
+private fun isAuthRequired(message: String) = MachineReadablePrefix.parse(message) == MachineReadablePrefix.AUTH_REQUIRED
 
 /**
  * The default warm-up of [publishAwaitingOkThroughAuth]: a one-event read of [kind] on [relays]
