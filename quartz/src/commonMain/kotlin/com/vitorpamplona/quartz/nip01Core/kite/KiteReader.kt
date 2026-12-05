@@ -240,7 +240,7 @@ internal class KiteReader {
     /** The next element, which must be an object; the cursor ends past it. */
     internal fun requiredObjectStart() {
         if (!nextElement()) fail("missing element")
-        if (s[i] != '{') fail("expected an object")
+        if (i >= n || s[i] != '{') fail("expected an object")
     }
 
     // ---- events, rumors
@@ -475,7 +475,7 @@ internal class KiteReader {
         }
 
     internal fun readString(): String {
-        if (s[i] != '"') fail("expected a string")
+        if (i >= n || s[i] != '"') fail("expected a string")
         i++
         return readStringBody()
     }

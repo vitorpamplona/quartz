@@ -20,15 +20,16 @@
  */
 package com.vitorpamplona.quartz.utils.compression
 
-/** Adler-32 (RFC 1950), zlib's checksum. */
+/** Adler-32 (RFC 1950), zlib's checksum, continuing from [initial], the checksum of the data before. */
 internal fun adler32(
     data: ByteArray,
     offset: Int = 0,
     length: Int = data.size,
+    initial: Int = 1,
 ): Int {
     // Long: zlib's NMAX, 5552 bytes between modulos, keeps b under 2^32, which overflows an Int.
-    var a = 1L
-    var b = 0L
+    var a = (initial and 0xFFFF).toLong()
+    var b = (initial ushr 16).toLong()
     var i = offset
     val end = offset + length
     while (i < end) {

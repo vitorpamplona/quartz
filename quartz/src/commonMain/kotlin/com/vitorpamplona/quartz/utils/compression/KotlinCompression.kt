@@ -37,9 +37,9 @@ internal object KotlinCompression {
         input: ByteArray,
         maxBytes: Int = Int.MAX_VALUE,
     ): ByteArray? {
-        val out = ByteSink(minOf(input.size * 2L, maxBytes.toLong()).toInt())
+        val out = ByteSink(initialCapacity(input.size, maxBytes))
         try {
-            RawInflate(input, 0, input.size, out, maxBytes).inflate()
+            RawInflate.inflateAll(input, 0, out, maxBytes)
         } catch (e: RawInflate.Truncated) {
             throw ZlibDataFormatException("Truncated DEFLATE stream")
         } catch (e: RawInflate.TooLarge) {
@@ -81,13 +81,22 @@ internal object KotlinCompression {
         input: ByteArray,
         maxBytes: Int = Int.MAX_VALUE,
     ): ByteArray? {
-        val out = ByteSink(minOf(input.size * 4L, maxBytes.toLong()).toInt())
+        val out = ByteSink(initialCapacity(input.size, maxBytes))
         var pos = 0
         do {
             pos = gunzipMember(input, pos, out, maxBytes) ?: return null
         } while (input.size - pos >= 10 && input[pos] == 0x1F.toByte() && input[pos + 1] == 0x8B.toByte())
         return out.toByteArray()
     }
+
+    /**
+     * A first guess at the output size: four times the input, but no more than 1 MiB or
+     * [maxBytes]. The sink grows past it, so a large input doesn't reserve a huge array up front.
+     */
+    private fun initialCapacity(
+        inputSize: Int,
+        maxBytes: Int,
+    ): Int = minOf(inputSize * 4L, maxBytes.toLong(), 1L shl 20).toInt()
 
     private fun gunzipMember(
         input: ByteArray,
@@ -114,7 +123,7 @@ internal object KotlinCompression {
 
         val before = out.size
         try {
-            pos = RawInflate(input, pos, input.size, out, maxBytes).inflate()
+            pos = RawInflate.inflateAll(input, pos, out, maxBytes)
         } catch (e: RawInflate.Truncated) {
             throw EofException("Unexpected end of ZLIB input stream")
         } catch (e: RawInflate.TooLarge) {

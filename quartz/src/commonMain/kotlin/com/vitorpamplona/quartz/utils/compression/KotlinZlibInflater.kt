@@ -26,17 +26,22 @@ import com.vitorpamplona.quartz.utils.ZlibDataFormatException
  * A zlib stream inflater with java.util.zip.Inflater's incremental interface, on [RawInflate]:
  * Quartz's ZlibInflater on targets with no zlib (the web).
  *
- * [RawInflate] decodes a whole stream, so this keeps every byte it is given and decodes again
- * each time new input arrives, until the stream ends; then it hands the output out. Each call to
- * [setInput] while the stream is incomplete takes all of it ([needsInput] stays true until then),
- * and once the stream has ended, [remaining] is what was given past its end.
+ * It streams: each [inflate] decodes about as much as the caller asked for into a window that
+ * keeps the last 32 KiB for back-references, reading the array given to [setInput] in place.
+ * [remaining] is what was given and not read: past a finished stream, where the next data starts.
  */
 internal class KotlinZlibInflater {
-    private var input = ByteSink(1024)
-    private var fresh = false
-    private var output: ByteArray? = null
+    private val window = ByteSink(INITIAL_WINDOW)
+    private var raw = RawInflate(window)
+
+    // Where the bytes not handed out yet start in the window, and how far the checksum covers it.
     private var outPos = 0
-    private var streamEnd = 0
+    private var checked = 0
+    private var adler = 1
+    private var phase = HEADER
+
+    // Bytes given to setInput, less the ones a later setInput replaced unread.
+    private var given = 0L
     private var dictionary = false
 
     fun setInput(
@@ -44,8 +49,8 @@ internal class KotlinZlibInflater {
         offset: Int,
         length: Int,
     ) {
-        this.input.add(input, offset, length)
-        fresh = true
+        given += length - raw.remaining()
+        raw.setInput(input, offset, length)
     }
 
     fun inflate(
@@ -53,58 +58,80 @@ internal class KotlinZlibInflater {
         offset: Int,
         length: Int,
     ): Int {
-        if (output == null && fresh) decode()
-        val decoded = output ?: return 0
-        val n = minOf(length, decoded.size - outPos)
-        decoded.copyInto(out, offset, outPos, outPos + n)
+        if (outPos == window.size) decode(length)
+        val n = minOf(length, window.size - outPos)
+        window.bytes.copyInto(out, offset, outPos, outPos + n)
         outPos += n
         return n
     }
 
-    private fun decode() {
-        fresh = false
-        val bytes = input.bytes
-        val size = input.size
-        if (size < 2) return
-        val cmf = bytes[0].toInt() and 0xFF
-        val flg = bytes[1].toInt() and 0xFF
-        if (cmf and 0x0F != 8 || (cmf shl 8 or flg) % 31 != 0) throw ZlibDataFormatException("incorrect header check")
-        if (flg and 0x20 != 0) {
-            dictionary = true
-            return
-        }
-        val sink = ByteSink(size * 2)
-        val end =
-            try {
-                RawInflate(bytes, 2, size, sink).inflate()
-            } catch (e: RawInflate.Truncated) {
+    /** Decodes about [wanted] more bytes into the window, reading the header and trailer around them. */
+    private fun decode(wanted: Int) {
+        if (phase == HEADER) {
+            val header = raw.takeAligned(2) ?: return
+            val cmf = header[0].toInt() and 0xFF
+            val flg = header[1].toInt() and 0xFF
+            if (cmf and 0x0F != 8 || (cmf shl 8 or flg) % 31 != 0) throw ZlibDataFormatException("incorrect header check")
+            if (flg and 0x20 != 0) {
+                dictionary = true
+                phase = DONE
                 return
             }
-        if (end + 4 > size) return
-        if (KotlinCompression.intBigEndian(bytes, end) != adler32(sink.bytes, 0, sink.size)) throw ZlibDataFormatException("incorrect data check")
-        streamEnd = end + 4
-        output = sink.toByteArray()
+            phase = BODY
+        }
+        if (phase == BODY) {
+            // Everything was handed out: keep only what back-references can reach.
+            if (window.size > 2 * WINDOW) {
+                window.keepLast(WINDOW)
+                outPos = window.size
+                checked = window.size
+            }
+            // At least one byte, so a call for none still reads up to the stream's end and trailer.
+            val target = if (wanted > Int.MAX_VALUE - window.size - 1) Int.MAX_VALUE else window.size + maxOf(wanted, 1)
+            raw.inflate(target)
+            adler = adler32(window.bytes, checked, window.size - checked, adler)
+            checked = window.size
+            if (!raw.finished) return
+            phase = TRAILER
+        }
+        if (phase == TRAILER) {
+            val trailer = raw.takeAligned(4) ?: return
+            if (KotlinCompression.intBigEndian(trailer, 0) != adler) throw ZlibDataFormatException("incorrect data check")
+            phase = DONE
+        }
     }
 
-    fun finished(): Boolean = output.let { it != null && outPos == it.size }
+    fun finished(): Boolean = phase == DONE && !dictionary && outPos == window.size
 
     // While decoded output waits to be handed out, more input isn't what the caller lacks.
-    fun needsInput(): Boolean = output.let { if (it != null) outPos == it.size && remaining() == 0 else !fresh && !dictionary }
+    fun needsInput(): Boolean = !dictionary && outPos == window.size && raw.remaining() == 0
 
     fun needsDictionary(): Boolean = dictionary
 
-    fun bytesRead(): Long = if (output != null) streamEnd.toLong() else input.size.toLong()
+    fun bytesRead(): Long = given - raw.remaining()
 
-    fun remaining(): Int = if (output != null) input.size - streamEnd else 0
+    fun remaining(): Int = raw.remaining()
 
     fun reset() {
-        input = ByteSink(1024)
-        fresh = false
-        output = null
+        window.keepLast(0)
+        raw = RawInflate(window)
         outPos = 0
-        streamEnd = 0
+        checked = 0
+        adler = 1
+        phase = HEADER
+        given = 0
         dictionary = false
     }
 
     fun end() = reset()
+
+    private companion object {
+        const val WINDOW = 32 * 1024
+        const val INITIAL_WINDOW = 64 * 1024
+
+        const val HEADER = 0
+        const val BODY = 1
+        const val TRAILER = 2
+        const val DONE = 3
+    }
 }

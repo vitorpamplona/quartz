@@ -25,7 +25,7 @@ import com.vitorpamplona.quartz.utils.compression.KotlinCompression
 actual object GZip {
     actual fun compress(content: String): ByteArray = KotlinCompression.gzip(content.encodeToByteArray())
 
-    actual fun decompress(content: ByteArray): String = KotlinCompression.gunzip(content)!!.decodeToString()
+    actual fun decompress(content: ByteArray): String = (KotlinCompression.gunzip(content) ?: throw IllegalStateException("gzip output exceeds the largest array, 2 GiB")).decodeToString()
 
     actual fun decompress(
         content: ByteArray,

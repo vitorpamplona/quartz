@@ -59,5 +59,12 @@ internal class ByteSink(
         repeat(length) { bytes[size++] = bytes[from++] }
     }
 
+    /** Drops all but the last [n] bytes, moving them to the start. */
+    fun keepLast(n: Int) {
+        if (n >= size) return
+        bytes.copyInto(bytes, 0, size - n, size)
+        size = n
+    }
+
     fun toByteArray(): ByteArray = bytes.copyOf(size)
 }

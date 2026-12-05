@@ -133,6 +133,30 @@ class KotlinCompressionTest {
     }
 
     @Test
+    fun zlibInflaterKeepsWhatItHeldBackWhenTheCallerRefillsItsBuffer() {
+        val data = samples()[5]
+        val stream = KotlinCompression.zlibDeflate(data)
+        val inflater = KotlinZlibInflater()
+        // One buffer, refilled in place like GitPackReader's: a symbol cut at its end must survive.
+        val buf = ByteArray(7)
+        val out = ByteArray(data.size)
+        var got = 0
+        var fed = 0
+        while (!inflater.finished()) {
+            if (inflater.needsInput()) {
+                buf.fill(0x55)
+                val n = minOf(buf.size, stream.size - fed)
+                stream.copyInto(buf, 0, fed, fed + n)
+                inflater.setInput(buf, 0, n)
+                fed += n
+            }
+            got += inflater.inflate(out, got, out.size - got)
+        }
+        assertContentEquals(data, out)
+        assertEquals(stream.size.toLong(), inflater.bytesRead())
+    }
+
+    @Test
     fun limitsAndErrors() {
         val big = KotlinCompression.deflateRaw(ByteArray(1_000_000))
         assertNull(KotlinCompression.inflateRaw(big, maxBytes = 1000))

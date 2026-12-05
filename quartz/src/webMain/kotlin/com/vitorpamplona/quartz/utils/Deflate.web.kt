@@ -25,7 +25,7 @@ import com.vitorpamplona.quartz.utils.compression.KotlinCompression
 actual object Deflate {
     actual fun compress(input: ByteArray): ByteArray = KotlinCompression.deflateRaw(input)
 
-    actual fun decompress(input: ByteArray): ByteArray = KotlinCompression.inflateRaw(input)!!
+    actual fun decompress(input: ByteArray): ByteArray = KotlinCompression.inflateRaw(input) ?: throw IllegalStateException("DEFLATE output exceeds the largest array, 2 GiB")
 
     actual fun decompress(
         input: ByteArray,

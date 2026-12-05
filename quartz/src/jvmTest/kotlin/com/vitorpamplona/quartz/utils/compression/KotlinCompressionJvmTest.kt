@@ -28,6 +28,7 @@ import java.util.zip.Inflater
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 
 /** The pure-Kotlin codec against java.util.zip, both ways, on inputs of every shape. */
 class KotlinCompressionJvmTest {
@@ -100,6 +101,49 @@ class KotlinCompressionJvmTest {
             var got = 0
             while (!inflater.finished()) got += inflater.inflate(out, got, out.size - got)
             assertContentEquals(data, out)
+        }
+    }
+
+    @Test
+    fun streamsJavasZlibInPiecesOfAnySize() {
+        val random = Random(11)
+        val trailer = byteArrayOf(9, 8, 7, 6, 5)
+        for ((i, data) in inputs().withIndex()) {
+            val z = javaDeflate(data, listOf(0, 1, 6, 9)[i % 4], nowrap = false) + trailer
+            val inflater = KotlinZlibInflater()
+            val out = ByteArray(data.size)
+            var got = 0
+            var fed = 0
+            // Tiny pieces for the first inputs, then bigger ones; output in pieces of any size too.
+            val maxIn = if (i < 4) 3 else 70_000
+            while (!inflater.finished()) {
+                if (inflater.needsInput()) {
+                    val n = minOf(random.nextInt(1, maxIn + 1), z.size - fed)
+                    inflater.setInput(z, fed, n)
+                    fed += n
+                }
+                got += inflater.inflate(out, got, minOf(random.nextInt(1, 100_000), out.size - got))
+            }
+            assertContentEquals(data, out)
+            assertEquals((z.size - trailer.size).toLong(), inflater.bytesRead())
+            assertEquals(trailer.size, inflater.remaining() + (z.size - fed))
+        }
+    }
+
+    @Test
+    fun corruptStreamsFailWhereJavaFails() {
+        val random = Random(5)
+        repeat(3_000) {
+            val data = ByteArray(random.nextInt(1, 400)) { "abcdefgh"[random.nextInt(8)].code.toByte() }
+            val raw = javaDeflate(data, listOf(1, 6, 9)[it % 3], nowrap = true)
+            repeat(random.nextInt(1, 4)) { raw[random.nextInt(raw.size)] = random.nextInt().toByte() }
+            val java = runCatching { javaInflate(raw, nowrap = true) }.getOrNull()
+            val ours = runCatching { KotlinCompression.inflateRaw(raw) }.getOrNull()
+            if (java == null) {
+                assertEquals(null, ours, "decoded a stream java.util.zip rejects")
+            } else {
+                assertContentEquals(java, ours)
+            }
         }
     }
 }
