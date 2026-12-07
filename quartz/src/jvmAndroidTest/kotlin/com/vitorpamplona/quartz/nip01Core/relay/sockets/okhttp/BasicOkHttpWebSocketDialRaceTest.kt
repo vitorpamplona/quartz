@@ -64,27 +64,29 @@ class BasicOkHttpWebSocketDialRaceTest {
 
         private val acceptor =
             thread(isDaemon = true, name = "handshake-server") {
-                runCatching {
-                    while (true) {
-                        val s = server.accept()
-                        accepted.incrementAndGet()
-                        thread(isDaemon = true) {
-                            s.use {
-                                runCatching {
-                                    val input = s.getInputStream()
-                                    handshake(input, s.getOutputStream())
-                                    // Blocks until the client drops the TCP connection.
-                                    while (input.read() != -1) { }
-                                }
+                val _ =
+                    runCatching {
+                        while (true) {
+                            val s = server.accept()
+                            accepted.incrementAndGet()
+                            thread(isDaemon = true) {
+                                val _ =
+                                    s.use {
+                                        runCatching {
+                                            val input = s.getInputStream()
+                                            handshake(input, s.getOutputStream())
+                                            // Blocks until the client drops the TCP connection.
+                                            while (input.read() != -1) { }
+                                        }
+                                    }
+                                // However the connection ended, the handshake included: a dial
+                                // cancelled after the TCP connect but before its upgrade request went
+                                // out drops the connection mid-handshake, and that is the client
+                                // closing it too.
+                                closedByClient.countDown()
                             }
-                            // However the connection ended, the handshake included: a dial
-                            // cancelled after the TCP connect but before its upgrade request went
-                            // out drops the connection mid-handshake, and that is the client
-                            // closing it too.
-                            closedByClient.countDown()
                         }
                     }
-                }
             }
 
         private fun handshake(
@@ -111,7 +113,7 @@ class BasicOkHttpWebSocketDialRaceTest {
         }
 
         override fun close() {
-            runCatching { server.close() }
+            val _ = runCatching { server.close() }
             acceptor.interrupt()
         }
     }

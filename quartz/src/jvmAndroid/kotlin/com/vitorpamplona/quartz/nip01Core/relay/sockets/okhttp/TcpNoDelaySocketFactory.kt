@@ -60,7 +60,7 @@ object TcpNoDelaySocketFactory : SocketFactory() {
         try {
             block(s)
         } catch (t: Throwable) {
-            runCatching { s.close() }
+            val _ = runCatching { s.close() }
             throw t
         }
         return s

@@ -23,6 +23,8 @@ package com.vitorpamplona.quartz.nip01Core.relay.server
 import com.vitorpamplona.quartz.utils.cache.LargeCache
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * Tracks the live [RelaySession]s of one relay server and fires the
@@ -44,7 +46,7 @@ class ConnectionRegistry(
     /** Records [session] and fires [RelayServerListener.onConnect]. Returns it for chaining. */
     fun register(session: RelaySession): RelaySession {
         connections.put(session.id, session)
-        activeCount.addAndFetch(1L)
+        activeCount += 1L
         listener.onConnect(session.id)
         return session
     }
@@ -57,7 +59,7 @@ class ConnectionRegistry(
      */
     fun unregister(id: Long) {
         if (connections.remove(id) != null) {
-            activeCount.addAndFetch(-1L)
+            activeCount -= 1L
             listener.onDisconnect(id)
         }
     }

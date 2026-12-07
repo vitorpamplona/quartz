@@ -24,7 +24,7 @@ import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip60Cashu.bdhke.Bdhke
 import com.vitorpamplona.quartz.nip60Cashu.token.CashuProof
-import com.vitorpamplona.quartz.utils.secp256k1.Secp256k1
+import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -50,8 +50,8 @@ class ShortKeysetIdTest {
 
     private val amounts = listOf(1L, 2L, 4L, 8L, 16L)
     private val privKeys = amounts.associateWith { Bdhke.randomScalar() }
-    private val pubKeys = privKeys.mapValues { (_, k) -> Secp256k1.pubKeyCompress(Secp256k1.pubkeyCreate(k)).toHexKey() }
-    private val json = Json { ignoreUnknownKeys = true }
+    private val pubKeys = privKeys.mapValues { (_, k) -> Schnorr256k1.pubkeyCompress(Schnorr256k1.pubkeyCreate(k)!!)!!.toHexKey() }
+    private val jsonCodec = Json { ignoreUnknownKeys = true }
 
     private fun keyset(
         id: String,
@@ -73,38 +73,38 @@ class ShortKeysetIdTest {
             val path = url.substringAfter("mint.example.com")
             gets += path
             return when (path) {
-                "/v1/keysets" -> MintHttpResponse(200, json.encodeToString(KeysetListResponseDto.serializer(), KeysetListResponseDto(listed)))
+                "/v1/keysets" -> MintHttpResponse(200, jsonCodec.encodeToString(KeysetListResponseDto.serializer(), KeysetListResponseDto(listed)))
                 "/v1/keys" -> keys(fullId)
                 // The parameter is not NUT-01. Left in to show that nothing relies on it.
                 else -> if (path.startsWith("/v1/keys")) keys(fullId) else MintHttpResponse(404, "{}")
             }
         }
 
-        private fun keys(id: String): MintHttpResponse = MintHttpResponse(200, json.encodeToString(KeysResponseDto.serializer(), KeysResponseDto(listOf(KeysetDto(id = id, unit = "sat", keys = pubKeys.mapKeys { it.key.toString() })))))
+        private fun keys(id: String): MintHttpResponse = MintHttpResponse(200, jsonCodec.encodeToString(KeysResponseDto.serializer(), KeysResponseDto(listOf(KeysetDto(id = id, unit = "sat", keys = pubKeys.mapKeys { it.key.toString() })))))
 
         override suspend fun postJson(
             url: String,
-            body: String,
+            json: String,
         ): MintHttpResponse {
             val path = url.substringAfter("mint.example.com")
             val listedIds = listed.map { it.id }
             return when (path) {
                 "/v1/swap" -> {
-                    val request = json.decodeFromString(SwapRequestDto.serializer(), body)
+                    val request = jsonCodec.decodeFromString(SwapRequestDto.serializer(), json)
                     postedInputIds += request.inputs.map { it.id }
                     request.inputs.firstOrNull { it.id !in listedIds }?.let { return refused() }
                     val signatures =
                         request.outputs.map { out ->
                             BlindSignatureDto(amount = out.amount, id = out.id, cTick = Bdhke.sign(out.bTick.hexToByteArray(), privKeys.getValue(out.amount)).toHexKey())
                         }
-                    MintHttpResponse(200, json.encodeToString(SwapResponseDto.serializer(), SwapResponseDto(signatures)))
+                    MintHttpResponse(200, jsonCodec.encodeToString(SwapResponseDto.serializer(), SwapResponseDto(signatures)))
                 }
 
                 "/v1/melt/bolt11" -> {
-                    val request = json.decodeFromString(MeltBolt11RequestDto.serializer(), body)
+                    val request = jsonCodec.decodeFromString(MeltBolt11RequestDto.serializer(), json)
                     postedInputIds += request.inputs.map { it.id }
                     request.inputs.firstOrNull { it.id !in listedIds }?.let { return refused() }
-                    MintHttpResponse(200, json.encodeToString(MeltBolt11ResponseDto.serializer(), MeltBolt11ResponseDto(state = "PAID", paid = true)))
+                    MintHttpResponse(200, jsonCodec.encodeToString(MeltBolt11ResponseDto.serializer(), MeltBolt11ResponseDto(state = "PAID", paid = true)))
                 }
 
                 else -> MintHttpResponse(404, "{}")

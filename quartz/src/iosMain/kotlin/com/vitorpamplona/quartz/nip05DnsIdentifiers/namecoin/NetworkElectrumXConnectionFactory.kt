@@ -142,7 +142,7 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
                 is ElectrumXRoute.Socks5 -> createSocks5TcpParameters(server, configureTls)
                 ElectrumXRoute.Direct ->
                     if (server.useSsl) {
-                        nw_parameters_create_secure_tcp(configureTls) { _ -> Unit }
+                        nw_parameters_create_secure_tcp(configureTls) { _ -> }
                             ?: throw ElectrumXProtocolException("Could not create Network.framework parameters")
                     } else {
                         createCleartextTcpParameters()

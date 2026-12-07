@@ -56,7 +56,7 @@ class GitFileHistoryGitTest {
             val tip = commit(git, work, "src/f.txt", "zero\na\nB\nc\nd\n", "prepend zero")
             git.git(work, "push", "-q", "origin", "HEAD:main")
 
-            val files = GitHttpClient { git.client }.files
+            val files = GitHttpClient(OkHttpGitTransport { git.client }).files
             val history = runBlocking { files.history(url, tip, listOf("src", "f.txt")) }
             assertEquals(git.git(work, "log", "--format=%H", "--", "src/f.txt").lines(), history.map { it.commit.oid })
 

@@ -561,7 +561,9 @@ data class AuthorityResolver private constructor(
             for ((eid, head) in roster.heads) {
                 if (head.vsk != ControlEntityKind.GRANT.wire) continue
                 val member = RankedRosterContent.parseGrant(head.content)?.member ?: continue
-                if (grantCoordinateOrNull(communityId, member) == eid) grantHeads.getOrPut(member) { GrantHead(head.version, head.hashHex) }
+                if (grantCoordinateOrNull(communityId, member) == eid) {
+                    val _ = grantHeads.getOrPut(member) { GrantHead(head.version, head.hashHex) }
+                }
             }
             val heads = HashMap(roster.heads)
             if (banlistHead != null) heads[banlistHead.entityIdHex] = banlistHead

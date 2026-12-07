@@ -33,7 +33,7 @@ import com.vitorpamplona.quartz.utils.concurrent.ConcurrentMap
 import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * A [MessageDecoder] that skips the full JSON parse for EVENT frames whose
@@ -264,7 +264,7 @@ class CachingEventDecoder(
             }
             val cached = lookupOrKnown(eventId)
             if (cached != null) {
-                reused.incrementAndFetch()
+                reused += 1
                 return EventMessage(subIdOf(text, scan), cached)
             }
         }
@@ -284,9 +284,9 @@ class CachingEventDecoder(
                 val scrutiny = activeScrutiny(event.id)
                 if (scrutiny != null) return checkScrutinized(msg, relay, scrutiny)
             }
-            parsed.incrementAndFetch()
+            parsed += 1
             if (relay != null && anySuspect && suspects[relay] != null) {
-                verifiedHere.incrementAndFetch()
+                verifiedHere += 1
                 if (!event.verify()) {
                     forged(event, relay)
                     return null
@@ -340,7 +340,7 @@ class CachingEventDecoder(
         val entry = live.get(id) ?: previous.get(id)
         if (entry != null) return entry.event
         val known = knownEvents?.find(id) ?: return null
-        reusedKnown.incrementAndFetch()
+        reusedKnown += 1
         return known
     }
 
@@ -371,7 +371,7 @@ class CachingEventDecoder(
         scrutiny: IdScrutiny,
     ): Message? {
         if (scrutiny.badCopies >= MAX_FORGED_COPIES || scanSig(text)?.let { it in scrutiny.badSigs } == true) {
-            skipped.incrementAndFetch()
+            skipped += 1
             return null
         }
         val msg = fullParser.decode(text)
@@ -387,11 +387,11 @@ class CachingEventDecoder(
     ): Message? {
         val event = msg.event
         if (scrutiny.badCopies >= MAX_FORGED_COPIES || event.sig in scrutiny.badSigs) {
-            skipped.incrementAndFetch()
+            skipped += 1
             return null
         }
-        parsed.incrementAndFetch()
-        verifiedHere.incrementAndFetch()
+        parsed += 1
+        verifiedHere += 1
         if (event.verify()) {
             // Cache the valid copy before ending the scrutiny: in between, another relay's copy
             // would find neither, be parsed unverified, and could be cached in its place.
@@ -410,7 +410,7 @@ class CachingEventDecoder(
         event: Event,
         relay: NormalizedRelayUrl?,
     ) {
-        skipped.incrementAndFetch()
+        skipped += 1
         val idValid = event.verifyId()
         scrutinize(event.id, if (idValid) event.sig else null, relay, !idValid)
     }

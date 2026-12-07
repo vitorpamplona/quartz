@@ -133,7 +133,7 @@ class LiveSubscriptionFailureProbe {
                     .method(method, body)
                     .build(),
             ).execute()
-            .use { check(it.isSuccessful) { "toxiproxy $method $path: ${it.code} ${it.body?.string()}" } }
+            .use { check(it.isSuccessful) { "toxiproxy $method $path: ${it.code} ${it.body.string()}" } }
     }
 
     private fun setEnabled(
@@ -146,7 +146,7 @@ class LiveSubscriptionFailureProbe {
             toxi("POST", "/proxies/$proxy/toxics", """{"name":"hang_$it","type":"timeout","stream":"$it","attributes":{"timeout":0}}""")
         }
 
-    private fun unhang(proxy: String) = listOf("downstream", "upstream").forEach { runCatching { toxi("DELETE", "/proxies/$proxy/toxics/hang_$it") } }
+    private fun unhang(proxy: String) = listOf("downstream", "upstream").forEach { val _ = runCatching { toxi("DELETE", "/proxies/$proxy/toxics/hang_$it") } }
 
     private fun note(createdAt: Long = TimeUtils.now()) = signer.sign<Event>(createdAt, 1, emptyArray(), "failure probe ${RandomInstance.randomChars(8)}")
 
@@ -262,7 +262,7 @@ class LiveSubscriptionFailureProbe {
                     val after = note()
                     val oldWrap = wrap(TimeUtils.now() - TimeUtils.ONE_DAY, subs.me)
                     val backdated = note(caughtUp - 30)
-                    val published = listOf(after, oldWrap, backdated).map { pub.publish(it, t.direct!!) }
+                    val published = listOf(after, oldWrap, backdated).map { pub.publish(it, t.direct) }
                     r.check("publish during the cut: note, wrap backdated a day, note backdated before the resume point ($published)", published.all { it })
                     delay(2_000)
                     setEnabled(t.name, true)
@@ -273,7 +273,7 @@ class LiveSubscriptionFailureProbe {
                     r.check("no further REQ once settled (${counts(s)})", settles(s))
                     r.check("subscribeEvents still open", subs.eEnd.get() == null)
                 } finally {
-                    runCatching { setEnabled(t.name, true) }
+                    val _ = runCatching { setEnabled(t.name, true) }
                     subs.close()
                     if (s.recorder.notices.isNotEmpty()) r.notes += "CLOSED/NOTICE: ${s.recorder.notices.take(4)}"
                 }
@@ -419,7 +419,7 @@ class LiveSubscriptionFailureProbe {
                 r.notes += "REQs (dynamic, list) after each of 4 reconnects: $perReconnect"
                 r.check("re-sent on reconnects until 3 refusals, then no more", perReconnect.last().all { it == 3 })
             } finally {
-                runCatching { setEnabled(t.name, true) }
+                val _ = runCatching { setEnabled(t.name, true) }
                 subs.close()
             }
         }
@@ -447,7 +447,7 @@ class LiveSubscriptionFailureProbe {
                     r.check("publish", pub.publish(n, t.direct ?: t.proxied))
                     r.check("both receive", waitUntil(10_000) { dEvents.any { it.id == n.id } && fList.get().any { it.id == n.id } })
                 } finally {
-                    runCatching { setEnabled(t.name, true) }
+                    val _ = runCatching { setEnabled(t.name, true) }
                     fJob.cancel()
                     dynamic.close()
                 }

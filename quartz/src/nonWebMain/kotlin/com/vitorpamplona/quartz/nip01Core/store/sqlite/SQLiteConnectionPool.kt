@@ -162,13 +162,13 @@ class SQLiteConnectionPool(
             }
             readerChannel.close()
         }
-        readers.forEach { runCatching { it.close() } }
+        readers.forEach { val _ = runCatching { it.close() } }
 
         while (!writerMutex.tryLock()) {
             // An in-flight writer block is finishing; wait it out.
         }
         try {
-            runCatching { writer.close() }
+            val _ = runCatching { writer.close() }
         } finally {
             // Release so a straggler lands on the closed connection's
             // managed "connection is closed" exception instead of

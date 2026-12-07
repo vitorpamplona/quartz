@@ -51,7 +51,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.decrementAndFetch
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.coroutines.coroutineContext
 import kotlin.math.min
 
@@ -296,13 +296,13 @@ suspend fun INostrClient.negentropySync(
                                     },
                                     keepHaves = onHaveIds != null,
                                     pace = pace,
-                                    onWindow = { windows.incrementAndFetch() },
+                                    onWindow = { windows += 1 },
                                     onPeerCap = { peerCap = it },
                                     // Only accumulate here; progress is reported from the
                                     // single consumer loop below so the user callback is never
                                     // invoked from two coroutines at once.
-                                    onNeed = { need.addAndFetch(it) },
-                                    onSkipped = { skipped.addAndFetch(it) },
+                                    onNeed = { need += it },
+                                    onSkipped = { skipped += it },
                                     wantId = wantId,
                                     deliver = { events.send(it) },
                                 )
@@ -585,7 +585,7 @@ suspend fun INostrClient.negentropySyncOrFetch(
                 // already reconciled cleanly walked again over REQ, which on a
                 // large corpus is the entire cost negentropy was there to save.
                 onUnreconcilableWindow = { window ->
-                    pagedWindows.incrementAndFetch()
+                    pagedWindows += 1
                     val pageTimeoutMs = if (idleTimeoutMs > 0) idleTimeoutMs else DEFAULT_DOWNLOAD_IDLE_MS
                     fetchAllPages(relay, listOf(window), pageTimeoutMs) { event ->
                         if (accept(event)) onProgress?.invoke(delivered, delivered)
@@ -923,7 +923,7 @@ internal suspend fun reconcileWindows(
         // Never more pieces than there are seconds to give them.
         val n = pieces.toLong().coerceIn(2L, minOf(span, MAX_SPLIT_FANOUT.toLong())).toInt()
         val step = span / n
-        remaining.addAndFetch(n - 1)
+        remaining += n - 1
         var start = lo
         repeat(n) { i ->
             val last = i == n - 1
@@ -958,7 +958,7 @@ internal suspend fun reconcileWindows(
             splitInto(pendingWindow, lo, hi)
             return
         }
-        remaining.addAndFetch(inside.size)
+        remaining += inside.size
         var start = lo
         for (cut in inside) {
             pending.send(pendingWindow.copy(since = start, until = cut))
@@ -1248,9 +1248,9 @@ suspend fun INostrClient.negentropyReconcile(
             batchSize = batchSize,
             reconcileConcurrency = reconcileConcurrency,
             targetWindow = targetWindow,
-            onWindow = { windows.incrementAndFetch() },
-            onNeed = { need.addAndFetch(it) },
-            onHave = { have.addAndFetch(it) },
+            onWindow = { windows += 1 },
+            onNeed = { need += it },
+            onHave = { have += it },
             onPeerCap = { peerCap = it },
             onUnreconcilableWindow = onUnreconcilableWindow,
             sendNeedBatch = onNeedIds,

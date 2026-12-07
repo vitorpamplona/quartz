@@ -26,6 +26,7 @@ import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicArray
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.minusAssign
 
 /**
  * A chained hash table with **lock-free reads** and **striped-lock writes** — the shape
@@ -247,7 +248,7 @@ internal class StripedHashMap<K, V> {
             }
 
             current.storeAt(index, rebuilt)
-            entryCount.fetchAndAdd(-1)
+            entryCount -= 1
             removed = target.value
         }
         return removed

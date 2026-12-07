@@ -402,9 +402,9 @@ class ElectrumXClient(
                         certFingerprint = certFingerprint,
                     )
                 } finally {
-                    runCatching { writer.close() }
-                    runCatching { reader.close() }
-                    runCatching { socket.close() }
+                    val _ = runCatching { writer.close() }
+                    val _ = runCatching { reader.close() }
+                    val _ = runCatching { socket.close() }
                 }
             } catch (e: java.net.ConnectException) {
                 ServerTestResult(
@@ -547,7 +547,7 @@ class ElectrumXClient(
                         .joinToString(":") { "%02X".format(it) }
                 CapturedPeerCert("-----BEGIN CERTIFICATE-----\n$encoded-----END CERTIFICATE-----", fingerprint)
             } finally {
-                runCatching { sslSocket.close() }
+                val _ = runCatching { sslSocket.close() }
             }
         }.getOrNull()
 
@@ -649,9 +649,9 @@ class ElectrumXClient(
                 result
             }
         } finally {
-            runCatching { writer.close() }
-            runCatching { reader.close() }
-            runCatching { socket.close() }
+            val _ = runCatching { writer.close() }
+            val _ = runCatching { reader.close() }
+            val _ = runCatching { socket.close() }
         }
     }
 
@@ -1200,12 +1200,14 @@ class ElectrumXClient(
 
         fun register(s: Socket) {
             socket.set(s)
-            if (closed) runCatching { s.close() }
+            if (closed) {
+                val _ = runCatching { s.close() }
+            }
         }
 
         fun close() {
             closed = true
-            socket.get()?.let { runCatching { it.close() } }
+            val _ = socket.get()?.let { runCatching { it.close() } }
         }
     }
 

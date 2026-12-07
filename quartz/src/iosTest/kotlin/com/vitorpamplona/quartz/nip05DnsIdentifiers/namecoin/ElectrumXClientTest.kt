@@ -101,7 +101,7 @@ class ElectrumXClientTest {
                 }
 
             assertTrue(error.lastError is ElectrumXProtocolException)
-            assertTrue(error.lastError?.message?.contains("timed out") == true)
+            assertTrue(error.lastError.message?.contains("timed out") == true)
         }
 
     @Test

@@ -80,7 +80,7 @@ class GitProtocolV2Test {
         // commit + root tree, blobs filtered out
         val commit = objects["7fd1a60b01f91b314f59955a4e4d4e80d8edf11d"]
         assertNotNull(commit)
-        assertEquals(GitObjectType.COMMIT, commit!!.type)
+        assertEquals(GitObjectType.COMMIT, commit.type)
 
         val rootTreeOid = GitObjectParser.parseCommitTree(commit.data)
         assertEquals("b4eecafa9be2f2006ce1b709d6857b07069b4608", rootTreeOid)
@@ -102,7 +102,7 @@ class GitProtocolV2Test {
         val objects = Packfile.parse(pack)
         val blob = objects["980a0d5f19a64b4b30a87d4206aade58726b60e3"]
         assertNotNull(blob)
-        assertEquals(GitObjectType.BLOB, blob!!.type)
+        assertEquals(GitObjectType.BLOB, blob.type)
         assertEquals("Hello World!\n", blob.data.decodeToString())
     }
 }

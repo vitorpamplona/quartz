@@ -220,9 +220,9 @@ class Nip5fSocketSignerTest {
                         .client.isNew,
                 )
                 assertNotNull(stored, "a new client gets a secret with its first login")
-                assertTrue(stored!!.length >= 32)
+                assertTrue(stored.length >= 32)
                 assertEquals(
-                    Nip5fSession.idOf(stored!!),
+                    Nip5fSession.idOf(stored),
                     host.loginRequests
                         .single()
                         .client.id,

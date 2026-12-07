@@ -33,6 +33,7 @@ import com.vitorpamplona.quartz.nip77Negentropy.NegentropySettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
@@ -51,6 +52,7 @@ import kotlin.test.assertTrue
  * did not count against the per-connection cap, so an OPEN/MSG/CLOSE loop queued scans without
  * bound.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class NegSessionLifecycleTest {
     private class Frames : SessionSink {
         val messages = mutableListOf<Message>()

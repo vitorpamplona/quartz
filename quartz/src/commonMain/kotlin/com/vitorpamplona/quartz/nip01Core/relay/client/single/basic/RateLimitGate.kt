@@ -441,7 +441,7 @@ class RateLimitGate(
 
     private fun closeQuietly(subId: String) {
         try {
-            send(CloseCmd(subId))
+            val _ = send(CloseCmd(subId))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -120,7 +120,7 @@ class ResumePolicyCostBenchmark {
                 Triple("onEvent, live, newer (moves the point)", ::liveNewer, "event"),
                 Triple("resume() of 3 filters, 300 authors (per REQ)", ::reqResume, "REQ"),
             )
-        repeat(3) { cases.forEach { it.second() } }
+        repeat(3) { cases.forEach { val _ = it.second() } }
         val samples = cases.map { mutableListOf<Pair<Double, Double>>() }
         repeat(11) { cases.forEachIndexed { i, c -> samples[i] += c.second() } }
         println("BENCH CaughtUpResume alone, median of 11")

@@ -90,7 +90,7 @@ class SeedModule : IModule {
     fun hasher(db: SQLiteConnection): TagNameValueHasher {
         hasherCache.load()?.let { return it }
         val fresh = TagNameValueHasher(getSeed(db))
-        hasherCache.compareAndSet(null, fresh)
+        val _ = hasherCache.compareAndSet(null, fresh)
         return hasherCache.load() ?: fresh
     }
 }

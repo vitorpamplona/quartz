@@ -192,7 +192,7 @@ class DeterministicSecretFactory(
         count: Int,
     ): SecretReservation {
         require(count > 0) { "Must request at least one secret" }
-        seedProvider() ?: return SecretReservation(keysetId, null)
+        if (seedProvider() == null) return SecretReservation(keysetId, null)
         return SecretReservation(keysetId, reserveCounters(keysetId, count))
     }
 

@@ -58,7 +58,7 @@ class Bip39MnemonicsTest {
 
     @Test
     fun referenceTests() {
-        tests.getValue("english").jsonArray.map {
+        tests.getValue("english").jsonArray.forEach {
             val vector = it.jsonArray
             val raw = vector[0].jsonPrimitive.content
             val mnemonics = vector[1].jsonPrimitive.content
@@ -114,7 +114,7 @@ class Bip39MnemonicsTest {
                 // wrong word
                 "gravity machine north sort system female filter attitude volume fold club stay feature office ecology stable narrow fig",
             )
-        invalidMnemonics.map {
+        invalidMnemonics.forEach {
             try {
                 Bip39Mnemonics.validate(it)
                 fail()

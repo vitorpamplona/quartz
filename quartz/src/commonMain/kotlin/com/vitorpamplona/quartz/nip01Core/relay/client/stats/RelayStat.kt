@@ -26,7 +26,7 @@ import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * Every field is atomic: every relay's receive coroutine and every thread that sends write them at
@@ -88,7 +88,7 @@ class RelayStat(
     }
 
     fun newError(error: String?) {
-        errors.incrementAndFetch()
+        errors += 1
 
         val debugMessage =
             ErrorDebugMessage(
@@ -99,26 +99,26 @@ class RelayStat(
     }
 
     fun addBytesReceived(bytesUsedInMemory: Int) {
-        received.addAndFetch(bytesUsedInMemory)
+        received += bytesUsedInMemory
     }
 
     fun addBytesSent(bytesUsedInMemory: Int) {
-        sent.addAndFetch(bytesUsedInMemory)
+        sent += bytesUsedInMemory
     }
 
     fun newConnection() {
-        tentatives.incrementAndFetch()
+        tentatives += 1
     }
 
     fun connectionCompleted() {
-        completed.incrementAndFetch()
+        completed += 1
     }
 
     fun newSpam(
         link1: String,
         link2: String,
     ) {
-        spam.incrementAndFetch()
+        spam += 1
 
         val debugMessage = SpamDebugMessage(link1, link2)
 

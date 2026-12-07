@@ -43,6 +43,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
@@ -341,7 +342,7 @@ class NegentropyStoreSync(
                             launch {
                                 for (batch in needBatches) {
                                     for (event in client.fetchAll(relay, Filter(ids = batch), config.idleTimeoutMs)) {
-                                        if (store.verifyAndInsert(event)) downloaded.addAndFetch(1)
+                                        if (store.verifyAndInsert(event)) downloaded += 1
                                     }
                                 }
                             }
@@ -388,7 +389,7 @@ class NegentropyStoreSync(
                 if (config.pageFallback && config.down) {
                     pageError =
                         try {
-                            downloaded.addAndFetch(pageDownload(relay, filter))
+                            downloaded += pageDownload(relay, filter)
                             null
                         } catch (pe: CancellationException) {
                             throw pe
@@ -459,7 +460,7 @@ class NegentropyStoreSync(
 
         suspend fun send(ids: List<HexKey>) {
             if (outOfTime()) {
-                skipped.addAndFetch(ids.size)
+                skipped += ids.size
                 return
             }
             // Fetch just the residual haves from the store (not the whole matched set).
@@ -467,24 +468,24 @@ class NegentropyStoreSync(
             if (config.uploadWindow <= 0) {
                 for ((i, event) in events.withIndex()) {
                     if (outOfTime()) {
-                        skipped.addAndFetch(events.size - i)
+                        skipped += events.size - i
                         return
                     }
-                    if (client.publishAndConfirm(event, setOf(relay), config.publishTimeoutSecs)) accepted.addAndFetch(1)
+                    if (client.publishAndConfirm(event, setOf(relay), config.publishTimeoutSecs)) accepted += 1
                 }
             } else {
                 val answered = AtomicInt(0)
                 val stream =
                     suspend {
                         client.publishStream(relay, events.asFlow(), config.uploadWindow, config.idleTimeoutMs) { _, result ->
-                            if (!result.isTransportFailure) answered.addAndFetch(1)
-                            if (result.accepted) accepted.addAndFetch(1)
+                            if (!result.isTransportFailure) answered += 1
+                            if (result.accepted) accepted += 1
                         }
                     }
                 val outcome = if (deadline == null) stream() else withTimeoutOrNull(-deadline.elapsedNow()) { stream() }
                 if (outcome == null || outcome.stalled) {
                     stopped = true
-                    skipped.addAndFetch(events.size - answered.load())
+                    skipped += events.size - answered.load()
                 }
             }
         }
@@ -508,7 +509,7 @@ class NegentropyStoreSync(
             val inserter =
                 launch {
                     for (event in events) {
-                        if (store.verifyAndInsert(event)) stored.addAndFetch(1)
+                        if (store.verifyAndInsert(event)) stored += 1
                     }
                 }
             try {

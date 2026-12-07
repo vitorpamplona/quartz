@@ -145,7 +145,7 @@ class RelayMonitor(
      * belong to the caller. Call [flush] inside your own timeout first.
      */
     override fun close() {
-        runCatching { client.removeConnectionListener(observer) }
+        val _ = runCatching { client.removeConnectionListener(observer) }
     }
 
     companion object {

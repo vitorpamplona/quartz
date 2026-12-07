@@ -73,15 +73,15 @@ class HedgedElectrumXClientTest {
                         // SocketException is fine too — the client closed.
                     }
                     clientGone.countDown()
-                    runCatching { conn.close() }
+                    val _ = runCatching { conn.close() }
                 } catch (_: Exception) {
                     // Server socket closed before a client connected.
                 }
             }
 
         override fun close() {
-            runCatching { serverSocket.close() }
-            runCatching { t.join(2_000) }
+            val _ = runCatching { serverSocket.close() }
+            val _ = runCatching { t.join(2_000) }
         }
     }
 
@@ -100,8 +100,8 @@ class HedgedElectrumXClientTest {
             }
 
         override fun close() {
-            runCatching { serverSocket.close() }
-            runCatching { t.join(2_000) }
+            val _ = runCatching { serverSocket.close() }
+            val _ = runCatching { t.join(2_000) }
         }
     }
 
@@ -153,8 +153,8 @@ class HedgedElectrumXClientTest {
             }
 
         override fun close() {
-            runCatching { serverSocket.close() }
-            runCatching { t.join(2_000) }
+            val _ = runCatching { serverSocket.close() }
+            val _ = runCatching { t.join(2_000) }
         }
 
         companion object {

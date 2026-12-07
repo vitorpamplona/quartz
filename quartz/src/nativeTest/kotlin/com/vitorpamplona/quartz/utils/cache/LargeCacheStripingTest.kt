@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.utils.cache
 
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.native.concurrent.ObsoleteWorkersApi
 import kotlin.native.concurrent.TransferMode
 import kotlin.native.concurrent.Worker
@@ -88,7 +89,7 @@ class LargeCacheStripingTest {
             workers.mapIndexed { id, worker ->
                 worker.execute(TransferMode.SAFE, { Triple(job, id, ready to go) }) { (block, workerId, gates) ->
                     val (readyGate, goGate) = gates
-                    readyGate.fetchAndAdd(1)
+                    readyGate += 1
                     while (goGate.load() == 0) { }
                     block(workerId)
                 }

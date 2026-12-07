@@ -24,7 +24,7 @@ import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip60Cashu.bdhke.Bdhke
 import com.vitorpamplona.quartz.nip60Cashu.token.CashuProof
-import com.vitorpamplona.quartz.utils.secp256k1.Secp256k1
+import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,7 +36,7 @@ import org.junit.Test
 class DleqFailuresTest {
     private val keysetId = "00ad268c4d1f5826"
     private val mintKey = Bdhke.randomScalar()
-    private val mintPubHex = Secp256k1.pubKeyCompress(Secp256k1.pubkeyCreate(mintKey)).toHexKey()
+    private val mintPubHex = Schnorr256k1.pubkeyCompress(Schnorr256k1.pubkeyCreate(mintKey)!!)!!.toHexKey()
 
     /** Answers `/v1/keys` with every keyset it is given, all under [mintPubHex]. */
     private inner class KeysOnlyMint(

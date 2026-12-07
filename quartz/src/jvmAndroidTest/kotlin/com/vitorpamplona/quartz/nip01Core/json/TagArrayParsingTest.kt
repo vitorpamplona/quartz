@@ -40,7 +40,7 @@ class TagArrayParsingTest {
         parse: (String) -> Any = OptimizedJsonMapper::fromJson,
     ) {
         try {
-            parse(json)
+            val _ = parse(json)
         } catch (e: Exception) {
             return
         }

@@ -55,7 +55,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -86,7 +86,7 @@ class NostrSignerRemoteMultiPeerDecryptTest {
             request: BunkerRequest,
         ): Boolean {
             if (request is BunkerRequestNip44Decrypt) {
-                decrypts.incrementAndFetch()
+                decrypts += 1
                 return allowDecrypt
             }
             return true

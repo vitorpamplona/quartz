@@ -31,7 +31,7 @@ object AppGraph {
     val collector =
         EventCollector(client) { event, _ ->
             scope.launch {
-                runCatching { db.insert(event) }
+                val _ = runCatching { db.insert(event) }
             }
         }
 
@@ -45,7 +45,7 @@ object AppGraph {
         scope.launch {
             while (isActive) {
                 delay(15.minutes)
-                runCatching { db.deleteExpiredEvents() }
+                val _ = runCatching { db.deleteExpiredEvents() }
             }
         }
     }

@@ -103,7 +103,7 @@ class LiveNegentropyIndexStoreTest {
 
             // An older one loses to the stored row and must not disturb
             // the index (the store rejects it).
-            runCatching { store.insert(event(3, kind = 0, createdAt = 50, pubKey = pubkey(7))) }
+            val _ = runCatching { store.insert(event(3, kind = 0, createdAt = 50, pubKey = pubkey(7))) }
             assertIndexMatchesScan(store)
 
             store.close()

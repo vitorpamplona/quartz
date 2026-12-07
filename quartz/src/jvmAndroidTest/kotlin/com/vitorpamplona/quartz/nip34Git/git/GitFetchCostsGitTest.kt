@@ -29,6 +29,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
@@ -66,7 +67,7 @@ class GitFetchCostsGitTest {
                                 ?.request(request)
                                 ?.build() ?: chain.proceed(request)
                         val bytes = response.body.bytes()
-                        val pack = runCatching { GitUploadPackV2.extractPack(PktLineCodec.parse(bytes)) }.getOrNull()
+                        val pack = runCatching { GitUploadPack.extractPack(PktLines.parse(bytes)) }.getOrNull()
                         if (pack != null) objects += readUInt32(pack, 8)
                         response.newBuilder().body(bytes.toResponseBody(response.body.contentType())).build()
                     },
@@ -166,7 +167,7 @@ class GitFetchCostsGitTest {
 
             // What the whole-window fetch used to bring.
             val counting = Counting(git)
-            val transport = GitSmartHttpTransport({ counting.client })
+            val transport = GitSmartHttpTransport(OkHttpGitTransport { counting.client })
             runBlocking {
                 val caps = transport.fetchCapabilities(url)
                 Packfile.parse(transport.fetchPack(url, caps, listOf(tip), deepen = GitFileHistory.DEFAULT_DEPTH, filter = "blob:none"))
@@ -224,12 +225,13 @@ class GitFetchCostsGitTest {
             .code(200)
             .message("")
             .body(
-                PktLineCodec
-                    .build {
-                        write(PktLineCodec.dataLine("packfile\n"))
-                        write(PktLineCodec.dataLine(byteArrayOf(1) + pack))
-                        write(PktLineCodec.FLUSH)
-                    }.toResponseBody("application/x-git-upload-pack-result".toMediaType()),
+                ByteArrayOutputStream()
+                    .apply {
+                        write(PktLines.dataLine("packfile\n"))
+                        write(PktLines.dataLine(byteArrayOf(1) + pack))
+                        write(PktLines.FLUSH)
+                    }.toByteArray()
+                    .toResponseBody("application/x-git-upload-pack-result".toMediaType()),
             ).build()
 
     private fun errResponse(): Response =
@@ -240,8 +242,9 @@ class GitFetchCostsGitTest {
             .code(200)
             .message("")
             .body(
-                PktLineCodec
-                    .build { write(PktLineCodec.dataLine("ERR upload-pack: not our ref\n")) }
+                ByteArrayOutputStream()
+                    .apply { write(PktLines.dataLine("ERR upload-pack: not our ref\n")) }
+                    .toByteArray()
                     .toResponseBody("application/x-git-upload-pack-result".toMediaType()),
             ).build()
 
@@ -264,7 +267,7 @@ class GitFetchCostsGitTest {
 
             for (refusal in listOf({ errResponse() }, { packfileResponse(emptyPack()) })) {
                 val counting = Counting(git) { body -> if (isTreeWant(body)) refusal() else null }
-                val files = GitFileHistory(GitSmartHttpTransport({ counting.client }))
+                val files = GitFileHistory(GitSmartHttpTransport(OkHttpGitTransport { counting.client }))
                 val history = runBlocking { files.history(url, tip, deepPath) }
                 assertEquals(expected, history.map { it.commit.oid })
                 assertTrue(counting.fetches.any { it.contains("filter blob:none") && it.contains("deepen") })
@@ -298,7 +301,7 @@ class GitFetchCostsGitTest {
             val oidOf = { path: String -> git.git(work, "rev-parse", "HEAD:$path") }
 
             val counting = Counting(git)
-            val snapshot = runBlocking { GitHttpClient { counting.client }.open(url) }
+            val snapshot = runBlocking { GitHttpClient(OkHttpGitTransport { counting.client }).open(url) }
             counting.reset()
             var total = -1
             val matches = runBlocking { snapshot.searchContents("needle", maxFileBytes = 20_000, onProgress = { _, all -> total = all }) }

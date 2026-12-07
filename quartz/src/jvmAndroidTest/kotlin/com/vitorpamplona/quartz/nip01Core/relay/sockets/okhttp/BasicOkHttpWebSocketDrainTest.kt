@@ -64,17 +64,18 @@ class BasicOkHttpWebSocketDrainTest {
 
         private val thread =
             thread(isDaemon = true, name = "burst-relay") {
-                runCatching {
-                    val s = server.accept()
-                    socket = s
-                    val output = s.getOutputStream()
-                    handshake(s.getInputStream(), output)
-                    repeat(count) { i -> textFrame(output, "[\"NOTICE\",\"m$i\"]") }
-                    output.flush()
-                    if (holdOpen) released.await(10, TimeUnit.SECONDS)
-                    s.close()
-                    hungUp.countDown()
-                }
+                val _ =
+                    runCatching {
+                        val s = server.accept()
+                        socket = s
+                        val output = s.getOutputStream()
+                        handshake(s.getInputStream(), output)
+                        repeat(count) { i -> textFrame(output, "[\"NOTICE\",\"m$i\"]") }
+                        output.flush()
+                        if (holdOpen) released.await(10, TimeUnit.SECONDS)
+                        s.close()
+                        hungUp.countDown()
+                    }
             }
 
         private fun handshake(
@@ -122,8 +123,8 @@ class BasicOkHttpWebSocketDrainTest {
 
         override fun close() {
             released.countDown()
-            runCatching { socket?.close() }
-            runCatching { server.close() }
+            val _ = runCatching { socket?.close() }
+            val _ = runCatching { server.close() }
             thread.join(2_000)
         }
     }

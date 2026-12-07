@@ -233,7 +233,7 @@ object ConcordChannelKeyring {
             if (key == null || epoch == null || !HEX64.matches(key)) return
             val k = key.lowercase()
             if (current != null && current.key.equals(k, ignoreCase = true) && current.epoch == epoch) return
-            out.getOrPut(epoch to k) { HistoricalChannelKey(k, epoch) }
+            val _ = out.getOrPut(epoch to k) { HistoricalChannelKey(k, epoch) }
         }
         current?.extras?.get(PRIORS)?.let { priors ->
             for (p in (priors as? JsonArray).orEmpty()) {

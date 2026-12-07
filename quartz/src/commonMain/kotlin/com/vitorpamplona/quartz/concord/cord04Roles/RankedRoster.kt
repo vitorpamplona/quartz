@@ -520,7 +520,7 @@ object RankedRoster {
                     if (cur == null || d.version > list[cur].version || (d.version == list[cur].version && d.id < list[cur].id)) deletion = j
                 }
                 if (deletion != null) {
-                    nextHeads[eid] = list[deletion!!].e
+                    nextHeads[eid] = list[deletion].e
                     continue
                 }
                 if (picked == null) continue

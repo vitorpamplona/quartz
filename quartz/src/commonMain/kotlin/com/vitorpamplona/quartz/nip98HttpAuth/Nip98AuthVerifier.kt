@@ -152,7 +152,7 @@ class Nip98AuthVerifier(
             while (seen.size > MAX_REPLAY_ENTRIES) {
                 val eldest = seen.keys.iterator()
                 if (!eldest.hasNext()) break
-                eldest.next()
+                val _ = eldest.next()
                 eldest.remove()
             }
         }

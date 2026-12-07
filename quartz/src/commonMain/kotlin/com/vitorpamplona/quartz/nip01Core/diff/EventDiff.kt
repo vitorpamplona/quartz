@@ -77,9 +77,9 @@ class ListDiff<T>(
             same: (T, T) -> Boolean = { a, b -> a == b },
         ): ListDiff<T> {
             val olderByKey = LinkedHashMap<K, T>(older.size)
-            older.forEach { olderByKey.getOrPut(key(it)) { it } }
+            older.forEach { val _ = olderByKey.getOrPut(key(it)) { it } }
             val newerByKey = LinkedHashMap<K, T>(newer.size)
-            newer.forEach { newerByKey.getOrPut(key(it)) { it } }
+            newer.forEach { val _ = newerByKey.getOrPut(key(it)) { it } }
 
             val removed = mutableListOf<T>()
             val changed = mutableListOf<ItemChange<T>>()

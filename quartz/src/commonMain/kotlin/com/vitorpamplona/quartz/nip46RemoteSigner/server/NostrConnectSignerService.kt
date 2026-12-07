@@ -196,7 +196,7 @@ class NostrConnectSignerService(
             window.rollIfExpired(now, windowSeconds)
             if (windows.size > maxAuthors) {
                 windows.iterator().let {
-                    it.next()
+                    val _ = it.next()
                     it.remove()
                 }
             }
@@ -304,7 +304,7 @@ class NostrConnectSignerService(
                 if (!seen.add(event.id)) continue // same request already handled (arrived on another relay)
                 if (seen.size > seenCap) {
                     seen.iterator().let {
-                        it.next()
+                        val _ = it.next()
                         it.remove()
                     }
                 }
@@ -334,7 +334,7 @@ class NostrConnectSignerService(
                             knownPaired.add(event.pubKey)
                             if (knownPaired.size > maxKnownPairedAuthors) {
                                 knownPaired.iterator().let {
-                                    it.next()
+                                    val _ = it.next()
                                     it.remove()
                                 }
                             }

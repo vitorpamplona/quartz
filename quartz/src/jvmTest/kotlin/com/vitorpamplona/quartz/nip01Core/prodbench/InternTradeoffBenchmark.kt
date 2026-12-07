@@ -149,7 +149,7 @@ class InternTradeoffBenchmark {
             label: String,
             op: (String, Int) -> String,
         ) {
-            repeat(2) { i -> (0 until 5_000).forEach { eventStrings(it).forEachIndexed { idx, s -> op(s, idx) } } }
+            repeat(2) { i -> (0 until 5_000).forEach { eventStrings(it).forEachIndexed { idx, s -> val _ = op(s, idx) } } }
             val t0 = System.nanoTime()
             var n = 0
             (0 until EVENTS).forEach { i -> eventStrings(i).forEachIndexed { idx, s -> if (op(s, idx) !== s) n++ } }

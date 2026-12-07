@@ -21,13 +21,17 @@
 package com.vitorpamplona.quartz
 
 import com.vitorpamplona.quartz.utils.GZip
+import kotlin.js.ExperimentalWasmJsInterop
 
+@OptIn(ExperimentalWasmJsInterop::class)
 private fun testResourcesRoot(): String? = js("process.env.TEST_RESOURCES_ROOT")
 
 // Kotlin/Wasm emits an ES module, which has no `require`: getBuiltinModule loads fs there.
+@OptIn(ExperimentalWasmJsInterop::class)
 private fun fileExists(path: String): Boolean = js("process.getBuiltinModule('fs').existsSync(path)")
 
 // latin1 maps each byte to one char, 0 to 255.
+@OptIn(ExperimentalWasmJsInterop::class)
 private fun readLatin1(path: String): String = js("process.getBuiltinModule('fs').readFileSync(path, 'latin1')")
 
 /** Reads under `TEST_RESOURCES_ROOT`, which quartz/build.gradle.kts exports onto the Node test tasks. */

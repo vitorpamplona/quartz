@@ -36,8 +36,8 @@ import kotlinx.coroutines.withContext
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.decrementAndFetch
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
@@ -84,7 +84,7 @@ class PoWMiner(
 
     private fun flushHashes() {
         if (unflushed > 0) {
-            hashesDone.addAndFetch(unflushed)
+            hashesDone += unflushed
             unflushed = 0
         }
     }
@@ -245,11 +245,11 @@ class PoWMiner(
             refreshCreatedAt: (() -> Long)?,
             hashMode: PoWHashMode,
         ): EventTemplate<T> {
-            runningSearches.incrementAndFetch()
+            runningSearches += 1
             try {
                 return searchSpace(template, pubKey, desiredPoW, isActive, noncePrefix, refreshCreatedAt, hashMode)
             } finally {
-                runningSearches.decrementAndFetch()
+                runningSearches -= 1
             }
         }
 

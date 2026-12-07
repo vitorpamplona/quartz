@@ -141,7 +141,7 @@ object ConcordChannelAccess {
         for (t in tags) {
             if (certs.size >= MAX_BLOBS_RECEIVED) break
             if (t.size == 3 && t[0] == TAG_CERT && RankedRosterContent.isHex64(t[1]) && t[2].length == 128 && t[2].all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) {
-                certs.getOrPut(t[1].lowercase()) { t[2].lowercase() }
+                val _ = certs.getOrPut(t[1].lowercase()) { t[2].lowercase() }
             }
         }
         val mint =

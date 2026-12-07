@@ -64,7 +64,7 @@ class GitHttpAuthTest {
                             },
                         )
                     }.build()
-            runBlocking { GitHttpClient({ wrapped }, auth).open(url) }
+            runBlocking { GitHttpClient(OkHttpGitTransport { wrapped }, auth).open(url) }
 
             assertTrue(seen.size >= 2)
             assertEquals(1, seen.distinct().size, "one event serves every request")

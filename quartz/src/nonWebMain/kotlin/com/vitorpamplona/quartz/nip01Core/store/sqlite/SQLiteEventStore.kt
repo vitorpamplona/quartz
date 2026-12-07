@@ -650,8 +650,8 @@ class SQLiteEventStore(
             // savepoint frame so the next iteration's BEGIN works.
             // Both calls are individually try/catch'd because a failed
             // ROLLBACK shouldn't mask the original cause.
-            runCatching { db.execSQL("ROLLBACK TRANSACTION TO SAVEPOINT $sp") }
-            runCatching { db.execSQL("RELEASE SAVEPOINT $sp") }
+            val _ = runCatching { db.execSQL("ROLLBACK TRANSACTION TO SAVEPOINT $sp") }
+            val _ = runCatching { db.execSQL("RELEASE SAVEPOINT $sp") }
             classifyRowError(e, event, db)
         }
     }

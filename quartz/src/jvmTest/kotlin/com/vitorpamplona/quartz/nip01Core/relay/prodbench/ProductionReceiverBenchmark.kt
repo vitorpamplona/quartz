@@ -470,7 +470,7 @@ class ProductionReceiverBenchmark {
         if (frames.isEmpty()) return
         println("\n=== OFFLINE: single-thread JSON parse of ${frames.size} captured frames ===")
         // warmup
-        repeat(2) { frames.forEach { runCatching { OptimizedJsonMapper.fromJsonToMessage(it) } } }
+        repeat(2) { frames.forEach { val _ = runCatching { OptimizedJsonMapper.fromJsonToMessage(it) } } }
         val start = System.nanoTime()
         var parsed = 0
         frames.forEach { if (runCatching { OptimizedJsonMapper.fromJsonToMessage(it) }.isSuccess) parsed++ }

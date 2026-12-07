@@ -100,7 +100,7 @@ internal class LoopbackElectrumXFixture(
                     val configureTls: nw_parameters_configure_protocol_block_t = { options ->
                         sec_protocol_options_set_local_identity(options, tlsIdentity)
                     }
-                    nw_parameters_create_secure_tcp(configureTls) { _ -> Unit }
+                    nw_parameters_create_secure_tcp(configureTls) { _ -> }
                 }
                 else ->
                     createSocks5TlsParameters(tlsIdentity) { host, port ->

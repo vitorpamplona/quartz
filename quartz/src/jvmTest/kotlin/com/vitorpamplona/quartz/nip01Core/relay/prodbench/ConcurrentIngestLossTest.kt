@@ -108,7 +108,7 @@ class ConcurrentIngestLossTest {
             val bgJob =
                 launch(Dispatchers.Default) {
                     while (bgRunning.get()) {
-                        runCatching { store.ftsCatchUp() }
+                        val _ = runCatching { store.ftsCatchUp() }
                         delay(2)
                     }
                 }

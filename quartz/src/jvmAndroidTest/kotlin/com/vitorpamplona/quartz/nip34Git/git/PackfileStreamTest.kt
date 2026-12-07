@@ -39,6 +39,8 @@ class PackfileStreamTest {
         val skipped: MutableList<Pair<String?, GitPackSkip>> = ArrayList(),
     )
 
+    // Exercises the deprecated jvmAndroid facades (PackfileStream, PktLineCodec, GitUploadPackV2) until 3.0.0 removes them.
+    @Suppress("DEPRECATION")
     private fun read(
         pack: ByteArray,
         maxObjectBytes: Long = Long.MAX_VALUE,
@@ -286,6 +288,8 @@ class PackfileStreamTest {
     }
 
     @Test
+    // Exercises the deprecated jvmAndroid facades (PackfileStream, PktLineCodec, GitUploadPackV2) until 3.0.0 removes them.
+    @Suppress("DEPRECATION")
     fun demuxesSidebandAsItArrives() {
         val blob = GitObjectWriter.blob("streamed\n".encodeToByteArray())
         val pack = PackfileWriter.write(listOf(blob))
@@ -308,6 +312,8 @@ class PackfileStreamTest {
     }
 
     @Test
+    // Exercises the deprecated jvmAndroid facades (PackfileStream, PktLineCodec, GitUploadPackV2) until 3.0.0 removes them.
+    @Suppress("DEPRECATION")
     fun serverErrorsSurfaceFromTheStream() {
         val refused = PktLineCodec.build { write(PktLineCodec.dataLine("ERR upload-pack: not our ref abc\n")) }
         val error = assertFailsWith<GitHttpException> { GitUploadPackV2.packStream(ByteArrayInputStream(refused)).read() }

@@ -112,7 +112,7 @@ class StatementCachingConnection(
         while (iterator.hasNext()) {
             val (sql, pool) = iterator.next()
             if (sql == keep || pool.any { it.checkedOut }) continue
-            pool.forEach { runCatching { it.finalizeStatement() } }
+            pool.forEach { val _ = runCatching { it.finalizeStatement() } }
             cachedCount -= pool.size
             iterator.remove()
             if (cachedCount < maxCachedStatements) return true
@@ -121,7 +121,7 @@ class StatementCachingConnection(
     }
 
     override fun close() {
-        cache.values.forEach { pool -> pool.forEach { runCatching { it.finalizeStatement() } } }
+        cache.values.forEach { pool -> pool.forEach { val _ = runCatching { it.finalizeStatement() } } }
         cache.clear()
         cachedCount = 0
         delegate.close()
@@ -140,7 +140,7 @@ class StatementCachingConnection(
          * locked`.
          */
         override fun close() {
-            runCatching { delegate.reset() }
+            val _ = runCatching { delegate.reset() }
             checkedOut = false
         }
 
