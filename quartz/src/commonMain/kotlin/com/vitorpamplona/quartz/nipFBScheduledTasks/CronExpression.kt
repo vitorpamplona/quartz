@@ -236,18 +236,25 @@ class CronExpression private constructor(
                 val range = slash[0]
                 val (from, to) =
                     when {
-                        range == "*" -> min to max
+                        range == "*" -> {
+                            min to max
+                        }
+
                         '-' in range -> {
                             val ends = range.split('-')
                             if (ends.size != 2 || !number.matches(ends[0]) || !number.matches(ends[1])) return null
                             ends[0].toInt() to ends[1].toInt()
                         }
+
                         number.matches(range) -> {
                             // `a/n` isn't in the subset: a step needs `*` or a range.
                             if (slash.size == 2) return null
                             range.toInt() to range.toInt()
                         }
-                        else -> return null
+
+                        else -> {
+                            return null
+                        }
                     }
                 if (from < min || to > max || from > to) return null
                 for (v in from..to step step) set[v] = true

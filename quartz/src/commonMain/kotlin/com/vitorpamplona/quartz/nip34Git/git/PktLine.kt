@@ -92,14 +92,17 @@ object PktLines {
                     result.add(PktLine.Flush)
                     i += 4
                 }
+
                 1 -> {
                     result.add(PktLine.Delim)
                     i += 4
                 }
+
                 2 -> {
                     result.add(PktLine.ResponseEnd)
                     i += 4
                 }
+
                 else -> {
                     require(len >= 4) { "invalid pkt-line length $len at offset $i" }
                     val end = i + len
@@ -122,9 +125,18 @@ object PktLines {
         if (got == 0) return null
         if (got < 4) throw EofException("truncated pkt-line length")
         return when (val len = parseHex4(prefix, 0)) {
-            0 -> PktLine.Flush
-            1 -> PktLine.Delim
-            2 -> PktLine.ResponseEnd
+            0 -> {
+                PktLine.Flush
+            }
+
+            1 -> {
+                PktLine.Delim
+            }
+
+            2 -> {
+                PktLine.ResponseEnd
+            }
+
             else -> {
                 require(len >= 4) { "invalid pkt-line length $len" }
                 val payload = ByteArray(len - 4)

@@ -213,11 +213,15 @@ class CvmTransport(
             relays.publish(outbound(request))
 
             return when (timeoutMode) {
-                TimeoutMode.IDLE -> awaitResponse(inbound, signer, request.id, message.id, timeoutMs, onNotification)
-                TimeoutMode.TOTAL ->
+                TimeoutMode.IDLE -> {
+                    awaitResponse(inbound, signer, request.id, message.id, timeoutMs, onNotification)
+                }
+
+                TimeoutMode.TOTAL -> {
                     withTimeout(timeoutMs) {
                         awaitResponse(inbound, signer, request.id, message.id, Long.MAX_VALUE, onNotification)
                     }
+                }
             }
         } finally {
             subscription.close()
@@ -284,26 +288,30 @@ class CvmTransport(
                 }
 
             when (decoded) {
-                is JsonRpcNotification -> onNotification(decoded)?.let { return it }
+                is JsonRpcNotification -> {
+                    onNotification(decoded)?.let { return it }
+                }
 
                 // Correlate on both layers: the `e` tag ties the response to our
                 // request event, and the JSON-RPC id ties it to our call. The tag
                 // is required: ContextVM responses carry it, and an id alone is
                 // only unique within a session.
-                is JsonRpcSuccess ->
+                is JsonRpcSuccess -> {
                     if (matches(wrapped, requestEventId, decoded.id, requestId)) return decoded
+                }
 
                 // A null id (the peer could not read our request's) still ends the call, but only
                 // when the `e` tag ties it to our request event: otherwise any failure the peer sent
                 // about anything would end whatever call happened to be open.
-                is JsonRpcFailure ->
+                is JsonRpcFailure -> {
                     if (decoded.id == null) {
                         if (repliesTo(wrapped, requestEventId)) return decoded
                     } else if (matches(wrapped, requestEventId, decoded.id, requestId)) {
                         return decoded
                     }
+                }
 
-                else -> Unit
+                else -> {}
             }
         }
     }

@@ -372,6 +372,7 @@ object RankedRoster {
                         if (r.roleId == null || !r.roleId.equals(eid, ignoreCase = true)) continue
                         roles.getOrPut(eid) { ArrayList() }.add(Cand(Kind.HISTORY, e, author, grantHex))
                     }
+
                     "13" -> {
                         if (!e.isMarked) continue
                         if (eid == everyoneHex) {
@@ -386,14 +387,17 @@ object RankedRoster {
                                 val role = RankedRole(r.roleId, r.name, r.rank, ranks[r.rank] ?: BENEATH_EVERY_ROLE, r.permissions, r.color, r.display, r.mentionable)
                                 roles.getOrPut(eid) { ArrayList() }.add(Cand(Kind.LIVE, e, author, grantHex, role = role))
                             }
+
                             is RankedRosterContent.ParsedRole.Deleted -> {
                                 if (r.roleId != eid) continue
                                 val role = RankedRole(eid, "", "", BENEATH_EVERY_ROLE, ConcordPermissions.NONE, 0, false, false)
                                 roles.getOrPut(eid) { ArrayList() }.add(Cand(Kind.DELETED, e, author, grantHex, role = role))
                             }
+
                             null -> {}
                         }
                     }
+
                     "16" -> {
                         if (!e.isMarked) continue
                         val t = RankedRosterContent.parseTenure(e.content) ?: continue
@@ -403,6 +407,7 @@ object RankedRoster {
                         val entries = t.sealed.mapNotNull { s -> ranks[s.rank]?.let { SealedStanding(it, s.permissions, s.heads.toSet()) } }
                         tenures.getOrPut(eid) { ArrayList() }.add(Cand(Kind.LIVE, e, author, grantHex, tenureMember = t.member, tenure = entries))
                     }
+
                     else -> {
                         val g = RankedRosterContent.parseGrant(e.content) ?: continue
                         if (ConcordKeyDerivation.grantCoordinate(communityId, g.member.hexToByteArray()).toHexKey() != eid) continue
@@ -469,14 +474,19 @@ object RankedRoster {
                     val ok =
                         when {
                             c.tenure == null -> false
+
                             ah in excluded && !listed -> false
+
                             c.tenureMember == ah || c.tenureMember == owner -> false
+
                             ah != owner &&
                                 !c.tenure.all { entry ->
                                     val support = supportFor(ah, c, entry.position)
                                     support.has(ConcordPermissions.MANAGE_ROLES) && (entry.permissions minus support).isEmpty()
                                 } -> false
+
                             !listed && c.e.authorityCitation != null && !citationOk(citeHeads, owner, c) -> false
+
                             else -> true
                         }
                     if (ok) Judged(null) else null

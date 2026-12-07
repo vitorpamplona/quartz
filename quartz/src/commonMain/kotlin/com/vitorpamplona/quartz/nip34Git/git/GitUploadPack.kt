@@ -98,9 +98,18 @@ object GitUploadPack {
             val key = if (eq >= 0) text.substring(0, eq) else text
             val value = if (eq >= 0) text.substring(eq + 1) else ""
             when (key) {
-                "agent" -> agent = value
-                "object-format" -> if (value.isNotBlank()) objectFormat = value.trim()
-                "ls-refs" -> supportsLsRefs = true
+                "agent" -> {
+                    agent = value
+                }
+
+                "object-format" -> {
+                    if (value.isNotBlank()) objectFormat = value.trim()
+                }
+
+                "ls-refs" -> {
+                    supportsLsRefs = true
+                }
+
                 "fetch" -> {
                     hadFetch = true
                     fetchFeatures =
@@ -141,9 +150,17 @@ object GitUploadPack {
         var inPack = false
         for (line in lines) {
             when (line) {
-                is PktLine.Flush -> if (inPack) break
-                is PktLine.Delim -> {} // section separator
-                is PktLine.ResponseEnd -> if (inPack) break
+                is PktLine.Flush -> {
+                    if (inPack) break
+                }
+
+                is PktLine.Delim -> {}
+
+                // section separator
+                is PktLine.ResponseEnd -> {
+                    if (inPack) break
+                }
+
                 is PktLine.Data -> {
                     if (!inPack) {
                         val text = line.text()
@@ -154,9 +171,17 @@ object GitUploadPack {
                     val payload = line.payload
                     if (payload.isEmpty()) continue
                     when (payload[0].toInt() and 0xFF) {
-                        1 -> pack.write(payload, 1, payload.size - 1) // pack data
-                        2 -> {} // progress
-                        3 -> errors.append(payload.decodeToString(1, payload.size)) // fatal
+                        1 -> {
+                            pack.write(payload, 1, payload.size - 1)
+                        }
+
+                        // pack data
+                        2 -> {}
+
+                        // progress
+                        3 -> {
+                            errors.append(payload.decodeToString(1, payload.size))
+                        } // fatal
                     }
                 }
             }
@@ -187,12 +212,16 @@ object GitUploadPack {
             started = true
             while (true) {
                 when (val line = PktLines.read(response)) {
-                    null, is PktLine.ResponseEnd -> throw GitHttpException("empty packfile in fetch response")
+                    null, is PktLine.ResponseEnd -> {
+                        throw GitHttpException("empty packfile in fetch response")
+                    }
+
                     is PktLine.Data -> {
                         val text = line.text()
                         if (text == "packfile") return
                         if (text.startsWith("ERR ")) throw GitHttpException("git server error: ${text.removePrefix("ERR ")}")
                     }
+
                     else -> {} // flush or delim between sections
                 }
             }
@@ -203,8 +232,12 @@ object GitUploadPack {
             if (!started) start()
             while (!finished) {
                 when (val line = PktLines.read(response)) {
-                    null, is PktLine.Flush, is PktLine.ResponseEnd -> finished = true
+                    null, is PktLine.Flush, is PktLine.ResponseEnd -> {
+                        finished = true
+                    }
+
                     is PktLine.Delim -> {}
+
                     is PktLine.Data -> {
                         val payload = line.payload
                         if (payload.isEmpty()) continue
@@ -214,8 +247,13 @@ object GitUploadPack {
                                 pos = 1
                                 if (pos < frame.size) return true
                             }
-                            2 -> {} // progress
-                            3 -> throw GitHttpException("git server error: ${payload.decodeToString(1, payload.size)}")
+
+                            2 -> {}
+
+                            // progress
+                            3 -> {
+                                throw GitHttpException("git server error: ${payload.decodeToString(1, payload.size)}")
+                            }
                         }
                     }
                 }

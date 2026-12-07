@@ -129,11 +129,15 @@ internal fun KiteReader.requiredBoolean(): Boolean {
             literal("true", "")
             true
         }
+
         'f' -> {
             literal("false", "")
             false
         }
-        else -> fail("expected true or false")
+
+        else -> {
+            fail("expected true or false")
+        }
     }
 }
 
@@ -145,8 +149,14 @@ internal fun KiteReader.requiredBoolean(): Boolean {
 internal fun KiteReader.optionalText(): String {
     if (!nextElement()) return ""
     return when (s[i]) {
-        '"' -> readString()
-        '{', '[' -> fail("expected a string")
+        '"' -> {
+            readString()
+        }
+
+        '{', '[' -> {
+            fail("expected a string")
+        }
+
         else -> {
             skipValue(1)
             ""
@@ -161,11 +171,15 @@ internal fun KiteReader.optionalText(): String {
 internal fun KiteReader.optionalParams(): String? {
     if (!nextElement()) return null
     return when (s[i]) {
-        '"' -> readString()
+        '"' -> {
+            readString()
+        }
+
         '-', in '0'..'9' -> {
             val start = i
             if (scanNumber()) null else s.substring(start, i)
         }
+
         else -> {
             skipValue(1)
             null
@@ -374,11 +388,16 @@ private fun KiteReader.nodeAsInt(): Int =
             if (!INTEGER_TEXT.matches(text)) fail("expected an integer")
             text.removePrefix("+").toIntOrNull() ?: fail("number out of range of int")
         }
+
         't' -> {
             literal("true", "")
             1
         }
-        '-', in '0'..'9' -> nodeNumberAsInt()
+
+        '-', in '0'..'9' -> {
+            nodeNumberAsInt()
+        }
+
         else -> {
             skipValue(2)
             0
@@ -388,16 +407,21 @@ private fun KiteReader.nodeAsInt(): Int =
 /** Any value as `JsonNode.asBoolean()`: booleans, non-zero integers, "true"/"false" strings; false for the rest. */
 private fun KiteReader.nodeAsBoolean(): Boolean =
     when (s[i]) {
-        '"' -> readString().trim() == "true"
+        '"' -> {
+            readString().trim() == "true"
+        }
+
         't' -> {
             literal("true", "")
             true
         }
+
         '-', in '0'..'9' -> {
             val start = i
             if (scanNumber()) fail("expected an integer or a boolean")
             s.substring(start, i).any { it in '1'..'9' }
         }
+
         else -> {
             skipValue(2)
             false
@@ -407,15 +431,28 @@ private fun KiteReader.nodeAsBoolean(): Boolean =
 /** Any value as `JsonNode.asText()`: strings as they are, scalars by their text, containers as "". */
 private fun KiteReader.nodeAsText(): String =
     when (s[i]) {
-        '"' -> readString()
-        't' -> literal("true", "true")
-        'f' -> literal("false", "false")
-        'n' -> literal("null", "null")
+        '"' -> {
+            readString()
+        }
+
+        't' -> {
+            literal("true", "true")
+        }
+
+        'f' -> {
+            literal("false", "false")
+        }
+
+        'n' -> {
+            literal("null", "null")
+        }
+
         '-', in '0'..'9' -> {
             val start = i
             if (scanNumber()) fail("expected an integer")
             canonicalInteger(s.substring(start, i))
         }
+
         else -> {
             skipValue(2)
             ""
@@ -429,10 +466,12 @@ private fun KiteReader.typedBoolean(): Boolean? =
             literal("true", "")
             true
         }
+
         'f' -> {
             literal("false", "")
             false
         }
+
         else -> {
             skipValue(2)
             null

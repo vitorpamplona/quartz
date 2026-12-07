@@ -305,12 +305,18 @@ class LiveEventStore(
         fun openIfNothingHeld(): Boolean =
             holdLock.locked {
                 when {
-                    gate != HOLDING -> true
+                    gate != HOLDING -> {
+                        true
+                    }
+
                     held == null -> {
                         gate = OPEN
                         true
                     }
-                    else -> false
+
+                    else -> {
+                        false
+                    }
                 }
             }
 

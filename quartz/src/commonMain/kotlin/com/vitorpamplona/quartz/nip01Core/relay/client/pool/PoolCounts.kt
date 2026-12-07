@@ -165,6 +165,7 @@ class PoolCounts {
     ) {
         when (cmd) {
             is CountCmd -> liveState(cmd.queryId)?.onQuery(relay, cmd.filters)
+
             // NostrClient routes every CLOSE through both registries, so the vast
             // majority of these ids are REQ subs this class has never heard of.
             is CloseCmd -> liveState(cmd.subId)?.onCloseQuery(relay)

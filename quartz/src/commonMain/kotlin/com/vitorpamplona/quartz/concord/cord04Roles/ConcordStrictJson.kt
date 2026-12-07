@@ -146,8 +146,14 @@ internal object ConcordStrictJson {
                         if (hadRepeat) repeated.add(o)
                         return o
                     }
-                    ',' -> continue
-                    else -> fail()
+
+                    ',' -> {
+                        continue
+                    }
+
+                    else -> {
+                        fail()
+                    }
                 }
             }
         }
@@ -180,18 +186,45 @@ internal object ConcordStrictJson {
                 if (pos >= text.length) fail()
                 val c = text[pos++]
                 when {
-                    c == '"' -> break
+                    c == '"' -> {
+                        break
+                    }
+
                     c == '\\' -> {
                         if (pos >= text.length) fail()
                         when (text[pos++]) {
-                            '"' -> sb.append('"')
-                            '\\' -> sb.append('\\')
-                            '/' -> sb.append('/')
-                            'b' -> sb.append('\b')
-                            'f' -> sb.append('\u000C')
-                            'n' -> sb.append('\n')
-                            'r' -> sb.append('\r')
-                            't' -> sb.append('\t')
+                            '"' -> {
+                                sb.append('"')
+                            }
+
+                            '\\' -> {
+                                sb.append('\\')
+                            }
+
+                            '/' -> {
+                                sb.append('/')
+                            }
+
+                            'b' -> {
+                                sb.append('\b')
+                            }
+
+                            'f' -> {
+                                sb.append('\u000C')
+                            }
+
+                            'n' -> {
+                                sb.append('\n')
+                            }
+
+                            'r' -> {
+                                sb.append('\r')
+                            }
+
+                            't' -> {
+                                sb.append('\t')
+                            }
+
                             'u' -> {
                                 if (pos + 4 > text.length) fail()
                                 var code = 0
@@ -201,11 +234,20 @@ internal object ConcordStrictJson {
                                 pos += 4
                                 sb.append(code.toChar())
                             }
-                            else -> fail()
+
+                            else -> {
+                                fail()
+                            }
                         }
                     }
-                    c.code < 0x20 -> fail()
-                    else -> sb.append(c)
+
+                    c.code < 0x20 -> {
+                        fail()
+                    }
+
+                    else -> {
+                        sb.append(c)
+                    }
                 }
             }
             val s = sb.toString()

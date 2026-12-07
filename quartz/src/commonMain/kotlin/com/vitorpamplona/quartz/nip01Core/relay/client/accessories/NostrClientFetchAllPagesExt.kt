@@ -491,13 +491,19 @@ internal suspend fun walkEachFilter(
 private fun PagedFetchResult.End.severity(): Int =
     when (this) {
         PagedFetchResult.End.DRAINED -> 0
+
         // A search walk always ends here, so it ranks below a met limit, as it did when one walk
         // carried them all: a limit-bounded walk beside a search still reports LIMIT_REACHED.
         PagedFetchResult.End.UNPAGEABLE -> 1
+
         PagedFetchResult.End.LIMIT_REACHED -> 2
+
         PagedFetchResult.End.IDLE -> 3
+
         PagedFetchResult.End.CLOSED -> 4
+
         PagedFetchResult.End.AUTH_REQUIRED -> 5
+
         PagedFetchResult.End.CANNOT_CONNECT -> 6
     }
 
@@ -1212,16 +1218,22 @@ internal suspend fun INostrClient.walkPages(
                                 !eoseHints.hasHint(EoseMessage.HINT_FINISH) &&
                                 (shortPagesInARow >= 2 || (shortPagesInARow >= 1 && contradictsBoundary))
                         }
+
                         // After shrinking pages, or when the relay says outright that it is
                         // throttling (damus.bostr.online, measured: a CLOSED `read bandwidth budget
                         // exhausted ... (retry in 30ms)` that the walk took as its end).
-                        PageSignal.CLOSED -> shortPagesInARow >= 1 || refusal?.let(::isThrottleMessage) == true
+                        PageSignal.CLOSED -> {
+                            shortPagesInARow >= 1 || refusal?.let(::isThrottleMessage) == true
+                        }
+
                         // A page with no answer at all (no event, EOSE or CLOSED) is not re-asked:
                         // each ask costs a whole idle window, and a dead relay is silent too. The
                         // silent pages measured mid-walk (REQ #2 on yabu.me, yestr.me, no.str.cr,
                         // ...) were the walk's own doing, a connection the pool dropped between
                         // pages, and went away with that (0 in 300+ walks since).
-                        else -> false
+                        else -> {
+                            false
+                        }
                     }
                 // A CLOSED that stated a back-off longer than the page could wait is not re-asked
                 // on the walk's own schedule: the relay said when, and the caller retries later.

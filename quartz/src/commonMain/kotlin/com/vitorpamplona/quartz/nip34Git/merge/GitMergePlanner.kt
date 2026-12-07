@@ -296,12 +296,14 @@ class GitMergePlanner(
                     if (oldPath == null || entry == null) return failed
                     changes[oldPath] = null
                 }
+
                 GitFileChange.ADD -> {
                     if (newPath == null || builder.entryAt(treeOid, newPath) != null) return failed
                     val text = LineMerge.apply("", file) ?: return failed
                     val blob = builder.keep(GitObjectWriter.blob(text.encodeToByteArray()))
                     changes[newPath] = GitTreeEntry(file.newMode ?: "100644", newPath.last(), blob.oid)
                 }
+
                 GitFileChange.MODIFY, GitFileChange.RENAME -> {
                     val from = oldPath ?: newPath ?: return failed
                     val to = newPath ?: from

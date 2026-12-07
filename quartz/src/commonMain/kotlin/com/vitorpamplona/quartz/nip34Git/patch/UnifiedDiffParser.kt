@@ -181,12 +181,20 @@ object UnifiedDiffParser {
                     change = GitFileChange.ADD
                     newMode = modeOf(line.removePrefix("new file mode"))
                 }
+
                 line.startsWith("deleted file mode") -> {
                     change = GitFileChange.DELETE
                     oldMode = modeOf(line.removePrefix("deleted file mode"))
                 }
-                line.startsWith("old mode ") -> oldMode = modeOf(line.removePrefix("old mode "))
-                line.startsWith("new mode ") -> newMode = modeOf(line.removePrefix("new mode "))
+
+                line.startsWith("old mode ") -> {
+                    oldMode = modeOf(line.removePrefix("old mode "))
+                }
+
+                line.startsWith("new mode ") -> {
+                    newMode = modeOf(line.removePrefix("new mode "))
+                }
+
                 // `index abc..def 100644`: the mode of a file whose mode did not change.
                 line.startsWith("index ") -> {
                     val mode = line.removePrefix("index ").substringAfter(' ', "").let(::modeOf)
@@ -195,17 +203,28 @@ object UnifiedDiffParser {
                         if (newMode == null) newMode = mode
                     }
                 }
+
                 line.startsWith("rename from ") -> {
                     change = GitFileChange.RENAME
                     oldPath = line.removePrefix("rename from ").trim()
                 }
+
                 line.startsWith("rename to ") -> {
                     change = GitFileChange.RENAME
                     newPath = line.removePrefix("rename to ").trim()
                 }
-                line.startsWith("--- ") -> oldPath = resolveSidePath(line.removePrefix("--- "), oldPath)
-                line.startsWith("+++ ") -> newPath = resolveSidePath(line.removePrefix("+++ "), newPath)
-                line.startsWith("Binary files") || line.startsWith("GIT binary patch") -> isBinary = true
+
+                line.startsWith("--- ") -> {
+                    oldPath = resolveSidePath(line.removePrefix("--- "), oldPath)
+                }
+
+                line.startsWith("+++ ") -> {
+                    newPath = resolveSidePath(line.removePrefix("+++ "), newPath)
+                }
+
+                line.startsWith("Binary files") || line.startsWith("GIT binary patch") -> {
+                    isBinary = true
+                }
             }
             i++
         }
@@ -256,12 +275,17 @@ object UnifiedDiffParser {
                         newNo++
                         remainingNew--
                     }
+
                     line.startsWith("-") -> {
                         hunkLines.add(GitDiffLine(GitDiffLineType.DELETE, line.substring(1), oldNo, null))
                         oldNo++
                         remainingOld--
                     }
-                    line.startsWith("\\") -> markMissingNewline(hunkLines, missingNewline)
+
+                    line.startsWith("\\") -> {
+                        markMissingNewline(hunkLines, missingNewline)
+                    }
+
                     else -> {
                         val text = if (line.startsWith(" ")) line.substring(1) else line
                         hunkLines.add(GitDiffLine(GitDiffLineType.CONTEXT, text, oldNo, newNo))
@@ -289,12 +313,19 @@ object UnifiedDiffParser {
         missingNewline: BooleanArray,
     ) {
         when (hunkLines.lastOrNull()?.type) {
-            GitDiffLineType.DELETE -> missingNewline[0] = true
-            GitDiffLineType.ADD -> missingNewline[1] = true
+            GitDiffLineType.DELETE -> {
+                missingNewline[0] = true
+            }
+
+            GitDiffLineType.ADD -> {
+                missingNewline[1] = true
+            }
+
             GitDiffLineType.CONTEXT -> {
                 missingNewline[0] = true
                 missingNewline[1] = true
             }
+
             null -> {}
         }
     }
@@ -321,6 +352,7 @@ object UnifiedDiffParser {
                     oldStart = v.substringBefore(',').toIntOrNull() ?: 0
                     oldLen = if (',' in v) v.substringAfter(',').toIntOrNull() ?: 1 else 1
                 }
+
                 token.startsWith("+") -> {
                     val v = token.removePrefix("+")
                     newStart = v.substringBefore(',').toIntOrNull() ?: 0

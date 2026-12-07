@@ -94,11 +94,21 @@ class LostAnswerRecoveryTest {
         override suspend fun get(url: String): MintHttpResponse {
             val keys = (0..20).joinToString(",") { "\"${1L shl it}\":\"$pubKeyHex\"" }
             return when {
-                url.endsWith("/v1/keysets") -> MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","active":true,"input_fee_ppk":0}]}""")
-                url.endsWith("/v1/keys") -> MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","keys":{$keys}}]}""")
-                url.contains("/v1/mint/quote/bolt11/") ->
+                url.endsWith("/v1/keysets") -> {
+                    MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","active":true,"input_fee_ppk":0}]}""")
+                }
+
+                url.endsWith("/v1/keys") -> {
+                    MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","keys":{$keys}}]}""")
+                }
+
+                url.contains("/v1/mint/quote/bolt11/") -> {
                     MintHttpResponse(200, """{"quote":"q1","request":"lnbc1","state":"${if (quoteIssued) "ISSUED" else "PAID"}"}""")
-                else -> MintHttpResponse(404, "{}")
+                }
+
+                else -> {
+                    MintHttpResponse(404, "{}")
+                }
             }
         }
 

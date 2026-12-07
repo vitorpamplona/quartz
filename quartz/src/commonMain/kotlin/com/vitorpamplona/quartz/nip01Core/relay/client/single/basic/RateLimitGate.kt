@@ -247,8 +247,14 @@ class RateLimitGate(
         val admitted =
             lock.withLock {
                 when (cmd) {
-                    is ReqCmd -> counts.remove(key)
-                    is CountCmd -> counts.add(key)
+                    is ReqCmd -> {
+                        counts.remove(key)
+                    }
+
+                    is CountCmd -> {
+                        counts.add(key)
+                    }
+
                     else -> {}
                 }
                 val lane = lanes[type] ?: return@withLock true
@@ -270,14 +276,18 @@ class RateLimitGate(
     /** Reads every message from the relay, before anyone else does. */
     fun onIncoming(msg: Message) {
         when (msg) {
-            is OkMessage -> answered(EventCmd.LABEL, msg.eventId, msg.success, msg.message, msg.retryAfterMs)
+            is OkMessage -> {
+                answered(EventCmd.LABEL, msg.eventId, msg.success, msg.message, msg.retryAfterMs)
+            }
 
             is ClosedMessage -> {
                 val type = lock.withLock { if (counts.remove(msg.subId)) CountCmd.LABEL else ReqCmd.LABEL }
                 answered(type, msg.subId, false, msg.message, msg.retryAfterMs)
             }
 
-            is EoseMessage -> answered(ReqCmd.LABEL, msg.subId, true, "", null)
+            is EoseMessage -> {
+                answered(ReqCmd.LABEL, msg.subId, true, "", null)
+            }
 
             is CountMessage -> {
                 lock.withLock { counts.remove(msg.queryId) }

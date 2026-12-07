@@ -79,11 +79,16 @@ class CachedNip11Fetcher(
 
     override suspend fun fetch(relay: NormalizedRelayUrl): Nip11RelayInformation {
         when (val cached = cache[relay]) {
-            is Hit -> if (now() - cached.at < ttlSeconds) return cached.info
-            is Miss ->
+            is Hit -> {
+                if (now() - cached.at < ttlSeconds) return cached.info
+            }
+
+            is Miss -> {
                 if (now() - cached.at < errorTtlSeconds) {
                     throw Nip11FetchException(cached.message ?: "cached NIP-11 failure for ${relay.url}")
                 }
+            }
+
             null -> {}
         }
         while (true) {

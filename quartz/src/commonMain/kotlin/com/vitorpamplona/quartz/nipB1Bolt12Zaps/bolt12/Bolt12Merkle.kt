@@ -206,9 +206,18 @@ object Bolt12Merkle {
             val a = eval(node.left!!)
             val b = eval(node.right!!)
             return when {
-                failed -> null
-                a == null && b == null -> null
-                a != null && b != null -> branch(a, b)
+                failed -> {
+                    null
+                }
+
+                a == null && b == null -> {
+                    null
+                }
+
+                a != null && b != null -> {
+                    branch(a, b)
+                }
+
                 else -> {
                     if (idx >= missingHashes.size) {
                         failed = true

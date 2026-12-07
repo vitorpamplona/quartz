@@ -84,6 +84,7 @@ class Nip17VectorTest {
                 out["reply_to"] = strings(rumor.replyTo())
                 out["subject"] = rumor.tags.subject()?.let(::JsonPrimitive) ?: JsonNull
             }
+
             is ChatMessageEncryptedFileHeaderEvent -> {
                 out["recipients"] = strings(rumor.recipientsPubKey().sorted())
                 out["reply_to"] = strings(rumor.replyTo())
@@ -99,12 +100,19 @@ class Nip17VectorTest {
                         ),
                     )
             }
+
             is ReactionEvent -> {
                 out["recipients"] = strings(rumor.originalAuthor().sorted())
                 out["target"] = strings(rumor.originalPost())
             }
-            is DeletionRequestEvent -> out["deletes"] = strings(rumor.deleteEventIds())
-            else -> out["unexpected_class"] = JsonPrimitive(rumor::class.simpleName)
+
+            is DeletionRequestEvent -> {
+                out["deletes"] = strings(rumor.deleteEventIds())
+            }
+
+            else -> {
+                out["unexpected_class"] = JsonPrimitive(rumor::class.simpleName)
+            }
         }
         return JsonObject(out)
     }

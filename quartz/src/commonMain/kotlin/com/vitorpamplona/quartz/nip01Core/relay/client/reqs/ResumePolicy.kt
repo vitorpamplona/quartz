@@ -101,9 +101,15 @@ fun ResumePolicy.resume(
             val at = if (f.kinds?.contains(GiftWrapEvent.KIND) == true) from - TimeUtils.twoDays() else from
             val until = f.until
             when {
-                until != null && until < at -> f
+                until != null && until < at -> {
+                    f
+                }
+
                 // A filter that already starts later than the resume point keeps its own `since`.
-                f.since?.let { it >= at } == true -> f
+                f.since?.let { it >= at } == true -> {
+                    f
+                }
+
                 else -> {
                     moved = true
                     f.copy(since = at)

@@ -301,28 +301,33 @@ class SQLiteEventStore(
                     modules.reversed().forEach { it.drop(db) }
                     modules.forEach { it.create(db) }
                 }
+
                 2 -> {
                     // Upgrade from version 2 to 3: authors-only query index
                     // (created only for strategies that opt in).
                     eventIndexModule.migrateV2AddPubkeyIndex(db)
                 }
+
                 3 -> {
                     // Upgrade from version 3 to 4: deferred-FTS watermark.
                     // Pre-v4 rows were indexed synchronously, so the
                     // watermark seeds at the current MAX(row_id).
                     fullTextSearchModule.createStateTable(db)
                 }
+
                 4 -> {
                     // Upgrade from version 4 to 5: the FTS index became a
                     // contentless table keyed by event_headers.row_id. The old
                     // rowids can't be remapped, so drop and repopulate.
                     fullTextSearchModule.migrateV4ToContentless(db)
                 }
+
                 5 -> {
                     // Upgrade from version 5 to 6: kind 5 and kind 62 events are no
                     // longer blocked by a kind 5 that names them (NIP-09 / NIP-62).
                     deletionModule.migrateV5ExemptDeletionAndVanishRequests(db)
                 }
+
                 6 -> {
                     // Upgrade from version 6 to 7: the index the vanish trigger's delete walks.
                     rightToVanishModule.migrateV6AddOwnerIndex(db)
@@ -505,22 +510,26 @@ class SQLiteEventStore(
         val addressable = event.kind.isAddressable() && event is AddressableEvent
         val sql =
             when {
-                event.kind.isReplaceable() ->
+                event.kind.isReplaceable() -> {
                     """
                     SELECT created_at, id FROM event_headers
                     WHERE kind = ? AND pubkey = ?
                       AND (created_at < ? OR (created_at = ? AND id > ?))
                     """.trimIndent()
+                }
 
-                addressable ->
+                addressable -> {
                     """
                     SELECT created_at, id FROM event_headers
                     WHERE kind = ? AND pubkey = ? AND d_tag = ?
                       AND kind >= 30000 AND kind < 40000
                       AND (created_at < ? OR (created_at = ? AND id > ?))
                     """.trimIndent()
+                }
 
-                else -> return null
+                else -> {
+                    return null
+                }
             }
         db.prepare(sql).use { stmt ->
             var i = 1
@@ -761,15 +770,16 @@ class SQLiteEventStore(
         val addressable = event.kind.isAddressable() && event is AddressableEvent
         val sql =
             when {
-                event.kind.isReplaceable() ->
+                event.kind.isReplaceable() -> {
                     """
                     SELECT 1 FROM event_headers
                     WHERE kind = ? AND pubkey = ?
                       AND (created_at > ? OR (created_at = ? AND id < ?))
                     LIMIT 1
                     """.trimIndent()
+                }
 
-                addressable ->
+                addressable -> {
                     """
                     SELECT 1 FROM event_headers
                     WHERE kind = ? AND pubkey = ? AND d_tag = ?
@@ -777,8 +787,11 @@ class SQLiteEventStore(
                       AND (created_at > ? OR (created_at = ? AND id < ?))
                     LIMIT 1
                     """.trimIndent()
+                }
 
-                else -> return false
+                else -> {
+                    return false
+                }
             }
         return runCatching {
             db.prepare(sql).use { stmt ->

@@ -60,7 +60,7 @@ object Nip29Relay29Reading {
     fun state(event: Event): JsonObject =
         when (event) {
             // go-nostr shows the group id when a 39000 has no name; missing about/picture read as "".
-            is GroupMetadataEvent ->
+            is GroupMetadataEvent -> {
                 obj(
                     "group_id" to str(event.groupId()),
                     "name" to str(event.name() ?: event.groupId()),
@@ -69,18 +69,29 @@ object Nip29Relay29Reading {
                     "private" to JsonPrimitive(event.isPrivate()),
                     "closed" to JsonPrimitive(event.isClosed()),
                 )
-            is GroupAdminsEvent ->
+            }
+
+            is GroupAdminsEvent -> {
                 obj(
                     "group_id" to str(event.groupId()),
                     "admins" to JsonObject(event.admins().filter { it.roles.isNotEmpty() }.associate { it.pubKey to strings(it.roles) }),
                 )
-            is GroupMembersEvent -> obj("group_id" to str(event.groupId()), "members" to strings(event.members().sorted()))
-            is GroupRolesEvent ->
+            }
+
+            is GroupMembersEvent -> {
+                obj("group_id" to str(event.groupId()), "members" to strings(event.members().sorted()))
+            }
+
+            is GroupRolesEvent -> {
                 obj(
                     "group_id" to str(event.groupId()),
                     "roles" to JsonArray(event.roles().map { obj("name" to str(it.name), "description" to str(it.description ?: "")) }),
                 )
-            else -> action(event)
+            }
+
+            else -> {
+                action(event)
+            }
         }
 
     /**
@@ -89,13 +100,31 @@ object Nip29Relay29Reading {
      */
     fun action(event: Event): JsonObject =
         when (event) {
-            is CreateGroupEvent -> obj("group_id" to str(event.groupId()), "action" to str("create-group"))
-            is DeleteGroupEvent -> obj("group_id" to str(event.groupId()), "action" to str("delete-group"))
-            is GroupPutUserEvent -> obj("group_id" to str(event.groupId()), "action" to str("put-user"), "targets" to targets(event.tags.mapNotNull(GroupAdminTag::parse)))
-            is GroupRemoveUserEvent -> obj("group_id" to str(event.groupId()), "action" to str("remove-user"), "targets" to strings(event.userPubKeys()))
-            is GroupDeleteEventEvent -> obj("group_id" to str(event.groupId()), "action" to str("delete-event"), "targets" to strings(event.deletedEventIds()))
-            is GroupCreateInviteEvent -> obj("group_id" to str(event.groupId()), "action" to str("create-invite"), "code" to str(event.code()))
-            is GroupEditMetadataEvent ->
+            is CreateGroupEvent -> {
+                obj("group_id" to str(event.groupId()), "action" to str("create-group"))
+            }
+
+            is DeleteGroupEvent -> {
+                obj("group_id" to str(event.groupId()), "action" to str("delete-group"))
+            }
+
+            is GroupPutUserEvent -> {
+                obj("group_id" to str(event.groupId()), "action" to str("put-user"), "targets" to targets(event.tags.mapNotNull(GroupAdminTag::parse)))
+            }
+
+            is GroupRemoveUserEvent -> {
+                obj("group_id" to str(event.groupId()), "action" to str("remove-user"), "targets" to strings(event.userPubKeys()))
+            }
+
+            is GroupDeleteEventEvent -> {
+                obj("group_id" to str(event.groupId()), "action" to str("delete-event"), "targets" to strings(event.deletedEventIds()))
+            }
+
+            is GroupCreateInviteEvent -> {
+                obj("group_id" to str(event.groupId()), "action" to str("create-invite"), "code" to str(event.code()))
+            }
+
+            is GroupEditMetadataEvent -> {
                 obj(
                     "group_id" to str(event.groupId()),
                     "action" to str("edit-metadata"),
@@ -108,9 +137,19 @@ object Nip29Relay29Reading {
                             "closed" to JsonPrimitive(event.tags.hasTagName("closed")),
                         ),
                 )
-            is GroupJoinRequestEvent -> obj("group_id" to str(event.groupId()), "action" to str("join-request"), "code" to str(event.inviteCode() ?: ""))
-            is GroupLeaveRequestEvent -> obj("group_id" to str(event.groupId()), "action" to str("leave-request"))
-            else -> obj("action" to str("message"), "kind" to JsonPrimitive(event.kind))
+            }
+
+            is GroupJoinRequestEvent -> {
+                obj("group_id" to str(event.groupId()), "action" to str("join-request"), "code" to str(event.inviteCode() ?: ""))
+            }
+
+            is GroupLeaveRequestEvent -> {
+                obj("group_id" to str(event.groupId()), "action" to str("leave-request"))
+            }
+
+            else -> {
+                obj("action" to str("message"), "kind" to JsonPrimitive(event.kind))
+            }
         }
 
     /** [action] plus whether the signature verifies, which relay29 checks too. */

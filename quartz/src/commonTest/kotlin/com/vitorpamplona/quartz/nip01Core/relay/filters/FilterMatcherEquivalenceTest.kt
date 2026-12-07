@@ -77,8 +77,10 @@ class FilterMatcherEquivalenceTest {
     private fun <T> Random.maybeList(from: List<T>): List<T>? =
         when (nextInt(4)) {
             0 -> null
+
             // An empty list is the edge the two implementations could most plausibly differ on.
             1 -> emptyList()
+
             else -> List(nextInt(1, 3)) { pick(from) }
         }
 
@@ -97,7 +99,9 @@ class FilterMatcherEquivalenceTest {
                 when (nextInt(5)) {
                     // Short and empty tags: the `size > 1` guard has to hold for both.
                     0 -> arrayOf(pick(tagNames))
+
                     1 -> emptyArray()
+
                     else -> arrayOf(pick(tagNames), pick(tagValues))
                 }
             }

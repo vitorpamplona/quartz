@@ -103,14 +103,20 @@ object SharedHighlightParser {
         while (end > 0) {
             val c = token[end - 1]
             when {
-                c in URL_TRAILING_TRIM -> end--
+                c in URL_TRAILING_TRIM -> {
+                    end--
+                }
+
                 c == ')' || c == ']' || c == '}' -> {
                     val open = OPEN_TO_CLOSE.entries.first { it.value == c }.key
                     val opens = token.count { it == open }
                     val closes = token.take(end).count { it == c }
                     if (closes > opens) end-- else return token.substring(0, end)
                 }
-                else -> return token.substring(0, end)
+
+                else -> {
+                    return token.substring(0, end)
+                }
             }
         }
         return token.substring(0, end)

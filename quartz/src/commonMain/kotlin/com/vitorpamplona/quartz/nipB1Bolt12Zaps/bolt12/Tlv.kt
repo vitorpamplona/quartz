@@ -39,9 +39,15 @@ object BigSize {
     fun encode(value: Long): ByteArray {
         require(value >= 0) { "BigSize cannot encode a negative value" }
         return when {
-            value < 0xfdL -> byteArrayOf(value.toByte())
-            value < 0x10000L -> byteArrayOf(0xfd.toByte(), (value shr 8).toByte(), value.toByte())
-            value < 0x100000000L ->
+            value < 0xfdL -> {
+                byteArrayOf(value.toByte())
+            }
+
+            value < 0x10000L -> {
+                byteArrayOf(0xfd.toByte(), (value shr 8).toByte(), value.toByte())
+            }
+
+            value < 0x100000000L -> {
                 byteArrayOf(
                     0xfe.toByte(),
                     (value shr 24).toByte(),
@@ -49,7 +55,9 @@ object BigSize {
                     (value shr 8).toByte(),
                     value.toByte(),
                 )
-            else ->
+            }
+
+            else -> {
                 byteArrayOf(
                     0xff.toByte(),
                     (value shr 56).toByte(),
@@ -61,6 +69,7 @@ object BigSize {
                     (value shr 8).toByte(),
                     value.toByte(),
                 )
+            }
         }
     }
 }

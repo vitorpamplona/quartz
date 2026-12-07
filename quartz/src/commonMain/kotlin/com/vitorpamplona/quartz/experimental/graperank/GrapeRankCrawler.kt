@@ -1039,11 +1039,15 @@ class GrapeRankCrawler(
                             communalOut.add(pk)
                             relayHints[pk]?.snapshot().orEmpty()
                         }
+
                         (attempts[pk] ?: 0) > 0 -> {
                             communalOut.add(pk)
                             write
                         }
-                        else -> write
+
+                        else -> {
+                            write
+                        }
                     }
                 // Skip relays proven dead (routing to them only burns the drain
                 // timeout) and relays that already EOSE'd without this user's list
@@ -1332,11 +1336,13 @@ class GrapeRankCrawler(
                 val events = eventsStored.load()
                 val parked = parkedInFlight.load()
                 when {
-                    progConverging ->
+                    progConverging -> {
                         log(
                             "[graperank] finishing · ${human(fed.toLong())} lists · ${human(events)} events" +
                                 (if (parked > 0) " · $parked slow relay(s) still delivering" else " · draining"),
                         )
+                    }
+
                     progTarget > 0 -> {
                         val roundDone = (done.size - progBaseDone).coerceAtLeast(0)
                         val pct = (100L * roundDone / progTarget).coerceIn(0, 100)
@@ -1637,8 +1643,16 @@ class GrapeRankCrawler(
                                                             }
                                                         drainChunk()
                                                         when {
-                                                            r == null -> break // idle window elapsed in silence
-                                                            r == ACTIVITY -> continue // streamed — reset the window
+                                                            r == null -> {
+                                                                break
+                                                            }
+
+                                                            // idle window elapsed in silence
+                                                            r == ACTIVITY -> {
+                                                                continue
+                                                            }
+
+                                                            // streamed — reset the window
                                                             else -> {
                                                                 late = r
                                                                 break
@@ -2395,9 +2409,18 @@ class GrapeRankCrawler(
                 parked: Boolean,
             ): Outcome =
                 when {
-                    reason == "eose" -> if (parked) Outcome.SLOW_EOSE else Outcome.FAST_EOSE
-                    reason == "timeout" -> if (parked) Outcome.PARK_TIMEOUT else Outcome.FAST_TIMEOUT
-                    reason.startsWith("cannot") -> Outcome.CANNOT
+                    reason == "eose" -> {
+                        if (parked) Outcome.SLOW_EOSE else Outcome.FAST_EOSE
+                    }
+
+                    reason == "timeout" -> {
+                        if (parked) Outcome.PARK_TIMEOUT else Outcome.FAST_TIMEOUT
+                    }
+
+                    reason.startsWith("cannot") -> {
+                        Outcome.CANNOT
+                    }
+
                     reason.startsWith("closed:") -> {
                         val m = reason.removePrefix("closed:").lowercase()
                         when {
@@ -2407,7 +2430,10 @@ class GrapeRankCrawler(
                             else -> Outcome.CLOSED_OTHER
                         }
                     }
-                    else -> Outcome.CLOSED_OTHER
+
+                    else -> {
+                        Outcome.CLOSED_OTHER
+                    }
                 }
         }
     }

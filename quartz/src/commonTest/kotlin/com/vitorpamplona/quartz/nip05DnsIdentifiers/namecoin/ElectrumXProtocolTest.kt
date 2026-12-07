@@ -132,9 +132,15 @@ class ElectrumXProtocolTest {
             params: List<JsonElement>,
         ): JsonElement =
             when (method) {
-                "server.version" -> JsonArray(listOf(JsonPrimitive("ElectrumX 1.16"), JsonPrimitive("1.4")))
-                "blockchain.scripthash.get_history" -> history
-                "blockchain.transaction.get" ->
+                "server.version" -> {
+                    JsonArray(listOf(JsonPrimitive("ElectrumX 1.16"), JsonPrimitive("1.4")))
+                }
+
+                "blockchain.scripthash.get_history" -> {
+                    history
+                }
+
+                "blockchain.transaction.get" -> {
                     buildJsonObject {
                         put(
                             "vout",
@@ -147,8 +153,15 @@ class ElectrumXProtocolTest {
                             ),
                         )
                     }
-                "blockchain.headers.subscribe" -> buildJsonObject { put("height", currentHeight) }
-                else -> throw AssertionError("Unexpected method $method")
+                }
+
+                "blockchain.headers.subscribe" -> {
+                    buildJsonObject { put("height", currentHeight) }
+                }
+
+                else -> {
+                    throw AssertionError("Unexpected method $method")
+                }
             }
     }
 

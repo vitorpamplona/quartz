@@ -84,11 +84,15 @@ object SnoPaletteEventReader {
                         val b = channel(entry[2]) ?: return null
                         (0xFF shl 24) or (r shl 16) or (g shl 8) or b
                     }
+
                     is JsonPrimitive -> {
                         if (!entry.isString) return null
                         parseHexColor(entry.content) ?: return null
                     }
-                    else -> return null
+
+                    else -> {
+                        return null
+                    }
                 }
         }
         return SnoPalette(colors)

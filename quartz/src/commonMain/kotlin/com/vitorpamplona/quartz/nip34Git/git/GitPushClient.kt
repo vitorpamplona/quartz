@@ -174,11 +174,23 @@ object GitReceivePack {
             if (line !is PktLine.Data) return@forEach
             val text = line.text()
             when {
-                text == "unpack ok" -> unpackError = null
+                text == "unpack ok" -> {
+                    unpackError = null
+                }
+
                 // A GRASP server refuses a push that matches no signed state with an `ERR` line.
-                text.startsWith("ERR ") -> return GitPushReport(text.removePrefix("ERR ").trim(), accepted, errors, remote)
-                text.startsWith("unpack ") -> unpackError = text.removePrefix("unpack ")
-                text.startsWith("ok ") -> accepted.add(text.removePrefix("ok "))
+                text.startsWith("ERR ") -> {
+                    return GitPushReport(text.removePrefix("ERR ").trim(), accepted, errors, remote)
+                }
+
+                text.startsWith("unpack ") -> {
+                    unpackError = text.removePrefix("unpack ")
+                }
+
+                text.startsWith("ok ") -> {
+                    accepted.add(text.removePrefix("ok "))
+                }
+
                 text.startsWith("ng ") -> {
                     val rest = text.removePrefix("ng ")
                     val space = rest.indexOf(' ')

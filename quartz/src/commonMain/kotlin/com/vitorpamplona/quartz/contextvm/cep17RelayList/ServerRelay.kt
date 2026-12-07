@@ -46,7 +46,9 @@ data class ServerRelay(
                 .map { tag ->
                     when (tag.getOrNull(2)) {
                         READ -> ServerRelay(tag[1], read = true, write = false)
+
                         WRITE -> ServerRelay(tag[1], read = false, write = true)
+
                         // Unmarked is the recommended ContextVM profile: the
                         // relay is usable for both publishing and subscribing.
                         else -> ServerRelay(tag[1])

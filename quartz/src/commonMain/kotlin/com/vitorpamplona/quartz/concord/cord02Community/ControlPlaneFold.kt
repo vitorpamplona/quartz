@@ -83,12 +83,27 @@ internal class ControlPlaneFold(
         headsByKind.getOrPut(kind) {
             val list = byKind[kind] ?: emptyList()
             when {
-                kind == null -> foldGated(list, ::honorsUnmodeled)
-                kind == ControlEntityKind.CHANNEL -> foldGated(list, ::channelGate)
-                roster != null && kind == ControlEntityKind.ACL -> foldGated(list, ::overwriteGate)
-                roster != null && kind == ControlEntityKind.SYNC -> foldGated(list, ::syncGate)
+                kind == null -> {
+                    foldGated(list, ::honorsUnmodeled)
+                }
+
+                kind == ControlEntityKind.CHANNEL -> {
+                    foldGated(list, ::channelGate)
+                }
+
+                roster != null && kind == ControlEntityKind.ACL -> {
+                    foldGated(list, ::overwriteGate)
+                }
+
+                roster != null && kind == ControlEntityKind.SYNC -> {
+                    foldGated(list, ::syncGate)
+                }
+
                 // A ledger tie goes to the lower rumor id alone, as Armada folds it (no authority order).
-                roster != null && kind == ControlEntityKind.WRITERS -> EditionFold.foldGated(list, floors, snapshot = snapshot, gate = ::ledgerGate)
+                roster != null && kind == ControlEntityKind.WRITERS -> {
+                    EditionFold.foldGated(list, floors, snapshot = snapshot, gate = ::ledgerGate)
+                }
+
                 else -> {
                     val bit = ConcordCommunityState.requiredPermission(kind)
                     foldGated(list) { authority.admits(it, bit) }

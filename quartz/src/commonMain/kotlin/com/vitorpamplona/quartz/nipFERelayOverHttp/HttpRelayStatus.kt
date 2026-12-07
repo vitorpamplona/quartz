@@ -46,9 +46,12 @@ object HttpRelayStatus {
     fun of(message: Message?): Int =
         when (message) {
             is ClosedMessage -> forReason(message.message)
+
             // A duplicate is already stored, which is what the caller asked for, whichever flag the store set.
             is OkMessage -> if (message.success || message.message.startsWith(RejectionReason.PREFIX_DUPLICATE)) OK else forReason(message.message)
+
             is NoticeMessage -> BAD_REQUEST
+
             else -> OK
         }
 

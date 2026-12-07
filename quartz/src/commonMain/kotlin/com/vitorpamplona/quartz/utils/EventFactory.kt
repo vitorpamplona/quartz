@@ -641,167 +641,541 @@ class EventFactory {
             sig: HexKey,
         ): Event? =
             when (kind) {
-                AcceptedBadgeSetEvent.KIND -> AcceptedBadgeSetEvent(id, pubKey, createdAt, tags, content, sig)
-                ConcordChatEditEvent.KIND -> ConcordChatEditEvent(id, pubKey, createdAt, tags, content, sig)
-                ConcordTimerNoticeEvent.KIND -> ConcordTimerNoticeEvent(id, pubKey, createdAt, tags, content, sig)
-                AdvertisedRelayListEvent.KIND -> AdvertisedRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                CvmServerAnnouncementEvent.KIND -> CvmServerAnnouncementEvent(id, pubKey, createdAt, tags, content, sig)
-                CvmToolsListEvent.KIND -> CvmToolsListEvent(id, pubKey, createdAt, tags, content, sig)
-                AgentTurnMetricEvent.KIND -> AgentTurnMetricEvent(id, pubKey, createdAt, tags, content, sig)
-                EngramEvent.KIND -> EngramEvent(id, pubKey, createdAt, tags, content, sig)
-                AgentProfileEvent.KIND -> AgentProfileEvent(id, pubKey, createdAt, tags, content, sig)
-                AgentKeyEvent.KIND -> AgentKeyEvent(id, pubKey, createdAt, tags, content, sig)
-                ObserverFrameEvent.KIND -> ObserverFrameEvent(id, pubKey, createdAt, tags, content, sig)
-                PersonaEvent.KIND -> PersonaEvent(id, pubKey, createdAt, tags, content, sig)
-                ArtifactEvent.KIND -> ArtifactEvent(id, pubKey, createdAt, tags, content, sig)
-                ArtifactRemovalEvent.KIND -> ArtifactRemovalEvent(id, pubKey, createdAt, tags, content, sig)
-                AuditEntryEvent.KIND -> AuditEntryEvent(id, pubKey, createdAt, tags, content, sig)
-                WindowBoundsEvent.KIND -> WindowBoundsEvent(id, pubKey, createdAt, tags, content, sig)
-                ThreadWindowBoundsEvent.KIND -> ThreadWindowBoundsEvent(id, pubKey, createdAt, tags, content, sig)
-                DmAddMemberEvent.KIND -> DmAddMemberEvent(id, pubKey, createdAt, tags, content, sig)
-                DmCreatedEvent.KIND -> DmCreatedEvent(id, pubKey, createdAt, tags, content, sig)
-                DmHideEvent.KIND -> DmHideEvent(id, pubKey, createdAt, tags, content, sig)
-                DmOpenEvent.KIND -> DmOpenEvent(id, pubKey, createdAt, tags, content, sig)
-                DmVisibilityEvent.KIND -> DmVisibilityEvent(id, pubKey, createdAt, tags, content, sig)
-                ChannelPinsEvent.KIND -> ChannelPinsEvent(id, pubKey, createdAt, tags, content, sig)
-                EventReminderEvent.KIND -> EventReminderEvent(id, pubKey, createdAt, tags, content, sig)
-                ForumCommentEvent.KIND -> ForumCommentEvent(id, pubKey, createdAt, tags, content, sig)
-                ForumPostEvent.KIND -> ForumPostEvent(id, pubKey, createdAt, tags, content, sig)
-                ForumVoteEvent.KIND -> ForumVoteEvent(id, pubKey, createdAt, tags, content, sig)
-                HuddleEndedEvent.KIND -> HuddleEndedEvent(id, pubKey, createdAt, tags, content, sig)
-                HuddleGuidelinesEvent.KIND -> HuddleGuidelinesEvent(id, pubKey, createdAt, tags, content, sig)
-                HuddleLivenessEvent.KIND -> HuddleLivenessEvent(id, pubKey, createdAt, tags, content, sig)
-                HuddleParticipantJoinedEvent.KIND -> HuddleParticipantJoinedEvent(id, pubKey, createdAt, tags, content, sig)
-                HuddleParticipantLeftEvent.KIND -> HuddleParticipantLeftEvent(id, pubKey, createdAt, tags, content, sig)
-                HuddleReactionEvent.KIND -> HuddleReactionEvent(id, pubKey, createdAt, tags, content, sig)
-                HuddleStartedEvent.KIND -> HuddleStartedEvent(id, pubKey, createdAt, tags, content, sig)
-                ArchiveRequestEvent.KIND -> ArchiveRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                ArchivedIdentitiesListEvent.KIND -> ArchivedIdentitiesListEvent(id, pubKey, createdAt, tags, content, sig)
-                ArchivedIdentityEvent.KIND -> ArchivedIdentityEvent(id, pubKey, createdAt, tags, content, sig)
-                UnarchiveRequestEvent.KIND -> UnarchiveRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                UnarchivedIdentityEvent.KIND -> UnarchivedIdentityEvent(id, pubKey, createdAt, tags, content, sig)
-                JobAcceptedEvent.KIND -> JobAcceptedEvent(id, pubKey, createdAt, tags, content, sig)
-                JobCancelEvent.KIND -> JobCancelEvent(id, pubKey, createdAt, tags, content, sig)
-                JobErrorEvent.KIND -> JobErrorEvent(id, pubKey, createdAt, tags, content, sig)
-                JobProgressEvent.KIND -> JobProgressEvent(id, pubKey, createdAt, tags, content, sig)
-                JobRequestEvent.KIND -> JobRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                JobResultEvent.KIND -> JobResultEvent(id, pubKey, createdAt, tags, content, sig)
-                ManagedAgentEvent.KIND -> ManagedAgentEvent(id, pubKey, createdAt, tags, content, sig)
-                ModerationBanEvent.KIND -> ModerationBanEvent(id, pubKey, createdAt, tags, content, sig)
-                ModerationResolveReportEvent.KIND -> ModerationResolveReportEvent(id, pubKey, createdAt, tags, content, sig)
-                ModerationTimeoutEvent.KIND -> ModerationTimeoutEvent(id, pubKey, createdAt, tags, content, sig)
-                ModerationUntimeoutEvent.KIND -> ModerationUntimeoutEvent(id, pubKey, createdAt, tags, content, sig)
-                ProductFeedbackEvent.KIND -> ProductFeedbackEvent(id, pubKey, createdAt, tags, content, sig)
-                ProjectEvent.KIND -> ProjectEvent(id, pubKey, createdAt, tags, content, sig)
-                MemberAddedNotificationEvent.KIND -> MemberAddedNotificationEvent(id, pubKey, createdAt, tags, content, sig)
-                MemberRemovedNotificationEvent.KIND -> MemberRemovedNotificationEvent(id, pubKey, createdAt, tags, content, sig)
-                PairingEvent.KIND -> PairingEvent(id, pubKey, createdAt, tags, content, sig)
-                PushLeaseEvent.KIND -> PushLeaseEvent(id, pubKey, createdAt, tags, content, sig)
-                TypingIndicatorEvent.KIND -> TypingIndicatorEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayAdminAddMemberEvent.KIND -> RelayAdminAddMemberEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayAdminChangeRoleEvent.KIND -> RelayAdminChangeRoleEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayAdminRemoveMemberEvent.KIND -> RelayAdminRemoveMemberEvent(id, pubKey, createdAt, tags, content, sig)
-                CanvasEvent.KIND -> CanvasEvent(id, pubKey, createdAt, tags, content, sig)
-                StreamMessageBookmarkedEvent.KIND -> StreamMessageBookmarkedEvent(id, pubKey, createdAt, tags, content, sig)
-                StreamMessageDiffEvent.KIND -> StreamMessageDiffEvent(id, pubKey, createdAt, tags, content, sig)
-                StreamMessageEditEvent.KIND -> StreamMessageEditEvent(id, pubKey, createdAt, tags, content, sig)
-                StreamMessagePinnedEvent.KIND -> StreamMessagePinnedEvent(id, pubKey, createdAt, tags, content, sig)
-                PinMessageEvent.KIND -> PinMessageEvent(id, pubKey, createdAt, tags, content, sig)
-                UnpinMessageEvent.KIND -> UnpinMessageEvent(id, pubKey, createdAt, tags, content, sig)
-                StreamMessageScheduledEvent.KIND -> StreamMessageScheduledEvent(id, pubKey, createdAt, tags, content, sig)
-                StreamMessageV2Event.KIND -> StreamMessageV2Event(id, pubKey, createdAt, tags, content, sig)
-                StreamReminderEvent.KIND -> StreamReminderEvent(id, pubKey, createdAt, tags, content, sig)
-                SystemMessageEvent.KIND -> SystemMessageEvent(id, pubKey, createdAt, tags, content, sig)
-                ChannelSummaryEvent.KIND -> ChannelSummaryEvent(id, pubKey, createdAt, tags, content, sig)
-                PresenceSnapshotEvent.KIND -> PresenceSnapshotEvent(id, pubKey, createdAt, tags, content, sig)
-                TeamEvent.KIND -> TeamEvent(id, pubKey, createdAt, tags, content, sig)
-                TeamCatalogEvent.KIND -> TeamCatalogEvent(id, pubKey, createdAt, tags, content, sig)
-                ApprovalDenyEvent.KIND -> ApprovalDenyEvent(id, pubKey, createdAt, tags, content, sig)
-                ApprovalGrantEvent.KIND -> ApprovalGrantEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowApprovalDeniedEvent.KIND -> WorkflowApprovalDeniedEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowApprovalGrantedEvent.KIND -> WorkflowApprovalGrantedEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowApprovalRequestedEvent.KIND -> WorkflowApprovalRequestedEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowCancelledEvent.KIND -> WorkflowCancelledEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowCompletedEvent.KIND -> WorkflowCompletedEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowDefEvent.KIND -> WorkflowDefEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowFailedEvent.KIND -> WorkflowFailedEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowStepCompletedEvent.KIND -> WorkflowStepCompletedEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowStepFailedEvent.KIND -> WorkflowStepFailedEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowStepStartedEvent.KIND -> WorkflowStepStartedEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowTriggerEvent.KIND -> WorkflowTriggerEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkflowTriggeredEvent.KIND -> WorkflowTriggeredEvent(id, pubKey, createdAt, tags, content, sig)
-                SetWorkspaceProfileEvent.KIND -> SetWorkspaceProfileEvent(id, pubKey, createdAt, tags, content, sig)
-                AppCurationSetEvent.KIND -> AppCurationSetEvent(id, pubKey, createdAt, tags, content, sig)
-                AppDefinitionEvent.KIND -> AppDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
-                AppRecommendationEvent.KIND -> AppRecommendationEvent(id, pubKey, createdAt, tags, content, sig)
-                AppDataEvent.KIND -> AppDataEvent(id, pubKey, createdAt, tags, content, sig)
-                AppSpecificDataEvent.KIND ->
+                AcceptedBadgeSetEvent.KIND -> {
+                    AcceptedBadgeSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ConcordChatEditEvent.KIND -> {
+                    ConcordChatEditEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ConcordTimerNoticeEvent.KIND -> {
+                    ConcordTimerNoticeEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AdvertisedRelayListEvent.KIND -> {
+                    AdvertisedRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CvmServerAnnouncementEvent.KIND -> {
+                    CvmServerAnnouncementEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CvmToolsListEvent.KIND -> {
+                    CvmToolsListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AgentTurnMetricEvent.KIND -> {
+                    AgentTurnMetricEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EngramEvent.KIND -> {
+                    EngramEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AgentProfileEvent.KIND -> {
+                    AgentProfileEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AgentKeyEvent.KIND -> {
+                    AgentKeyEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ObserverFrameEvent.KIND -> {
+                    ObserverFrameEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PersonaEvent.KIND -> {
+                    PersonaEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ArtifactEvent.KIND -> {
+                    ArtifactEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ArtifactRemovalEvent.KIND -> {
+                    ArtifactRemovalEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AuditEntryEvent.KIND -> {
+                    AuditEntryEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WindowBoundsEvent.KIND -> {
+                    WindowBoundsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ThreadWindowBoundsEvent.KIND -> {
+                    ThreadWindowBoundsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DmAddMemberEvent.KIND -> {
+                    DmAddMemberEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DmCreatedEvent.KIND -> {
+                    DmCreatedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DmHideEvent.KIND -> {
+                    DmHideEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DmOpenEvent.KIND -> {
+                    DmOpenEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DmVisibilityEvent.KIND -> {
+                    DmVisibilityEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChannelPinsEvent.KIND -> {
+                    ChannelPinsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EventReminderEvent.KIND -> {
+                    EventReminderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ForumCommentEvent.KIND -> {
+                    ForumCommentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ForumPostEvent.KIND -> {
+                    ForumPostEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ForumVoteEvent.KIND -> {
+                    ForumVoteEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HuddleEndedEvent.KIND -> {
+                    HuddleEndedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HuddleGuidelinesEvent.KIND -> {
+                    HuddleGuidelinesEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HuddleLivenessEvent.KIND -> {
+                    HuddleLivenessEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HuddleParticipantJoinedEvent.KIND -> {
+                    HuddleParticipantJoinedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HuddleParticipantLeftEvent.KIND -> {
+                    HuddleParticipantLeftEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HuddleReactionEvent.KIND -> {
+                    HuddleReactionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HuddleStartedEvent.KIND -> {
+                    HuddleStartedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ArchiveRequestEvent.KIND -> {
+                    ArchiveRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ArchivedIdentitiesListEvent.KIND -> {
+                    ArchivedIdentitiesListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ArchivedIdentityEvent.KIND -> {
+                    ArchivedIdentityEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                UnarchiveRequestEvent.KIND -> {
+                    UnarchiveRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                UnarchivedIdentityEvent.KIND -> {
+                    UnarchivedIdentityEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                JobAcceptedEvent.KIND -> {
+                    JobAcceptedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                JobCancelEvent.KIND -> {
+                    JobCancelEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                JobErrorEvent.KIND -> {
+                    JobErrorEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                JobProgressEvent.KIND -> {
+                    JobProgressEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                JobRequestEvent.KIND -> {
+                    JobRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                JobResultEvent.KIND -> {
+                    JobResultEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ManagedAgentEvent.KIND -> {
+                    ManagedAgentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ModerationBanEvent.KIND -> {
+                    ModerationBanEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ModerationResolveReportEvent.KIND -> {
+                    ModerationResolveReportEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ModerationTimeoutEvent.KIND -> {
+                    ModerationTimeoutEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ModerationUntimeoutEvent.KIND -> {
+                    ModerationUntimeoutEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ProductFeedbackEvent.KIND -> {
+                    ProductFeedbackEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ProjectEvent.KIND -> {
+                    ProjectEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MemberAddedNotificationEvent.KIND -> {
+                    MemberAddedNotificationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MemberRemovedNotificationEvent.KIND -> {
+                    MemberRemovedNotificationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PairingEvent.KIND -> {
+                    PairingEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PushLeaseEvent.KIND -> {
+                    PushLeaseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TypingIndicatorEvent.KIND -> {
+                    TypingIndicatorEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayAdminAddMemberEvent.KIND -> {
+                    RelayAdminAddMemberEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayAdminChangeRoleEvent.KIND -> {
+                    RelayAdminChangeRoleEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayAdminRemoveMemberEvent.KIND -> {
+                    RelayAdminRemoveMemberEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CanvasEvent.KIND -> {
+                    CanvasEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StreamMessageBookmarkedEvent.KIND -> {
+                    StreamMessageBookmarkedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StreamMessageDiffEvent.KIND -> {
+                    StreamMessageDiffEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StreamMessageEditEvent.KIND -> {
+                    StreamMessageEditEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StreamMessagePinnedEvent.KIND -> {
+                    StreamMessagePinnedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PinMessageEvent.KIND -> {
+                    PinMessageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                UnpinMessageEvent.KIND -> {
+                    UnpinMessageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StreamMessageScheduledEvent.KIND -> {
+                    StreamMessageScheduledEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StreamMessageV2Event.KIND -> {
+                    StreamMessageV2Event(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StreamReminderEvent.KIND -> {
+                    StreamReminderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SystemMessageEvent.KIND -> {
+                    SystemMessageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChannelSummaryEvent.KIND -> {
+                    ChannelSummaryEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PresenceSnapshotEvent.KIND -> {
+                    PresenceSnapshotEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TeamEvent.KIND -> {
+                    TeamEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TeamCatalogEvent.KIND -> {
+                    TeamCatalogEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ApprovalDenyEvent.KIND -> {
+                    ApprovalDenyEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ApprovalGrantEvent.KIND -> {
+                    ApprovalGrantEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowApprovalDeniedEvent.KIND -> {
+                    WorkflowApprovalDeniedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowApprovalGrantedEvent.KIND -> {
+                    WorkflowApprovalGrantedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowApprovalRequestedEvent.KIND -> {
+                    WorkflowApprovalRequestedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowCancelledEvent.KIND -> {
+                    WorkflowCancelledEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowCompletedEvent.KIND -> {
+                    WorkflowCompletedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowDefEvent.KIND -> {
+                    WorkflowDefEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowFailedEvent.KIND -> {
+                    WorkflowFailedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowStepCompletedEvent.KIND -> {
+                    WorkflowStepCompletedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowStepFailedEvent.KIND -> {
+                    WorkflowStepFailedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowStepStartedEvent.KIND -> {
+                    WorkflowStepStartedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowTriggerEvent.KIND -> {
+                    WorkflowTriggerEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkflowTriggeredEvent.KIND -> {
+                    WorkflowTriggeredEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SetWorkspaceProfileEvent.KIND -> {
+                    SetWorkspaceProfileEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AppCurationSetEvent.KIND -> {
+                    AppCurationSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AppDefinitionEvent.KIND -> {
+                    AppDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AppRecommendationEvent.KIND -> {
+                    AppRecommendationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AppDataEvent.KIND -> {
+                    AppDataEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AppSpecificDataEvent.KIND -> {
                     when {
                         DrssListenProgressAppDataEvent.isListenProgress(tags) -> DrssListenProgressAppDataEvent(id, pubKey, createdAt, tags, content, sig)
                         DrssReadWriteListsEvent.isReadWriteLists(tags) -> DrssReadWriteListsEvent(id, pubKey, createdAt, tags, content, sig)
                         else -> AppSpecificDataEvent(id, pubKey, createdAt, tags, content, sig)
                     }
-                AttestationEvent.KIND -> AttestationEvent(id, pubKey, createdAt, tags, content, sig)
-                AttestationRequestEvent.KIND -> AttestationRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                AttestorRecommendationEvent.KIND -> AttestorRecommendationEvent(id, pubKey, createdAt, tags, content, sig)
-                AttestorProficiencyEvent.KIND -> AttestorProficiencyEvent(id, pubKey, createdAt, tags, content, sig)
-                ArticleCurationSetEvent.KIND -> ArticleCurationSetEvent(id, pubKey, createdAt, tags, content, sig)
-                AudioHeaderEvent.KIND -> AudioHeaderEvent(id, pubKey, createdAt, tags, content, sig)
-                AuctionEvent.KIND -> AuctionEvent(id, pubKey, createdAt, tags, content, sig)
-                AudioTrackEvent.KIND -> AudioTrackEvent(id, pubKey, createdAt, tags, content, sig)
-                BadgeAwardEvent.KIND -> BadgeAwardEvent(id, pubKey, createdAt, tags, content, sig)
-                BadgeDefinitionEvent.KIND -> BadgeDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
-                BirdDetectionEvent.KIND -> BirdDetectionEvent(id, pubKey, createdAt, tags, content, sig)
-                BirdexEvent.KIND -> BirdexEvent(id, pubKey, createdAt, tags, content, sig)
-                BidEvent.KIND -> BidEvent(id, pubKey, createdAt, tags, content, sig)
-                BidConfirmationEvent.KIND -> BidConfirmationEvent(id, pubKey, createdAt, tags, content, sig)
-                BlockedRelayListEvent.KIND -> BlockedRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                BlossomServersEvent.KIND -> BlossomServersEvent(id, pubKey, createdAt, tags, content, sig)
-                NestsServersEvent.KIND -> NestsServersEvent(id, pubKey, createdAt, tags, content, sig)
-                BlossomAuthorizationEvent.KIND -> BlossomAuthorizationEvent(id, pubKey, createdAt, tags, content, sig)
-                BroadcastRelayListEvent.KIND -> BroadcastRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                BookmarkListEvent.KIND -> BookmarkListEvent(id, pubKey, createdAt, tags, content, sig)
-                OldBookmarkListEvent.KIND -> OldBookmarkListEvent(id, pubKey, createdAt, tags, content, sig)
-                CalendarDateSlotEvent.KIND -> CalendarDateSlotEvent(id, pubKey, createdAt, tags, content, sig)
-                CalendarCollectionEvent.KIND -> CalendarCollectionEvent(id, pubKey, createdAt, tags, content, sig)
-                CalendarTimeSlotEvent.KIND -> CalendarTimeSlotEvent(id, pubKey, createdAt, tags, content, sig)
-                CalendarRSVPEvent.KIND -> CalendarRSVPEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AttestationEvent.KIND -> {
+                    AttestationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AttestationRequestEvent.KIND -> {
+                    AttestationRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AttestorRecommendationEvent.KIND -> {
+                    AttestorRecommendationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AttestorProficiencyEvent.KIND -> {
+                    AttestorProficiencyEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ArticleCurationSetEvent.KIND -> {
+                    ArticleCurationSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AudioHeaderEvent.KIND -> {
+                    AudioHeaderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AuctionEvent.KIND -> {
+                    AuctionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AudioTrackEvent.KIND -> {
+                    AudioTrackEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BadgeAwardEvent.KIND -> {
+                    BadgeAwardEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BadgeDefinitionEvent.KIND -> {
+                    BadgeDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BirdDetectionEvent.KIND -> {
+                    BirdDetectionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BirdexEvent.KIND -> {
+                    BirdexEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BidEvent.KIND -> {
+                    BidEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BidConfirmationEvent.KIND -> {
+                    BidConfirmationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BlockedRelayListEvent.KIND -> {
+                    BlockedRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BlossomServersEvent.KIND -> {
+                    BlossomServersEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NestsServersEvent.KIND -> {
+                    NestsServersEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BlossomAuthorizationEvent.KIND -> {
+                    BlossomAuthorizationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BroadcastRelayListEvent.KIND -> {
+                    BroadcastRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BookmarkListEvent.KIND -> {
+                    BookmarkListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                OldBookmarkListEvent.KIND -> {
+                    OldBookmarkListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CalendarDateSlotEvent.KIND -> {
+                    CalendarDateSlotEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CalendarCollectionEvent.KIND -> {
+                    CalendarCollectionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CalendarTimeSlotEvent.KIND -> {
+                    CalendarTimeSlotEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CalendarRSVPEvent.KIND -> {
+                    CalendarRSVPEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // drss.io's reader (RSS and podcasts bridged to Nostr) publishes its lists and records on
                 // kinds other apps use too. Each is told apart by its drss shape; the rest stays
                 // addressable but unread. Its show definitions (31341) have the kind to themselves.
                 // 30100 and 30102 also carry llama.garden's client releases and seeder requests.
-                DrssFeedListEvent.KIND ->
+                DrssFeedListEvent.KIND -> {
                     when {
                         DrssFeedListEvent.isFeedList(tags, content) -> DrssFeedListEvent(id, pubKey, createdAt, tags, content, sig)
                         ClientReleaseEvent.isClientRelease(tags) -> ClientReleaseEvent(id, pubKey, createdAt, tags, content, sig)
                         else -> UnrecognizedKind30100Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                DrssListFolderEvent.KIND ->
+                }
+
+                DrssListFolderEvent.KIND -> {
                     if (DrssListFolderEvent.isListFolder(tags)) {
                         DrssListFolderEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind30101Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                DrssEventListEvent.KIND ->
+                }
+
+                DrssEventListEvent.KIND -> {
                     when {
                         DrssEventListEvent.isEventList(tags) -> DrssEventListEvent(id, pubKey, createdAt, tags, content, sig)
                         SeederRequestEvent.isSeederRequest(tags) -> SeederRequestEvent(id, pubKey, createdAt, tags, content, sig)
                         else -> UnrecognizedKind30102Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                DrssProvenanceFolderEvent.KIND ->
+                }
+
+                DrssProvenanceFolderEvent.KIND -> {
                     if (DrssProvenanceFolderEvent.isProvenanceFolder(tags)) {
                         DrssProvenanceFolderEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind30104Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                DrssProvenanceEvent.KIND ->
+                }
+
+                DrssProvenanceEvent.KIND -> {
                     if (DrssProvenanceEvent.isProvenance(tags)) {
                         DrssProvenanceEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind31985Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                DrssShowEvent.KIND -> DrssShowEvent(id, pubKey, createdAt, tags, content, sig)
-                else -> null
+                }
+
+                DrssShowEvent.KIND -> {
+                    DrssShowEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                else -> {
+                    null
+                }
             }
 
         /** A quarter of [create]'s kinds, or null for a kind it does not own. */
@@ -816,45 +1190,130 @@ class EventFactory {
         ): Event? =
             when (kind) {
                 // llama.garden's model torrents and model requests share their kinds with other apps.
-                ModelTorrentEvent.KIND ->
+                ModelTorrentEvent.KIND -> {
                     if (ModelTorrentEvent.isModelTorrent(tags)) {
                         ModelTorrentEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind30099Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                ModelRequestEvent.KIND ->
+                }
+
+                ModelRequestEvent.KIND -> {
                     if (ModelRequestEvent.isModelRequest(tags)) {
                         ModelRequestEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind30103Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                CapabilityDiscoveryEvent.KIND -> CapabilityDiscoveryEvent(id, pubKey, createdAt, tags, content, sig)
-                CallAnswerEvent.KIND -> CallAnswerEvent(id, pubKey, createdAt, tags, content, sig)
-                CallHangupEvent.KIND -> CallHangupEvent(id, pubKey, createdAt, tags, content, sig)
-                CallIceCandidateEvent.KIND -> CallIceCandidateEvent(id, pubKey, createdAt, tags, content, sig)
-                CallOfferEvent.KIND -> CallOfferEvent(id, pubKey, createdAt, tags, content, sig)
-                CallRejectEvent.KIND -> CallRejectEvent(id, pubKey, createdAt, tags, content, sig)
-                CallRenegotiateEvent.KIND -> CallRenegotiateEvent(id, pubKey, createdAt, tags, content, sig)
-                CashuMintEvent.KIND -> CashuMintEvent(id, pubKey, createdAt, tags, content, sig)
-                CashuMintQuoteEvent.KIND -> CashuMintQuoteEvent(id, pubKey, createdAt, tags, content, sig)
-                CashuTokenEvent.KIND -> CashuTokenEvent(id, pubKey, createdAt, tags, content, sig)
-                CashuSpendingHistoryEvent.KIND -> CashuSpendingHistoryEvent(id, pubKey, createdAt, tags, content, sig)
-                CashuWalletEvent.KIND -> CashuWalletEvent(id, pubKey, createdAt, tags, content, sig)
-                ChatEvent.KIND -> ChatEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupPutUserEvent.KIND -> GroupPutUserEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupRemoveUserEvent.KIND -> GroupRemoveUserEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupEditMetadataEvent.KIND -> GroupEditMetadataEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupDeleteEventEvent.KIND -> GroupDeleteEventEvent(id, pubKey, createdAt, tags, content, sig)
-                CreateGroupEvent.KIND -> CreateGroupEvent(id, pubKey, createdAt, tags, content, sig)
-                DeleteGroupEvent.KIND -> DeleteGroupEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupCreateInviteEvent.KIND -> GroupCreateInviteEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupJoinRequestEvent.KIND -> GroupJoinRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupLeaveRequestEvent.KIND -> GroupLeaveRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupMetadataEvent.KIND -> GroupMetadataEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupAdminsEvent.KIND -> GroupAdminsEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupMembersEvent.KIND -> GroupMembersEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupRolesEvent.KIND -> GroupRolesEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupParticipantsEvent.KIND -> GroupParticipantsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CapabilityDiscoveryEvent.KIND -> {
+                    CapabilityDiscoveryEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CallAnswerEvent.KIND -> {
+                    CallAnswerEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CallHangupEvent.KIND -> {
+                    CallHangupEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CallIceCandidateEvent.KIND -> {
+                    CallIceCandidateEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CallOfferEvent.KIND -> {
+                    CallOfferEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CallRejectEvent.KIND -> {
+                    CallRejectEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CallRenegotiateEvent.KIND -> {
+                    CallRenegotiateEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CashuMintEvent.KIND -> {
+                    CashuMintEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CashuMintQuoteEvent.KIND -> {
+                    CashuMintQuoteEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CashuTokenEvent.KIND -> {
+                    CashuTokenEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CashuSpendingHistoryEvent.KIND -> {
+                    CashuSpendingHistoryEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CashuWalletEvent.KIND -> {
+                    CashuWalletEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChatEvent.KIND -> {
+                    ChatEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupPutUserEvent.KIND -> {
+                    GroupPutUserEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupRemoveUserEvent.KIND -> {
+                    GroupRemoveUserEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupEditMetadataEvent.KIND -> {
+                    GroupEditMetadataEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupDeleteEventEvent.KIND -> {
+                    GroupDeleteEventEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CreateGroupEvent.KIND -> {
+                    CreateGroupEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DeleteGroupEvent.KIND -> {
+                    DeleteGroupEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupCreateInviteEvent.KIND -> {
+                    GroupCreateInviteEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupJoinRequestEvent.KIND -> {
+                    GroupJoinRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupLeaveRequestEvent.KIND -> {
+                    GroupLeaveRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupMetadataEvent.KIND -> {
+                    GroupMetadataEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupAdminsEvent.KIND -> {
+                    GroupAdminsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupMembersEvent.KIND -> {
+                    GroupMembersEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupRolesEvent.KIND -> {
+                    GroupRolesEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupParticipantsEvent.KIND -> {
+                    GroupParticipantsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // kind:39005 is shared by two relay-signed, addressable events that never coexist on
                 // one relay: NIP-29's group pin list (relay29 family) and Buzz's NIP-CW thread
                 // summary. Disambiguate by Buzz's required `h` (channel) tag — a thread summary is
@@ -868,129 +1327,406 @@ class EventFactory {
                 // subscribers (`side_effects.rs`, Redis fan-out to `EventTopic::Channel`), not only on
                 // its HTTP bridge, so any future channel-scoped filter that asks for 39005 receives
                 // them. Buzz's own pinned message is a different kind entirely (40004).
-                GroupPinnedEvent.KIND ->
+                GroupPinnedEvent.KIND -> {
                     if (tags.any { it.size > 1 && it[0] == GroupIdTag.TAG_NAME }) {
                         ThreadSummaryEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         GroupPinnedEvent(id, pubKey, createdAt, tags, content, sig)
                     }
-                GroupUpdatePinListEvent.KIND -> GroupUpdatePinListEvent(id, pubKey, createdAt, tags, content, sig)
-                ChessGameEvent.KIND -> ChessGameEvent(id, pubKey, createdAt, tags, content, sig)
-                CodeSnippetEvent.KIND -> CodeSnippetEvent(id, pubKey, createdAt, tags, content, sig)
-                FavoriteRelayListEvent.KIND -> FavoriteRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                JesterEvent.KIND -> JesterEvent(id, pubKey, createdAt, tags, content, sig)
-                LiveChessGameChallengeEvent.KIND -> LiveChessGameChallengeEvent(id, pubKey, createdAt, tags, content, sig)
-                LiveChessGameAcceptEvent.KIND -> LiveChessGameAcceptEvent(id, pubKey, createdAt, tags, content, sig)
-                LiveChessMoveEvent.KIND -> LiveChessMoveEvent(id, pubKey, createdAt, tags, content, sig)
-                LiveChessGameEndEvent.KIND -> LiveChessGameEndEvent(id, pubKey, createdAt, tags, content, sig)
-                LiveChessDrawOfferEvent.KIND -> LiveChessDrawOfferEvent(id, pubKey, createdAt, tags, content, sig)
-                ChannelCreateEvent.KIND -> ChannelCreateEvent(id, pubKey, createdAt, tags, content, sig)
-                ChannelHideMessageEvent.KIND -> ChannelHideMessageEvent(id, pubKey, createdAt, tags, content, sig)
-                PublicChatListEvent.KIND -> PublicChatListEvent(id, pubKey, createdAt, tags, content, sig)
-                ChannelMessageEvent.KIND -> ChannelMessageEvent(id, pubKey, createdAt, tags, content, sig)
-                ChannelMetadataEvent.KIND -> ChannelMetadataEvent(id, pubKey, createdAt, tags, content, sig)
-                ChannelMuteUserEvent.KIND -> ChannelMuteUserEvent(id, pubKey, createdAt, tags, content, sig)
-                ChatMessageEncryptedFileHeaderEvent.KIND -> ChatMessageEncryptedFileHeaderEvent(id.ifBlank { EventHasher.hashId(pubKey, createdAt, kind, tags, content) }, pubKey, createdAt, tags, content, sig)
-                ChatMessageEvent.KIND -> ChatMessageEvent(id.ifBlank { EventHasher.hashId(pubKey, createdAt, kind, tags, content) }, pubKey, createdAt, tags, content, sig)
-                DmRelayListEvent.KIND -> DmRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                ClassifiedsEvent.KIND -> ClassifiedsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupUpdatePinListEvent.KIND -> {
+                    GroupUpdatePinListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChessGameEvent.KIND -> {
+                    ChessGameEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CodeSnippetEvent.KIND -> {
+                    CodeSnippetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FavoriteRelayListEvent.KIND -> {
+                    FavoriteRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                JesterEvent.KIND -> {
+                    JesterEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LiveChessGameChallengeEvent.KIND -> {
+                    LiveChessGameChallengeEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LiveChessGameAcceptEvent.KIND -> {
+                    LiveChessGameAcceptEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LiveChessMoveEvent.KIND -> {
+                    LiveChessMoveEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LiveChessGameEndEvent.KIND -> {
+                    LiveChessGameEndEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LiveChessDrawOfferEvent.KIND -> {
+                    LiveChessDrawOfferEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChannelCreateEvent.KIND -> {
+                    ChannelCreateEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChannelHideMessageEvent.KIND -> {
+                    ChannelHideMessageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PublicChatListEvent.KIND -> {
+                    PublicChatListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChannelMessageEvent.KIND -> {
+                    ChannelMessageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChannelMetadataEvent.KIND -> {
+                    ChannelMetadataEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChannelMuteUserEvent.KIND -> {
+                    ChannelMuteUserEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChatMessageEncryptedFileHeaderEvent.KIND -> {
+                    ChatMessageEncryptedFileHeaderEvent(id.ifBlank { EventHasher.hashId(pubKey, createdAt, kind, tags, content) }, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChatMessageEvent.KIND -> {
+                    ChatMessageEvent(id.ifBlank { EventHasher.hashId(pubKey, createdAt, kind, tags, content) }, pubKey, createdAt, tags, content, sig)
+                }
+
+                DmRelayListEvent.KIND -> {
+                    DmRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ClassifiedsEvent.KIND -> {
+                    ClassifiedsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // Open Markets kinds 30405/30406: Shopstr reuses both numbers for encrypted carts and buyer
                 // escrow records. Disambiguate by tags and fall back to an Unrecognized class: still
                 // addressable, so stores replace and delete it by `d`, but never indexed.
-                ProductCollectionEvent.KIND ->
+                ProductCollectionEvent.KIND -> {
                     if (ProductCollectionEvent.isProductCollection(tags)) {
                         ProductCollectionEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind30405Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                ShippingOptionEvent.KIND ->
+                }
+
+                ShippingOptionEvent.KIND -> {
                     if (ShippingOptionEvent.isShippingOption(tags)) {
                         ShippingOptionEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind30406Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                ProductReviewEvent.KIND -> ProductReviewEvent(id, pubKey, createdAt, tags, content, sig)
-                CommentEvent.KIND -> CommentEvent(id, pubKey, createdAt, tags, content, sig)
-                CommunityDefinitionEvent.KIND -> CommunityDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
-                CommunityListEvent.KIND -> CommunityListEvent(id, pubKey, createdAt, tags, content, sig)
-                CommunityPostApprovalEvent.KIND -> CommunityPostApprovalEvent(id, pubKey, createdAt, tags, content, sig)
-                CommunityRulesEvent.KIND -> CommunityRulesEvent(id, pubKey, createdAt, tags, content, sig)
-                ContactListEvent.KIND -> ContactListEvent(id, pubKey, createdAt, tags, content, sig)
-                DeletionRequestEvent.KIND -> DeletionRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                EncryptionKeyRequestEvent.KIND -> EncryptionKeyRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                EncryptionKeyTransferEvent.KIND -> EncryptionKeyTransferEvent(id, pubKey, createdAt, tags, content, sig)
-                DraftWrapEvent.KIND -> DraftWrapEvent(id, pubKey, createdAt, tags, content, sig)
-                EbookEvent.KIND -> EbookEvent(id, pubKey, createdAt, tags, content, sig)
-                MagazineEvent.KIND -> MagazineEvent(id, pubKey, createdAt, tags, content, sig)
-                MagazineIssueEvent.KIND -> MagazineIssueEvent(id, pubKey, createdAt, tags, content, sig)
-                EmojiPackEvent.KIND -> EmojiPackEvent(id, pubKey, createdAt, tags, content, sig)
-                StickerPackEvent.KIND -> StickerPackEvent(id, pubKey, createdAt, tags, content, sig)
-                EmojiListEvent.KIND -> EmojiListEvent(id, pubKey, createdAt, tags, content, sig)
-                EphemeralChatEvent.KIND -> EphemeralChatEvent(id, pubKey, createdAt, tags, content, sig)
-                EphemeralChatListEvent.KIND -> EphemeralChatListEvent(id, pubKey, createdAt, tags, content, sig)
-                ExternalIdentitiesEvent.KIND -> ExternalIdentitiesEvent(id, pubKey, createdAt, tags, content, sig)
-                ExtensionListingEvent.KIND -> ExtensionListingEvent(id, pubKey, createdAt, tags, content, sig)
-                ExtensionReleaseEvent.KIND -> ExtensionReleaseEvent(id, pubKey, createdAt, tags, content, sig)
-                FedimintEvent.KIND -> FedimintEvent(id, pubKey, createdAt, tags, content, sig)
-                FeedDefinitionEvent.KIND -> FeedDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
-                FileMetadataEvent.KIND -> FileMetadataEvent(id, pubKey, createdAt, tags, content, sig)
-                ProfileGalleryEntryEvent.KIND -> ProfileGalleryEntryEvent(id, pubKey, createdAt, tags, content, sig)
-                FileServersEvent.KIND -> FileServersEvent(id, pubKey, createdAt, tags, content, sig)
-                FileStorageEvent.KIND -> FileStorageEvent(id, pubKey, createdAt, tags, content, sig)
-                FileStorageHeaderEvent.KIND -> FileStorageHeaderEvent(id, pubKey, createdAt, tags, content, sig)
-                FhirResourceEvent.KIND -> FhirResourceEvent(id, pubKey, createdAt, tags, content, sig)
-                StarterPackEvent.KIND -> StarterPackEvent(id, pubKey, createdAt, tags, content, sig)
-                FundraiserEvent.KIND -> FundraiserEvent(id, pubKey, createdAt, tags, content, sig)
-                GenericRepostEvent.KIND -> GenericRepostEvent(id, pubKey, createdAt, tags, content, sig)
-                CyberspaceBagEvent.KIND -> CyberspaceBagEvent(id, pubKey, createdAt, tags, content, sig)
-                SnoObjectEvent.KIND -> SnoObjectEvent(id, pubKey, createdAt, tags, content, sig)
-                SnoAvatarEvent.KIND -> SnoAvatarEvent(id, pubKey, createdAt, tags, content, sig)
-                SnoShardEvent.KIND -> SnoShardEvent(id, pubKey, createdAt, tags, content, sig)
-                GeocacheListingEvent.KIND -> GeocacheListingEvent(id, pubKey, createdAt, tags, content, sig)
-                GeocacheFoundLogEvent.KIND -> GeocacheFoundLogEvent(id, pubKey, createdAt, tags, content, sig)
-                GeocacheVerificationEvent.KIND -> GeocacheVerificationEvent(id, pubKey, createdAt, tags, content, sig)
-                GeocacheCurationListEvent.KIND -> GeocacheCurationListEvent(id, pubKey, createdAt, tags, content, sig)
-                GeohashChatEvent.KIND -> GeohashChatEvent(id, pubKey, createdAt, tags, content, sig)
-                GeohashListEvent.KIND -> GeohashListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ProductReviewEvent.KIND -> {
+                    ProductReviewEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CommentEvent.KIND -> {
+                    CommentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CommunityDefinitionEvent.KIND -> {
+                    CommunityDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CommunityListEvent.KIND -> {
+                    CommunityListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CommunityPostApprovalEvent.KIND -> {
+                    CommunityPostApprovalEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CommunityRulesEvent.KIND -> {
+                    CommunityRulesEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ContactListEvent.KIND -> {
+                    ContactListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DeletionRequestEvent.KIND -> {
+                    DeletionRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EncryptionKeyRequestEvent.KIND -> {
+                    EncryptionKeyRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EncryptionKeyTransferEvent.KIND -> {
+                    EncryptionKeyTransferEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DraftWrapEvent.KIND -> {
+                    DraftWrapEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EbookEvent.KIND -> {
+                    EbookEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MagazineEvent.KIND -> {
+                    MagazineEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MagazineIssueEvent.KIND -> {
+                    MagazineIssueEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EmojiPackEvent.KIND -> {
+                    EmojiPackEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StickerPackEvent.KIND -> {
+                    StickerPackEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EmojiListEvent.KIND -> {
+                    EmojiListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EphemeralChatEvent.KIND -> {
+                    EphemeralChatEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EphemeralChatListEvent.KIND -> {
+                    EphemeralChatListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ExternalIdentitiesEvent.KIND -> {
+                    ExternalIdentitiesEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ExtensionListingEvent.KIND -> {
+                    ExtensionListingEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ExtensionReleaseEvent.KIND -> {
+                    ExtensionReleaseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FedimintEvent.KIND -> {
+                    FedimintEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FeedDefinitionEvent.KIND -> {
+                    FeedDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FileMetadataEvent.KIND -> {
+                    FileMetadataEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ProfileGalleryEntryEvent.KIND -> {
+                    ProfileGalleryEntryEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FileServersEvent.KIND -> {
+                    FileServersEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FileStorageEvent.KIND -> {
+                    FileStorageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FileStorageHeaderEvent.KIND -> {
+                    FileStorageHeaderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FhirResourceEvent.KIND -> {
+                    FhirResourceEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StarterPackEvent.KIND -> {
+                    StarterPackEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FundraiserEvent.KIND -> {
+                    FundraiserEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GenericRepostEvent.KIND -> {
+                    GenericRepostEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CyberspaceBagEvent.KIND -> {
+                    CyberspaceBagEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SnoObjectEvent.KIND -> {
+                    SnoObjectEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SnoAvatarEvent.KIND -> {
+                    SnoAvatarEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SnoShardEvent.KIND -> {
+                    SnoShardEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GeocacheListingEvent.KIND -> {
+                    GeocacheListingEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GeocacheFoundLogEvent.KIND -> {
+                    GeocacheFoundLogEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GeocacheVerificationEvent.KIND -> {
+                    GeocacheVerificationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GeocacheCurationListEvent.KIND -> {
+                    GeocacheCurationListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GeohashChatEvent.KIND -> {
+                    GeohashChatEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GeohashListEvent.KIND -> {
+                    GeohashListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // kind:20001 is shared by BitChat's GeohashPresenceEvent and Buzz's
                 // PresenceUpdateEvent. Disambiguate by BitChat's required `g` (geohash) tag:
                 // BitChat presence always carries one (empty content); Buzz presence never does
                 // (the status lives in content, plus a `status` tag from clients or a `p` tag on
                 // relay-synthesized reads). This routes both inbound parse and outbound signing,
                 // since both go through this factory.
-                GeohashPresenceEvent.KIND ->
+                GeohashPresenceEvent.KIND -> {
                     if (tags.any { it.size > 1 && it[0] == "g" }) {
                         GeohashPresenceEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         PresenceUpdateEvent(id, pubKey, createdAt, tags, content, sig)
                     }
-                GiftWrapEvent.KIND -> GiftWrapEvent(id, pubKey, createdAt, tags, content, sig)
-                EphemeralGiftWrapEvent.KIND -> EphemeralGiftWrapEvent(id, pubKey, createdAt, tags, content, sig)
-                GitAuthorListEvent.KIND -> GitAuthorListEvent(id, pubKey, createdAt, tags, content, sig)
-                GitRepositoryListEvent.KIND -> GitRepositoryListEvent(id, pubKey, createdAt, tags, content, sig)
-                GitIssueEvent.KIND -> GitIssueEvent(id, pubKey, createdAt, tags, content, sig)
-                GitReplyEvent.KIND -> GitReplyEvent(id, pubKey, createdAt, tags, content, sig)
-                GitPatchEvent.KIND -> GitPatchEvent(id, pubKey, createdAt, tags, content, sig)
-                GitPullRequestEvent.KIND -> GitPullRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                GitPullRequestUpdateEvent.KIND -> GitPullRequestUpdateEvent(id, pubKey, createdAt, tags, content, sig)
-                GitRepositoryEvent.KIND -> GitRepositoryEvent(id, pubKey, createdAt, tags, content, sig)
-                GitRepositoryStateEvent.KIND -> GitRepositoryStateEvent(id, pubKey, createdAt, tags, content, sig)
-                GitStatusOpenEvent.KIND -> GitStatusOpenEvent(id, pubKey, createdAt, tags, content, sig)
-                GitStatusAppliedEvent.KIND -> GitStatusAppliedEvent(id, pubKey, createdAt, tags, content, sig)
-                GitStatusClosedEvent.KIND -> GitStatusClosedEvent(id, pubKey, createdAt, tags, content, sig)
-                GitStatusDraftEvent.KIND -> GitStatusDraftEvent(id, pubKey, createdAt, tags, content, sig)
-                GitCoverNoteEvent.KIND -> GitCoverNoteEvent(id, pubKey, createdAt, tags, content, sig)
-                GitReviewEvent.KIND -> GitReviewEvent(id, pubKey, createdAt, tags, content, sig)
-                CiManualTriggerEvent.KIND -> CiManualTriggerEvent(id, pubKey, createdAt, tags, content, sig)
-                CiJobResultEvent.KIND -> CiJobResultEvent(id, pubKey, createdAt, tags, content, sig)
-                CiWorkflowResultEvent.KIND -> CiWorkflowResultEvent(id, pubKey, createdAt, tags, content, sig)
-                CiServiceRequestEvent.KIND -> CiServiceRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                CiServiceStopEvent.KIND -> CiServiceStopEvent(id, pubKey, createdAt, tags, content, sig)
-                CiWorkflowProgressEvent.KIND -> CiWorkflowProgressEvent(id, pubKey, createdAt, tags, content, sig)
-                CiCoordinatorAdvertisementEvent.KIND -> CiCoordinatorAdvertisementEvent(id, pubKey, createdAt, tags, content, sig)
-                CiRequestReadinessListEvent.KIND -> CiRequestReadinessListEvent(id, pubKey, createdAt, tags, content, sig)
-                CiRepositoryStatusEvent.KIND -> CiRepositoryStatusEvent(id, pubKey, createdAt, tags, content, sig)
-                else -> null
+                }
+
+                GiftWrapEvent.KIND -> {
+                    GiftWrapEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EphemeralGiftWrapEvent.KIND -> {
+                    EphemeralGiftWrapEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitAuthorListEvent.KIND -> {
+                    GitAuthorListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitRepositoryListEvent.KIND -> {
+                    GitRepositoryListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitIssueEvent.KIND -> {
+                    GitIssueEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitReplyEvent.KIND -> {
+                    GitReplyEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitPatchEvent.KIND -> {
+                    GitPatchEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitPullRequestEvent.KIND -> {
+                    GitPullRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitPullRequestUpdateEvent.KIND -> {
+                    GitPullRequestUpdateEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitRepositoryEvent.KIND -> {
+                    GitRepositoryEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitRepositoryStateEvent.KIND -> {
+                    GitRepositoryStateEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitStatusOpenEvent.KIND -> {
+                    GitStatusOpenEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitStatusAppliedEvent.KIND -> {
+                    GitStatusAppliedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitStatusClosedEvent.KIND -> {
+                    GitStatusClosedEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitStatusDraftEvent.KIND -> {
+                    GitStatusDraftEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitCoverNoteEvent.KIND -> {
+                    GitCoverNoteEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GitReviewEvent.KIND -> {
+                    GitReviewEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CiManualTriggerEvent.KIND -> {
+                    CiManualTriggerEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CiJobResultEvent.KIND -> {
+                    CiJobResultEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CiWorkflowResultEvent.KIND -> {
+                    CiWorkflowResultEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CiServiceRequestEvent.KIND -> {
+                    CiServiceRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CiServiceStopEvent.KIND -> {
+                    CiServiceStopEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CiWorkflowProgressEvent.KIND -> {
+                    CiWorkflowProgressEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CiCoordinatorAdvertisementEvent.KIND -> {
+                    CiCoordinatorAdvertisementEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CiRequestReadinessListEvent.KIND -> {
+                    CiRequestReadinessListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                CiRepositoryStatusEvent.KIND -> {
+                    CiRepositoryStatusEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                else -> {
+                    null
+                }
             }
 
         /** A quarter of [create]'s kinds, or null for a kind it does not own. */
@@ -1004,48 +1740,174 @@ class EventFactory {
             sig: HexKey,
         ): Event? =
             when (kind) {
-                CiSecretUpdateEvent.KIND -> CiSecretUpdateEvent(id, pubKey, createdAt, tags, content, sig)
-                UserGraspListEvent.KIND -> UserGraspListEvent(id, pubKey, createdAt, tags, content, sig)
-                GoodWikiAuthorListEvent.KIND -> GoodWikiAuthorListEvent(id, pubKey, createdAt, tags, content, sig)
-                GoodWikiRelayListEvent.KIND -> GoodWikiRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                ZapGoalEvent.KIND -> ZapGoalEvent(id, pubKey, createdAt, tags, content, sig)
-                FavoriteAlgoFeedsListEvent.KIND -> FavoriteAlgoFeedsListEvent(id, pubKey, createdAt, tags, content, sig)
-                FavoriteFollowSetsListEvent.KIND -> FavoriteFollowSetsListEvent(id, pubKey, createdAt, tags, content, sig)
-                SubscribedMuteSetsListEvent.KIND -> SubscribedMuteSetsListEvent(id, pubKey, createdAt, tags, content, sig)
-                InterestListEvent.KIND -> InterestListEvent(id, pubKey, createdAt, tags, content, sig)
-                HighlightEvent.KIND -> HighlightEvent(id, pubKey, createdAt, tags, content, sig)
-                HTTPAuthorizationEvent.KIND -> HTTPAuthorizationEvent(id, pubKey, createdAt, tags, content, sig)
-                IndexerRelayListEvent.KIND -> IndexerRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                InterestSetEvent.KIND -> InterestSetEvent(id, pubKey, createdAt, tags, content, sig)
-                InteractiveStoryPrologueEvent.KIND -> InteractiveStoryPrologueEvent(id, pubKey, createdAt, tags, content, sig)
-                InteractiveStorySceneEvent.KIND -> InteractiveStorySceneEvent(id, pubKey, createdAt, tags, content, sig)
-                InteractiveStoryReadingStateEvent.KIND -> InteractiveStoryReadingStateEvent(id, pubKey, createdAt, tags, content, sig)
-                LabelEvent.KIND -> LabelEvent(id, pubKey, createdAt, tags, content, sig)
-                KindMuteSetEvent.KIND -> KindMuteSetEvent(id, pubKey, createdAt, tags, content, sig)
-                MuteSetEvent.KIND -> MuteSetEvent(id, pubKey, createdAt, tags, content, sig)
-                BookmarkSetEvent.KIND -> BookmarkSetEvent(id, pubKey, createdAt, tags, content, sig)
-                LiveActivitiesChatMessageEvent.KIND -> LiveActivitiesChatMessageEvent(id, pubKey, createdAt, tags, content, sig)
-                LiveActivitiesClipEvent.KIND -> LiveActivitiesClipEvent(id, pubKey, createdAt, tags, content, sig)
-                LiveActivitiesEvent.KIND -> LiveActivitiesEvent(id, pubKey, createdAt, tags, content, sig)
-                LiveActivitiesRaidEvent.KIND -> LiveActivitiesRaidEvent(id, pubKey, createdAt, tags, content, sig)
-                ZapReceiptEvent.KIND -> ZapReceiptEvent(id, pubKey, createdAt, tags, content, sig)
-                NwcRequestEvent.KIND -> NwcRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                NwcResponseEvent.KIND -> NwcResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                OfferEvent.KIND -> OfferEvent(id, pubKey, createdAt, tags, content, sig)
-                DebitEvent.KIND -> DebitEvent(id, pubKey, createdAt, tags, content, sig)
-                ManageEvent.KIND -> ManageEvent(id, pubKey, createdAt, tags, content, sig)
-                NwcInfoEvent.KIND -> NwcInfoEvent(id, pubKey, createdAt, tags, content, sig)
-                NwcNotificationEvent.KIND -> NwcNotificationEvent(id, pubKey, createdAt, tags, content, sig)
-                NwcNotificationEvent.LEGACY_KIND -> NwcNotificationEvent(id, pubKey, createdAt, tags, content, sig)
-                PrivateZapEvent.KIND -> PrivateZapEvent(id, pubKey, createdAt, tags, content, sig)
-                ZapRequestEvent.KIND -> ZapRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                LongFormContentEvent.KIND -> LongFormContentEvent(id, pubKey, createdAt, tags, content, sig)
-                LongFormDraftEvent.KIND -> LongFormDraftEvent(id, pubKey, createdAt, tags, content, sig)
-                MarketplaceEvent.KIND -> MarketplaceEvent(id, pubKey, createdAt, tags, content, sig)
-                MeetingRoomEvent.KIND -> MeetingRoomEvent(id, pubKey, createdAt, tags, content, sig)
-                MeetingRoomPresenceEvent.KIND -> MeetingRoomPresenceEvent(id, pubKey, createdAt, tags, content, sig)
-                MeetingSpaceEvent.KIND -> MeetingSpaceEvent(id, pubKey, createdAt, tags, content, sig)
-                AdminCommandEvent.KIND -> AdminCommandEvent(id, pubKey, createdAt, tags, content, sig)
+                CiSecretUpdateEvent.KIND -> {
+                    CiSecretUpdateEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                UserGraspListEvent.KIND -> {
+                    UserGraspListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GoodWikiAuthorListEvent.KIND -> {
+                    GoodWikiAuthorListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GoodWikiRelayListEvent.KIND -> {
+                    GoodWikiRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ZapGoalEvent.KIND -> {
+                    ZapGoalEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FavoriteAlgoFeedsListEvent.KIND -> {
+                    FavoriteAlgoFeedsListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FavoriteFollowSetsListEvent.KIND -> {
+                    FavoriteFollowSetsListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SubscribedMuteSetsListEvent.KIND -> {
+                    SubscribedMuteSetsListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                InterestListEvent.KIND -> {
+                    InterestListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HighlightEvent.KIND -> {
+                    HighlightEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HTTPAuthorizationEvent.KIND -> {
+                    HTTPAuthorizationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                IndexerRelayListEvent.KIND -> {
+                    IndexerRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                InterestSetEvent.KIND -> {
+                    InterestSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                InteractiveStoryPrologueEvent.KIND -> {
+                    InteractiveStoryPrologueEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                InteractiveStorySceneEvent.KIND -> {
+                    InteractiveStorySceneEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                InteractiveStoryReadingStateEvent.KIND -> {
+                    InteractiveStoryReadingStateEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LabelEvent.KIND -> {
+                    LabelEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                KindMuteSetEvent.KIND -> {
+                    KindMuteSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MuteSetEvent.KIND -> {
+                    MuteSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BookmarkSetEvent.KIND -> {
+                    BookmarkSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LiveActivitiesChatMessageEvent.KIND -> {
+                    LiveActivitiesChatMessageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LiveActivitiesClipEvent.KIND -> {
+                    LiveActivitiesClipEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LiveActivitiesEvent.KIND -> {
+                    LiveActivitiesEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LiveActivitiesRaidEvent.KIND -> {
+                    LiveActivitiesRaidEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ZapReceiptEvent.KIND -> {
+                    ZapReceiptEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NwcRequestEvent.KIND -> {
+                    NwcRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NwcResponseEvent.KIND -> {
+                    NwcResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                OfferEvent.KIND -> {
+                    OfferEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DebitEvent.KIND -> {
+                    DebitEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ManageEvent.KIND -> {
+                    ManageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NwcInfoEvent.KIND -> {
+                    NwcInfoEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NwcNotificationEvent.KIND -> {
+                    NwcNotificationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NwcNotificationEvent.LEGACY_KIND -> {
+                    NwcNotificationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PrivateZapEvent.KIND -> {
+                    PrivateZapEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ZapRequestEvent.KIND -> {
+                    ZapRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LongFormContentEvent.KIND -> {
+                    LongFormContentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LongFormDraftEvent.KIND -> {
+                    LongFormDraftEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MarketplaceEvent.KIND -> {
+                    MarketplaceEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MeetingRoomEvent.KIND -> {
+                    MeetingRoomEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MeetingRoomPresenceEvent.KIND -> {
+                    MeetingRoomPresenceEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MeetingSpaceEvent.KIND -> {
+                    MeetingSpaceEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AdminCommandEvent.KIND -> {
+                    AdminCommandEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // kind:38000 is NIP-87's mint recommendation, but unrelated apps reuse the number:
                 // BAO Markets publishes prediction markets on it, an auditable-voting app publishes
                 // ballots, and most of what a big relay holds for it is spam (`d`-only "sybil test
@@ -1054,103 +1916,330 @@ class EventFactory {
                 // recommended mint's kind) or, on old events without one, its `u` (mint URL) or the
                 // mint's `a` — and fall back to UnrecognizedKind38000Event: still addressable, so
                 // stores replace and delete it by `d`, but never indexed and drawn as no card.
-                MintRecommendationEvent.KIND ->
+                MintRecommendationEvent.KIND -> {
                     when {
                         MintRecommendationEvent.isMintRecommendation(tags) -> MintRecommendationEvent(id, pubKey, createdAt, tags, content, sig)
                         BallotEvent.isBallot(tags) -> BallotEvent(id, pubKey, createdAt, tags, content, sig)
                         PredictionMarketEvent.isPredictionMarket(tags) -> PredictionMarketEvent(id, pubKey, createdAt, tags, content, sig)
                         else -> UnrecognizedKind38000Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                MediaFollowListEvent.KIND -> MediaFollowListEvent(id, pubKey, createdAt, tags, content, sig)
-                MediaStarterPackEvent.KIND -> MediaStarterPackEvent(id, pubKey, createdAt, tags, content, sig)
-                MetadataEvent.KIND -> MetadataEvent(id, pubKey, createdAt, tags, content, sig)
-                MusicPlaylistEvent.KIND -> MusicPlaylistEvent(id, pubKey, createdAt, tags, content, sig)
-                MusicTrackEvent.KIND -> MusicTrackEvent(id, pubKey, createdAt, tags, content, sig)
-                MuteListEvent.KIND -> MuteListEvent(id, pubKey, createdAt, tags, content, sig)
-                KeyPackageEvent.KIND -> KeyPackageEvent(id, pubKey, createdAt, tags, content, sig)
-                KeyPackageRelayListEvent.KIND -> KeyPackageRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                LegacyKeyPackageEvent.KIND -> LegacyKeyPackageEvent(id, pubKey, createdAt, tags, content, sig)
-                WelcomeEvent.KIND -> WelcomeEvent(id, pubKey, createdAt, tags, content, sig)
-                GroupEvent.KIND -> GroupEvent(id, pubKey, createdAt, tags, content, sig)
-                NotificationRequestEvent.KIND -> NotificationRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                TokenRequestEvent.KIND -> TokenRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                TokenListEvent.KIND -> TokenListEvent(id, pubKey, createdAt, tags, content, sig)
-                TokenRemovalEvent.KIND -> TokenRemovalEvent(id, pubKey, createdAt, tags, content, sig)
-                NamedSiteEvent.KIND -> NamedSiteEvent(id, pubKey, createdAt, tags, content, sig)
-                NappletSnapshotEvent.KIND -> NappletSnapshotEvent(id, pubKey, createdAt, tags, content, sig)
-                RootNappletEvent.KIND -> RootNappletEvent(id, pubKey, createdAt, tags, content, sig)
-                NamedNappletEvent.KIND -> NamedNappletEvent(id, pubKey, createdAt, tags, content, sig)
-                NNSEvent.KIND -> NNSEvent(id, pubKey, createdAt, tags, content, sig)
-                NipTextEvent.KIND -> NipTextEvent(id, pubKey, createdAt, tags, content, sig)
-                NutzapEvent.KIND -> NutzapEvent(id, pubKey, createdAt, tags, content, sig)
-                NutzapInfoEvent.KIND -> NutzapInfoEvent(id, pubKey, createdAt, tags, content, sig)
-                NostrConnectEvent.KIND -> NostrConnectEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmStatusEvent.KIND -> DvmStatusEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmHeartbeatEvent.KIND -> DvmHeartbeatEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmTextExtractionRequestEvent.KIND -> DvmTextExtractionRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmTextExtractionResponseEvent.KIND -> DvmTextExtractionResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmSummarizationRequestEvent.KIND -> DvmSummarizationRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmSummarizationResponseEvent.KIND -> DvmSummarizationResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmTranslationRequestEvent.KIND -> DvmTranslationRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmTranslationResponseEvent.KIND -> DvmTranslationResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmTextGenerationRequestEvent.KIND -> DvmTextGenerationRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmTextGenerationResponseEvent.KIND -> DvmTextGenerationResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmImageGenerationRequestEvent.KIND -> DvmImageGenerationRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmImageGenerationResponseEvent.KIND -> DvmImageGenerationResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmVideoConversionRequestEvent.KIND -> DvmVideoConversionRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmVideoConversionResponseEvent.KIND -> DvmVideoConversionResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmVideoTranslationRequestEvent.KIND -> DvmVideoTranslationRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmVideoTranslationResponseEvent.KIND -> DvmVideoTranslationResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmImageToVideoRequestEvent.KIND -> DvmImageToVideoRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmImageToVideoResponseEvent.KIND -> DvmImageToVideoResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmTextToSpeechRequestEvent.KIND -> DvmTextToSpeechRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmTextToSpeechResponseEvent.KIND -> DvmTextToSpeechResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmContentDiscoveryRequestEvent.KIND -> DvmContentDiscoveryRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmContentDiscoveryResponseEvent.KIND -> DvmContentDiscoveryResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmUserDiscoveryRequestEvent.KIND -> DvmUserDiscoveryRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmUserDiscoveryResponseEvent.KIND -> DvmUserDiscoveryResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmContentSearchRequestEvent.KIND -> DvmContentSearchRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmContentSearchResponseEvent.KIND -> DvmContentSearchResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmPeopleSearchRequestEvent.KIND -> DvmPeopleSearchRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmPeopleSearchResponseEvent.KIND -> DvmPeopleSearchResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmEventCountRequestEvent.KIND -> DvmEventCountRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmEventCountResponseEvent.KIND -> DvmEventCountResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmMalwareScanRequestEvent.KIND -> DvmMalwareScanRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmMalwareScanResponseEvent.KIND -> DvmMalwareScanResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmEventTimestampingRequestEvent.KIND -> DvmEventTimestampingRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmEventTimestampingResponseEvent.KIND -> DvmEventTimestampingResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmOpReturnRequestEvent.KIND -> DvmOpReturnRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmOpReturnResponseEvent.KIND -> DvmOpReturnResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmEventPublishScheduleRequestEvent.KIND -> DvmEventPublishScheduleRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmEventPublishScheduleResponseEvent.KIND -> DvmEventPublishScheduleResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmEventPowDelegationRequestEvent.KIND -> DvmEventPowDelegationRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                DvmEventPowDelegationResponseEvent.KIND -> DvmEventPowDelegationResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                OnchainZapEvent.KIND -> OnchainZapEvent(id, pubKey, createdAt, tags, content, sig)
-                Bolt12ZapEvent.KIND -> Bolt12ZapEvent(id, pubKey, createdAt, tags, content, sig)
-                Bolt12ZapIntentEvent.KIND -> Bolt12ZapIntentEvent(id, pubKey, createdAt, tags, content, sig)
-                Bolt12OfferListEvent.KIND -> Bolt12OfferListEvent(id, pubKey, createdAt, tags, content, sig)
-                OtsEvent.KIND -> OtsEvent(id, pubKey, createdAt, tags, content, sig)
-                PaymentTargetsEvent.KIND -> PaymentTargetsEvent(id, pubKey, createdAt, tags, content, sig)
-                FollowSetEvent.KIND -> FollowSetEvent(id, pubKey, createdAt, tags, content, sig)
-                PictureCurationSetEvent.KIND -> PictureCurationSetEvent(id, pubKey, createdAt, tags, content, sig)
-                P2POrderEvent.KIND -> P2POrderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MediaFollowListEvent.KIND -> {
+                    MediaFollowListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MediaStarterPackEvent.KIND -> {
+                    MediaStarterPackEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MetadataEvent.KIND -> {
+                    MetadataEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MusicPlaylistEvent.KIND -> {
+                    MusicPlaylistEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MusicTrackEvent.KIND -> {
+                    MusicTrackEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MuteListEvent.KIND -> {
+                    MuteListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                KeyPackageEvent.KIND -> {
+                    KeyPackageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                KeyPackageRelayListEvent.KIND -> {
+                    KeyPackageRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LegacyKeyPackageEvent.KIND -> {
+                    LegacyKeyPackageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WelcomeEvent.KIND -> {
+                    WelcomeEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                GroupEvent.KIND -> {
+                    GroupEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NotificationRequestEvent.KIND -> {
+                    NotificationRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TokenRequestEvent.KIND -> {
+                    TokenRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TokenListEvent.KIND -> {
+                    TokenListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TokenRemovalEvent.KIND -> {
+                    TokenRemovalEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NamedSiteEvent.KIND -> {
+                    NamedSiteEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NappletSnapshotEvent.KIND -> {
+                    NappletSnapshotEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RootNappletEvent.KIND -> {
+                    RootNappletEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NamedNappletEvent.KIND -> {
+                    NamedNappletEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NNSEvent.KIND -> {
+                    NNSEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NipTextEvent.KIND -> {
+                    NipTextEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NutzapEvent.KIND -> {
+                    NutzapEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NutzapInfoEvent.KIND -> {
+                    NutzapInfoEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                NostrConnectEvent.KIND -> {
+                    NostrConnectEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmStatusEvent.KIND -> {
+                    DvmStatusEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmHeartbeatEvent.KIND -> {
+                    DvmHeartbeatEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmTextExtractionRequestEvent.KIND -> {
+                    DvmTextExtractionRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmTextExtractionResponseEvent.KIND -> {
+                    DvmTextExtractionResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmSummarizationRequestEvent.KIND -> {
+                    DvmSummarizationRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmSummarizationResponseEvent.KIND -> {
+                    DvmSummarizationResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmTranslationRequestEvent.KIND -> {
+                    DvmTranslationRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmTranslationResponseEvent.KIND -> {
+                    DvmTranslationResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmTextGenerationRequestEvent.KIND -> {
+                    DvmTextGenerationRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmTextGenerationResponseEvent.KIND -> {
+                    DvmTextGenerationResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmImageGenerationRequestEvent.KIND -> {
+                    DvmImageGenerationRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmImageGenerationResponseEvent.KIND -> {
+                    DvmImageGenerationResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmVideoConversionRequestEvent.KIND -> {
+                    DvmVideoConversionRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmVideoConversionResponseEvent.KIND -> {
+                    DvmVideoConversionResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmVideoTranslationRequestEvent.KIND -> {
+                    DvmVideoTranslationRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmVideoTranslationResponseEvent.KIND -> {
+                    DvmVideoTranslationResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmImageToVideoRequestEvent.KIND -> {
+                    DvmImageToVideoRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmImageToVideoResponseEvent.KIND -> {
+                    DvmImageToVideoResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmTextToSpeechRequestEvent.KIND -> {
+                    DvmTextToSpeechRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmTextToSpeechResponseEvent.KIND -> {
+                    DvmTextToSpeechResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmContentDiscoveryRequestEvent.KIND -> {
+                    DvmContentDiscoveryRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmContentDiscoveryResponseEvent.KIND -> {
+                    DvmContentDiscoveryResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmUserDiscoveryRequestEvent.KIND -> {
+                    DvmUserDiscoveryRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmUserDiscoveryResponseEvent.KIND -> {
+                    DvmUserDiscoveryResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmContentSearchRequestEvent.KIND -> {
+                    DvmContentSearchRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmContentSearchResponseEvent.KIND -> {
+                    DvmContentSearchResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmPeopleSearchRequestEvent.KIND -> {
+                    DvmPeopleSearchRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmPeopleSearchResponseEvent.KIND -> {
+                    DvmPeopleSearchResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmEventCountRequestEvent.KIND -> {
+                    DvmEventCountRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmEventCountResponseEvent.KIND -> {
+                    DvmEventCountResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmMalwareScanRequestEvent.KIND -> {
+                    DvmMalwareScanRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmMalwareScanResponseEvent.KIND -> {
+                    DvmMalwareScanResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmEventTimestampingRequestEvent.KIND -> {
+                    DvmEventTimestampingRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmEventTimestampingResponseEvent.KIND -> {
+                    DvmEventTimestampingResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmOpReturnRequestEvent.KIND -> {
+                    DvmOpReturnRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmOpReturnResponseEvent.KIND -> {
+                    DvmOpReturnResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmEventPublishScheduleRequestEvent.KIND -> {
+                    DvmEventPublishScheduleRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmEventPublishScheduleResponseEvent.KIND -> {
+                    DvmEventPublishScheduleResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmEventPowDelegationRequestEvent.KIND -> {
+                    DvmEventPowDelegationRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                DvmEventPowDelegationResponseEvent.KIND -> {
+                    DvmEventPowDelegationResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                OnchainZapEvent.KIND -> {
+                    OnchainZapEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                Bolt12ZapEvent.KIND -> {
+                    Bolt12ZapEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                Bolt12ZapIntentEvent.KIND -> {
+                    Bolt12ZapIntentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                Bolt12OfferListEvent.KIND -> {
+                    Bolt12OfferListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                OtsEvent.KIND -> {
+                    OtsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PaymentTargetsEvent.KIND -> {
+                    PaymentTargetsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FollowSetEvent.KIND -> {
+                    FollowSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PictureCurationSetEvent.KIND -> {
+                    PictureCurationSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                P2POrderEvent.KIND -> {
+                    P2POrderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // Mostro split its kind 38383 into 38384 ratings / 38385 info / 38386 disputes,
                 // but Paygress (a compute marketplace) publishes heartbeats, lease revocations and
                 // promotion announcements on the same three numbers, and other apps add their own.
                 // Each is told apart by its Mostro `z` tag; the rest stays addressable but unread.
-                MostroUserRatingEvent.KIND ->
+                MostroUserRatingEvent.KIND -> {
                     if (MostroUserRatingEvent.isMostroRating(tags)) {
                         MostroUserRatingEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind38384Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                MostroInfoEvent.KIND ->
+                }
+
+                MostroInfoEvent.KIND -> {
                     if (MostroInfoEvent.isMostroInfo(tags)) {
                         MostroInfoEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind38385Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                else -> null
+                }
+
+                else -> {
+                    null
+                }
             }
 
         /** A quarter of [create]'s kinds, or null for a kind it does not own. */
@@ -1164,163 +2253,517 @@ class EventFactory {
             sig: HexKey,
         ): Event? =
             when (kind) {
-                MostroDisputeEvent.KIND ->
+                MostroDisputeEvent.KIND -> {
                     if (MostroDisputeEvent.isMostroDispute(tags)) {
                         MostroDisputeEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind38386Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                MostroDevFeePaymentEvent.KIND -> MostroDevFeePaymentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MostroDevFeePaymentEvent.KIND -> {
+                    MostroDevFeePaymentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // RoboSats coordinator ratings carry a coordinator-signed token; Borkstr's NIP
                 // compatibility reports share the number without one.
-                RoboSatsCoordinatorRatingEvent.KIND ->
+                RoboSatsCoordinatorRatingEvent.KIND -> {
                     if (RoboSatsCoordinatorRatingEvent.isCoordinatorRating(tags)) {
                         RoboSatsCoordinatorRatingEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind31986Event(id, pubKey, createdAt, tags, content, sig)
                     }
+                }
+
                 // kind:30301 is a Kanban board in NIP PR #1665, but WalletScrutiny publishes its
                 // reproducible-build verifications on it and an encrypted planner app its tasks.
                 // Verifications carry `i` + `status`, boards a `title` or a named `col`; the planner's
                 // events fall to UnrecognizedKind30301Event (addressable, never indexed, no edges).
-                KanbanBoardEvent.KIND ->
+                KanbanBoardEvent.KIND -> {
                     when {
                         BuildVerificationEvent.isBuildVerification(tags) -> BuildVerificationEvent(id, pubKey, createdAt, tags, content, sig)
                         KanbanBoardEvent.isKanbanBoard(tags) -> KanbanBoardEvent(id, pubKey, createdAt, tags, content, sig)
                         else -> UnrecognizedKind30301Event(id, pubKey, createdAt, tags, content, sig)
                     }
+                }
+
                 // Kanban cards (NIP PR #1665) share 30302 with Fieldbook's team memberships.
-                KanbanCardEvent.KIND ->
+                KanbanCardEvent.KIND -> {
                     if (KanbanCardEvent.isKanbanCard(tags)) {
                         KanbanCardEvent(id, pubKey, createdAt, tags, content, sig)
                     } else {
                         UnrecognizedKind30302Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                PictureEvent.KIND -> PictureEvent(id, pubKey, createdAt, tags, content, sig)
-                PinListEvent.KIND -> PinListEvent(id, pubKey, createdAt, tags, content, sig)
-                PnsEvent.KIND -> PnsEvent(id, pubKey, createdAt, tags, content, sig)
-                ProfileBadgesEvent.KIND -> ProfileBadgesEvent(id, pubKey, createdAt, tags, content, sig)
-                ZapPollEvent.KIND -> ZapPollEvent(id, pubKey, createdAt, tags, content, sig)
-                PollEvent.KIND -> PollEvent(id, pubKey, createdAt, tags, content, sig)
-                PollResponseEvent.KIND -> PollResponseEvent(id, pubKey, createdAt, tags, content, sig)
-                PodcastMetadataEvent.KIND -> PodcastMetadataEvent(id, pubKey, createdAt, tags, content, sig)
-                PodcastEpisodeEvent.KIND -> PodcastEpisodeEvent(id, pubKey, createdAt, tags, content, sig)
-                Ps1SaveEvent.KIND -> Ps1SaveEvent(id, pubKey, createdAt, tags, content, sig)
-                PostingStreakEvent.KIND -> PostingStreakEvent(id, pubKey, createdAt, tags, content, sig)
-                ActiveProfileThemeEvent.KIND -> ActiveProfileThemeEvent(id, pubKey, createdAt, tags, content, sig)
-                ThemeDefinitionEvent.KIND -> ThemeDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
-                AuthoredPodcastsEvent.KIND -> AuthoredPodcastsEvent(id, pubKey, createdAt, tags, content, sig)
-                FavoritePodcastsListEvent.KIND -> FavoritePodcastsListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PictureEvent.KIND -> {
+                    PictureEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PinListEvent.KIND -> {
+                    PinListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PnsEvent.KIND -> {
+                    PnsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ProfileBadgesEvent.KIND -> {
+                    ProfileBadgesEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ZapPollEvent.KIND -> {
+                    ZapPollEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PollEvent.KIND -> {
+                    PollEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PollResponseEvent.KIND -> {
+                    PollResponseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PodcastMetadataEvent.KIND -> {
+                    PodcastMetadataEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PodcastEpisodeEvent.KIND -> {
+                    PodcastEpisodeEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                Ps1SaveEvent.KIND -> {
+                    Ps1SaveEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PostingStreakEvent.KIND -> {
+                    PostingStreakEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ActiveProfileThemeEvent.KIND -> {
+                    ActiveProfileThemeEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ThemeDefinitionEvent.KIND -> {
+                    ThemeDefinitionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AuthoredPodcastsEvent.KIND -> {
+                    AuthoredPodcastsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FavoritePodcastsListEvent.KIND -> {
+                    FavoritePodcastsListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // Podcasting-2.0 episodes (podstr's draft) share 30054 with the listening-progress records
                 // drss.io wrote until it moved them to 30078 (`position`, `duration`, an `a` to the 30023
                 // article the episode is bridged as).
-                Podcasting20EpisodeEvent.KIND ->
+                Podcasting20EpisodeEvent.KIND -> {
                     when {
                         Podcasting20EpisodeEvent.isPodcastEpisode(tags) -> Podcasting20EpisodeEvent(id, pubKey, createdAt, tags, content, sig)
                         DrssListenProgressEvent.isListenProgress(tags) -> DrssListenProgressEvent(id, pubKey, createdAt, tags, content, sig)
                         else -> UnrecognizedKind30054Event(id, pubKey, createdAt, tags, content, sig)
                     }
-                Podcasting20TrailerEvent.KIND -> Podcasting20TrailerEvent(id, pubKey, createdAt, tags, content, sig)
-                ProductEvent.KIND -> ProductEvent(id, pubKey, createdAt, tags, content, sig)
-                EncryptedDmEvent.KIND -> EncryptedDmEvent(id, pubKey, createdAt, tags, content, sig)
-                EncryptionKeyListEvent.KIND -> EncryptionKeyListEvent(id, pubKey, createdAt, tags, content, sig)
-                PrivateOutboxRelayListEvent.KIND -> PrivateOutboxRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                ProxyRelayListEvent.KIND -> ProxyRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                PublicMessageEvent.KIND -> PublicMessageEvent(id, pubKey, createdAt, tags, content, sig)
-                ReactionEvent.KIND -> ReactionEvent(id, pubKey, createdAt, tags, content, sig)
-                ExternalReactionEvent.KIND -> ExternalReactionEvent(id, pubKey, createdAt, tags, content, sig)
-                ExternalCitationEvent.KIND -> ExternalCitationEvent(id, pubKey, createdAt, tags, content, sig)
-                HardcopyCitationEvent.KIND -> HardcopyCitationEvent(id, pubKey, createdAt, tags, content, sig)
-                PromptCitationEvent.KIND -> PromptCitationEvent(id, pubKey, createdAt, tags, content, sig)
-                LearningResourceEvent.KIND -> LearningResourceEvent(id, pubKey, createdAt, tags, content, sig)
-                BookshelfDirectoryEvent.KIND -> BookshelfDirectoryEvent(id, pubKey, createdAt, tags, content, sig)
-                BlossomPieceIndexEvent.KIND -> BlossomPieceIndexEvent(id, pubKey, createdAt, tags, content, sig)
-                WikiMergeRequestEvent.KIND -> WikiMergeRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                WikiMergeAcceptanceEvent.KIND -> WikiMergeAcceptanceEvent(id, pubKey, createdAt, tags, content, sig)
-                WikiRedirectEvent.KIND -> WikiRedirectEvent(id, pubKey, createdAt, tags, content, sig)
-                EntityRatingEvent.KIND -> EntityRatingEvent(id, pubKey, createdAt, tags, content, sig)
-                PublicationIndexEvent.KIND -> PublicationIndexEvent(id, pubKey, createdAt, tags, content, sig)
-                PublicationContentEvent.KIND -> PublicationContentEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayReviewEvent.KIND -> RelayReviewEvent(id, pubKey, createdAt, tags, content, sig)
-                UserAssertionEvent.KIND -> UserAssertionEvent(id, pubKey, createdAt, tags, content, sig)
-                EventAssertionEvent.KIND -> EventAssertionEvent(id, pubKey, createdAt, tags, content, sig)
-                AddressableAssertionEvent.KIND -> AddressableAssertionEvent(id, pubKey, createdAt, tags, content, sig)
-                ExternalIdAssertionEvent.KIND -> ExternalIdAssertionEvent(id, pubKey, createdAt, tags, content, sig)
-                UserTrustedListEvent.KIND -> UserTrustedListEvent(id, pubKey, createdAt, tags, content, sig)
-                EventTrustedListEvent.KIND -> EventTrustedListEvent(id, pubKey, createdAt, tags, content, sig)
-                AddressableTrustedListEvent.KIND -> AddressableTrustedListEvent(id, pubKey, createdAt, tags, content, sig)
-                ExternalIdTrustedListEvent.KIND -> ExternalIdTrustedListEvent(id, pubKey, createdAt, tags, content, sig)
-                ListHeaderEvent.KIND -> ListHeaderEvent(id, pubKey, createdAt, tags, content, sig)
-                AddressableListHeaderEvent.KIND -> AddressableListHeaderEvent(id, pubKey, createdAt, tags, content, sig)
-                ListItemEvent.KIND -> ListItemEvent(id, pubKey, createdAt, tags, content, sig)
-                AddressableListItemEvent.KIND -> AddressableListItemEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayAddMemberEvent.KIND -> RelayAddMemberEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayRemoveMemberEvent.KIND -> RelayRemoveMemberEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayMembershipListEvent.KIND -> RelayMembershipListEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayRoleEvent.KIND -> RelayRoleEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayJoinRequestEvent.KIND -> RelayJoinRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayInviteRequestEvent.KIND -> RelayInviteRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayLeaveRequestEvent.KIND -> RelayLeaveRequestEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayAuthEvent.KIND -> RelayAuthEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayDiscoveryEvent.KIND -> RelayDiscoveryEvent(id, pubKey, createdAt, tags, content, sig)
-                RelayMonitorEvent.KIND -> RelayMonitorEvent(id, pubKey, createdAt, tags, content, sig)
-                ReleaseArtifactSetEvent.KIND -> ReleaseArtifactSetEvent(id, pubKey, createdAt, tags, content, sig)
-                RelaySetEvent.KIND -> RelaySetEvent(id, pubKey, createdAt, tags, content, sig)
-                ReportEvent.KIND -> ReportEvent(id, pubKey, createdAt, tags, content, sig)
-                RoadEventConfirmationEvent.KIND -> RoadEventConfirmationEvent(id, pubKey, createdAt, tags, content, sig)
-                RoadEventReportEvent.KIND -> RoadEventReportEvent(id, pubKey, createdAt, tags, content, sig)
-                RoutstrNodeEvent.KIND -> RoutstrNodeEvent(id, pubKey, createdAt, tags, content, sig)
-                RootSiteEvent.KIND -> RootSiteEvent(id, pubKey, createdAt, tags, content, sig)
-                SiteSnapshotEvent.KIND -> SiteSnapshotEvent(id, pubKey, createdAt, tags, content, sig)
-                RepostEvent.KIND -> RepostEvent(id, pubKey, createdAt, tags, content, sig)
-                RequestToVanishEvent.KIND -> RequestToVanishEvent(id, pubKey, createdAt, tags, content, sig)
-                ConcordCommunityListEvent.KIND -> ConcordCommunityListEvent(id, pubKey, createdAt, tags, content, sig)
-                ConcordCommunityListFragmentEvent.KIND -> ConcordCommunityListFragmentEvent(id, pubKey, createdAt, tags, content, sig)
-                ControlEditionEvent.KIND -> ControlEditionEvent(id, pubKey, createdAt, tags, content, sig)
-                ConcordInviteListEvent.KIND -> ConcordInviteListEvent(id, pubKey, createdAt, tags, content, sig)
-                ConcordInviteBundleEvent.KIND -> ConcordInviteBundleEvent(id, pubKey, createdAt, tags, content, sig)
-                SealEvent.KIND -> SealEvent(id, pubKey, createdAt, tags, content, sig)
-                SearchRelayListEvent.KIND -> SearchRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                SimpleGroupListEvent.KIND -> SimpleGroupListEvent(id, pubKey, createdAt, tags, content, sig)
-                SoftwareApplicationEvent.KIND -> SoftwareApplicationEvent(id, pubKey, createdAt, tags, content, sig)
-                SoftwareAssetEvent.KIND -> SoftwareAssetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                Podcasting20TrailerEvent.KIND -> {
+                    Podcasting20TrailerEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ProductEvent.KIND -> {
+                    ProductEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EncryptedDmEvent.KIND -> {
+                    EncryptedDmEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EncryptionKeyListEvent.KIND -> {
+                    EncryptionKeyListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PrivateOutboxRelayListEvent.KIND -> {
+                    PrivateOutboxRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ProxyRelayListEvent.KIND -> {
+                    ProxyRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PublicMessageEvent.KIND -> {
+                    PublicMessageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ReactionEvent.KIND -> {
+                    ReactionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ExternalReactionEvent.KIND -> {
+                    ExternalReactionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ExternalCitationEvent.KIND -> {
+                    ExternalCitationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                HardcopyCitationEvent.KIND -> {
+                    HardcopyCitationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PromptCitationEvent.KIND -> {
+                    PromptCitationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                LearningResourceEvent.KIND -> {
+                    LearningResourceEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BookshelfDirectoryEvent.KIND -> {
+                    BookshelfDirectoryEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                BlossomPieceIndexEvent.KIND -> {
+                    BlossomPieceIndexEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WikiMergeRequestEvent.KIND -> {
+                    WikiMergeRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WikiMergeAcceptanceEvent.KIND -> {
+                    WikiMergeAcceptanceEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WikiRedirectEvent.KIND -> {
+                    WikiRedirectEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EntityRatingEvent.KIND -> {
+                    EntityRatingEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PublicationIndexEvent.KIND -> {
+                    PublicationIndexEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PublicationContentEvent.KIND -> {
+                    PublicationContentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayReviewEvent.KIND -> {
+                    RelayReviewEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                UserAssertionEvent.KIND -> {
+                    UserAssertionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EventAssertionEvent.KIND -> {
+                    EventAssertionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AddressableAssertionEvent.KIND -> {
+                    AddressableAssertionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ExternalIdAssertionEvent.KIND -> {
+                    ExternalIdAssertionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                UserTrustedListEvent.KIND -> {
+                    UserTrustedListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                EventTrustedListEvent.KIND -> {
+                    EventTrustedListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AddressableTrustedListEvent.KIND -> {
+                    AddressableTrustedListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ExternalIdTrustedListEvent.KIND -> {
+                    ExternalIdTrustedListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ListHeaderEvent.KIND -> {
+                    ListHeaderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AddressableListHeaderEvent.KIND -> {
+                    AddressableListHeaderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ListItemEvent.KIND -> {
+                    ListItemEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AddressableListItemEvent.KIND -> {
+                    AddressableListItemEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayAddMemberEvent.KIND -> {
+                    RelayAddMemberEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayRemoveMemberEvent.KIND -> {
+                    RelayRemoveMemberEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayMembershipListEvent.KIND -> {
+                    RelayMembershipListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayRoleEvent.KIND -> {
+                    RelayRoleEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayJoinRequestEvent.KIND -> {
+                    RelayJoinRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayInviteRequestEvent.KIND -> {
+                    RelayInviteRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayLeaveRequestEvent.KIND -> {
+                    RelayLeaveRequestEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayAuthEvent.KIND -> {
+                    RelayAuthEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayDiscoveryEvent.KIND -> {
+                    RelayDiscoveryEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayMonitorEvent.KIND -> {
+                    RelayMonitorEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ReleaseArtifactSetEvent.KIND -> {
+                    ReleaseArtifactSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelaySetEvent.KIND -> {
+                    RelaySetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ReportEvent.KIND -> {
+                    ReportEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RoadEventConfirmationEvent.KIND -> {
+                    RoadEventConfirmationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RoadEventReportEvent.KIND -> {
+                    RoadEventReportEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RoutstrNodeEvent.KIND -> {
+                    RoutstrNodeEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RootSiteEvent.KIND -> {
+                    RootSiteEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SiteSnapshotEvent.KIND -> {
+                    SiteSnapshotEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RepostEvent.KIND -> {
+                    RepostEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RequestToVanishEvent.KIND -> {
+                    RequestToVanishEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ConcordCommunityListEvent.KIND -> {
+                    ConcordCommunityListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ConcordCommunityListFragmentEvent.KIND -> {
+                    ConcordCommunityListFragmentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ControlEditionEvent.KIND -> {
+                    ControlEditionEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ConcordInviteListEvent.KIND -> {
+                    ConcordInviteListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ConcordInviteBundleEvent.KIND -> {
+                    ConcordInviteBundleEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SealEvent.KIND -> {
+                    SealEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SearchRelayListEvent.KIND -> {
+                    SearchRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SimpleGroupListEvent.KIND -> {
+                    SimpleGroupListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SoftwareApplicationEvent.KIND -> {
+                    SoftwareApplicationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SoftwareAssetEvent.KIND -> {
+                    SoftwareAssetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // Zapstore's APK-signing-certificate proof and WalletScrutiny's asset bundles sit
                 // beside NIP-82: both are about app releases, neither points at a NIP-82 event.
-                IdentityProofEvent.KIND -> IdentityProofEvent(id, pubKey, createdAt, tags, content, sig)
-                AssetBundleEvent.KIND -> AssetBundleEvent(id, pubKey, createdAt, tags, content, sig)
-                StallEvent.KIND -> StallEvent(id, pubKey, createdAt, tags, content, sig)
-                UserStatusEvent.KIND -> UserStatusEvent(id, pubKey, createdAt, tags, content, sig)
-                TextNoteEvent.KIND -> TextNoteEvent(id, pubKey, createdAt, tags, content, sig)
-                ThreadEvent.KIND -> ThreadEvent(id, pubKey, createdAt, tags, content, sig)
-                TextNoteModificationEvent.KIND -> TextNoteModificationEvent(id, pubKey, createdAt, tags, content, sig)
-                TopEightEvent.KIND -> TopEightEvent(id, pubKey, createdAt, tags, content, sig)
-                TorrentEvent.KIND -> TorrentEvent(id, pubKey, createdAt, tags, content, sig)
-                TorrentCommentEvent.KIND -> TorrentCommentEvent(id, pubKey, createdAt, tags, content, sig)
-                TrustedRelayListEvent.KIND -> TrustedRelayListEvent(id, pubKey, createdAt, tags, content, sig)
-                TrustProviderListEvent.KIND -> TrustProviderListEvent(id, pubKey, createdAt, tags, content, sig)
-                VideoCurationSetEvent.KIND -> VideoCurationSetEvent(id, pubKey, createdAt, tags, content, sig)
-                AddressableNormalVideoEvent.KIND -> AddressableNormalVideoEvent(id, pubKey, createdAt, tags, content, sig)
-                AddressableShortVideoEvent.KIND -> AddressableShortVideoEvent(id, pubKey, createdAt, tags, content, sig)
-                TextTrackEvent.KIND -> TextTrackEvent(id, pubKey, createdAt, tags, content, sig)
-                VideoViewEvent.KIND -> VideoViewEvent(id, pubKey, createdAt, tags, content, sig)
-                PushRegistrationEvent.KIND -> PushRegistrationEvent(id, pubKey, createdAt, tags, content, sig)
-                PushDeregistrationEvent.KIND -> PushDeregistrationEvent(id, pubKey, createdAt, tags, content, sig)
-                PushPreferencesEvent.KIND -> PushPreferencesEvent(id, pubKey, createdAt, tags, content, sig)
-                VideoCollaborationEvent.KIND -> VideoCollaborationEvent(id, pubKey, createdAt, tags, content, sig)
-                VideoNormalEvent.KIND -> VideoNormalEvent(id, pubKey, createdAt, tags, content, sig)
-                VideoShortEvent.KIND -> VideoShortEvent(id, pubKey, createdAt, tags, content, sig)
-                VoiceEvent.KIND -> VoiceEvent(id, pubKey, createdAt, tags, content, sig)
-                VoiceReplyEvent.KIND -> VoiceReplyEvent(id, pubKey, createdAt, tags, content, sig)
-                WakeUpEvent.KIND -> WakeUpEvent(id, pubKey, createdAt, tags, content, sig)
-                WebBookmarkEvent.KIND -> WebBookmarkEvent(id, pubKey, createdAt, tags, content, sig)
-                WikiArticleEvent.KIND -> WikiArticleEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkoutRecordEvent.KIND -> WorkoutRecordEvent(id, pubKey, createdAt, tags, content, sig)
-                ExerciseTemplateEvent.KIND -> ExerciseTemplateEvent(id, pubKey, createdAt, tags, content, sig)
-                WorkoutTemplateEvent.KIND -> WorkoutTemplateEvent(id, pubKey, createdAt, tags, content, sig)
-                ScheduledTaskEvent.KIND -> ScheduledTaskEvent(id, pubKey, createdAt, tags, content, sig)
-                MavenReleaseEvent.KIND -> MavenReleaseEvent(id, pubKey, createdAt, tags, content, sig)
-                MavenSnapshotEvent.KIND -> MavenSnapshotEvent(id, pubKey, createdAt, tags, content, sig)
-                else -> null
+                IdentityProofEvent.KIND -> {
+                    IdentityProofEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AssetBundleEvent.KIND -> {
+                    AssetBundleEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                StallEvent.KIND -> {
+                    StallEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                UserStatusEvent.KIND -> {
+                    UserStatusEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TextNoteEvent.KIND -> {
+                    TextNoteEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ThreadEvent.KIND -> {
+                    ThreadEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TextNoteModificationEvent.KIND -> {
+                    TextNoteModificationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TopEightEvent.KIND -> {
+                    TopEightEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TorrentEvent.KIND -> {
+                    TorrentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TorrentCommentEvent.KIND -> {
+                    TorrentCommentEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TrustedRelayListEvent.KIND -> {
+                    TrustedRelayListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TrustProviderListEvent.KIND -> {
+                    TrustProviderListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                VideoCurationSetEvent.KIND -> {
+                    VideoCurationSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AddressableNormalVideoEvent.KIND -> {
+                    AddressableNormalVideoEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AddressableShortVideoEvent.KIND -> {
+                    AddressableShortVideoEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                TextTrackEvent.KIND -> {
+                    TextTrackEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                VideoViewEvent.KIND -> {
+                    VideoViewEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PushRegistrationEvent.KIND -> {
+                    PushRegistrationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PushDeregistrationEvent.KIND -> {
+                    PushDeregistrationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                PushPreferencesEvent.KIND -> {
+                    PushPreferencesEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                VideoCollaborationEvent.KIND -> {
+                    VideoCollaborationEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                VideoNormalEvent.KIND -> {
+                    VideoNormalEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                VideoShortEvent.KIND -> {
+                    VideoShortEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                VoiceEvent.KIND -> {
+                    VoiceEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                VoiceReplyEvent.KIND -> {
+                    VoiceReplyEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WakeUpEvent.KIND -> {
+                    WakeUpEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WebBookmarkEvent.KIND -> {
+                    WebBookmarkEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WikiArticleEvent.KIND -> {
+                    WikiArticleEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkoutRecordEvent.KIND -> {
+                    WorkoutRecordEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ExerciseTemplateEvent.KIND -> {
+                    ExerciseTemplateEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                WorkoutTemplateEvent.KIND -> {
+                    WorkoutTemplateEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ScheduledTaskEvent.KIND -> {
+                    ScheduledTaskEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MavenReleaseEvent.KIND -> {
+                    MavenReleaseEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                MavenSnapshotEvent.KIND -> {
+                    MavenSnapshotEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                else -> {
+                    null
+                }
             }
 
         /**

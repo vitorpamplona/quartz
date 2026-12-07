@@ -118,12 +118,17 @@ object NostrConnectURI {
         forEachParam(params) { key, raw ->
             when (key) {
                 "relay" -> RelayUrlNormalizer.normalizeOrNull(decode(raw))?.let { relays.add(it) }
+
                 "secret" -> secret = decode(raw)
+
                 "perms" -> perms = decode(raw)
+
                 // Shown to the user, and written by web clients through URLSearchParams, which sends a
                 // space as `+`. The other values are matched or parsed as given, so a raw `+` stays one.
                 "name" -> name = decodeText(raw)
+
                 "url" -> url = decode(raw)
+
                 "image" -> image = decode(raw)
             }
         }
@@ -208,7 +213,7 @@ object NostrConnectURI {
         val sb = StringBuilder(input.length)
         for (b in input.encodeToByteArray()) {
             val c = (b.toInt() and 0xFF).toChar()
-            if (c.isLetterOrDigit() && c.code < 128 || c in "-._~") {
+            if ((c.isLetterOrDigit() && c.code < 128) || c in "-._~") {
                 sb.append(c)
             } else {
                 sb.append('%').append((b.toInt() and 0xFF).toString(16).padStart(2, '0').uppercase())

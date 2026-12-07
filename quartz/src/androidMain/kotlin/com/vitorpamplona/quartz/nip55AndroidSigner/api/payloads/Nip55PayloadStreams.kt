@@ -343,13 +343,22 @@ class Nip55PayloadStreams(
                 val c = text[i]
                 size +=
                     when {
-                        c.code < 0x80 -> 1
-                        c.code < 0x800 -> 2
+                        c.code < 0x80 -> {
+                            1
+                        }
+
+                        c.code < 0x800 -> {
+                            2
+                        }
+
                         c.isHighSurrogate() && i + 1 < text.length && text[i + 1].isLowSurrogate() -> {
                             i++
                             4
                         }
-                        else -> 3
+
+                        else -> {
+                            3
+                        }
                     }
                 if (size > limit) return size
                 i++

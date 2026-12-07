@@ -103,11 +103,26 @@ internal object SanReplay {
         val dx = toFile - fromFile
         val dy = toRank - fromRank
         return when (piece.type) {
-            PieceType.KNIGHT -> (abs(dx) == 1 && abs(dy) == 2) || (abs(dx) == 2 && abs(dy) == 1)
-            PieceType.KING -> max(abs(dx), abs(dy)) == 1
-            PieceType.ROOK -> (dx == 0 || dy == 0) && clearPath(board, fromFile, fromRank, toFile, toRank)
-            PieceType.BISHOP -> abs(dx) == abs(dy) && dx != 0 && clearPath(board, fromFile, fromRank, toFile, toRank)
-            PieceType.QUEEN -> (dx == 0 || dy == 0 || abs(dx) == abs(dy)) && clearPath(board, fromFile, fromRank, toFile, toRank)
+            PieceType.KNIGHT -> {
+                (abs(dx) == 1 && abs(dy) == 2) || (abs(dx) == 2 && abs(dy) == 1)
+            }
+
+            PieceType.KING -> {
+                max(abs(dx), abs(dy)) == 1
+            }
+
+            PieceType.ROOK -> {
+                (dx == 0 || dy == 0) && clearPath(board, fromFile, fromRank, toFile, toRank)
+            }
+
+            PieceType.BISHOP -> {
+                abs(dx) == abs(dy) && dx != 0 && clearPath(board, fromFile, fromRank, toFile, toRank)
+            }
+
+            PieceType.QUEEN -> {
+                (dx == 0 || dy == 0 || abs(dx) == abs(dy)) && clearPath(board, fromFile, fromRank, toFile, toRank)
+            }
+
             PieceType.PAWN -> {
                 val forward = if (piece.color == Color.WHITE) 1 else -1
                 val startRank = if (piece.color == Color.WHITE) 1 else 6

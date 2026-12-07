@@ -112,10 +112,15 @@ sealed interface OpenStreamFrame {
             val cvm = envelope.cvm
 
             return when (val frameType = envelope.frameType) {
-                START -> Start(envelope)
-                ACCEPT -> Accept(envelope)
+                START -> {
+                    Start(envelope)
+                }
 
-                CHUNK ->
+                ACCEPT -> {
+                    Accept(envelope)
+                }
+
+                CHUNK -> {
                     Chunk(
                         envelope = envelope,
                         data =
@@ -125,15 +130,27 @@ sealed interface OpenStreamFrame {
                             cvm[CHUNK_INDEX]?.asLongOrNull()
                                 ?: throw TransferFrameException("chunk requires chunkIndex"),
                     )
+                }
 
-                PING -> Ping(envelope, requireNonce(cvm[NONCE]?.asStringOrNull(), PING))
-                PONG -> Pong(envelope, requireNonce(cvm[NONCE]?.asStringOrNull(), PONG))
+                PING -> {
+                    Ping(envelope, requireNonce(cvm[NONCE]?.asStringOrNull(), PING))
+                }
 
-                CLOSE -> Close(envelope, cvm[LAST_CHUNK_INDEX]?.asLongOrNull())
+                PONG -> {
+                    Pong(envelope, requireNonce(cvm[NONCE]?.asStringOrNull(), PONG))
+                }
 
-                ABORT -> Abort(envelope, cvm[REASON]?.asStringOrNull())
+                CLOSE -> {
+                    Close(envelope, cvm[LAST_CHUNK_INDEX]?.asLongOrNull())
+                }
 
-                else -> throw TransferFrameException("unknown open-stream frameType: $frameType")
+                ABORT -> {
+                    Abort(envelope, cvm[REASON]?.asStringOrNull())
+                }
+
+                else -> {
+                    throw TransferFrameException("unknown open-stream frameType: $frameType")
+                }
             }
         }
 

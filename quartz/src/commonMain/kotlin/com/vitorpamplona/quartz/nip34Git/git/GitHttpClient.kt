@@ -133,8 +133,14 @@ internal class GitRepositoryReader(
         val blobs = HashMap<String, ByteArray>()
         for ((oid, obj) in objects) {
             when (obj.type) {
-                GitObjectType.TREE -> trees[oid] = GitObjectParser.parseTree(obj.data)
-                GitObjectType.BLOB -> blobs[oid] = obj.data
+                GitObjectType.TREE -> {
+                    trees[oid] = GitObjectParser.parseTree(obj.data)
+                }
+
+                GitObjectType.BLOB -> {
+                    blobs[oid] = obj.data
+                }
+
                 else -> {}
             }
         }
@@ -252,8 +258,14 @@ internal class GitRepositoryReader(
         val blobs = HashMap<String, ByteArray>()
         for ((oid, obj) in objects) {
             when (obj.type) {
-                GitObjectType.TREE -> trees[oid] = GitObjectParser.parseTree(obj.data)
-                GitObjectType.BLOB -> blobs[oid] = obj.data
+                GitObjectType.TREE -> {
+                    trees[oid] = GitObjectParser.parseTree(obj.data)
+                }
+
+                GitObjectType.BLOB -> {
+                    blobs[oid] = obj.data
+                }
+
                 else -> {}
             }
         }
@@ -273,10 +285,17 @@ internal class GitRepositoryReader(
             val oldOid = baseFiles[path]
             val newOid = headFiles[path]
             when {
-                oldOid == null && newOid != null -> changes.add(Change(path, null, newOid, GitFileChange.ADD))
-                newOid == null && oldOid != null -> changes.add(Change(path, oldOid, null, GitFileChange.DELETE))
-                oldOid != null && newOid != null && oldOid != newOid ->
+                oldOid == null && newOid != null -> {
+                    changes.add(Change(path, null, newOid, GitFileChange.ADD))
+                }
+
+                newOid == null && oldOid != null -> {
+                    changes.add(Change(path, oldOid, null, GitFileChange.DELETE))
+                }
+
+                oldOid != null && newOid != null && oldOid != newOid -> {
                     changes.add(Change(path, oldOid, newOid, GitFileChange.MODIFY))
+                }
             }
         }
 
@@ -335,9 +354,16 @@ internal class GitRepositoryReader(
             for (entry in entries) {
                 val path = if (prefix.isEmpty()) entry.name else "$prefix/${entry.name}"
                 when {
-                    entry.isFolder -> walk(entry.oid, path)
-                    entry.isSubmodule -> {} // submodule pointers aren't file content
-                    else -> out[path] = entry.oid
+                    entry.isFolder -> {
+                        walk(entry.oid, path)
+                    }
+
+                    entry.isSubmodule -> {}
+
+                    // submodule pointers aren't file content
+                    else -> {
+                        out[path] = entry.oid
+                    }
                 }
             }
         }

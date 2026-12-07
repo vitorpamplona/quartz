@@ -121,14 +121,24 @@ data class JesterGameEvents(
         val authorWins = if (authorColor == Color.WHITE) GameResult.WHITE_WINS else GameResult.BLACK_WINS
         val authorLoses = if (authorColor == Color.WHITE) GameResult.BLACK_WINS else GameResult.WHITE_WINS
         return when (termination) {
-            GameTermination.RESIGNATION -> result == authorLoses
-            GameTermination.DRAW_AGREEMENT -> result == GameResult.DRAW && tip != null && tip.pubKey != end.pubKey && tip.drawOffered()
-            GameTermination.ABANDONMENT ->
+            GameTermination.RESIGNATION -> {
+                result == authorLoses
+            }
+
+            GameTermination.DRAW_AGREEMENT -> {
+                result == GameResult.DRAW && tip != null && tip.pubKey != end.pubKey && tip.drawOffered()
+            }
+
+            GameTermination.ABANDONMENT -> {
                 abandonmentAfterSeconds != null &&
                     result == authorWins &&
                     authorColor != sideToMove &&
                     end.createdAt - (tip ?: return false).createdAt >= abandonmentAfterSeconds
-            else -> false
+            }
+
+            else -> {
+                false
+            }
         }
     }
 

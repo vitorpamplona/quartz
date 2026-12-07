@@ -51,16 +51,34 @@ class EventFactoryJitSizeTest {
             var index = 1
             while (index < count) {
                 when (input.readUnsignedByte()) {
-                    1 -> utf8[index] = input.readUTF()
-                    3, 4 -> input.skipBytes(4)
+                    1 -> {
+                        utf8[index] = input.readUTF()
+                    }
+
+                    3, 4 -> {
+                        input.skipBytes(4)
+                    }
+
                     5, 6 -> {
                         input.skipBytes(8)
                         index++ // longs and doubles take two slots
                     }
-                    7, 8, 16, 19, 20 -> input.skipBytes(2)
-                    9, 10, 11, 12, 17, 18 -> input.skipBytes(4)
-                    15 -> input.skipBytes(3)
-                    else -> error("unknown constant pool tag")
+
+                    7, 8, 16, 19, 20 -> {
+                        input.skipBytes(2)
+                    }
+
+                    9, 10, 11, 12, 17, 18 -> {
+                        input.skipBytes(4)
+                    }
+
+                    15 -> {
+                        input.skipBytes(3)
+                    }
+
+                    else -> {
+                        error("unknown constant pool tag")
+                    }
                 }
                 index++
             }

@@ -155,8 +155,14 @@ object GitObjectParser {
         var authorTime = 0L
         for (line in header.lineSequence()) {
             when {
-                line.startsWith("tree ") -> tree = line.substring(5).trim()
-                line.startsWith("parent ") -> parents.add(line.substring(7).trim())
+                line.startsWith("tree ") -> {
+                    tree = line.substring(5).trim()
+                }
+
+                line.startsWith("parent ") -> {
+                    parents.add(line.substring(7).trim())
+                }
+
                 line.startsWith("author ") -> {
                     val ident = parseIdentity(line.substring(7))
                     authorName = ident.name

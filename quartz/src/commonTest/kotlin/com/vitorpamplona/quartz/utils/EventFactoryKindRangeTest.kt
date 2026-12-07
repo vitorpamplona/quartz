@@ -90,9 +90,13 @@ class EventFactoryKindRangeTest {
                 when {
                     // Unknown kinds parse as a bare Event; only typed classes are checked.
                     event::class == Event::class -> null
+
                     kind in knownNonAddressable -> null
+
                     event !is AddressableEvent -> "kind $kind (${event::class.simpleName}) does not implement AddressableEvent"
+
                     event.dTag() != probeDTag -> "kind $kind (${event::class.simpleName}) ignores its d tag"
+
                     else -> null
                 }
             }

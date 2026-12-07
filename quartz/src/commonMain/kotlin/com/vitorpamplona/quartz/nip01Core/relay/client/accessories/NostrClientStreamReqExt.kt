@@ -200,6 +200,7 @@ internal fun INostrClient.startReq(
                 if (RetryAfter.parse(message, params) != null) return
                 when (MachineReadablePrefix.parse(message)) {
                     MachineReadablePrefix.AUTH_REQUIRED -> {}
+
                     // A relay going away (a restart, a deploy) CLOSEs its subscriptions with an
                     // `error:` (or no prefix) and then drops the socket; the client sends the REQ
                     // again on the next connection, so that CLOSED doesn't end the read. Three in a
@@ -213,6 +214,7 @@ internal fun INostrClient.startReq(
                         }
                         return
                     }
+
                     // `blocked:`, `restricted:`, `invalid:`, …: a refusal, not a shutdown.
                     else -> {
                         end(relay, message)

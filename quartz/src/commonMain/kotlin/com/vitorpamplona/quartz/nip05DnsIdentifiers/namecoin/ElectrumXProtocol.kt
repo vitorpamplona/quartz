@@ -172,11 +172,21 @@ internal object ElectrumXProtocol {
 
     private fun pushData(data: ByteArray): ByteArray =
         when {
-            data.size < 0x4c -> byteArrayOf(data.size.toByte()) + data
-            data.size <= 0xff -> byteArrayOf(OP_PUSHDATA1, data.size.toByte()) + data
-            data.size <= 0xffff ->
+            data.size < 0x4c -> {
+                byteArrayOf(data.size.toByte()) + data
+            }
+
+            data.size <= 0xff -> {
+                byteArrayOf(OP_PUSHDATA1, data.size.toByte()) + data
+            }
+
+            data.size <= 0xffff -> {
                 byteArrayOf(OP_PUSHDATA2, (data.size and 0xff).toByte(), ((data.size shr 8) and 0xff).toByte()) + data
-            else -> throw IllegalArgumentException("Namecoin push is too large")
+            }
+
+            else -> {
+                throw IllegalArgumentException("Namecoin push is too large")
+            }
         }
 
     private fun readPushData(
@@ -188,22 +198,30 @@ internal object ElectrumXProtocol {
         val header: Int
         val len: Int
         when {
-            opcode == 0 -> return byteArrayOf() to pos + 1
+            opcode == 0 -> {
+                return byteArrayOf() to pos + 1
+            }
+
             opcode < 0x4c -> {
                 header = 1
                 len = opcode
             }
+
             opcode == 0x4c -> {
                 if (pos + 2 > script.size) return null
                 header = 2
                 len = script[pos + 1].toInt() and 0xff
             }
+
             opcode == 0x4d -> {
                 if (pos + 3 > script.size) return null
                 header = 3
                 len = (script[pos + 1].toInt() and 0xff) or ((script[pos + 2].toInt() and 0xff) shl 8)
             }
-            else -> return null
+
+            else -> {
+                return null
+            }
         }
         val start = pos + header
         val end = start + len

@@ -144,13 +144,19 @@ object ConcordWebxdc {
         if (!isTopicId(topic)) return null
         val op = (obj["op"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         return when (op) {
-            OP_LEFT -> WebxdcPeerSignal(topic, null)
+            OP_LEFT -> {
+                WebxdcPeerSignal(topic, null)
+            }
+
             OP_AD -> {
                 val addr = (obj["addr"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
                 if (addr.isEmpty() || addr.length > MAX_NODE_ADDR_CHARS) return null
                 WebxdcPeerSignal(topic, addr)
             }
-            else -> null
+
+            else -> {
+                null
+            }
         }
     }
 

@@ -61,7 +61,7 @@ class GitHttpTransportTest {
             calls.add(Call("GET", url, headers, null, null))
             if (status != 200) return GitHttpResponse(status, "not here".encodeToByteArray())
             return when {
-                url.endsWith("/info/refs?service=git-upload-pack") ->
+                url.endsWith("/info/refs?service=git-upload-pack") -> {
                     GitHttpResponse(
                         200,
                         PktLines.build {
@@ -73,7 +73,9 @@ class GitHttpTransportTest {
                             write(PktLines.FLUSH)
                         },
                     )
-                url.endsWith("/info/refs?service=git-receive-pack") ->
+                }
+
+                url.endsWith("/info/refs?service=git-receive-pack") -> {
                     GitHttpResponse(
                         200,
                         PktLines.build {
@@ -83,7 +85,11 @@ class GitHttpTransportTest {
                             write(PktLines.FLUSH)
                         },
                     )
-                else -> GitHttpResponse(404, ByteArray(0))
+                }
+
+                else -> {
+                    GitHttpResponse(404, ByteArray(0))
+                }
             }
         }
 

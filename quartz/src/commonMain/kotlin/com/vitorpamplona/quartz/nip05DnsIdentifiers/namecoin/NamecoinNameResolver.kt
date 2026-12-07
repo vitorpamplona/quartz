@@ -231,10 +231,17 @@ class NamecoinNameResolver private constructor(
         val selected = traversal.resolve(parsed.namecoinName, parsed.subdomainSelector)
         val value =
             when (selected) {
-                is NamecoinTraversalResult.Success -> selected.value
-                is NamecoinTraversalResult.Failure -> return selected.outcome
-                is NamecoinTraversalResult.SelectorNotFound ->
+                is NamecoinTraversalResult.Success -> {
+                    selected.value
+                }
+
+                is NamecoinTraversalResult.Failure -> {
+                    return selected.outcome
+                }
+
+                is NamecoinTraversalResult.SelectorNotFound -> {
                     return NamecoinResolveOutcome.NoNostrField(parsed.namecoinName)
+                }
             }
 
         val result =
@@ -304,7 +311,10 @@ class NamecoinNameResolver private constructor(
         var relays = emptyList<String>()
         val pubkey =
             when (nostrField) {
-                is JsonPrimitive -> nostrField.content.takeIf { nostrField.isString && isValidPubkey(it) }
+                is JsonPrimitive -> {
+                    nostrField.content.takeIf { nostrField.isString && isValidPubkey(it) }
+                }
+
                 is JsonObject -> {
                     val direct = (nostrField["pubkey"] as? JsonPrimitive)?.content
                     val root = (nostrField["names"] as? JsonObject)?.get("_") as? JsonPrimitive
@@ -319,11 +329,15 @@ class NamecoinNameResolver private constructor(
                             root.content
                         }
 
-                        else -> null
+                        else -> {
+                            null
+                        }
                     }
                 }
 
-                else -> null
+                else -> {
+                    null
+                }
             } ?: return null
 
         return NamecoinNostrResult(
@@ -356,13 +370,22 @@ class NamecoinNameResolver private constructor(
                 val first = if (parsed.localPart == "_") names.entries.firstOrNull() else null
                 val matched =
                     when {
-                        exact != null && isValidPubkey(exact.content) -> parsed.localPart to exact.content
-                        root != null && isValidPubkey(root.content) -> "_" to root.content
-                        first != null &&
-                            (first.value as? JsonPrimitive)?.content?.let(::isValidPubkey) == true ->
-                            first.key to (first.value as JsonPrimitive).content
+                        exact != null && isValidPubkey(exact.content) -> {
+                            parsed.localPart to exact.content
+                        }
 
-                        else -> null
+                        root != null && isValidPubkey(root.content) -> {
+                            "_" to root.content
+                        }
+
+                        first != null &&
+                            (first.value as? JsonPrimitive)?.content?.let(::isValidPubkey) == true -> {
+                            first.key to (first.value as JsonPrimitive).content
+                        }
+
+                        else -> {
+                            null
+                        }
                     }
                 if (matched != null) {
                     return NamecoinNostrResult(

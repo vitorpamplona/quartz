@@ -89,8 +89,14 @@ object ProjectValidator {
             if (tag.isEmpty()) continue
             val value = tag.getOrNull(1) ?: ""
             when (val name = tag[0]) {
-                DTag.TAG_NAME -> dValues.add(value)
-                ProjectMemberTag.TAG_NAME -> members.add(tag)
+                DTag.TAG_NAME -> {
+                    dValues.add(value)
+                }
+
+                ProjectMemberTag.TAG_NAME -> {
+                    members.add(tag)
+                }
+
                 else -> {
                     val index = SINGLETON_METADATA.indexOfFirst { it.first == name }
                     if (index >= 0) {

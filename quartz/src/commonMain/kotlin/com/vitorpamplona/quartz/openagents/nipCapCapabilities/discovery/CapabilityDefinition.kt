@@ -85,7 +85,7 @@ data class CapabilityDefinition(
      */
     fun transports(): List<String> =
         when (profile) {
-            PROFILE_SERVICE ->
+            PROFILE_SERVICE -> {
                 bindingContract
                     ?.service
                     ?.lanes
@@ -93,8 +93,15 @@ data class CapabilityDefinition(
                     .mapNotNull { it.transport }
                     .distinct()
                     .sorted()
-            PROFILE_NATIVE, PROFILE_PLUGIN -> listOfNotNull(profile)
-            else -> listOfNotNull(bindingContract?.transport)
+            }
+
+            PROFILE_NATIVE, PROFILE_PLUGIN -> {
+                listOfNotNull(profile)
+            }
+
+            else -> {
+                listOfNotNull(bindingContract?.transport)
+            }
         }
 
     fun toJson(): String = OaJson.json.encodeToString(serializer(), this)

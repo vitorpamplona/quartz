@@ -1117,7 +1117,7 @@ internal suspend fun reconcileWindows(
                             splitInto(window, lo, hi)
                         }
 
-                        is ReconcileOutcome.Failed ->
+                        is ReconcileOutcome.Failed -> {
                             throw NegentropySyncException(
                                 relay = relay,
                                 window = window,
@@ -1128,6 +1128,7 @@ internal suspend fun reconcileWindows(
                                 rounds = outcome.rounds,
                                 sent = outcome.sent,
                             )
+                        }
                     }
                 }
             }
@@ -1444,13 +1445,14 @@ private suspend fun INostrClient.reconcileStreaming(
                         }
                     }
 
-                    is ClosedMessage ->
+                    is ClosedMessage -> {
                         // A CLOSED addressed to our negentropy subscription is a
                         // terminal rejection of the NEG-OPEN (some relays answer a
                         // refused negentropy session this way instead of NEG-ERR).
                         if (msg.subId == subId) incoming.trySend(NegFrame.Err("closed: ${msg.message}", NegentropySyncException.Failure.REFUSED))
+                    }
 
-                    is NoticeMessage ->
+                    is NoticeMessage -> {
                         // NIP-77 says a relay SHOULD reject with NEG-ERR, but relays
                         // that advertise NIP-77 yet refuse it at runtime answer with a
                         // connection-level NOTICE instead (strfry: "ERROR: bad msg:
@@ -1463,11 +1465,13 @@ private suspend fun INostrClient.reconcileStreaming(
                         if (!sawNegFrame && isNegentropyRejectionNotice(msg.message)) {
                             incoming.trySend(NegFrame.Err("notice: ${msg.message}", NegentropySyncException.Failure.REFUSED))
                         }
+                    }
 
-                    else ->
+                    else -> {
                         // EVENT/EOSE from the download REQs (and any other framing on
                         // this connection) = real progress; keep the reconcile alive.
                         clock.bump()
+                    }
                 }
             }
 
@@ -1527,12 +1531,13 @@ private suspend fun INostrClient.reconcileStreaming(
                     }
 
             when (frame) {
-                is NegFrame.Err ->
+                is NegFrame.Err -> {
                     return if (isOverflow(frame.reason)) {
                         ReconcileOutcome.Overflow(frame.cap)
                     } else {
                         failed(frame.reason, frame.failure, frame.disconnect)
                     }
+                }
 
                 is NegFrame.Msg -> {
                     rounds++

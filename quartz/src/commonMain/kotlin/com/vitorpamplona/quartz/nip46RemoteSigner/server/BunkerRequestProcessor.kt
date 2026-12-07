@@ -108,66 +108,87 @@ class BunkerRequestProcessor(
             when (request) {
                 // A known method whose params could not be parsed: still answer, so the client
                 // gets an error it can correlate instead of timing out.
-                is BunkerRequestInvalid -> BunkerResponseError(request.id, "$ERROR_INVALID_PARAMS for ${request.method}: ${request.reason}")
+                is BunkerRequestInvalid -> {
+                    BunkerResponseError(request.id, "$ERROR_INVALID_PARAMS for ${request.method}: ${request.reason}")
+                }
 
-                is BunkerRequestConnect ->
+                is BunkerRequestConnect -> {
                     when (val decision = authorizer.onConnect(clientPubKey, request)) {
                         is Nip46ConnectDecision.Accept -> BunkerResponse(request.id, decision.ackSecret, null)
                         is Nip46ConnectDecision.Reject -> BunkerResponseError(request.id, decision.reason)
                     }
+                }
 
                 // Identity reads: only for a client that has already paired. See the class doc — an
                 // unpaired holder of the bunker URI must not be able to learn WHICH account this is.
-                is BunkerRequestGetPublicKey ->
+                is BunkerRequestGetPublicKey -> {
                     ifPaired(clientPubKey, request) {
                         BunkerResponsePublicKey(request.id, signer.pubKey)
                     }
+                }
 
                 // Liveness only; answers with no identity at all, so it stays open (see class doc).
-                is BunkerRequestPing -> BunkerResponsePong(request.id)
+                is BunkerRequestPing -> {
+                    BunkerResponsePong(request.id)
+                }
 
-                is BunkerRequestSwitchRelays -> answerSwitchRelays(clientPubKey, request.id)
+                is BunkerRequestSwitchRelays -> {
+                    answerSwitchRelays(clientPubKey, request.id)
+                }
 
-                is BunkerRequestGetRelays ->
+                is BunkerRequestGetRelays -> {
                     ifPaired(clientPubKey, request) {
                         BunkerResponseGetRelays(request.id, relays().associate { it.url to ReadWrite(read = true, write = true) })
                     }
+                }
 
-                is BunkerRequestSign ->
+                is BunkerRequestSign -> {
                     ifAuthorized(clientPubKey, request) {
                         val signed = signer.sign<Event>(request.event.createdAt, request.event.kind, request.event.tags, request.event.content)
                         BunkerResponseEvent(request.id, signed)
                     }
+                }
 
-                is BunkerRequestNip04Encrypt ->
+                is BunkerRequestNip04Encrypt -> {
                     ifAuthorized(clientPubKey, request) {
                         BunkerResponseEncrypt(request.id, signer.nip04Encrypt(request.message, request.pubKey))
                     }
+                }
 
-                is BunkerRequestNip04Decrypt ->
+                is BunkerRequestNip04Decrypt -> {
                     ifAuthorized(clientPubKey, request) {
                         BunkerResponseDecrypt(request.id, signer.nip04Decrypt(request.ciphertext, request.pubKey))
                     }
+                }
 
-                is BunkerRequestNip44Encrypt ->
+                is BunkerRequestNip44Encrypt -> {
                     ifAuthorized(clientPubKey, request) {
                         BunkerResponseEncrypt(request.id, signer.nip44Encrypt(request.message, request.pubKey))
                     }
+                }
 
-                is BunkerRequestNip44Decrypt ->
+                is BunkerRequestNip44Decrypt -> {
                     ifAuthorized(clientPubKey, request) {
                         BunkerResponseDecrypt(request.id, signer.nip44Decrypt(request.ciphertext, request.pubKey))
                     }
+                }
 
-                else ->
+                else -> {
                     when (request.method) {
                         METHOD_LOGOUT -> {
                             authorizer.onLogout(clientPubKey)
                             BunkerResponseAck(request.id)
                         }
-                        METHOD_SWITCH_RELAYS -> answerSwitchRelays(clientPubKey, request.id)
-                        else -> BunkerResponseError(request.id, "$ERROR_UNSUPPORTED_METHOD: ${request.method}")
+
+                        METHOD_SWITCH_RELAYS -> {
+                            answerSwitchRelays(clientPubKey, request.id)
+                        }
+
+                        else -> {
+                            BunkerResponseError(request.id, "$ERROR_UNSUPPORTED_METHOD: ${request.method}")
+                        }
                     }
+                }
             }
         } catch (e: CancellationException) {
             throw e

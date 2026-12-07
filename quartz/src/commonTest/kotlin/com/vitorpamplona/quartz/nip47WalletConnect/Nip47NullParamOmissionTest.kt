@@ -104,14 +104,18 @@ class Nip47NullParamOmissionTest {
         json: String,
     ) {
         when (element) {
-            is JsonObject ->
+            is JsonObject -> {
                 element.forEach { (key, value) ->
                     assertTrue(value !is JsonNull, "$name sent \"$key\": null - omit it instead. Full: $json")
                     assertNoNulls(value, name, json)
                 }
+            }
 
-            is JsonArray -> element.forEach { assertNoNulls(it, name, json) }
-            else -> Unit
+            is JsonArray -> {
+                element.forEach { assertNoNulls(it, name, json) }
+            }
+
+            else -> {}
         }
     }
 

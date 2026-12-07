@@ -91,13 +91,17 @@ class NegentropyRejectionFallbackTest {
                         when {
                             // The keep-alive REQ and any paging REQ: answer EOSE so the
                             // subscription settles (paging then completes with 0 events).
-                            msg.startsWith("[\"REQ\"") -> subIdOf(msg)?.let { kotlinx.coroutines.runBlocking { out.onMessage("[\"EOSE\",\"$it\"]") } }
+                            msg.startsWith("[\"REQ\"") -> {
+                                subIdOf(msg)?.let { kotlinx.coroutines.runBlocking { out.onMessage("[\"EOSE\",\"$it\"]") } }
+                            }
+
                             // The negentropy handshake: the relay refuses.
                             msg.startsWith("[\"NEG-OPEN\"") -> {
                                 negOpens.incrementAndGet()
                                 subIdOf(msg)?.let { kotlinx.coroutines.runBlocking { out.onMessage(replyToNegOpen(it)) } }
                             }
-                            else -> Unit
+
+                            else -> {}
                         }
                     }, 5, TimeUnit.MILLISECONDS)
                     return true

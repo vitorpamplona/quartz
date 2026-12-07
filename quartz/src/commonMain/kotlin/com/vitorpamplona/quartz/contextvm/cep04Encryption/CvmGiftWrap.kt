@@ -135,9 +135,15 @@ class CvmGiftWrap(
      */
     fun shouldEncrypt(peerSupportsEncryption: Boolean): Boolean =
         when (encryptionMode) {
-            EncryptionMode.DISABLED -> false
-            EncryptionMode.OPTIONAL -> peerSupportsEncryption
-            EncryptionMode.REQUIRED ->
+            EncryptionMode.DISABLED -> {
+                false
+            }
+
+            EncryptionMode.OPTIONAL -> {
+                peerSupportsEncryption
+            }
+
+            EncryptionMode.REQUIRED -> {
                 if (peerSupportsEncryption) {
                     true
                 } else {
@@ -145,6 +151,7 @@ class CvmGiftWrap(
                         "peer does not advertise encryption and this client requires it",
                     )
                 }
+            }
         }
 
     /**

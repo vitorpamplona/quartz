@@ -95,8 +95,11 @@ open class BaseNoteEvent(
         citedNIP19().forEach { entity ->
             when (entity) {
                 is NEvent -> citations.add(entity.hex)
+
                 is NAddress -> citations.add(entity.aTag())
+
                 is NNote -> citations.add(entity.hex)
+
                 // A citation is a reference, like an nevent1, which anyone can write for any id:
                 // verifying the embed would prove nothing here. Whoever renders or stores it verifies.
                 is NEmbed -> citations.add(entity.event.id)

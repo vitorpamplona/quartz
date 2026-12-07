@@ -82,21 +82,25 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
         pinnedCertsPem: List<String>,
     ): ElectrumXConnection {
         when (route) {
-            ElectrumXRoute.Unavailable ->
+            ElectrumXRoute.Unavailable -> {
                 throw NamecoinLookupException.ServersUnreachable(
                     IllegalStateException("No permitted route to " + server.host + ":" + server.port),
                 )
+            }
+
             is ElectrumXRoute.Socks5 -> {
                 require(route.host.isNotEmpty()) { "SOCKS5 host must not be empty" }
                 require(route.port in 1..65535) { "SOCKS5 port is out of range" }
             }
-            ElectrumXRoute.Direct ->
+
+            ElectrumXRoute.Direct -> {
                 if (isOnionHost(server.host)) {
                     // A direct attempt would hand the onion name to the system resolver.
                     throw NamecoinLookupException.ServersUnreachable(
                         IllegalStateException("No SOCKS5 route to " + server.host + ":" + server.port),
                     )
                 }
+            }
         }
 
         require(server.host.isNotEmpty()) { "ElectrumX host must not be empty" }
@@ -120,11 +124,17 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
                                 if (captured == null) captured = AppleCertificateSupport.captureLeaf(nativeTrust)
                                 when (tlsTrustMode(server, pinnedCertsPem)) {
                                     // The onion address authenticates the peer, as on JVM/Android.
-                                    TlsTrustMode.ONION -> true
-                                    TlsTrustMode.HOSTNAME ->
+                                    TlsTrustMode.ONION -> {
+                                        true
+                                    }
+
+                                    TlsTrustMode.HOSTNAME -> {
                                         AppleCertificateSupport.evaluate(nativeTrust, pinnedCertsPem, verifyHostname = true)
-                                    TlsTrustMode.PINNED_ADDRESS ->
+                                    }
+
+                                    TlsTrustMode.PINNED_ADDRESS -> {
                                         AppleCertificateSupport.evaluate(nativeTrust, pinnedCertsPem, verifyHostname = false)
+                                    }
                                 }
                             } finally {
                                 CFRelease(nativeTrust)
@@ -139,15 +149,22 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
         }
         val parameters =
             when (route) {
-                is ElectrumXRoute.Socks5 -> createSocks5TcpParameters(server, configureTls)
-                ElectrumXRoute.Direct ->
+                is ElectrumXRoute.Socks5 -> {
+                    createSocks5TcpParameters(server, configureTls)
+                }
+
+                ElectrumXRoute.Direct -> {
                     if (server.useSsl) {
                         nw_parameters_create_secure_tcp(configureTls) { _ -> }
                             ?: throw ElectrumXProtocolException("Could not create Network.framework parameters")
                     } else {
                         createCleartextTcpParameters()
                     }
-                ElectrumXRoute.Unavailable -> error("Unavailable route was rejected before connection creation")
+                }
+
+                ElectrumXRoute.Unavailable -> {
+                    error("Unavailable route was rejected before connection creation")
+                }
             }
         if (route == ElectrumXRoute.Direct) nw_parameters_set_prefer_no_proxy(parameters, true)
         val endpoint =
@@ -164,7 +181,7 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
         return suspendCancellableCoroutine { continuation ->
             nw_connection_set_state_changed_handler(connection) { state, error ->
                 when (state) {
-                    nw_connection_state_waiting ->
+                    nw_connection_state_waiting -> {
                         if (route is ElectrumXRoute.Socks5 && error != null && continuation.isActive) {
                             // A required proxy that cannot be reached is terminal. Never wait for
                             // Network.framework to recover through another route or direct target.
@@ -173,13 +190,16 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
                             )
                             nw_connection_cancel(connection)
                         }
+                    }
+
                     nw_connection_state_ready -> {
                         result.readTlsVersion()
                         // A cancellation that lands after this resume drops the value, and
                         // invokeOnCancellation no longer runs: close the connection here instead.
                         if (continuation.isActive) continuation.resume(result) { _, _, _ -> nw_connection_cancel(connection) }
                     }
-                    nw_connection_state_failed ->
+
+                    nw_connection_state_failed -> {
                         if (continuation.isActive) {
                             val failure = networkError("ElectrumX connection failed", error)
                             val peer = captured
@@ -187,7 +207,9 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
                                 if (peer == null) failure else ElectrumXPeerCertificateException(failure, peer),
                             )
                         }
-                    nw_connection_state_cancelled ->
+                    }
+
+                    nw_connection_state_cancelled -> {
                         if (continuation.isActive) {
                             if (tlsRejected) {
                                 val failure = networkError("ElectrumX TLS handshake was rejected", error)
@@ -199,6 +221,7 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
                                 continuation.resumeWithException(CancellationException("ElectrumX connection was cancelled"))
                             }
                         }
+                    }
                 }
             }
             continuation.invokeOnCancellation { nw_connection_cancel(connection) }

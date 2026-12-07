@@ -74,7 +74,9 @@ class ShortKeysetIdTest {
             gets += path
             return when (path) {
                 "/v1/keysets" -> MintHttpResponse(200, jsonCodec.encodeToString(KeysetListResponseDto.serializer(), KeysetListResponseDto(listed)))
+
                 "/v1/keys" -> keys(fullId)
+
                 // The parameter is not NUT-01. Left in to show that nothing relies on it.
                 else -> if (path.startsWith("/v1/keys")) keys(fullId) else MintHttpResponse(404, "{}")
             }
@@ -107,7 +109,9 @@ class ShortKeysetIdTest {
                     MintHttpResponse(200, jsonCodec.encodeToString(MeltBolt11ResponseDto.serializer(), MeltBolt11ResponseDto(state = "PAID", paid = true)))
                 }
 
-                else -> MintHttpResponse(404, "{}")
+                else -> {
+                    MintHttpResponse(404, "{}")
+                }
             }
         }
 

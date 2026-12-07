@@ -141,8 +141,14 @@ class RemoteSignerManager(
                     }
 
                 when {
-                    response != null -> return parser(response)
-                    attempt >= maxRetries -> return SignerResult.RequestAddressed.TimedOut()
+                    response != null -> {
+                        return parser(response)
+                    }
+
+                    attempt >= maxRetries -> {
+                        return SignerResult.RequestAddressed.TimedOut()
+                    }
+
                     else -> {
                         attempt++
                         delay(2_000L)

@@ -68,11 +68,22 @@ class GitTreeBuilder(
             val te = t[name]
             val full = if (path.isEmpty()) name else "$path/$name"
             when {
-                same(oe, te) -> oe?.let(merged::add)
-                same(be, oe) -> te?.let(merged::add)
-                same(be, te) -> oe?.let(merged::add)
-                oe != null && te != null && oe.isDirectory && te.isDirectory && (be == null || be.isDirectory) ->
+                same(oe, te) -> {
+                    oe?.let(merged::add)
+                }
+
+                same(be, oe) -> {
+                    te?.let(merged::add)
+                }
+
+                same(be, te) -> {
+                    oe?.let(merged::add)
+                }
+
+                oe != null && te != null && oe.isDirectory && te.isDirectory && (be == null || be.isDirectory) -> {
                     merged.add(GitTreeEntry("40000", name, mergeTrees(be?.oid, oe.oid, te.oid, full)))
+                }
+
                 oe != null && te != null && be != null && isFile(oe) && isFile(te) && isFile(be) -> {
                     val mergedBlob = mergeBlobs(be.oid, oe.oid, te.oid)
                     // A mode only one side changed wins; both changing it differently is a conflict.
@@ -90,6 +101,7 @@ class GitTreeBuilder(
                         merged.add(GitTreeEntry(mode, name, mergedBlob))
                     }
                 }
+
                 else -> {
                     conflicts.add(full)
                     oe?.let(merged::add)

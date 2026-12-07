@@ -183,13 +183,20 @@ class NegentropyMultiRelayLiveTest {
                     msg: Message,
                 ) {
                     when (msg) {
-                        is NegMsgMessage -> probe.negMsgs.incrementAndGet()
+                        is NegMsgMessage -> {
+                            probe.negMsgs.incrementAndGet()
+                        }
+
                         is NegErrMessage -> {
                             probe.negErrs.incrementAndGet()
                             if (probe.firstNegErr == null) probe.firstNegErr = msg.reason
                         }
-                        is NoticeMessage -> if (probe.firstNotice == null) probe.firstNotice = msg.message
-                        else -> Unit
+
+                        is NoticeMessage -> {
+                            if (probe.firstNotice == null) probe.firstNotice = msg.message
+                        }
+
+                        else -> {}
                     }
                 }
             }
@@ -216,14 +223,21 @@ class NegentropyMultiRelayLiveTest {
                     (probe.firstNotice?.let { " notice=\"${it.take(48)}\"" } ?: "")
 
             when {
-                result == null ->
+                result == null -> {
                     Outcome(relay, "HANG", downloaded.get(), ms, "no return; $wire")
-                result.pagedFallback ->
+                }
+
+                result.pagedFallback -> {
                     Outcome(relay, "OK-PAGED", result.downloaded, ms, "fell back to paging; $wire")
-                result.downloaded > 0 ->
+                }
+
+                result.downloaded > 0 -> {
                     Outcome(relay, "OK-NEG", result.downloaded, ms, "native negentropy; $wire")
-                else ->
+                }
+
+                else -> {
                     Outcome(relay, "OK-EMPTY", result.downloaded, ms, "returned, 0 events; $wire")
+                }
             }
         } catch (e: Throwable) {
             val ms = System.currentTimeMillis() - started

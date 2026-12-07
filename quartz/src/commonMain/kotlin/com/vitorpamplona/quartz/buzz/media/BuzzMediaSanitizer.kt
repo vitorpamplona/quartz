@@ -73,7 +73,9 @@ object BuzzMediaSanitizer {
                     i = j + 1
                 }
 
-                marker == 0xd8 -> return null
+                marker == 0xd8 -> {
+                    return null
+                }
 
                 else -> {
                     if (j + 3 > b.size) return null
@@ -122,7 +124,7 @@ object BuzzMediaSanitizer {
     ): Boolean {
         val payloadLen = end - payloadStart
         return when {
-            marker == 0xe0 ->
+            marker == 0xe0 -> {
                 payloadLen >= 14 &&
                     b.u8(payloadStart) == 'J'.code &&
                     b.u8(payloadStart + 1) == 'F'.code &&
@@ -130,14 +132,20 @@ object BuzzMediaSanitizer {
                     b.u8(payloadStart + 3) == 'F'.code &&
                     b.u8(payloadStart + 4) == 0 &&
                     payloadLen == 14 + 3 * b.u8(payloadStart + 12) * b.u8(payloadStart + 13)
+            }
 
-            marker == 0xee ->
+            marker == 0xee -> {
                 payloadLen == 12 &&
                     b.decodeToString(payloadStart, payloadStart + 5) == "Adobe"
+            }
 
-            marker in 0xe1..0xed || marker == 0xef || marker == 0xfe -> false
+            marker in 0xe1..0xed || marker == 0xef || marker == 0xfe -> {
+                false
+            }
 
-            else -> true
+            else -> {
+                true
+            }
         }
     }
 

@@ -57,7 +57,10 @@ fun TagArray.isWellFormedPinCommand(): Boolean {
     for (tag in this) {
         if (tag.isEmpty()) continue
         when (tag[0]) {
-            GroupIdTag.TAG_NAME -> channels++
+            GroupIdTag.TAG_NAME -> {
+                channels++
+            }
+
             ETag.TAG_NAME -> {
                 targets++
                 target = tag.getOrNull(1)

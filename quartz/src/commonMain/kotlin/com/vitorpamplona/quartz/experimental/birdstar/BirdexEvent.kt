@@ -107,6 +107,7 @@ class BirdexEvent(
                     pendingIndex = -1
                     nameIndex = index
                 }
+
                 SpeciesReferenceTag.TAG_NAME -> {
                     val reference = tag[1].asWebReference()
                     val last = species.lastOrNull()

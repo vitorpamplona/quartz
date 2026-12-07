@@ -74,14 +74,25 @@ class DedupCapacityBenchmark {
                     val c = buf[i]
                     if (depth > 0) sb.append(c)
                     when {
-                        esc -> esc = false
-                        c == '\\' && inStr -> esc = true
-                        c == '"' -> inStr = !inStr
+                        esc -> {
+                            esc = false
+                        }
+
+                        c == '\\' && inStr -> {
+                            esc = true
+                        }
+
+                        c == '"' -> {
+                            inStr = !inStr
+                        }
+
                         inStr -> {}
+
                         c == '{' -> {
                             if (depth == 0) sb.append(c)
                             depth++
                         }
+
                         c == '}' -> {
                             depth--
                             if (depth == 0) {

@@ -323,7 +323,9 @@ class EventSearchMatcher(
                         }
                     }
 
-                    else -> current.append(c)
+                    else -> {
+                        current.append(c)
+                    }
                 }
             }
             if (current.isNotEmpty()) out.add(current.toString())
