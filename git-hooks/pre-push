@@ -32,7 +32,8 @@ TASKS=(
     :quartz:jvmTest
 )
 
-./gradlew "${TASKS[@]}" --quiet
+# Warnings are errors by default; say so here so ~/.gradle/gradle.properties cannot turn it off.
+./gradlew "${TASKS[@]}" -PwarningsAsErrors=true --quiet
 
 status=$?
 
