@@ -358,9 +358,9 @@ internal class GitRepositoryReader(
                         walk(entry.oid, path)
                     }
 
+                    // submodule pointers aren't file content
                     entry.isSubmodule -> {}
 
-                    // submodule pointers aren't file content
                     else -> {
                         out[path] = entry.oid
                     }

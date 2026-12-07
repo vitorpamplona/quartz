@@ -132,28 +132,28 @@ fun sniffContentType(bytes: ByteArray): String? {
 
         match(0xFF, 0xD8, 0xFF) -> "image/jpeg"
 
+        // GIF8
         match(0x47, 0x49, 0x46, 0x38) -> "image/gif"
 
-        // GIF8
+        // RIFF….WEBP
         match(0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50) -> "image/webp"
 
-        // RIFF….WEBP
+        // %PDF
         match(0x25, 0x50, 0x44, 0x46) -> "application/pdf"
 
-        // %PDF
+        // \0asm
         match(0x00, 0x61, 0x73, 0x6D) -> "application/wasm"
 
-        // \0asm
         match(0x1F, 0x8B) -> "application/gzip"
 
         match(0x42, 0x4D) -> "image/bmp"
 
+        // OggS
         match(0x4F, 0x67, 0x67, 0x53) -> "audio/ogg"
 
-        // OggS
+        // ….ftyp
         at(4, 0x66, 0x74, 0x79, 0x70) -> "video/mp4"
 
-        // ….ftyp
         else -> null
     }
 }

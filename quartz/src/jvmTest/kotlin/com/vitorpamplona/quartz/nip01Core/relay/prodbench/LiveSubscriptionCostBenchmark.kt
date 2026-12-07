@@ -174,9 +174,9 @@ class LiveSubscriptionCostBenchmark {
                 (1..eventCount).map { i ->
                     val createdAt =
                         when (delivery) {
+                            // each one newer than the last
                             Delivery.LIVE_NEWER -> now - eventCount + i
 
-                            // each one newer than the last
                             Delivery.LIVE_OLDER, Delivery.STORED -> now - 100_000 // none moves anything
                         }
                     EventMessage(subId, SyntheticEvents.fakeEvent(idSeed = i, createdAt = createdAt))

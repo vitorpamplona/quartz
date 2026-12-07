@@ -1643,16 +1643,16 @@ class GrapeRankCrawler(
                                                             }
                                                         drainChunk()
                                                         when {
+                                                            // idle window elapsed in silence
                                                             r == null -> {
                                                                 break
                                                             }
 
-                                                            // idle window elapsed in silence
+                                                            // streamed — reset the window
                                                             r == ACTIVITY -> {
                                                                 continue
                                                             }
 
-                                                            // streamed — reset the window
                                                             else -> {
                                                                 late = r
                                                                 break

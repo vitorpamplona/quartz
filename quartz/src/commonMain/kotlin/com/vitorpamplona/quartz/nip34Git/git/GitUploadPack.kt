@@ -154,9 +154,9 @@ object GitUploadPack {
                     if (inPack) break
                 }
 
+                // section separator
                 is PktLine.Delim -> {}
 
-                // section separator
                 is PktLine.ResponseEnd -> {
                     if (inPack) break
                 }
@@ -171,14 +171,14 @@ object GitUploadPack {
                     val payload = line.payload
                     if (payload.isEmpty()) continue
                     when (payload[0].toInt() and 0xFF) {
+                        // pack data
                         1 -> {
                             pack.write(payload, 1, payload.size - 1)
                         }
 
-                        // pack data
+                        // progress
                         2 -> {}
 
-                        // progress
                         3 -> {
                             errors.append(payload.decodeToString(1, payload.size))
                         } // fatal
@@ -248,9 +248,9 @@ object GitUploadPack {
                                 if (pos < frame.size) return true
                             }
 
+                            // progress
                             2 -> {}
 
-                            // progress
                             3 -> {
                                 throw GitHttpException("git server error: ${payload.decodeToString(1, payload.size)}")
                             }
