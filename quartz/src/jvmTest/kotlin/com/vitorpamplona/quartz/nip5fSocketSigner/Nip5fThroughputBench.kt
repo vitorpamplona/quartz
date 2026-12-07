@@ -155,7 +155,7 @@ class Nip5fThroughputBench {
             measure("codec sign_event ${size / 1000}KB", wire, 2_000) {
                 // client writes the request, server reads it and the template
                 val req = Nip5fJson.parse(Nip5fJson.write(Nip5fRequest("1", Nip5f.METHOD_SIGN_EVENT, listOf(Nip5fValue.template(1_700_000_000, 1, tags, text), Nip5fValue.string(signer.pubKey))))) as Nip5fRequest
-                req.params[0].template().getOrThrow()
+                val _ = req.params[0].template().getOrThrow()
                 // server writes the signed event, client reads it back into an Event
                 val res = Nip5fJson.parse(Nip5fJson.write(Nip5fResponse(req.id, Nip5fValue.event(event), null))) as Nip5fResponse
                 res.result!!.eventOrNull()!!

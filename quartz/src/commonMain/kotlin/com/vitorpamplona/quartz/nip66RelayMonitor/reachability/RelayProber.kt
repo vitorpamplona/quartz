@@ -470,13 +470,23 @@ private fun probeOwns(
     hasReadWrite: Boolean,
 ): Boolean =
     when (tag.firstOrNull()) {
-        NetworkTypeTag.TAG_NAME -> true
-        RttType.OPEN.tagName, RttType.READ.tagName, RttType.WRITE.tagName -> true
-        RequirementTag.TAG_NAME ->
+        NetworkTypeTag.TAG_NAME -> {
+            true
+        }
+
+        RttType.OPEN.tagName, RttType.READ.tagName, RttType.WRITE.tagName -> {
+            true
+        }
+
+        RequirementTag.TAG_NAME -> {
             when (tag.getOrNull(1)) {
                 RelayReachabilityStore.AUTH_REQUIREMENT, "!" + RelayReachabilityStore.AUTH_REQUIREMENT -> true
                 POW_REQUIREMENT, "!" + POW_REQUIREMENT -> hasReadWrite
                 else -> false
             }
-        else -> false
+        }
+
+        else -> {
+            false
+        }
     }

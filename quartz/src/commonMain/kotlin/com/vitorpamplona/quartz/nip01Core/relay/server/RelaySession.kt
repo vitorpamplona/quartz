@@ -72,7 +72,8 @@ import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * Represents an active session between a Nostr client and the relay.
@@ -715,7 +716,7 @@ class RelaySession(
         val count = PendingCount(turnOn(queryId))
         counts.put(queryId, count)
         noteAdded()
-        runningCounts.addAndFetch(1)
+        runningCounts += 1
         // UNDISPATCHED: a count that does not suspend answers inline, as it did on the loop.
         val job =
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -765,7 +766,7 @@ class RelaySession(
 
         /** Frees this COUNT's slot in [runningCounts], the first time only. */
         fun releaseSlot() {
-            if (slot.compareAndSet(1, 0)) runningCounts.addAndFetch(-1)
+            if (slot.compareAndSet(1, 0)) runningCounts -= 1
         }
 
         /** Completes once this COUNT sends nothing more. */
@@ -1083,7 +1084,7 @@ class RelaySession(
          * one already started.
          */
         inline fun emit(send: () -> Unit) {
-            sending.addAndFetch(1)
+            sending += 1
             try {
                 if (mayEmit()) send()
             } finally {
@@ -1107,7 +1108,7 @@ class RelaySession(
         fun leave() {
             while (true) {
                 if (sending.addAndFetch(-1) != 0 || !closed) return
-                sending.addAndFetch(1)
+                sending += 1
                 val owed = pendingClosed.exchange(null)
                 if (owed == null) {
                     if (sending.addAndFetch(-1) == 0) quiet.complete()
@@ -1139,7 +1140,7 @@ class RelaySession(
             subscription?.cancel()
             // Completes [quiet] now, or once the frame on its way out (or the CLOSED [fail]
             // claimed) has gone.
-            sending.addAndFetch(1)
+            sending += 1
             leave()
         }
 
@@ -1151,14 +1152,14 @@ class RelaySession(
          * on its way, so a live event already being sent never lands after it.
          */
         fun fail(e: Throwable) {
-            sending.addAndFetch(1)
+            sending += 1
             try {
                 if (!ended.compareAndSet(expectedValue = false, newValue = true)) return
                 // Owed before closed is set, so any frame that sees it closed also sees it owed.
                 pendingClosed.store(ClosedMessage.of(subId, MachineReadablePrefix.ERROR, e.message ?: "query failed"))
                 closed = true
                 failed = true
-                failedReqs.incrementAndFetch()
+                failedReqs += 1
             } finally {
                 leave()
             }

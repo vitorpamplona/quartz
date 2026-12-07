@@ -61,8 +61,14 @@ object TolerantStringSerializer : KSerializer<String?> {
 
         val element = decoder.decodeJsonElement()
         return when {
-            element is JsonNull -> null
-            element is JsonPrimitive -> element.content
+            element is JsonNull -> {
+                null
+            }
+
+            element is JsonPrimitive -> {
+                element.content
+            }
+
             // A one-element array around a primitive has only one possible reading,
             // so recover the value instead of dropping the field.
             element is JsonArray -> {
@@ -74,6 +80,7 @@ object TolerantStringSerializer : KSerializer<String?> {
                     null
                 }
             }
+
             else -> {
                 // Log the JSON kind only, not the raw (untrusted, network-sourced) value.
                 Log.w("TolerantStringSerializer") { "Ignoring non-primitive string field (${element::class.simpleName})" }

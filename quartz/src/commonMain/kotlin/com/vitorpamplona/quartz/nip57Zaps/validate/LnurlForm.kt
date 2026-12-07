@@ -119,8 +119,14 @@ object LnurlForm {
             if (c.code < 0x80) {
                 when (c) {
                     in 'a'..'z', in 'A'..'Z', in '0'..'9', '-' -> {}
-                    '_' -> hasUnderscore = true
-                    else -> return false
+
+                    '_' -> {
+                        hasUnderscore = true
+                    }
+
+                    else -> {
+                        return false
+                    }
                 }
             } else {
                 hasNonAscii = true

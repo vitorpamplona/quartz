@@ -25,7 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip60Cashu.bdhke.Bdhke
 import com.vitorpamplona.quartz.nip60Cashu.p2pk.P2PK
 import com.vitorpamplona.quartz.nip60Cashu.token.CashuProof
-import com.vitorpamplona.quartz.utils.secp256k1.Secp256k1
+import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -57,7 +57,7 @@ class LostAnswerRecoveryTest {
     ) : MintHttpTransport {
         private val json = Json { ignoreUnknownKeys = true }
         val privKey = ByteArray(32).also { SecureRandom().nextBytes(it) }
-        private val pubKeyHex = Secp256k1.pubKeyCompress(Secp256k1.pubkeyCreate(privKey)).toHexKey()
+        private val pubKeyHex = Schnorr256k1.pubkeyCompress(Schnorr256k1.pubkeyCreate(privKey)!!)!!.toHexKey()
         private val signed = HashMap<String, BlindSignatureDto>()
         private val spentYs = HashSet<String>()
         private var quoteIssued = false
@@ -94,11 +94,21 @@ class LostAnswerRecoveryTest {
         override suspend fun get(url: String): MintHttpResponse {
             val keys = (0..20).joinToString(",") { "\"${1L shl it}\":\"$pubKeyHex\"" }
             return when {
-                url.endsWith("/v1/keysets") -> MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","active":true,"input_fee_ppk":0}]}""")
-                url.endsWith("/v1/keys") -> MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","keys":{$keys}}]}""")
-                url.contains("/v1/mint/quote/bolt11/") ->
+                url.endsWith("/v1/keysets") -> {
+                    MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","active":true,"input_fee_ppk":0}]}""")
+                }
+
+                url.endsWith("/v1/keys") -> {
+                    MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","keys":{$keys}}]}""")
+                }
+
+                url.contains("/v1/mint/quote/bolt11/") -> {
                     MintHttpResponse(200, """{"quote":"q1","request":"lnbc1","state":"${if (quoteIssued) "ISSUED" else "PAID"}"}""")
-                else -> MintHttpResponse(404, "{}")
+                }
+
+                else -> {
+                    MintHttpResponse(404, "{}")
+                }
             }
         }
 
@@ -150,7 +160,7 @@ class LostAnswerRecoveryTest {
     private fun inputs(vararg amounts: Long) =
         amounts.map { amount ->
             val secret = ByteArray(32).also { SecureRandom().nextBytes(it) }.toHexKey()
-            CashuProof(id = keysetId, amount = amount, secret = secret, c = Secp256k1.pubKeyCompress(Secp256k1.pubkeyCreate(ByteArray(32).also { SecureRandom().nextBytes(it) })).toHexKey())
+            CashuProof(id = keysetId, amount = amount, secret = secret, c = Schnorr256k1.pubkeyCompress(Schnorr256k1.pubkeyCreate(ByteArray(32).also { SecureRandom().nextBytes(it) })!!)!!.toHexKey())
         }
 
     /** Each proof unblinds to a valid signature of the mint's key: the recovery handed back spendable ecash. */
@@ -187,7 +197,7 @@ class LostAnswerRecoveryTest {
     fun `a nutzap swap whose answer is lost returns the recipient-locked proofs`() =
         runBlocking {
             val mint = FakeMint(keysetId).apply { loss = Loss.DROP }
-            val recipient = Secp256k1.pubKeyCompress(Secp256k1.pubkeyCreate(ByteArray(32).also { SecureRandom().nextBytes(it) })).toHexKey()
+            val recipient = Schnorr256k1.pubkeyCompress(Schnorr256k1.pubkeyCreate(ByteArray(32).also { SecureRandom().nextBytes(it) })!!)!!.toHexKey()
 
             val result = ops(mint).swapToLocked(inputs(64), recipientP2pkPubkeyHex = recipient, targetSplit = 10)
 

@@ -100,7 +100,10 @@ object ConcordInviteLink {
             for (r in bounded) {
                 val id = InviteRelayDictionary.idOf(r)
                 when {
-                    id != null -> out.add(id.toByte())
+                    id != null -> {
+                        out.add(id.toByte())
+                    }
+
                     r.startsWith(WSS_PREFIX) -> {
                         val host = r.substring(WSS_PREFIX.length).encodeToByteArray()
                         require(host.size <= 255) { "relay host too long" }
@@ -108,6 +111,7 @@ object ConcordInviteLink {
                         out.add(host.size.toByte())
                         host.forEach { out.add(it) }
                     }
+
                     else -> {
                         val url = r.encodeToByteArray()
                         require(url.size <= 255) { "relay url too long" }
@@ -154,12 +158,16 @@ object ConcordInviteLink {
                         relays.add(WSS_PREFIX + bytes.decodeToString(pos, pos + len))
                         pos += len
                     }
+
                     MARKER_FULL_URL -> {
                         val len = bytes[pos++].toInt() and 0xFF
                         relays.add(bytes.decodeToString(pos, pos + len))
                         pos += len
                     }
-                    else -> InviteRelayDictionary.urlOf(marker)?.let { relays.add(it) } // unknown id: skip
+
+                    else -> {
+                        InviteRelayDictionary.urlOf(marker)?.let { relays.add(it) }
+                    } // unknown id: skip
                 }
             }
         }

@@ -76,13 +76,17 @@ class ProjectFixturesTest {
                     assertTrue(event.isWellFormed(), name)
                     accepted++
                 }
+
                 "reject" -> {
                     assertNotNull(result, "$name should be rejected")
                     val allowed = obj["reject_rules"]!!.jsonArray.map { it.jsonPrimitive.content }
                     assertTrue(result.rule.id in allowed, "$name rejected by ${result.rule.id}, expected one of $allowed")
                     rejected++
                 }
-                else -> error("unknown expectation in $name")
+
+                else -> {
+                    error("unknown expectation in $name")
+                }
             }
         }
         assertEquals(11, accepted)

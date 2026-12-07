@@ -39,6 +39,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -96,6 +97,7 @@ internal fun INostrClient.startReq(
     val over = AtomicInt(0)
     // The grace and AUTH waits below, cancelled together when the read is disposed.
     val waits = SupervisorJob(scope.coroutineContext[Job])
+    val waitScope = CoroutineScope(scope.coroutineContext + waits)
     // Per relay, how many times its connection dropped, and how many CLOSEDs in a row were
     // followed by one (a relay going away) since it last reached EOSE.
     val drops = filters.keys.associateWith { MutableStateFlow(0) }
@@ -198,6 +200,7 @@ internal fun INostrClient.startReq(
                 if (RetryAfter.parse(message, params) != null) return
                 when (MachineReadablePrefix.parse(message)) {
                     MachineReadablePrefix.AUTH_REQUIRED -> {}
+
                     // A relay going away (a restart, a deploy) CLOSEs its subscriptions with an
                     // `error:` (or no prefix) and then drops the socket; the client sends the REQ
                     // again on the next connection, so that CLOSED doesn't end the read. Three in a
@@ -205,12 +208,13 @@ internal fun INostrClient.startReq(
                     // and the read would go silent.
                     MachineReadablePrefix.ERROR, null -> {
                         val dropsAtClose = drops[relay]?.value ?: 0
-                        scope.launch(waits) {
+                        waitScope.launch {
                             val goingAway = withTimeoutOrNull(GOING_AWAY_GRACE_MS) { drops[relay]?.first { it > dropsAtClose } } != null
                             if (!goingAway || (goingAwayInARow[relay]?.addAndFetch(1) ?: 0) >= MAX_GOING_AWAY_IN_A_ROW) end(relay, message)
                         }
                         return
                     }
+
                     // `blocked:`, `restricted:`, `invalid:`, …: a refusal, not a shutdown.
                     else -> {
                         end(relay, message)
@@ -218,7 +222,7 @@ internal fun INostrClient.startReq(
                     }
                 }
                 val since = mark.load()
-                scope.launch(waits) {
+                waitScope.launch {
                     if (awaitAuthOutcome(relay, since, settleMs = authSettleMs) == AuthOutcome.AUTHENTICATED) {
                         // The client re-sent the REQ on the AUTH's OK. A later refusal needs a newer AUTH.
                         mark.store(authSuccessMark(relay))
@@ -305,6 +309,7 @@ internal suspend inline fun <T> SendChannel<T>.sendUnlessStopped(
 }
 
 /** [sendUnlessStopped]'s slow path: the channel is full. */
+@OptIn(DelicateCoroutinesApi::class)
 internal suspend fun <T> SendChannel<T>.awaitRoomUnlessStopped(
     value: T,
     stopped: Deferred<Unit>,

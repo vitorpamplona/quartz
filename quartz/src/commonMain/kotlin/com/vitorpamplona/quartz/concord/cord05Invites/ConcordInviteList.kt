@@ -298,14 +298,16 @@ object ConcordInviteList {
         patch: ConcordInviteListDocument,
     ): ConcordInviteListDocument {
         val tombstones = LinkedHashMap<String, ConcordInviteListTombstone>()
-        for (t in base.tombstones + patch.tombstones) tombstones.getOrPut(t.token) { t }
+        for (t in base.tombstones + patch.tombstones) {
+            val _ = tombstones.getOrPut(t.token) { t }
+        }
         val opaqueTombstones = (base.opaqueTombstones + patch.opaqueTombstones).distinct()
         val retired = tombstones.keys + opaqueTombstones.mapNotNull { opaqueTombstoneToken(it) }
 
         val entries = LinkedHashMap<String, ConcordInviteListEntry>()
         for (e in base.entries + patch.entries) {
             if (e.token in retired) continue
-            entries.getOrPut(e.token) { e }
+            val _ = entries.getOrPut(e.token) { e }
         }
         return ConcordInviteListDocument(
             entries = entries.values.toList(),

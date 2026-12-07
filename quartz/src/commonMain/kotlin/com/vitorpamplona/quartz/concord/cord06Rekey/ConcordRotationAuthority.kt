@@ -86,8 +86,10 @@ object ConcordRotationAuthority {
         val head = heads[eid] ?: return false
         return when {
             head.version > citation.grantVersion -> true
+
             // At exactly it: the hash must match our fold's winner, not a fork.
             head.version == citation.grantVersion -> head.hashHex.equals(citation.grantHash.toHexKey(), ignoreCase = true)
+
             // Behind it: park until the Grant arrives.
             else -> false
         }

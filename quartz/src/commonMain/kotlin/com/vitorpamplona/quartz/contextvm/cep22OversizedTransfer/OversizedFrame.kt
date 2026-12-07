@@ -123,21 +123,30 @@ sealed interface OversizedFrame {
                     )
                 }
 
-                ACCEPT -> OversizedFrame.Accept(envelope)
+                ACCEPT -> {
+                    OversizedFrame.Accept(envelope)
+                }
 
-                CHUNK ->
+                CHUNK -> {
                     OversizedFrame.Chunk(
                         envelope = envelope,
                         data =
                             cvm[DATA]?.asStringOrNull()
                                 ?: throw TransferFrameException("chunk requires string data"),
                     )
+                }
 
-                END -> OversizedFrame.End(envelope)
+                END -> {
+                    OversizedFrame.End(envelope)
+                }
 
-                ABORT -> OversizedFrame.Abort(envelope, cvm[REASON]?.asStringOrNull())
+                ABORT -> {
+                    OversizedFrame.Abort(envelope, cvm[REASON]?.asStringOrNull())
+                }
 
-                else -> throw TransferFrameException("unknown oversized frameType: $frameType")
+                else -> {
+                    throw TransferFrameException("unknown oversized frameType: $frameType")
+                }
             }
         }
 

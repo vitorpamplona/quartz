@@ -419,7 +419,7 @@ class SurgeDnsTest {
                 positiveTtlJitterMs = 0,
             )
         dns.lookup("live.example")
-        runCatching { dns.lookup("missing.example") }
+        val _ = runCatching { dns.lookup("missing.example") }
 
         val snapshot = dns.snapshot()
         assertEquals(1, snapshot.size)
@@ -543,7 +543,7 @@ class SurgeDnsTest {
         val dns = SurgeDns(delegate = upstream)
 
         assertFalse(dns.isDirty())
-        runCatching { dns.lookup("missing.example") }
+        val _ = runCatching { dns.lookup("missing.example") }
         assertFalse("Negative entry must not dirty the cache (it isn't persisted)", dns.isDirty())
     }
 

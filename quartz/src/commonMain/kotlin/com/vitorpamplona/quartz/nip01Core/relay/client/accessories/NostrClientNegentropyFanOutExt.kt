@@ -34,7 +34,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -135,7 +135,7 @@ suspend fun negentropySyncFanOut(
                                 coroutineContext.ensureActive()
                                 if (!servedAny) {
                                     servedAny = true
-                                    used.incrementAndFetch()
+                                    used += 1
                                 }
                                 for (event in client.fetchByIds(relay, batch, idleTimeoutMs, filter, paces.getValue(client))) {
                                     events.send(event)
@@ -165,12 +165,12 @@ suspend fun negentropySyncFanOut(
                             batchSize = fetchBatch,
                             reconcileConcurrency = reconcileConcurrency,
                             targetWindow = targetWindow,
-                            onWindow = { windows.incrementAndFetch() },
+                            onWindow = { windows += 1 },
                             onNeed = {
-                                need.addAndFetch(it)
+                                need += it
                             },
-                            onHave = { have.addAndFetch(it) },
-                            gate = NeedGate(wantId) { skipped.addAndFetch(it) },
+                            onHave = { have += it },
+                            gate = NeedGate(wantId) { skipped += it },
                             sendNeedBatch = { batch -> idBatches.send(batch) },
                             sendHaveBatch = if (localEntries.isEmpty() && localIndex == null) null else { _ -> },
                         )

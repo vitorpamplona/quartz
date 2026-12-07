@@ -242,8 +242,14 @@ class HttpRelayHandler(
                         bounded(due) {
                             when (drain(first, frames, due)) {
                                 Ending.ANSWERED -> {}
-                                Ending.DEADLINE -> line(refusal("error: the answer ran past $deadline").toJson())
-                                Ending.CUT -> line(refusal("error: slow reader, over $maxQueuedFrames frames waiting").toJson())
+
+                                Ending.DEADLINE -> {
+                                    line(refusal("error: the answer ran past $deadline").toJson())
+                                }
+
+                                Ending.CUT -> {
+                                    line(refusal("error: slow reader, over $maxQueuedFrames frames waiting").toJson())
+                                }
                             }
                             flush()
                         }

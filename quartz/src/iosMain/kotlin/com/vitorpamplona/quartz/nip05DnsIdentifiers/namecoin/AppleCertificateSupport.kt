@@ -83,7 +83,7 @@ internal object AppleCertificateSupport {
         val chain = SecTrustCopyCertificateChain(trust) ?: return null
         return try {
             if (CFArrayGetCount(chain) == 0L) return null
-            val certificate = CFArrayGetValueAtIndex(chain, 0) as SecCertificateRef
+            val certificate: SecCertificateRef = CFArrayGetValueAtIndex(chain, 0)?.reinterpret() ?: return null
             derToCapture(SecCertificateCopyData(certificate))
         } finally {
             CFRelease(chain)

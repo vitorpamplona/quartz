@@ -117,10 +117,22 @@ internal actual class ZlibInflater actual constructor() {
                 bytesRead += (before - stream.avail_in).toLong()
                 when (status) {
                     Z_OK, Z_BUF_ERROR -> {}
-                    Z_STREAM_END -> finished = true
-                    Z_NEED_DICT -> needsDictionary = true
-                    Z_DATA_ERROR -> throw ZlibDataFormatException(stream.msg?.toKString() ?: "invalid zlib data")
-                    else -> throw IllegalStateException("inflate failed: $status")
+
+                    Z_STREAM_END -> {
+                        finished = true
+                    }
+
+                    Z_NEED_DICT -> {
+                        needsDictionary = true
+                    }
+
+                    Z_DATA_ERROR -> {
+                        throw ZlibDataFormatException(stream.msg?.toKString() ?: "invalid zlib data")
+                    }
+
+                    else -> {
+                        throw IllegalStateException("inflate failed: $status")
+                    }
                 }
                 produced
             }

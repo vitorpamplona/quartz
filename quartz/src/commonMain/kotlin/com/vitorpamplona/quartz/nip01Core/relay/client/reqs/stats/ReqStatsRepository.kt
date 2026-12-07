@@ -27,7 +27,7 @@ import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * Events received per subscription and kind, for debugging which REQs bring in what, kept for
@@ -119,7 +119,7 @@ class ReqStatsRepository(
         val kinds = counts.kinds
         for (i in kinds.indices) {
             if (kinds[i].kind == eventKind) {
-                kinds[i].count.incrementAndFetch()
+                kinds[i].count += 1
                 return
             }
         }
@@ -133,12 +133,12 @@ class ReqStatsRepository(
         val now = counts.kinds
         for (i in now.indices) {
             if (now[i].kind == kind) {
-                now[i].count.incrementAndFetch()
+                now[i].count += 1
                 return@withLock
             }
         }
         val created = KindCount(kind)
-        created.count.incrementAndFetch()
+        created.count += 1
         counts.kinds = now + created
     }
 

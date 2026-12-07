@@ -128,7 +128,7 @@ class SurgeDns(
             // The caller already got the stale answer; refresh failures are recorded on the
             // future and (for UnknownHostException) demoted in the cache by lookupAndCache.
             refreshExecutor.execute {
-                runCatching { resolveAsLeader(host, refreshFuture) }
+                val _ = runCatching { resolveAsLeader(host, refreshFuture) }
             }
         } catch (_: RejectedExecutionException) {
             inflight.remove(host, refreshFuture)

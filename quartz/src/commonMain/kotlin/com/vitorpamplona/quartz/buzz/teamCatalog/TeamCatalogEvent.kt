@@ -153,7 +153,10 @@ class TeamCatalogEvent(
             for (tag in tags) {
                 if (tag.isEmpty()) continue
                 when (tag[0]) {
-                    SharedTag.TAG_NAME -> sharedCount++
+                    SharedTag.TAG_NAME -> {
+                        sharedCount++
+                    }
+
                     DTag.TAG_NAME -> {
                         dCount++
                         d = tag.getOrNull(1) ?: ""

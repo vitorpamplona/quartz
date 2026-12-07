@@ -111,8 +111,10 @@ class RelayLoadingCursors {
                 // null — but keeps the rewound reached point, so the next page picks up at the boundary
                 // instead of restarting at the floor and re-streaming the still-held tail).
                 reached != null -> reached - 1
+
                 // Very first page for this relay (nothing delivered, nothing requested yet).
                 c.requestedUntil == null -> start
+
                 // Armed but still mid-page (no EOSE yet) — keep asking from the same top.
                 else -> start
             }

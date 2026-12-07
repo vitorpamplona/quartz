@@ -134,7 +134,7 @@ class CursorTerminationProbe {
                 println("  %-26s   %d page(s), %d event(s), %dms, lowest until=%s".format("", pages, events, took, reached))
             }
         } finally {
-            runCatching { client.disconnect() }
+            val _ = runCatching { client.disconnect() }
             scope.cancel()
         }
         println("=".repeat(78))

@@ -173,6 +173,7 @@ object Guestbook {
                     rumorId = rumor.id,
                 )
             }
+
             KIND_KICK -> {
                 val target = kickTarget(rumor)?.lowercase()?.takeIf { it.isValid() } ?: return null
                 if (ms == null) return null
@@ -188,7 +189,10 @@ object Guestbook {
                     citation = rumor.tags.firstOrNull { VacTag.isTag(it) }?.let { VacTag.parse(it) },
                 )
             }
-            else -> return null
+
+            else -> {
+                return null
+            }
         }
     }
 

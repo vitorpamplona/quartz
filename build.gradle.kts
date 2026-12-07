@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 
 plugins {
@@ -18,7 +19,7 @@ allprojects {
 
             // Same ktlint and header as Amethyst, crypto-kmp and quic-kmp, so a file moved
             // between the repos formats identically on every side.
-            ktlint("1.7.1")
+            ktlint("1.8.0")
             licenseHeaderFile(
                 rootProject.file("spotless/copyright.kt"),
                 "@file:|package|import|class|object|sealed|open|interface|abstract ",
@@ -60,4 +61,19 @@ subprojects {
     val klibPathBase = "-Xklib-relative-path-base=${rootDir.absolutePath}"
     tasks.withType<KotlinNativeCompile>().configureEach { compilerOptions.freeCompilerArgs.add(klibPathBase) }
     tasks.withType<Kotlin2JsCompile>().configureEach { compilerOptions.freeCompilerArgs.add(klibPathBase) }
+}
+
+// Compiler warnings are errors in every compilation (each target, main and test). On by default so
+// local, pre-push and CI builds share one set of compiler arguments; `-PwarningsAsErrors=false`
+// turns it off locally while iterating.
+val warningsAsErrors =
+    providers
+        .gradleProperty("warningsAsErrors")
+        .map { it.toBoolean() }
+        .orElse(true)
+
+subprojects {
+    tasks.withType<KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.allWarningsAsErrors.set(warningsAsErrors)
+    }
 }

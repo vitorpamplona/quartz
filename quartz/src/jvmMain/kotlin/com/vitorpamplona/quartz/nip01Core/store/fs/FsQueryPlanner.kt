@@ -158,7 +158,7 @@ internal class FsQueryPlanner(
             var left = n
             while (left > 0) {
                 if (iter.hasNext()) {
-                    iter.next()
+                    val _ = iter.next()
                     left--
                     continue
                 }

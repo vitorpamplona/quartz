@@ -71,14 +71,24 @@ data class NAddress(
             var relays: ArrayList<NormalizedRelayUrl>? = null
             forEachTlvRecord(bytes) { type, from, to ->
                 when (type) {
-                    TlvTypes.SPECIAL.id -> if (dTag == null) dTag = bytes.decodeToString(from, to)
-                    TlvTypes.RELAY.id -> relays = addRelayHint(relays, bytes, from, to)
-                    TlvTypes.AUTHOR.id -> if (author == null) author = Hex.encode(bytes, from, to).internIfPossible()
-                    TlvTypes.KIND.id ->
+                    TlvTypes.SPECIAL.id -> {
+                        if (dTag == null) dTag = bytes.decodeToString(from, to)
+                    }
+
+                    TlvTypes.RELAY.id -> {
+                        relays = addRelayHint(relays, bytes, from, to)
+                    }
+
+                    TlvTypes.AUTHOR.id -> {
+                        if (author == null) author = Hex.encode(bytes, from, to).internIfPossible()
+                    }
+
+                    TlvTypes.KIND.id -> {
                         if (!kindSeen) {
                             kindSeen = true
                             if (to - from == 4) kind = readInt32(bytes, from)
                         }
+                    }
                 }
             }
 

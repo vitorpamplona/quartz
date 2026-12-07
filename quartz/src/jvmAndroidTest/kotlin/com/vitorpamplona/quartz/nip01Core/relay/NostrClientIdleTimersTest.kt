@@ -32,6 +32,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Delay
 import kotlinx.coroutines.DisposableHandle
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.SupervisorJob
@@ -49,7 +50,7 @@ import kotlin.test.assertTrue
  * upstream every 300 ms, so every client woke the scheduler ~3 times a second for its whole
  * life, unchanged relay sets and [NostrClient.disconnect] notwithstanding.
  */
-@OptIn(InternalCoroutinesApi::class)
+@OptIn(InternalCoroutinesApi::class, ExperimentalCoroutinesApi::class)
 class NostrClientIdleTimersTest {
     /** Runs on the test scheduler's virtual clock and counts every timer scheduled on it. */
     private class TimerCountingDispatcher(

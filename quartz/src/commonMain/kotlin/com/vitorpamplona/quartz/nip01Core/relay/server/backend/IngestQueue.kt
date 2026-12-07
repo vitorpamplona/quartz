@@ -37,6 +37,8 @@ import kotlinx.coroutines.launch
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -155,7 +157,7 @@ class IngestQueue(
     // or the queue was cancelled with it buffered) is no longer pending: without this its count
     // leaked, [hasBacklog] stayed true for good, and the FTS catch-up, which yields to a backlog,
     // never ran again.
-    private val incoming = Channel<Submission>(capacity) { pending.addAndFetch(-1) }
+    private val incoming = Channel<Submission>(capacity) { pending -= 1 }
     private val scope = CoroutineScope(parentContext + SupervisorJob())
 
     /**
@@ -194,7 +196,7 @@ class IngestQueue(
         onComplete: (IEventStore.InsertOutcome) -> Unit,
     ) {
         ensureWriterStarted()
-        pending.addAndFetch(1)
+        pending += 1
         // A send that fails (cancelled, or the queue closed) hands the submission to [incoming]'s
         // undelivered-element handler, which takes it off [pending].
         incoming.send(Submission(event, skipVerify, onComplete))
@@ -354,7 +356,7 @@ class IngestQueue(
                 Log.w("IngestQueue") { "onComplete threw: ${e.message}" }
             }
         }
-        pending.addAndFetch(-batch.size)
+        pending -= batch.size
     }
 
     /**

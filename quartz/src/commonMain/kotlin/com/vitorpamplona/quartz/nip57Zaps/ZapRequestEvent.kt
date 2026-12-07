@@ -185,8 +185,14 @@ class ZapRequestEvent(
                 // Valueless `anon` tag: a blank-valued one (`["anon", ""]`) is the
                 // marker for an *unsigned private* zap and would make the throwaway
                 // signer encrypt the message instead of keeping it public.
-                ZapReceiptEvent.ZapType.ANONYMOUS -> anonymous()
-                ZapReceiptEvent.ZapType.PRIVATE -> privateZap()
+                ZapReceiptEvent.ZapType.ANONYMOUS -> {
+                    anonymous()
+                }
+
+                ZapReceiptEvent.ZapType.PRIVATE -> {
+                    privateZap()
+                }
+
                 else -> {}
             }
         }

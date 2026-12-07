@@ -99,7 +99,7 @@ class InProcessRelays(
      */
     override fun close() {
         closed = true
-        relays.values.forEach { runCatching { it.close() } }
+        relays.values.forEach { val _ = runCatching { it.close() } }
         relays.clear()
     }
 

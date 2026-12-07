@@ -276,18 +276,39 @@ object Nip19Parser {
         if (c != 'n' && c != 'N') return false
         if (i + 1 >= content.length) return false
         return when (content[i + 1]) {
-            'p', 'P' ->
+            'p', 'P' -> {
                 content.regionMatches(i, "npub1", 0, 5, ignoreCase = true) ||
                     content.regionMatches(i, "nprofile1", 0, 9, ignoreCase = true)
-            's', 'S' -> content.regionMatches(i, "nsec1", 0, 5, ignoreCase = true)
-            'o', 'O' -> content.regionMatches(i, "note1", 0, 5, ignoreCase = true)
-            'e', 'E' ->
+            }
+
+            's', 'S' -> {
+                content.regionMatches(i, "nsec1", 0, 5, ignoreCase = true)
+            }
+
+            'o', 'O' -> {
+                content.regionMatches(i, "note1", 0, 5, ignoreCase = true)
+            }
+
+            'e', 'E' -> {
                 content.regionMatches(i, "nevent1", 0, 7, ignoreCase = true) ||
                     content.regionMatches(i, "nembed1", 0, 7, ignoreCase = true)
-            'a', 'A' -> content.regionMatches(i, "naddr1", 0, 6, ignoreCase = true)
-            'r', 'R' -> content.regionMatches(i, "nrelay1", 0, 7, ignoreCase = true)
-            'c', 'C' -> content.regionMatches(i, "ncryptsec1", 0, 10, ignoreCase = true)
-            else -> false
+            }
+
+            'a', 'A' -> {
+                content.regionMatches(i, "naddr1", 0, 6, ignoreCase = true)
+            }
+
+            'r', 'R' -> {
+                content.regionMatches(i, "nrelay1", 0, 7, ignoreCase = true)
+            }
+
+            'c', 'C' -> {
+                content.regionMatches(i, "ncryptsec1", 0, 10, ignoreCase = true)
+            }
+
+            else -> {
+                false
+            }
         }
     }
 
@@ -465,8 +486,11 @@ object Nip19Parser {
 fun decodePublicKey(key: String): ByteArray =
     when (val parsed = Nip19Parser.uriToRoute(key)?.entity) {
         is NSec -> parsed.toPubKey()
+
         is NPub -> parsed.hex.hexToByteArray()
+
         is NProfile -> parsed.hex.hexToByteArray()
+
         // Hex must be hex: Hex.decode reads a non-hex char as -1, so a typo was a different key.
         else -> if (Hex.isHex(key)) Hex.decode(key) else throw IllegalArgumentException("Not a public key: $key")
     }
@@ -475,13 +499,21 @@ fun decodePrivateKeyAsHexOrNull(key: String): HexKey? =
     try {
         when (val parsed = Nip19Parser.uriToRoute(key)?.entity) {
             is NSec -> parsed.hex
+
             is NPub -> null
+
             is NProfile -> null
+
             is NNote -> null
+
             is NEvent -> null
+
             is NEmbed -> null
+
             is NRelay -> null
+
             is NAddress -> null
+
             // 32 bytes of hex or nothing: a non-hex char (O for 0) used to decode as 0xF.
             else -> Hex.decode64OrNull(key)?.toHexKey()
         }

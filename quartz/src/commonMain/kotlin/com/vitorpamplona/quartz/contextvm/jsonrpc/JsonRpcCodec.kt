@@ -146,9 +146,13 @@ object JsonRpcCodec {
                 JsonRpcSuccess(id, root.getValue(RESULT))
             }
 
-            hasError -> JsonRpcFailure(id, parseError(root.getValue(ERROR)))
+            hasError -> {
+                JsonRpcFailure(id, parseError(root.getValue(ERROR)))
+            }
 
-            else -> throw JsonRpcFormatException("message has no method, result or error")
+            else -> {
+                throw JsonRpcFormatException("message has no method, result or error")
+            }
         }
     }
 

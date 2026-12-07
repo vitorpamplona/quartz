@@ -75,15 +75,21 @@ fun anyToJsonElement(value: Any?): JsonElement =
  */
 fun JsonElement.toAnyValue(): Any =
     when (this) {
-        is JsonPrimitive ->
+        is JsonPrimitive -> {
             if (isString) {
                 content
             } else {
                 content.toBooleanStrictOrNull() ?: content.toLongOrNull() ?: content.toDoubleOrNull() ?: content
             }
+        }
 
-        is JsonObject -> toAnyMap()
-        is JsonArray -> map { it.toAnyValue() }
+        is JsonObject -> {
+            toAnyMap()
+        }
+
+        is JsonArray -> {
+            map { it.toAnyValue() }
+        }
     }
 
 fun JsonObject.toAnyMap(): Map<String, Any?> = entries.associate { it.key to it.value.toAnyValue() }

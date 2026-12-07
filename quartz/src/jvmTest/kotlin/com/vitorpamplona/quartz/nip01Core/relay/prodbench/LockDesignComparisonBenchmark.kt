@@ -153,7 +153,7 @@ class LockDesignComparisonBenchmark {
                             try {
                                 s.status[relay] = 1
                                 s.filters[relay] = SAMPLE
-                                s.status[relay]
+                                val _ = s.status[relay]
                             } finally {
                                 s.lock.unlock()
                             }

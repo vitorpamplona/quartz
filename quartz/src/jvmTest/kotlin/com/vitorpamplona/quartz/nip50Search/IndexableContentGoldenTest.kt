@@ -127,11 +127,16 @@ class IndexableContentGoldenTest {
                 // carry its label namespace; without them they sample as the other apps' fallbacks.
                 *when (kind) {
                     DrssListFolderEvent.KIND -> arrayOf(arrayOf("a", "30004:${"a".repeat(64)}:a-list"))
+
                     DrssProvenanceFolderEvent.KIND -> arrayOf(arrayOf("a", "31985:${"a".repeat(64)}:a-record"))
+
                     DrssProvenanceEvent.KIND -> arrayOf(arrayOf("L", DrssProvenanceEvent.NAMESPACE))
+
                     // llama.garden's listings carry a `.torrent` url and its requests a `type`.
                     ModelTorrentEvent.KIND -> arrayOf(arrayOf("url", "https://example.com/a.torrent"), arrayOf("model_name", "The Model"), arrayOf("lab", "The Lab"))
+
                     ModelRequestEvent.KIND -> arrayOf(arrayOf("type", "all"), arrayOf("url", "https://huggingface.co/the/model"))
+
                     else -> emptyArray()
                 },
                 // Kind 38385 is Mostro's only with its `z`; the instance name and currencies are

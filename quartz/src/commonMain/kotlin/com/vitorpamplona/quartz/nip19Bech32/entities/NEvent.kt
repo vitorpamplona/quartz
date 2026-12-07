@@ -51,9 +51,15 @@ data class NEvent(
             var relays: ArrayList<NormalizedRelayUrl>? = null
             forEachTlvRecord(bytes) { type, from, to ->
                 when (type) {
-                    TlvTypes.SPECIAL.id -> if (hex == null) hex = Hex.encode(bytes, from, to).internIfPossible()
-                    TlvTypes.RELAY.id -> relays = addRelayHint(relays, bytes, from, to)
-                    TlvTypes.AUTHOR.id ->
+                    TlvTypes.SPECIAL.id -> {
+                        if (hex == null) hex = Hex.encode(bytes, from, to).internIfPossible()
+                    }
+
+                    TlvTypes.RELAY.id -> {
+                        relays = addRelayHint(relays, bytes, from, to)
+                    }
+
+                    TlvTypes.AUTHOR.id -> {
                         if (!authorSeen) {
                             authorSeen = true
                             // The id and author are 32 bytes (see NPub.parse). A bad id makes the
@@ -61,13 +67,16 @@ data class NEvent(
                             // is dropped rather than sinking the reference.
                             if (to - from == 32) author = Hex.encode(bytes, from, to).internIfPossible()
                         }
-                    TlvTypes.KIND.id ->
+                    }
+
+                    TlvTypes.KIND.id -> {
                         if (!kindSeen) {
                             kindSeen = true
                             // The TLV kind is a raw uint32 read as a signed Int (0xFFFFFFFF arrives as
                             // -1); NIP-01 kinds are 0..65535.
                             if (to - from == 4) kind = readInt32(bytes, from).takeIf { it in 0..65535 }
                         }
+                    }
                 }
             }
 

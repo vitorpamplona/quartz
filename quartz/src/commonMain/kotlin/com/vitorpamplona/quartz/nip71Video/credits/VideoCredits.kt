@@ -85,14 +85,16 @@ object VideoCredits {
     fun parse(tags: TagArray): List<VideoCredit> =
         tags.mapNotNull { tag ->
             when {
-                tag.size > 1 && tag[0] == PTag.TAG_NAME && tag[1].length == 64 ->
+                tag.size > 1 && tag[0] == PTag.TAG_NAME && tag[1].length == 64 -> {
                     VideoCredit(CreditTarget.Person(tag[1], relayHintAt(tag, 2)), labelAfterOptionalRelay(tag))
+                }
 
-                tag.size > 1 && tag[0] == ATag.TAG_NAME ->
+                tag.size > 1 && tag[0] == ATag.TAG_NAME -> {
                     ATag.parse(tag[1], tag.getOrNull(2))?.let { address ->
                         val label = labelAfterOptionalRelay(tag)
                         if (label in THREADING_MARKERS) null else VideoCredit(CreditTarget.Video(address), label)
                     }
+                }
 
                 tag.size > 1 && tag[0] == ETag.TAG_NAME && tag[1].length == 64 -> {
                     // Unlike `p` and `a`, a bare `e` tag on a video says nothing — it is only a
@@ -106,7 +108,9 @@ object VideoCredits {
                     }
                 }
 
-                else -> null
+                else -> {
+                    null
+                }
             }
         }
 

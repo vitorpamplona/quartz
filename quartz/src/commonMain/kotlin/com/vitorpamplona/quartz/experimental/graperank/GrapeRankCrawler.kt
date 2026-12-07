@@ -66,6 +66,8 @@ import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.coroutines.coroutineContext
 import kotlin.time.TimeSource
 
@@ -1037,11 +1039,15 @@ class GrapeRankCrawler(
                             communalOut.add(pk)
                             relayHints[pk]?.snapshot().orEmpty()
                         }
+
                         (attempts[pk] ?: 0) > 0 -> {
                             communalOut.add(pk)
                             write
                         }
-                        else -> write
+
+                        else -> {
+                            write
+                        }
                     }
                 // Skip relays proven dead (routing to them only burns the drain
                 // timeout) and relays that already EOSE'd without this user's list
@@ -1238,15 +1244,15 @@ class GrapeRankCrawler(
                 try {
                     store.batchInsert(buffer)
                     val ns = mark.elapsedNow().inWholeNanoseconds
-                    insertNanos.addAndFetch(ns)
+                    insertNanos += ns
                     if (solo) {
-                        insertSoloNanos.addAndFetch(ns)
-                        insertSoloEvents.addAndFetch(buffer.size.toLong())
+                        insertSoloNanos += ns
+                        insertSoloEvents += buffer.size.toLong()
                     }
                 } finally {
-                    insertInFlight.addAndFetch(-1)
+                    insertInFlight -= 1
                 }
-                eventsStored.addAndFetch(buffer.size.toLong())
+                eventsStored += buffer.size.toLong()
                 buffer.clear()
             }
 
@@ -1254,7 +1260,7 @@ class GrapeRankCrawler(
                 if (event.id in seenIds) continue
                 val vMark = TimeSource.Monotonic.markNow()
                 val ok = event.verify()
-                verifyNanos.addAndFetch(vMark.elapsedNow().inWholeNanoseconds)
+                verifyNanos += vMark.elapsedNow().inWholeNanoseconds
                 if (!ok) {
                     Log.w("GrapeRankCrawler") { "dropped event ${event.id.take(8)} kind=${event.kind} — bad signature" }
                     continue
@@ -1330,11 +1336,13 @@ class GrapeRankCrawler(
                 val events = eventsStored.load()
                 val parked = parkedInFlight.load()
                 when {
-                    progConverging ->
+                    progConverging -> {
                         log(
                             "[graperank] finishing · ${human(fed.toLong())} lists · ${human(events)} events" +
                                 (if (parked > 0) " · $parked slow relay(s) still delivering" else " · draining"),
                         )
+                    }
+
                     progTarget > 0 -> {
                         val roundDone = (done.size - progBaseDone).coerceAtLeast(0)
                         val pct = (100L * roundDone / progTarget).coerceIn(0, 100)
@@ -1381,7 +1389,7 @@ class GrapeRankCrawler(
             if (pageSize < FULL_PAGE_THRESHOLD) return
             val scope = bgScope ?: return
             val contFilters = groupFilters.map { it.copy(until = pageOldest) }
-            if (!background) parkedInFlight.addAndFetch(1)
+            if (!background) parkedInFlight += 1
             scope.launch {
                 try {
                     val more = ArrayList<Pair<NormalizedRelayUrl, Event>>()
@@ -1390,7 +1398,7 @@ class GrapeRankCrawler(
                     }
                     for (pair in persist(more)) lateHarvest.trySend(pair)
                 } finally {
-                    if (!background) parkedInFlight.addAndFetch(-1)
+                    if (!background) parkedInFlight -= 1
                 }
             }
         }
@@ -1531,7 +1539,7 @@ class GrapeRankCrawler(
                                                 unitEvents.trySend(relay to event)
                                                 activity.trySend(Unit)
                                                 val e = mark.elapsedNow().inWholeMilliseconds
-                                                firstEvt.compareAndSet(-1, e)
+                                                val _ = firstEvt.compareAndSet(-1, e)
                                                 lastEvt.store(e)
                                             }
 
@@ -1566,15 +1574,15 @@ class GrapeRankCrawler(
                                         bumpSlowest(slowestOut, subRelay, elapsedMs, reason)
                                         if (reason != "eose") notAnswered.add(subRelay)
                                         classify(reason, subRelay, failures)
-                                        if (isRateLimit(reason)) throttled.addAndFetch(1)
+                                        if (isRateLimit(reason)) throttled += 1
                                         // Split the wall time: fetch (to first event) vs EOSE-wait
                                         // (after the last event) — only for drains that got events.
                                         val firstE = firstEvt.load()
                                         if (firstE >= 0) {
-                                            firstEventSumMs.addAndFetch(firstE)
-                                            eoseWaitSumMs.addAndFetch((elapsedMs - lastEvt.load()).coerceAtLeast(0))
-                                            drainWallSumMs.addAndFetch(elapsedMs)
-                                            drainSamples.addAndFetch(1)
+                                            firstEventSumMs += firstE
+                                            eoseWaitSumMs += (elapsedMs - lastEvt.load()).coerceAtLeast(0)
+                                            drainWallSumMs += elapsedMs
+                                            drainSamples += 1
                                         }
                                         if (elapsedMs > SLOW_DRAIN_LOG_MS) logSlow(subRelay, reason, elapsedMs, groupFilters)
                                         unitEvents.close()
@@ -1598,12 +1606,12 @@ class GrapeRankCrawler(
                                         persisted
                                     } else {
                                         // Still streaming — hand off and let the round move on.
-                                        burnedFastWindow.addAndFetch(1)
+                                        burnedFastWindow += 1
                                         bumpSlowest(slowestOut, subRelay, mark.elapsedNow().inWholeMilliseconds, "parked")
                                         notAnswered.add(subRelay)
                                         val scope = bgScope
                                         if (scope != null && config.parkTimeoutMs > config.timeoutMs) {
-                                            if (!background) parkedInFlight.addAndFetch(1)
+                                            if (!background) parkedInFlight += 1
                                             scope.launch {
                                                 // Incremental drain: persist + hand to lateHarvest whatever
                                                 // has queued so far. Called on every activity ping and again
@@ -1635,8 +1643,16 @@ class GrapeRankCrawler(
                                                             }
                                                         drainChunk()
                                                         when {
-                                                            r == null -> break // idle window elapsed in silence
-                                                            r == ACTIVITY -> continue // streamed — reset the window
+                                                            // idle window elapsed in silence
+                                                            r == null -> {
+                                                                break
+                                                            }
+
+                                                            // streamed — reset the window
+                                                            r == ACTIVITY -> {
+                                                                continue
+                                                            }
+
                                                             else -> {
                                                                 late = r
                                                                 break
@@ -1669,7 +1685,7 @@ class GrapeRankCrawler(
                                                         drainChunk() // keep whatever arrived since the last ping
                                                         unitEvents.close()
                                                         client.unsubscribe(subId)
-                                                        if (!background) parkedInFlight.addAndFetch(-1)
+                                                        if (!background) parkedInFlight -= 1
                                                     }
                                                 }
                                             }
@@ -1858,7 +1874,7 @@ class GrapeRankCrawler(
                             List(config.drainConcurrency) {
                                 launch {
                                     for ((batch, filters) in routed) {
-                                        activeWorkers.addAndFetch(1)
+                                        activeWorkers += 1
                                         try {
                                             val dead = HashMap<NormalizedRelayUrl, DrainFailure>()
                                             val answered = HashSet<NormalizedRelayUrl>()
@@ -1878,7 +1894,7 @@ class GrapeRankCrawler(
                                             if (config.diagnose) batchWalls.record(drained)
                                             drainedOut.send(drained)
                                         } finally {
-                                            activeWorkers.addAndFetch(-1)
+                                            activeWorkers -= 1
                                         }
                                     }
                                 }
@@ -1905,8 +1921,8 @@ class GrapeRankCrawler(
                                         }
                                     }
 
-                                    usersVisited.addAndFetch(d.batch.size.toLong())
-                                    batchesDone.addAndFetch(1)
+                                    usersVisited += d.batch.size.toLong()
+                                    batchesDone += 1
 
                                     // One chunked store query for the whole batch (256
                                     // authors) instead of a point query per user.
@@ -2283,7 +2299,7 @@ class GrapeRankCrawler(
             waitMs: Long,
         ) {
             if (waitMs <= 0) return
-            rows.getOrPut(relay) { Row() }.permitWaitMs.addAndFetch(waitMs)
+            rows.getOrPut(relay) { Row() }.permitWaitMs += waitMs
         }
 
         fun record(
@@ -2294,11 +2310,11 @@ class GrapeRankCrawler(
             eventsReturned: Int,
         ) {
             val row = rows.getOrPut(relay) { Row() }
-            row.attempts.addAndFetch(1)
+            row.attempts += 1
             row.bump(outcome)
-            row.authorsAsked.addAndFetch(authorsAsked.toLong())
-            row.eventsReturned.addAndFetch(eventsReturned.toLong())
-            row.latSumMs.addAndFetch(latencyMs)
+            row.authorsAsked += authorsAsked.toLong()
+            row.eventsReturned += eventsReturned.toLong()
+            row.latSumMs += latencyMs
             while (true) {
                 val cur = row.latMaxMs.load()
                 if (latencyMs <= cur || row.latMaxMs.compareAndSet(cur, latencyMs)) break
@@ -2393,9 +2409,18 @@ class GrapeRankCrawler(
                 parked: Boolean,
             ): Outcome =
                 when {
-                    reason == "eose" -> if (parked) Outcome.SLOW_EOSE else Outcome.FAST_EOSE
-                    reason == "timeout" -> if (parked) Outcome.PARK_TIMEOUT else Outcome.FAST_TIMEOUT
-                    reason.startsWith("cannot") -> Outcome.CANNOT
+                    reason == "eose" -> {
+                        if (parked) Outcome.SLOW_EOSE else Outcome.FAST_EOSE
+                    }
+
+                    reason == "timeout" -> {
+                        if (parked) Outcome.PARK_TIMEOUT else Outcome.FAST_TIMEOUT
+                    }
+
+                    reason.startsWith("cannot") -> {
+                        Outcome.CANNOT
+                    }
+
                     reason.startsWith("closed:") -> {
                         val m = reason.removePrefix("closed:").lowercase()
                         when {
@@ -2405,7 +2430,10 @@ class GrapeRankCrawler(
                             else -> Outcome.CLOSED_OTHER
                         }
                     }
-                    else -> Outcome.CLOSED_OTHER
+
+                    else -> {
+                        Outcome.CLOSED_OTHER
+                    }
                 }
         }
     }
@@ -2414,8 +2442,8 @@ class GrapeRankCrawler(
     private suspend fun queryTimed(filter: Filter): List<Event> {
         val mark = TimeSource.Monotonic.markNow()
         val result = store.query<Event>(filter)
-        queryNanos.addAndFetch(mark.elapsedNow().inWholeNanoseconds)
-        queryCount.addAndFetch(1)
+        queryNanos += mark.elapsedNow().inWholeNanoseconds
+        queryCount += 1
         return result
     }
 

@@ -315,11 +315,26 @@ class RelayReqRefusals(
 
             val differences = (if (sameKinds) 0 else 1) + (if (sameIds) 0 else 1) + (if (sameAuthors) 0 else 1) + differingTags.size
             return when {
-                differences == 0 -> a.copy(since = since)
-                differences > 1 -> null
-                !sameKinds -> if (a.kinds == null || b.kinds == null) null else a.copy(kinds = (a.kinds + b.kinds).distinct(), since = since)
-                !sameIds -> if (a.ids == null || b.ids == null) null else a.copy(ids = (a.ids + b.ids).distinct(), since = since)
-                !sameAuthors -> if (a.authors == null || b.authors == null) null else a.copy(authors = (a.authors + b.authors).distinct(), since = since)
+                differences == 0 -> {
+                    a.copy(since = since)
+                }
+
+                differences > 1 -> {
+                    null
+                }
+
+                !sameKinds -> {
+                    if (a.kinds == null || b.kinds == null) null else a.copy(kinds = (a.kinds + b.kinds).distinct(), since = since)
+                }
+
+                !sameIds -> {
+                    if (a.ids == null || b.ids == null) null else a.copy(ids = (a.ids + b.ids).distinct(), since = since)
+                }
+
+                !sameAuthors -> {
+                    if (a.authors == null || b.authors == null) null else a.copy(authors = (a.authors + b.authors).distinct(), since = since)
+                }
+
                 else -> {
                     val key = differingTags.single()
                     a.copy(tags = aTags + (key to (aTags.getValue(key) + bTags.getValue(key)).distinct()), since = since)

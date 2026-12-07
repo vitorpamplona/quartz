@@ -40,6 +40,7 @@ import com.vitorpamplona.quartz.nip62RequestToVanish.RequestToVanishEvent
 import com.vitorpamplona.quartz.nip77Negentropy.NegentropyServerSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.test.runCurrent
@@ -61,6 +62,7 @@ import kotlin.test.assertTrue
  * A snapshot built by the store is a new [IStorage]; [Walks] counts the distinct ones handed out,
  * which is how many times the store walked its ids.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class LiveEventStoreSnapshotSlotsTest {
     private val signer = NostrSignerSync()
     private val other = NostrSignerSync()

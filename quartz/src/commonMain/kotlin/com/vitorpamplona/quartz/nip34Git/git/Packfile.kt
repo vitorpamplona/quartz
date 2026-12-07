@@ -84,6 +84,7 @@ object Packfile {
                     }
                     baseOffset = (start - rel).toInt()
                 }
+
                 OBJ_REF_DELTA -> {
                     baseOid = toHex(pack, p, 20)
                     p += 20
@@ -126,6 +127,7 @@ object Packfile {
                         val data = GitDelta.apply(base.data, r.data)
                         GitObject(base.type, data, oidOf(base.type, data))
                     }
+
                     OBJ_REF_DELTA -> {
                         val baseOffset =
                             oidToOffset[r.baseOid]
@@ -134,7 +136,10 @@ object Packfile {
                         val data = GitDelta.apply(base.data, r.data)
                         GitObject(base.type, data, oidOf(base.type, data))
                     }
-                    else -> GitObject(baseType(r.type), r.data, oidOf(baseType(r.type), r.data))
+
+                    else -> {
+                        GitObject(baseType(r.type), r.data, oidOf(baseType(r.type), r.data))
+                    }
                 }
             memo[offset] = obj
             oidToOffset[obj.oid] = offset

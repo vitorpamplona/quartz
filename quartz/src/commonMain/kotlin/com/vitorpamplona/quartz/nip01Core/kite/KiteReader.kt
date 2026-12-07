@@ -287,7 +287,7 @@ internal class KiteReader {
             ws()
             if (i >= n) fail("unexpected end of input")
             when (field) {
-                F_ID ->
+                F_ID -> {
                     if (!withIdentity) {
                         skipValue(base)
                     } else if (withSig) {
@@ -295,7 +295,9 @@ internal class KiteReader {
                     } else {
                         fId = scalarTextOrNull()
                     }
-                F_PUBKEY ->
+                }
+
+                F_PUBKEY -> {
                     if (!withIdentity) {
                         skipValue(base)
                     } else if (withSig) {
@@ -303,18 +305,33 @@ internal class KiteReader {
                     } else {
                         fPubKey = scalarTextOrNull()
                     }
+                }
+
                 F_CREATED_AT -> {
                     fCreatedAt = readLong()
                     fHasCreatedAt = true
                 }
+
                 F_KIND -> {
                     fKind = readInt()
                     fHasKind = true
                 }
-                F_TAGS -> fTags = readTags()
-                F_CONTENT -> fContent = if (withSig) stringOrNull() else scalarTextOrNull()
-                F_SIG -> if (withSig) fSig = readString() else skipValue(base)
-                else -> skipValue(base)
+
+                F_TAGS -> {
+                    fTags = readTags()
+                }
+
+                F_CONTENT -> {
+                    fContent = if (withSig) stringOrNull() else scalarTextOrNull()
+                }
+
+                F_SIG -> {
+                    if (withSig) fSig = readString() else skipValue(base)
+                }
+
+                else -> {
+                    skipValue(base)
+                }
             }
             ws()
             if (i >= n) fail("unexpected end of input inside an object")
@@ -447,18 +464,37 @@ internal class KiteReader {
         val first = s[start]
         val last = s[q - 1]
         return when (q - start) {
-            2 -> if (first == 'i' && last == 'd') F_ID else F_OTHER
-            3 -> if (first == 's' && last == 'g') F_SIG else F_OTHER
-            4 ->
+            2 -> {
+                if (first == 'i' && last == 'd') F_ID else F_OTHER
+            }
+
+            3 -> {
+                if (first == 's' && last == 'g') F_SIG else F_OTHER
+            }
+
+            4 -> {
                 when {
                     first == 'k' && last == 'd' -> F_KIND
                     first == 't' && last == 's' -> F_TAGS
                     else -> F_OTHER
                 }
-            6 -> if (first == 'p' && last == 'y') F_PUBKEY else F_OTHER
-            7 -> if (first == 'c' && last == 't') F_CONTENT else F_OTHER
-            10 -> if (first == 'c' && last == 't') F_CREATED_AT else F_OTHER
-            else -> F_OTHER
+            }
+
+            6 -> {
+                if (first == 'p' && last == 'y') F_PUBKEY else F_OTHER
+            }
+
+            7 -> {
+                if (first == 'c' && last == 't') F_CONTENT else F_OTHER
+            }
+
+            10 -> {
+                if (first == 'c' && last == 't') F_CREATED_AT else F_OTHER
+            }
+
+            else -> {
+                F_OTHER
+            }
         }
     }
 
@@ -547,21 +583,48 @@ internal class KiteReader {
         if (i + 1 >= n) fail("unexpected end of input in an escape")
         val c =
             when (s[i + 1]) {
-                '"' -> '"'
-                '\\' -> '\\'
-                '/' -> '/'
-                'b' -> '\b'
-                'f' -> '\u000C'
-                'n' -> '\n'
-                'r' -> '\r'
-                't' -> '\t'
+                '"' -> {
+                    '"'
+                }
+
+                '\\' -> {
+                    '\\'
+                }
+
+                '/' -> {
+                    '/'
+                }
+
+                'b' -> {
+                    '\b'
+                }
+
+                'f' -> {
+                    '\u000C'
+                }
+
+                'n' -> {
+                    '\n'
+                }
+
+                'r' -> {
+                    '\r'
+                }
+
+                't' -> {
+                    '\t'
+                }
+
                 'u' -> {
                     if (i + 6 > n) fail("unexpected end of input in a \\u escape")
                     val v = (hex(s[i + 2]) shl 12) or (hex(s[i + 3]) shl 8) or (hex(s[i + 4]) shl 4) or hex(s[i + 5])
                     i += 4
                     v.toChar()
                 }
-                else -> fail("bad escape")
+
+                else -> {
+                    fail("bad escape")
+                }
             }
         i += 2
         return c
@@ -696,8 +759,14 @@ internal class KiteReader {
             ws()
             val tag = readTag()
             when (count) {
-                0 -> t0 = tag
-                1 -> t1 = tag
+                0 -> {
+                    t0 = tag
+                }
+
+                1 -> {
+                    t1 = tag
+                }
+
                 else -> {
                     var o = outer
                     if (o == null) {
@@ -754,8 +823,14 @@ internal class KiteReader {
                     else -> numberText()
                 }
             when (count) {
-                0 -> v0 = value
-                1 -> v1 = value
+                0 -> {
+                    v0 = value
+                }
+
+                1 -> {
+                    v1 = value
+                }
+
                 else -> {
                     var b = buf
                     if (b == null) {
@@ -820,15 +895,30 @@ internal class KiteReader {
      */
     private fun scalarTextOrNull(): String? =
         when (s[i]) {
-            '"' -> readString()
+            '"' -> {
+                readString()
+            }
+
             'n' -> {
                 literal("null", "")
                 null
             }
-            't' -> literal("true", "true")
-            'f' -> literal("false", "false")
-            '{', '[' -> fail("expected a string")
-            else -> numberText()
+
+            't' -> {
+                literal("true", "true")
+            }
+
+            'f' -> {
+                literal("false", "false")
+            }
+
+            '{', '[' -> {
+                fail("expected a string")
+            }
+
+            else -> {
+                numberText()
+            }
         }
 
     internal fun numberText(): String {
@@ -853,6 +943,7 @@ internal class KiteReader {
                     i++
                     skipStringBody()
                 }
+
                 '{', '[' -> {
                     val isObject = s[i] == '{'
                     if (base + depth + 1 > MAX_DEPTH) fail("nested too deeply")
@@ -872,10 +963,22 @@ internal class KiteReader {
                         complete = false
                     }
                 }
-                't' -> literal("true", "")
-                'f' -> literal("false", "")
-                'n' -> literal("null", "")
-                else -> scanNumber()
+
+                't' -> {
+                    literal("true", "")
+                }
+
+                'f' -> {
+                    literal("false", "")
+                }
+
+                'n' -> {
+                    literal("null", "")
+                }
+
+                else -> {
+                    scanNumber()
+                }
             }
             if (!complete) continue
             // After a value: separators and closing brackets, until the next value or the end.

@@ -86,6 +86,8 @@ class GitInteropTagsTest {
     }
 
     @Test
+    // Legacy NIP-34 replies (GitReplyEvent, deprecated for NIP-22) still arrive and must still thread.
+    @Suppress("DEPRECATION")
     fun aCommentOnAThreadEntryRootsAtTheItem() {
         val legacyReply = GitReplyEvent("4".repeat(64), bob, 2, arrayOf(arrayOf("e", issueId, "", "root"), arrayOf("p", alice)), "same here", sig)
         val template = CommentEvent.replyBuilder("me too", EventHintBundle(issue), EventHintBundle(legacyReply))
@@ -100,6 +102,8 @@ class GitInteropTagsTest {
     }
 
     @Test
+    // Legacy NIP-34 replies (GitReplyEvent, deprecated for NIP-22) still arrive and must still thread.
+    @Suppress("DEPRECATION")
     fun threadEntriesNameTheirItem() {
         val reply = GitReplyEvent("4".repeat(64), bob, 2, arrayOf(arrayOf("e", issueId, "", "root")), "", sig)
         val update = GitPullRequestUpdateEvent("5".repeat(64), bob, 2, arrayOf(arrayOf("E", issueId), arrayOf("K", GitPullRequestEvent.KIND.toString())), "", sig)
@@ -123,6 +127,8 @@ class GitInteropTagsTest {
     }
 
     @Test
+    // Legacy NIP-34 replies (GitReplyEvent, deprecated for NIP-22) still arrive and must still thread.
+    @Suppress("DEPRECATION")
     fun anUnmarkedTargetIsReadPositionally() {
         // Older ngit statuses carry a bare `["e", <id>]`; gitworkshop reads it as NIP-10's root.
         val bare = GitStatusOpenEvent("9".repeat(64), bob, 2, arrayOf(arrayOf("e", issueId), arrayOf("p", alice)), "", sig)

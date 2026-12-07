@@ -108,14 +108,35 @@ object JsonCanonicalization {
         out.append('"')
         value.forEach { char ->
             when (char) {
-                '"' -> out.append("\\\"")
-                '\\' -> out.append("\\\\")
-                '\b' -> out.append("\\b")
-                '\u000C' -> out.append("\\f")
-                '\n' -> out.append("\\n")
-                '\r' -> out.append("\\r")
-                '\t' -> out.append("\\t")
-                else ->
+                '"' -> {
+                    out.append("\\\"")
+                }
+
+                '\\' -> {
+                    out.append("\\\\")
+                }
+
+                '\b' -> {
+                    out.append("\\b")
+                }
+
+                '\u000C' -> {
+                    out.append("\\f")
+                }
+
+                '\n' -> {
+                    out.append("\\n")
+                }
+
+                '\r' -> {
+                    out.append("\\r")
+                }
+
+                '\t' -> {
+                    out.append("\\t")
+                }
+
+                else -> {
                     if (char < '\u0020') {
                         // Only C0 controls without a short escape use \u, and the
                         // hex digits are lowercase.
@@ -125,6 +146,7 @@ object JsonCanonicalization {
                         // canonical form is UTF-8, not \u-escaped ASCII.
                         out.append(char)
                     }
+                }
             }
         }
         out.append('"')
@@ -171,12 +193,16 @@ object JsonCanonicalization {
         return when {
             // Integral, short enough to print plainly.
             n in k..21 -> significant + "0".repeat(n - k)
+
             // Has a fractional part but no exponent needed.
             n in 1..21 -> significant.substring(0, n) + "." + significant.substring(n)
+
             // Small enough for a leading "0." but not for an exponent.
             n in -5..0 -> "0." + "0".repeat(-n) + significant
+
             // Exponential form.
             k == 1 -> significant + "e" + exponentSuffix(n - 1)
+
             else -> significant.substring(0, 1) + "." + significant.substring(1) + "e" + exponentSuffix(n - 1)
         }
     }

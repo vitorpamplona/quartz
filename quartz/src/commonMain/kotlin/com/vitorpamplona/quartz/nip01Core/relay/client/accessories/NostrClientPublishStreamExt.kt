@@ -345,11 +345,16 @@ private fun jsonStringBytes(value: String): Long {
         bytes +=
             when {
                 c == '"' || c == '\\' -> 2
+
                 c < ' ' -> 6
+
                 c < '\u0080' -> 1
+
                 c < '\u0800' -> 2
+
                 // Each half of a surrogate pair: 4 bytes for the pair.
                 c.isSurrogate() -> 2
+
                 else -> 3
             }
     }
@@ -363,9 +368,12 @@ internal fun utf8Bytes(value: String): Long {
         bytes +=
             when {
                 c < '\u0080' -> 1
+
                 c < '\u0800' -> 2
+
                 // Each half of a surrogate pair: 4 bytes for the pair.
                 c.isSurrogate() -> 2
+
                 else -> 3
             }
     }

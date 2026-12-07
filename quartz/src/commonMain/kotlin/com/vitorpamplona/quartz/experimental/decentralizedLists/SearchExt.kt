@@ -273,11 +273,12 @@ fun TagArray.searchableListContent() = joinFields { forEachSearchableListField(i
 
 private inline fun joinFields(walk: (IndexableFieldVisitor) -> Boolean) =
     buildString {
-        walk { field ->
-            if (field != null) {
-                if (isNotEmpty()) append('\n')
-                append(field)
+        val _ =
+            walk { field ->
+                if (field != null) {
+                    if (isNotEmpty()) append('\n')
+                    append(field)
+                }
+                true
             }
-            true
-        }
     }

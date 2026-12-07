@@ -24,7 +24,7 @@ import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip60Cashu.bdhke.Bdhke
 import com.vitorpamplona.quartz.nip60Cashu.token.CashuProof
-import com.vitorpamplona.quartz.utils.secp256k1.Secp256k1
+import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -51,9 +51,9 @@ class MeltChangeMatchingTest {
     private val privKeys = amounts.associateWith { Bdhke.randomScalar() }
     private val otherPrivKeys = amounts.associateWith { Bdhke.randomScalar() }
 
-    private fun publicKeys(priv: Map<Long, ByteArray>): Map<String, String> = amounts.associate { amount -> amount.toString() to Secp256k1.pubKeyCompress(Secp256k1.pubkeyCreate(priv.getValue(amount))).toHexKey() }
+    private fun publicKeys(priv: Map<Long, ByteArray>): Map<String, String> = amounts.associate { amount -> amount.toString() to Schnorr256k1.pubkeyCompress(Schnorr256k1.pubkeyCreate(priv.getValue(amount))!!)!!.toHexKey() }
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val jsonCodec = Json { ignoreUnknownKeys = true }
 
     /**
      * The mint. [invoiceAmount] is what its quote is for and [lightningFee] what its LN backend
@@ -83,7 +83,7 @@ class MeltChangeMatchingTest {
             val path = url.substringAfter("mint.example.com")
             gets += path
             return when {
-                path == "/v1/keysets" -> MintHttpResponse(200, json.encodeToString(KeysetListResponseDto.serializer(), KeysetListResponseDto(listOf(KeysetSummaryDto(id = keysetId, unit = "sat")))))
+                path == "/v1/keysets" -> MintHttpResponse(200, jsonCodec.encodeToString(KeysetListResponseDto.serializer(), KeysetListResponseDto(listOf(KeysetSummaryDto(id = keysetId, unit = "sat")))))
                 path == "/v1/keys" -> keysetResponse(keysetId, privKeys)
                 path == "/v1/keys/$otherKeysetId" -> keysetResponse(otherKeysetId, otherPrivKeys)
                 else -> MintHttpResponse(404, "{}")
@@ -93,14 +93,14 @@ class MeltChangeMatchingTest {
         private fun keysetResponse(
             id: String,
             priv: Map<Long, ByteArray>,
-        ): MintHttpResponse = MintHttpResponse(200, json.encodeToString(KeysResponseDto.serializer(), KeysResponseDto(listOf(KeysetDto(id = id, unit = "sat", keys = publicKeys(priv))))))
+        ): MintHttpResponse = MintHttpResponse(200, jsonCodec.encodeToString(KeysResponseDto.serializer(), KeysResponseDto(listOf(KeysetDto(id = id, unit = "sat", keys = publicKeys(priv))))))
 
         override suspend fun postJson(
             url: String,
-            body: String,
+            json: String,
         ): MintHttpResponse {
             if (!url.endsWith("/v1/melt/bolt11")) return MintHttpResponse(404, "{}")
-            val request = json.decodeFromString(MeltBolt11RequestDto.serializer(), body)
+            val request = jsonCodec.decodeFromString(MeltBolt11RequestDto.serializer(), json)
             val outputs = request.outputs.orEmpty()
             meltOutputs += request.outputs?.map { it.amount }
             // NUT-08: "Alice MUST set the amount of each blank output to 0."
@@ -126,7 +126,7 @@ class MeltChangeMatchingTest {
                 }
             if (reverseSignatures) signatures = signatures.asReversed()
             val response = MeltBolt11ResponseDto(quote = request.quote, state = "PAID", paid = true, payment_preimage = "00", change = signatures)
-            return MintHttpResponse(200, json.encodeToString(MeltBolt11ResponseDto.serializer(), response))
+            return MintHttpResponse(200, jsonCodec.encodeToString(MeltBolt11ResponseDto.serializer(), response))
         }
     }
 

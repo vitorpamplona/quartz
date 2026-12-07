@@ -125,7 +125,10 @@ fun INostrClient.subscribeEventBatches(
                                 resume?.onEvent(d.relay, d.event, d.isLive)
                                 room.tryReceive()
                             }
-                            is Delivered.Eose -> resume?.onEose(d.relay, d.filters)
+
+                            is Delivered.Eose -> {
+                                resume?.onEose(d.relay, d.filters)
+                            }
                         }
                     }
                     pending.clear()

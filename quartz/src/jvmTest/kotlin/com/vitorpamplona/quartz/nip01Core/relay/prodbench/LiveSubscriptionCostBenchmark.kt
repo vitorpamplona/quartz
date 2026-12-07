@@ -174,7 +174,9 @@ class LiveSubscriptionCostBenchmark {
                 (1..eventCount).map { i ->
                     val createdAt =
                         when (delivery) {
-                            Delivery.LIVE_NEWER -> now - eventCount + i // each one newer than the last
+                            // each one newer than the last
+                            Delivery.LIVE_NEWER -> now - eventCount + i
+
                             Delivery.LIVE_OLDER, Delivery.STORED -> now - 100_000 // none moves anything
                         }
                     EventMessage(subId, SyntheticEvents.fakeEvent(idSeed = i, createdAt = createdAt))
@@ -202,7 +204,7 @@ class LiveSubscriptionCostBenchmark {
                 "subscribe { }, live, not newer" to { perEvent(Delivery.LIVE_OLDER, callbackSubscription = true) },
                 "subscribe { }, stored (before EOSE)" to { perEvent(Delivery.STORED, callbackSubscription = true) },
             )
-        repeat(3) { cases.forEach { it.second() } } // warm up
+        repeat(3) { cases.forEach { val _ = it.second() } } // warm up
         // Round-robin, so drift in the machine's speed lands on every case alike.
         val samples = cases.map { mutableListOf<Sample>() }
         repeat(15) { cases.forEachIndexed { i, case -> samples[i] += case.second() } }
@@ -284,7 +286,7 @@ class LiveSubscriptionCostBenchmark {
                 "subscribeEvents, live, each newer" to { perFlowEvent(FlowKind.EVENTS) },
                 "subscribeEventBatches, live, each newer" to { perFlowEvent(FlowKind.BATCHES) },
             )
-        repeat(3) { cases.forEach { it.second() } } // warm up
+        repeat(3) { cases.forEach { val _ = it.second() } } // warm up
         val samples = cases.map { mutableListOf<Sample>() }
         repeat(15) { cases.forEachIndexed { i, case -> samples[i] += case.second() } }
         println("BENCH per incoming event, through flows (${System.getenv("BENCH_LABEL") ?: "?"}), $eventCount events, median of 15")

@@ -127,20 +127,44 @@ class RawEvent(
             builder.append('"')
             for (ch in value) {
                 when {
-                    ch == '"' -> builder.append("\\\"")
-                    ch == '\\' -> builder.append("\\\\")
-                    ch == '\n' -> builder.append("\\n")
-                    ch == '\r' -> builder.append("\\r")
-                    ch == '\t' -> builder.append("\\t")
-                    ch == '\b' -> builder.append("\\b")
-                    ch == '\u000C' -> builder.append("\\f")
+                    ch == '"' -> {
+                        builder.append("\\\"")
+                    }
+
+                    ch == '\\' -> {
+                        builder.append("\\\\")
+                    }
+
+                    ch == '\n' -> {
+                        builder.append("\\n")
+                    }
+
+                    ch == '\r' -> {
+                        builder.append("\\r")
+                    }
+
+                    ch == '\t' -> {
+                        builder.append("\\t")
+                    }
+
+                    ch == '\b' -> {
+                        builder.append("\\b")
+                    }
+
+                    ch == '\u000C' -> {
+                        builder.append("\\f")
+                    }
+
                     ch < ' ' -> {
                         builder.append("\\u")
                         val hex = ch.code.toString(16)
                         repeat(4 - hex.length) { builder.append('0') }
                         builder.append(hex)
                     }
-                    else -> builder.append(ch)
+
+                    else -> {
+                        builder.append(ch)
+                    }
                 }
             }
             builder.append('"')

@@ -29,6 +29,8 @@ import com.vitorpamplona.quartz.utils.concurrent.withLock
 import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 
 @OptIn(ExperimentalAtomicApi::class)
 class RelayAuthStatus {
@@ -233,11 +235,11 @@ class RelayAuthStatus {
 
     /** A sign attempt is about to start. Pair with [signingFinished] in a `finally`. */
     fun signingStarted() {
-        signingInFlight.addAndFetch(1)
+        signingInFlight += 1
     }
 
     fun signingFinished() {
-        signingInFlight.addAndFetch(-1)
+        signingInFlight -= 1
     }
 
     fun isSigning(): Boolean = signingInFlight.load() > 0
@@ -282,7 +284,7 @@ class RelayAuthStatus {
                 lastAuthSuccessAt = TimeUtils.now()
                 // Bumped for EVERY accepted AUTH, not only the first: a connection can
                 // authenticate several identities, and each success re-syncs the filters.
-                successCount.addAndFetch(1)
+                successCount += 1
             } else {
                 authResponseWatcher.put(eventId, AuthEventReceiptStatus.NOT_AUTHENTICATED)
             }

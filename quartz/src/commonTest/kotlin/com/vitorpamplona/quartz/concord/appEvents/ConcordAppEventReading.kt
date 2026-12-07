@@ -94,6 +94,7 @@ object ConcordAppEventReading {
                         put("mentions", buildJsonArray { pTags(rumor).forEach { add(JsonPrimitive(it)) } })
                         put("visible", fold.isVisible(rumor.id, state))
                     }
+
                     is ConcordChatEditEvent -> {
                         put("target", str(rumor.editedMessageId()))
                         val target = rumor.editedMessageId()?.let(fold::rumor)
@@ -107,6 +108,7 @@ object ConcordAppEventReading {
                             },
                         )
                     }
+
                     is ReactionEvent -> {
                         val target = ConcordChatRules.reactionTarget(rumor)
                         put("target", str(target))
@@ -129,6 +131,7 @@ object ConcordAppEventReading {
                             },
                         )
                     }
+
                     is DeletionRequestEvent -> {
                         put("deletes", buildJsonArray { rumor.deleteEventIds().forEach { add(JsonPrimitive(it)) } })
                         put("citation", rumor.tags.any { VacTag.isTag(it) && VacTag.parse(it) != null })
@@ -149,6 +152,7 @@ object ConcordAppEventReading {
                             },
                         )
                     }
+
                     else -> {
                         if (ChannelChat.isTyping(rumor)) put("typing", true)
                     }
@@ -207,6 +211,7 @@ object ConcordAppEventReading {
                         },
                     )
                 }
+
                 ControlEntityKind.GRANT -> {
                     val member = ConcordJson.decodeOrNull<GrantEntity>(rumor.content)?.member ?: ""
                     put(
@@ -219,6 +224,7 @@ object ConcordAppEventReading {
                         },
                     )
                 }
+
                 else -> {}
             }
         }

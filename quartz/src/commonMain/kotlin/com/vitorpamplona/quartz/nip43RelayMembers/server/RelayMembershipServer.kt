@@ -320,12 +320,12 @@ class RelayMembershipServer(
         // One event per pubkey, as in NIP-43's examples.
         for (member in desired) {
             if (member.pubKey !in before) {
-                publish(signer.sign(RelayAddMemberEvent.build(listOf(member.pubKey), clock())))
+                val _ = publish(signer.sign(RelayAddMemberEvent.build(listOf(member.pubKey), clock())))
             }
         }
         for (member in publishedMembers) {
             if (member.pubKey !in after) {
-                publish(signer.sign(RelayRemoveMemberEvent.build(listOf(member.pubKey), clock())))
+                val _ = publish(signer.sign(RelayRemoveMemberEvent.build(listOf(member.pubKey), clock())))
             }
         }
 

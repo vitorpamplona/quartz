@@ -66,25 +66,38 @@ class Nip19ParserAdversarialInputTest {
         val key =
             when (rnd.nextInt(6)) {
                 0 -> validNpub(rnd)
+
                 // Truncated and over-long bodies: the 58-char rule is what
                 // stops a half-pasted npub from decoding to a short key.
                 1 -> "npub1" + body(rnd, rnd.nextInt(1, 58))
+
                 2 -> "npub1" + body(rnd, rnd.nextInt(59, 90))
+
                 3 -> "nprofile1" + body(rnd, rnd.nextInt(1, 120))
+
                 4 -> corruptNpub(rnd).uppercase()
+
                 else -> body(rnd, rnd.nextInt(0, 70))
             }
         val scheme = schemes[rnd.nextInt(schemes.size)]
         return when (scheme) {
-            "" -> key
-            "nostr" -> "nostr:" + key
-            "http", "https" ->
+            "" -> {
+                key
+            }
+
+            "nostr" -> {
+                "nostr:" + key
+            }
+
+            "http", "https" -> {
                 scheme + "://" + hosts[rnd.nextInt(hosts.size)] + "/" +
                     pathPrefixes[rnd.nextInt(pathPrefixes.size)] + key
+            }
 
-            else ->
+            else -> {
                 scheme + separators[rnd.nextInt(separators.size)] +
                     pathPrefixes[rnd.nextInt(pathPrefixes.size)] + key
+            }
         }
     }
 

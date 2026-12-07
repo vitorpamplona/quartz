@@ -851,7 +851,9 @@ class PoolRequests(
                 MachineReadablePrefix.DUPLICATE,
                 MachineReadablePrefix.POW,
                 -> false
+
                 MachineReadablePrefix.ERROR -> !isTimeout(reason)
+
                 MachineReadablePrefix.BLOCKED,
                 MachineReadablePrefix.INVALID,
                 MachineReadablePrefix.RESTRICTED,

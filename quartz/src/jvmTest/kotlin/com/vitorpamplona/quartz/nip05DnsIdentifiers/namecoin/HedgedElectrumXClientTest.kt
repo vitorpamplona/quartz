@@ -73,15 +73,15 @@ class HedgedElectrumXClientTest {
                         // SocketException is fine too — the client closed.
                     }
                     clientGone.countDown()
-                    runCatching { conn.close() }
+                    val _ = runCatching { conn.close() }
                 } catch (_: Exception) {
                     // Server socket closed before a client connected.
                 }
             }
 
         override fun close() {
-            runCatching { serverSocket.close() }
-            runCatching { t.join(2_000) }
+            val _ = runCatching { serverSocket.close() }
+            val _ = runCatching { t.join(2_000) }
         }
     }
 
@@ -100,8 +100,8 @@ class HedgedElectrumXClientTest {
             }
 
         override fun close() {
-            runCatching { serverSocket.close() }
-            runCatching { t.join(2_000) }
+            val _ = runCatching { serverSocket.close() }
+            val _ = runCatching { t.join(2_000) }
         }
     }
 
@@ -129,20 +129,29 @@ class HedgedElectrumXClientTest {
                             val id = Regex("\"id\":(\\d+)").find(line)?.groupValues?.get(1) ?: "0"
                             val response =
                                 when {
-                                    line.contains("\"server.version\"") ->
+                                    line.contains("\"server.version\"") -> {
                                         """{"jsonrpc":"2.0","result":["ElectrumX/1.16","1.4"],"id":$id}"""
-                                    line.contains("\"blockchain.scripthash.get_history\"") ->
+                                    }
+
+                                    line.contains("\"blockchain.scripthash.get_history\"") -> {
                                         if (historyEmpty) {
                                             """{"jsonrpc":"2.0","result":[],"id":$id}"""
                                         } else {
                                             """{"jsonrpc":"2.0","result":[{"tx_hash":"${"ab".repeat(32)}","height":800000}],"id":$id}"""
                                         }
-                                    line.contains("\"blockchain.transaction.get\"") ->
+                                    }
+
+                                    line.contains("\"blockchain.transaction.get\"") -> {
                                         """{"jsonrpc":"2.0","result":{"vout":[{"scriptPubKey":{"hex":"${nameScriptHex(identifier, value)}"}}]},"id":$id}"""
-                                    line.contains("\"blockchain.headers.subscribe\"") ->
+                                    }
+
+                                    line.contains("\"blockchain.headers.subscribe\"") -> {
                                         """{"jsonrpc":"2.0","result":{"height":800100},"id":$id}"""
-                                    else ->
+                                    }
+
+                                    else -> {
                                         """{"jsonrpc":"2.0","error":{"code":1,"message":"unknown"},"id":$id}"""
+                                    }
                                 }
                             writer.println(response)
                         }
@@ -153,8 +162,8 @@ class HedgedElectrumXClientTest {
             }
 
         override fun close() {
-            runCatching { serverSocket.close() }
-            runCatching { t.join(2_000) }
+            val _ = runCatching { serverSocket.close() }
+            val _ = runCatching { t.join(2_000) }
         }
 
         companion object {

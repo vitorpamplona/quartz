@@ -430,8 +430,14 @@ class ConcordChatFold(
         if (byId.containsKey(id)) return false
         byId[id] = rumor
         when (rumor) {
-            is ConcordChatEditEvent -> rumor.editedMessageId()?.let { editsByTarget.getOrPut(it.lowercase()) { ArrayList(1) }.add(rumor) }
-            is ReactionEvent -> ConcordChatRules.reactionTarget(rumor)?.let { reactionsByTarget.getOrPut(it.lowercase()) { ArrayList(1) }.add(rumor) }
+            is ConcordChatEditEvent -> {
+                rumor.editedMessageId()?.let { editsByTarget.getOrPut(it.lowercase()) { ArrayList(1) }.add(rumor) }
+            }
+
+            is ReactionEvent -> {
+                ConcordChatRules.reactionTarget(rumor)?.let { reactionsByTarget.getOrPut(it.lowercase()) { ArrayList(1) }.add(rumor) }
+            }
+
             is DeletionRequestEvent -> {
                 val held = ConcordHeldDelete.of(channelIdHex, rumor) ?: return true
                 held.targets.forEach { selfDeleters.getOrPut(it) { HashSet(1) }.add(held.deleter) }

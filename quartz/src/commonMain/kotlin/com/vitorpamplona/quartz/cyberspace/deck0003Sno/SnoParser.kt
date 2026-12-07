@@ -287,6 +287,7 @@ object SnoParser {
                     }
                     written++
                 }
+
                 is JsonPrimitive -> {
                     val run = entry.asIntOrNull() ?: return null
                     // Bounded before it is negated. `-Int.MIN_VALUE` is itself
@@ -298,7 +299,10 @@ object SnoParser {
                     if (written + count > vertexCount) return null
                     written += count
                 }
-                else -> return null
+
+                else -> {
+                    return null
+                }
             }
         }
         return if (written == vertexCount) out else null

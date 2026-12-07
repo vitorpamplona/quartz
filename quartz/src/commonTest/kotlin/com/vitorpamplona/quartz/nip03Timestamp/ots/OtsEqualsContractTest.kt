@@ -129,7 +129,7 @@ class OtsEqualsContractTest {
     fun verifyResultWithNullTimestampHashesWithoutThrowing() {
         val result = VerifyResult(null, 100)
 
-        result.hashCode()
+        val _ = result.hashCode()
         assertEquals(VerifyResult(null, 100), result)
     }
 }

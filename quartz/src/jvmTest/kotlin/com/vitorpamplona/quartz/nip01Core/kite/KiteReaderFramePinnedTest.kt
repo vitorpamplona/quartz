@@ -151,9 +151,18 @@ class KiteReaderFramePinnedTest {
                     if (sb.isEmpty()) return@repeat
                     val p = rnd.nextInt(sb.length)
                     when (rnd.nextInt(4)) {
-                        0 -> sb.deleteCharAt(p)
-                        1 -> sb.insert(p, MUTATION_CHARS[rnd.nextInt(MUTATION_CHARS.length)])
-                        2 -> sb.setCharAt(p, MUTATION_CHARS[rnd.nextInt(MUTATION_CHARS.length)])
+                        0 -> {
+                            sb.deleteCharAt(p)
+                        }
+
+                        1 -> {
+                            sb.insert(p, MUTATION_CHARS[rnd.nextInt(MUTATION_CHARS.length)])
+                        }
+
+                        2 -> {
+                            sb.setCharAt(p, MUTATION_CHARS[rnd.nextInt(MUTATION_CHARS.length)])
+                        }
+
                         else -> {
                             val q = rnd.nextInt(sb.length)
                             val c = sb[p]
@@ -183,14 +192,25 @@ class KiteReaderFramePinnedTest {
                     val c = buf[i]
                     if (depth > 0) sb.append(c)
                     when {
-                        esc -> esc = false
-                        c == '\\' && inStr -> esc = true
-                        c == '"' -> inStr = !inStr
+                        esc -> {
+                            esc = false
+                        }
+
+                        c == '\\' && inStr -> {
+                            esc = true
+                        }
+
+                        c == '"' -> {
+                            inStr = !inStr
+                        }
+
                         inStr -> {}
+
                         c == '{' -> {
                             if (depth == 0) sb.append(c)
                             depth++
                         }
+
                         c == '}' -> {
                             depth--
                             if (depth == 0) {

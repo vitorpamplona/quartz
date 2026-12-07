@@ -170,15 +170,33 @@ object CashuMintUrlValidator {
         val a = ((addr shr 24) and 0xFF).toInt()
         val b = ((addr shr 16) and 0xFF).toInt()
         return when {
-            a == 0 -> true // 0.0.0.0/8 — "this network", includes 0.0.0.0
-            a == 10 -> true // RFC1918
-            a == 127 -> true // loopback
-            a == 169 && b == 254 -> true // link-local
-            a == 172 && b in 16..31 -> true // RFC1918
-            a == 192 && b == 168 -> true // RFC1918
-            a == 100 && b in 64..127 -> true // CGNAT, RFC6598
-            a == 192 && b == 0 -> true // 192.0.0.0/24 IETF protocol assignments
-            a in 224..255 -> true // multicast + reserved + 255.255.255.255
+            // 0.0.0.0/8 — "this network", includes 0.0.0.0
+            a == 0 -> true
+
+            // RFC1918
+            a == 10 -> true
+
+            // loopback
+            a == 127 -> true
+
+            // link-local
+            a == 169 && b == 254 -> true
+
+            // RFC1918
+            a == 172 && b in 16..31 -> true
+
+            // RFC1918
+            a == 192 && b == 168 -> true
+
+            // CGNAT, RFC6598
+            a == 100 && b in 64..127 -> true
+
+            // 192.0.0.0/24 IETF protocol assignments
+            a == 192 && b == 0 -> true
+
+            // multicast + reserved + 255.255.255.255
+            a in 224..255 -> true
+
             else -> false
         }
     }

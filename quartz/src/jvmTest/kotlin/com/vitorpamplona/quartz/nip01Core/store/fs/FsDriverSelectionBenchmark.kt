@@ -148,7 +148,7 @@ class FsDriverSelectionBenchmark {
         label: String,
         run: () -> Int,
     ) {
-        repeat(3) { run() }
+        repeat(3) { val _ = run() }
         val runs = 10
         var rows = 0
         val start = System.nanoTime()

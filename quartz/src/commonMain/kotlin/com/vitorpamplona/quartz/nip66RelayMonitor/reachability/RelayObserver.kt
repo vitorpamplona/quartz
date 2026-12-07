@@ -243,7 +243,7 @@ class RelayObserver : RelayConnectionListener {
                 closedByReason.merge(reason, 1L) { a, b -> a + b }
             }
 
-            else -> Unit
+            else -> {}
         }
     }
 

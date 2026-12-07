@@ -1341,7 +1341,10 @@ private fun Throwable.mayHaveBeenExecuted(): Boolean =
                 "duplicate output" in text ||
                 "already issued" in text
         }
-        else -> true
+
+        else -> {
+            true
+        }
     }
 
 /**

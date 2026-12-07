@@ -302,8 +302,14 @@ class PoolEventOutbox {
         var stillOwed = false
         eventOutbox.forEach { _, outboxCache ->
             when (outboxCache.cannotConnect(relay, now)) {
-                PoolEventOutboxState.ConnectFailure.GAVE_UP -> (gaveUp ?: ArrayList<PoolEventOutboxState>().also { gaveUp = it }).add(outboxCache)
-                PoolEventOutboxState.ConnectFailure.KEPT -> stillOwed = true
+                PoolEventOutboxState.ConnectFailure.GAVE_UP -> {
+                    (gaveUp ?: ArrayList<PoolEventOutboxState>().also { gaveUp = it }).add(outboxCache)
+                }
+
+                PoolEventOutboxState.ConnectFailure.KEPT -> {
+                    stillOwed = true
+                }
+
                 PoolEventOutboxState.ConnectFailure.NOT_OWED -> {}
             }
         }

@@ -57,15 +57,25 @@ object GitClosingReferences {
                 val hex = match.groups[3]?.value
                 val reference =
                     when {
-                        prefix != null -> Reference(line, prefix.lowercase(), isPrefix = prefix.length < 64)
-                        hex != null -> Reference(line, hex.lowercase(), isPrefix = false)
-                        bech != null ->
+                        prefix != null -> {
+                            Reference(line, prefix.lowercase(), isPrefix = prefix.length < 64)
+                        }
+
+                        hex != null -> {
+                            Reference(line, hex.lowercase(), isPrefix = false)
+                        }
+
+                        bech != null -> {
                             when (val entity = Nip19Parser.uriToRoute(bech)?.entity) {
                                 is NNote -> Reference(line, entity.hex, isPrefix = false)
                                 is NEvent -> Reference(line, entity.hex, isPrefix = false)
                                 else -> null
                             }
-                        else -> null
+                        }
+
+                        else -> {
+                            null
+                        }
                     }
                 if (reference != null && seen.add(reference.id)) result.add(reference)
             }

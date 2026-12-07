@@ -37,14 +37,21 @@ import com.vitorpamplona.quartz.nip34Git.status.GitStatusEvent
  * Clients read an item's discussion by its id (NIP-22 `#E`, legacy `#e`), so a comment on any
  * event in that thread roots there (see `CommentEvent.replyBuilder(msg, root, replyingTo)`).
  */
+@Suppress("DEPRECATION") // GitReplyEvent is deprecated (NIP-22) but legacy replies still arrive and need a root.
 fun Event.gitThreadRootId(): HexKey? =
     when (this) {
         is GitIssueEvent, is GitPullRequestEvent -> id
+
         // A later patch of a series is discussed in the series' thread, rooted at its first patch.
         is GitPatchEvent -> if (isRoot()) id else seriesRootId() ?: id
+
         is GitReplyEvent -> rootIssueOrPatch()
+
         is GitPullRequestUpdateEvent -> parentPullRequestId()
+
         is GitCoverNoteEvent -> rootEventId()
+
         is GitStatusEvent -> rootEventId()
+
         else -> null
     }

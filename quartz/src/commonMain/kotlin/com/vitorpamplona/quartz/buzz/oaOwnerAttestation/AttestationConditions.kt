@@ -80,13 +80,18 @@ data class AttestationConditions(
                         val v = parseCanonicalUInt(clause.removePrefix("kind="), U16_MAX) ?: return null
                         kind = v.toInt()
                     }
+
                     clause.startsWith("created_at<") -> {
                         before = parseCanonicalUInt(clause.removePrefix("created_at<"), U32_MAX) ?: return null
                     }
+
                     clause.startsWith("created_at>") -> {
                         after = parseCanonicalUInt(clause.removePrefix("created_at>"), U32_MAX) ?: return null
                     }
-                    else -> return null
+
+                    else -> {
+                        return null
+                    }
                 }
             }
 
@@ -116,6 +121,7 @@ data class AttestationConditions(
                         val bound = clause.removePrefix("created_at<").toLongOrNull() ?: return false
                         if (authCreatedAt >= bound) return false
                     }
+
                     clause.startsWith("created_at>") -> {
                         val bound = clause.removePrefix("created_at>").toLongOrNull() ?: return false
                         if (authCreatedAt <= bound) return false

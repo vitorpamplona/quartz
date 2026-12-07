@@ -346,7 +346,10 @@ object LnInvoiceUtil {
             if (dataEnd > fieldsEnd) break
 
             when (type) {
-                TAG_DESCRIPTION -> description = fiveBitsToBytes(values, dataStart, dataEnd).decodeToString()
+                TAG_DESCRIPTION -> {
+                    description = fiveBitsToBytes(values, dataStart, dataEnd).decodeToString()
+                }
+
                 TAG_EXPIRY -> {
                     var seconds = 0L
                     for (j in dataStart until dataEnd) {

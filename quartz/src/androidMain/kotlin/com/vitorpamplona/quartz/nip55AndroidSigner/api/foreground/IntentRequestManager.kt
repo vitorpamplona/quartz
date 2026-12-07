@@ -205,7 +205,10 @@ class IntentRequestManager(
 
             val delivery = withTimeoutOrNull(foregroundApprovalTimeout) { channel.receive() }
             when (delivery) {
-                null -> SignerResult.RequestAddressed.TimedOut()
+                null -> {
+                    SignerResult.RequestAddressed.TimedOut()
+                }
+
                 else -> {
                     // A pipe read ignores cancellation, so wait on it from here instead: the request
                     // gets an answer on time even if the read stays stuck until the signer closes it.

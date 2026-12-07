@@ -25,8 +25,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.decrementAndFetch
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.TimeSource
 
 /**
@@ -87,12 +87,12 @@ internal class IdleClock {
      * drops, so a reader that sees the clock running again also sees the mark.
      */
     inline fun <T> holding(block: () -> T): T {
-        holds.incrementAndFetch()
+        holds += 1
         try {
             return block()
         } finally {
             bump()
-            holds.decrementAndFetch()
+            holds -= 1
         }
     }
 

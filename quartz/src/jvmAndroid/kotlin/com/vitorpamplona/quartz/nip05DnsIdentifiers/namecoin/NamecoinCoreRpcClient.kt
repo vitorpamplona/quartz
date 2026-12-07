@@ -464,8 +464,8 @@ class NamecoinCoreRpcClient(
                 val fp = digest.joinToString(":") { "%02X".format(it) }
                 CapturedLeafCert(pem = pem, fingerprint = fp)
             } finally {
-                runCatching { ssl.close() }
-                runCatching { raw.close() }
+                val _ = runCatching { ssl.close() }
+                val _ = runCatching { raw.close() }
             }
         } catch (_: Exception) {
             null

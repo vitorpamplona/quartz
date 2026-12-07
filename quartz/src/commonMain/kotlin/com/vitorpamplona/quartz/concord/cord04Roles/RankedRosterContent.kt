@@ -311,7 +311,7 @@ object RankedRosterContent {
         }
         val allow = parsePermissionBits(c["allow"]) ?: return null
         val deny = parsePermissionBits(c["deny"]) ?: return null
-        return ChannelOverwrite(scope, kind!!, targetId, allow and ConcordPermissions.OVERWRITABLE, deny and ConcordPermissions.OVERWRITABLE)
+        return ChannelOverwrite(scope, kind, targetId, allow and ConcordPermissions.OVERWRITABLE, deny and ConcordPermissions.OVERWRITABLE)
     }
 
     /** A Channel's sync (CORD-04 §8): its channel and the Category it takes overwrites from, if any. */

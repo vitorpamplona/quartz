@@ -621,14 +621,23 @@ object ConcordCommunityList {
             val existing = byId[e.id]
             byId[e.id] =
                 when {
-                    existing == null -> e
+                    existing == null -> {
+                        e
+                    }
+
                     // A winner without an invite_ref inherits the loser's: that link is the only anchor
                     // stranded recovery has, and dropping it on a merge would disarm recovery forever.
                     // Control key material is NOT inherited across epochs — a lower epoch's
                     // control_pk/control_root is stale for the winner's planes (CORD-06).
-                    e.rootEpoch > existing.rootEpoch -> e.copyWith(inviteRef = e.inviteRef ?: existing.inviteRef)
-                    e.rootEpoch < existing.rootEpoch -> existing.copyWith(inviteRef = existing.inviteRef ?: e.inviteRef)
-                    else ->
+                    e.rootEpoch > existing.rootEpoch -> {
+                        e.copyWith(inviteRef = e.inviteRef ?: existing.inviteRef)
+                    }
+
+                    e.rootEpoch < existing.rootEpoch -> {
+                        existing.copyWith(inviteRef = existing.inviteRef ?: e.inviteRef)
+                    }
+
+                    else -> {
                         // Same epoch: both sides describe the same planes, so fill whatever key
                         // material either is missing — e.g. one device was promoted to staff
                         // (control_root via a Grant's control_wrap) or joined through a newer
@@ -638,6 +647,7 @@ object ConcordCommunityList {
                             controlRoot = existing.controlRoot ?: e.controlRoot,
                             inviteRef = existing.inviteRef ?: e.inviteRef,
                         )
+                    }
                 }
         }
         return byId.values.toList()

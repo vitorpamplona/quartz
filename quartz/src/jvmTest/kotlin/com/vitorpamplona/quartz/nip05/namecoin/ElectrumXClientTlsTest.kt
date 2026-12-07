@@ -60,7 +60,7 @@ class ElectrumXClientTlsTest {
 
     @After
     fun tearDown() {
-        runCatching { serverSocket?.close() }
+        val _ = runCatching { serverSocket?.close() }
     }
 
     // ── fixture server ──────────────────────────────────────────────────
@@ -106,7 +106,7 @@ class ElectrumXClientTlsTest {
                     } catch (_: Exception) {
                         // Client aborted the handshake (untrusted-cert tests) or went away.
                     } finally {
-                        runCatching { conn.close() }
+                        val _ = runCatching { conn.close() }
                     }
                 }
             }

@@ -86,8 +86,14 @@ class ScheduledTaskEvent(
                 val others = runners.filter(Hex::isHexKey).map { it.lowercase() }
                 (listOf(task.privateTagsPeer(pubKey)) + others + pubKey).distinct()
             }
-            in runners -> listOf(pubKey)
-            else -> emptyList()
+
+            in runners -> {
+                listOf(pubKey)
+            }
+
+            else -> {
+                emptyList()
+            }
         }
     }
 

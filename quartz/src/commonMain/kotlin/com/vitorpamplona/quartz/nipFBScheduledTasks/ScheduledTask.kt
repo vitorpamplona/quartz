@@ -273,8 +273,14 @@ class ScheduledTask(
         return tags
             .mapNotNull {
                 when {
-                    !isTag(it) -> it
-                    done -> null
+                    !isTag(it) -> {
+                        it
+                    }
+
+                    done -> {
+                        null
+                    }
+
                     else -> {
                         done = true
                         tag

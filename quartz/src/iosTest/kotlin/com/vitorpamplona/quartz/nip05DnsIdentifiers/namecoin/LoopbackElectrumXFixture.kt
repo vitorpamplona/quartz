@@ -95,18 +95,23 @@ internal class LoopbackElectrumXFixture(
     suspend fun start(): Int {
         val parameters =
             when {
-                tlsIdentity == null -> createCleartextTcpParameters()
+                tlsIdentity == null -> {
+                    createCleartextTcpParameters()
+                }
+
                 !socks5 -> {
                     val configureTls: nw_parameters_configure_protocol_block_t = { options ->
                         sec_protocol_options_set_local_identity(options, tlsIdentity)
                     }
-                    nw_parameters_create_secure_tcp(configureTls) { _ -> Unit }
+                    nw_parameters_create_secure_tcp(configureTls) { _ -> }
                 }
-                else ->
+
+                else -> {
                     createSocks5TlsParameters(tlsIdentity) { host, port ->
                         targetHost = host
                         targetPort = port
                     }
+                }
             }
         val listener =
             nw_listener_create(parameters)
@@ -118,12 +123,15 @@ internal class LoopbackElectrumXFixture(
             }
             nw_listener_set_state_changed_handler(listener) { state, error ->
                 when (state) {
-                    nw_listener_state_ready ->
+                    nw_listener_state_ready -> {
                         if (continuation.isActive) continuation.resume(nw_listener_get_port(listener).toInt())
-                    nw_listener_state_failed ->
+                    }
+
+                    nw_listener_state_failed -> {
                         if (continuation.isActive) {
                             continuation.resumeWithException(IllegalStateException("Loopback listener failed: $error"))
                         }
+                    }
                 }
             }
             continuation.invokeOnCancellation { close() }
@@ -163,9 +171,13 @@ internal class LoopbackElectrumXFixture(
         acceptedCount++
         nw_connection_set_state_changed_handler(connection) { state, error ->
             when {
-                error != null -> protocolError = "Accepted connection failed: $error"
-                state == nw_connection_state_ready ->
+                error != null -> {
+                    protocolError = "Accepted connection failed: $error"
+                }
+
+                state == nw_connection_state_ready -> {
                     if (socks5 && tlsIdentity == null) serveSocks(connection) else receiveRequest(connection)
+                }
             }
         }
         nw_connection_set_queue(connection, queue)
@@ -234,9 +246,14 @@ internal class LoopbackElectrumXFixture(
     private fun responseFor(request: String): String {
         val id = ID_REGEX.find(request)?.groupValues?.get(1) ?: "1"
         return when (reply) {
-            LoopbackReply.MALFORMED -> "this is not JSON\n"
-            LoopbackReply.SERVER_ERROR ->
+            LoopbackReply.MALFORMED -> {
+                "this is not JSON\n"
+            }
+
+            LoopbackReply.SERVER_ERROR -> {
                 "{\"jsonrpc\":\"2.0\",\"id\":$id,\"error\":{\"code\":-1,\"message\":\"fixture failure\"}}\n"
+            }
+
             LoopbackReply.SUCCESS -> {
                 val result =
                     if (request.contains("server.version")) {

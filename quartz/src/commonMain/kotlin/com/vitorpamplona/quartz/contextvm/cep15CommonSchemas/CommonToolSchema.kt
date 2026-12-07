@@ -84,7 +84,7 @@ object CommonToolSchema {
      */
     fun normalize(schema: JsonElement): JsonElement =
         when (schema) {
-            is JsonObject ->
+            is JsonObject -> {
                 buildJsonObject {
                     schema.forEach { (key, value) ->
                         if (key !in ANNOTATION_KEYWORDS && !key.startsWith(VENDOR_PREFIX)) {
@@ -92,10 +92,15 @@ object CommonToolSchema {
                         }
                     }
                 }
+            }
 
-            is JsonArray -> buildJsonArray { schema.forEach { add(normalize(it)) } }
+            is JsonArray -> {
+                buildJsonArray { schema.forEach { add(normalize(it)) } }
+            }
 
-            else -> schema
+            else -> {
+                schema
+            }
         }
 
     /**

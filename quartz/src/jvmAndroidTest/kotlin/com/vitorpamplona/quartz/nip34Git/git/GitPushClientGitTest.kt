@@ -114,7 +114,7 @@ class GitPushClientGitTest {
             git(bare, "init", "--bare", "-q", "-b", "main")
             git(bare, "config", "http.receivepack", "true")
 
-            val client = GitPushClient({ clientFor(root) }, agent = "quartz-test")
+            val client = GitPushClient(OkHttpGitTransport { clientFor(root) }, agent = "quartz-test")
             val url = "http://git.test/repo.git"
 
             // An empty repository: create main from nothing.

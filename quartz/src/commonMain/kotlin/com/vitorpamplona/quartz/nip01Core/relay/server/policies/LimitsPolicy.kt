@@ -149,9 +149,12 @@ class LimitsPolicy(
         return filters.map {
             when {
                 it.limit == null -> it
+
                 // a negative limit names no bound, so it is counted like an absent one
                 it.limit < 0 -> it.copy(limit = null)
+
                 max != null && it.limit > max -> it.copy(limit = max)
+
                 else -> it
             }
         }

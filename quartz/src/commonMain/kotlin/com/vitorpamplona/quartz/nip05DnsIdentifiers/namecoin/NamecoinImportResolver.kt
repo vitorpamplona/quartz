@@ -121,12 +121,17 @@ internal class NamecoinImportResolver(
         try {
             val record =
                 when (val loaded = lookupRecord(targetName)) {
-                    is NamecoinTraversalResult.Success -> loaded.value
+                    is NamecoinTraversalResult.Success -> {
+                        loaded.value
+                    }
+
                     is NamecoinTraversalResult.Failure -> {
                         return referenceFailure(operation, sourceName, targetName, loaded.outcome)
                     }
 
-                    is NamecoinTraversalResult.SelectorNotFound -> error("lookup cannot select a subdomain")
+                    is NamecoinTraversalResult.SelectorNotFound -> {
+                        error("lookup cannot select a subdomain")
+                    }
                 }
 
             val resolved = resolveObject(record, targetName, selector, depth)
@@ -272,22 +277,30 @@ internal class NamecoinImportResolver(
         // Nostr fields to contribute.
         val defaultObject =
             when (defaultElement) {
-                is JsonObject -> defaultElement
+                is JsonObject -> {
+                    defaultElement
+                }
+
                 is JsonPrimitive -> {
                     if (!defaultElement.isString) return malformed(currentName, "default map child must be an object or string")
                     JsonObject(emptyMap())
                 }
 
-                else -> return malformed(currentName, "default map child must be an object or string")
+                else -> {
+                    return malformed(currentName, "default map child must be an object or string")
+                }
             }
 
         return when (val expanded = resolveObject(defaultObject, currentName, emptyList(), depth + 1)) {
-            is NamecoinTraversalResult.Success ->
+            is NamecoinTraversalResult.Success -> {
                 NamecoinTraversalResult.Success(
                     mergeImporterWins(importer = withoutDefault, imported = expanded.value),
                 )
+            }
 
-            else -> expanded
+            else -> {
+                expanded
+            }
         }
     }
 
@@ -319,7 +332,9 @@ internal class NamecoinImportResolver(
                     accumulator = mergeImporterWins(importer = accumulator, imported = imported.value)
                 }
 
-                else -> return imported
+                else -> {
+                    return imported
+                }
             }
         }
 
@@ -345,13 +360,18 @@ internal class NamecoinImportResolver(
         val child = exact ?: wildcard ?: return selectorNotFound(currentName, selector)
         val childObject =
             when (child) {
-                is JsonObject -> child
+                is JsonObject -> {
+                    child
+                }
+
                 is JsonPrimitive -> {
                     if (!child.isString) return malformed(currentName, "map child must be an object or string")
                     JsonObject(emptyMap())
                 }
 
-                else -> return malformed(currentName, "map child must be an object or string")
+                else -> {
+                    return malformed(currentName, "map child must be an object or string")
+                }
             }
 
         return resolveObject(
@@ -372,16 +392,21 @@ internal class NamecoinImportResolver(
             return NamecoinTraversalResult.Failure(outcome)
         }
         return when (operation) {
-            Operation.ROOT -> NamecoinTraversalResult.Failure(outcome)
-            Operation.IMPORT ->
+            Operation.ROOT -> {
+                NamecoinTraversalResult.Failure(outcome)
+            }
+
+            Operation.IMPORT -> {
                 NamecoinTraversalResult.Failure(
                     NamecoinResolveOutcome.ImportFailed(sourceName, targetName, outcome),
                 )
+            }
 
-            Operation.DELEGATE ->
+            Operation.DELEGATE -> {
                 NamecoinTraversalResult.Failure(
                     NamecoinResolveOutcome.DelegationFailed(sourceName, targetName, outcome),
                 )
+            }
         }
     }
 

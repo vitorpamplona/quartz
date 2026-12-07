@@ -43,9 +43,18 @@ import kotlinx.serialization.json.longOrNull
  */
 fun JsonElement.toPlainJson(): Any? =
     when (this) {
-        is JsonNull -> null
-        is JsonObject -> mapValues { (_, value) -> value.toPlainJson() }
-        is JsonArray -> map { it.toPlainJson() }
+        is JsonNull -> {
+            null
+        }
+
+        is JsonObject -> {
+            mapValues { (_, value) -> value.toPlainJson() }
+        }
+
+        is JsonArray -> {
+            map { it.toPlainJson() }
+        }
+
         is JsonPrimitive -> {
             if (isString) {
                 content

@@ -291,7 +291,7 @@ object ConcordRefounding {
             out.add(ConcordStreamEnvelope.wrapSeal(seal, newControlKeys, createdAt = seal.createdAt))
             // A sync is judged against the Category it leaves, named by its predecessor, which must
             // be served (CORD-04 §8): the Refounding carries it beside the head.
-            if (head != null && head.vsk == ControlEntityKind.SYNC.wire) {
+            if (head.vsk == ControlEntityKind.SYNC.wire) {
                 val prevHex = head.prevHash?.toHexKey() ?: continue
                 val prevSeal = editions.firstOrNull { it.first.entityIdHex == entity && it.first.hashHex == prevHex }?.second
                 if (prevSeal != null) out.add(ConcordStreamEnvelope.wrapSeal(prevSeal, newControlKeys, createdAt = prevSeal.createdAt))

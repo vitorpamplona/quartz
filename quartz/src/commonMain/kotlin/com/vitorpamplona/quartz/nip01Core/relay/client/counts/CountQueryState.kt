@@ -111,14 +111,20 @@ class CountQueryState<T> {
             when {
                 // some relays are not in this sub anymore. Stop their subscriptions
                 // only if the old filters are not already closed.
-                newFilters.isNullOrEmpty() -> if (!oldFilters.isNullOrEmpty()) CloseCmd(queryId) else null
+                newFilters.isNullOrEmpty() -> {
+                    if (!oldFilters.isNullOrEmpty()) CloseCmd(queryId) else null
+                }
+
                 // new relays, or filters changed enough (not only an update in since) to warn a new count
                 oldFilters.isNullOrEmpty() || FiltersChanged.needsToResendRequest(oldFilters, newFilters) -> {
                     queryStates.put(reference, CountQueryStatus.SENT)
                     filterStates.put(reference, newFilters)
                     CountCmd(queryId, newFilters)
                 }
-                else -> null
+
+                else -> {
+                    null
+                }
             }
         }
 

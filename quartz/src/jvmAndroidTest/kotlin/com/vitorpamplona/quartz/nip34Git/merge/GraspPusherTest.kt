@@ -32,6 +32,7 @@ import com.vitorpamplona.quartz.nip34Git.git.GitObjectWriter
 import com.vitorpamplona.quartz.nip34Git.git.GitPerson
 import com.vitorpamplona.quartz.nip34Git.git.GitPushClient
 import com.vitorpamplona.quartz.nip34Git.git.GitTreeEntry
+import com.vitorpamplona.quartz.nip34Git.git.OkHttpGitTransport
 import com.vitorpamplona.quartz.nip34Git.state.GitRepositoryStateEvent
 import com.vitorpamplona.quartz.nip34Git.state.tags.RefTag
 import com.vitorpamplona.quartz.testing.RelayClientTest
@@ -79,7 +80,7 @@ class GraspPusherTest : RelayClientTest() {
             val state = runBlocking { signer.sign(GitRepositoryStateEvent.advance(null, "repo", "main", commit.oid)) }
             val result =
                 runBlocking {
-                    GraspPusher(client, GitPushClient({ git.client }), settleMs = 10)
+                    GraspPusher(client, GitPushClient(OkHttpGitTransport { git.client }), settleMs = 10)
                         .push(state, listOf(GraspTarget(urlA, relayA), GraspTarget(urlB, relayB)), "main", commit.oid, listOf(blob, tree, commit))
                 }
 

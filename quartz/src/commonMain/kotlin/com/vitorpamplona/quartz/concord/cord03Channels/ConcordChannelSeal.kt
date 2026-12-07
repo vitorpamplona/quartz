@@ -79,7 +79,7 @@ object ConcordChannelSeal {
         val sealed = (c["sealed"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
         val epochText = (c["epoch"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
         val epoch = CanonicalDecimal.parse(epochText) ?: return null
-        return SealedChannelMeta(epoch, sealed, (deletedEl as? JsonPrimitive)?.booleanOrNull == true, prevHex?.lowercase())
+        return SealedChannelMeta(epoch, sealed, deletedEl?.booleanOrNull == true, prevHex?.lowercase())
     }
 
     /**

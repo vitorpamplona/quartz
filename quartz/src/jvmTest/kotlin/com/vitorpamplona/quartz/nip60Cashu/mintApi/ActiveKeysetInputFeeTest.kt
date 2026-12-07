@@ -40,11 +40,17 @@ class ActiveKeysetInputFeeTest {
     ) : MintHttpTransport {
         override suspend fun get(url: String): MintHttpResponse =
             when {
-                url.endsWith("/v1/keysets") ->
+                url.endsWith("/v1/keysets") -> {
                     MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","active":true,"input_fee_ppk":$keysetsFeePpk}]}""")
-                url.endsWith("/v1/keys") ->
+                }
+
+                url.endsWith("/v1/keys") -> {
                     MintHttpResponse(200, """{"keysets":[{"id":"$keysetId","unit":"sat","input_fee_ppk":${keysFeePpk ?: "null"},"keys":{}}]}""")
-                else -> MintHttpResponse(404, "{}")
+                }
+
+                else -> {
+                    MintHttpResponse(404, "{}")
+                }
             }
 
         override suspend fun postJson(

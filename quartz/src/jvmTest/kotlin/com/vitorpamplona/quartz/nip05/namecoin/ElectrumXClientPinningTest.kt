@@ -68,17 +68,18 @@ class ElectrumXClientPinningTest {
                     val socket = runCatching { stub.accept() }.getOrNull() ?: break
                     thread(isDaemon = true) {
                         // A client that rejects the certificate fails the handshake here.
-                        runCatching {
-                            socket.use { s ->
-                                val reader = s.getInputStream().bufferedReader()
-                                val writer = s.getOutputStream().bufferedWriter()
-                                while (reader.readLine() != null) {
-                                    writer.write("""{"jsonrpc":"2.0","id":1,"result":["ElectrumX 1.16.0","1.4"]}""")
-                                    writer.newLine()
-                                    writer.flush()
+                        val _ =
+                            runCatching {
+                                socket.use { s ->
+                                    val reader = s.getInputStream().bufferedReader()
+                                    val writer = s.getOutputStream().bufferedWriter()
+                                    while (reader.readLine() != null) {
+                                        writer.write("""{"jsonrpc":"2.0","id":1,"result":["ElectrumX 1.16.0","1.4"]}""")
+                                        writer.newLine()
+                                        writer.flush()
+                                    }
                                 }
                             }
-                        }
                     }
                 }
             }

@@ -183,10 +183,12 @@ internal class WritersLedgerDoc(
                     current = s.epoch
                     seenMoving = true
                 }
+
                 s == Spell.Open -> {
                     current = null
                     seenMoving = true
                 }
+
                 s is Spell.Stop -> {
                     // After a writer entry: that epoch alone. Before any moving entry: each retired
                     // window whose bounds hold the stop's date (Armada `stopped`).
@@ -198,6 +200,7 @@ internal class WritersLedgerDoc(
                         }
                     stops.add(WriterStop(e.at, s.writer, e.effectiveAt, epochs))
                 }
+
                 else -> {}
             }
         }
@@ -272,15 +275,18 @@ internal class WritersLedgerDoc(
                         spell = Spell.Stop(isPoint(o["stop"]) ?: return null)
                         known = STOP_FIELDS
                     }
+
                     !writerFields && !has("stop") -> {
                         spell = Spell.Other
                         known = AT_FIELD
                     }
+
                     (o["open"] as? JsonPrimitive)?.let { !it.isString && it.content == "true" } == true &&
                         !has("epoch") && !has("writer") && !has("root") && !has("by") && !has("stop") -> {
                         spell = Spell.Open
                         known = OPEN_FIELDS
                     }
+
                     !has("open") && !has("stop") && has("epoch") && has("writer") && has("root") && has("by") -> {
                         val epoch = epochOf(o["epoch"]) ?: return null
                         val pk = isPoint(o["writer"]) ?: return null
@@ -290,7 +296,10 @@ internal class WritersLedgerDoc(
                         spell = Spell.Writer(epoch, pk, root, by, certifier)
                         known = WRITER_FIELDS
                     }
-                    else -> return null
+
+                    else -> {
+                        return null
+                    }
                 }
                 entries.add(Entry(at, spell, JsonObject(o.filterKeys { it !in known })))
             }

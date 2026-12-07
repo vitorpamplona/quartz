@@ -67,7 +67,7 @@ class BuzzVectorTest {
     /** What Quartz reads in a relay-signed Buzz event, in the vocabulary of the generator's `expect`. */
     private fun read(event: Event): JsonObject =
         when (event) {
-            is GroupMetadataEvent ->
+            is GroupMetadataEvent -> {
                 JsonObject(
                     mapOf(
                         "group_id" to JsonPrimitive(event.groupId()),
@@ -79,16 +79,26 @@ class BuzzVectorTest {
                         "dm" to JsonPrimitive(event.isBuzzDmChannel()),
                     ),
                 )
-            is GroupAdminsEvent ->
+            }
+
+            is GroupAdminsEvent -> {
                 JsonObject(
                     mapOf(
                         "group_id" to JsonPrimitive(event.groupId()),
                         "admins" to JsonObject(event.admins().associate { it.pubKey to strings(it.roles) }),
                     ),
                 )
-            is GroupMembersEvent -> JsonObject(mapOf("group_id" to JsonPrimitive(event.groupId()), "members" to strings(event.members().sorted())))
-            is ChannelPinsEvent -> JsonObject(mapOf("channel" to JsonPrimitive(event.channel()), "pinned" to strings(event.pinnedMessageIds())))
-            is ThreadSummaryEvent ->
+            }
+
+            is GroupMembersEvent -> {
+                JsonObject(mapOf("group_id" to JsonPrimitive(event.groupId()), "members" to strings(event.members().sorted())))
+            }
+
+            is ChannelPinsEvent -> {
+                JsonObject(mapOf("channel" to JsonPrimitive(event.channel()), "pinned" to strings(event.pinnedMessageIds())))
+            }
+
+            is ThreadSummaryEvent -> {
                 JsonObject(
                     mapOf(
                         "root" to JsonPrimitive(event.rootId()),
@@ -97,7 +107,11 @@ class BuzzVectorTest {
                         "participants" to strings(event.participantKeys().sorted()),
                     ),
                 )
-            else -> JsonObject(mapOf("unexpected_kind" to JsonPrimitive(event.kind)))
+            }
+
+            else -> {
+                JsonObject(mapOf("unexpected_kind" to JsonPrimitive(event.kind)))
+            }
         }
 
     @Test

@@ -101,7 +101,7 @@ class ElectrumXClientTest {
                 }
 
             assertTrue(error.lastError is ElectrumXProtocolException)
-            assertTrue(error.lastError?.message?.contains("timed out") == true)
+            assertTrue(error.lastError.message?.contains("timed out") == true)
         }
 
     @Test
@@ -246,8 +246,11 @@ class ElectrumXClientTest {
                     byteArrayOf(record.size.toByte()) + record + byteArrayOf(0x6d, 0x75, 0x6a)
             return FakeConnection { _, method, _ ->
                 when (method) {
-                    "server.version" -> versionResult()
-                    "blockchain.scripthash.get_history" ->
+                    "server.version" -> {
+                        versionResult()
+                    }
+
+                    "blockchain.scripthash.get_history" -> {
                         JsonArray(
                             listOf(
                                 buildJsonObject {
@@ -256,7 +259,9 @@ class ElectrumXClientTest {
                                 },
                             ),
                         )
-                    "blockchain.transaction.get" ->
+                    }
+
+                    "blockchain.transaction.get" -> {
                         buildJsonObject {
                             put(
                                 "vout",
@@ -272,8 +277,15 @@ class ElectrumXClientTest {
                                 ),
                             )
                         }
-                    "blockchain.headers.subscribe" -> buildJsonObject { put("height", 110) }
-                    else -> error("Unexpected method: $method")
+                    }
+
+                    "blockchain.headers.subscribe" -> {
+                        buildJsonObject { put("height", 110) }
+                    }
+
+                    else -> {
+                        error("Unexpected method: $method")
+                    }
                 }
             }
         }

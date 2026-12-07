@@ -45,6 +45,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * What a cold download has collected so far: its cards (entries and tombstones), saved so a
@@ -479,7 +480,7 @@ private suspend fun INostrClient.applyDiff(
             coroutineScope {
                 for (batch in diff.need.chunked(FETCH_BY_ID_BATCH)) {
                     launch {
-                        slots.withPermit { missing.addAndFetch(fetchByIds(relay, batch, submit)) }
+                        slots.withPermit { missing += fetchByIds(relay, batch, submit) }
                     }
                 }
             }
@@ -636,7 +637,7 @@ private suspend fun <T> verifying(
         val verifier =
             ParallelEventVerifier<Unit>(
                 scope = this,
-                onInvalid = { _, _ -> invalid.incrementAndFetch() },
+                onInvalid = { _, _ -> invalid += 1 },
                 onVerified = { event, _ ->
                     if (builder.add(event)) {
                         val n = accepted.incrementAndFetch()

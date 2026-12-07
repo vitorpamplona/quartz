@@ -217,7 +217,7 @@ class CvmMcpClient(
                             }
                         }
 
-                        else -> Unit
+                        else -> {}
                     }
 
                     // A completed CEP-22 transfer IS the response, so handing it

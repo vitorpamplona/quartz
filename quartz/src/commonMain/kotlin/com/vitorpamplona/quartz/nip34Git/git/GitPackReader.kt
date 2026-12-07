@@ -138,6 +138,7 @@ object GitPackReader {
                         deliver(start, GitObject(kind, data, oidOf(kind, data)))
                     }
                 }
+
                 OBJ_OFS_DELTA -> {
                     b = src.readByte()
                     var rel = (b and 0x7F).toLong()
@@ -154,18 +155,24 @@ object GitPackReader {
                         rebuild(start, base, delta)
                     }
                 }
+
                 OBJ_REF_DELTA -> {
                     val baseOid = src.readBytes(20).toHex()
                     val delta = readDelta(size) ?: return
                     val base = offsetOf[baseOid]?.let { retainedAt(it) }
                     when {
                         base != null -> rebuild(start, base, delta)
+
                         // Seen and gone, or never rebuilt: the delta can't be applied.
                         baseOid in lostOids || baseOid in offsetOf -> lose(null, GitPackSkip.MISSING_BASE)
+
                         else -> waiting.getOrPut(baseOid) { ArrayList() }.add(PendingDelta(start, delta))
                     }
                 }
-                else -> throw IllegalArgumentException("invalid pack object type $type at offset $start")
+
+                else -> {
+                    throw IllegalArgumentException("invalid pack object type $type at offset $start")
+                }
             }
         }
 

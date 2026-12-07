@@ -47,12 +47,12 @@ class GitPackfileDeltaTest {
 
         val head = objects["e873ccdfb69d504f8ce2d51255da3c530d191f21"]
         assertNotNull(head, "full base blob present")
-        assertEquals(GitObjectType.BLOB, head!!.type)
+        assertEquals(GitObjectType.BLOB, head.type)
         assertEquals(expectedHead, head.data.decodeToString())
 
         val prev = objects["eb06ed9c0291ae7fd14aec388d470a1bff363f1e"]
         assertNotNull(prev, "delta blob resolved")
-        assertEquals(GitObjectType.BLOB, prev!!.type)
+        assertEquals(GitObjectType.BLOB, prev.type)
         // The oid is recomputed from the reconstructed bytes, so a correct oid key
         // proves both the delta application and the SHA-1 hashing are right.
         assertEquals(expectedPrev, prev.data.decodeToString())

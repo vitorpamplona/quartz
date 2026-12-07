@@ -86,7 +86,7 @@ class Nip44StrictTest {
         val iv = encrypted.substringAfter("?iv=")
         val json = "{\"v\":0,\"nonce\":\"$iv\",\"ciphertext\":\"$ciphertext\"}"
         assertEquals("hello", Nip44.decrypt(json, bob.privKey!!, alice.pubKey))
-        assertFailsWith<IllegalArgumentException> { Nip44.decryptV2Only(json, bob.privKey!!, alice.pubKey) }
+        assertFailsWith<IllegalArgumentException> { Nip44.decryptV2Only(json, bob.privKey, alice.pubKey) }
     }
 
     @Test

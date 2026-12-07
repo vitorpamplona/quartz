@@ -67,16 +67,17 @@ class BasicOkHttpWebSocketCloseHandshakeTest {
 
         private val thread =
             thread(isDaemon = true, name = "tiny-relay") {
-                runCatching {
-                    val s = server.accept()
-                    socket = s
-                    val input = s.getInputStream()
-                    val output = s.getOutputStream()
-                    out = output
-                    handshake(input, output)
-                    handshaken.countDown()
-                    readFrames(input)
-                }
+                val _ =
+                    runCatching {
+                        val s = server.accept()
+                        socket = s
+                        val input = s.getInputStream()
+                        val output = s.getOutputStream()
+                        out = output
+                        handshake(input, output)
+                        handshaken.countDown()
+                        readFrames(input)
+                    }
             }
 
         private fun handshake(
@@ -149,8 +150,8 @@ class BasicOkHttpWebSocketCloseHandshakeTest {
         }
 
         override fun close() {
-            runCatching { socket?.close() }
-            runCatching { server.close() }
+            val _ = runCatching { socket?.close() }
+            val _ = runCatching { server.close() }
             thread.join(2_000)
         }
     }

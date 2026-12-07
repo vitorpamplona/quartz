@@ -33,14 +33,26 @@ internal fun utf8Length(s: String): Int {
     while (i < s.length) {
         val c = s[i].code
         when {
-            c < 0x80 -> n += 1
-            c < 0x800 -> n += 2
+            c < 0x80 -> {
+                n += 1
+            }
+
+            c < 0x800 -> {
+                n += 2
+            }
+
             c in 0xD800..0xDBFF && i + 1 < s.length && s[i + 1].code in 0xDC00..0xDFFF -> {
                 n += 4
                 i++
             }
-            c in 0xD800..0xDFFF -> return s.encodeToByteArray().size
-            else -> n += 3
+
+            c in 0xD800..0xDFFF -> {
+                return s.encodeToByteArray().size
+            }
+
+            else -> {
+                n += 3
+            }
         }
         i++
     }

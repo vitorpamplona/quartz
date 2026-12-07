@@ -61,8 +61,12 @@ class NostrClientFetchAllPagesThrottleTest {
             val client =
                 FakePagingRelay(this, corpus, maxLimit = 500) { req, honest ->
                     when (req) {
-                        3 -> honest.take(3) // the relay starts throttling: a 3-event page
-                        4 -> emptyList() // ...then nothing, for a range that holds plenty
+                        // the relay starts throttling: a 3-event page
+                        3 -> honest.take(3)
+
+                        // ...then nothing, for a range that holds plenty
+                        4 -> emptyList()
+
                         else -> honest // and after a pause it answers again
                     }
                 }
@@ -110,8 +114,12 @@ class NostrClientFetchAllPagesThrottleTest {
                 FakePagingRelay(this, FakePagingRelay.corpus(2_000), maxLimit = 500) { req, honest ->
                     when (req) {
                         2, 3 -> honest.take(3)
-                        4 -> honest.take(1) // just the boundary repeat
+
+                        // just the boundary repeat
+                        4 -> honest.take(1)
+
                         5 -> emptyList()
+
                         else -> honest
                     }
                 }

@@ -418,18 +418,33 @@ data class AuthorityResolver private constructor(
             banlistEidHex: String,
         ): Boolean =
             when (edition.entityKind) {
-                ControlEntityKind.METADATA ->
+                ControlEntityKind.METADATA -> {
                     edition.entityIdHex == communityIdHex &&
                         ConcordJson.decodeOrNull<MetadataEntity>(edition.content)?.let(ConcordLimits::metadataFits) == true
-                ControlEntityKind.ROLE -> ConcordJson.decodeOrNull<RoleEntity>(edition.content)?.isWellFormedAt(edition.entityIdHex) == true
-                ControlEntityKind.GRANT -> grantAt(edition, communityId) != null
-                ControlEntityKind.BANLIST -> edition.entityIdHex == banlistEidHex && ConcordJson.decodeBanlist(edition.content) != null
+                }
+
+                ControlEntityKind.ROLE -> {
+                    ConcordJson.decodeOrNull<RoleEntity>(edition.content)?.isWellFormedAt(edition.entityIdHex) == true
+                }
+
+                ControlEntityKind.GRANT -> {
+                    grantAt(edition, communityId) != null
+                }
+
+                ControlEntityKind.BANLIST -> {
+                    edition.entityIdHex == banlistEidHex && ConcordJson.decodeBanlist(edition.content) != null
+                }
+
                 // CORD-05 §5: the coordinate binds to the author, so each creator owns exactly their own
                 // list; the content must be a JSON array (a malformed one falls back to the previous head).
-                ControlEntityKind.INVITE_REGISTRY ->
+                ControlEntityKind.INVITE_REGISTRY -> {
                     edition.entityIdHex == inviteLinksCoordinateHex(communityId, communityIdHex, edition.author) &&
                         ConcordInviteRegistry.isWellFormed(edition.content)
-                else -> true
+                }
+
+                else -> {
+                    true
+                }
             }
 
         /**
@@ -561,7 +576,9 @@ data class AuthorityResolver private constructor(
             for ((eid, head) in roster.heads) {
                 if (head.vsk != ControlEntityKind.GRANT.wire) continue
                 val member = RankedRosterContent.parseGrant(head.content)?.member ?: continue
-                if (grantCoordinateOrNull(communityId, member) == eid) grantHeads.getOrPut(member) { GrantHead(head.version, head.hashHex) }
+                if (grantCoordinateOrNull(communityId, member) == eid) {
+                    val _ = grantHeads.getOrPut(member) { GrantHead(head.version, head.hashHex) }
+                }
             }
             val heads = HashMap(roster.heads)
             if (banlistHead != null) heads[banlistHead.entityIdHex] = banlistHead
