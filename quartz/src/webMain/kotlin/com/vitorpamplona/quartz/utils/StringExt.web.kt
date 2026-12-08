@@ -18,23 +18,7 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-package com.vitorpamplona.quartz.nip01Core.relay.normalizer
+package com.vitorpamplona.quartz.utils
 
-/**
- * Native actual: passthrough, like [com.vitorpamplona.quartz.nip01Core.cache.interning.EventInterner].
- * Kotlin/Native has weak references but no built-in concurrent map; until the iOS port wants the
- * savings, native keeps the parse memo's dedup only.
- */
-actual class RelayUrlInterner {
-    internal actual fun intern(relay: NormalizedRelayUrl): NormalizedRelayUrl = relay
-
-    actual fun get(url: String): NormalizedRelayUrl? = null
-
-    actual fun size(): Int = 0
-
-    internal actual fun clear() {}
-
-    actual companion object {
-        actual val Default: RelayUrlInterner = RelayUrlInterner()
-    }
-}
+/** JS and Wasm have no weak reference to pool strings with, so they are not shared. */
+actual fun String.internIfPossible(): String = this

@@ -20,4 +20,9 @@
  */
 package com.vitorpamplona.quartz.utils
 
-actual fun String.internIfPossible(): String = this
+import com.vitorpamplona.quartz.utils.cache.WeakStringPool
+
+/** Kotlin/Native has no `String.intern()`: the process-wide [WeakStringPool] stands in for it. */
+private val stringPool = WeakStringPool()
+
+actual fun String.internIfPossible(): String = stringPool.intern(this)

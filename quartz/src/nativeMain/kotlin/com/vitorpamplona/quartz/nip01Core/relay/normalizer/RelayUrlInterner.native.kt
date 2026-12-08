@@ -18,28 +18,28 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-package com.vitorpamplona.quartz.nip01Core.cache.interning
+package com.vitorpamplona.quartz.nip01Core.relay.normalizer
 
-import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.utils.cache.WeakInternMap
 
 /**
- * Native actual: passthrough. Kotlin/Native has weak refs but no
- * built-in concurrent map; rather than ship a half-baked impl, we
- * skip canonicalisation entirely on native targets and let
- * [Event.fromJson] return whatever the deserializer produced. Can
- * be revisited if Amethyst's iOS port wants the memory savings.
+ * Native actual (Apple and Linux): a [WeakInternMap] of relays by url, like
+ * [com.vitorpamplona.quartz.nip01Core.cache.interning.EventInterner]'s.
  */
-actual class EventInterner {
-    actual fun intern(event: Event): Event = event
+actual class RelayUrlInterner {
+    private val cache = WeakInternMap<String, NormalizedRelayUrl>()
 
-    actual fun get(id: HexKey): Event? = null
+    internal actual fun intern(relay: NormalizedRelayUrl): NormalizedRelayUrl = cache.intern(relay.url, relay)
 
-    actual fun size(): Int = 0
+    actual fun get(url: String): NormalizedRelayUrl? = cache.get(url)
 
-    actual fun clear() {}
+    actual fun size(): Int = cache.size()
+
+    internal actual fun clear() {
+        cache.clear()
+    }
 
     actual companion object {
-        actual val Default: EventInterner = EventInterner()
+        actual val Default: RelayUrlInterner = RelayUrlInterner()
     }
 }
