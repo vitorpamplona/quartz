@@ -24,11 +24,9 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 
 /**
- * Native actual: passthrough. Kotlin/Native has weak refs but no
- * built-in concurrent map; rather than ship a half-baked impl, we
- * skip canonicalisation entirely on native targets and let
- * [Event.fromJson] return whatever the deserializer produced. Can
- * be revisited if Amethyst's iOS port wants the memory savings.
+ * Web actual (JS and Wasm): passthrough. Kotlin's standard library has no weak reference on
+ * these targets, so there is no canonicalisation here; [Event.fromJson] returns whatever the
+ * deserializer produced.
  */
 actual class EventInterner {
     actual fun intern(event: Event): Event = event

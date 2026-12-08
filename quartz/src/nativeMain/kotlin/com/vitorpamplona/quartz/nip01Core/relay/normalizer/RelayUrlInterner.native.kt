@@ -20,19 +20,24 @@
  */
 package com.vitorpamplona.quartz.nip01Core.relay.normalizer
 
+import com.vitorpamplona.quartz.utils.cache.WeakInternMap
+
 /**
- * Native actual: passthrough, like [com.vitorpamplona.quartz.nip01Core.cache.interning.EventInterner].
- * Kotlin/Native has weak references but no built-in concurrent map; until the iOS port wants the
- * savings, native keeps the parse memo's dedup only.
+ * Native actual (Apple and Linux): a [WeakInternMap] of relays by url, like
+ * [com.vitorpamplona.quartz.nip01Core.cache.interning.EventInterner]'s.
  */
 actual class RelayUrlInterner {
-    internal actual fun intern(relay: NormalizedRelayUrl): NormalizedRelayUrl = relay
+    private val cache = WeakInternMap<String, NormalizedRelayUrl>()
 
-    actual fun get(url: String): NormalizedRelayUrl? = null
+    internal actual fun intern(relay: NormalizedRelayUrl): NormalizedRelayUrl = cache.intern(relay.url, relay)
 
-    actual fun size(): Int = 0
+    actual fun get(url: String): NormalizedRelayUrl? = cache.get(url)
 
-    internal actual fun clear() {}
+    actual fun size(): Int = cache.size()
+
+    internal actual fun clear() {
+        cache.clear()
+    }
 
     actual companion object {
         actual val Default: RelayUrlInterner = RelayUrlInterner()

@@ -224,9 +224,25 @@ internal class StripedHashMap<K, V> {
         return existing
     }
 
-    fun remove(key: K): V? {
+    fun remove(key: K): V? = removeEntry(key, ANY_VALUE)?.value
+
+    /**
+     * Removes [key] only while it still maps to [expected] (by identity), and returns whether it
+     * did: `ConcurrentMap.remove(key, value)`, which lets a caller drop the entry it read without
+     * dropping one another writer put there since.
+     */
+    fun remove(
+        key: K,
+        expected: V,
+    ): Boolean = removeEntry(key, expected) != null
+
+    /** Unlinks [key]'s node, if [expected] is [ANY_VALUE] or the node's value is [expected]. */
+    private fun removeEntry(
+        key: K,
+        expected: Any?,
+    ): Node<K, V>? {
         val hash = hashOf(key)
-        var removed: V? = null
+        var removed: Node<K, V>? = null
         lockFor(hash).withLock {
             val current = table
             val index = hash and (current.size - 1)
@@ -235,6 +251,7 @@ internal class StripedHashMap<K, V> {
             var target = head
             while (target != null && !(target.hash == hash && target.key == key)) target = target.next
             if (target == null) return@withLock
+            if (expected !== ANY_VALUE && target.value !== expected) return@withLock
 
             // `next` is immutable, so the nodes ahead of the removed one are cloned onto
             // its tail. A reader still walking the old head sees the entry one last time
@@ -249,7 +266,7 @@ internal class StripedHashMap<K, V> {
 
             current.storeAt(index, rebuilt)
             entryCount -= 1
-            removed = target.value
+            removed = target
         }
         return removed
     }
@@ -320,6 +337,9 @@ internal class StripedHashMap<K, V> {
     }
 
     companion object {
+        /** Stands for "whatever value" in [removeEntry]; no caller can hold it. */
+        private val ANY_VALUE = Any()
+
         /**
          * Writes are O(1), so a stripe is held for a few nanoseconds and 16 ways is
          * plenty — `ConcurrentHashMap` shipped with the same default for years.
