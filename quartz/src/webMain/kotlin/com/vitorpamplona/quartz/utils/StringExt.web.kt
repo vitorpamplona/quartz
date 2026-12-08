@@ -20,4 +20,5 @@
  */
 package com.vitorpamplona.quartz.utils
 
+/** JS and Wasm have no weak reference to pool strings with, so they are not shared. */
 actual fun String.internIfPossible(): String = this
