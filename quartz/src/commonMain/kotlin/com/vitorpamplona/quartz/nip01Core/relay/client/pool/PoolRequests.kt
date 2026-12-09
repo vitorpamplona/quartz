@@ -397,13 +397,17 @@ class PoolRequests(
                 // maximum is 10"; strfry: "bad req: arr too big", no cap) never says WHICH sub it
                 // dropped, and that sub would wait for an EOSE forever. Once the cap is known, every
                 // sub whose last REQ on this relay went over it is treated as closed and re-decided,
-                // which now narrows it under the cap.
+                // which now narrows it under the cap. A sub the relay already answered (an event or
+                // an EOSE) was not refused, and a cap guessed from another REQ must not trim it: it
+                // is narrowed at its next change.
                 val cap = relayRefusals.onNotice(relay.url, msg.message) { unansweredReqSizes(relay.url) } ?: return
                 relayState.forEach { subId, state ->
                     val cmd =
                         state.withLock(relay.url) {
                             val sent = state.currentFilters(relay.url)
-                            if (sent != null && sent.size > cap) {
+                            val status = state.currentState(relay.url)
+                            val answered = status == ReqSubStatus.LIVE || status == ReqSubStatus.QUERYING_PAST
+                            if (sent != null && sent.size > cap && !answered) {
                                 state.onClosed(relay.url)
                                 decideCommandLocked(state, subId, relay.url)
                             } else {
@@ -552,11 +556,20 @@ class PoolRequests(
         }
     }
 
-    /** How many filters [subId]'s REQ on [relay] carried: what a CLOSED of it for too many filters refused. */
+    /**
+     * How many filters [subId]'s REQ on [relay] carried: what a CLOSED of it for too many filters
+     * refused. Null unless that REQ still waits for its answer: a second CLOSED for a sub already
+     * closed refused nothing new.
+     */
     private fun inFlightFilterCount(
         subId: String,
         relay: NormalizedRelayUrl,
-    ): Int? = relayState.get(subId)?.let { state -> state.withLock(relay) { state.currentFilters(relay)?.size } }
+    ): Int? =
+        relayState.get(subId)?.let { state ->
+            state.withLock(relay) {
+                if (state.currentState(relay) == ReqSubStatus.SENT) state.currentFilters(relay)?.size else null
+            }
+        }
 
     /** The filter count of each REQ on [relay] that has had no answer yet: what a NOTICE naming no sub may refuse. */
     private fun unansweredReqSizes(relay: NormalizedRelayUrl): List<Int> {

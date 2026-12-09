@@ -282,6 +282,7 @@ class RelayReqRefusals(
     ): Int? {
         onNotice(relay, message)?.let { return it }
         if (!FILTER_COUNT_REFUSAL.containsMatchIn(message)) return null
+        // Not atomic, and need not be: a relay's notices come one at a time from its socket reader.
         val owed = noticesOwed[relay] ?: 0
         if (owed > 0) {
             noticesOwed[relay] = owed - 1

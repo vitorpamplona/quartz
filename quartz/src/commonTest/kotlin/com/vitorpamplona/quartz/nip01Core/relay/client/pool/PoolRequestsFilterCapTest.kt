@@ -352,6 +352,22 @@ class PoolRequestsFilterCapTest {
             assertEquals(setOf("big", "medium"), resent.map { it.subId }.toSet())
         }
 
+    /** A sub the relay answered was not refused: a cap guessed from another REQ must not trim it. */
+    @Test
+    fun aGuessedCapLeavesASubTheRelayAnsweredAlone() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("live", mapOf(strfry to distinctFilters(30)), null)
+            pool.addOrUpdate("big", mapOf(strfry to distinctFilters(49)), null)
+            sync(pool, strfry)
+            val client = RecordingRelayClient(strfry)
+            pool.receive(client, EoseMessage("live"))
+
+            val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
+            assertEquals(listOf("big"), resent.map { it.subId })
+            assertEquals(20, resent.single().filters.size)
+        }
+
     @Test
     fun anArrTooBigNoticeWithNothingInFlightTeachesNothing() =
         runTest {
