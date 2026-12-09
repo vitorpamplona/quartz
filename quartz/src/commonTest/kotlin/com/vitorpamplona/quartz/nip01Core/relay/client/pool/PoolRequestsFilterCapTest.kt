@@ -304,6 +304,15 @@ class PoolRequestsFilterCapTest {
             assertEquals(10, pool.relayRefusals.maxFilters(strfry))
         }
 
+    /** Subs of 49 and 26 filters, both sent to strfry and neither answered yet. */
+    private fun twoOversizedReqsInFlight(): PoolRequests {
+        val pool = PoolRequests()
+        pool.addOrUpdate("big", mapOf(strfry to distinctFilters(49)), null)
+        pool.addOrUpdate("medium", mapOf(strfry to distinctFilters(26)), null)
+        sync(pool, strfry)
+        return pool
+    }
+
     /**
      * Each oversized REQ draws its own NOTICE. The second one is for a REQ that the first one's
      * re-send already replaced, so it must not halve the cap again.
@@ -311,10 +320,7 @@ class PoolRequestsFilterCapTest {
     @Test
     fun twoNoticesForTwoReqsDoNotHalveTwice() =
         runTest {
-            val pool = PoolRequests()
-            pool.addOrUpdate("big", mapOf(strfry to distinctFilters(49)), null)
-            pool.addOrUpdate("medium", mapOf(strfry to distinctFilters(26)), null)
-            sync(pool, strfry)
+            val pool = twoOversizedReqsInFlight()
             val client = RecordingRelayClient(strfry)
 
             val first = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
@@ -334,10 +340,7 @@ class PoolRequestsFilterCapTest {
     @Test
     fun aReconnectForgetsTheNoticesStillDue() =
         runTest {
-            val pool = PoolRequests()
-            pool.addOrUpdate("big", mapOf(strfry to distinctFilters(49)), null)
-            pool.addOrUpdate("medium", mapOf(strfry to distinctFilters(26)), null)
-            sync(pool, strfry)
+            val pool = twoOversizedReqsInFlight()
             val client = RecordingRelayClient(strfry)
             pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
 

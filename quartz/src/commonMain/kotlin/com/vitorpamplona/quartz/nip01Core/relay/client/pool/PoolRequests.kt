@@ -418,10 +418,11 @@ class PoolRequests(
 
             is ClosedMessage -> {
                 // Relay-wide capability tracking is independent of any single sub's lock. Run
-                // it first so decideCommandLocked below already sees the block; if it newly
-                // blocked the relay, drop it from the desired set so the pool disconnects.
+                // it first so decideCommandLocked below already sees the block and any filter cap
+                // it learnt; if it newly blocked the relay, drop it from the desired set so the
+                // pool disconnects.
                 val kindsRefusedBefore = relayRefusals.disallowedKinds(relay.url).size
-                val newlyBlocked = relayRefusals.onRefused(relay.url, msg.message)
+                val newlyBlocked = relayRefusals.onRefused(relay.url, msg.message) { inFlightFilterCount(msg.subId, relay.url) }
                 // A kind the relay named as refused can leave a sub with nothing to send there:
                 // the per-sub relay counts are rebuilt, as for a block.
                 val learnedKinds = relayRefusals.disallowedKinds(relay.url).size != kindsRefusedBefore
@@ -434,9 +435,6 @@ class PoolRequests(
                 val cmd =
                     relayState.get(msg.subId)?.let { state ->
                         state.withLock(relay.url) {
-                            // "too many filters" without a cap: the REQ it refused is this one. Learnt
-                            // before the re-decide below, so that sends it narrowed.
-                            state.currentFilters(relay.url)?.let { relayRefusals.onFilterCountRefused(relay.url, msg.message, it.size) }
                             state.onClosed(relay.url)
                             forFilters = state.lastKnownFilterStates(relay.url)
                             recordRefusalIfStructural(state, relay.url, msg.message, state.ownFilters(relay.url, forFilters))
@@ -553,6 +551,12 @@ class PoolRequests(
             state.withLock(url) { state.disconnected(url) }
         }
     }
+
+    /** How many filters [subId]'s REQ on [relay] carried: what a CLOSED of it for too many filters refused. */
+    private fun inFlightFilterCount(
+        subId: String,
+        relay: NormalizedRelayUrl,
+    ): Int? = relayState.get(subId)?.let { state -> state.withLock(relay) { state.currentFilters(relay)?.size } }
 
     /** The filter count of each REQ on [relay] that has had no answer yet: what a NOTICE naming no sub may refuse. */
     private fun unansweredReqSizes(relay: NormalizedRelayUrl): List<Int> {
