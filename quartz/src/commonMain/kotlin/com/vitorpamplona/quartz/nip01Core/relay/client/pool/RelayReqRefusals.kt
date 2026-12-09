@@ -277,12 +277,14 @@ class RelayReqRefusals(
 
     /**
      * [relay] answered [subId]'s oldest unanswered REQ (an EOSE or a CLOSED: a relay answers a sub's
-     * REQs in order). Returns it. An EOSE ([served]) also shows the relay takes that many filters.
+     * REQs in order). Returns it. An EOSE that serves the REQ in flight, of [servedInFlight] filters,
+     * also shows the relay takes that many: the smaller of the two counts, since a REQ closed before
+     * its EOSE leaves its record to be taken by the next REQ's.
      */
     internal fun answerOldest(
         relay: NormalizedRelayUrl,
         subId: String,
-        served: Boolean,
+        servedInFlight: Int? = null,
     ): WrittenReq? {
         val answered =
             ledgerLock.withLock {
@@ -290,22 +292,24 @@ class RelayReqRefusals(
                 val i = queue.indexOfFirst { it.subId == subId }
                 if (i >= 0) queue.removeAt(i) else null
             }
+        val floor = if (answered != null && servedInFlight != null) minOf(answered.size, servedInFlight) else null
         // Read first: on almost every EOSE the floor does not move, and then nothing is written.
-        if (served && answered != null && answered.size > (this.served[relay] ?: 0)) {
-            this.served.merge(relay, answered.size) { old, new -> maxOf(old, new) }
+        if (floor != null && floor > (served[relay] ?: 0)) {
+            served.merge(relay, floor) { old, new -> maxOf(old, new) }
         }
         return answered
     }
 
     /**
-     * [relay] sent the first event for [subId]'s oldest unanswered REQ, which replaced no live sub:
-     * it took that REQ, and a notice is no longer pinned on it. It stays on the ledger for its EOSE.
+     * [relay] sent the first event for [subId]'s REQ in flight, its last one written, which replaced
+     * no live sub: it took that REQ, and a notice is no longer pinned on it. It stays on the ledger
+     * for its EOSE.
      */
     internal fun onStreaming(
         relay: NormalizedRelayUrl,
         subId: String,
     ) = ledgerLock.withLock {
-        unanswered[relay]?.firstOrNull { it.subId == subId && !it.streaming }?.streaming = true
+        unanswered[relay]?.lastOrNull { it.subId == subId }?.streaming = true
     }
 
     /** The largest REQ written to [relay] and not answered, taken off the ledger, with what was left there. */
@@ -371,7 +375,7 @@ class RelayReqRefusals(
         onNotice(relay, message)?.let { return it }
         if (!FILTER_COUNT_REFUSAL.containsMatchIn(message)) return null
         val (refused, considered) = takeLargestUnanswered(relay) ?: return null
-        return guessMaxFilters(relay, message, refused) { "the largest of the REQs without an answer $considered; still due: ${considered.size - 1}" }
+        return guessMaxFilters(relay, message, refused) { "the largest of the REQs without an answer $considered; ${considered.size - 1} other(s) still without an answer" }
     }
 
     /** [relay]'s connection dropped or is starting again: no answer is due for a REQ written on the old one. */

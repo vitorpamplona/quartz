@@ -374,12 +374,17 @@ class PoolRequests(
 
             is EoseMessage -> {
                 var forFilters: List<Filter>? = null
+                val state = relayState.get(msg.subId)
+                // A late EOSE for a sub already gone still answers its REQ.
+                if (state == null) relayRefusals.answerOldest(relay.url, msg.subId)
                 val cmd =
-                    relayState.get(msg.subId)?.let { state ->
+                    state?.let {
                         state.withLock(relay.url) {
+                            // Before deciding the next REQ, which goes on the ledger after this one. An
+                            // EOSE that asks for AUTH may have held matches back: it proves no cap.
+                            val inFlight = state.currentFilters(relay.url)?.size
+                            relayRefusals.answerOldest(relay.url, msg.subId, inFlight.takeUnless { msg.needsAuth() })
                             state.onEose(relay.url)
-                            // Before deciding the next REQ, which goes on the ledger after this one.
-                            relayRefusals.answerOldest(relay.url, msg.subId, served = true)
                             if (msg.needsAuth()) state.onAuthHint(relay.url)
                             forFilters = state.lastKnownFilterStates(relay.url)
                             // Decide (and pre-mark) the resend while still holding the
@@ -437,7 +442,7 @@ class PoolRequests(
                 val kindsRefusedBefore = relayRefusals.disallowedKinds(relay.url).size
                 // The CLOSED answers the sub's oldest REQ without an answer, which a CLOSE and the
                 // sub's next REQ may have replaced since; a second CLOSED for it finds none.
-                val answered = relayRefusals.answerOldest(relay.url, msg.subId, served = false)
+                val answered = relayRefusals.answerOldest(relay.url, msg.subId)
                 val newlyBlocked = relayRefusals.onRefused(relay.url, msg.message, answered)
                 // A kind the relay named as refused can leave a sub with nothing to send there:
                 // the per-sub relay counts are rebuilt, as for a block.

@@ -675,4 +675,54 @@ class PoolRequestsFilterCapTest {
             assertEquals(18, pool.relayRefusals.maxFilters(strfry), "half of 19 is 9, but the relay served 18")
             assertEquals(listOf(18), resent.map { it.filters.size })
         }
+
+    @Test
+    fun anEoseAfterACloseAndReplaceVouchesOnlyForTheSmallerReq() =
+        runTest {
+            val pool = PoolRequests()
+            // The 26 was closed before the relay answered it; its EOSE may never come. The next EOSE
+            // for the sub may be the 16's, so it shows the relay takes 16, not 26.
+            pool.writeThenCloseThenWrite("watch", strfry, first = 26, then = 16)
+            val client = RecordingRelayClient(strfry)
+            pool.receive(client, EoseMessage("watch"))
+            pool.addOrUpdate("other", mapOf(strfry to distinctFilters(18)), null)
+            pool.sendToRelayIfChanged("other", setOf(strfry)) { _, _ -> }
+
+            pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
+
+            assertEquals(16, pool.relayRefusals.maxFilters(strfry), "half of 18 is 9, raised to the 16 the relay served")
+        }
+
+    @Test
+    fun anEoseThatAsksForAuthVouchesForNoCap() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("served", mapOf(strfry to distinctFilters(18)), null)
+            pool.addOrUpdate("watch", mapOf(strfry to distinctFilters(16)), null)
+            sync(pool, strfry)
+            val client = RecordingRelayClient(strfry)
+            pool.receive(client, EoseMessage("served", listOf(EoseMessage.HINT_AUTH)))
+
+            pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
+
+            assertEquals(8, pool.relayRefusals.maxFilters(strfry), "the 18 may have been held back for AUTH, not served")
+        }
+
+    @Test
+    fun aLateEoseForASubThatIsGoneStillAnswersItsReq() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("gone", mapOf(strfry to distinctFilters(26)), null)
+            pool.addOrUpdate("watch", mapOf(strfry to distinctFilters(16)), null)
+            sync(pool, strfry)
+            pool.remove("gone")
+            pool.sendToRelayIfChanged("gone", setOf(strfry)) { relay, cmd -> pool.onSent(relay, cmd) }
+            val client = RecordingRelayClient(strfry)
+            // The relay served the 26 before it saw the CLOSE.
+            pool.receive(client, EoseMessage("gone"))
+
+            pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
+
+            assertEquals(8, pool.relayRefusals.maxFilters(strfry), "the 26 was answered, so the notice refused the 16")
+        }
 }
