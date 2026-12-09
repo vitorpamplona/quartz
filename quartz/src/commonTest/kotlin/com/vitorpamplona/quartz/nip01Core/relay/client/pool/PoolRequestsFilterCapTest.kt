@@ -20,9 +20,11 @@
  */
 package com.vitorpamplona.quartz.nip01Core.relay.client.pool
 
+import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.ClosedMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.EoseMessage
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.EventMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.NoticeMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
@@ -366,6 +368,86 @@ class PoolRequestsFilterCapTest {
             val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
             assertEquals(listOf("big"), resent.map { it.subId })
             assertEquals(20, resent.single().filters.size)
+        }
+
+    private fun event(subId: String) = EventMessage(subId, Event("e", "p", 0, 1, emptyArray(), "", "s"))
+
+    /**
+     * "watch" is LIVE at 16 filters on [url], its filters grow to 26 and that REQ goes out, and an
+     * event of the old live stream arrives before the relay's answer to it: strfry refuses an
+     * oversized REQ before it replaces the subscription, so the old one keeps streaming.
+     */
+    private suspend fun grownWhileLive(
+        url: NormalizedRelayUrl,
+        client: RecordingRelayClient,
+    ): PoolRequests {
+        val pool = PoolRequests()
+        pool.addOrUpdate("watch", mapOf(url to distinctFilters(16)), null)
+        sync(pool, url)
+        pool.receive(client, EoseMessage("watch"))
+        pool.addOrUpdate("watch", mapOf(url to distinctFilters(26)), null)
+        val grown = mutableListOf<Command>()
+        pool.sendToRelayIfChanged("watch", setOf(url)) { _, cmd -> grown.add(cmd) }
+        assertEquals(
+            26,
+            grown
+                .filterIsInstance<ReqCmd>()
+                .single()
+                .filters.size,
+        )
+        pool.receive(client, event("watch"))
+        return pool
+    }
+
+    @Test
+    fun anEventOfTheOldLiveStreamDoesNotHideARefusalByNotice() =
+        runTest {
+            val client = RecordingRelayClient(strfry)
+            val pool = grownWhileLive(strfry, client)
+
+            val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
+            assertEquals(20, pool.relayRefusals.maxFilters(strfry))
+            assertEquals(listOf("watch"), resent.map { it.subId })
+            assertEquals(20, resent.single().filters.size)
+        }
+
+    @Test
+    fun anEventOfTheOldLiveStreamDoesNotHideARefusalByClosed() =
+        runTest {
+            val client = RecordingRelayClient(strfry)
+            val pool = grownWhileLive(strfry, client)
+
+            val resent = pool.receive(client, ClosedMessage("watch", "bad req: arr too big"))
+            assertEquals(20, pool.relayRefusals.maxFilters(strfry), "26 refused: more than 20, so 20")
+            assertEquals(20, resent.single().filters.size)
+        }
+
+    @Test
+    fun aStatedCapByNoticeResendsAReqThatReplacedALiveSub() =
+        runTest {
+            val buzz = NormalizedRelayUrl("wss://ws.communities.buzz.xyz/")
+            val client = RecordingRelayClient(buzz)
+            val pool = grownWhileLive(buzz, client)
+
+            val resent = pool.receive(client, NoticeMessage("invalid message: Invalid message format: REQ contains 26 filters, maximum is 20"))
+            assertEquals(listOf("watch"), resent.map { it.subId })
+            assertEquals(20, resent.single().filters.size)
+        }
+
+    /** A sub that was never live and got an event has been answered: neither counted nor re-sent. */
+    @Test
+    fun aReqAnsweredWithAnEventIsNotTakenForTheRefusedOne() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("answered", mapOf(strfry to distinctFilters(60)), null)
+            pool.addOrUpdate("refused", mapOf(strfry to distinctFilters(18)), null)
+            sync(pool, strfry)
+            val client = RecordingRelayClient(strfry)
+            pool.receive(client, event("answered"))
+
+            val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
+            assertEquals(9, pool.relayRefusals.maxFilters(strfry), "guessed from the 18, the only REQ without an answer")
+            assertEquals(listOf("refused"), resent.map { it.subId })
         }
 
     @Test

@@ -266,7 +266,8 @@ class RelayReqRefusals(
      * [onNotice], plus the NOTICE that says a REQ had too many filters but not how many may go
      * (strfry before 1.1.0: `ERROR: bad req: arr too big`). It names no subscription either, so
      * the REQ it refused is taken to be the largest of [unanswered], the filter counts of the
-     * REQs on [relay] still waiting for an answer: a relay that refuses n filters refuses more.
+     * REQs on [relay] it may still refuse (no answer yet, or only events while the sub each one
+     * replaced was live): a relay that refuses n filters refuses more.
      * Asked only for such a notice.
      *
      * Every oversized REQ draws its own notice. When one lowers the cap, every REQ over it is sent

@@ -209,6 +209,17 @@ class RequestSubscriptionState<T : Any> {
 
     fun currentState(reference: T) = peek(reference)?.status
 
+    /**
+     * True while the relay may still refuse the REQ in flight on [reference]: nothing came back for
+     * it yet, or only events, when it replaced a LIVE sub. A relay that refuses a REQ before
+     * replacing the subscription (strfry) keeps streaming the old one, so those events may not be
+     * an answer to this REQ at all.
+     */
+    internal fun mayStillBeRefused(reference: T): Boolean {
+        val state = peek(reference) ?: return false
+        return state.status == ReqSubStatus.SENT || (state.status == ReqSubStatus.QUERYING_PAST && state.liveBefore)
+    }
+
     /** True when an event arriving now is a live one: the sub is LIVE, or still streams the LIVE REQ a held one will replace. */
     fun isLive(reference: T): Boolean {
         val state = peek(reference) ?: return false

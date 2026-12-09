@@ -397,17 +397,17 @@ class PoolRequests(
                 // maximum is 10"; strfry: "bad req: arr too big", no cap) never says WHICH sub it
                 // dropped, and that sub would wait for an EOSE forever. Once the cap is known, every
                 // sub whose last REQ on this relay went over it is treated as closed and re-decided,
-                // which now narrows it under the cap. A sub the relay already answered (an event or
-                // an EOSE) was not refused, and a cap guessed from another REQ must not trim it: it
-                // is narrowed at its next change.
+                // which now narrows it under the cap. A sub the relay has answered (an EOSE, or an
+                // event of a REQ that replaced no live sub) was not refused, and a cap guessed from
+                // another REQ must not trim it: it is narrowed at its next change. A CLOSED sub keeps
+                // its filters and is sent again narrowed.
                 val cap = relayRefusals.onNotice(relay.url, msg.message) { unansweredReqSizes(relay.url) } ?: return
                 relayState.forEach { subId, state ->
                     val cmd =
                         state.withLock(relay.url) {
                             val sent = state.currentFilters(relay.url)
-                            val status = state.currentState(relay.url)
-                            val answered = status == ReqSubStatus.LIVE || status == ReqSubStatus.QUERYING_PAST
-                            if (sent != null && sent.size > cap && !answered) {
+                            val refusable = state.currentState(relay.url) == ReqSubStatus.CLOSED || state.mayStillBeRefused(relay.url)
+                            if (sent != null && sent.size > cap && refusable) {
                                 state.onClosed(relay.url)
                                 decideCommandLocked(state, subId, relay.url)
                             } else {
@@ -558,7 +558,7 @@ class PoolRequests(
 
     /**
      * How many filters [subId]'s REQ on [relay] carried: what a CLOSED of it for too many filters
-     * refused. Null unless that REQ still waits for its answer: a second CLOSED for a sub already
+     * refused. Null unless the relay may still refuse that REQ: a second CLOSED for a sub already
      * closed refused nothing new.
      */
     private fun inFlightFilterCount(
@@ -567,16 +567,16 @@ class PoolRequests(
     ): Int? =
         relayState.get(subId)?.let { state ->
             state.withLock(relay) {
-                if (state.currentState(relay) == ReqSubStatus.SENT) state.currentFilters(relay)?.size else null
+                if (state.mayStillBeRefused(relay)) state.currentFilters(relay)?.size else null
             }
         }
 
-    /** The filter count of each REQ on [relay] that has had no answer yet: what a NOTICE naming no sub may refuse. */
+    /** The filter count of each REQ on [relay] the relay may still refuse: what a NOTICE naming no sub may refuse. */
     private fun unansweredReqSizes(relay: NormalizedRelayUrl): List<Int> {
         val sizes = mutableListOf<Int>()
         relayState.forEach { _, state ->
             state.withLock(relay) {
-                if (state.currentState(relay) == ReqSubStatus.SENT) state.currentFilters(relay)?.let { sizes.add(it.size) }
+                if (state.mayStillBeRefused(relay)) state.currentFilters(relay)?.let { sizes.add(it.size) }
             }
         }
         return sizes
