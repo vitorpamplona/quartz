@@ -243,11 +243,32 @@ class RelayReqRefusals(
         override fun toString() = if (streaming) "$subId:$size(streaming)" else "$subId:$size"
     }
 
-    // Per relay, the REQs written on this connection and not answered yet, oldest first. A NOTICE
-    // that refuses one names no sub, and by the time it lands the sub may have written another REQ
-    // (after a CLOSE, the next one goes at once), so what is in flight now is not what it refused.
-    private val ledgerLock = PlatformLock()
-    private val unanswered = HashMap<NormalizedRelayUrl, ArrayDeque<WrittenReq>>()
+    /**
+     * One relay's REQs written on this connection and not answered yet, oldest first. A NOTICE that
+     * refuses one names no sub, and by the time it lands the sub may have written another REQ (after
+     * a CLOSE, the next one goes at once), so what is in flight now is not what it refused.
+     *
+     * Each relay has its own lock, so two relays' readers never wait on each other (the pool's sub
+     * states are striped for the same reason: `quartz/plans/2026-08-03-poolrequests-lock-contention.md`).
+     * A relay's ledger is never removed, only emptied, so its lock's identity is stable for the
+     * session. The pool calls in with a sub's stripe held, and a ledger's lock is held only for its
+     * own list operations and never takes a stripe: the order is always stripe, then ledger.
+     */
+    private class Ledger {
+        val lock = PlatformLock()
+        val queue = ArrayDeque<WrittenReq>()
+    }
+
+    private val ledgers = ConcurrentMap<NormalizedRelayUrl, Ledger>()
+
+    /** Runs [block] on [relay]'s ledger under its lock, or returns null when nothing was ever written there. */
+    private inline fun <R> withLedger(
+        relay: NormalizedRelayUrl,
+        block: (ArrayDeque<WrittenReq>) -> R,
+    ): R? {
+        val ledger = ledgers[relay] ?: return null
+        return ledger.lock.withLock { block(ledger.queue) }
+    }
 
     /**
      * [subId]'s REQ of [size] filters is being written to [relay]. Called where the pool marks it in
@@ -257,11 +278,13 @@ class RelayReqRefusals(
         relay: NormalizedRelayUrl,
         subId: String,
         size: Int,
-    ) = ledgerLock.withLock {
-        val queue = unanswered.getOrPut(relay) { ArrayDeque() }
-        queue.addLast(WrittenReq(subId, size))
-        // Only REQs closed before their answer stay unanswered; never let them pile up.
-        if (queue.size > MAX_UNANSWERED) queue.removeFirst()
+    ) {
+        val ledger = ledgers.getOrPut(relay) { Ledger() }
+        ledger.lock.withLock {
+            ledger.queue.addLast(WrittenReq(subId, size))
+            // Only REQs closed before their answer stay unanswered; never let them pile up.
+            if (ledger.queue.size > MAX_UNANSWERED) ledger.queue.removeFirst()
+        }
     }
 
     /** The REQ of [size] filters marked for [subId] on [relay] is held by a back-off: it was not written. */
@@ -269,10 +292,11 @@ class RelayReqRefusals(
         relay: NormalizedRelayUrl,
         subId: String,
         size: Int,
-    ) = ledgerLock.withLock {
-        val queue = unanswered[relay] ?: return@withLock
-        val i = queue.indexOfLast { it.subId == subId && it.size == size }
-        if (i >= 0) queue.removeAt(i)
+    ) {
+        withLedger(relay) { queue ->
+            val i = queue.indexOfLast { it.subId == subId && it.size == size }
+            if (i >= 0) queue.removeAt(i)
+        }
     }
 
     /**
@@ -287,8 +311,7 @@ class RelayReqRefusals(
         servedInFlight: Int? = null,
     ): WrittenReq? {
         val answered =
-            ledgerLock.withLock {
-                val queue = unanswered[relay] ?: return@withLock null
+            withLedger(relay) { queue ->
                 val i = queue.indexOfFirst { it.subId == subId }
                 if (i >= 0) queue.removeAt(i) else null
             }
@@ -308,15 +331,14 @@ class RelayReqRefusals(
     internal fun onStreaming(
         relay: NormalizedRelayUrl,
         subId: String,
-    ) = ledgerLock.withLock {
-        unanswered[relay]?.lastOrNull { it.subId == subId }?.streaming = true
+    ) {
+        withLedger(relay) { queue -> queue.lastOrNull { it.subId == subId }?.streaming = true }
     }
 
     /** The largest REQ written to [relay] and not answered, taken off the ledger, with what was left there. */
     private fun takeLargestUnanswered(relay: NormalizedRelayUrl): Pair<WrittenReq, List<WrittenReq>>? =
-        ledgerLock.withLock {
-            val queue = unanswered[relay] ?: return@withLock null
-            val largest = queue.filter { !it.streaming }.maxByOrNull { it.size } ?: return@withLock null
+        withLedger(relay) { queue ->
+            val largest = queue.filter { !it.streaming }.maxByOrNull { it.size } ?: return@withLedger null
             val considered = queue.toList()
             queue.remove(largest)
             largest to considered
@@ -380,7 +402,7 @@ class RelayReqRefusals(
 
     /** [relay]'s connection dropped or is starting again: no answer is due for a REQ written on the old one. */
     internal fun onDisconnected(relay: NormalizedRelayUrl) {
-        ledgerLock.withLock { unanswered.remove(relay) }
+        withLedger(relay) { queue -> queue.clear() }
     }
 
     /**

@@ -725,4 +725,21 @@ class PoolRequestsFilterCapTest {
 
             assertEquals(8, pool.relayRefusals.maxFilters(strfry), "the 26 was answered, so the notice refused the 16")
         }
+
+    @Test
+    fun eachRelayHasItsOwnLedger() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("a", mapOf(strfry to distinctFilters(16)), null)
+            pool.addOrUpdate("b", mapOf(other to distinctFilters(18)), null)
+            sync(pool, strfry)
+            sync(pool, other)
+
+            pool.receive(RecordingRelayClient(strfry), NoticeMessage("ERROR: bad req: arr too big"))
+            assertEquals(8, pool.relayRefusals.maxFilters(strfry), "half of this relay's 16, not of the other relay's 18")
+            assertNull(pool.relayRefusals.maxFilters(other))
+
+            pool.receive(RecordingRelayClient(other), NoticeMessage("ERROR: bad req: arr too big"))
+            assertEquals(9, pool.relayRefusals.maxFilters(other), "its 18 is still on its own ledger")
+        }
 }
