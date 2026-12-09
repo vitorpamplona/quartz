@@ -300,6 +300,7 @@ class PoolRequests(
      * When a connecting, updates the state of all subs
      */
     fun onConnecting(url: NormalizedRelayUrl) {
+        relayRefusals.onDisconnected(url)
         // Change states to connecting. One sub's lock at a time.
         relayState.forEach { subId, state ->
             state.withLock(url) { state.connecting(url) }
@@ -353,7 +354,12 @@ class PoolRequests(
                 var forFilters: List<Filter>? = null
                 relayState.get(msg.subId)?.let { state ->
                     state.withLock(relay.url) {
+                        val wasInFlight = state.currentState(relay.url) == ReqSubStatus.SENT
                         state.onNewEvent(relay.url)
+                        // The first event of a REQ that replaced no live sub: the relay took it.
+                        if (wasInFlight && state.currentState(relay.url) == ReqSubStatus.QUERYING_PAST && !state.mayStillBeRefused(relay.url)) {
+                            relayRefusals.onStreaming(relay.url, msg.subId)
+                        }
                         isLive = state.isLive(relay.url)
                         forFilters = state.lastKnownFilterStates(relay.url)
                     }
@@ -372,6 +378,8 @@ class PoolRequests(
                     relayState.get(msg.subId)?.let { state ->
                         state.withLock(relay.url) {
                             state.onEose(relay.url)
+                            // Before deciding the next REQ, which goes on the ledger after this one.
+                            relayRefusals.answerOldest(relay.url, msg.subId, served = true)
                             if (msg.needsAuth()) state.onAuthHint(relay.url)
                             forFilters = state.lastKnownFilterStates(relay.url)
                             // Decide (and pre-mark) the resend while still holding the
@@ -400,8 +408,9 @@ class PoolRequests(
                 // which now narrows it under the cap. A sub the relay has answered (an EOSE, or an
                 // event of a REQ that replaced no live sub) was not refused, and a cap guessed from
                 // another REQ must not trim it: it is narrowed at its next change. A CLOSED sub keeps
-                // its filters and is sent again narrowed.
-                val cap = relayRefusals.onNotice(relay.url, msg.message) { unansweredReqSizes(relay.url) } ?: return
+                // its filters and is sent again narrowed. A notice that names no cap is pinned on the
+                // REQs written and not answered, not on what is in flight now ([RelayReqRefusals.learnFromNotice]).
+                val cap = relayRefusals.learnFromNotice(relay.url, msg.message) ?: return
                 relayState.forEach { subId, state ->
                     val cmd =
                         state.withLock(relay.url) {
@@ -426,7 +435,10 @@ class PoolRequests(
                 // it learnt; if it newly blocked the relay, drop it from the desired set so the
                 // pool disconnects.
                 val kindsRefusedBefore = relayRefusals.disallowedKinds(relay.url).size
-                val newlyBlocked = relayRefusals.onRefused(relay.url, msg.message) { inFlightFilterCount(msg.subId, relay.url) }
+                // The CLOSED answers the sub's oldest REQ without an answer, which a CLOSE and the
+                // sub's next REQ may have replaced since; a second CLOSED for it finds none.
+                val answered = relayRefusals.answerOldest(relay.url, msg.subId, served = false)
+                val newlyBlocked = relayRefusals.onRefused(relay.url, msg.message, answered)
                 // A kind the relay named as refused can leave a sub with nothing to send there:
                 // the per-sub relay counts are rebuilt, as for a block.
                 val learnedKinds = relayRefusals.disallowedKinds(relay.url).size != kindsRefusedBefore
@@ -510,6 +522,8 @@ class PoolRequests(
         relayState.get(held.subId)?.let { state ->
             state.withLock(relay) { state.onHeld(relay, held.filters) }
         }
+        // Not written: the relay cannot refuse it.
+        relayRefusals.onReqHeld(relay, held.subId, held.filters.size)
     }
 
     /**
@@ -542,6 +556,7 @@ class PoolRequests(
             val heldFor = state.ownFilters(relay, held.filters) ?: held.filters
             val filters = if (desired.isNullOrEmpty() || !FiltersChanged.needsToResendRequest(heldFor, desired)) held.filters else desired
             state.onWriting(relay, filters)
+            relayRefusals.onReqWritten(relay, held.subId, filters.size)
             if (filters === held.filters) held else ReqCmd(held.subId, filters)
         }
     }
@@ -554,32 +569,6 @@ class PoolRequests(
         relayState.forEach { subId, state ->
             state.withLock(url) { state.disconnected(url) }
         }
-    }
-
-    /**
-     * How many filters [subId]'s REQ on [relay] carried: what a CLOSED of it for too many filters
-     * refused. Null unless the relay may still refuse that REQ: a second CLOSED for a sub already
-     * closed refused nothing new.
-     */
-    private fun inFlightFilterCount(
-        subId: String,
-        relay: NormalizedRelayUrl,
-    ): Int? =
-        relayState.get(subId)?.let { state ->
-            state.withLock(relay) {
-                if (state.mayStillBeRefused(relay)) state.currentFilters(relay)?.size else null
-            }
-        }
-
-    /** The filter count of each REQ on [relay] the relay may still refuse: what a NOTICE naming no sub may refuse. */
-    private fun unansweredReqSizes(relay: NormalizedRelayUrl): List<Int> {
-        val sizes = mutableListOf<Int>()
-        relayState.forEach { _, state ->
-            state.withLock(relay) {
-                if (state.mayStillBeRefused(relay)) state.currentFilters(relay)?.let { sizes.add(it.size) }
-            }
-        }
-        return sizes
     }
 
     fun syncState(
@@ -620,6 +609,7 @@ class PoolRequests(
                                 false
                             } else {
                                 state.onOpenReq(relay, filters, standsFor = own.takeIf { filters !== own })
+                                relayRefusals.onReqWritten(relay, subId, filters.size)
                                 true
                             }
                         }
@@ -665,6 +655,7 @@ class PoolRequests(
                                 false
                             } else {
                                 state.onOpenReq(relay, filters, standsFor = own.takeIf { filters !== own })
+                                relayRefusals.onReqWritten(relay, subId, filters.size)
                                 true
                             }
                         }
@@ -821,6 +812,7 @@ class PoolRequests(
                 } else {
                     // Pre-mark SENT + filters so a concurrent decider skips.
                     state.onOpenReq(relay, newFilters)
+                    relayRefusals.onReqWritten(relay, subId, newFilters.size)
                     ReqCmd(subId, newFilters)
                 }
             }

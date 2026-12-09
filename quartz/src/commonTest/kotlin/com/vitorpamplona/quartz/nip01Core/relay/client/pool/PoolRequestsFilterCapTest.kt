@@ -354,7 +354,10 @@ class PoolRequestsFilterCapTest {
             assertEquals(setOf("big", "medium"), resent.map { it.subId }.toSet())
         }
 
-    /** A sub the relay answered was not refused: a cap guessed from another REQ must not trim it. */
+    /**
+     * A sub the relay answered was not refused: a cap guessed from another REQ must not trim it. It
+     * cannot go under it either: the relay served 30, so the 49 it refused brings the cap to 30.
+     */
     @Test
     fun aGuessedCapLeavesASubTheRelayAnsweredAlone() =
         runTest {
@@ -367,7 +370,8 @@ class PoolRequestsFilterCapTest {
 
             val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
             assertEquals(listOf("big"), resent.map { it.subId })
-            assertEquals(20, resent.single().filters.size)
+            assertEquals(30, resent.single().filters.size)
+            assertEquals(30, pool.relayRefusals.maxFilters(strfry))
         }
 
     private fun event(subId: String) = EventMessage(subId, Event("e", "p", 0, 1, emptyArray(), "", "s"))
@@ -555,5 +559,120 @@ class PoolRequestsFilterCapTest {
 
             assertNull(pool.relayRefusals.maxFilters(relay))
             assertNull(pool.relayRefusals.maxFilters(strfry))
+        }
+
+    // A NOTICE names no REQ. It is pinned on the REQs written to the relay and not answered yet,
+    // including one the sub has since replaced, never on whatever happens to be in flight when it
+    // lands: relay.nostrdvm.com (strfry, 20 filters) was given a cap of 8 that way.
+
+    /** Writes a REQ of [first] filters for [subId] on [url], closes the sub as an empty screen does, then writes one of [then]. */
+    private fun PoolRequests.writeThenCloseThenWrite(
+        subId: String,
+        url: NormalizedRelayUrl,
+        first: Int,
+        then: Int,
+    ) {
+        addOrUpdate(subId, mapOf(url to distinctFilters(first)), null)
+        sync(this, url)
+        // The reply watcher has nothing on screen for a moment: its filters go to null, the sub is
+        // removed and the pool sends CLOSE, while the relay has not answered the REQ yet.
+        remove(subId)
+        sendToRelayIfChanged(subId, setOf(url)) { relay, cmd -> onSent(relay, cmd) }
+        // The next pass subscribes again, and the REQ goes out at once: nothing is in flight for it.
+        addOrUpdate(subId, mapOf(url to distinctFilters(then)), null)
+        val reopened = mutableListOf<Command>()
+        sendToRelayIfChanged(subId, setOf(url)) { _, cmd -> reopened.add(cmd) }
+        assertEquals(listOf(then), reopened.filterIsInstance<ReqCmd>().map { it.filters.size })
+    }
+
+    @Test
+    fun aNoticeForAReqClosedAndReplacedIsPinnedOnTheReqItRefused() =
+        runTest {
+            val pool = PoolRequests()
+            pool.writeThenCloseThenWrite("watch", strfry, first = 26, then = 16)
+
+            val resent = pool.receive(RecordingRelayClient(strfry), NoticeMessage("ERROR: bad req: arr too big"))
+
+            assertEquals(20, pool.relayRefusals.maxFilters(strfry), "the 26 was refused, not the 16 written after it")
+            assertTrue(resent.isEmpty(), "the 16 is under the cap and its answer is still to come")
+        }
+
+    @Test
+    fun aNoticeForAReqOfARelayThatLeftAndCameBackIsPinnedOnTheReqItRefused() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("watch", mapOf(strfry to distinctFilters(26), other to distinctFilters(2)), null)
+            sync(pool, strfry)
+            // The relay drops out of the sub's relays, then comes back with fewer filters.
+            pool.addOrUpdate("watch", mapOf(other to distinctFilters(2)), null)
+            pool.sendToRelayIfChanged("watch", setOf(strfry)) { relay, cmd -> pool.onSent(relay, cmd) }
+            pool.addOrUpdate("watch", mapOf(strfry to distinctFilters(16), other to distinctFilters(2)), null)
+            val reopened = mutableListOf<Command>()
+            pool.sendToRelayIfChanged("watch", setOf(strfry)) { _, cmd -> reopened.add(cmd) }
+            assertEquals(listOf(16), reopened.filterIsInstance<ReqCmd>().map { it.filters.size })
+
+            val resent = pool.receive(RecordingRelayClient(strfry), NoticeMessage("ERROR: bad req: arr too big"))
+
+            assertEquals(20, pool.relayRefusals.maxFilters(strfry))
+            assertTrue(resent.isEmpty())
+        }
+
+    @Test
+    fun aClosedForAReqClosedAndReplacedIsPinnedOnTheReqItRefused() =
+        runTest {
+            val pool = PoolRequests()
+            pool.writeThenCloseThenWrite("watch", strfry, first = 26, then = 16)
+
+            // strfry from 1.1.0 names the sub. Relays answer a sub's REQs in order: this is the 26's.
+            pool.receive(RecordingRelayClient(strfry), ClosedMessage("watch", "bad req: arr too big"))
+
+            assertEquals(20, pool.relayRefusals.maxFilters(strfry), "the CLOSED answers the oldest REQ still owed an answer")
+        }
+
+    @Test
+    fun aHeldReqIsNotTakenForTheRefusedOne() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("watch", mapOf(strfry to distinctFilters(16)), null)
+            // A relay's back-off gate holds the REQ instead of writing it: the relay cannot refuse it.
+            pool.onHeld(strfry, sync(pool, strfry).single())
+
+            pool.receive(RecordingRelayClient(strfry), NoticeMessage("ERROR: bad req: arr too big"))
+
+            assertNull(pool.relayRefusals.maxFilters(strfry))
+        }
+
+    @Test
+    fun aRefusalOfNoMoreThanTheRelayServedTeachesNothing() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("served", mapOf(strfry to distinctFilters(18)), null)
+            pool.addOrUpdate("watch", mapOf(strfry to distinctFilters(16)), null)
+            sync(pool, strfry)
+            val client = RecordingRelayClient(strfry)
+            pool.receive(client, EoseMessage("served"))
+
+            // Whatever it refused (a COUNT, a frame the pool does not hold), it was not the 16:
+            // the relay has served 18.
+            val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
+
+            assertNull(pool.relayRefusals.maxFilters(strfry))
+            assertTrue(resent.isEmpty())
+        }
+
+    @Test
+    fun aGuessNeverGoesUnderWhatTheRelayServed() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("served", mapOf(strfry to distinctFilters(18)), null)
+            pool.addOrUpdate("watch", mapOf(strfry to distinctFilters(19)), null)
+            sync(pool, strfry)
+            val client = RecordingRelayClient(strfry)
+            pool.receive(client, EoseMessage("served"))
+
+            val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
+
+            assertEquals(18, pool.relayRefusals.maxFilters(strfry), "half of 19 is 9, but the relay served 18")
+            assertEquals(listOf(18), resent.map { it.filters.size })
         }
 }

@@ -24,6 +24,8 @@ import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.concurrent.ConcurrentMap
+import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
+import com.vitorpamplona.quartz.utils.concurrent.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -55,7 +57,8 @@ import kotlinx.coroutines.flow.update
  * to leave out: the kinds a relay does not serve ([disallowedKinds]), and the most filters it
  * takes in one REQ ([maxFilters]). The cap is the one a refusal states, or, from a refusal
  * that only says there were too many (strfry's `bad req: arr too big`), a guess made from how
- * many filters the refused REQ carried ([onRefused], [onNotice]). [narrow] applies both.
+ * many filters the refused REQ carried ([onRefused], [learnFromNotice]), never under the largest
+ * REQ the relay has served. [narrow] applies both.
  *
  * A relay is only blocked after [threshold] matching refusals, so a single fluke never
  * silences it. The block is session-scoped (the lifetime of the owning
@@ -107,21 +110,21 @@ class RelayReqRefusals(
     fun onRefused(
         relay: NormalizedRelayUrl,
         reason: String,
-    ): Boolean = onRefused(relay, reason) { null }
+    ): Boolean = onRefused(relay, reason, null)
 
     /**
-     * [onRefused] for a CLOSED, which names its subscription: [refusedFilterCount] gives how many
-     * filters that subscription's REQ carried, asked only when [reason] refuses the REQ for having
-     * too many without saying how many may go (`unsupported: too many filters`, strfry's
-     * `bad req: arr too big`). The cap is then guessed from that count.
+     * [onRefused] for a CLOSED, which names its subscription: [refused] is the REQ it answers, that
+     * sub's oldest one without an answer ([answerOldest]). When [reason] refuses it for having too
+     * many filters without saying how many may go (`unsupported: too many filters`, strfry's
+     * `bad req: arr too big`), the cap is guessed from its size.
      */
     internal fun onRefused(
         relay: NormalizedRelayUrl,
         reason: String,
-        refusedFilterCount: () -> Int?,
+        refused: WrittenReq?,
     ): Boolean {
         learnDisallowedKinds(relay, reason)
-        learnMaxFilters(relay, reason, refusedFilterCount)
+        learnMaxFilters(relay, reason, refused)
         val candidate = classify(reason) ?: return false
         // NO_READS is the strictest verdict; once reached, nothing softens it.
         if (blocked[relay] == Policy.NO_READS) return false
@@ -222,22 +225,109 @@ class RelayReqRefusals(
     private val trimWarned = ConcurrentMap<String, Unit>()
 
     // The most filters a relay accepts in one REQ: the cap a refusal stated ([parseMaxFilters]), or
-    // one guessed from the size of a REQ refused for "too many filters" ([guessMaxFilters]).
+    // one guessed from the size of a REQ refused for "too many filters" ([guessMaxFilters]), never
+    // under the largest REQ it served ([served]).
     private val maxFilters = ConcurrentMap<NormalizedRelayUrl, Int>()
 
-    // Per relay, the numberless NOTICEs still due for REQs that a lowered cap already replaced.
-    private val noticesOwed = ConcurrentMap<NormalizedRelayUrl, Int>()
+    // Per relay, the largest REQ it answered with an EOSE: it takes at least that many filters.
+    private val served = ConcurrentMap<NormalizedRelayUrl, Int>()
+
+    /** A REQ written to a relay: [subId]'s, of [size] filters. */
+    internal class WrittenReq(
+        val subId: String,
+        val size: Int,
+    ) {
+        // The relay sent events for it: it took the REQ, though its EOSE is still to come.
+        var streaming = false
+
+        override fun toString() = if (streaming) "$subId:$size(streaming)" else "$subId:$size"
+    }
+
+    // Per relay, the REQs written on this connection and not answered yet, oldest first. A NOTICE
+    // that refuses one names no sub, and by the time it lands the sub may have written another REQ
+    // (after a CLOSE, the next one goes at once), so what is in flight now is not what it refused.
+    private val ledgerLock = PlatformLock()
+    private val unanswered = HashMap<NormalizedRelayUrl, ArrayDeque<WrittenReq>>()
+
+    /**
+     * [subId]'s REQ of [size] filters is being written to [relay]. Called where the pool marks it in
+     * flight, before the frame leaves, so its answer cannot come first.
+     */
+    internal fun onReqWritten(
+        relay: NormalizedRelayUrl,
+        subId: String,
+        size: Int,
+    ) = ledgerLock.withLock {
+        val queue = unanswered.getOrPut(relay) { ArrayDeque() }
+        queue.addLast(WrittenReq(subId, size))
+        // Only REQs closed before their answer stay unanswered; never let them pile up.
+        if (queue.size > MAX_UNANSWERED) queue.removeFirst()
+    }
+
+    /** The REQ of [size] filters marked for [subId] on [relay] is held by a back-off: it was not written. */
+    internal fun onReqHeld(
+        relay: NormalizedRelayUrl,
+        subId: String,
+        size: Int,
+    ) = ledgerLock.withLock {
+        val queue = unanswered[relay] ?: return@withLock
+        val i = queue.indexOfLast { it.subId == subId && it.size == size }
+        if (i >= 0) queue.removeAt(i)
+    }
+
+    /**
+     * [relay] answered [subId]'s oldest unanswered REQ (an EOSE or a CLOSED: a relay answers a sub's
+     * REQs in order). Returns it. An EOSE ([served]) also shows the relay takes that many filters.
+     */
+    internal fun answerOldest(
+        relay: NormalizedRelayUrl,
+        subId: String,
+        served: Boolean,
+    ): WrittenReq? {
+        val answered =
+            ledgerLock.withLock {
+                val queue = unanswered[relay] ?: return@withLock null
+                val i = queue.indexOfFirst { it.subId == subId }
+                if (i >= 0) queue.removeAt(i) else null
+            }
+        // Read first: on almost every EOSE the floor does not move, and then nothing is written.
+        if (served && answered != null && answered.size > (this.served[relay] ?: 0)) {
+            this.served.merge(relay, answered.size) { old, new -> maxOf(old, new) }
+        }
+        return answered
+    }
+
+    /**
+     * [relay] sent the first event for [subId]'s oldest unanswered REQ, which replaced no live sub:
+     * it took that REQ, and a notice is no longer pinned on it. It stays on the ledger for its EOSE.
+     */
+    internal fun onStreaming(
+        relay: NormalizedRelayUrl,
+        subId: String,
+    ) = ledgerLock.withLock {
+        unanswered[relay]?.firstOrNull { it.subId == subId && !it.streaming }?.streaming = true
+    }
+
+    /** The largest REQ written to [relay] and not answered, taken off the ledger, with what was left there. */
+    private fun takeLargestUnanswered(relay: NormalizedRelayUrl): Pair<WrittenReq, List<WrittenReq>>? =
+        ledgerLock.withLock {
+            val queue = unanswered[relay] ?: return@withLock null
+            val largest = queue.filter { !it.streaming }.maxByOrNull { it.size } ?: return@withLock null
+            val considered = queue.toList()
+            queue.remove(largest)
+            largest to considered
+        }
 
     private fun learnMaxFilters(
         relay: NormalizedRelayUrl,
         reason: String,
-        refusedFilterCount: () -> Int?,
+        refused: WrittenReq?,
     ) {
         val stated = parseMaxFilters(reason)
         if (stated != null) {
             lowerMaxFilters(relay, stated)
-        } else if (FILTER_COUNT_REFUSAL.containsMatchIn(reason)) {
-            refusedFilterCount()?.let { guessMaxFilters(relay, it) }
+        } else if (refused != null && FILTER_COUNT_REFUSAL.containsMatchIn(reason)) {
+            guessMaxFilters(relay, reason, refused) { "the CLOSED answers $refused, the oldest REQ of ${refused.subId} without an answer" }
         }
     }
 
@@ -264,56 +354,58 @@ class RelayReqRefusals(
 
     /**
      * [onNotice], plus the NOTICE that says a REQ had too many filters but not how many may go
-     * (strfry before 1.1.0: `ERROR: bad req: arr too big`). It names no subscription either, so
-     * the REQ it refused is taken to be the largest of [unanswered], the filter counts of the
-     * REQs on [relay] it may still refuse (no answer yet, or only events while the sub each one
-     * replaced was live): a relay that refuses n filters refuses more.
-     * Asked only for such a notice.
-     *
-     * Every oversized REQ draws its own notice. When one lowers the cap, every REQ over it is sent
-     * again, and the notices still due for the REQs they replaced would each lower it again: so
-     * those are counted, and each pays one off before a notice may lower the cap once more.
+     * (strfry before 1.1.0: `ERROR: bad req: arr too big`). It names no subscription either, so it
+     * is pinned on the largest REQ written to [relay] and not answered yet: a relay that refuses n
+     * filters refuses more, so if any of them was refused, that one was. It may have been replaced
+     * since (a CLOSE, then the sub's next REQ at once), which is why the REQs in flight now are not
+     * the candidates. The notice answers it: every oversized REQ draws its own notice, and the
+     * notices still due for REQs a lowered cap replaced each take their own REQ, so they never
+     * lower the cap twice.
      *
      * Returns the cap when this notice taught one, as [onNotice] does.
      */
-    internal fun onNotice(
+    internal fun learnFromNotice(
         relay: NormalizedRelayUrl,
         message: String,
-        unanswered: () -> List<Int>,
     ): Int? {
         onNotice(relay, message)?.let { return it }
         if (!FILTER_COUNT_REFUSAL.containsMatchIn(message)) return null
-        // Not atomic, and need not be: a relay's notices come one at a time from its socket reader.
-        val owed = noticesOwed[relay] ?: 0
-        if (owed > 0) {
-            noticesOwed[relay] = owed - 1
-            return null
-        }
-        val sizes = unanswered()
-        val cap = guessMaxFilters(relay, sizes.maxOrNull() ?: return null) ?: return null
-        val replaced = sizes.count { it > cap }
-        if (replaced > 1) noticesOwed[relay] = replaced - 1
-        return cap
+        val (refused, considered) = takeLargestUnanswered(relay) ?: return null
+        return guessMaxFilters(relay, message, refused) { "the largest of the REQs without an answer $considered; still due: ${considered.size - 1}" }
     }
 
-    /** [relay]'s connection dropped: no notice is due for a REQ sent on it any more. */
+    /** [relay]'s connection dropped or is starting again: no answer is due for a REQ written on the old one. */
     internal fun onDisconnected(relay: NormalizedRelayUrl) {
-        noticesOwed.remove(relay)
+        ledgerLock.withLock { unanswered.remove(relay) }
     }
 
     /**
-     * Lowers [relay]'s cap after it refused [refusedCount] filters without saying how many it
-     * takes: to [FIRST_GUESS] from above it, else to half. Returns the cap when it went down.
+     * Lowers [relay]'s cap after it refused [refused] for its number of filters without saying how
+     * many it takes: to [FIRST_GUESS] from above it, else to half, and never under the largest REQ
+     * the relay served. A refusal of no more than that teaches nothing: the relay refused something
+     * else. Returns the cap when it went down.
      */
     private fun guessMaxFilters(
         relay: NormalizedRelayUrl,
-        refusedCount: Int,
+        message: String,
+        refused: WrittenReq,
+        why: () -> String,
     ): Int? {
-        // One filter refused for being too many says nothing about the count.
-        if (refusedCount <= 1) return null
-        val guess = if (refusedCount > FIRST_GUESS) FIRST_GUESS else refusedCount / 2
+        val refusedCount = refused.size
+        val floor = served[relay] ?: 0
         val before = maxFilters[relay]
-        return lowerMaxFilters(relay, guess).takeIf { it != before }
+        val cap =
+            // One filter refused for being too many says nothing about the count.
+            if (refusedCount <= 1 || refusedCount <= floor) {
+                null
+            } else {
+                val guess = if (refusedCount > FIRST_GUESS) FIRST_GUESS else refusedCount / 2
+                lowerMaxFilters(relay, maxOf(guess, floor)).takeIf { it != before }
+            }
+        Log.d("RelayReqRefusals") {
+            "${relay.url} refused $refused for too many filters (\"$message\"): ${why()}; served up to $floor; cap ${before ?: "none"} -> ${cap ?: before ?: "none"}"
+        }
+        return cap
     }
 
     private fun classify(reason: String): Policy? {
@@ -328,6 +420,9 @@ class RelayReqRefusals(
         // one relay.snort.social states. The next refusal halves it to 10, the max_filters of
         // the strict relays that publish one.
         private const val FIRST_GUESS = 20
+
+        // More unanswered REQs than this on one relay are ones closed before their answer: the oldest go.
+        private const val MAX_UNANSWERED = 256
 
         // A refusal of a REQ for its number of filters, whether or not it states the cap: "too many
         // filters", "invalid number of filters: 4", "bad req: arr too big" (strfry).
