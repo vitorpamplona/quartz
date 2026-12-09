@@ -51,6 +51,12 @@ import kotlinx.coroutines.flow.update
  *  - [Policy.NO_READS] — the relay serves no REQs at all (write-only / "queries not
  *    allowed"). Every REQ is suppressed.
  *
+ * Two narrower refusals are learnt from a single message, because the message names what
+ * to leave out: the kinds a relay does not serve ([disallowedKinds]), and the most filters it
+ * takes in one REQ ([maxFilters]). The cap is the one a refusal states, or, from a refusal
+ * that only says there were too many (strfry's `bad req: arr too big`), a guess made from how
+ * many filters the refused REQ carried ([onFilterCountRefused]). [narrow] applies both.
+ *
  * A relay is only blocked after [threshold] matching refusals, so a single fluke never
  * silences it. The block is session-scoped (the lifetime of the owning
  * [com.vitorpamplona.quartz.nip01Core.relay.client.pool.PoolRequests]); these are stable
@@ -203,8 +209,12 @@ class RelayReqRefusals(
     // Shapes already reported as trimmed, so a REQ re-decided on every EOSE warns once.
     private val trimWarned = ConcurrentMap<String, Unit>()
 
-    // The most filters a relay accepts in one REQ, learned from "invalid number of filters: N".
+    // The most filters a relay accepts in one REQ: the cap a refusal stated ([parseMaxFilters]), or
+    // one guessed from the size of a REQ refused for "too many filters" ([onFilterCountRefused]).
     private val maxFilters = ConcurrentMap<NormalizedRelayUrl, Int>()
+
+    // Per relay, the numberless NOTICEs still due for REQs that a lowered cap already replaced.
+    private val noticesOwed = ConcurrentMap<NormalizedRelayUrl, Int>()
 
     private fun learnMaxFilters(
         relay: NormalizedRelayUrl,
@@ -233,6 +243,73 @@ class RelayReqRefusals(
         return maxFilters[relay]
     }
 
+    /**
+     * [onNotice], plus the NOTICE that says a REQ had too many filters but not how many may go
+     * (strfry before 1.1.0: `ERROR: bad req: arr too big`). It names no subscription either, so
+     * the REQ it refused is taken to be the largest of [unanswered], the filter counts of the
+     * REQs on [relay] still waiting for an answer: a relay that refuses n filters refuses more.
+     * Asked only for such a notice.
+     *
+     * Every oversized REQ draws its own notice. When one lowers the cap, every REQ over it is sent
+     * again, and the notices still due for the REQs they replaced would each lower it again: so
+     * those are counted, and each pays one off before a notice may lower the cap once more.
+     *
+     * Returns the cap when this notice taught one, as [onNotice] does.
+     */
+    internal fun onNotice(
+        relay: NormalizedRelayUrl,
+        message: String,
+        unanswered: () -> List<Int>,
+    ): Int? {
+        onNotice(relay, message)?.let { return it }
+        if (!isCountlessFilterRefusal(message)) return null
+        val owed = noticesOwed[relay] ?: 0
+        if (owed > 0) {
+            if (owed == 1) noticesOwed.remove(relay) else noticesOwed[relay] = owed - 1
+            return null
+        }
+        val sizes = unanswered()
+        val cap = guessMaxFilters(relay, sizes.maxOrNull() ?: return null) ?: return null
+        val replaced = sizes.count { it > cap }
+        if (replaced > 1) noticesOwed[relay] = replaced - 1
+        return cap
+    }
+
+    /**
+     * Learn a filter cap from a CLOSED that says its REQ, of [refusedCount] filters, had too many
+     * but not how many may go (`unsupported: too many filters`, strfry's `bad req: arr too big`).
+     * A refusal that states its cap is [onRefused]'s. Returns the cap when this lowered it.
+     */
+    internal fun onFilterCountRefused(
+        relay: NormalizedRelayUrl,
+        reason: String,
+        refusedCount: Int,
+    ): Int? {
+        if (!isCountlessFilterRefusal(reason)) return null
+        return guessMaxFilters(relay, refusedCount)
+    }
+
+    /** [relay]'s connection dropped: no notice is due for a REQ sent on it any more. */
+    internal fun onDisconnected(relay: NormalizedRelayUrl) {
+        noticesOwed.remove(relay)
+    }
+
+    /**
+     * Lowers [relay]'s cap after it refused [refusedCount] filters without saying how many it
+     * takes: to [FIRST_GUESS] from above it, else to half. Returns the cap when it went down.
+     */
+    private fun guessMaxFilters(
+        relay: NormalizedRelayUrl,
+        refusedCount: Int,
+    ): Int? {
+        // One filter refused for being too many says nothing about the count.
+        if (refusedCount <= 1) return null
+        val guess = if (refusedCount > FIRST_GUESS) FIRST_GUESS else refusedCount / 2
+        val before = maxFilters[relay]
+        val after = maxFilters.merge(relay, guess) { old, new -> minOf(old, new) }
+        return after.takeIf { it != before }
+    }
+
     private fun classify(reason: String): Policy? {
         val t = reason.lowercase()
         if (SEARCH_REQUIRED_MARKERS.any { it in t }) return Policy.SEARCH_ONLY
@@ -241,6 +318,14 @@ class RelayReqRefusals(
     }
 
     companion object {
+        // The first cap guessed from a refusal that states none: strfry's old fixed cap, and the
+        // one relay.snort.social states. The next refusal halves it to 10, the max_filters of
+        // the strict relays that publish one.
+        private const val FIRST_GUESS = 20
+
+        // "too many filters" with no cap after it (most relays), "bad req: arr too big" (strfry).
+        private val COUNTLESS_FILTER_REFUSAL_MARKERS = listOf("too many filters", "arr too big")
+
         // "kind not allowed: 21059", "kinds not allowed: 7374, 30382", "kind 21059 is not allowed"
         private val KINDS_AFTER_MARKER = Regex("""kinds? (?:is |are )?not allowed:?\s*([0-9][0-9,\s]*)""")
         private val KIND_BEFORE_MARKER = Regex("""kind ([0-9]+) (?:is )?not allowed""")
@@ -251,10 +336,24 @@ class RelayReqRefusals(
         // "REQ contains 12 filters, maximum is 10" (Buzz, sent as a NOTICE) — names the cap itself.
         private val FILTER_COUNT_WITH_MAXIMUM = Regex("""([0-9]+) filters?,?\s*(?:the )?max(?:imum)?(?: is|:)?\s*([0-9]+)""")
 
+        // "too many filters (max 20)", "too many filters (18 > max 10)", "Too many filters: Number of
+        // filters per susbscription must be less then or equal to 5": the cap after the filter words.
+        private val TOO_MANY_FILTERS_WITH_CAP = Regex("""too many filters\b.*?(?:max(?:imum)?(?: is|:)?|less th[ae]n or equal to)\s*([0-9]+)""")
+
+        /** True when [reason] refuses a REQ for its number of filters without stating the cap. */
+        private fun isCountlessFilterRefusal(reason: String): Boolean {
+            if (parseMaxFilters(reason) != null) return false
+            val lower = reason.lowercase()
+            return COUNTLESS_FILTER_REFUSAL_MARKERS.any { it in lower }
+        }
+
         fun parseMaxFilters(reason: String): Int? {
             val lower = reason.lowercase()
             FILTER_COUNT_WITH_MAXIMUM.find(lower)?.let { match ->
                 return match.groupValues[2].toIntOrNull()?.takeIf { it >= 1 }
+            }
+            TOO_MANY_FILTERS_WITH_CAP.find(lower)?.let { match ->
+                return match.groupValues[1].toIntOrNull()?.takeIf { it >= 1 }
             }
             val refusedCount =
                 INVALID_FILTER_COUNT

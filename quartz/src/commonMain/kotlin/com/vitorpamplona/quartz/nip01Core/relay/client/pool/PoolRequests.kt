@@ -394,10 +394,11 @@ class PoolRequests(
 
             is NoticeMessage -> {
                 // A relay that refuses an over-cap REQ by NOTICE (Buzz: "REQ contains 12 filters,
-                // maximum is 10") never says WHICH sub it dropped, and that sub would wait for an
-                // EOSE forever. Once the cap is known, every sub whose last REQ on this relay went
-                // over it is treated as closed and re-decided, which now narrows it under the cap.
-                val cap = relayRefusals.onNotice(relay.url, msg.message) ?: return
+                // maximum is 10"; strfry: "bad req: arr too big", no cap) never says WHICH sub it
+                // dropped, and that sub would wait for an EOSE forever. Once the cap is known, every
+                // sub whose last REQ on this relay went over it is treated as closed and re-decided,
+                // which now narrows it under the cap.
+                val cap = relayRefusals.onNotice(relay.url, msg.message) { unansweredReqSizes(relay.url) } ?: return
                 relayState.forEach { subId, state ->
                     val cmd =
                         state.withLock(relay.url) {
@@ -433,6 +434,9 @@ class PoolRequests(
                 val cmd =
                     relayState.get(msg.subId)?.let { state ->
                         state.withLock(relay.url) {
+                            // "too many filters" without a cap: the REQ it refused is this one. Learnt
+                            // before the re-decide below, so that sends it narrowed.
+                            state.currentFilters(relay.url)?.let { relayRefusals.onFilterCountRefused(relay.url, msg.message, it.size) }
                             state.onClosed(relay.url)
                             forFilters = state.lastKnownFilterStates(relay.url)
                             recordRefusalIfStructural(state, relay.url, msg.message, state.ownFilters(relay.url, forFilters))
@@ -544,9 +548,21 @@ class PoolRequests(
      * When the relay disconnects
      */
     fun onDisconnected(url: NormalizedRelayUrl) {
+        relayRefusals.onDisconnected(url)
         relayState.forEach { subId, state ->
             state.withLock(url) { state.disconnected(url) }
         }
+    }
+
+    /** The filter count of each REQ on [relay] that has had no answer yet: what a NOTICE naming no sub may refuse. */
+    private fun unansweredReqSizes(relay: NormalizedRelayUrl): List<Int> {
+        val sizes = mutableListOf<Int>()
+        relayState.forEach { _, state ->
+            state.withLock(relay) {
+                if (state.currentState(relay) == ReqSubStatus.SENT) state.currentFilters(relay)?.let { sizes.add(it.size) }
+            }
+        }
+        return sizes
     }
 
     fun syncState(
