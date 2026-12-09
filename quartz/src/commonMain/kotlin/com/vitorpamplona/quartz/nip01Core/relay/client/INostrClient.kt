@@ -235,8 +235,11 @@ interface INostrClient : AutoCloseable {
     fun disallowedKinds(url: NormalizedRelayUrl): Set<Int> = emptySet()
 
     /**
-     * The most filters [url] has said it accepts in one REQ, if it has said so. Past it the pool
-     * merges a REQ's filters, and drops the rest when merging is not enough. Defaults to null.
+     * The most filters the pool sends [url] in one REQ, or null when it has learnt no cap there: the
+     * cap the relay stated in a refusal, or, when a refusal only says there were too many, one
+     * guessed from the size of the refused REQ and never under the largest REQ the relay has
+     * served. A guess can be lower than the relay's real cap. Past it the pool merges a REQ's
+     * filters, and drops the rest when merging is not enough. Defaults to null.
      */
     fun maxFilters(url: NormalizedRelayUrl): Int? = null
 

@@ -365,7 +365,11 @@ class RelayReqRefusals(
 
     fun disallowedKinds(relay: NormalizedRelayUrl): Set<Int> = disallowedKinds[relay] ?: emptySet()
 
-    /** The most filters [relay] has said it accepts in one REQ, if it has said so. */
+    /**
+     * The most filters [narrow] lets through to [relay] in one REQ, or null when no cap was learnt: the
+     * cap a refusal stated, or one guessed from the size of a REQ refused for having too many, never
+     * under the largest REQ the relay served. A guess can be lower than the relay's real cap.
+     */
     fun maxFilters(relay: NormalizedRelayUrl): Int? = maxFilters[relay]
 
     /**

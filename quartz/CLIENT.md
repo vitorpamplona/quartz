@@ -319,8 +319,12 @@ times running (`blocked:`, `restricted:`, `invalid:`, `unsupported:`, a non-time
 and `subscribeAsFlow` stay open through a CLOSED and come back with the next re-send.
 
 A relay that refuses a REQ over one kind it doesn't serve (`kind not allowed: 30023`) is sent every
-REQ after that without the kind, and one that names its cap on filters per REQ (`invalid number
-of filters: 10`) gets them merged to fit. What the pool learned is readable with
+REQ after that without the kind. One that refuses a REQ for having too many filters gets a cap on
+filters per REQ: the cap it states (`too many filters (max 20)`), or, when it only says there were
+too many (strfry's `bad req: arr too big`), one guessed from the size of the refused REQ, never
+under the largest REQ the relay has served, so it can be lower than the relay's real cap. Past the
+cap the pool merges a REQ's filters, and drops the rest when merging is not enough. What the pool
+learned is readable with
 `client.disallowedKinds(relay)` and `client.maxFilters(relay)`. The `forFilters` a listener's
 `onEose`, `onEvent` and `onClosed` receive are the REQ as that relay was sent it, so a caller that
 records which filters an EOSE covered (to ask only for what is newer next time) should leave
