@@ -90,6 +90,8 @@ object SearchableKinds {
             1313, // LiveActivitiesClipEvent
             1315, // RoadEventReportEvent
             1337, // CodeSnippetEvent
+            1575, // FuelPledgeEvent
+            1577, // FuelStationNameEvent
             1617, // GitPatchEvent
             1618, // GitPullRequestEvent
             1621, // GitIssueEvent

@@ -536,6 +536,14 @@ import com.vitorpamplona.quartz.nipXXPushNotifications.registration.PushRegistra
 import com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityDiscoveryEvent
 import com.vitorpamplona.quartz.openagents.nipExtExtensions.listing.ExtensionListingEvent
 import com.vitorpamplona.quartz.openagents.nipExtExtensions.release.ExtensionReleaseEvent
+import com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent
+import com.vitorpamplona.quartz.openfumes.claim.FuelPledgeClaimEvent
+import com.vitorpamplona.quartz.openfumes.move.FuelKeyMoveEvent
+import com.vitorpamplona.quartz.openfumes.pledge.FuelPledgeEvent
+import com.vitorpamplona.quartz.openfumes.points.FuelPointsAwardEvent
+import com.vitorpamplona.quartz.openfumes.priceReport.FuelPriceReportEvent
+import com.vitorpamplona.quartz.openfumes.stationName.FuelStationNameEvent
+import com.vitorpamplona.quartz.openfumes.stationPrice.FuelStationPriceEvent
 import com.vitorpamplona.quartz.routstr.node.RoutstrNodeEvent
 import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
 import com.vitorpamplona.quartz.utils.concurrent.withLock
@@ -1740,6 +1748,23 @@ class EventFactory {
             sig: HexKey,
         ): Event? =
             when (kind) {
+                // OpenFumes: crowd-sourced gas and charging prices (openfumes/README.md).
+                FuelPriceReportEvent.KIND -> {
+                    FuelPriceReportEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FuelPointsAwardEvent.KIND -> {
+                    FuelPointsAwardEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FuelPledgeEvent.KIND -> {
+                    FuelPledgeEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FuelPledgeClaimEvent.KIND -> {
+                    FuelPledgeClaimEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 CiSecretUpdateEvent.KIND -> {
                     CiSecretUpdateEvent(id, pubKey, createdAt, tags, content, sig)
                 }
@@ -2253,6 +2278,23 @@ class EventFactory {
             sig: HexKey,
         ): Event? =
             when (kind) {
+                // OpenFumes: crowd-sourced gas and charging prices (openfumes/README.md).
+                FuelStationNameEvent.KIND -> {
+                    FuelStationNameEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FuelKeyMoveEvent.KIND -> {
+                    FuelKeyMoveEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ChargingPriceReportEvent.KIND -> {
+                    ChargingPriceReportEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                FuelStationPriceEvent.KIND -> {
+                    FuelStationPriceEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 MostroDisputeEvent.KIND -> {
                     if (MostroDisputeEvent.isMostroDispute(tags)) {
                         MostroDisputeEvent(id, pubKey, createdAt, tags, content, sig)

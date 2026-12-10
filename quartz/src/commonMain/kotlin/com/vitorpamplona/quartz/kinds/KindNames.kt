@@ -503,6 +503,14 @@ import com.vitorpamplona.quartz.nipXXPushNotifications.registration.PushRegistra
 import com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityDiscoveryEvent
 import com.vitorpamplona.quartz.openagents.nipExtExtensions.listing.ExtensionListingEvent
 import com.vitorpamplona.quartz.openagents.nipExtExtensions.release.ExtensionReleaseEvent
+import com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent
+import com.vitorpamplona.quartz.openfumes.claim.FuelPledgeClaimEvent
+import com.vitorpamplona.quartz.openfumes.move.FuelKeyMoveEvent
+import com.vitorpamplona.quartz.openfumes.pledge.FuelPledgeEvent
+import com.vitorpamplona.quartz.openfumes.points.FuelPointsAwardEvent
+import com.vitorpamplona.quartz.openfumes.priceReport.FuelPriceReportEvent
+import com.vitorpamplona.quartz.openfumes.stationName.FuelStationNameEvent
+import com.vitorpamplona.quartz.openfumes.stationPrice.FuelStationPriceEvent
 import com.vitorpamplona.quartz.routstr.node.RoutstrNodeEvent
 
 /**
@@ -957,6 +965,14 @@ object KindNames {
             CvmServerAnnouncementEvent.KIND to KindName("CVM Server Announcement", null),
             CvmToolsListEvent.KIND to KindName("CVM Tools List", null),
             RoutstrNodeEvent.KIND to KindName("Routstr Node", null),
+            FuelPriceReportEvent.KIND to KindName("Fuel Price Report", null),
+            FuelPointsAwardEvent.KIND to KindName("Fuel Points Award", null),
+            FuelPledgeEvent.KIND to KindName("Fuel Price Pledge", null),
+            FuelPledgeClaimEvent.KIND to KindName("Fuel Pledge Claim", null),
+            FuelStationNameEvent.KIND to KindName("Gas Station Name", null),
+            FuelKeyMoveEvent.KIND to KindName("OpenFumes Key Move", null),
+            ChargingPriceReportEvent.KIND to KindName("Charging Price Report", null),
+            FuelStationPriceEvent.KIND to KindName("Gas Station Price", null),
             SnoAvatarEvent.KIND to KindName("SNO Avatar", null),
             DvmHeartbeatEvent.KIND to KindName("DVM Heartbeat", "90"),
             ArchivedIdentitiesListEvent.KIND to KindName("Archived Identities List", null),
