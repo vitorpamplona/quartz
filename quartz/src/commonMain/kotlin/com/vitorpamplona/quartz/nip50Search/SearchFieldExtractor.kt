@@ -161,6 +161,7 @@ import com.vitorpamplona.quartz.nipXXPodcasting20.trailer.Podcasting20TrailerEve
 import com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityDiscoveryEvent
 import com.vitorpamplona.quartz.openagents.nipExtExtensions.listing.ExtensionListingEvent
 import com.vitorpamplona.quartz.openagents.nipExtExtensions.release.ExtensionReleaseEvent
+import com.vitorpamplona.quartz.openfumes.stationName.FuelStationNameEvent
 import com.vitorpamplona.quartz.routstr.node.RoutstrNodeEvent
 
 /**
@@ -969,6 +970,11 @@ object SearchFieldExtractor {
 
             is TextNoteEvent -> {
                 tiers(event, event.subject(), null, event.content)
+            }
+
+            // kind 1577 -- an OpenFumes station name: the name is all there is, and it is a title.
+            is FuelStationNameEvent -> {
+                tiers(event, event.name(), null, null)
             }
 
             // Everything else Quartz can search, current or future: the whole

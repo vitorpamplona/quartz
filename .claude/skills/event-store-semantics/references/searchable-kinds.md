@@ -49,6 +49,8 @@ Separator legend: **NL** = `joinToString("\n")`, **SP** = `joinToString(" ")`.
 | 1313 | LiveActivitiesClipEvent | nip53LiveActivities/clip | `listOfNotNull(title(), content)` NL |
 | 1315 | RoadEventReportEvent | experimental/roadstr/report | `content` |
 | 1337 | CodeSnippetEvent | nipC0CodeSnippets | `listOfNotNull(snippetName(), snippetDescription(), content)` NL |
+| 1575 | FuelPledgeEvent | openfumes/pledge | `content` (the pledger's note) |
+| 1577 | FuelStationNameEvent | openfumes/stationName | `name() ?: ""` (`SearchFieldExtractor`: primary tier) |
 | 1617 | GitPatchEvent | nip34Git/patch | `content` |
 | 1618 | GitPullRequestEvent | nip34Git/pr | `(listOfNotNull(subject(), content) + labels())` NL |
 | 1621 | GitIssueEvent | nip34Git/issue | `(listOfNotNull(subject(), content) + topics())` NL |

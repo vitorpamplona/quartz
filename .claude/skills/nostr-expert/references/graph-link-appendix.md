@@ -1079,3 +1079,30 @@ Classes the 2026-09-29 pass did not list. Batch 1 of the event-class cleanup rou
 |---|---|---|---|---|
 | 3071 | `MavenReleaseEvent` | *none* | – | NIP-FC (draft) Maven release. `j` (`groupId:artifactId`) and `v` are indexed lookup values, `manifest`/`x` blob hashes, `server` Blossom URLs: none is a Nostr reference. |
 | 33071 | `MavenSnapshotEvent` | *none* | – | NIP-FC (draft) Maven snapshot; release's tags plus `d` = root coordinate. No references. |
+
+### Rows added 2026-12-10 (OpenFumes)
+
+OpenFumes (github.com/ww4/openfumes, `docs/spec/openfumes-v1.md`) prices US gas stations and
+chargers on Nostr; the scorer key publishes 1574, 1576 and 31573. Station and charger ids
+(`station`, `charger`, the 31573 `d`) are OpenStreetMap and Department of Energy ids, not Nostr
+references; `g` is a single six-character geohash.
+
+New relations, for the maintainer's review:
+
+| Relation | Kinds | Justification |
+|---|---|---|
+| `CLAIMED` | 1576 | the pledge a claim says was won (`e` marked `pledge`); past participle of the event's own name |
+| `PAYER` | 1576 | who owes the claim's sats (`p` marked `pledger`). Not `ZAP_RECIPIENT`'s mirror: no payment has happened |
+| `PAYEE` | 1576 | who is owed them (`p` marked `reporter`) |
+| `MOVED_TO` / `MOVED_FROM` | 1578 | the other key of an account move (`p` marked `to` / `from`); one relation per direction (rule 4) |
+
+| Kind | Class | Links | Built from | Notes |
+|---|---|---|---|---|
+| 1573 | `FuelPriceReportEvent` | g -> TAG (T) | geohash() (GeoHashTag) | Fuel price report. `price`, `evidence`, `pump`, `observed_at` are values. |
+| 1574 | `FuelPointsAwardEvent` | p -> AWARDED (U); e -> SOURCE (E); g -> none | reporterKey() (PTag::parseKey), reportId() (ETag::parseId) | Scorer-signed points; dated like the report. The `e` is a 1573, 1577 or 1579. |
+| 1575 | `FuelPledgeEvent` | g -> TAG (T); content nostr: -> MENTION (E,A,U) | geohash(), citedNIP19() | Pledge of sats on a station; content is a note, whose `nostr:` URIs are its only references. |
+| 1576 | `FuelPledgeClaimEvent` | e[pledge] -> CLAIMED (E); e[report] -> SOURCE (E); p[pledger] -> PAYER (U); p[reporter] -> PAYEE (U) | pledgeId()/reportId() (ClaimEventTag), pledgerKey()/reporterKey() (ClaimPartyTag) | Scorer-signed. The role is the 4th slot, outside NIP-10's markers, so own codecs. |
+| 1577 | `FuelStationNameEvent` | g -> TAG (T) | geohash() | A driver's name for a nameless station. `evidence` link URLs are pages, not references. |
+| 1578 | `FuelKeyMoveEvent` | p[to] -> MOVED_TO (U); p[from] -> MOVED_FROM (U) | newKey()/oldKey() (KeyMoveTag) | One half of an account move. Read only when the event has exactly one `p`, marked, naming a key other than the signer's. |
+| 1579 | `ChargingPriceReportEvent` | g -> TAG (T) | geohash() | Charging price; `cost`, `speed` are values. |
+| 31573 | `FuelStationPriceEvent` | price[6] -> SOURCE (E); g -> TAG (T) | reportIds() (StationPriceTag::parseReportId) | Scorer-signed current prices, `d` = station id. The report id sits in each `price` tag, with no relay slot (no hint). |
