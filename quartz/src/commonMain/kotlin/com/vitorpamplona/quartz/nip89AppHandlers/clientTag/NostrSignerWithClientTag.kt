@@ -115,6 +115,8 @@ class NostrSignerWithClientTag(
      */
     fun prepareTags(tags: Array<Array<String>>): Array<Array<String>> = if (disabled()) tags else appendClientTag(tags)
 
+    override fun finalTags(tags: Array<Array<String>>): Array<Array<String>> = inner.finalTags(prepareTags(tags))
+
     private fun appendClientTag(tags: Array<Array<String>>): Array<Array<String>> {
         // Don't add if a client tag already exists
         if (tags.any { it.size >= 2 && it[0] == ClientTag.TAG_NAME }) return tags

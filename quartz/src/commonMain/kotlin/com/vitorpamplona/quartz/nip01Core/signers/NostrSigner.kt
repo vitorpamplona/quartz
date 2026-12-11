@@ -40,6 +40,14 @@ abstract class NostrSigner(
 
     suspend fun <T : Event> sign(ev: EventTemplate<T>): T = sign(ev.createdAt, ev.kind, ev.tags, ev.content)
 
+    /**
+     * The tags [sign] signs when given [tags]: these, unless this signer stamps its own (a NIP-89
+     * client tag, see `NostrSignerWithClientTag`). They are hashed into the id, so code that must
+     * know an id before signing, or never signs (a NIP-59 rumor), builds on them. A decorator that
+     * forwards [sign] to another signer forwards this too.
+     */
+    open fun finalTags(tags: Array<Array<String>>): Array<Array<String>> = tags
+
     abstract suspend fun <T : Event> sign(
         createdAt: Long,
         kind: Int,
