@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip17Dm
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.crypto.verifyId
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintBundle
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
@@ -214,6 +215,45 @@ class NIP17Factory {
             msg = senderMessage,
             wraps = wraps,
         )
+    }
+
+    /**
+     * Gift-wraps [rumor], the unsigned kind-14 message `RumorAssembler.assembleRumor(signer,
+     * template)` builds, to every member of its group. Unlike [createMessageNIP17], nothing is
+     * signed but the seals: the caller knows the id the recipients will see before any signer
+     * call, so it can show the message at once, and a remote signer is asked one round trip less.
+     */
+    suspend fun wrapMessageNIP17(
+        rumor: ChatMessageEvent,
+        signer: NostrSigner,
+        recipientRelayHints: (HexKey) -> NormalizedRelayUrl? = { null },
+        wrapTemplateConversion: GiftWrapTemplateConversion = { template2, _ -> template2 },
+    ): Result =
+        Result(
+            msg = rumor,
+            wraps = createWraps(checkedRumor(rumor, signer), rumor.groupMembers(), signer, recipientRelayHints, wrapTemplateConversion),
+        )
+
+    /** [wrapMessageNIP17] for an encrypted file header (kind 15). */
+    suspend fun wrapEncryptedFileNIP17(
+        rumor: ChatMessageEncryptedFileHeaderEvent,
+        signer: NostrSigner,
+        recipientRelayHints: (HexKey) -> NormalizedRelayUrl? = { null },
+        wrapTemplateConversion: GiftWrapTemplateConversion = { template2, _ -> template2 },
+    ): Result =
+        Result(
+            msg = rumor,
+            wraps = createWraps(checkedRumor(rumor, signer), rumor.groupMembers(), signer, recipientRelayHints, wrapTemplateConversion),
+        )
+
+    /** A rumor sealed by another key, or whose id is not its hash, would not reach anyone as itself. */
+    private fun <T : Event> checkedRumor(
+        rumor: T,
+        signer: NostrSigner,
+    ): T {
+        require(rumor.pubKey == signer.pubKey) { "The rumor is by ${rumor.pubKey}, not the signer ${signer.pubKey}" }
+        require(rumor.verifyId()) { "The rumor's id ${rumor.id} is not its hash" }
+        return rumor
     }
 
     /**

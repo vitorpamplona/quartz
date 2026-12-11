@@ -57,7 +57,7 @@ class PaymentTargetsEvent(
             earlierVersion: PaymentTargetsEvent,
             targets: List<PaymentTarget>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): PaymentTargetsEvent {
             val tags =
                 earlierVersion.tags

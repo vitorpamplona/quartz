@@ -112,7 +112,7 @@ class TrustProviderListEvent(
             provider: ServiceProviderTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): TrustProviderListEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -135,7 +135,7 @@ class TrustProviderListEvent(
             earlierVersion: TrustProviderListEvent,
             provider: ServiceProviderTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): TrustProviderListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             return resign(

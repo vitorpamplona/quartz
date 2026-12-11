@@ -119,7 +119,7 @@ class OldBookmarkListEvent(
             bookmarkIdTag: BookmarkIdTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): OldBookmarkListEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -143,7 +143,7 @@ class OldBookmarkListEvent(
             bookmarkIdTag: BookmarkIdTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): OldBookmarkListEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -167,7 +167,7 @@ class OldBookmarkListEvent(
             earlierVersion: OldBookmarkListEvent,
             bookmarkIdTag: BookmarkIdTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): OldBookmarkListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             return resign(

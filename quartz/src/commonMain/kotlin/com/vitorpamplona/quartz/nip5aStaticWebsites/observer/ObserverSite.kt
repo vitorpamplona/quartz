@@ -360,7 +360,7 @@ object ObserverSite {
 
     /**
      * The unsigned manifest. [createdAt] should be `max(now, previous.createdAt + 1)` so a
-     * manifest built from an older read never loses to it by clock skew; see [nextCreatedAt].
+     * manifest built from an older read never loses to it by clock skew; see [TimeUtils.nextCreatedAt].
      *
      * [forReader] is set when a runner (NIP-FB, Runner) publishes the reader's paper as its own
      * site: signed by the runner, with `["p", forReader]` so the reader's apps find it
@@ -401,10 +401,14 @@ object ObserverSite {
         maxDay: String? = latestDay(createdAt),
     ): EventTemplate<NamedSiteEvent> = build(editions, archiveSha256, editionsSha256, displayName, servers, createdAt, maxDay, null)
 
+    @Deprecated(
+        "Use TimeUtils.nextCreatedAt instead. Removed in 3.0.0.",
+        ReplaceWith("TimeUtils.nextCreatedAt(previous?.createdAt, now)", "com.vitorpamplona.quartz.utils.TimeUtils"),
+    )
     fun nextCreatedAt(
         previous: NamedSiteEvent?,
         now: Long = TimeUtils.now(),
-    ) = if (previous == null) now else maxOf(now, previous.createdAt + 1)
+    ) = TimeUtils.nextCreatedAt(previous?.createdAt, now)
 
     /**
      * The size in bytes of [template] once signed by [author]: what a relay's

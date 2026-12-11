@@ -86,7 +86,7 @@ class GoodWikiAuthorListEvent(
             author: UserTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): GoodWikiAuthorListEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -109,7 +109,7 @@ class GoodWikiAuthorListEvent(
             earlierVersion: GoodWikiAuthorListEvent,
             author: UserTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): GoodWikiAuthorListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             return resign(

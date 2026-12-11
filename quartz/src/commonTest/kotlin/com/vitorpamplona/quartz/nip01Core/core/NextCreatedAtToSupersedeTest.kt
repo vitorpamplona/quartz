@@ -23,6 +23,8 @@ package com.vitorpamplona.quartz.nip01Core.core
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+// The deprecated helper still delegates to TimeUtils.nextCreatedAt.
+@Suppress("DEPRECATION")
 class NextCreatedAtToSupersedeTest {
     @Test
     fun theWallClockWinsOnceItHasMovedPastTheNewestVersion() {

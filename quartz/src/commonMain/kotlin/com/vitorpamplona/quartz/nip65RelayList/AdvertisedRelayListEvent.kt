@@ -123,7 +123,7 @@ class AdvertisedRelayListEvent(
             earlierVersion: AdvertisedRelayListEvent,
             newRelays: List<AdvertisedRelayInfo>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): AdvertisedRelayListEvent {
             val tags = earlierVersion.tags.filter(AdvertisedRelayInfo::notMatch)
             val relayTags = newRelays.map { it.toTagArray() }

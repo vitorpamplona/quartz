@@ -120,7 +120,7 @@ class NestsServersEvent(
             earlierVersion: NestsServersEvent,
             servers: List<NestsServer>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): NestsServersEvent {
             val tags =
                 earlierVersion.tags

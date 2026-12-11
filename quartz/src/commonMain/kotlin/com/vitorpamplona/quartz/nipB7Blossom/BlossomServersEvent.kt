@@ -60,7 +60,7 @@ class BlossomServersEvent(
             earlierVersion: BlossomServersEvent,
             servers: List<String>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): BlossomServersEvent {
             val tags =
                 earlierVersion.tags

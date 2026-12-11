@@ -128,10 +128,14 @@ class ScheduledTaskEvent(
          * `max(now, previous.createdAt + 1)`: a rewrite built from an older read never loses to
          * it by clock skew (NIP-FB, Editing).
          */
+        @Deprecated(
+            "Use TimeUtils.nextCreatedAt instead. Removed in 3.0.0.",
+            ReplaceWith("TimeUtils.nextCreatedAt(previous?.createdAt, now)", "com.vitorpamplona.quartz.utils.TimeUtils"),
+        )
         fun nextCreatedAt(
             previous: Event?,
             now: Long = TimeUtils.now(),
-        ) = if (previous == null) now else maxOf(now, previous.createdAt + 1)
+        ) = TimeUtils.nextCreatedAt(previous?.createdAt, now)
 
         /**
          * Always encrypts the JSON, `[]` included: NIP-44 can't encrypt an empty string, which is
@@ -185,7 +189,7 @@ class ScheduledTaskEvent(
 
         /**
          * The edit of [previous] (NIP-FB, Editing) that holds [task]: `created_at` =
-         * [nextCreatedAt], and no public `client` tag ([ScheduledTask.withoutPublicClientTag]).
+         * [TimeUtils.nextCreatedAt], and no public `client` tag ([ScheduledTask.withoutPublicClientTag]).
          * Sign it with a signer that adds no `client` tag of its own.
          */
         suspend fun rewrite(
@@ -194,6 +198,6 @@ class ScheduledTaskEvent(
             dTag: String,
             previous: Event?,
             now: Long = TimeUtils.now(),
-        ): EventTemplate<ScheduledTaskEvent> = update(task.withoutPublicClientTag(), signer, dTag, nextCreatedAt(previous, now))
+        ): EventTemplate<ScheduledTaskEvent> = update(task.withoutPublicClientTag(), signer, dTag, TimeUtils.nextCreatedAt(previous?.createdAt, now))
     }
 }

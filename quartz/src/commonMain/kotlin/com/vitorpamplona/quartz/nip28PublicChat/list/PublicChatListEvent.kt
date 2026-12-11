@@ -112,7 +112,7 @@ class PublicChatListEvent(
             channel: ChannelTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ) = add(
             earlierVersion = earlierVersion,
             channels = listOf(channel),
@@ -126,7 +126,7 @@ class PublicChatListEvent(
             channels: List<ChannelTag>,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): PublicChatListEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -149,7 +149,7 @@ class PublicChatListEvent(
             earlierVersion: PublicChatListEvent,
             channel: ChannelTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): PublicChatListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             return resign(

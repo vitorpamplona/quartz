@@ -28,7 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.caches.DecryptCache
 class PrivateTagArrayEventCache<T : PrivateTagArrayEvent>(
     signer: NostrSigner,
     cacheSize: Int = 10,
-) {
+) : PrivateTagsCache<T> {
     private val decryptionCache =
         object : LruCache<T, PrivateTagArrayEventDecryptCache<T>>(cacheSize) {
             override fun create(key: T): PrivateTagArrayEventDecryptCache<T>? =
@@ -41,9 +41,16 @@ class PrivateTagArrayEventCache<T : PrivateTagArrayEvent>(
 
     fun remove(event: T) = decryptionCache.remove(event)
 
-    fun cachedPrivateTags(event: T): TagArray? = decryptionCache[event]?.cached()
+    override fun cachedPrivateTags(event: T): TagArray? = decryptionCache[event]?.cached()
 
-    suspend fun privateTags(event: T) = decryptionCache[event]?.decrypt(event)
+    override suspend fun privateTags(event: T): TagArray? = decryptionCache[event]?.decrypt(event)
+
+    override fun put(
+        event: T,
+        privateTags: TagArray,
+    ) {
+        decryptionCache[event]?.preload(privateTags)
+    }
 
     suspend fun mergeTagList(event: T): TagArray = event.tags + (privateTags(event) ?: emptyArray())
 

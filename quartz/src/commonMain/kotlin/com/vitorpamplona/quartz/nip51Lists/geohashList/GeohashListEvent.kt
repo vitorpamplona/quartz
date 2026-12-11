@@ -109,7 +109,7 @@ class GeohashListEvent(
             geohash: String,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ) = add(
             earlierVersion = earlierVersion,
             geohashes = listOf(geohash),
@@ -123,7 +123,7 @@ class GeohashListEvent(
             geohashes: List<String>,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): GeohashListEvent {
             val geohashTags = geohashes.map { GeoHashTag.assembleSingle(it) }
             return if (isPrivate) {
@@ -148,7 +148,7 @@ class GeohashListEvent(
             earlierVersion: GeohashListEvent,
             geohash: String,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): GeohashListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             return resign(

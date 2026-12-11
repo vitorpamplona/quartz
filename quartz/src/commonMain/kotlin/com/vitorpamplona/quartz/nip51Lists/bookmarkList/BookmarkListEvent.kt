@@ -33,10 +33,13 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip51Lists.PrivateReplaceableTagArrayEvent
+import com.vitorpamplona.quartz.nip51Lists.PrivateTagsCache
 import com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags.AddressBookmark
 import com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags.BookmarkIdTag
 import com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags.EventBookmark
+import com.vitorpamplona.quartz.nip51Lists.carryPrivateTags
 import com.vitorpamplona.quartz.nip51Lists.encryption.PrivateTagsInContent
+import com.vitorpamplona.quartz.nip51Lists.privateTagsForEdit
 import com.vitorpamplona.quartz.nip51Lists.remove
 import com.vitorpamplona.quartz.nip51Lists.tags.NameTag
 import com.vitorpamplona.quartz.nip51Lists.tags.TitleTag
@@ -124,7 +127,7 @@ class BookmarkListEvent(
             bookmarkIdTag: BookmarkIdTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): BookmarkListEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -148,7 +151,7 @@ class BookmarkListEvent(
             bookmarkIdTag: BookmarkIdTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): BookmarkListEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -172,7 +175,7 @@ class BookmarkListEvent(
             earlierVersion: BookmarkListEvent,
             bookmarkIdTag: BookmarkIdTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): BookmarkListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             return resign(
@@ -182,6 +185,44 @@ class BookmarkListEvent(
                 createdAt = createdAt,
             )
         }
+
+        /**
+         * [add] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun add(
+            earlierVersion: BookmarkListEvent,
+            bookmarkIdTag: BookmarkIdTag,
+            isPrivate: Boolean,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<BookmarkListEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): BookmarkListEvent =
+            if (isPrivate) {
+                val privateTags = cache.privateTagsForEdit(earlierVersion).plusElement(bookmarkIdTag.toTagArray())
+                resign(tags = earlierVersion.tags, privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            } else {
+                cache.carryPrivateTags(earlierVersion, add(earlierVersion, bookmarkIdTag, isPrivate = false, signer = signer, createdAt = createdAt))
+            }
+
+        /**
+         * [remove] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun remove(
+            earlierVersion: BookmarkListEvent,
+            bookmarkIdTag: BookmarkIdTag,
+            isPrivate: Boolean,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<BookmarkListEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): BookmarkListEvent =
+            if (isPrivate) {
+                val privateTags = cache.privateTagsForEdit(earlierVersion).remove(bookmarkIdTag.toTagIdOnly())
+                resign(tags = earlierVersion.tags, privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            } else {
+                cache.carryPrivateTags(earlierVersion, remove(earlierVersion, bookmarkIdTag, isPrivate = false, signer = signer, createdAt = createdAt))
+            }
 
         suspend fun resign(
             tags: TagArray,

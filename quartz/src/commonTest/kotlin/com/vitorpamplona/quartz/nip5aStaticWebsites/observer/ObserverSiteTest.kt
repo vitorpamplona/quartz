@@ -162,6 +162,8 @@ class ObserverSiteTest {
             assertEquals(ObserverSite.address(signer.pubKey), site.address())
         }
 
+    // The deprecated helper still delegates to TimeUtils.nextCreatedAt.
+    @Suppress("DEPRECATION")
     @Test
     fun nextCreatedAtNeverLosesToThePreviousManifest() =
         runTest {

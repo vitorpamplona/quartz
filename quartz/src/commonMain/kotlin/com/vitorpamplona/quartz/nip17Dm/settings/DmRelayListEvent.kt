@@ -90,7 +90,7 @@ class DmRelayListEvent(
             earlierVersion: DmRelayListEvent,
             relays: List<NormalizedRelayUrl>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): DmRelayListEvent {
             val tags =
                 earlierVersion.tags

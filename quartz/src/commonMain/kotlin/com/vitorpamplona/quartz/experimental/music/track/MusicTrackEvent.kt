@@ -178,7 +178,7 @@ class MusicTrackEvent(
             album: String?,
             duration: Int?,
             format: String? = null,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): EventTemplate<MusicTrackEvent> {
             val newTags =
                 earlierVersion.tags.builder<MusicTrackEvent> {

@@ -84,7 +84,7 @@ class InterestSetEvent(
             hashtag: String,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): InterestSetEvent {
             val hashtagTag = HashtagTag.assemble(hashtag)
             return if (isPrivate) {
@@ -109,7 +109,7 @@ class InterestSetEvent(
             earlierVersion: InterestSetEvent,
             hashtag: String,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): InterestSetEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             return resign(

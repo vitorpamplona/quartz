@@ -103,7 +103,7 @@ class MediaStarterPackEvent(
             earlierVersion: MediaStarterPackEvent,
             people: List<UserTag>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): MediaStarterPackEvent =
             resign(
                 content = earlierVersion.content,
@@ -116,14 +116,14 @@ class MediaStarterPackEvent(
             earlierVersion: MediaStarterPackEvent,
             person: UserTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ) = addUsers(earlierVersion, listOf(person), signer, createdAt)
 
         suspend fun remove(
             earlierVersion: MediaStarterPackEvent,
             person: UserTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): MediaStarterPackEvent =
             resign(
                 content = earlierVersion.content,

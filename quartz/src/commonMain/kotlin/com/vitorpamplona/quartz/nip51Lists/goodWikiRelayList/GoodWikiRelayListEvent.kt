@@ -84,7 +84,7 @@ class GoodWikiRelayListEvent(
             relay: NormalizedRelayUrl,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): GoodWikiRelayListEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -107,7 +107,7 @@ class GoodWikiRelayListEvent(
             earlierVersion: GoodWikiRelayListEvent,
             relay: NormalizedRelayUrl,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): GoodWikiRelayListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             val relayTag = RelayTag.assemble(relay)

@@ -53,7 +53,7 @@ class FileServersEvent(
         fun replaceServers(
             earlierVersion: FileServersEvent,
             relays: List<String>,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ) = eventTemplate(KIND, earlierVersion.content, createdAt) {
             remove(ServerTag.TAG_NAME)
             servers(relays)

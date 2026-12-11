@@ -79,7 +79,7 @@ class PinListEvent(
             earlierVersion: PinListEvent,
             pin: EventBookmark,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): PinListEvent =
             resign(
                 tags = earlierVersion.tags.plusElement(pin.toTagArray()),
@@ -91,7 +91,7 @@ class PinListEvent(
             earlierVersion: PinListEvent,
             pin: EventBookmark,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): PinListEvent =
             resign(
                 tags = earlierVersion.tags.remove(pin.toTagIdOnly()),

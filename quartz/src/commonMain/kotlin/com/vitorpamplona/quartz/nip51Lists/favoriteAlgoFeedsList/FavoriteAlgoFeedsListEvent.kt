@@ -98,7 +98,7 @@ class FavoriteAlgoFeedsListEvent(
             feed: AddressBookmark,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FavoriteAlgoFeedsListEvent =
             if (isPrivate) {
                 val privateTags =
@@ -123,7 +123,7 @@ class FavoriteAlgoFeedsListEvent(
             earlierVersion: FavoriteAlgoFeedsListEvent,
             feed: Address,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FavoriteAlgoFeedsListEvent {
             val idOnly = AddressBookmark.assemble(feed, null)
             val privateTags = earlierVersion.privateTags(signer)

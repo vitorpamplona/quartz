@@ -98,7 +98,7 @@ class AppCurationSetEvent(
             earlierVersion: AppCurationSetEvent,
             app: AddressBookmark,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): AppCurationSetEvent =
             resign(
                 content = earlierVersion.content,
@@ -111,7 +111,7 @@ class AppCurationSetEvent(
             earlierVersion: AppCurationSetEvent,
             app: AddressBookmark,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): AppCurationSetEvent =
             resign(
                 content = earlierVersion.content,

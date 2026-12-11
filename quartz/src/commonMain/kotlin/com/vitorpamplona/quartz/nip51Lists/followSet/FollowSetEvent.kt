@@ -35,9 +35,12 @@ import com.vitorpamplona.quartz.nip23LongContent.tags.TitleTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip51Lists.PrivateTagArrayEvent
+import com.vitorpamplona.quartz.nip51Lists.PrivateTagsCache
+import com.vitorpamplona.quartz.nip51Lists.carryPrivateTags
 import com.vitorpamplona.quartz.nip51Lists.encryption.PrivateTagsInContent
 import com.vitorpamplona.quartz.nip51Lists.muteList.tags.MuteTag
 import com.vitorpamplona.quartz.nip51Lists.muteList.tags.UserTag
+import com.vitorpamplona.quartz.nip51Lists.privateTagsForEdit
 import com.vitorpamplona.quartz.nip51Lists.remove
 import com.vitorpamplona.quartz.nip51Lists.removeAny
 import com.vitorpamplona.quartz.nip51Lists.tags.DescriptionTag
@@ -147,7 +150,7 @@ class FollowSetEvent(
             person: UserTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -171,7 +174,7 @@ class FollowSetEvent(
             person: UserTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -194,7 +197,7 @@ class FollowSetEvent(
             earlierVersion: FollowSetEvent,
             person: MuteTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
 
@@ -210,7 +213,7 @@ class FollowSetEvent(
             earlierVersion: FollowSetEvent,
             persons: List<MuteTag>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             val ids = persons.map { it.toTagIdOnly() }
@@ -228,7 +231,7 @@ class FollowSetEvent(
             person: UserTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent {
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -247,6 +250,58 @@ class FollowSetEvent(
                 )
             }
         }
+
+        /**
+         * [add] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun add(
+            earlierVersion: FollowSetEvent,
+            person: UserTag,
+            isPrivate: Boolean,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<FollowSetEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): FollowSetEvent =
+            if (isPrivate) {
+                val privateTags = cache.privateTagsForEdit(earlierVersion).plusElement(person.toTagArray())
+                resign(publicTags = earlierVersion.tags, privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            } else {
+                cache.carryPrivateTags(earlierVersion, add(earlierVersion, person, isPrivate = false, signer = signer, createdAt = createdAt))
+            }
+
+        /**
+         * [remove] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun remove(
+            earlierVersion: FollowSetEvent,
+            person: MuteTag,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<FollowSetEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): FollowSetEvent =
+            run {
+                val privateTags = cache.privateTagsForEdit(earlierVersion).remove(person.toTagIdOnly())
+                resign(publicTags = earlierVersion.tags.remove(person.toTagIdOnly()), privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            }
+
+        /**
+         * [removeAll] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun removeAll(
+            earlierVersion: FollowSetEvent,
+            persons: List<MuteTag>,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<FollowSetEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): FollowSetEvent =
+            run {
+                val ids = persons.map { it.toTagIdOnly() }
+                val privateTags = cache.privateTagsForEdit(earlierVersion).removeAny(ids)
+                resign(publicTags = earlierVersion.tags.removeAny(ids), privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            }
 
         suspend fun resign(
             publicTags: TagArray,
@@ -373,7 +428,7 @@ class FollowSetEvent(
             relayHint: NormalizedRelayUrl?,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             add(
                 earlierVersion = earlierVersion,
@@ -389,7 +444,7 @@ class FollowSetEvent(
             relayHint: NormalizedRelayUrl?,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             addFirst(
                 earlierVersion = earlierVersion,
@@ -404,7 +459,7 @@ class FollowSetEvent(
             pubKeyHex: String,
             isUserPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             remove(
                 earlierVersion = earlierVersion,

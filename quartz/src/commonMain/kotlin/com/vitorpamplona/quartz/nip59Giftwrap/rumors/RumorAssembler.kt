@@ -24,10 +24,28 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.EventHasher
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
+import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.utils.EventFactory
 
 class RumorAssembler {
     companion object {
+        /**
+         * The rumor [signer] would sign [ev] into, without signing it: its id is final, because
+         * the tags [signer] stamps at signing ([NostrSigner.finalTags]) are in it. NIP-17 wraps
+         * rumors unsigned, so a client can show its own message under this id before the seals
+         * are built, and hand this same rumor to `NIP17Factory.wrapMessageNIP17`.
+         */
+        fun <T : Event> assembleRumor(
+            signer: NostrSigner,
+            ev: EventTemplate<T>,
+        ) = assembleRumor<T>(
+            signer.pubKey,
+            ev.createdAt,
+            ev.kind,
+            signer.finalTags(ev.tags),
+            ev.content,
+        )
+
         fun <T : Event> assembleRumor(
             pubKey: HexKey,
             ev: EventTemplate<T>,
