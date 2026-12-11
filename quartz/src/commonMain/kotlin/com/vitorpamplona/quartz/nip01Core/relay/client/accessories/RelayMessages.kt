@@ -98,7 +98,7 @@ internal fun lowerLimitAfterRefusal(
     if (!message.contains("limit", ignoreCase = true)) return null
     if (isThrottleMessage(message)) return null
     if (isSubscriptionLimitMessage(message)) return null
-    if (RelayReqRefusals.parseMaxFilters(message) != null || TOO_MANY_FILTERS.containsMatchIn(message)) return null
+    if (RelayReqRefusals.isFilterCountRefusal(message)) return null
     val stated = statedLimit(message)
     return if (stated != null && stated in 1 until sent) stated else sent / 2
 }
@@ -143,8 +143,6 @@ internal fun isThrottleMessage(message: String): Boolean =
         BUDGET_EXHAUSTED.containsMatchIn(message)
 
 private val BUDGET_EXHAUSTED = Regex("budget (?:is )?exhausted|retry in \\d", RegexOption.IGNORE_CASE)
-
-private val TOO_MANY_FILTERS = Regex("(?:too many|number of|max(?:imum)?) filters", RegexOption.IGNORE_CASE)
 
 // "limit must not exceed 500", "limit exceeds 200": the cap without "max".
 private val STATED_CEILING = Regex("exceeds?\\D{0,12}?(\\d+)", RegexOption.IGNORE_CASE)
