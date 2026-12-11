@@ -34,10 +34,13 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip51Lists.PrivateTagArrayEvent
+import com.vitorpamplona.quartz.nip51Lists.PrivateTagsCache
+import com.vitorpamplona.quartz.nip51Lists.carryPrivateTags
 import com.vitorpamplona.quartz.nip51Lists.encryption.PrivateTagsInContent
 import com.vitorpamplona.quartz.nip51Lists.muteList.tags.EventTag
 import com.vitorpamplona.quartz.nip51Lists.muteList.tags.MuteTag
 import com.vitorpamplona.quartz.nip51Lists.muteList.tags.UserTag
+import com.vitorpamplona.quartz.nip51Lists.privateTagsForEdit
 import com.vitorpamplona.quartz.nip51Lists.remove
 import com.vitorpamplona.quartz.nip51Lists.removeAny
 import com.vitorpamplona.quartz.utils.TimeUtils
@@ -171,6 +174,58 @@ class MuteListEvent(
                 createdAt = createdAt,
             )
         }
+
+        /**
+         * [add] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun add(
+            earlierVersion: MuteListEvent,
+            mute: MuteTag,
+            isPrivate: Boolean,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<MuteListEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): MuteListEvent =
+            if (isPrivate) {
+                val privateTags = cache.privateTagsForEdit(earlierVersion).plusElement(mute.toTagArray())
+                resign(publicTags = earlierVersion.tags, privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            } else {
+                cache.carryPrivateTags(earlierVersion, add(earlierVersion, mute, isPrivate = false, signer = signer, createdAt = createdAt))
+            }
+
+        /**
+         * [remove] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun remove(
+            earlierVersion: MuteListEvent,
+            mute: MuteTag,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<MuteListEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): MuteListEvent =
+            run {
+                val privateTags = cache.privateTagsForEdit(earlierVersion).remove(mute.toTagIdOnly())
+                resign(publicTags = earlierVersion.tags.remove(mute.toTagIdOnly()), privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            }
+
+        /**
+         * [removeAll] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun removeAll(
+            earlierVersion: MuteListEvent,
+            mutes: List<MuteTag>,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<MuteListEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): MuteListEvent =
+            run {
+                val ids = mutes.map { it.toTagIdOnly() }
+                val privateTags = cache.privateTagsForEdit(earlierVersion).removeAny(ids)
+                resign(publicTags = earlierVersion.tags.removeAny(ids), privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            }
 
         suspend fun resign(
             publicTags: TagArray,

@@ -34,7 +34,10 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip51Lists.PrivateTagArrayEvent
+import com.vitorpamplona.quartz.nip51Lists.PrivateTagsCache
+import com.vitorpamplona.quartz.nip51Lists.carryPrivateTags
 import com.vitorpamplona.quartz.nip51Lists.encryption.PrivateTagsInContent
+import com.vitorpamplona.quartz.nip51Lists.privateTagsForEdit
 import com.vitorpamplona.quartz.nip51Lists.removeParsing
 import com.vitorpamplona.quartz.utils.TimeUtils
 
@@ -126,6 +129,41 @@ class EphemeralChatListEvent(
                 createdAt = createdAt,
             )
         }
+
+        /**
+         * [add] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun add(
+            earlierVersion: EphemeralChatListEvent,
+            room: RoomId,
+            isPrivate: Boolean,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<EphemeralChatListEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): EphemeralChatListEvent =
+            if (isPrivate) {
+                val privateTags = cache.privateTagsForEdit(earlierVersion).plusElement(room.toTagArray())
+                resign(tags = earlierVersion.tags, privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            } else {
+                cache.carryPrivateTags(earlierVersion, add(earlierVersion, room, isPrivate = false, signer = signer, createdAt = createdAt))
+            }
+
+        /**
+         * [remove] built on the private tags [cache] holds instead of decrypting [earlierVersion]
+         * again, and the new version's go into [cache], so it is not decrypted either.
+         */
+        suspend fun remove(
+            earlierVersion: EphemeralChatListEvent,
+            room: RoomId,
+            signer: NostrSigner,
+            cache: PrivateTagsCache<EphemeralChatListEvent>,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): EphemeralChatListEvent =
+            run {
+                val privateTags = cache.privateTagsForEdit(earlierVersion).removeParsing(RoomIdTag::parse, room)
+                resign(tags = earlierVersion.tags.removeParsing(RoomIdTag::parse, room), privateTags = privateTags, signer = signer, createdAt = createdAt).also { cache.put(it, privateTags) }
+            }
 
         suspend fun resign(
             tags: TagArray,
