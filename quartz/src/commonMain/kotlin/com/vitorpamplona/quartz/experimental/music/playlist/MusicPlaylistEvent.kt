@@ -178,7 +178,7 @@ class MusicPlaylistEvent(
             tracks: List<Address>,
             isPrivate: Boolean,
             isCollaborative: Boolean,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): EventTemplate<MusicPlaylistEvent> {
             // Preserve any non-track `a` tags (rare / non-spec). We only reset the music-track refs
             // so the editor's reorder + remove operations are authoritative for the track list.
@@ -227,7 +227,7 @@ class MusicPlaylistEvent(
         fun addTrack(
             earlierVersion: MusicPlaylistEvent,
             trackAddress: Address,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): EventTemplate<MusicPlaylistEvent> {
             val aValue = AddressSerializer.assemble(trackAddress.kind, trackAddress.pubKeyHex, trackAddress.dTag)
             val alreadyPresent = earlierVersion.tags.any { it.size > 1 && it[0] == ATag.TAG_NAME && it[1] == aValue }
@@ -249,7 +249,7 @@ class MusicPlaylistEvent(
         fun removeTrack(
             earlierVersion: MusicPlaylistEvent,
             trackAddress: Address,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): EventTemplate<MusicPlaylistEvent> {
             val aValue = AddressSerializer.assemble(trackAddress.kind, trackAddress.pubKeyHex, trackAddress.dTag)
             val newTags =

@@ -120,7 +120,7 @@ class MuteListEvent(
             mute: MuteTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): MuteListEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -143,7 +143,7 @@ class MuteListEvent(
             earlierVersion: MuteListEvent,
             mute: MuteTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): MuteListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
 
@@ -159,7 +159,7 @@ class MuteListEvent(
             earlierVersion: MuteListEvent,
             mutes: List<MuteTag>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): MuteListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             val ids = mutes.map { it.toTagIdOnly() }

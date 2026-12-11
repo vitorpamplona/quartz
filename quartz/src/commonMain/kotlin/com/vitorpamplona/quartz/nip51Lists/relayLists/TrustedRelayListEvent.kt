@@ -77,7 +77,7 @@ class TrustedRelayListEvent(
             earlierVersion: TrustedRelayListEvent,
             relays: List<NormalizedRelayUrl>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): TrustedRelayListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
 

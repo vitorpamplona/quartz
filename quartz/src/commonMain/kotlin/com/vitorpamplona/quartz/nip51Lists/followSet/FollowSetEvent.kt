@@ -147,7 +147,7 @@ class FollowSetEvent(
             person: UserTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -171,7 +171,7 @@ class FollowSetEvent(
             person: UserTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -194,7 +194,7 @@ class FollowSetEvent(
             earlierVersion: FollowSetEvent,
             person: MuteTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
 
@@ -210,7 +210,7 @@ class FollowSetEvent(
             earlierVersion: FollowSetEvent,
             persons: List<MuteTag>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             val ids = persons.map { it.toTagIdOnly() }
@@ -228,7 +228,7 @@ class FollowSetEvent(
             person: UserTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent {
             if (isPrivate) {
                 val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
@@ -373,7 +373,7 @@ class FollowSetEvent(
             relayHint: NormalizedRelayUrl?,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             add(
                 earlierVersion = earlierVersion,
@@ -389,7 +389,7 @@ class FollowSetEvent(
             relayHint: NormalizedRelayUrl?,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             addFirst(
                 earlierVersion = earlierVersion,
@@ -404,7 +404,7 @@ class FollowSetEvent(
             pubKeyHex: String,
             isUserPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FollowSetEvent =
             remove(
                 earlierVersion = earlierVersion,

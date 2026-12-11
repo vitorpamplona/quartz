@@ -156,6 +156,8 @@ class ScheduledTaskTest {
             assertEquals("short", PrivateTagsInContent.decode(signer.nip44Decrypt(event.content, signer.pubKey)).first { it[0] == "length" }[1])
         }
 
+    // The deprecated helper still delegates to TimeUtils.nextCreatedAt.
+    @Suppress("DEPRECATION")
     @Test
     fun aRewriteNeverGoesBackInTime() =
         runTest {

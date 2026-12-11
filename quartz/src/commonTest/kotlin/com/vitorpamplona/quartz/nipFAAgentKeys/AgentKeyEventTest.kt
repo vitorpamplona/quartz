@@ -301,6 +301,8 @@ class AgentKeyEventTest {
         assertFalse(AgentKeyTag("", "javascript://x").isUrlAllowed())
     }
 
+    // The deprecated helper still delegates to TimeUtils.nextCreatedAt.
+    @Suppress("DEPRECATION")
     @Test
     fun aRewriteFromTagsAlreadyReadDecryptsOnceAndMovesTheClockOn() =
         runTest {

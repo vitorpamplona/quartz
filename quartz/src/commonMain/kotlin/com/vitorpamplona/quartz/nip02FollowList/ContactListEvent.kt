@@ -123,7 +123,7 @@ class ContactListEvent(
             earlierVersion: ContactListEvent,
             pubKeyHex: String,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): ContactListEvent {
             if (earlierVersion.isFollowing(pubKeyHex)) return earlierVersion
 
@@ -139,7 +139,7 @@ class ContactListEvent(
             earlierVersion: ContactListEvent,
             users: List<ContactTag>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): ContactListEvent {
             val follows = earlierVersion.verifiedFollowKeySet()
             val toBeAdded = users.filter { it.pubKey !in follows }.distinctBy { it.pubKey }.map { it.toTagArray() }
@@ -158,7 +158,7 @@ class ContactListEvent(
             earlierVersion: ContactListEvent,
             pubKeyHex: String,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): ContactListEvent {
             if (!earlierVersion.isFollowing(pubKeyHex)) return earlierVersion
 
@@ -180,7 +180,7 @@ class ContactListEvent(
             earlierVersion: ContactListEvent,
             pubKeys: Set<HexKey>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): ContactListEvent {
             if (pubKeys.isEmpty()) return earlierVersion
 
@@ -199,7 +199,7 @@ class ContactListEvent(
             earlierVersion: ContactListEvent,
             relayUse: Map<String, ReadWrite>?,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): ContactListEvent {
             val content = relayUse?.let { RelaySet.assemble(it) } ?: ""
 

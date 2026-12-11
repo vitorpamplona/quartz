@@ -151,7 +151,7 @@ class AgentKeyEvent(
             earlierVersion: AgentKeyEvent,
             keys: List<AgentKeyTag>,
             signer: NostrSigner,
-            createdAt: Long = nextCreatedAt(earlierVersion),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): EventTemplate<AgentKeyEvent> = rewrite(earlierVersion, readForRewrite(earlierVersion, signer), keys, signer, createdAt)
 
         /** [earlierVersion] with [key] made the preferred one: moved to the front, or added there if new. */
@@ -159,7 +159,7 @@ class AgentKeyEvent(
             earlierVersion: AgentKeyEvent,
             key: AgentKeyTag,
             signer: NostrSigner,
-            createdAt: Long = nextCreatedAt(earlierVersion),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): EventTemplate<AgentKeyEvent> {
             val earlierPrivate = readForRewrite(earlierVersion, signer)
             val current = earlierPrivate.agentKeys()
@@ -171,7 +171,7 @@ class AgentKeyEvent(
             earlierVersion: AgentKeyEvent,
             key: AgentKeyTag,
             signer: NostrSigner,
-            createdAt: Long = nextCreatedAt(earlierVersion),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): EventTemplate<AgentKeyEvent> {
             val earlierPrivate = readForRewrite(earlierVersion, signer)
             return rewrite(earlierVersion, earlierPrivate, earlierPrivate.agentKeys().filter { it != key }, signer, createdAt)
@@ -181,10 +181,14 @@ class AgentKeyEvent(
          * `max(now, previous.createdAt + 1)`: a rewrite built from an older read never loses to
          * it by clock skew (NIP-FA, Editing).
          */
+        @Deprecated(
+            "Use TimeUtils.nextCreatedAt instead. Removed in 3.0.0.",
+            ReplaceWith("TimeUtils.nextCreatedAt(previous?.createdAt, now)", "com.vitorpamplona.quartz.utils.TimeUtils"),
+        )
         fun nextCreatedAt(
             previous: Event?,
             now: Long = TimeUtils.now(),
-        ) = if (previous == null) now else maxOf(now, previous.createdAt + 1)
+        ) = TimeUtils.nextCreatedAt(previous?.createdAt, now)
 
         /**
          * [earlierVersion] with its keys set to [keys], from [earlierPrivate], its private tags
@@ -197,7 +201,7 @@ class AgentKeyEvent(
             earlierPrivate: TagArray,
             keys: List<AgentKeyTag>,
             signer: NostrSigner,
-            createdAt: Long = nextCreatedAt(earlierVersion),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ) = EventTemplate<AgentKeyEvent>(
             createdAt,
             KIND,

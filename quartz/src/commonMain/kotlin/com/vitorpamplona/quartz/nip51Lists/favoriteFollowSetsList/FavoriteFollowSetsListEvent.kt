@@ -100,7 +100,7 @@ class FavoriteFollowSetsListEvent(
             followSet: AddressBookmark,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FavoriteFollowSetsListEvent =
             if (isPrivate) {
                 val privateTags =
@@ -125,7 +125,7 @@ class FavoriteFollowSetsListEvent(
             earlierVersion: FavoriteFollowSetsListEvent,
             followSet: Address,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FavoriteFollowSetsListEvent {
             val idOnly = AddressBookmark.assemble(followSet, null)
             val privateTags = earlierVersion.privateTags(signer)

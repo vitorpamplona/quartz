@@ -87,7 +87,7 @@ class Bolt12OfferListEvent(
             earlierVersion: Bolt12OfferListEvent,
             offers: List<String>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): Bolt12OfferListEvent {
             val tags =
                 earlierVersion.tags

@@ -81,7 +81,7 @@ class PrivateOutboxRelayListEvent(
             earlierVersion: PrivateOutboxRelayListEvent,
             relays: List<NormalizedRelayUrl>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): PrivateOutboxRelayListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
 

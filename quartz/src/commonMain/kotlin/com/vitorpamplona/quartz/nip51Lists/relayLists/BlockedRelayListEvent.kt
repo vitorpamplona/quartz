@@ -77,7 +77,7 @@ class BlockedRelayListEvent(
             earlierVersion: BlockedRelayListEvent,
             relays: List<NormalizedRelayUrl>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): BlockedRelayListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
 

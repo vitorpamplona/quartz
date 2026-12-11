@@ -121,7 +121,7 @@ class InterestListEvent(
             hashtag: String,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ) = add(
             earlierVersion = earlierVersion,
             hashtags = listOf(hashtag),
@@ -135,7 +135,7 @@ class InterestListEvent(
             hashtags: List<String>,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): InterestListEvent {
             val hashtags = hashtags.map { HashtagTag.assemble(it) }
             return if (isPrivate) {
@@ -160,7 +160,7 @@ class InterestListEvent(
             earlierVersion: InterestListEvent,
             hashtag: String,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): InterestListEvent {
             val privateTags = earlierVersion.privateTags(signer) ?: throw SignerExceptions.UnauthorizedDecryptionException()
             return resign(

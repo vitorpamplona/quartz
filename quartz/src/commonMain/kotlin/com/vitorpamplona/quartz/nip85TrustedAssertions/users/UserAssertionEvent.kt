@@ -202,7 +202,7 @@ class UserAssertionEvent(
             summary: String? = null,
             emojis: List<EmojiUrlTag> = emptyList(),
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): EventTemplate<UserAssertionEvent> {
             val privateTags =
                 earlierVersion.privateTags(signer)

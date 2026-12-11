@@ -118,7 +118,7 @@ class StarterPackEvent(
             earlierVersion: StarterPackEvent,
             people: List<UserTag>,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): StarterPackEvent =
             resign(
                 content = earlierVersion.content,
@@ -131,14 +131,14 @@ class StarterPackEvent(
             earlierVersion: StarterPackEvent,
             person: UserTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ) = addUsers(earlierVersion, listOf(person), signer, createdAt)
 
         suspend fun remove(
             earlierVersion: StarterPackEvent,
             person: UserTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): StarterPackEvent =
             resign(
                 content = earlierVersion.content,

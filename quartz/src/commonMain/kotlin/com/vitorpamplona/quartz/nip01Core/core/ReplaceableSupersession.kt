@@ -70,21 +70,16 @@ fun Event.addressOrNull(): Address? =
 
 /**
  * The `created_at` a new version needs in order to supersede [newestKnown]: one second past it, or
- * [now] when the clock has already moved beyond it.
- *
- * `created_at` has one-second resolution, so republishing an address twice inside the same second
- * stamps both versions identically and leaves [supersedes] to settle it on the id tie-break — which
- * signing makes effectively random. Every store applies that rule, so the loser is dropped silently:
- * locally it never reaches the observers watching the address, and relays may keep a different
- * version than the one this client kept. Any address republished from user input (a settings toggle,
- * a room status change) hits this routinely.
- *
- * [now] is a parameter rather than read here so the rule stays pure and testable.
+ * [now] when the clock has already moved beyond it. The same rule as [TimeUtils.nextCreatedAt].
  */
+@Deprecated(
+    "Use TimeUtils.nextCreatedAt instead. Removed in 3.0.0.",
+    ReplaceWith("TimeUtils.nextCreatedAt(newestKnown, now)", "com.vitorpamplona.quartz.utils.TimeUtils"),
+)
 fun nextCreatedAtToSupersede(
     newestKnown: Long,
     now: Long,
-): Long = (newestKnown + 1).coerceAtLeast(now)
+): Long = TimeUtils.nextCreatedAt(newestKnown, now)
 
 /**
  * How far ahead of this device's clock [awaitCreatedAtToSupersede] is still willing to wait. A
@@ -98,14 +93,14 @@ const val MAX_SUPERSEDE_WAIT_SECONDS = 5L
  * ahead of it: if [newestKnown] already claims the current second, this suspends until that second
  * has passed and then stamps the real time.
  *
- * Prefer this to [nextCreatedAtToSupersede] wherever the caller can suspend. Both make the new
+ * Prefer this to [TimeUtils.nextCreatedAt] wherever the caller can suspend. Both make the new
  * version win, but this one never puts a `created_at` in the future — one second of second-resolution
  * `created_at` is genuinely the floor on how often an address can be replaced, so a client that
  * replaces one faster has to wait, not invent a timestamp. Repeatedly out-stamping instead would
  * drift a second further ahead per republish, and relays reject events too far in the future.
  *
  * The wait is bounded by [MAX_SUPERSEDE_WAIT_SECONDS]; past that the only way to supersede is still
- * to out-stamp, so it falls back to [nextCreatedAtToSupersede].
+ * to out-stamp, so it falls back to [TimeUtils.nextCreatedAt].
  *
  * [now] is injectable so the rule can be tested against a virtual clock.
  */
@@ -117,7 +112,7 @@ suspend fun awaitCreatedAtToSupersede(
     if (newestKnown < startedAt) return startedAt
 
     val secondsToWait = newestKnown - startedAt + 1
-    if (secondsToWait > MAX_SUPERSEDE_WAIT_SECONDS) return nextCreatedAtToSupersede(newestKnown, startedAt)
+    if (secondsToWait > MAX_SUPERSEDE_WAIT_SECONDS) return TimeUtils.nextCreatedAt(newestKnown, startedAt)
 
     delay(secondsToWait * 1000)
     return maxOf(now(), newestKnown + 1)

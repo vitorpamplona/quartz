@@ -97,7 +97,7 @@ class FavoritePodcastsListEvent(
             podcast: UserTag,
             isPrivate: Boolean,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FavoritePodcastsListEvent =
             if (isPrivate) {
                 val privateTags =
@@ -136,7 +136,7 @@ class FavoritePodcastsListEvent(
             earlierVersion: FavoritePodcastsListEvent,
             podcast: UserTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): FavoritePodcastsListEvent {
             val idOnly = podcast.toTagIdOnly()
             val privateTags = earlierVersion.privateTags(signer)

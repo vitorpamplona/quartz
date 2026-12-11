@@ -336,7 +336,7 @@ class RelayMembershipServer(
         }
     }
 
-    private fun nextCreatedAt(previous: Long?): Long = max(clock(), (previous ?: 0L) + 1)
+    private fun nextCreatedAt(previous: Long?): Long = TimeUtils.nextCreatedAt(previous, clock())
 
     companion object {
         /** "Now, plus or minus a few minutes." */

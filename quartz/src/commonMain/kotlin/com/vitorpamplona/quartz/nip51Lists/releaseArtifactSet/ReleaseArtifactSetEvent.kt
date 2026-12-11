@@ -231,7 +231,7 @@ class ReleaseArtifactSetEvent(
             earlierVersion: ReleaseArtifactSetEvent,
             item: BookmarkIdTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): ReleaseArtifactSetEvent =
             resign(
                 content = earlierVersion.content,
@@ -244,7 +244,7 @@ class ReleaseArtifactSetEvent(
             earlierVersion: ReleaseArtifactSetEvent,
             item: BookmarkIdTag,
             signer: NostrSigner,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ): ReleaseArtifactSetEvent =
             resign(
                 content = earlierVersion.content,
