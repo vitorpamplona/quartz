@@ -1844,6 +1844,7 @@ final enum class com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasi
     final val entries // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis.entries|#static{}entries[0]
         final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis> // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis.entries.<get-entries>|<get-entries>#static(){}[0]
 
+    final fun isPerUnit(): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis.isPerUnit|isPerUnit(){}[0]
     final fun valueOf(kotlin/String): com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis> // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis.values|values#static(){}[0]
 
@@ -1962,6 +1963,7 @@ final enum class com.vitorpamplona.quartz.openfumes/PriceSource : kotlin/Enum<co
 
     final object Companion { // com.vitorpamplona.quartz.openfumes/PriceSource.Companion|null[0]
         final fun parse(kotlin/String): com.vitorpamplona.quartz.openfumes/PriceSource? // com.vitorpamplona.quartz.openfumes/PriceSource.Companion.parse|parse(kotlin.String){}[0]
+        final fun parseEvidence(kotlin/String): com.vitorpamplona.quartz.openfumes/PriceSource? // com.vitorpamplona.quartz.openfumes/PriceSource.Companion.parseEvidence|parseEvidence(kotlin.String){}[0]
     }
 }
 
@@ -51347,7 +51349,8 @@ final class com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag {
         final const val TAG_NAME // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag.Companion.TAG_NAME|{}TAG_NAME[0]
             final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
 
-        final fun assemble(com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis, kotlin/Long?): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag.Companion.assemble|assemble(com.vitorpamplona.quartz.openfumes.chargeReport.tags.ChargeBasis;kotlin.Long?){}[0]
+        final fun assemble(com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis, kotlin/Long): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag.Companion.assemble|assemble(com.vitorpamplona.quartz.openfumes.chargeReport.tags.ChargeBasis;kotlin.Long){}[0]
+        final fun assembleFree(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag.Companion.assembleFree|assembleFree(){}[0]
         final fun isTag(kotlin/Array<kotlin/String>): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag.Companion.isTag|isTag(kotlin.Array<kotlin.String>){}[0]
         final fun parse(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag? // com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
     }
@@ -51374,7 +51377,8 @@ final class com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportE
         final const val KIND // com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent.Companion.KIND|{}KIND[0]
             final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
 
-        final fun build(kotlin/String, kotlin/String, com.vitorpamplona.quartz.openfumes/ChargerSpeed, com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis, kotlin/Long?, kotlin/Long, kotlin/Long? = ..., kotlin/String? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent.Companion.build|build(kotlin.String;kotlin.String;com.vitorpamplona.quartz.openfumes.ChargerSpeed;com.vitorpamplona.quartz.openfumes.chargeReport.tags.ChargeBasis;kotlin.Long?;kotlin.Long;kotlin.Long?;kotlin.String?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>,kotlin.Unit>){}[0]
+        final fun build(kotlin/String, kotlin/String, com.vitorpamplona.quartz.openfumes/ChargerSpeed, com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis, kotlin/Long, kotlin/Long, kotlin/Long = ..., kotlin/String? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent.Companion.build|build(kotlin.String;kotlin.String;com.vitorpamplona.quartz.openfumes.ChargerSpeed;com.vitorpamplona.quartz.openfumes.chargeReport.tags.ChargeBasis;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.String?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>,kotlin.Unit>){}[0]
+        final fun buildFree(kotlin/String, kotlin/String, com.vitorpamplona.quartz.openfumes/ChargerSpeed, kotlin/Long, kotlin/String? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent.Companion.buildFree|buildFree(kotlin.String;kotlin.String;com.vitorpamplona.quartz.openfumes.ChargerSpeed;kotlin.Long;kotlin.String?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>,kotlin.Unit>){}[0]
     }
 }
 
@@ -51554,11 +51558,14 @@ final class com.vitorpamplona.quartz.openfumes.pledge.tags/ExpiresAtTag { // com
     }
 }
 
-final class com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent|null[0]
+final class com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/AddressHintProvider, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
+    final fun addressHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/AddressHint> // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.addressHints|addressHints(){}[0]
     final fun alt(): kotlin/String? // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.alt|alt(){}[0]
     final fun amount(): kotlin/Long? // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.amount|amount(){}[0]
+    final fun citedNIP19(): kotlin.collections/List<com.vitorpamplona.quartz.nip19Bech32.entities/Entity> // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.citedNIP19|citedNIP19(){}[0]
+    final fun eventHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/EventIdHint> // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.eventHints|eventHints(){}[0]
     final fun expiresAt(): kotlin/Long? // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.expiresAt|expiresAt(){}[0]
     final fun forEachIndexableField(com.vitorpamplona.quartz.nip50Search/IndexableFieldVisitor) // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.forEachIndexableField|forEachIndexableField(com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor){}[0]
     final fun fuel(): kotlin/String? // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.fuel|fuel(){}[0]
@@ -51566,7 +51573,11 @@ final class com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent : com.vito
     final fun geohash(): kotlin/String? // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.geohash|geohash(){}[0]
     final fun indexableContent(): kotlin/String // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.indexableContent|indexableContent(){}[0]
     final fun isExpired(kotlin/Long = ...): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.isExpired|isExpired(kotlin.Long){}[0]
+    final fun linkedAddressIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.linkedAddressIds|linkedAddressIds(){}[0]
+    final fun linkedEventIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.linkedEventIds|linkedEventIds(){}[0]
+    final fun linkedPubKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.linkedPubKeys|linkedPubKeys(){}[0]
     final fun note(): kotlin/String? // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.note|note(){}[0]
+    final fun pubKeyHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/PubKeyHint> // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.pubKeyHints|pubKeyHints(){}[0]
     final fun station(): kotlin/String? // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.station|station(){}[0]
 
     final object Companion { // com.vitorpamplona.quartz.openfumes.pledge/FuelPledgeEvent.Companion|null[0]
@@ -51621,7 +51632,7 @@ final class com.vitorpamplona.quartz.openfumes.points/FuelPointsAwardEvent : com
     final fun isCharging(): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.points/FuelPointsAwardEvent.isCharging|isCharging(){}[0]
     final fun linkedEventIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openfumes.points/FuelPointsAwardEvent.linkedEventIds|linkedEventIds(){}[0]
     final fun linkedPubKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openfumes.points/FuelPointsAwardEvent.linkedPubKeys|linkedPubKeys(){}[0]
-    final fun payment(): com.vitorpamplona.quartz.openfumes/PaymentType // com.vitorpamplona.quartz.openfumes.points/FuelPointsAwardEvent.payment|payment(){}[0]
+    final fun payment(): com.vitorpamplona.quartz.openfumes/PaymentType? // com.vitorpamplona.quartz.openfumes.points/FuelPointsAwardEvent.payment|payment(){}[0]
     final fun points(): kotlin/Long? // com.vitorpamplona.quartz.openfumes.points/FuelPointsAwardEvent.points|points(){}[0]
     final fun pubKeyHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/PubKeyHint> // com.vitorpamplona.quartz.openfumes.points/FuelPointsAwardEvent.pubKeyHints|pubKeyHints(){}[0]
     final fun reason(): com.vitorpamplona.quartz.openfumes.points.tags/AwardReason? // com.vitorpamplona.quartz.openfumes.points/FuelPointsAwardEvent.reason|reason(){}[0]
@@ -51669,6 +51680,7 @@ final class com.vitorpamplona.quartz.openfumes.priceReport.tags/PriceEvidenceTag
         final fun assembleTyped(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.openfumes.priceReport.tags/PriceEvidenceTag.Companion.assembleTyped|assembleTyped(){}[0]
         final fun isTag(kotlin/Array<kotlin/String>): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.priceReport.tags/PriceEvidenceTag.Companion.isTag|isTag(kotlin.Array<kotlin.String>){}[0]
         final fun parse(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.openfumes.priceReport.tags/PriceEvidenceTag? // com.vitorpamplona.quartz.openfumes.priceReport.tags/PriceEvidenceTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+        final fun parseSourceFor(kotlin/Array<kotlin/String>, kotlin/String): kotlin/String? // com.vitorpamplona.quartz.openfumes.priceReport.tags/PriceEvidenceTag.Companion.parseSourceFor|parseSourceFor(kotlin.Array<kotlin.String>;kotlin.String){}[0]
     }
 }
 
@@ -51741,6 +51753,7 @@ final class com.vitorpamplona.quartz.openfumes.priceReport/FuelPriceReportEvent 
     final fun isWellFormed(): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.priceReport/FuelPriceReportEvent.isWellFormed|isWellFormed(){}[0]
     final fun observedAt(): kotlin/Long // com.vitorpamplona.quartz.openfumes.priceReport/FuelPriceReportEvent.observedAt|observedAt(){}[0]
     final fun prices(): kotlin.collections/List<com.vitorpamplona.quartz.openfumes.priceReport.tags/ReportedPriceTag> // com.vitorpamplona.quartz.openfumes.priceReport/FuelPriceReportEvent.prices|prices(){}[0]
+    final fun pumpMismatches(): kotlin.collections/List<com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch> // com.vitorpamplona.quartz.openfumes.priceReport/FuelPriceReportEvent.pumpMismatches|pumpMismatches(){}[0]
     final fun pumpReadings(): kotlin.collections/List<com.vitorpamplona.quartz.openfumes.priceReport.tags/PumpReadingTag> // com.vitorpamplona.quartz.openfumes.priceReport/FuelPriceReportEvent.pumpReadings|pumpReadings(){}[0]
     final fun sourceOf(kotlin/String): com.vitorpamplona.quartz.openfumes/PriceSource // com.vitorpamplona.quartz.openfumes.priceReport/FuelPriceReportEvent.sourceOf|sourceOf(kotlin.String){}[0]
     final fun station(): kotlin/String? // com.vitorpamplona.quartz.openfumes.priceReport/FuelPriceReportEvent.station|station(){}[0]
@@ -51758,6 +51771,25 @@ final class com.vitorpamplona.quartz.openfumes.priceReport/FuelPriceReportEvent 
     }
 }
 
+final class com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch { // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch|null[0]
+    constructor <init>(kotlin/String, kotlin/Long, kotlin/Long) // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.<init>|<init>(kotlin.String;kotlin.Long;kotlin.Long){}[0]
+
+    final val chargedMills // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.chargedMills|{}chargedMills[0]
+        final fun <get-chargedMills>(): kotlin/Long // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.chargedMills.<get-chargedMills>|<get-chargedMills>(){}[0]
+    final val fuel // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.fuel|{}fuel[0]
+        final fun <get-fuel>(): kotlin/String // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.fuel.<get-fuel>|<get-fuel>(){}[0]
+    final val shownMills // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.shownMills|{}shownMills[0]
+        final fun <get-shownMills>(): kotlin/Long // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.shownMills.<get-shownMills>|<get-shownMills>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.component2|component2(){}[0]
+    final fun component3(): kotlin/Long // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Long = ..., kotlin/Long = ...): com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.copy|copy(kotlin.String;kotlin.Long;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openfumes.priceReport/PumpMismatch.toString|toString(){}[0]
+}
+
 final class com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag { // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag|null[0]
     constructor <init>(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.<init>|<init>(kotlin.String;kotlin.String?){}[0]
 
@@ -51771,6 +51803,7 @@ final class com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag 
     final fun copy(kotlin/String = ..., kotlin/String? = ...): com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.copy|copy(kotlin.String;kotlin.String?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.hashCode|hashCode(){}[0]
+    final fun host(): kotlin/String? // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.host|host(){}[0]
     final fun isLink(): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.isLink|isLink(){}[0]
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.toString|toString(){}[0]
     final fun toTagArray(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.toTagArray|toTagArray(){}[0]
@@ -51778,6 +51811,8 @@ final class com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag 
     final object Companion { // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion|null[0]
         final const val LINK // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.LINK|{}LINK[0]
             final fun <get-LINK>(): kotlin/String // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.LINK.<get-LINK>|<get-LINK>(){}[0]
+        final const val MAX_LINK_LENGTH // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.MAX_LINK_LENGTH|{}MAX_LINK_LENGTH[0]
+            final fun <get-MAX_LINK_LENGTH>(): kotlin/Int // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.MAX_LINK_LENGTH.<get-MAX_LINK_LENGTH>|<get-MAX_LINK_LENGTH>(){}[0]
         final const val RECEIPT // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.RECEIPT|{}RECEIPT[0]
             final fun <get-RECEIPT>(): kotlin/String // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.RECEIPT.<get-RECEIPT>|<get-RECEIPT>(){}[0]
         final const val SIGN // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.SIGN|{}SIGN[0]
@@ -51790,6 +51825,7 @@ final class com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag 
         final fun assembleReceipt(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.assembleReceipt|assembleReceipt(){}[0]
         final fun assembleSign(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.assembleSign|assembleSign(){}[0]
         final fun isTag(kotlin/Array<kotlin/String>): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.isTag|isTag(kotlin.Array<kotlin.String>){}[0]
+        final fun linkHost(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.linkHost|linkHost(kotlin.String){}[0]
         final fun parse(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag? // com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
     }
 }
@@ -51813,6 +51849,7 @@ final class com.vitorpamplona.quartz.openfumes.stationName/FuelStationNameEvent 
             final fun <get-MAX_NAME_LENGTH>(): kotlin/Int // com.vitorpamplona.quartz.openfumes.stationName/FuelStationNameEvent.Companion.MAX_NAME_LENGTH.<get-MAX_NAME_LENGTH>|<get-MAX_NAME_LENGTH>(){}[0]
 
         final fun build(kotlin/String, kotlin/String, kotlin/String, com.vitorpamplona.quartz.openfumes.stationName.tags/NameEvidenceTag, kotlin/String? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.stationName/FuelStationNameEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.openfumes.stationName/FuelStationNameEvent> // com.vitorpamplona.quartz.openfumes.stationName/FuelStationNameEvent.Companion.build|build(kotlin.String;kotlin.String;kotlin.String;com.vitorpamplona.quartz.openfumes.stationName.tags.NameEvidenceTag;kotlin.String?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.stationName.FuelStationNameEvent>,kotlin.Unit>){}[0]
+        final fun isValidName(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.stationName/FuelStationNameEvent.Companion.isValidName|isValidName(kotlin.String){}[0]
     }
 }
 
@@ -51861,7 +51898,7 @@ final class com.vitorpamplona.quartz.openfumes.stationPrice.tags/PumpWarningTag 
 }
 
 final class com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag { // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag|null[0]
-    constructor <init>(kotlin/String, kotlin/Long, com.vitorpamplona.quartz.openfumes/PaymentType, com.vitorpamplona.quartz.openfumes/PriceStatus, kotlin/Long, kotlin/String?, com.vitorpamplona.quartz.openfumes/PriceSource = ...) // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.<init>|<init>(kotlin.String;kotlin.Long;com.vitorpamplona.quartz.openfumes.PaymentType;com.vitorpamplona.quartz.openfumes.PriceStatus;kotlin.Long;kotlin.String?;com.vitorpamplona.quartz.openfumes.PriceSource){}[0]
+    constructor <init>(kotlin/String, kotlin/Long, com.vitorpamplona.quartz.openfumes/PaymentType, com.vitorpamplona.quartz.openfumes/PriceStatus, kotlin/Long, kotlin/String, com.vitorpamplona.quartz.openfumes/PriceSource = ...) // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.<init>|<init>(kotlin.String;kotlin.Long;com.vitorpamplona.quartz.openfumes.PaymentType;com.vitorpamplona.quartz.openfumes.PriceStatus;kotlin.Long;kotlin.String;com.vitorpamplona.quartz.openfumes.PriceSource){}[0]
 
     final val fuel // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.fuel|{}fuel[0]
         final fun <get-fuel>(): kotlin/String // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.fuel.<get-fuel>|<get-fuel>(){}[0]
@@ -51872,7 +51909,7 @@ final class com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag
     final val payment // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.payment|{}payment[0]
         final fun <get-payment>(): com.vitorpamplona.quartz.openfumes/PaymentType // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.payment.<get-payment>|<get-payment>(){}[0]
     final val reportId // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.reportId|{}reportId[0]
-        final fun <get-reportId>(): kotlin/String? // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.reportId.<get-reportId>|<get-reportId>(){}[0]
+        final fun <get-reportId>(): kotlin/String // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.reportId.<get-reportId>|<get-reportId>(){}[0]
     final val source // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.source|{}source[0]
         final fun <get-source>(): com.vitorpamplona.quartz.openfumes/PriceSource // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.source.<get-source>|<get-source>(){}[0]
     final val status // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.status|{}status[0]
@@ -51884,9 +51921,9 @@ final class com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag
     final fun component3(): com.vitorpamplona.quartz.openfumes/PaymentType // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.component3|component3(){}[0]
     final fun component4(): com.vitorpamplona.quartz.openfumes/PriceStatus // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.component4|component4(){}[0]
     final fun component5(): kotlin/Long // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.component5|component5(){}[0]
-    final fun component6(): kotlin/String? // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.component6|component6(){}[0]
+    final fun component6(): kotlin/String // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.component6|component6(){}[0]
     final fun component7(): com.vitorpamplona.quartz.openfumes/PriceSource // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.component7|component7(){}[0]
-    final fun copy(kotlin/String = ..., kotlin/Long = ..., com.vitorpamplona.quartz.openfumes/PaymentType = ..., com.vitorpamplona.quartz.openfumes/PriceStatus = ..., kotlin/Long = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openfumes/PriceSource = ...): com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.copy|copy(kotlin.String;kotlin.Long;com.vitorpamplona.quartz.openfumes.PaymentType;com.vitorpamplona.quartz.openfumes.PriceStatus;kotlin.Long;kotlin.String?;com.vitorpamplona.quartz.openfumes.PriceSource){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Long = ..., com.vitorpamplona.quartz.openfumes/PaymentType = ..., com.vitorpamplona.quartz.openfumes/PriceStatus = ..., kotlin/Long = ..., kotlin/String = ..., com.vitorpamplona.quartz.openfumes/PriceSource = ...): com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.copy|copy(kotlin.String;kotlin.Long;com.vitorpamplona.quartz.openfumes.PaymentType;com.vitorpamplona.quartz.openfumes.PriceStatus;kotlin.Long;kotlin.String;com.vitorpamplona.quartz.openfumes.PriceSource){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.equals|equals(kotlin.Any?){}[0]
     final fun freshness(kotlin/Long = ...): com.vitorpamplona.quartz.openfumes/PriceFreshness // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.freshness|freshness(kotlin.Long){}[0]
     final fun grade(): com.vitorpamplona.quartz.openfumes/FuelGrade? // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.grade|grade(){}[0]
@@ -51902,6 +51939,7 @@ final class com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag
         final fun assemble(com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.Companion.assemble|assemble(com.vitorpamplona.quartz.openfumes.stationPrice.tags.StationPriceTag){}[0]
         final fun isTag(kotlin/Array<kotlin/String>): kotlin/Boolean // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.Companion.isTag|isTag(kotlin.Array<kotlin.String>){}[0]
         final fun parse(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag? // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+        final fun parseFor(kotlin/Array<kotlin/String>, kotlin/String, com.vitorpamplona.quartz.openfumes/PaymentType): com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag? // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.Companion.parseFor|parseFor(kotlin.Array<kotlin.String>;kotlin.String;com.vitorpamplona.quartz.openfumes.PaymentType){}[0]
         final fun parseReportId(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.openfumes.stationPrice.tags/StationPriceTag.Companion.parseReportId|parseReportId(kotlin.Array<kotlin.String>){}[0]
     }
 }
@@ -58378,8 +58416,17 @@ final object com.vitorpamplona.quartz.openfumes/OsmStationId { // com.vitorpampl
 final object com.vitorpamplona.quartz.openfumes/UsdAmount { // com.vitorpamplona.quartz.openfumes/UsdAmount|null[0]
     final const val MAX_DECIMALS // com.vitorpamplona.quartz.openfumes/UsdAmount.MAX_DECIMALS|{}MAX_DECIMALS[0]
         final fun <get-MAX_DECIMALS>(): kotlin/Int // com.vitorpamplona.quartz.openfumes/UsdAmount.MAX_DECIMALS.<get-MAX_DECIMALS>|<get-MAX_DECIMALS>(){}[0]
+    final const val MAX_MILLS // com.vitorpamplona.quartz.openfumes/UsdAmount.MAX_MILLS|{}MAX_MILLS[0]
+        final fun <get-MAX_MILLS>(): kotlin/Long // com.vitorpamplona.quartz.openfumes/UsdAmount.MAX_MILLS.<get-MAX_MILLS>|<get-MAX_MILLS>(){}[0]
+    final const val MAX_WHOLE_DIGITS // com.vitorpamplona.quartz.openfumes/UsdAmount.MAX_WHOLE_DIGITS|{}MAX_WHOLE_DIGITS[0]
+        final fun <get-MAX_WHOLE_DIGITS>(): kotlin/Int // com.vitorpamplona.quartz.openfumes/UsdAmount.MAX_WHOLE_DIGITS.<get-MAX_WHOLE_DIGITS>|<get-MAX_WHOLE_DIGITS>(){}[0]
+    final const val PUMP_MATCH_TOLERANCE_MILLS // com.vitorpamplona.quartz.openfumes/UsdAmount.PUMP_MATCH_TOLERANCE_MILLS|{}PUMP_MATCH_TOLERANCE_MILLS[0]
+        final fun <get-PUMP_MATCH_TOLERANCE_MILLS>(): kotlin/Long // com.vitorpamplona.quartz.openfumes/UsdAmount.PUMP_MATCH_TOLERANCE_MILLS.<get-PUMP_MATCH_TOLERANCE_MILLS>|<get-PUMP_MATCH_TOLERANCE_MILLS>(){}[0]
 
+    final fun encode(kotlin/Long): kotlin/String // com.vitorpamplona.quartz.openfumes/UsdAmount.encode|encode(kotlin.Long){}[0]
     final fun format(kotlin/Long): kotlin/String // com.vitorpamplona.quartz.openfumes/UsdAmount.format|format(kotlin.Long){}[0]
+    final fun isValid(kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.openfumes/UsdAmount.isValid|isValid(kotlin.Long){}[0]
+    final fun matches(kotlin/Long, kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.openfumes/UsdAmount.matches|matches(kotlin.Long;kotlin.Long){}[0]
     final fun parseMills(kotlin/String): kotlin/Long? // com.vitorpamplona.quartz.openfumes/UsdAmount.parseMills|parseMills(kotlin.String){}[0]
 }
 
@@ -60089,9 +60136,11 @@ final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamp
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nipXXPodcasting20.trailer/Podcasting20TrailerEvent>).com.vitorpamplona.quartz.nipXXPodcasting20.trailer/url(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nipXXPodcasting20.trailer/Podcasting20TrailerEvent> // com.vitorpamplona.quartz.nipXXPodcasting20.trailer/url|url@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nipXXPodcasting20.trailer.Podcasting20TrailerEvent>(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>).com.vitorpamplona.quartz.openfumes.chargeReport/charger(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/charger|charger@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>).com.vitorpamplona.quartz.openfumes.chargeReport/chargerGeohash(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/chargerGeohash|chargerGeohash@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>(kotlin.String){}[0]
-final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>).com.vitorpamplona.quartz.openfumes.chargeReport/cost(com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis, kotlin/Long?): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/cost|cost@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>(com.vitorpamplona.quartz.openfumes.chargeReport.tags.ChargeBasis;kotlin.Long?){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>).com.vitorpamplona.quartz.openfumes.chargeReport/cost(com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeBasis, kotlin/Long): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/cost|cost@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>(com.vitorpamplona.quartz.openfumes.chargeReport.tags.ChargeBasis;kotlin.Long){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>).com.vitorpamplona.quartz.openfumes.chargeReport/currency(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/currency|currency@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>(kotlin.String){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>).com.vitorpamplona.quartz.openfumes.chargeReport/freeCost(): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/freeCost|freeCost@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>(){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>).com.vitorpamplona.quartz.openfumes.chargeReport/observedAt(kotlin/Long): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/observedAt|observedAt@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>(kotlin.Long){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>).com.vitorpamplona.quartz.openfumes.chargeReport/sessionFee(kotlin/Long): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/sessionFee|sessionFee@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>(kotlin.Long){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent>).com.vitorpamplona.quartz.openfumes.chargeReport/speed(com.vitorpamplona.quartz.openfumes/ChargerSpeed): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport/ChargingPriceReportEvent> // com.vitorpamplona.quartz.openfumes.chargeReport/speed|speed@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.chargeReport.ChargingPriceReportEvent>(com.vitorpamplona.quartz.openfumes.ChargerSpeed){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.claim/FuelPledgeClaimEvent>).com.vitorpamplona.quartz.openfumes.claim/amount(kotlin/Long): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.claim/FuelPledgeClaimEvent> // com.vitorpamplona.quartz.openfumes.claim/amount|amount@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.claim.FuelPledgeClaimEvent>(kotlin.Long){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.claim/FuelPledgeClaimEvent>).com.vitorpamplona.quartz.openfumes.claim/pledge(kotlin/String, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl? = ...): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openfumes.claim/FuelPledgeClaimEvent> // com.vitorpamplona.quartz.openfumes.claim/pledge|pledge@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openfumes.claim.FuelPledgeClaimEvent>(kotlin.String;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl?){}[0]
@@ -61549,6 +61598,8 @@ final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.o
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openagents.core/oaMarkers(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.core/oaMarkers|oaMarkers@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openagents.core/oaMarkersWith(kotlin/String): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.core/oaMarkersWith|oaMarkersWith@kotlin.Array<kotlin.Array<kotlin.String>>(kotlin.String){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.chargeReport/chargeCosts(): kotlin.collections/List<com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag> // com.vitorpamplona.quartz.openfumes.chargeReport/chargeCosts|chargeCosts@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.chargeReport/chargePrice(): com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag? // com.vitorpamplona.quartz.openfumes.chargeReport/chargePrice|chargePrice@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.chargeReport/chargeSessionFee(): com.vitorpamplona.quartz.openfumes.chargeReport.tags/ChargeCostTag? // com.vitorpamplona.quartz.openfumes.chargeReport/chargeSessionFee|chargeSessionFee@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.claim/claimPledger(): com.vitorpamplona.quartz.openfumes.claim.tags/ClaimPartyTag? // com.vitorpamplona.quartz.openfumes.claim/claimPledger|claimPledger@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.claim/claimPledgerKey(): kotlin/String? // com.vitorpamplona.quartz.openfumes.claim/claimPledgerKey|claimPledgerKey@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.claim/claimReporter(): com.vitorpamplona.quartz.openfumes.claim.tags/ClaimPartyTag? // com.vitorpamplona.quartz.openfumes.claim/claimReporter|claimReporter@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
@@ -61578,7 +61629,7 @@ final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.o
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.tags/fuelGrade(): com.vitorpamplona.quartz.openfumes/FuelGrade? // com.vitorpamplona.quartz.openfumes.tags/fuelGrade|fuelGrade@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.tags/observedAt(): kotlin/Long? // com.vitorpamplona.quartz.openfumes.tags/observedAt|observedAt@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.tags/payment(): kotlin/String? // com.vitorpamplona.quartz.openfumes.tags/payment|payment@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
-final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.tags/paymentType(): com.vitorpamplona.quartz.openfumes/PaymentType // com.vitorpamplona.quartz.openfumes.tags/paymentType|paymentType@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.tags/paymentType(): com.vitorpamplona.quartz.openfumes/PaymentType? // com.vitorpamplona.quartz.openfumes.tags/paymentType|paymentType@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.tags/rules(): kotlin/String? // com.vitorpamplona.quartz.openfumes.tags/rules|rules@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.tags/satsAmount(): kotlin/Long? // com.vitorpamplona.quartz.openfumes.tags/satsAmount|satsAmount@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openfumes.tags/speed(): kotlin/String? // com.vitorpamplona.quartz.openfumes.tags/speed|speed@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]

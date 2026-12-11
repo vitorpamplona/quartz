@@ -225,7 +225,7 @@ class OpenFumesBuildersTest {
             assertContentEquals(arrayOf("cost", "session", "1.000"), read.tagsNamed("cost")[1])
             assertEquals(ChargerSpeed.FAST, read.speed())
 
-            val free = reporter.sign(ChargingPriceReportEvent.build("afdc:1", "dngy5k", ChargerSpeed.SLOW, ChargeBasis.FREE, null, t, sessionFeeMills = 500))
+            val free = reporter.sign(ChargingPriceReportEvent.buildFree("afdc:1", "dngy5k", ChargerSpeed.SLOW, t))
             assertContentEquals(arrayOf("cost", "free"), roundTrip<ChargingPriceReportEvent>(free).tagsNamed("cost").single())
         }
 }

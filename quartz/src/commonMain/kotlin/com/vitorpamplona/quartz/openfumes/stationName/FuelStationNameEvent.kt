@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
+import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.geohash.getGeoHash
 import com.vitorpamplona.quartz.nip31Alts.AltTag
@@ -64,18 +65,42 @@ class FuelStationNameEvent(
 
     fun geohash() = tags.getGeoHash()
 
-    fun name() = tags.stationName()
+    /** The name, or null when it is missing or not one OpenFumes takes ([isValidName]). */
+    fun name() = tags.stationName()?.takeIf(::isValidName)
 
     fun evidence(): List<NameEvidenceTag> = tags.nameEvidence()
 
-    /** The pages given to check the name by. Show the site each goes to; never fetch them. */
+    /** The pages given to check the name by. Show the site each goes to ([NameEvidenceTag.linkHost]); never fetch them. */
     fun links(): List<String> = evidence().mapNotNull { it.url }
 
     fun alt() = tags.fastFirstNotNullOfOrNull(AltTag::parse)
 
     companion object {
         const val KIND = 1577
+
+        /** The longest name, in characters (code points). */
         const val MAX_NAME_LENGTH = 60
+
+        /**
+         * Whether [name] can be a station's name as OpenFumes writes one: not blank, no leading,
+         * trailing or doubled space, no control character, at most [MAX_NAME_LENGTH] characters,
+         * and not a web address (`http:`, `https:` or `www.` anywhere). OpenFumes also normalizes
+         * names to NFKC and drops symbols and pictures; this does not check that.
+         */
+        fun isValidName(name: String): Boolean {
+            if (name.isBlank() || name[0] == ' ' || name[name.length - 1] == ' ' || "  " in name) return false
+            var codePoints = 0
+            for (i in name.indices) {
+                val c = name[i]
+                if (c.isISOControl() || (c.isWhitespace() && c != ' ')) return false
+                // A low surrogate after a high one is the second half of one character.
+                if (!(c.isLowSurrogate() && i > 0 && name[i - 1].isHighSurrogate())) codePoints++
+            }
+            if (codePoints > MAX_NAME_LENGTH) return false
+            return !name.contains("http:", ignoreCase = true) &&
+                !name.contains("https:", ignoreCase = true) &&
+                !name.contains("www.", ignoreCase = true)
+        }
 
         fun build(
             station: String,
@@ -85,13 +110,16 @@ class FuelStationNameEvent(
             alt: String? = null,
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<FuelStationNameEvent>.() -> Unit = {},
-        ) = eventTemplate(KIND, "", createdAt) {
-            station(station)
-            stationGeohash(geohash)
-            name(name)
-            evidence(evidence)
-            alt?.let { alt(it) }
-            initializer()
+        ): EventTemplate<FuelStationNameEvent> {
+            require(isValidName(name)) { "Not a station name OpenFumes takes: $name" }
+            return eventTemplate(KIND, "", createdAt) {
+                station(station)
+                stationGeohash(geohash)
+                name(name)
+                evidence(evidence)
+                alt?.let { alt(it) }
+                initializer()
+            }
         }
     }
 }

@@ -55,6 +55,6 @@ data class PumpReadingTag(
         fun assemble(
             fuel: String,
             mills: Long,
-        ) = arrayOf(TAG_NAME, fuel, UsdAmount.format(mills))
+        ) = arrayOf(TAG_NAME, fuel, UsdAmount.encode(mills))
     }
 }

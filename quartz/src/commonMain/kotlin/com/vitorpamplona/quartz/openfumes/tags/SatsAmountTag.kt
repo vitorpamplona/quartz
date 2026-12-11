@@ -21,9 +21,10 @@
 package com.vitorpamplona.quartz.openfumes.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
+import com.vitorpamplona.quartz.openfumes.WholeNumber
 import com.vitorpamplona.quartz.utils.ensure
 
-/** `["amount", "500"]`: whole sats, on pledges and claims. */
+/** `["amount", "500"]`: whole sats, at least one, on pledges and claims. */
 class SatsAmountTag {
     companion object {
         const val TAG_NAME = "amount"
@@ -33,9 +34,13 @@ class SatsAmountTag {
         fun parse(tag: Array<String>): Long? {
             ensure(tag.has(1)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            return tag[1].toLongOrNull()?.takeIf { it >= 0 }
+            return WholeNumber.parse(tag[1])?.takeIf { it > 0 }
         }
 
-        fun assemble(value: Long) = arrayOf(TAG_NAME, value.toString())
+        /** Throws [IllegalArgumentException] unless [value] is at least one sat. */
+        fun assemble(value: Long): Array<String> {
+            require(value > 0) { "A pledge or claim pays at least one sat: $value" }
+            return arrayOf(TAG_NAME, WholeNumber.encode(value, TAG_NAME))
+        }
     }
 }

@@ -38,9 +38,18 @@ fun TagArrayBuilder<ChargingPriceReportEvent>.observedAt(time: Long) = addUnique
 
 fun TagArrayBuilder<ChargingPriceReportEvent>.speed(speed: ChargerSpeed) = addUnique(SpeedTag.assemble(speed.code))
 
+fun TagArrayBuilder<ChargingPriceReportEvent>.freeCost() = addUnique(ChargeCostTag.assembleFree())
+
+/** The price per kWh, minute or hour. Throws [IllegalArgumentException] for any other basis or an amount not above zero. */
 fun TagArrayBuilder<ChargingPriceReportEvent>.cost(
     basis: ChargeBasis,
-    mills: Long?,
-) = add(ChargeCostTag.assemble(basis, mills))
+    mills: Long,
+): TagArrayBuilder<ChargingPriceReportEvent> {
+    require(basis.isPerUnit()) { "A charging price is per kWh, minute or hour, not $basis" }
+    return add(ChargeCostTag.assemble(basis, mills))
+}
+
+/** The fee added to each charge, above zero. */
+fun TagArrayBuilder<ChargingPriceReportEvent>.sessionFee(mills: Long) = add(ChargeCostTag.assemble(ChargeBasis.SESSION, mills))
 
 fun TagArrayBuilder<ChargingPriceReportEvent>.currency(code: String) = addUnique(CurrencyTag.assemble(code))

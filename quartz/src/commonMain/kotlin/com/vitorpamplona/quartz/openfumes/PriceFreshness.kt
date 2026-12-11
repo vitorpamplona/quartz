@@ -41,13 +41,13 @@ enum class PriceFreshness {
     ;
 
     companion object {
-        /** A gas price: fresh under a day, aging to three days, stale to 14 days. */
+        /** A gas price: fresh under a day, aging under three days, stale under 14 days, then expired. */
         fun ofFuel(
             observedAt: Long,
             now: Long = TimeUtils.now(),
         ) = of(now - observedAt, TimeUtils.ONE_DAY.toLong(), 3L * TimeUtils.ONE_DAY, 14L * TimeUtils.ONE_DAY)
 
-        /** A charging price changes less often: fresh for 7 days, aging to 30, stale to 90. */
+        /** A charging price changes less often: fresh under 7 days, aging under 30, stale under 90, then expired. */
         fun ofCharging(
             observedAt: Long,
             now: Long = TimeUtils.now(),
@@ -61,7 +61,7 @@ enum class PriceFreshness {
         ) = when {
             age < fresh -> FRESH
             age < aging -> AGING
-            age <= stale -> STALE
+            age < stale -> STALE
             else -> EXPIRED
         }
     }

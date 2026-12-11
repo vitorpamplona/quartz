@@ -20,10 +20,26 @@
  */
 package com.vitorpamplona.quartz.openfumes.move
 
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
-import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
 import com.vitorpamplona.quartz.openfumes.move.tags.KeyMoveTag
 
-fun TagArray.keyMove() = fastFirstNotNullOfOrNull(KeyMoveTag::parse)
+/**
+ * The move's other key: the only `p` tag, marked `to` or `from`. Null when there is no `p`, more
+ * than one, or the only one is not a move, as OpenFumes reads it.
+ */
+fun TagArray.keyMove(): KeyMoveTag? = onlyPTag()?.let(KeyMoveTag::parse)
 
-fun TagArray.keyMoveOtherKey() = fastFirstNotNullOfOrNull(KeyMoveTag::parseKey)
+/** The key of [keyMove], without building the tag. */
+fun TagArray.keyMoveOtherKey(): HexKey? = onlyPTag()?.let(KeyMoveTag::parseKey)
+
+private fun TagArray.onlyPTag(): Array<String>? {
+    var found: Array<String>? = null
+    for (tag in this) {
+        if (tag.isNotEmpty() && tag[0] == KeyMoveTag.TAG_NAME) {
+            if (found != null) return null
+            found = tag
+        }
+    }
+    return found
+}

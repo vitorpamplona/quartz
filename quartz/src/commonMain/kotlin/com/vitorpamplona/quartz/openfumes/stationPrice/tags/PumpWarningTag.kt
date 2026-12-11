@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.openfumes.FuelGrade
 import com.vitorpamplona.quartz.openfumes.PaymentType
 import com.vitorpamplona.quartz.openfumes.UsdAmount
+import com.vitorpamplona.quartz.openfumes.WholeNumber
 import com.vitorpamplona.quartz.utils.TimeUtils
 import com.vitorpamplona.quartz.utils.ensure
 
@@ -67,8 +68,8 @@ data class PumpWarningTag(
             val shown = UsdAmount.parseMills(tag[2]) ?: return null
             val payment = PaymentType.parse(tag[3]) ?: return null
             val charged = UsdAmount.parseMills(tag[4]) ?: return null
-            val lastSeen = tag[5].toLongOrNull() ?: return null
-            val reports = tag[6].toIntOrNull() ?: return null
+            val lastSeen = WholeNumber.parse(tag[5]) ?: return null
+            val reports = WholeNumber.parse(tag[6])?.takeIf { it <= Int.MAX_VALUE }?.toInt() ?: return null
             return PumpWarningTag(tag[1], shown, payment, charged, lastSeen, reports)
         }
 
@@ -76,11 +77,11 @@ data class PumpWarningTag(
             arrayOf(
                 TAG_NAME,
                 warning.fuel,
-                UsdAmount.format(warning.shownMills),
+                UsdAmount.encode(warning.shownMills),
                 warning.payment.code,
-                UsdAmount.format(warning.chargedMills),
-                warning.lastSeen.toString(),
-                warning.reports.toString(),
+                UsdAmount.encode(warning.chargedMills),
+                WholeNumber.encode(warning.lastSeen, "last seen"),
+                WholeNumber.encode(warning.reports.toLong(), "reports"),
             )
     }
 }

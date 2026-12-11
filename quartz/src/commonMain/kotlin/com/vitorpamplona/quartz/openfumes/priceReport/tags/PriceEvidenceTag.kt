@@ -51,13 +51,45 @@ data class PriceEvidenceTag(
             ensure(tag.has(1)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
             ensure(tag[1].isNotEmpty()) { return null }
-            return PriceEvidenceTag(tag[1], tag.drop(2).filter { it.isNotEmpty() })
+            if (tag.size <= 2) return PriceEvidenceTag(tag[1])
+            val fuels = ArrayList<String>(tag.size - 2)
+            for (i in 2 until tag.size) {
+                if (tag[i].isNotEmpty()) fuels.add(tag[i])
+            }
+            return PriceEvidenceTag(tag[1], fuels)
         }
 
+        /**
+         * Whether this `evidence` tag names [fuel], without building the tag: the source as
+         * written, or null when the tag is not evidence for [fuel].
+         */
+        fun parseSourceFor(
+            tag: Array<String>,
+            fuel: String,
+        ): String? {
+            ensure(tag.has(2)) { return null }
+            ensure(tag[0] == TAG_NAME) { return null }
+            ensure(tag[1].isNotEmpty()) { return null }
+            for (i in 2 until tag.size) {
+                if (tag[i] == fuel) return tag[1]
+            }
+            return null
+        }
+
+        /**
+         * `["evidence", source, fuels…]`. Throws [IllegalArgumentException] unless [source] is
+         * `receipt`, `photo` or `sign` with at least one fuel, or `none` with none: OpenFumes
+         * reads nothing else.
+         */
         fun assemble(
             source: String,
             fuels: List<String>,
-        ) = arrayOf(TAG_NAME, source, *fuels.toTypedArray())
+        ): Array<String> {
+            if (source == PriceSource.NONE.code && fuels.isEmpty()) return assembleTyped()
+            require(PriceSource.parseEvidence(source) != null) { "Not a price evidence source: $source" }
+            require(fuels.isNotEmpty()) { "Evidence names the fuels it is for" }
+            return arrayOf(TAG_NAME, source, *fuels.toTypedArray())
+        }
 
         /** `["evidence", "none"]`: every price was typed. */
         fun assembleTyped() = arrayOf(TAG_NAME, PriceSource.NONE.code)

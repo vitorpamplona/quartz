@@ -38,6 +38,9 @@ enum class ChargeBasis(
     SESSION("session"),
     ;
 
+    /** Whether a price can be per this: kWh, minute or hour. */
+    fun isPerUnit() = this == KWH || this == MINUTE || this == HOUR
+
     companion object {
         fun parse(code: String): ChargeBasis? = entries.firstOrNull { it.code == code }
     }
@@ -46,7 +49,8 @@ enum class ChargeBasis(
 /**
  * `["cost", "free"]`, or `["cost", "kwh"|"minute"|"hour", "0.480"]` for the price and
  * `["cost", "session", "1.000"]` for a fee added to each charge. The price is what a driver
- * without a membership pays.
+ * without a membership pays. Every amount is above zero: a zero price is `free`, and no fee is no
+ * tag.
  */
 @Immutable
 data class ChargeCostTag(
@@ -60,7 +64,7 @@ data class ChargeCostTag(
 
     fun isSessionFee() = basis == ChargeBasis.SESSION
 
-    fun toTagArray() = assemble(basis, mills)
+    fun toTagArray() = if (basis == ChargeBasis.FREE) assembleFree() else assemble(basis, requireNotNull(mills) { "A $basis cost has an amount" })
 
     companion object {
         const val TAG_NAME = "cost"
@@ -74,16 +78,25 @@ data class ChargeCostTag(
             if (basis == ChargeBasis.FREE) return ChargeCostTag(basis, null)
             ensure(tag.has(2)) { return null }
             val mills = UsdAmount.parseMills(tag[2]) ?: return null
+            ensure(mills > 0) { return null }
             return ChargeCostTag(basis, mills)
         }
 
+        /** `["cost", "free"]`. */
+        fun assembleFree() = arrayOf(TAG_NAME, ChargeBasis.FREE.code)
+
+        /**
+         * A price per kWh, minute or hour, or a [ChargeBasis.SESSION] fee. Throws
+         * [IllegalArgumentException] for [ChargeBasis.FREE] (use [assembleFree]) and for an
+         * amount that is not above zero.
+         */
         fun assemble(
             basis: ChargeBasis,
-            mills: Long?,
-        ) = if (basis == ChargeBasis.FREE || mills == null) {
-            arrayOf(TAG_NAME, ChargeBasis.FREE.code)
-        } else {
-            arrayOf(TAG_NAME, basis.code, UsdAmount.format(mills))
+            mills: Long,
+        ): Array<String> {
+            require(basis != ChargeBasis.FREE) { "A free charger has no amount: use assembleFree()" }
+            require(mills > 0) { "A charging amount is above zero: $mills" }
+            return arrayOf(TAG_NAME, basis.code, UsdAmount.encode(mills))
         }
     }
 }

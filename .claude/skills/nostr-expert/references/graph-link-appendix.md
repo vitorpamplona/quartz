@@ -1100,9 +1100,9 @@ New relations, for the maintainer's review:
 |---|---|---|---|---|
 | 1573 | `FuelPriceReportEvent` | g -> TAG (T) | geohash() (GeoHashTag) | Fuel price report. `price`, `evidence`, `pump`, `observed_at` are values. |
 | 1574 | `FuelPointsAwardEvent` | p -> AWARDED (U); e -> SOURCE (E); g -> none | reporterKey() (PTag::parseKey), reportId() (ETag::parseId) | Scorer-signed points; dated like the report. The `e` is a 1573, 1577 or 1579. |
-| 1575 | `FuelPledgeEvent` | g -> TAG (T) | geohash() | Pledge of sats on a station; content is a note. |
+| 1575 | `FuelPledgeEvent` | g -> TAG (T); content nostr: -> MENTION (E,A,U) | geohash(), citedNIP19() | Pledge of sats on a station; content is a note, whose `nostr:` URIs are its only references. |
 | 1576 | `FuelPledgeClaimEvent` | e[pledge] -> CLAIMED (E); e[report] -> SOURCE (E); p[pledger] -> PAYER (U); p[reporter] -> PAYEE (U) | pledgeId()/reportId() (ClaimEventTag), pledgerKey()/reporterKey() (ClaimPartyTag) | Scorer-signed. The role is the 4th slot, outside NIP-10's markers, so own codecs. |
 | 1577 | `FuelStationNameEvent` | g -> TAG (T) | geohash() | A driver's name for a nameless station. `evidence` link URLs are pages, not references. |
-| 1578 | `FuelKeyMoveEvent` | p[to] -> MOVED_TO (U); p[from] -> MOVED_FROM (U) | newKey()/oldKey() (KeyMoveTag) | One half of an account move; an unmarked `p` is not read. |
+| 1578 | `FuelKeyMoveEvent` | p[to] -> MOVED_TO (U); p[from] -> MOVED_FROM (U) | newKey()/oldKey() (KeyMoveTag) | One half of an account move. Read only when the event has exactly one `p`, marked, naming a key other than the signer's. |
 | 1579 | `ChargingPriceReportEvent` | g -> TAG (T) | geohash() | Charging price; `cost`, `speed` are values. |
 | 31573 | `FuelStationPriceEvent` | price[6] -> SOURCE (E); g -> TAG (T) | reportIds() (StationPriceTag::parseReportId) | Scorer-signed current prices, `d` = station id. The report id sits in each `price` tag, with no relay slot (no hint). |

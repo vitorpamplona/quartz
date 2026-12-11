@@ -30,7 +30,8 @@ import com.vitorpamplona.quartz.utils.ensure
 /**
  * `["price", "regular", "2.899"]` or `["price", "diesel", "3.459", "cash"]`: one fuel grade a
  * reporter saw, in dollars per gallon with up to three decimals. A fourth element `cash` marks a
- * cash-only price; without it the price is the credit or posted one.
+ * cash-only price; without it the price is the credit or posted one. Any other fourth element
+ * makes the tag unreadable, as OpenFumes reads it.
  */
 @Immutable
 data class ReportedPriceTag(
@@ -56,7 +57,12 @@ data class ReportedPriceTag(
             ensure(tag[0] == TAG_NAME) { return null }
             ensure(tag[1].isNotEmpty()) { return null }
             val mills = UsdAmount.parseMills(tag[2]) ?: return null
-            val payment = if (tag.has(3) && tag[3] == CASH) PaymentType.CASH else PaymentType.CREDIT
+            val payment =
+                when {
+                    !tag.has(3) -> PaymentType.CREDIT
+                    tag[3] == CASH -> PaymentType.CASH
+                    else -> return null
+                }
             return ReportedPriceTag(tag[1], mills, payment)
         }
 
@@ -65,9 +71,9 @@ data class ReportedPriceTag(
             mills: Long,
             payment: PaymentType = PaymentType.CREDIT,
         ) = if (payment == PaymentType.CASH) {
-            arrayOf(TAG_NAME, fuel, UsdAmount.format(mills), CASH)
+            arrayOf(TAG_NAME, fuel, UsdAmount.encode(mills), CASH)
         } else {
-            arrayOf(TAG_NAME, fuel, UsdAmount.format(mills))
+            arrayOf(TAG_NAME, fuel, UsdAmount.encode(mills))
         }
 
         fun assemble(price: ReportedPriceTag) = assemble(price.fuel, price.mills, price.payment)

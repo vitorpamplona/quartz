@@ -25,8 +25,22 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
+import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
+import com.vitorpamplona.quartz.nip01Core.hints.EventHintProvider
+import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
+import com.vitorpamplona.quartz.nip01Core.hints.types.AddressHint
+import com.vitorpamplona.quartz.nip01Core.hints.types.EventIdHint
+import com.vitorpamplona.quartz.nip01Core.hints.types.PubKeyHint
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.geohash.getGeoHash
+import com.vitorpamplona.quartz.nip10Notes.content.findNostrUris
+import com.vitorpamplona.quartz.nip19Bech32.addressHints
+import com.vitorpamplona.quartz.nip19Bech32.addressIds
+import com.vitorpamplona.quartz.nip19Bech32.entities.Entity
+import com.vitorpamplona.quartz.nip19Bech32.eventHints
+import com.vitorpamplona.quartz.nip19Bech32.eventIds
+import com.vitorpamplona.quartz.nip19Bech32.pubKeyHints
+import com.vitorpamplona.quartz.nip19Bech32.pubKeys
 import com.vitorpamplona.quartz.nip31Alts.AltTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
@@ -44,7 +58,8 @@ import com.vitorpamplona.quartz.utils.TimeUtils
  * claim exists.
  *
  * Tags: `station`, `g`, optional `fuel` (any fuel wins without it), `amount` in whole sats (21 to
- * 50,000), `expires_at` (up to 30 days on). `content` may hold a short note, which is searchable.
+ * 50,000), `expires_at` (up to 30 days on). `content` may hold a short note, which is searchable
+ * and whose `nostr:` URIs are its only Nostr references.
  */
 @Immutable
 class FuelPledgeEvent(
@@ -55,7 +70,10 @@ class FuelPledgeEvent(
     content: String,
     sig: HexKey,
 ) : Event(id, pubKey, createdAt, KIND, tags, content, sig),
-    SearchableEvent {
+    SearchableEvent,
+    PubKeyHintProvider,
+    EventHintProvider,
+    AddressHintProvider {
     override fun indexableContent() = content
 
     override fun forEachIndexableField(visitor: IndexableFieldVisitor) {
@@ -79,6 +97,29 @@ class FuelPledgeEvent(
     fun isExpired(now: Long = TimeUtils.now()) = expiresAt()?.let { now >= it } ?: false
 
     fun note() = content.ifBlank { null }
+
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    private var citedNIP19Cache: List<Entity>? = null
+
+    /** NIP-19 entities cited as `nostr:` URIs in the note, parsed once. */
+    fun citedNIP19(): List<Entity> = citedNIP19Cache ?: findNostrUris(content).also { citedNIP19Cache = it }
+
+    // The note is the only source: the tags hold a station, a geohash and numbers.
+    override fun pubKeyHints(): List<PubKeyHint> = citedNIP19().pubKeyHints()
+
+    /** `MENTION`: users cited in the note (`nostr:` URIs). */
+    override fun linkedPubKeys(): List<HexKey> = citedNIP19().pubKeys()
+
+    override fun eventHints(): List<EventIdHint> = citedNIP19().eventHints()
+
+    /** `MENTION`: events cited in the note (`nostr:` URIs). */
+    override fun linkedEventIds(): List<HexKey> = citedNIP19().eventIds()
+
+    override fun addressHints(): List<AddressHint> = citedNIP19().addressHints()
+
+    /** `MENTION`: addresses cited in the note (`nostr:` URIs). */
+    override fun linkedAddressIds(): List<String> = citedNIP19().addressIds()
 
     fun alt() = tags.fastFirstNotNullOfOrNull(AltTag::parse)
 

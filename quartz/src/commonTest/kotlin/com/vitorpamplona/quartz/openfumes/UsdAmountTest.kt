@@ -32,13 +32,12 @@ class UsdAmountTest {
         assertEquals(2900L, UsdAmount.parseMills("2.9"))
         assertEquals(3000L, UsdAmount.parseMills("3"))
         assertEquals(480L, UsdAmount.parseMills("0.480"))
-        assertEquals(480L, UsdAmount.parseMills(".48"))
         assertEquals(0L, UsdAmount.parseMills("0"))
     }
 
     @Test
     fun refusesAnythingElse() {
-        for (bad in listOf("", ".", "3.", "2.8999", "-2.899", "+1", "1e3", "2,899", " 2.899", "2.899 ", "1.2.3", "abc", "9".repeat(19))) {
+        for (bad in listOf("", ".", ".48", "3.", "2.8999", "-2.899", "+1", "1e3", "2,899", " 2.899", "2.899 ", "1.2.3", "abc", "9".repeat(19))) {
             assertNull(UsdAmount.parseMills(bad), bad)
         }
     }

@@ -26,6 +26,7 @@ import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.nip01Core.hints.types.PubKeyHint
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
+import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.ensure
 
 /**
@@ -49,7 +50,7 @@ data class KeyMoveTag(
         const val TO = "to"
         const val FROM = "from"
 
-        fun isTag(tag: Array<String>) = tag.has(3) && tag[0] == TAG_NAME && tag[1].length == 64 && (tag[3] == TO || tag[3] == FROM)
+        fun isTag(tag: Array<String>) = tag.has(3) && tag[0] == TAG_NAME && Hex.isHexKey(tag[1]) && (tag[3] == TO || tag[3] == FROM)
 
         fun parse(tag: Array<String>): KeyMoveTag? {
             ensure(isTag(tag)) { return null }

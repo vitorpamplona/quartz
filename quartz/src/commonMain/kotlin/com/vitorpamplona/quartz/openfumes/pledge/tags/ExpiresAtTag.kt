@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.openfumes.pledge.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
+import com.vitorpamplona.quartz.openfumes.WholeNumber
 import com.vitorpamplona.quartz.utils.ensure
 
 /**
@@ -36,9 +37,9 @@ class ExpiresAtTag {
         fun parse(tag: Array<String>): Long? {
             ensure(tag.has(1)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            return tag[1].toLongOrNull()
+            return WholeNumber.parse(tag[1])
         }
 
-        fun assemble(time: Long) = arrayOf(TAG_NAME, time.toString())
+        fun assemble(time: Long) = arrayOf(TAG_NAME, WholeNumber.encode(time, TAG_NAME))
     }
 }

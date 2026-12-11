@@ -50,9 +50,9 @@ import com.vitorpamplona.quartz.openfumes.tags.station
  * the scorer; a reporter's total is the sum of the awards from the scorer's key under one `rules`
  * version. `created_at` is the report's, so publishing an award again gives the same id.
  *
- * Tags: `p` (the reporter), `e` (the report), then `station` and `fuel` for a gas price or a
- * station name (a name award has no `fuel`), or `charger` and `speed` for a charging price;
- * `points`, `reason`, `rules`, and `["payment", "cash"]` for an award on a cash price.
+ * Tags, in the scorer's order: `p` (the reporter), `e` (the report), then `station` and `fuel` for
+ * a gas price or a station name (a name award has no `fuel`), or `charger` and `speed` for a
+ * charging price; `["payment", "cash"]` for an award on a cash price; `points`, `reason`, `rules`.
  *
  * Not searchable: numbers about another event.
  */
@@ -93,6 +93,7 @@ class FuelPointsAwardEvent(
 
     fun reason() = tags.awardReason()
 
+    /** The price the award is for: credit without a `payment` tag, null when the tag names an unknown type. */
     fun payment() = tags.paymentType()
 
     fun rules() = tags.rules()
@@ -117,7 +118,12 @@ class FuelPointsAwardEvent(
         /**
          * An award in the shape the OpenFumes scorer writes, dated like the [report] it is for.
          * Give [station] and [fuel] for a gas price ([fuel] null for a station name), or [charger]
-         * and [speed] for a charging price.
+         * and [speed] for a charging price; any other mix throws [IllegalArgumentException].
+         *
+         * The `e` carries [report]'s relay hint and the `p` [reporter]'s, which the scorer does
+         * not write: with a hint, the award's id differs from the scorer's. To republish an
+         * award with the same id, use the overload that takes the report's id, with a [PTag]
+         * that has no relay.
          */
         fun build(
             reporter: PTag,
@@ -139,7 +145,11 @@ class FuelPointsAwardEvent(
             initializer()
         }
 
-        /** [build] for a caller that holds the report by id, dated [createdAt] (the report's). */
+        /**
+         * [build] for a caller that holds the report by id, dated [createdAt] (the report's).
+         * With a [reporter] that has no relay hint, the tags come out in the scorer's order, so
+         * the same award signed by the scorer's key gets the scorer's id.
+         */
         fun build(
             reporter: PTag,
             reportId: HexKey,
@@ -170,13 +180,20 @@ class FuelPointsAwardEvent(
             payment: PaymentType,
             rules: String,
         ) {
+            require((station == null) != (charger == null)) { "An award is for a station or a charger" }
+            require((charger == null) == (speed == null)) { "A charging award names the charger and its speed" }
+            require(charger == null || fuel == null) { "A charging award has no fuel" }
+            require(payment == PaymentType.CREDIT || fuel != null) { "Only an award for a fuel price can be for its cash price" }
+            val nameAward = reason == AwardReason.STATION_NAME || reason == AwardReason.NAME_CONFIRMATION
+            require(station == null || nameAward != (fuel != null)) { "A station award names its fuel, unless it is for the station's name" }
+            // The OpenFumes scorer's order: the same award gets the same id.
             station?.let { station(it) }
-            fuel?.let { fuel(it) }
             charger?.let { charger(it) }
             speed?.let { speed(it) }
+            fuel?.let { fuel(it) }
+            payment(payment)
             points(points)
             reason(reason)
-            payment(payment)
             rules(rules)
         }
     }

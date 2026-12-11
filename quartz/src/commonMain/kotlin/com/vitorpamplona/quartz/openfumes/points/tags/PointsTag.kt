@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.openfumes.points.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
+import com.vitorpamplona.quartz.openfumes.WholeNumber
 import com.vitorpamplona.quartz.utils.ensure
 
 /** `["points", "20"]`: how many points an award gives. */
@@ -33,9 +34,9 @@ class PointsTag {
         fun parse(tag: Array<String>): Long? {
             ensure(tag.has(1)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            return tag[1].toLongOrNull()
+            return WholeNumber.parse(tag[1])
         }
 
-        fun assemble(points: Long) = arrayOf(TAG_NAME, points.toString())
+        fun assemble(points: Long) = arrayOf(TAG_NAME, WholeNumber.encode(points, TAG_NAME))
     }
 }

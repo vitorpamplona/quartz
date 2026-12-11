@@ -51,8 +51,12 @@ class FuelKeyMoveEvent(
     sig: HexKey,
 ) : Event(id, pubKey, createdAt, KIND, tags, content, sig),
     PubKeyHintProvider {
-    /** The other key, with the direction of the move. */
-    fun otherKey(): KeyMoveTag? = tags.keyMove()
+    /**
+     * The other key, with the direction of the move: the event's only `p`, marked `to` or `from`.
+     * Null when there is not exactly one `p`, or when it names this event's own key: a key
+     * cannot move to itself.
+     */
+    fun otherKey(): KeyMoveTag? = tags.keyMove()?.takeIf { it.pubKey != pubKey }
 
     /** The new key, when this is the old key's half (`to`). */
     fun newKey(): HexKey? = otherKey()?.takeIf { it.isTo() }?.pubKey
@@ -68,7 +72,7 @@ class FuelKeyMoveEvent(
     override fun pubKeyHints(): List<PubKeyHint> = tags.fastMapNotNull(KeyMoveTag::parseAsHint)
 
     /** `MOVED_TO` / `MOVED_FROM`: the other key of the move (`p`, marked `to` or `from`). */
-    override fun linkedPubKeys(): List<HexKey> = listOfNotNull(tags.keyMoveOtherKey())
+    override fun linkedPubKeys(): List<HexKey> = listOfNotNull(tags.keyMoveOtherKey()?.takeIf { it != pubKey })
 
     companion object {
         const val KIND = 1578

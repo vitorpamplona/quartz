@@ -29,8 +29,9 @@ import com.vitorpamplona.quartz.openfumes.PriceFreshness
 import com.vitorpamplona.quartz.openfumes.PriceSource
 import com.vitorpamplona.quartz.openfumes.PriceStatus
 import com.vitorpamplona.quartz.openfumes.UsdAmount
+import com.vitorpamplona.quartz.openfumes.WholeNumber
+import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.TimeUtils
-import com.vitorpamplona.quartz.utils.arrayOfNotNull
 import com.vitorpamplona.quartz.utils.ensure
 
 /**
@@ -46,8 +47,8 @@ data class StationPriceTag(
     val status: PriceStatus,
     val observedAt: Long,
     /** The kind-1573 report the price came from. */
-    val reportId: HexKey?,
-    /** Where the price was read from; [PriceSource.NONE] when it was typed. */
+    val reportId: HexKey,
+    /** Where the price was read from: [PriceSource.NONE] when it was typed, else receipt, photo or sign. */
     val source: PriceSource = PriceSource.NONE,
 ) {
     fun grade() = FuelGrade.parse(fuel)
@@ -63,39 +64,63 @@ data class StationPriceTag(
     companion object {
         const val TAG_NAME = "price"
 
-        fun isTag(tag: Array<String>) = tag.has(5) && tag[0] == TAG_NAME
+        fun isTag(tag: Array<String>) = tag.has(6) && tag[0] == TAG_NAME
 
+        /** Null unless every slot reads, the report id included; an eighth slot must be `receipt`, `photo` or `sign`. */
         fun parse(tag: Array<String>): StationPriceTag? {
-            ensure(tag.has(5)) { return null }
+            ensure(tag.has(6)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
             ensure(tag[1].isNotEmpty()) { return null }
+            ensure(Hex.isHexKey(tag[6])) { return null }
             val mills = UsdAmount.parseMills(tag[2]) ?: return null
             val payment = PaymentType.parse(tag[3]) ?: return null
             val status = PriceStatus.parse(tag[4]) ?: return null
-            val observedAt = tag[5].toLongOrNull() ?: return null
-            val reportId = if (tag.has(6) && tag[6].length == 64) tag[6] else null
-            val source = if (tag.has(7)) PriceSource.parse(tag[7]) ?: PriceSource.NONE else PriceSource.NONE
-            return StationPriceTag(tag[1], mills, payment, status, observedAt, reportId, source)
+            val observedAt = WholeNumber.parse(tag[5]) ?: return null
+            val source = if (tag.has(7)) PriceSource.parseEvidence(tag[7]) ?: return null else PriceSource.NONE
+            return StationPriceTag(tag[1], mills, payment, status, observedAt, tag[6], source)
+        }
+
+        /** The price of [fuel] paid by [payment] when [tag] is it, without parsing any other price. */
+        fun parseFor(
+            tag: Array<String>,
+            fuel: String,
+            payment: PaymentType,
+        ): StationPriceTag? {
+            ensure(tag.has(6)) { return null }
+            ensure(tag[0] == TAG_NAME) { return null }
+            ensure(tag[1] == fuel) { return null }
+            ensure(tag[3] == payment.code) { return null }
+            return parse(tag)
         }
 
         /** The report id alone, for hint providers: no amount is parsed. */
         fun parseReportId(tag: Array<String>): HexKey? {
             ensure(tag.has(6)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[6].length == 64) { return null }
+            ensure(Hex.isHexKey(tag[6])) { return null }
             return tag[6]
         }
 
-        fun assemble(price: StationPriceTag) =
-            arrayOfNotNull(
-                TAG_NAME,
-                price.fuel,
-                UsdAmount.format(price.mills),
-                price.payment.code,
-                price.status.code,
-                price.observedAt.toString(),
-                price.reportId ?: "",
-                price.source.takeIf { it != PriceSource.NONE }?.code,
-            )
+        /**
+         * Throws [IllegalArgumentException] for a tag no reader takes back: an amount out of
+         * range, a report id that is not 64 hex digits, or a source other than none, receipt,
+         * photo or sign.
+         */
+        fun assemble(price: StationPriceTag): Array<String> {
+            require(Hex.isHexKey(price.reportId)) { "A station price names its report by id: ${price.reportId}" }
+            val source =
+                if (price.source == PriceSource.NONE) {
+                    null
+                } else {
+                    requireNotNull(PriceSource.parseEvidence(price.source.code)) { "Not a station price source: ${price.source}" }
+                }
+            val amount = UsdAmount.encode(price.mills)
+            val observedAt = WholeNumber.encode(price.observedAt, "observed_at")
+            return if (source == null) {
+                arrayOf(TAG_NAME, price.fuel, amount, price.payment.code, price.status.code, observedAt, price.reportId)
+            } else {
+                arrayOf(TAG_NAME, price.fuel, amount, price.payment.code, price.status.code, observedAt, price.reportId, source.code)
+            }
+        }
     }
 }

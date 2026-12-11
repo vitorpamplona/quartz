@@ -25,6 +25,8 @@ import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
+import com.vitorpamplona.quartz.nip01Core.core.fastMapNotNull
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.types.EventIdHint
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
@@ -68,12 +70,12 @@ class FuelStationPriceEvent(
     fun priceOf(
         fuel: String,
         payment: PaymentType = PaymentType.CREDIT,
-    ) = prices().firstOrNull { it.fuel == fuel && it.payment == payment }
+    ): StationPriceTag? = tags.fastFirstNotNullOfOrNull { StationPriceTag.parseFor(it, fuel, payment) }
 
     fun pumpWarnings(): List<PumpWarningTag> = tags.pumpWarnings()
 
     /** The pump warnings seen within the last 7 days. */
-    fun activePumpWarnings(now: Long = TimeUtils.now()) = pumpWarnings().filter { it.isActive(now) }
+    fun activePumpWarnings(now: Long = TimeUtils.now()): List<PumpWarningTag> = tags.fastMapNotNull { PumpWarningTag.parse(it)?.takeIf { warning -> warning.isActive(now) } }
 
     fun rules() = tags.rules()
 

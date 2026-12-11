@@ -18,15 +18,23 @@ private while it is in beta, so the tests use the spec's examples.
 | 1579 | `chargeReport/ChargingPriceReportEvent` | reporter | `charger` (`afdc:<id>`), `g`, `observed_at`, `speed`, `cost`, optional `["cost", "session", fee]`, `currency` |
 | 31573 | `stationPrice/FuelStationPriceEvent` | scorer | addressable, `d` = station id, `g`, a 7- or 8-slot `price` per fuel and payment, `pump` warnings, `rules` |
 
-- Amounts are decimal strings with up to three decimals. `UsdAmount` reads them into thousandths
-  of a dollar ("mills") and writes them back, so no price goes through floating point.
+- Amounts are decimal strings with one to nine whole digits and up to three decimals. `UsdAmount`
+  reads them into thousandths of a dollar ("mills") and writes them back, so no price goes through
+  floating point. Two fuel prices match within `UsdAmount.PUMP_MATCH_TOLERANCE_MILLS` ($0.011);
+  `FuelPriceReportEvent.pumpMismatches()` uses it to find a pump that charged other than it showed.
+- Readers follow OpenFumes' reference parser: a tag that does not read (a bad amount, a whole number
+  with a sign or a leading zero, an unknown payment or evidence slot) is null, never a default, and
+  no reader throws. `FuelPriceReportEvent.isWellFormed()` checks a whole report the same way.
+  Builders throw `IllegalArgumentException` rather than sign a tag no reader takes back.
 - Station ids are OpenStreetMap elements (`osm:node/<id>`, `osm:way/<id>`, `osm:relation/<id>`);
-  `OsmStationId.osmUrl` links one. Charger ids are the Department of Energy's.
-- `PriceFreshness` gives the spec's labels: a gas price is fresh under a day, aging to 3 days,
-  stale to 14; a charging price fresh to 7 days, aging to 30, stale to 90.
+  `OsmStationId.osmUrl` links one. A station name's `link` evidence keeps only `https` addresses
+  with a plain host; `NameEvidenceTag.host()` gives the host to show beside it. Charger ids are the Department of Energy's.
+- `PriceFreshness` gives the spec's labels: a gas price is fresh under a day, aging under 3 days,
+  stale under 14, then expired; a charging price fresh under 7 days, aging under 30, stale under 90.
 - Trust is the app's call: 1574, 1576 and 31573 mean something only from the scorer key a reader
   chose (OpenFumes' relay refuses them from any other key). Quartz parses them from anyone.
 - The relay takes reports only when `created_at` is within 10 minutes of arrival. A builder dates
-  an award or claim like its report, so republishing gives the same id.
+  an award or claim like its report and writes the scorer's tag order, so republishing gives the
+  same id; the overloads that take hint bundles add relay hints, and so a different id.
 - Pledges are cancelled with a NIP-09 deletion (`k` = 1575); claims are paid with a NIP-57 zap that
   tags the claim (`e`) and the reporter (`p`).

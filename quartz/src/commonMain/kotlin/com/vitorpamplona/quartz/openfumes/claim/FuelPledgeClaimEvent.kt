@@ -95,12 +95,12 @@ class FuelPledgeClaimEvent(
     override fun eventHints(): List<EventIdHint> = tags.fastMapNotNull(ClaimEventTag::parseAsHint)
 
     /** `CLAIMED`: the pledge (`e` pledge); `SOURCE`: the report that won it (`e` report). */
-    override fun linkedEventIds(): List<HexKey> = listOfNotNull(pledgeId(), reportId())
+    override fun linkedEventIds(): List<HexKey> = listOfPresent(pledgeId(), reportId())
 
     override fun pubKeyHints(): List<PubKeyHint> = tags.fastMapNotNull(ClaimPartyTag::parseAsHint)
 
     /** `PAYER`: the pledger (`p` pledger); `PAYEE`: the reporter (`p` reporter). */
-    override fun linkedPubKeys(): List<HexKey> = listOfNotNull(pledgerKey(), reporterKey())
+    override fun linkedPubKeys(): List<HexKey> = listOfPresent(pledgerKey(), reporterKey())
 
     companion object {
         const val KIND = 1576
@@ -109,15 +109,31 @@ class FuelPledgeClaimEvent(
         /** How long the pledger has to pay, in seconds. */
         const val TIME_TO_PAY = 14L * 24 * 60 * 60
 
+        /** No list for no ids; `listOfNotNull(a, b)` builds one even then. */
+        private fun listOfPresent(
+            a: HexKey?,
+            b: HexKey?,
+        ): List<HexKey> =
+            when {
+                a == null -> if (b == null) emptyList() else listOf(b)
+                b == null -> listOf(a)
+                else -> listOf(a, b)
+            }
+
         /**
          * A claim in the shape the OpenFumes scorer writes: [report] wins [pledge]. The reporter
-         * is the report's author unless the points moved to another key ([reporter]).
+         * is the report's author unless the points moved to another key ([reporter]). [sats] is
+         * the pledge's amount; throws [IllegalArgumentException] when the pledge has none.
+         *
+         * The `e` and `p` tags carry the bundles' relay hints, which the scorer leaves empty:
+         * with a hint, the claim's id differs from the scorer's. To republish a claim with the
+         * same id, use the overload that takes ids.
          */
         fun build(
             pledge: EventHintBundle<FuelPledgeEvent>,
             report: EventHintBundle<FuelPriceReportEvent>,
             reporter: HexKey = report.event.pubKey,
-            sats: Long = pledge.event.amount() ?: 0,
+            sats: Long = requireNotNull(pledge.event.amount()) { "The pledge ${pledge.event.id} has no amount" },
             station: String? = pledge.event.station(),
             rules: String = RULES_V1,
             createdAt: Long = report.event.createdAt,
@@ -133,7 +149,12 @@ class FuelPledgeClaimEvent(
             initializer()
         }
 
-        /** [build] for a caller that holds the pledge and the report by id, dated [createdAt] (the report's). */
+        /**
+         * [build] for a caller that holds the pledge and the report by id, dated [createdAt] (the
+         * report's). The tags come out in the scorer's order with empty relays, so the same claim
+         * signed by the scorer's key gets the scorer's id. Throws [IllegalArgumentException] for
+         * [sats] below one.
+         */
         fun build(
             pledgeId: HexKey,
             reportId: HexKey,

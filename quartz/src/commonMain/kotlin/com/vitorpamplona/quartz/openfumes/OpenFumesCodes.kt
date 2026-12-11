@@ -83,6 +83,18 @@ enum class PriceSource(
 
     companion object {
         fun parse(code: String): PriceSource? = entries.firstOrNull { it.code == code }
+
+        /**
+         * [RECEIPT], [PHOTO] or [SIGN]: the sources a v1 report's `evidence` or a station price's
+         * last slot may name. Null for anything else, `none` and the reserved `station` included.
+         */
+        fun parseEvidence(code: String): PriceSource? =
+            when (code) {
+                RECEIPT.code -> RECEIPT
+                PHOTO.code -> PHOTO
+                SIGN.code -> SIGN
+                else -> null
+            }
     }
 }
 
@@ -113,7 +125,8 @@ object OsmStationId {
         val slash = path.indexOf('/')
         if (slash <= 0 || path.substring(0, slash) !in TYPES) return null
         val number = path.substring(slash + 1)
-        if (number.isEmpty() || !number.all { it in '0'..'9' }) return null
+        // `[1-9][0-9]*`: no zero and no leading zero, so every element has one spelling.
+        if (number.isEmpty() || number[0] == '0' || !number.all { it in '0'..'9' }) return null
         return path
     }
 

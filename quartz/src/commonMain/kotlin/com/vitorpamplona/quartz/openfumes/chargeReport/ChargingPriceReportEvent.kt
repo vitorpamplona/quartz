@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
+import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.geohash.getGeoHash
 import com.vitorpamplona.quartz.nip31Alts.AltTag
@@ -70,11 +71,14 @@ class ChargingPriceReportEvent(
 
     fun costs(): List<ChargeCostTag> = tags.chargeCosts()
 
-    /** The price itself: free, or per kWh, minute or hour. */
-    fun price(): ChargeCostTag? = costs().firstOrNull { !it.isSessionFee() }
+    /**
+     * The price itself: free, or per kWh, minute or hour. Null unless the `cost` tags read as
+     * OpenFumes reads them: one price, at most one session fee, none on a free price.
+     */
+    fun price(): ChargeCostTag? = tags.chargePrice()
 
-    /** The fee added to each charge, or null when there is none. */
-    fun sessionFee(): ChargeCostTag? = costs().firstOrNull { it.isSessionFee() }
+    /** The fee added to each charge, or null when there is none (or the costs don't read, as in [price]). */
+    fun sessionFee(): ChargeCostTag? = tags.chargeSessionFee()
 
     fun isFree() = price()?.isFree() == true
 
@@ -89,17 +93,45 @@ class ChargingPriceReportEvent(
         const val CURRENCY = "USD"
 
         /**
-         * A report in the shape the OpenFumes web app writes. [mills] is null for a free charger;
-         * [sessionFeeMills] adds a fee for each charge.
+         * A priced report in the shape the OpenFumes web app writes: [mills] per [basis] (kWh,
+         * minute or hour), plus [sessionFeeMills] for each charge when above zero. Throws
+         * [IllegalArgumentException] for another basis or an amount not above zero; a free
+         * charger is [buildFree].
          */
         fun build(
             charger: String,
             geohash: String,
             speed: ChargerSpeed,
             basis: ChargeBasis,
-            mills: Long?,
+            mills: Long,
             observedAt: Long,
-            sessionFeeMills: Long? = null,
+            sessionFeeMills: Long = 0,
+            alt: String? = null,
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<ChargingPriceReportEvent>.() -> Unit = {},
+        ): EventTemplate<ChargingPriceReportEvent> {
+            require(basis.isPerUnit()) { "A charging price is per kWh, minute or hour, not $basis: use buildFree for a free charger" }
+            require(mills > 0) { "A charging price is above zero: use buildFree for a free charger" }
+            require(sessionFeeMills >= 0) { "A session fee cannot be negative: $sessionFeeMills" }
+            return eventTemplate(KIND, "", createdAt) {
+                charger(charger)
+                chargerGeohash(geohash)
+                observedAt(observedAt)
+                speed(speed)
+                cost(basis, mills)
+                if (sessionFeeMills > 0) sessionFee(sessionFeeMills)
+                currency(CURRENCY)
+                alt?.let { alt(it) }
+                initializer()
+            }
+        }
+
+        /** A report that charging is free there: `["cost", "free"]`, which takes no session fee. */
+        fun buildFree(
+            charger: String,
+            geohash: String,
+            speed: ChargerSpeed,
+            observedAt: Long,
             alt: String? = null,
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<ChargingPriceReportEvent>.() -> Unit = {},
@@ -108,8 +140,7 @@ class ChargingPriceReportEvent(
             chargerGeohash(geohash)
             observedAt(observedAt)
             speed(speed)
-            cost(basis, mills)
-            if (basis != ChargeBasis.FREE && sessionFeeMills != null && sessionFeeMills > 0) cost(ChargeBasis.SESSION, sessionFeeMills)
+            freeCost()
             currency(CURRENCY)
             alt?.let { alt(it) }
             initializer()

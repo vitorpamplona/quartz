@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.openfumes.tags
 
 import com.vitorpamplona.quartz.nip01Core.core.has
+import com.vitorpamplona.quartz.openfumes.WholeNumber
 import com.vitorpamplona.quartz.utils.ensure
 
 /** `["observed_at", "1796850000"]`: when the reporter saw the price, in Unix seconds. Earlier than `created_at` when a report waited offline. */
@@ -33,9 +34,9 @@ class ObservedAtTag {
         fun parse(tag: Array<String>): Long? {
             ensure(tag.has(1)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            return tag[1].toLongOrNull()?.takeIf { it >= 0 }
+            return WholeNumber.parse(tag[1])
         }
 
-        fun assemble(value: Long) = arrayOf(TAG_NAME, value.toString())
+        fun assemble(value: Long) = arrayOf(TAG_NAME, WholeNumber.encode(value, TAG_NAME))
     }
 }

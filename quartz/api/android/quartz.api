@@ -58034,6 +58034,7 @@ public final class com/vitorpamplona/quartz/openfumes/PriceSource : java/lang/En
 
 public final class com/vitorpamplona/quartz/openfumes/PriceSource$Companion {
 	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/PriceSource;
+	public final fun parseEvidence (Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/PriceSource;
 }
 
 public final class com/vitorpamplona/quartz/openfumes/PriceStatus : java/lang/Enum {
@@ -58053,7 +58054,13 @@ public final class com/vitorpamplona/quartz/openfumes/PriceStatus$Companion {
 public final class com/vitorpamplona/quartz/openfumes/UsdAmount {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/openfumes/UsdAmount;
 	public static final field MAX_DECIMALS I
+	public static final field MAX_MILLS J
+	public static final field MAX_WHOLE_DIGITS I
+	public static final field PUMP_MATCH_TOLERANCE_MILLS J
+	public final fun encode (J)Ljava/lang/String;
 	public final fun format (J)Ljava/lang/String;
+	public final fun isValid (J)Z
+	public final fun matches (JJ)Z
 	public final fun parseMills (Ljava/lang/String;)Ljava/lang/Long;
 }
 
@@ -58077,21 +58084,27 @@ public final class com/vitorpamplona/quartz/openfumes/chargeReport/ChargingPrice
 }
 
 public final class com/vitorpamplona/quartz/openfumes/chargeReport/ChargingPriceReportEvent$Companion {
-	public final fun build (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/openfumes/ChargerSpeed;Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;Ljava/lang/Long;JLjava/lang/Long;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
-	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/openfumes/chargeReport/ChargingPriceReportEvent$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/openfumes/ChargerSpeed;Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;Ljava/lang/Long;JLjava/lang/Long;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/openfumes/ChargerSpeed;Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;JJJLjava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/openfumes/chargeReport/ChargingPriceReportEvent$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/openfumes/ChargerSpeed;Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;JJJLjava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildFree (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/openfumes/ChargerSpeed;JLjava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildFree$default (Lcom/vitorpamplona/quartz/openfumes/chargeReport/ChargingPriceReportEvent$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/openfumes/ChargerSpeed;JLjava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
 public final class com/vitorpamplona/quartz/openfumes/chargeReport/TagArrayBuilderExtKt {
 	public static final fun charger (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun chargerGeohash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
-	public static final fun cost (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;Ljava/lang/Long;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun cost (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun currency (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun freeCost (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun observedAt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun sessionFee (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun speed (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/openfumes/ChargerSpeed;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
 
 public final class com/vitorpamplona/quartz/openfumes/chargeReport/TagArrayExtKt {
 	public static final fun chargeCosts ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun chargePrice ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeCostTag;
+	public static final fun chargeSessionFee ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeCostTag;
 }
 
 public final class com/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis : java/lang/Enum {
@@ -58103,6 +58116,7 @@ public final class com/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBa
 	public static final field SESSION Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;
 	public final fun getCode ()Ljava/lang/String;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isPerUnit ()Z
 	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;
 	public static fun values ()[Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;
 }
@@ -58131,7 +58145,8 @@ public final class com/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeCo
 }
 
 public final class com/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeCostTag$Companion {
-	public final fun assemble (Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;Ljava/lang/Long;)[Ljava/lang/String;
+	public final fun assemble (Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeBasis;J)[Ljava/lang/String;
+	public final fun assembleFree ()[Ljava/lang/String;
 	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/chargeReport/tags/ChargeCostTag;
 }
@@ -58311,15 +58326,18 @@ public final class com/vitorpamplona/quartz/openfumes/move/tags/KeyMoveTag$Compa
 	public final fun parseKey ([Ljava/lang/String;)Ljava/lang/String;
 }
 
-public final class com/vitorpamplona/quartz/openfumes/pledge/FuelPledgeEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+public final class com/vitorpamplona/quartz/openfumes/pledge/FuelPledgeEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/openfumes/pledge/FuelPledgeEvent$Companion;
 	public static final field KIND I
 	public static final field MAX_LIFETIME J
 	public static final field MAX_SATS J
 	public static final field MIN_SATS J
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun addressHints ()Ljava/util/List;
 	public final fun alt ()Ljava/lang/String;
 	public final fun amount ()Ljava/lang/Long;
+	public final fun citedNIP19 ()Ljava/util/List;
+	public fun eventHints ()Ljava/util/List;
 	public final fun expiresAt ()Ljava/lang/Long;
 	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
 	public final fun fuel ()Ljava/lang/String;
@@ -58329,7 +58347,11 @@ public final class com/vitorpamplona/quartz/openfumes/pledge/FuelPledgeEvent : c
 	public fun indexableSeparator ()Ljava/lang/String;
 	public final fun isExpired (J)Z
 	public static synthetic fun isExpired$default (Lcom/vitorpamplona/quartz/openfumes/pledge/FuelPledgeEvent;JILjava/lang/Object;)Z
+	public fun linkedAddressIds ()Ljava/util/List;
+	public fun linkedEventIds ()Ljava/util/List;
+	public fun linkedPubKeys ()Ljava/util/List;
 	public final fun note ()Ljava/lang/String;
+	public fun pubKeyHints ()Ljava/util/List;
 	public final fun station ()Ljava/lang/String;
 }
 
@@ -58470,6 +58492,7 @@ public final class com/vitorpamplona/quartz/openfumes/priceReport/FuelPriceRepor
 	public final fun isWellFormed ()Z
 	public final fun observedAt ()J
 	public final fun prices ()Ljava/util/List;
+	public final fun pumpMismatches ()Ljava/util/List;
 	public final fun pumpReadings ()Ljava/util/List;
 	public final fun sourceOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/PriceSource;
 	public final fun station ()Ljava/lang/String;
@@ -58479,6 +58502,21 @@ public final class com/vitorpamplona/quartz/openfumes/priceReport/FuelPriceRepor
 public final class com/vitorpamplona/quartz/openfumes/priceReport/FuelPriceReportEvent$Companion {
 	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;JLjava/util/List;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/openfumes/priceReport/FuelPriceReportEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;JLjava/util/List;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/openfumes/priceReport/PumpMismatch {
+	public fun <init> (Ljava/lang/String;JJ)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;JJ)Lcom/vitorpamplona/quartz/openfumes/priceReport/PumpMismatch;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/openfumes/priceReport/PumpMismatch;Ljava/lang/String;JJILjava/lang/Object;)Lcom/vitorpamplona/quartz/openfumes/priceReport/PumpMismatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChargedMills ()J
+	public final fun getFuel ()Ljava/lang/String;
+	public final fun getShownMills ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/openfumes/priceReport/TagArrayBuilderExtKt {
@@ -58521,6 +58559,7 @@ public final class com/vitorpamplona/quartz/openfumes/priceReport/tags/PriceEvid
 	public final fun assembleTyped ()[Ljava/lang/String;
 	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/priceReport/tags/PriceEvidenceTag;
+	public final fun parseSourceFor ([Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/openfumes/priceReport/tags/PumpReadingTag {
@@ -58594,6 +58633,7 @@ public final class com/vitorpamplona/quartz/openfumes/stationName/FuelStationNam
 public final class com/vitorpamplona/quartz/openfumes/stationName/FuelStationNameEvent$Companion {
 	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/openfumes/stationName/tags/NameEvidenceTag;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/openfumes/stationName/FuelStationNameEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/openfumes/stationName/tags/NameEvidenceTag;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun isValidName (Ljava/lang/String;)Z
 }
 
 public final class com/vitorpamplona/quartz/openfumes/stationName/TagArrayBuilderExtKt {
@@ -58611,6 +58651,7 @@ public final class com/vitorpamplona/quartz/openfumes/stationName/TagArrayExtKt 
 public final class com/vitorpamplona/quartz/openfumes/stationName/tags/NameEvidenceTag {
 	public static final field Companion Lcom/vitorpamplona/quartz/openfumes/stationName/tags/NameEvidenceTag$Companion;
 	public static final field LINK Ljava/lang/String;
+	public static final field MAX_LINK_LENGTH I
 	public static final field RECEIPT Ljava/lang/String;
 	public static final field SIGN Ljava/lang/String;
 	public static final field TAG_NAME Ljava/lang/String;
@@ -58624,6 +58665,7 @@ public final class com/vitorpamplona/quartz/openfumes/stationName/tags/NameEvide
 	public final fun getSource ()Ljava/lang/String;
 	public final fun getUrl ()Ljava/lang/String;
 	public fun hashCode ()I
+	public final fun host ()Ljava/lang/String;
 	public final fun isLink ()Z
 	public fun toString ()Ljava/lang/String;
 	public final fun toTagArray ()[Ljava/lang/String;
@@ -58636,6 +58678,7 @@ public final class com/vitorpamplona/quartz/openfumes/stationName/tags/NameEvide
 	public final fun assembleReceipt ()[Ljava/lang/String;
 	public final fun assembleSign ()[Ljava/lang/String;
 	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun linkHost (Ljava/lang/String;)Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/stationName/tags/NameEvidenceTag;
 }
 
@@ -58748,6 +58791,7 @@ public final class com/vitorpamplona/quartz/openfumes/stationPrice/tags/StationP
 	public final fun assemble (Lcom/vitorpamplona/quartz/openfumes/stationPrice/tags/StationPriceTag;)[Ljava/lang/String;
 	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/stationPrice/tags/StationPriceTag;
+	public final fun parseFor ([Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/openfumes/PaymentType;)Lcom/vitorpamplona/quartz/openfumes/stationPrice/tags/StationPriceTag;
 	public final fun parseReportId ([Ljava/lang/String;)Ljava/lang/String;
 }
 

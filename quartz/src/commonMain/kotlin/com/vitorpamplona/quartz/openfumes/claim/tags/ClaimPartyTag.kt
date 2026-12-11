@@ -26,6 +26,7 @@ import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.nip01Core.hints.types.PubKeyHint
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
+import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.ensure
 
 /**
@@ -45,12 +46,12 @@ data class ClaimPartyTag(
         const val PLEDGER = "pledger"
         const val REPORTER = "reporter"
 
-        fun isTag(tag: Array<String>) = tag.has(3) && tag[0] == TAG_NAME && tag[1].length == 64
+        fun isTag(tag: Array<String>) = tag.has(3) && tag[0] == TAG_NAME && Hex.isHexKey(tag[1])
 
         fun parse(tag: Array<String>): ClaimPartyTag? {
             ensure(tag.has(3)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].length == 64) { return null }
+            ensure(Hex.isHexKey(tag[1])) { return null }
             ensure(tag[3].isNotEmpty()) { return null }
             return ClaimPartyTag(tag[1], RelayUrlNormalizer.normalizeHintOrNull(tag[2]), tag[3])
         }
@@ -62,7 +63,7 @@ data class ClaimPartyTag(
         ): HexKey? {
             ensure(tag.has(3)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].length == 64) { return null }
+            ensure(Hex.isHexKey(tag[1])) { return null }
             ensure(tag[3] == role) { return null }
             return tag[1]
         }

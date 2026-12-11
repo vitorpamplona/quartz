@@ -44,8 +44,14 @@ fun TagArray.unit() = fastFirstNotNullOfOrNull(UnitTag::parse)
 
 fun TagArray.payment() = fastFirstNotNullOfOrNull(PaymentTag::parse)
 
-/** The payment an award is for: cash when tagged so, otherwise the credit price. */
-fun TagArray.paymentType() = payment()?.let(PaymentType::parse) ?: PaymentType.CREDIT
+/**
+ * The payment an award is for: [PaymentType.CREDIT] without a `payment` tag, the tagged type
+ * otherwise, and null when the tag names an unknown one.
+ */
+fun TagArray.paymentType(): PaymentType? {
+    val code = payment() ?: return PaymentType.CREDIT
+    return PaymentType.parse(code)
+}
 
 fun TagArray.speed() = fastFirstNotNullOfOrNull(SpeedTag::parse)
 
