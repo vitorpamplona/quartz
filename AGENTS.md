@@ -32,12 +32,13 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
   - `core`: events, tags, keys and signers, NIP-19/44, filters, relay commands and messages,
     socket interfaces, the kind registry; depends on nothing in Quartz.
   - `nips` (every other standard NIP's kinds and helpers, plus the small `marmot/` and
-    `openagents/` families), `store` (the event stores), `client` (`NostrClient`, relay pool,
+    `openagents/` families; no OkHttp and no Android library), `store` (the event stores), `client` (`NostrClient`, relay pool,
     accessories), `server` (the relay engine), `services` (NIP-85 and other client+server
     services), `git` (NIP-34's git engine; its event classes stay in `nips`), `namecoin`
     (NIP-05's ElectrumX and Namecoin Core transports, the only main code with cinterops), `android`
     (NIP-55's external-signer client, the only `androidx` dependency; Android-only, left out of
-    the XCFramework), and
+    the XCFramework), `okhttp` (the OkHttp transports of `nips`' interfaces: NIP-05's
+    fetcher, NIP-03's calendar and explorer, NIP-BC's Esplora), and
     the protocol families `cashu`, `concord`, `buzz`, `contextvm`, `community`, `experimental`. A protocol's
     engine (git, a resolver, a verifier) goes in a module of its own above `nips`, so the
     catalogue stays event classes, tags and codecs:

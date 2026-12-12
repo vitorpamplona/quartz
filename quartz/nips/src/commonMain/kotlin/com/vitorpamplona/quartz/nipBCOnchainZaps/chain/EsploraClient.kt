@@ -36,7 +36,7 @@ import kotlinx.serialization.json.longOrNull
  * [OnchainBackend] implementation that talks to an Esplora-compatible HTTP
  * API (mempool.space, blockstream.info, self-hosted), on any platform: the
  * HTTP itself is the [transport]'s (OkHttp on Android and the JVM,
- * [OkHttpEsploraTransport]; Ktor or a native client elsewhere).
+ * `OkHttpEsploraTransport` in quartz-okhttp; Ktor or a native client elsewhere).
  *
  * The API surface used:
  * - `GET /tx/{txid}`            — transaction JSON

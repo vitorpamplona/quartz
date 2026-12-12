@@ -44,6 +44,7 @@ listOf(
     "git",
     "namecoin",
     "android",
+    "okhttp",
     "cashu",
     "concord",
     "buzz",

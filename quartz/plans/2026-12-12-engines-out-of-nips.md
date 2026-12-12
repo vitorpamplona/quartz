@@ -43,7 +43,7 @@ release event to approve. Each one below either takes a third-party or platform 
 | 2 | `quartz-namecoin` | Namecoin's transports (ElectrumX on the JVM, Android and iOS, Namecoin Core's RPC) and the three iOS cinterops; the resolver stays | nips | Done |
 | 3 | (none) | The OpenTimestamps verifier stays in `nips` until 3.0; its OkHttp adapters go with step 5 | | Done |
 | 4 | `quartz-android` | `nip55AndroidSigner/` from `nips`; NIP-BE's Bluetooth mesh stays in `client` | nips | Done |
-| 5 | `quartz-okhttp` | The last OkHttp adapters: NIP-05's fetcher, Esplora, NIP-03's calendar and explorer | nips | Queued |
+| 5 | `quartz-okhttp` | The last OkHttp adapters: NIP-05's fetcher, Esplora, NIP-03's calendar and explorer | nips | Done |
 
 Step 1 notes. `GraspPusher` publishes the signed state through `INostrClient` before it pushes,
 so it needs `client`. It goes with the engine rather than leaving `services` to depend on `git`:
@@ -102,7 +102,9 @@ Step 5 can't put the adapters in `quartz-client`, which has OkHttp but doesn't d
 whose types they implement. So they get one small module, `quartz-okhttp`, above `nips`: NIP-05's
 `OkHttpNip05Fetcher`, NIP-BC's `EsploraBackend` and `OkHttpEsploraTransport`, and NIP-03's
 `OkHttpBitcoinExplorer`, `OkHttpCalendar` and `OkHttpOtsResolverBuilder`. Then `nips`'
-`jvmAndroid` dependency block goes. NIP-96's `ServerInfoParser` stays: its JVM `actual` uses
+`jvmAndroid` dependency block goes. Done: six files, all in `jvmAndroid`; `quartz-okhttp` takes
+OkHttp as an `api` dependency, since `OkHttpNip05Fetcher`'s constructor names `OkHttpClient`.
+`nips` now depends on `core` and the Compose annotation alone. NIP-96's `ServerInfoParser` stays: its JVM `actual` uses
 `java.net.URI`, from the JDK, not OkHttp.
 
 ## Not split

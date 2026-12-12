@@ -23,7 +23,7 @@ package com.vitorpamplona.quartz.nipBCOnchainZaps.chain
 /**
  * The HTTP an [EsploraClient] needs: a GET (asking for JSON or plain text) and a POST of a text
  * body, each returning the status and the body as text. Each platform supplies one (OkHttp on
- * Android and the JVM, [OkHttpEsploraTransport]). Implementations pick the client for the URL
+ * Android and the JVM, `OkHttpEsploraTransport` in quartz-okhttp). Implementations pick the client for the URL
  * themselves (Tor, proxies), run off the main thread, and throw on a transport failure; an HTTP
  * error status is an [EsploraHttpResponse], not an exception.
  */

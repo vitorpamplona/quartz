@@ -14,13 +14,5 @@ kotlin {
                 implementation(libs.androidx.compose.runtime.annotation)
             }
         }
-
-        getByName("jvmAndroid") {
-            dependencies {
-                // The OkHttp transports of NIP-05, NIP-03 timestamps and Esplora.
-                implementation(libs.okhttp)
-                implementation(libs.okhttpCoroutines)
-            }
-        }
     }
 }
