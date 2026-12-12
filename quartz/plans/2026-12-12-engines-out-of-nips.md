@@ -118,10 +118,25 @@ OkHttp as an `api` dependency, since `OkHttpNip05Fetcher`'s constructor names `O
   app's call; the POM lists each platform as its own dependency, so an app can exclude the ones
   it doesn't ship.
 
-Moves within existing modules, also queued (no new module): NIP-47 Wallet Connect (3.9k lines)
-from `core` to `nips` once `core`'s serialization stops naming it; NIP-06 key derivation (2.4k,
-used only by `cashu`); the URL detector (2.3k, used by `nips`' content parsing and one line of
-`Rfc3986.kt`).
+## Core trims
+
+Three moves within existing modules, after step 5:
+
+- NIP-47 Wallet Connect (3.9k lines) went from `core` to `nips`, and CLINK's messages and
+  serializers (which `core` held for the same reason) back to `experimental`. `core` held them
+  because `KotlinSerializationMapper`'s `toJson` and its public inline `fromJsonTo<T>()` were
+  `when`s that named their classes. A `KindModule` now lists its non-event messages' codecs in
+  `jsonCodecs` (`JsonCodec(type, serializer)`), installed with its kinds, and both functions fall
+  back to the registry for any type `core` doesn't know (`KindRegistry.jsonCodec(type)`, exact
+  class, for decoding; `jsonCodecOf(value)`, `isInstance`, for encoding). That is additive:
+  the mapper's signatures are unchanged, and a dependent compiled against the old inline body
+  still names classes that exist at the same FQNs once the umbrella is on its classpath. An app
+  can register its own messages the same way. The NWC kinds moved from `CoreKindModule` to
+  `NipsKindModule`.
+- NIP-06 key derivation (2.4k lines, the BIP-39 word list) went to `nips`; only `cashu` uses it.
+- The URL detector stays in `core`. `Rfc3986.parse` returns its `Url`, and `core`'s
+  `RelayUrlNormalizer` and `ReferenceTag` (`r` tags, through `HttpUrlFormatter`) normalize URLs
+  with it, so it is part of `core`'s API and runtime, not only `nips`' content parsing.
 
 ## Measurements
 

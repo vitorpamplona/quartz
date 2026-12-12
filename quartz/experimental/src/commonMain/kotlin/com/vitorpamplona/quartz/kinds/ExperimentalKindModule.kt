@@ -37,8 +37,22 @@ import com.vitorpamplona.quartz.experimental.citations.ExternalCitationEvent
 import com.vitorpamplona.quartz.experimental.citations.HardcopyCitationEvent
 import com.vitorpamplona.quartz.experimental.citations.PromptCitationEvent
 import com.vitorpamplona.quartz.experimental.clink.debits.DebitEvent
+import com.vitorpamplona.quartz.experimental.clink.debits.DebitRequest
+import com.vitorpamplona.quartz.experimental.clink.debits.DebitResponse
+import com.vitorpamplona.quartz.experimental.clink.kotlinSerialization.DebitRequestKSerializer
+import com.vitorpamplona.quartz.experimental.clink.kotlinSerialization.DebitResponseKSerializer
+import com.vitorpamplona.quartz.experimental.clink.kotlinSerialization.ManageRequestKSerializer
+import com.vitorpamplona.quartz.experimental.clink.kotlinSerialization.ManageResponseKSerializer
+import com.vitorpamplona.quartz.experimental.clink.kotlinSerialization.OfferReceiptKSerializer
+import com.vitorpamplona.quartz.experimental.clink.kotlinSerialization.OfferRequestKSerializer
+import com.vitorpamplona.quartz.experimental.clink.kotlinSerialization.OfferResponseKSerializer
 import com.vitorpamplona.quartz.experimental.clink.manage.ManageEvent
+import com.vitorpamplona.quartz.experimental.clink.manage.ManageRequest
+import com.vitorpamplona.quartz.experimental.clink.manage.ManageResponse
 import com.vitorpamplona.quartz.experimental.clink.offers.OfferEvent
+import com.vitorpamplona.quartz.experimental.clink.offers.OfferReceipt
+import com.vitorpamplona.quartz.experimental.clink.offers.OfferRequest
+import com.vitorpamplona.quartz.experimental.clink.offers.OfferResponse
 import com.vitorpamplona.quartz.experimental.decentralizedLists.DecentralizedListEvent
 import com.vitorpamplona.quartz.experimental.decentralizedLists.header.AddressableListHeaderEvent
 import com.vitorpamplona.quartz.experimental.decentralizedLists.header.ListHeaderEvent
@@ -771,6 +785,17 @@ class ExperimentalKindModule : KindModule {
         }
 
     override val names: Map<Int, KindName> get() = NAMES
+
+    override val jsonCodecs: List<JsonCodec<*>> =
+        listOf(
+            JsonCodec(OfferRequest::class, OfferRequestKSerializer),
+            JsonCodec(OfferResponse::class, OfferResponseKSerializer),
+            JsonCodec(OfferReceipt::class, OfferReceiptKSerializer),
+            JsonCodec(DebitRequest::class, DebitRequestKSerializer),
+            JsonCodec(DebitResponse::class, DebitResponseKSerializer),
+            JsonCodec(ManageRequest::class, ManageRequestKSerializer),
+            JsonCodec(ManageResponse::class, ManageResponseKSerializer),
+        )
 
     companion object {
         private const val PROBE_ID = "0"

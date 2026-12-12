@@ -25,6 +25,7 @@ import androidx.collection.MutableIntObjectMap
 import androidx.collection.mutableIntObjectMapOf
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.hints.SubjectReferences
 import com.vitorpamplona.quartz.nip50Search.IndexableFields
@@ -34,6 +35,7 @@ import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
 import com.vitorpamplona.quartz.utils.concurrent.withLock
 import kotlin.concurrent.Volatile
+import kotlin.reflect.KClass
 
 /**
  * Every event kind the running program can build a class for, gathered from the [KindModule]s it
@@ -65,6 +67,9 @@ object KindRegistry {
     @Volatile
     private var derived: Derived? = null
 
+    @Volatile
+    private var codecs: Array<JsonCodec<*>> = emptyArray()
+
     // After every field above: install() reads them.
     init {
         install(listOf(CoreKindModule()) + discoverKindModules())
@@ -87,6 +92,7 @@ object KindRegistry {
             if (added.isEmpty()) return
             val all = installed + added
             table = buildTable(all)
+            codecs = all.flatMap { it.jsonCodecs }.toTypedArray()
             installed = all
             derived = null
         }
@@ -119,6 +125,24 @@ object KindRegistry {
             }
         }
         return table
+    }
+
+    /** The installed codec for exactly [type], or null when no installed module has one. */
+    fun jsonCodec(type: KClass<*>): JsonCodec<*>? {
+        val all = codecs
+        for (i in all.indices) {
+            if (all[i].type == type) return all[i]
+        }
+        return null
+    }
+
+    /** The first installed codec whose type [value] is an instance of, or null. */
+    fun jsonCodecOf(value: OptimizedSerializable): JsonCodec<*>? {
+        val all = codecs
+        for (i in all.indices) {
+            if (all[i].type.isInstance(value)) return all[i]
+        }
+        return null
     }
 
     /** True when an installed module builds a class for [kind]. */

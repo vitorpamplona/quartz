@@ -117,6 +117,16 @@ import com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest.RelayLeaveRequest
 import com.vitorpamplona.quartz.nip43RelayMembers.list.RelayMembershipListEvent
 import com.vitorpamplona.quartz.nip43RelayMembers.removeMember.RelayRemoveMemberEvent
 import com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRoleEvent
+import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcInfoEvent
+import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcNotificationEvent
+import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent
+import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcResponseEvent
+import com.vitorpamplona.quartz.nip47WalletConnect.kotlinSerialization.Nip47NotificationKSerializer
+import com.vitorpamplona.quartz.nip47WalletConnect.kotlinSerialization.Nip47RequestKSerializer
+import com.vitorpamplona.quartz.nip47WalletConnect.kotlinSerialization.Nip47ResponseKSerializer
+import com.vitorpamplona.quartz.nip47WalletConnect.rpc.Notification
+import com.vitorpamplona.quartz.nip47WalletConnect.rpc.Request
+import com.vitorpamplona.quartz.nip47WalletConnect.rpc.Response
 import com.vitorpamplona.quartz.nip50Search.IndexableFields
 import com.vitorpamplona.quartz.nip50Search.SearchFieldExtractor
 import com.vitorpamplona.quartz.nip50Search.SearchRelayListEvent
@@ -464,6 +474,11 @@ class NipsKindModule : KindModule {
             RootNappletEvent.KIND,
             NamedNappletEvent.KIND,
             NipTextEvent.KIND,
+            NwcRequestEvent.KIND,
+            NwcResponseEvent.KIND,
+            NwcInfoEvent.KIND,
+            NwcNotificationEvent.KIND,
+            NwcNotificationEvent.LEGACY_KIND,
             DvmStatusEvent.KIND,
             DvmHeartbeatEvent.KIND,
             DvmTextExtractionRequestEvent.KIND,
@@ -1215,6 +1230,26 @@ class NipsKindModule : KindModule {
 
             NamedNappletEvent.KIND -> {
                 NamedNappletEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            NwcRequestEvent.KIND -> {
+                NwcRequestEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            NwcResponseEvent.KIND -> {
+                NwcResponseEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            NwcInfoEvent.KIND -> {
+                NwcInfoEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            NwcNotificationEvent.KIND -> {
+                NwcNotificationEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            NwcNotificationEvent.LEGACY_KIND -> {
+                NwcNotificationEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
             NipTextEvent.KIND -> {
@@ -2240,6 +2275,13 @@ class NipsKindModule : KindModule {
 
     override val names: Map<Int, KindName> get() = NAMES
 
+    override val jsonCodecs: List<JsonCodec<*>> =
+        listOf(
+            JsonCodec(Request::class, Nip47RequestKSerializer),
+            JsonCodec(Response::class, Nip47ResponseKSerializer),
+            JsonCodec(Notification::class, Nip47NotificationKSerializer),
+        )
+
     companion object {
         private const val PROBE_ID = "0"
 
@@ -2337,6 +2379,11 @@ class NipsKindModule : KindModule {
                 MeetingSpaceEvent.KIND to KindName("Meeting Space", "53"),
                 MuteListEvent.KIND to KindName("Mute List", "51"),
                 NipTextEvent.KIND to KindName("NIP", null),
+                NwcRequestEvent.KIND to KindName("NWC Request", "47"),
+                NwcResponseEvent.KIND to KindName("NWC Response", "47"),
+                NwcInfoEvent.KIND to KindName("NWC Info", "47"),
+                NwcNotificationEvent.KIND to KindName("NWC Notification", "47"),
+                NwcNotificationEvent.LEGACY_KIND to KindName("NWC Notification (legacy NIP-04)", "47"),
                 DvmStatusEvent.KIND to KindName("DVM Status", "90"),
                 DvmContentDiscoveryRequestEvent.KIND to KindName("DVM Content Req", "90"),
                 DvmContentDiscoveryResponseEvent.KIND to KindName("DVM Content Resp", "90"),

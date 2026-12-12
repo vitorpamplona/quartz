@@ -29,10 +29,6 @@ import com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent
 import com.vitorpamplona.quartz.nip39ExtIdentities.ExternalIdentitiesEvent
 import com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent
 import com.vitorpamplona.quartz.nip46RemoteSigner.NostrConnectEvent
-import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcInfoEvent
-import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcNotificationEvent
-import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent
-import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcResponseEvent
 import com.vitorpamplona.quartz.nip50Search.IndexableFields
 import com.vitorpamplona.quartz.nip50Search.SearchFieldExtractor
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
@@ -60,11 +56,6 @@ class CoreKindModule : KindModule {
             EphemeralGiftWrapEvent.KIND,
             HTTPAuthorizationEvent.KIND,
             ZapReceiptEvent.KIND,
-            NwcRequestEvent.KIND,
-            NwcResponseEvent.KIND,
-            NwcInfoEvent.KIND,
-            NwcNotificationEvent.KIND,
-            NwcNotificationEvent.LEGACY_KIND,
             PrivateZapEvent.KIND,
             ZapRequestEvent.KIND,
             MetadataEvent.KIND,
@@ -114,26 +105,6 @@ class CoreKindModule : KindModule {
 
             ZapReceiptEvent.KIND -> {
                 ZapReceiptEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            NwcRequestEvent.KIND -> {
-                NwcRequestEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            NwcResponseEvent.KIND -> {
-                NwcResponseEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            NwcInfoEvent.KIND -> {
-                NwcInfoEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            NwcNotificationEvent.KIND -> {
-                NwcNotificationEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            NwcNotificationEvent.LEGACY_KIND -> {
-                NwcNotificationEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
             PrivateZapEvent.KIND -> {
@@ -209,8 +180,6 @@ class CoreKindModule : KindModule {
                 EphemeralGiftWrapEvent.KIND to KindName("GiftWraps", "59"),
                 HTTPAuthorizationEvent.KIND to KindName("Http Auth", "98"),
                 ZapReceiptEvent.KIND to KindName("Zaps", "57"),
-                NwcRequestEvent.KIND to KindName("NWC Request", "47"),
-                NwcResponseEvent.KIND to KindName("NWC Response", "47"),
                 PrivateZapEvent.KIND to KindName("Private Zaps", "57"),
                 ZapRequestEvent.KIND to KindName("Zap Req", "57"),
                 MetadataEvent.KIND to KindName("Profile", "01"),
@@ -219,9 +188,6 @@ class CoreKindModule : KindModule {
                 RequestToVanishEvent.KIND to KindName("User Delete", "62"),
                 SealEvent.KIND to KindName("Seals", "59"),
                 ExternalIdentitiesEvent.KIND to KindName("External Identities", "39"),
-                NwcInfoEvent.KIND to KindName("NWC Info", "47"),
-                NwcNotificationEvent.KIND to KindName("NWC Notification", "47"),
-                NwcNotificationEvent.LEGACY_KIND to KindName("NWC Notification (legacy NIP-04)", "47"),
             )
         }
     }

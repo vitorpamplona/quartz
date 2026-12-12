@@ -20,12 +20,27 @@
  */
 package com.vitorpamplona.quartz.kinds
 
+import com.vitorpamplona.quartz.experimental.clink.debits.DebitRequest
+import com.vitorpamplona.quartz.experimental.clink.debits.DebitResponse
+import com.vitorpamplona.quartz.experimental.clink.manage.ManageRequest
+import com.vitorpamplona.quartz.experimental.clink.manage.ManageResponse
+import com.vitorpamplona.quartz.experimental.clink.offers.OfferReceipt
+import com.vitorpamplona.quartz.experimental.clink.offers.OfferRequest
+import com.vitorpamplona.quartz.experimental.clink.offers.OfferResponse
 import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
+import com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
+import com.vitorpamplona.quartz.nip47WalletConnect.rpc.GetBalanceMethod
+import com.vitorpamplona.quartz.nip47WalletConnect.rpc.Notification
+import com.vitorpamplona.quartz.nip47WalletConnect.rpc.Request
+import com.vitorpamplona.quartz.nip47WalletConnect.rpc.Response
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class KindRegistryTest {
@@ -51,6 +66,42 @@ class KindRegistryTest {
                 "ExperimentalKindModule",
             )
         assertEquals(expected, installed)
+    }
+
+    /** The messages `core`'s mappers used to name now come from their modules' [KindModule.jsonCodecs]. */
+    @Test
+    fun everyModuleMessageHasACodec() {
+        val types =
+            listOf(
+                Request::class,
+                Response::class,
+                Notification::class,
+                OfferRequest::class,
+                OfferResponse::class,
+                OfferReceipt::class,
+                DebitRequest::class,
+                DebitResponse::class,
+                ManageRequest::class,
+                ManageResponse::class,
+            )
+        types.forEach { assertNotNull(KindRegistry.jsonCodec(it), "no codec for $it") }
+
+        val all = KindRegistry.modules.flatMap { module -> module.jsonCodecs.map { it.type } }
+        assertEquals(all.size, all.toSet().size, "a type has two codecs")
+    }
+
+    @Test
+    fun aModuleMessageRoundTripsThroughTheMapper() {
+        val json = OptimizedJsonMapper.toJson(GetBalanceMethod())
+        assertIs<GetBalanceMethod>(OptimizedJsonMapper.fromJsonTo<Request>(json))
+    }
+
+    private class UnregisteredMessage : OptimizedSerializable
+
+    @Test
+    fun aTypeNoModuleRegistersFailsWithIllegalArgument() {
+        assertFailsWith<IllegalArgumentException> { OptimizedJsonMapper.toJson(UnregisteredMessage()) }
+        assertFailsWith<IllegalArgumentException> { OptimizedJsonMapper.fromJsonTo<UnregisteredMessage>("{}") }
     }
 
     @Test

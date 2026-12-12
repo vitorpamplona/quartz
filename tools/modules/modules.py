@@ -20,10 +20,10 @@ DEPS = {
 }
 CORE_PKGS = """nip01Core/core nip01Core/crypto nip01Core/diff nip01Core/hints nip01Core/kite nip01Core/kotlinSerialization
 nip01Core/metadata nip01Core/signers nip01Core/tags nip01Core/relay/commands nip01Core/relay/filters nip01Core/relay/normalizer
-utils kinds nip02FollowList nip04Dm nip06KeyDerivation nip09Deletions nip11RelayInfo nip13Pow nip19Bech32 nip21UriScheme
+utils kinds nip02FollowList nip04Dm nip09Deletions nip11RelayInfo nip13Pow nip19Bech32 nip21UriScheme
 nip31Alts nip36SensitiveContent nip39ExtIdentities nip40Expiration nip42RelayAuth nip44Encryption nip45Count nip49PrivKeyEnc
 nip50Search nip59Giftwrap nip62RequestToVanish nip65RelayList nip70ProtectedEvts nip77Negentropy nip92IMeta nip98HttpAuth lightning
-nip46RemoteSigner nip47WalletConnect""".split()
+nip46RemoteSigner""".split()
 RULES = []  # (prefix, module) — most specific wins
 for p in CORE_PKGS: RULES.append((p+'/','core'))
 RULES += [
@@ -59,9 +59,6 @@ RULES += [
   ('nip94FileMetadata/tags/','core'),
   ('nip57Zaps/tags/','core'), ('nipBCOnchainZaps/psbt/','core'), ('nipBCOnchainZaps/taproot/','core'),
   ('experimental/decoupling/EncryptionKeyDerivation.kt','core'),
-  # KotlinSerializationMapper's public inline fromJsonTo names CLINK's messages (3.0 inverts it)
-  ('experimental/clink/kotlinSerialization/','core'), ('experimental/clink/common/SatRange.kt','core'), ('experimental/clink/debits/DebitMessages.kt','core'),
-  ('experimental/clink/manage/ManageMessages.kt','core'), ('experimental/clink/offers/OfferMessages.kt','core'),
   ('nip29RelayGroups/tags/GroupIdTag.kt','core'),
   ('nip68Picture/IMetaTagExt.kt','core'), ('nip68Picture/IMetaTagBuilderExt.kt','core'), ('nip68Picture/tags/','core'),
   ('nipFERelayOverHttp/HttpRelayStatus.kt','core'), ('nipFERelayOverHttp/HttpRelayCommand.kt','core'),

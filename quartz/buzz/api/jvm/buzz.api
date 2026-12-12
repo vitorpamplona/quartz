@@ -4490,6 +4490,7 @@ public final class com/vitorpamplona/quartz/kinds/BuzzKindModule : com/vitorpamp
 	public fun claimOrder (I)I
 	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 	public fun getClaims ()[I
+	public fun getJsonCodecs ()Ljava/util/List;
 	public fun getKinds ()[I
 	public fun getNames ()Ljava/util/Map;
 	public fun getSubjectKinds ()[I

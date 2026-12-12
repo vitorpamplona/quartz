@@ -1307,6 +1307,28 @@ final class com.vitorpamplona.quartz.experimental.clink.client/OfferClient { // 
     final suspend fun requestInvoice(kotlin/Long? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/Any?>? = ..., kotlin/String? = ..., kotlin/Long? = ..., kotlin/Long = ...): com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent // com.vitorpamplona.quartz.experimental.clink.client/OfferClient.requestInvoice|requestInvoice(kotlin.Long?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.Any?>?;kotlin.String?;kotlin.Long?;kotlin.Long){}[0]
 }
 
+final class com.vitorpamplona.quartz.experimental.clink.common/GfyDelta : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.common/GfyDelta|null[0]
+    constructor <init>(kotlin/Long? = ..., kotlin/Long? = ...) // com.vitorpamplona.quartz.experimental.clink.common/GfyDelta.<init>|<init>(kotlin.Long?;kotlin.Long?){}[0]
+
+    final var actual_delta_ms // com.vitorpamplona.quartz.experimental.clink.common/GfyDelta.actual_delta_ms|{}actual_delta_ms[0]
+        final fun <get-actual_delta_ms>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.common/GfyDelta.actual_delta_ms.<get-actual_delta_ms>|<get-actual_delta_ms>(){}[0]
+        final fun <set-actual_delta_ms>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.common/GfyDelta.actual_delta_ms.<set-actual_delta_ms>|<set-actual_delta_ms>(kotlin.Long?){}[0]
+    final var max_delta_ms // com.vitorpamplona.quartz.experimental.clink.common/GfyDelta.max_delta_ms|{}max_delta_ms[0]
+        final fun <get-max_delta_ms>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.common/GfyDelta.max_delta_ms.<get-max_delta_ms>|<get-max_delta_ms>(){}[0]
+        final fun <set-max_delta_ms>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.common/GfyDelta.max_delta_ms.<set-max_delta_ms>|<set-max_delta_ms>(kotlin.Long?){}[0]
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.common/SatRange : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.common/SatRange|null[0]
+    constructor <init>(kotlin/Long? = ..., kotlin/Long? = ...) // com.vitorpamplona.quartz.experimental.clink.common/SatRange.<init>|<init>(kotlin.Long?;kotlin.Long?){}[0]
+
+    final var max // com.vitorpamplona.quartz.experimental.clink.common/SatRange.max|{}max[0]
+        final fun <get-max>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.common/SatRange.max.<get-max>|<get-max>(){}[0]
+        final fun <set-max>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.common/SatRange.max.<set-max>|<set-max>(kotlin.Long?){}[0]
+    final var min // com.vitorpamplona.quartz.experimental.clink.common/SatRange.min|{}min[0]
+        final fun <get-min>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.common/SatRange.min.<get-min>|<get-min>(){}[0]
+        final fun <set-min>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.common/SatRange.min.<set-min>|<set-min>(kotlin.Long?){}[0]
+}
+
 final class com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
@@ -1332,6 +1354,88 @@ final class com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent : com.
         final suspend fun build(com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse, com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent> // com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent.Companion.build|build(com.vitorpamplona.quartz.experimental.clink.debits.DebitResponse;com.vitorpamplona.quartz.experimental.clink.debits.DebitEvent;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.experimental.clink.debits.DebitEvent>,kotlin.Unit>){}[0]
         final suspend fun createRequest(com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest, kotlin/String, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ...): com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent // com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent.Companion.createRequest|createRequest(com.vitorpamplona.quartz.experimental.clink.debits.DebitRequest;kotlin.String;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long){}[0]
         final suspend fun createResponse(com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse, com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ...): com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent // com.vitorpamplona.quartz.experimental.clink.debits/DebitEvent.Companion.createResponse|createResponse(com.vitorpamplona.quartz.experimental.clink.debits.DebitResponse;com.vitorpamplona.quartz.experimental.clink.debits.DebitEvent;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency|null[0]
+    constructor <init>(kotlin/Int? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.<init>|<init>(kotlin.Int?;kotlin.String?){}[0]
+
+    final var number // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.number|{}number[0]
+        final fun <get-number>(): kotlin/Int? // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.number.<get-number>|<get-number>(){}[0]
+        final fun <set-number>(kotlin/Int?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.number.<set-number>|<set-number>(kotlin.Int?){}[0]
+    final var unit // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.unit|{}unit[0]
+        final fun <get-unit>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.unit.<get-unit>|<get-unit>(){}[0]
+        final fun <set-unit>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.unit.<set-unit>|<set-unit>(kotlin.String?){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.Companion|null[0]
+        final const val UNIT_DAY // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.Companion.UNIT_DAY|{}UNIT_DAY[0]
+            final fun <get-UNIT_DAY>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.Companion.UNIT_DAY.<get-UNIT_DAY>|<get-UNIT_DAY>(){}[0]
+        final const val UNIT_MONTH // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.Companion.UNIT_MONTH|{}UNIT_MONTH[0]
+            final fun <get-UNIT_MONTH>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.Companion.UNIT_MONTH.<get-UNIT_MONTH>|<get-UNIT_MONTH>(){}[0]
+        final const val UNIT_WEEK // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.Companion.UNIT_WEEK|{}UNIT_WEEK[0]
+            final fun <get-UNIT_WEEK>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.Companion.UNIT_WEEK.<get-UNIT_WEEK>|<get-UNIT_WEEK>(){}[0]
+
+        final val VALID_UNITS // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.Companion.VALID_UNITS|{}VALID_UNITS[0]
+            final fun <get-VALID_UNITS>(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency.Companion.VALID_UNITS.<get-VALID_UNITS>|<get-VALID_UNITS>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/Long? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency? = ...) // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.<init>|<init>(kotlin.String?;kotlin.Long?;kotlin.String?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.experimental.clink.debits.DebitFrequency?){}[0]
+
+    final var amount_sats // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.amount_sats|{}amount_sats[0]
+        final fun <get-amount_sats>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.amount_sats.<get-amount_sats>|<get-amount_sats>(){}[0]
+        final fun <set-amount_sats>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.amount_sats.<set-amount_sats>|<set-amount_sats>(kotlin.Long?){}[0]
+    final var bolt11 // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.bolt11|{}bolt11[0]
+        final fun <get-bolt11>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.bolt11.<get-bolt11>|<get-bolt11>(){}[0]
+        final fun <set-bolt11>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.bolt11.<set-bolt11>|<set-bolt11>(kotlin.String?){}[0]
+    final var description // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.description.<get-description>|<get-description>(){}[0]
+        final fun <set-description>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.description.<set-description>|<set-description>(kotlin.String?){}[0]
+    final var frequency // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.frequency|{}frequency[0]
+        final fun <get-frequency>(): com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency? // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.frequency.<get-frequency>|<get-frequency>(){}[0]
+        final fun <set-frequency>(com.vitorpamplona.quartz.experimental.clink.debits/DebitFrequency?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.frequency.<set-frequency>|<set-frequency>(com.vitorpamplona.quartz.experimental.clink.debits.DebitFrequency?){}[0]
+    final var k1 // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.k1|{}k1[0]
+        final fun <get-k1>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.k1.<get-k1>|<get-k1>(){}[0]
+        final fun <set-k1>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.k1.<set-k1>|<set-k1>(kotlin.String?){}[0]
+    final var pointer // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.pointer|{}pointer[0]
+        final fun <get-pointer>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.pointer.<get-pointer>|<get-pointer>(){}[0]
+        final fun <set-pointer>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest.pointer.<set-pointer>|<set-pointer>(kotlin.String?){}[0]
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.experimental.clink.common/SatRange? = ..., kotlin/Long? = ..., com.vitorpamplona.quartz.experimental.clink.common/GfyDelta? = ...) // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.Int?;kotlin.String?;com.vitorpamplona.quartz.experimental.clink.common.SatRange?;kotlin.Long?;com.vitorpamplona.quartz.experimental.clink.common.GfyDelta?){}[0]
+
+    final var code // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.code|{}code[0]
+        final fun <get-code>(): kotlin/Int? // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.code.<get-code>|<get-code>(){}[0]
+        final fun <set-code>(kotlin/Int?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.code.<set-code>|<set-code>(kotlin.Int?){}[0]
+    final var delta // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.delta|{}delta[0]
+        final fun <get-delta>(): com.vitorpamplona.quartz.experimental.clink.common/GfyDelta? // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.delta.<get-delta>|<get-delta>(){}[0]
+        final fun <set-delta>(com.vitorpamplona.quartz.experimental.clink.common/GfyDelta?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.delta.<set-delta>|<set-delta>(com.vitorpamplona.quartz.experimental.clink.common.GfyDelta?){}[0]
+    final var error // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.error|{}error[0]
+        final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.error.<get-error>|<get-error>(){}[0]
+        final fun <set-error>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.error.<set-error>|<set-error>(kotlin.String?){}[0]
+    final var preimage // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.preimage|{}preimage[0]
+        final fun <get-preimage>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.preimage.<get-preimage>|<get-preimage>(){}[0]
+        final fun <set-preimage>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.preimage.<set-preimage>|<set-preimage>(kotlin.String?){}[0]
+    final var range // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.range|{}range[0]
+        final fun <get-range>(): com.vitorpamplona.quartz.experimental.clink.common/SatRange? // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.range.<get-range>|<get-range>(){}[0]
+        final fun <set-range>(com.vitorpamplona.quartz.experimental.clink.common/SatRange?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.range.<set-range>|<set-range>(com.vitorpamplona.quartz.experimental.clink.common.SatRange?){}[0]
+    final var res // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.res|{}res[0]
+        final fun <get-res>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.res.<get-res>|<get-res>(){}[0]
+        final fun <set-res>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.res.<set-res>|<set-res>(kotlin.String?){}[0]
+    final var retry_after // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.retry_after|{}retry_after[0]
+        final fun <get-retry_after>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.retry_after.<get-retry_after>|<get-retry_after>(){}[0]
+        final fun <set-retry_after>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.retry_after.<set-retry_after>|<set-retry_after>(kotlin.Long?){}[0]
+
+    final fun failureDetail(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.failureDetail|failureDetail(){}[0]
+    final fun isOk(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.isOk|isOk(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.Companion|null[0]
+        final const val GFY // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.Companion.GFY|{}GFY[0]
+            final fun <get-GFY>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.Companion.GFY.<get-GFY>|<get-GFY>(){}[0]
+        final const val OK // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.Companion.OK|{}OK[0]
+            final fun <get-OK>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse.Companion.OK.<get-OK>|<get-OK>(){}[0]
     }
 }
 
@@ -1363,6 +1467,130 @@ final class com.vitorpamplona.quartz.experimental.clink.manage/ManageEvent : com
     }
 }
 
+final class com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer|null[0]
+    constructor <init>(kotlin/String? = ..., com.vitorpamplona.quartz.experimental.clink.manage/OfferFields? = ...) // com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer.<init>|<init>(kotlin.String?;com.vitorpamplona.quartz.experimental.clink.manage.OfferFields?){}[0]
+
+    final var fields // com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer.fields|{}fields[0]
+        final fun <get-fields>(): com.vitorpamplona.quartz.experimental.clink.manage/OfferFields? // com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer.fields.<get-fields>|<get-fields>(){}[0]
+        final fun <set-fields>(com.vitorpamplona.quartz.experimental.clink.manage/OfferFields?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer.fields.<set-fields>|<set-fields>(com.vitorpamplona.quartz.experimental.clink.manage.OfferFields?){}[0]
+    final var id // com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer.id|{}id[0]
+        final fun <get-id>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer.id.<get-id>|<get-id>(){}[0]
+        final fun <set-id>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer.id.<set-id>|<set-id>(kotlin.String?){}[0]
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer? = ...) // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.experimental.clink.manage.ManageOffer?){}[0]
+
+    final var action // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.action|{}action[0]
+        final fun <get-action>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.action.<get-action>|<get-action>(){}[0]
+        final fun <set-action>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.action.<set-action>|<set-action>(kotlin.String?){}[0]
+    final var offer // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.offer|{}offer[0]
+        final fun <get-offer>(): com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer? // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.offer.<get-offer>|<get-offer>(){}[0]
+        final fun <set-offer>(com.vitorpamplona.quartz.experimental.clink.manage/ManageOffer?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.offer.<set-offer>|<set-offer>(com.vitorpamplona.quartz.experimental.clink.manage.ManageOffer?){}[0]
+    final var pointer // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.pointer|{}pointer[0]
+        final fun <get-pointer>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.pointer.<get-pointer>|<get-pointer>(){}[0]
+        final fun <set-pointer>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.pointer.<set-pointer>|<set-pointer>(kotlin.String?){}[0]
+    final var resource // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.resource|{}resource[0]
+        final fun <get-resource>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.resource.<get-resource>|<get-resource>(){}[0]
+        final fun <set-resource>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.resource.<set-resource>|<set-resource>(kotlin.String?){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion|null[0]
+        final const val ACTION_CREATE // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_CREATE|{}ACTION_CREATE[0]
+            final fun <get-ACTION_CREATE>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_CREATE.<get-ACTION_CREATE>|<get-ACTION_CREATE>(){}[0]
+        final const val ACTION_DELETE // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_DELETE|{}ACTION_DELETE[0]
+            final fun <get-ACTION_DELETE>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_DELETE.<get-ACTION_DELETE>|<get-ACTION_DELETE>(){}[0]
+        final const val ACTION_GET // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_GET|{}ACTION_GET[0]
+            final fun <get-ACTION_GET>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_GET.<get-ACTION_GET>|<get-ACTION_GET>(){}[0]
+        final const val ACTION_LIST // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_LIST|{}ACTION_LIST[0]
+            final fun <get-ACTION_LIST>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_LIST.<get-ACTION_LIST>|<get-ACTION_LIST>(){}[0]
+        final const val ACTION_UPDATE // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_UPDATE|{}ACTION_UPDATE[0]
+            final fun <get-ACTION_UPDATE>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.ACTION_UPDATE.<get-ACTION_UPDATE>|<get-ACTION_UPDATE>(){}[0]
+        final const val RESOURCE_OFFER // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.RESOURCE_OFFER|{}RESOURCE_OFFER[0]
+            final fun <get-RESOURCE_OFFER>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest.Companion.RESOURCE_OFFER.<get-RESOURCE_OFFER>|<get-RESOURCE_OFFER>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<com.vitorpamplona.quartz.experimental.clink.manage/OfferData>? = ..., kotlin/Int? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.experimental.clink.common/SatRange? = ..., kotlin/Long? = ..., com.vitorpamplona.quartz.experimental.clink.common/GfyDelta? = ...) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.collections.List<com.vitorpamplona.quartz.experimental.clink.manage.OfferData>?;kotlin.Int?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.experimental.clink.common.SatRange?;kotlin.Long?;com.vitorpamplona.quartz.experimental.clink.common.GfyDelta?){}[0]
+
+    final var code // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.code|{}code[0]
+        final fun <get-code>(): kotlin/Int? // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.code.<get-code>|<get-code>(){}[0]
+        final fun <set-code>(kotlin/Int?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.code.<set-code>|<set-code>(kotlin.Int?){}[0]
+    final var delta // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.delta|{}delta[0]
+        final fun <get-delta>(): com.vitorpamplona.quartz.experimental.clink.common/GfyDelta? // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.delta.<get-delta>|<get-delta>(){}[0]
+        final fun <set-delta>(com.vitorpamplona.quartz.experimental.clink.common/GfyDelta?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.delta.<set-delta>|<set-delta>(com.vitorpamplona.quartz.experimental.clink.common.GfyDelta?){}[0]
+    final var details // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.details|{}details[0]
+        final fun <get-details>(): kotlin.collections/List<com.vitorpamplona.quartz.experimental.clink.manage/OfferData>? // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.details.<get-details>|<get-details>(){}[0]
+        final fun <set-details>(kotlin.collections/List<com.vitorpamplona.quartz.experimental.clink.manage/OfferData>?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.details.<set-details>|<set-details>(kotlin.collections.List<com.vitorpamplona.quartz.experimental.clink.manage.OfferData>?){}[0]
+    final var error // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.error|{}error[0]
+        final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.error.<get-error>|<get-error>(){}[0]
+        final fun <set-error>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.error.<set-error>|<set-error>(kotlin.String?){}[0]
+    final var field // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.field|{}field[0]
+        final fun <get-field>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.field.<get-field>|<get-field>(){}[0]
+        final fun <set-field>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.field.<set-field>|<set-field>(kotlin.String?){}[0]
+    final var range // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.range|{}range[0]
+        final fun <get-range>(): com.vitorpamplona.quartz.experimental.clink.common/SatRange? // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.range.<get-range>|<get-range>(){}[0]
+        final fun <set-range>(com.vitorpamplona.quartz.experimental.clink.common/SatRange?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.range.<set-range>|<set-range>(com.vitorpamplona.quartz.experimental.clink.common.SatRange?){}[0]
+    final var res // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.res|{}res[0]
+        final fun <get-res>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.res.<get-res>|<get-res>(){}[0]
+        final fun <set-res>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.res.<set-res>|<set-res>(kotlin.String?){}[0]
+    final var resource // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.resource|{}resource[0]
+        final fun <get-resource>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.resource.<get-resource>|<get-resource>(){}[0]
+        final fun <set-resource>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.resource.<set-resource>|<set-resource>(kotlin.String?){}[0]
+    final var retry_after // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.retry_after|{}retry_after[0]
+        final fun <get-retry_after>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.retry_after.<get-retry_after>|<get-retry_after>(){}[0]
+        final fun <set-retry_after>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.retry_after.<set-retry_after>|<set-retry_after>(kotlin.Long?){}[0]
+
+    final fun isOk(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.isOk|isOk(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.Companion|null[0]
+        final const val GFY // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.Companion.GFY|{}GFY[0]
+            final fun <get-GFY>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.Companion.GFY.<get-GFY>|<get-GFY>(){}[0]
+        final const val OK // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.Companion.OK|{}OK[0]
+            final fun <get-OK>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse.Companion.OK.<get-OK>|<get-OK>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.manage/OfferData : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.manage/OfferData|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Long? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ...) // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Long?;kotlin.String?;kotlin.collections.List<kotlin.String>?){}[0]
+
+    final var callback_url // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.callback_url|{}callback_url[0]
+        final fun <get-callback_url>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.callback_url.<get-callback_url>|<get-callback_url>(){}[0]
+        final fun <set-callback_url>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.callback_url.<set-callback_url>|<set-callback_url>(kotlin.String?){}[0]
+    final var id // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.id|{}id[0]
+        final fun <get-id>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.id.<get-id>|<get-id>(){}[0]
+        final fun <set-id>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.id.<set-id>|<set-id>(kotlin.String?){}[0]
+    final var label // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.label|{}label[0]
+        final fun <get-label>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.label.<get-label>|<get-label>(){}[0]
+        final fun <set-label>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.label.<set-label>|<set-label>(kotlin.String?){}[0]
+    final var noffer // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.noffer|{}noffer[0]
+        final fun <get-noffer>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.noffer.<get-noffer>|<get-noffer>(){}[0]
+        final fun <set-noffer>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.noffer.<set-noffer>|<set-noffer>(kotlin.String?){}[0]
+    final var payer_data // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.payer_data|{}payer_data[0]
+        final fun <get-payer_data>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.payer_data.<get-payer_data>|<get-payer_data>(){}[0]
+        final fun <set-payer_data>(kotlin.collections/List<kotlin/String>?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.payer_data.<set-payer_data>|<set-payer_data>(kotlin.collections.List<kotlin.String>?){}[0]
+    final var price_sats // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.price_sats|{}price_sats[0]
+        final fun <get-price_sats>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.price_sats.<get-price_sats>|<get-price_sats>(){}[0]
+        final fun <set-price_sats>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferData.price_sats.<set-price_sats>|<set-price_sats>(kotlin.Long?){}[0]
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.manage/OfferFields : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/Long? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ...) // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.<init>|<init>(kotlin.String?;kotlin.Long?;kotlin.String?;kotlin.collections.List<kotlin.String>?){}[0]
+
+    final var callback_url // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.callback_url|{}callback_url[0]
+        final fun <get-callback_url>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.callback_url.<get-callback_url>|<get-callback_url>(){}[0]
+        final fun <set-callback_url>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.callback_url.<set-callback_url>|<set-callback_url>(kotlin.String?){}[0]
+    final var label // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.label|{}label[0]
+        final fun <get-label>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.label.<get-label>|<get-label>(){}[0]
+        final fun <set-label>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.label.<set-label>|<set-label>(kotlin.String?){}[0]
+    final var payer_data // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.payer_data|{}payer_data[0]
+        final fun <get-payer_data>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.payer_data.<get-payer_data>|<get-payer_data>(){}[0]
+        final fun <set-payer_data>(kotlin.collections/List<kotlin/String>?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.payer_data.<set-payer_data>|<set-payer_data>(kotlin.collections.List<kotlin.String>?){}[0]
+    final var price_sats // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.price_sats|{}price_sats[0]
+        final fun <get-price_sats>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.price_sats.<get-price_sats>|<get-price_sats>(){}[0]
+        final fun <set-price_sats>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.manage/OfferFields.price_sats.<set-price_sats>|<set-price_sats>(kotlin.Long?){}[0]
+}
+
 final class com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
@@ -1392,6 +1620,69 @@ final class com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent : com.
         final suspend fun createRequest(com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest, kotlin/String, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ...): com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent // com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent.Companion.createRequest|createRequest(com.vitorpamplona.quartz.experimental.clink.offers.OfferRequest;kotlin.String;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long){}[0]
         final suspend fun createResponse(com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse, com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ...): com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent // com.vitorpamplona.quartz.experimental.clink.offers/OfferEvent.Companion.createResponse|createResponse(com.vitorpamplona.quartz.experimental.clink.offers.OfferResponse;com.vitorpamplona.quartz.experimental.clink.offers.OfferEvent;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long){}[0]
     }
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.<init>|<init>(kotlin.String?;kotlin.String?){}[0]
+
+    final var preimage // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.preimage|{}preimage[0]
+        final fun <get-preimage>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.preimage.<get-preimage>|<get-preimage>(){}[0]
+        final fun <set-preimage>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.preimage.<set-preimage>|<set-preimage>(kotlin.String?){}[0]
+    final var res // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.res|{}res[0]
+        final fun <get-res>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.res.<get-res>|<get-res>(){}[0]
+        final fun <set-res>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.res.<set-res>|<set-res>(kotlin.String?){}[0]
+
+    final fun isOk(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.isOk|isOk(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.Companion|null[0]
+        final const val OK // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.Companion.OK|{}OK[0]
+            final fun <get-OK>(): kotlin/String // com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt.Companion.OK.<get-OK>|<get-OK>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/Long? = ..., kotlin.collections/Map<kotlin/String, kotlin/Any?>? = ..., kotlin/String? = ..., kotlin/Long? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.<init>|<init>(kotlin.String?;kotlin.Long?;kotlin.collections.Map<kotlin.String,kotlin.Any?>?;kotlin.String?;kotlin.Long?;kotlin.String?){}[0]
+
+    final var amount_sats // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.amount_sats|{}amount_sats[0]
+        final fun <get-amount_sats>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.amount_sats.<get-amount_sats>|<get-amount_sats>(){}[0]
+        final fun <set-amount_sats>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.amount_sats.<set-amount_sats>|<set-amount_sats>(kotlin.Long?){}[0]
+    final var description // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.description.<get-description>|<get-description>(){}[0]
+        final fun <set-description>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.description.<set-description>|<set-description>(kotlin.String?){}[0]
+    final var expires_in_seconds // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.expires_in_seconds|{}expires_in_seconds[0]
+        final fun <get-expires_in_seconds>(): kotlin/Long? // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.expires_in_seconds.<get-expires_in_seconds>|<get-expires_in_seconds>(){}[0]
+        final fun <set-expires_in_seconds>(kotlin/Long?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.expires_in_seconds.<set-expires_in_seconds>|<set-expires_in_seconds>(kotlin.Long?){}[0]
+    final var offer // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.offer|{}offer[0]
+        final fun <get-offer>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.offer.<get-offer>|<get-offer>(){}[0]
+        final fun <set-offer>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.offer.<set-offer>|<set-offer>(kotlin.String?){}[0]
+    final var payer_data // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.payer_data|{}payer_data[0]
+        final fun <get-payer_data>(): kotlin.collections/Map<kotlin/String, kotlin/Any?>? // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.payer_data.<get-payer_data>|<get-payer_data>(){}[0]
+        final fun <set-payer_data>(kotlin.collections/Map<kotlin/String, kotlin/Any?>?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.payer_data.<set-payer_data>|<set-payer_data>(kotlin.collections.Map<kotlin.String,kotlin.Any?>?){}[0]
+    final var zap // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.zap|{}zap[0]
+        final fun <get-zap>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.zap.<get-zap>|<get-zap>(){}[0]
+        final fun <set-zap>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest.zap.<set-zap>|<set-zap>(kotlin.String?){}[0]
+}
+
+final class com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse : com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable { // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/Int? = ..., com.vitorpamplona.quartz.experimental.clink.common/SatRange? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.Int?;com.vitorpamplona.quartz.experimental.clink.common.SatRange?;kotlin.String?){}[0]
+
+    final var bolt11 // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.bolt11|{}bolt11[0]
+        final fun <get-bolt11>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.bolt11.<get-bolt11>|<get-bolt11>(){}[0]
+        final fun <set-bolt11>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.bolt11.<set-bolt11>|<set-bolt11>(kotlin.String?){}[0]
+    final var code // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.code|{}code[0]
+        final fun <get-code>(): kotlin/Int? // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.code.<get-code>|<get-code>(){}[0]
+        final fun <set-code>(kotlin/Int?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.code.<set-code>|<set-code>(kotlin.Int?){}[0]
+    final var error // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.error|{}error[0]
+        final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.error.<get-error>|<get-error>(){}[0]
+        final fun <set-error>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.error.<set-error>|<set-error>(kotlin.String?){}[0]
+    final var latest // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.latest|{}latest[0]
+        final fun <get-latest>(): kotlin/String? // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.latest.<get-latest>|<get-latest>(){}[0]
+        final fun <set-latest>(kotlin/String?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.latest.<set-latest>|<set-latest>(kotlin.String?){}[0]
+    final var range // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.range|{}range[0]
+        final fun <get-range>(): com.vitorpamplona.quartz.experimental.clink.common/SatRange? // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.range.<get-range>|<get-range>(){}[0]
+        final fun <set-range>(com.vitorpamplona.quartz.experimental.clink.common/SatRange?) // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.range.<set-range>|<set-range>(com.vitorpamplona.quartz.experimental.clink.common.SatRange?){}[0]
+
+    final fun isSuccess(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse.isSuccess|isSuccess(){}[0]
 }
 
 final class com.vitorpamplona.quartz.experimental.clink.pointers/NDebit : com.vitorpamplona.quartz.experimental.clink.pointers/ClinkPointer { // com.vitorpamplona.quartz.experimental.clink.pointers/NDebit|null[0]
@@ -6858,6 +7149,8 @@ final class com.vitorpamplona.quartz.kinds/ExperimentalKindModule : com.vitorpam
 
     final val claims // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.claims|{}claims[0]
         final fun <get-claims>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.claims.<get-claims>|<get-claims>(){}[0]
+    final val jsonCodecs // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.jsonCodecs|{}jsonCodecs[0]
+        final fun <get-jsonCodecs>(): kotlin.collections/List<com.vitorpamplona.quartz.kinds/JsonCodec<*>> // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.jsonCodecs.<get-jsonCodecs>|<get-jsonCodecs>(){}[0]
     final val kinds // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.kinds|{}kinds[0]
         final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
     final val names // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.names|{}names[0]
@@ -6965,6 +7258,90 @@ final object com.vitorpamplona.quartz.experimental.citations.tags/CitationTags {
     final fun assemble(kotlin/String, kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.experimental.citations.tags/CitationTags.assemble|assemble(kotlin.String;kotlin.String){}[0]
     final fun secondValue(kotlin/Array<kotlin/String>, kotlin/String): kotlin/String? // com.vitorpamplona.quartz.experimental.citations.tags/CitationTags.secondValue|secondValue(kotlin.Array<kotlin.String>;kotlin.String){}[0]
     final fun value(kotlin/Array<kotlin/String>, kotlin/String): kotlin/String? // com.vitorpamplona.quartz.experimental.citations.tags/CitationTags.value|value(kotlin.Array<kotlin.String>;kotlin.String){}[0]
+}
+
+final object com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode { // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode|null[0]
+    final const val EXPIRED_REQUEST // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.EXPIRED_REQUEST|{}EXPIRED_REQUEST[0]
+        final fun <get-EXPIRED_REQUEST>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.EXPIRED_REQUEST.<get-EXPIRED_REQUEST>|<get-EXPIRED_REQUEST>(){}[0]
+    final const val INVALID_AMOUNT // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.INVALID_AMOUNT|{}INVALID_AMOUNT[0]
+        final fun <get-INVALID_AMOUNT>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.INVALID_AMOUNT.<get-INVALID_AMOUNT>|<get-INVALID_AMOUNT>(){}[0]
+    final const val INVALID_REQUEST // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.INVALID_REQUEST|{}INVALID_REQUEST[0]
+        final fun <get-INVALID_REQUEST>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.INVALID_REQUEST.<get-INVALID_REQUEST>|<get-INVALID_REQUEST>(){}[0]
+    final const val RATE_LIMITED // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.RATE_LIMITED|{}RATE_LIMITED[0]
+        final fun <get-RATE_LIMITED>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.RATE_LIMITED.<get-RATE_LIMITED>|<get-RATE_LIMITED>(){}[0]
+    final const val REQUEST_DENIED // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.REQUEST_DENIED|{}REQUEST_DENIED[0]
+        final fun <get-REQUEST_DENIED>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.REQUEST_DENIED.<get-REQUEST_DENIED>|<get-REQUEST_DENIED>(){}[0]
+    final const val TEMPORARY_FAILURE // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.TEMPORARY_FAILURE|{}TEMPORARY_FAILURE[0]
+        final fun <get-TEMPORARY_FAILURE>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.common/GfyErrorCode.TEMPORARY_FAILURE.<get-TEMPORARY_FAILURE>|<get-TEMPORARY_FAILURE>(){}[0]
+}
+
+final object com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitRequestKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest> { // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitRequestKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitRequestKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitRequestKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitRequestKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.experimental.clink.debits/DebitRequest) // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitRequestKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.experimental.clink.debits.DebitRequest){}[0]
+}
+
+final object com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitResponseKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse> { // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitResponseKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitResponseKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitResponseKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitResponseKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.experimental.clink.debits/DebitResponse) // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/DebitResponseKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.experimental.clink.debits.DebitResponse){}[0]
+}
+
+final object com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageRequestKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest> { // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageRequestKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageRequestKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageRequestKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageRequestKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.experimental.clink.manage/ManageRequest) // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageRequestKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.experimental.clink.manage.ManageRequest){}[0]
+}
+
+final object com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageResponseKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse> { // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageResponseKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageResponseKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageResponseKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageResponseKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.experimental.clink.manage/ManageResponse) // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/ManageResponseKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.experimental.clink.manage.ManageResponse){}[0]
+}
+
+final object com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferReceiptKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt> { // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferReceiptKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferReceiptKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferReceiptKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferReceiptKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.experimental.clink.offers/OfferReceipt) // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferReceiptKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.experimental.clink.offers.OfferReceipt){}[0]
+}
+
+final object com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferRequestKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest> { // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferRequestKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferRequestKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferRequestKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferRequestKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.experimental.clink.offers/OfferRequest) // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferRequestKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.experimental.clink.offers.OfferRequest){}[0]
+}
+
+final object com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferResponseKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse> { // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferResponseKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferResponseKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferResponseKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferResponseKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.experimental.clink.offers/OfferResponse) // com.vitorpamplona.quartz.experimental.clink.kotlinSerialization/OfferResponseKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.experimental.clink.offers.OfferResponse){}[0]
+}
+
+final object com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode { // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode|null[0]
+    final const val EXPIRED_OR_MOVED // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.EXPIRED_OR_MOVED|{}EXPIRED_OR_MOVED[0]
+        final fun <get-EXPIRED_OR_MOVED>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.EXPIRED_OR_MOVED.<get-EXPIRED_OR_MOVED>|<get-EXPIRED_OR_MOVED>(){}[0]
+    final const val INVALID_AMOUNT // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.INVALID_AMOUNT|{}INVALID_AMOUNT[0]
+        final fun <get-INVALID_AMOUNT>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.INVALID_AMOUNT.<get-INVALID_AMOUNT>|<get-INVALID_AMOUNT>(){}[0]
+    final const val INVALID_OFFER // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.INVALID_OFFER|{}INVALID_OFFER[0]
+        final fun <get-INVALID_OFFER>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.INVALID_OFFER.<get-INVALID_OFFER>|<get-INVALID_OFFER>(){}[0]
+    final const val TEMPORARY_FAILURE // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.TEMPORARY_FAILURE|{}TEMPORARY_FAILURE[0]
+        final fun <get-TEMPORARY_FAILURE>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.TEMPORARY_FAILURE.<get-TEMPORARY_FAILURE>|<get-TEMPORARY_FAILURE>(){}[0]
+    final const val UNSUPPORTED_FEATURE // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.UNSUPPORTED_FEATURE|{}UNSUPPORTED_FEATURE[0]
+        final fun <get-UNSUPPORTED_FEATURE>(): kotlin/Int // com.vitorpamplona.quartz.experimental.clink.offers/OfferErrorCode.UNSUPPORTED_FEATURE.<get-UNSUPPORTED_FEATURE>|<get-UNSUPPORTED_FEATURE>(){}[0]
 }
 
 final object com.vitorpamplona.quartz.experimental.clink.pointers/ClinkPointerParser { // com.vitorpamplona.quartz.experimental.clink.pointers/ClinkPointerParser|null[0]

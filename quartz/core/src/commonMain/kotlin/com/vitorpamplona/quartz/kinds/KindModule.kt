@@ -101,6 +101,13 @@ interface KindModule {
     /** English labels and defining NIPs of this module's kinds, for [KindNames]. */
     val names: Map<Int, KindName> get() = emptyMap()
 
+    /**
+     * The JSON codecs of this module's non-event messages (NIP-47's requests, …), which
+     * `OptimizedJsonMapper.toJson` and `fromJsonTo` use for a type `core` doesn't know. Keep it a
+     * stored list: the registry reads it once per install.
+     */
+    val jsonCodecs: List<JsonCodec<*>> get() = emptyList()
+
     companion object {
         private val EMPTY = IntArray(0)
     }
