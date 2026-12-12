@@ -1,0 +1,31 @@
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumXClient : com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/IElectrumXClient {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumXClient$Companion;
+	public static final field DEFAULT_HEDGE_DELAY_MS J
+	public static final field NAME_EXPIRE_DEPTH I
+	public fun <init> ()V
+	public synthetic fun <init> (JJLkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (JJLkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (JJLkotlin/jvm/functions/Function0;J)V
+	public synthetic fun <init> (JJLkotlin/jvm/functions/Function0;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addPinnedCert (Ljava/lang/String;)V
+	public final fun nameShow (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxServer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun nameShow (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nameShowWithFallback (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setDynamicCerts (Ljava/util/List;)V
+	public final fun testServer (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxServer;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun testServer$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumXClient;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxServer;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumXClient$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcClient : com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend {
+	public fun <init> (Lkotlin/jvm/functions/Function1;)V
+	public final fun addPinnedCert (Ljava/lang/String;)V
+	public final fun currentConfig ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;
+	public fun nameShow (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun probe (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setConfig (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;)V
+	public final fun setDynamicCerts (Ljava/util/List;)V
+}
+

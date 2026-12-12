@@ -1,0 +1,57 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <quartz.quartz:namecoin>
+abstract fun interface com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider|null[0]
+    abstract fun routeFor(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider.routeFor|routeFor(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServer){}[0]
+}
+
+sealed interface com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute|null[0]
+    final class Socks5 : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5|null[0]
+        constructor <init>(kotlin/String, kotlin/Int) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.<init>|<init>(kotlin.String;kotlin.Int){}[0]
+
+        final val host // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.host|{}host[0]
+            final fun <get-host>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.host.<get-host>|<get-host>(){}[0]
+        final val port // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.port|{}port[0]
+            final fun <get-port>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.port.<get-port>|<get-port>(){}[0]
+
+        final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.component1|component1(){}[0]
+        final fun component2(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/Int = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5 // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.copy|copy(kotlin.String;kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.toString|toString(){}[0]
+    }
+
+    final object Direct : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Direct|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Direct.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Direct.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Direct.toString|toString(){}[0]
+    }
+
+    final object Unavailable : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Unavailable|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Unavailable.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Unavailable.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Unavailable.toString|toString(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/IElectrumXClient { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient|null[0]
+    constructor <init>(kotlin/Long = ..., kotlin/Long = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.<init>|<init>(kotlin.Long;kotlin.Long;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumXRouteProvider;kotlin.Long){}[0]
+
+    final fun addPinnedCert(kotlin/String) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.addPinnedCert|addPinnedCert(kotlin.String){}[0]
+    final fun setDynamicCerts(kotlin.collections/List<kotlin/String>) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.setDynamicCerts|setDynamicCerts(kotlin.collections.List<kotlin.String>){}[0]
+    final suspend fun nameShow(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NameShowResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.nameShow|nameShow(kotlin.String){}[0]
+    final suspend fun nameShow(kotlin/String, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NameShowResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.nameShow|nameShow(kotlin.String;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServer){}[0]
+    final suspend fun nameShowWithFallback(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer>): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NameShowResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.nameShowWithFallback|nameShowWithFallback(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServer>){}[0]
+    final suspend fun testServer(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer, kotlin/String? = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ServerTestResult // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.testServer|testServer(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServer;kotlin.String?){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.Companion|null[0]
+        final const val DEFAULT_HEDGE_DELAY_MS // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.Companion.DEFAULT_HEDGE_DELAY_MS|{}DEFAULT_HEDGE_DELAY_MS[0]
+            final fun <get-DEFAULT_HEDGE_DELAY_MS>(): kotlin/Long // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.Companion.DEFAULT_HEDGE_DELAY_MS.<get-DEFAULT_HEDGE_DELAY_MS>|<get-DEFAULT_HEDGE_DELAY_MS>(){}[0]
+    }
+}

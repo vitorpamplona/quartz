@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin
 
+import com.vitorpamplona.quartz.utils.InternalQuartzApi
 import kotlinx.serialization.Serializable
 
 /**
@@ -131,7 +132,8 @@ data class ServerTestResult(
 // For .onion: `python3 -c "import socks,ssl,socket,base64; s=socks.socksocket(); s.set_proxy(socks.SOCKS5,'127.0.0.1',9050); s.connect(('HOST',PORT)); ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname=False; ctx.verify_mode=ssl.CERT_NONE; ss=ctx.wrap_socket(s); print(base64.encodebytes(ss.getpeercert(True)).decode())"`
 
 /** nmc2.bitcoins.sk:57002 / 46.229.238.187:57002 — expires 2030-10-22. */
-internal val NMC2_BITCOINS_SK_CERT_PEM =
+@InternalQuartzApi
+val NMC2_BITCOINS_SK_CERT_PEM =
     """
 -----BEGIN CERTIFICATE-----
 MIID+TCCAuGgAwIBAgIUdmJGukmfPvqmAYpTfuGcjRoYHJ8wDQYJKoZIhvcNAQEL
@@ -169,7 +171,8 @@ bK2N2smrHUOQnFijuiFw3WOrjERi0eMhjVNfVu9W9ZYa/Wd6SdIzV55LbG+NpmSf
  *
  * SHA-256 (DER): BB:0B:35:E6:42:35:A7:94:E1:57:B6:9A:CD:72:DA:4C:CC:16:A4:D8:1D:0F:F6:B1:D8:F7:FD:FC:6C:CA:6C:BA
  */
-internal val RELAY_TESTLS_BIT_CERT_PEM =
+@InternalQuartzApi
+val RELAY_TESTLS_BIT_CERT_PEM =
     """
 -----BEGIN CERTIFICATE-----
 MIIDFzCCAf+gAwIBAgIUAz+Ky5Lu2u1QchHKTwQIStWD8fQwDQYJKoZIhvcNAQEL

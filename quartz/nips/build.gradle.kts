@@ -6,18 +6,6 @@ plugins {
 }
 
 kotlin {
-    // Network.framework, Security and the SOCKS5 framer for namecoin's ElectrumX connections on iOS.
-    // The iOS cinterops make the Kotlin plugin commonize them; the other native targets'
-    // metadata jars read that output without declaring it (Gradle fails them as an implicit
-    // dependency once another module compiles native metadata against this one).
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
-        listOf("networkReceive", "securityTrust", "socks5Framer").forEach { name ->
-            target.compilations.getByName("main").cinterops.create(name) {
-                definitionFile.set(project.file("src/nativeInterop/cinterop/$name.def"))
-            }
-        }
-    }
-
     sourceSets {
         commonMain {
             dependencies {
@@ -41,8 +29,4 @@ kotlin {
             }
         }
     }
-}
-
-tasks.matching { it.name.endsWith("MetadataElements") }.configureEach {
-    dependsOn(tasks.named("commonizeCInterop"))
 }

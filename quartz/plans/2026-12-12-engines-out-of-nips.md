@@ -40,7 +40,7 @@ release event to approve. Each one below either takes a third-party or platform 
 | # | Module | Moves | Depends on | Status |
 |---|---|---|---|---|
 | 1 | `quartz-git` | `nip34Git/git/` and `nip34Git/merge/` from `nips`, `GraspPush.kt` from `services` | nips, client | Done |
-| 2 | `quartz-namecoin` | `nip05DnsIdentifiers/namecoin/`, its iOS cinterops | nips | Queued |
+| 2 | `quartz-namecoin` | Namecoin's transports (ElectrumX on the JVM, Android and iOS, Namecoin Core's RPC) and the three iOS cinterops; the resolver stays | nips | Done |
 | 3 | `quartz-ots` | `nip03Timestamp/ots/`, `okhttp/`, `OtsResolver*` | nips | Queued |
 | 4 | `quartz-android` | `nip55AndroidSigner/` from `nips`, `nipBEBle/` from `client` | nips, client | Queued |
 | 5 | (none) | The last OkHttp adapters: NIP-05's fetcher, Esplora, NIP-96's server info | | Queued |
@@ -57,17 +57,28 @@ The klib dumps of `cashu`, `concord`, `buzz`, `contextvm`, `community`, `service
 single dump before the split listed iOS for everything. Nothing fails, since no macOS job runs
 `checkKotlinAbi`, but nothing records those modules' iOS API either. `abi-union-check.py`
 compares declarations, not the targets each one is listed for, so it doesn't see this. With the
-cinterops gone, `updateKotlinAbi` on Linux writes the iOS targets for every module again.
+cinterops gone, `updateKotlinAbi` on Linux writes the iOS targets for every module again; after
+step 2 every dump lists them.
 
-Step 2 has a compatibility question to settle first. `Nip05Client` already takes Namecoin as a
-hook (`namecoinResolverBuilder: (() -> NamecoinNameResolver)?`), but the parameter's type is the
-engine's class, so the constructor's JVM signature names it. Either `NamecoinNameResolver`
-becomes a small interface in `nips` with the implementation in `quartz-namecoin` (same FQN, and
-the class's members have to fit an interface for that to stay binary-compatible), or the
-constructor gains a resolver interface and keeps the old one as a hidden deprecated overload until
-3.0. Moving the cinterops also lets Linux build `nips`' iOS targets, so its klib dump stops
-needing the iOS blocks inferred from the old dump. Inferred blocks don't follow a moved class: step
-1 had to delete an iOS-only `GitTreeBuilder` block the inference left in `nips.klib.api`.
+Step 2's cut follows compatibility. `Nip05Client` takes Namecoin as a hook,
+`namecoinResolverBuilder: (() -> NamecoinNameResolver)?`, so `nips` has to name the resolver's
+class. On the JVM the parameter erases to `Function0` and a new type would still link, but the klib
+signature names the type, and `nips` can't keep the old constructor as a hidden overload once the
+type is in a module above it. `NamecoinNameResolver` has constructors, so it can't become an
+interface either. So the resolver and what it reads through stay in `nips`: the record parsing,
+`NamecoinImportResolver`, the backends and `IElectrumXClient`, about 2k lines of common Kotlin with
+no I/O. The transports leave: `ElectrumXClient` (JVM and Android over `SSLSocket`, iOS over
+Network.framework), `NamecoinCoreRpcClient` (OkHttp), the iOS connection factory and certificate
+support, 2.8k lines, with the cinterops. Nothing in `nips` named them. The two pinned certificate
+PEMs both clients read became `public` with `@InternalQuartzApi`. In 3.0 the hook can take an
+interface and the resolver can follow its transports.
+
+Moving the cinterops let Linux build `nips`' iOS targets, so its klib dump no longer needs iOS
+blocks inferred from an old dump. Inferred blocks don't follow a moved class: step 1 had to delete
+an iOS-only `GitTreeBuilder` block the inference left in `nips.klib.api`. The new module's own iOS
+targets still can't be built on Linux, and it had no dump yet to infer from, so
+`internalDumpKotlinAbi` refused it; its first `namecoin.klib.api` was seeded with the three
+iOS-only blocks `nips.klib.api` held for `ElectrumXClient` and its route types.
 
 Step 3: check that the NIP-03 event class doesn't reference `OtsResolver` before moving it.
 

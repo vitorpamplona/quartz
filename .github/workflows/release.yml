@@ -322,14 +322,14 @@ jobs:
       # every file to the release key's Blossom servers (kind 10063) and signs a release event
       # (kind 3071) for them, sent to the key's own relays (its kind 10002 and nostr.json).
       # Unqualified, the task runs in every module, so each artifact (quartz, quartz-core,
-      # quartz-nips, ...) gets its own release event at the same version: 14 events.
+      # quartz-nips, ...) gets its own release event at the same version: 15 events.
       # The key never reaches CI: MAGPIE_BUNKER is a NIP-46 bunker URI, so the signer approves
       # each release event (the step waits for them), and vitorpamplona.com/.well-known/nostr.json must name
       # the key as "releases" or Magpie refuses to sign. A version already on Nostr fails the
       # step: releases are immutable.
       #
-      # On macOS because the iOS targets have cinterops (networkReceive, securityTrust,
-      # socks5Framer). Kotlin cross-compiles Apple klibs on Linux, but not cinterops: there it
+      # On macOS because quartz-namecoin's iOS targets have cinterops (networkReceive,
+      # securityTrust, socks5Framer). Kotlin cross-compiles Apple klibs on Linux, but not cinterops: there it
       # turns the iOS targets off, yet the root module's metadata still points at their modules,
       # and Magpie refuses a release whose metadata names files it doesn't publish.
       - name: Publish to Nostr

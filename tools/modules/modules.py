@@ -8,6 +8,7 @@ DEPS = {
   'server': ['core','store'],
   'services': ['core','nips','store','client','server'],
   'git':    ['core','nips','store','client'],
+  'namecoin': ['core','nips'],
   'cashu':  ['core','nips','store','client'],
   'concord':['core','nips'],
   'buzz':   ['core','nips','client','store','server'],
