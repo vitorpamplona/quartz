@@ -43,6 +43,7 @@ listOf(
     "services",
     "git",
     "namecoin",
+    "android",
     "cashu",
     "concord",
     "buzz",

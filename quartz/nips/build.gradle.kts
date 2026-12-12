@@ -22,11 +22,5 @@ kotlin {
                 implementation(libs.okhttpCoroutines)
             }
         }
-
-        androidMain {
-            dependencies {
-                implementation(libs.androidx.core.ktx)
-            }
-        }
     }
 }

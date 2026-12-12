@@ -25,7 +25,8 @@ at the same version: `quartz-core` (events, tags, keys, signers, NIP-19, NIP-44,
 `quartz-client` (`NostrClient` and the relay accessories), `quartz-store` (the event stores),
 `quartz-server` (the relay engine), `quartz-nips` (the other standard NIPs' kinds, with
 Marmot's and OpenAgents'), `quartz-git` (NIP-34's git engine: fetch, push, merge),
-`quartz-namecoin` (the ElectrumX and Namecoin Core transports for NIP-05's `.bit` names), and
+`quartz-namecoin` (the ElectrumX and Namecoin Core transports for NIP-05's `.bit` names),
+`quartz-android` (NIP-55's client for an external signer app such as Amber), and
 `quartz-cashu`, `quartz-concord`, `quartz-buzz`, `quartz-contextvm`, `quartz-community`,
 `quartz-services` and `quartz-experimental`. Each
 brings its dependencies with it. Every module registers its own kinds, so `EventFactory`

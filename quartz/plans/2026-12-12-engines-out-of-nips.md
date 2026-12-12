@@ -41,9 +41,9 @@ release event to approve. Each one below either takes a third-party or platform 
 |---|---|---|---|---|
 | 1 | `quartz-git` | `nip34Git/git/` and `nip34Git/merge/` from `nips`, `GraspPush.kt` from `services` | nips, client | Done |
 | 2 | `quartz-namecoin` | Namecoin's transports (ElectrumX on the JVM, Android and iOS, Namecoin Core's RPC) and the three iOS cinterops; the resolver stays | nips | Done |
-| 3 | `quartz-ots` | `nip03Timestamp/ots/`, `okhttp/`, `OtsResolver*` | nips | Queued |
-| 4 | `quartz-android` | `nip55AndroidSigner/` from `nips`, `nipBEBle/` from `client` | nips, client | Queued |
-| 5 | (none) | The last OkHttp adapters: NIP-05's fetcher, Esplora, NIP-96's server info | | Queued |
+| 3 | (none) | The OpenTimestamps verifier stays in `nips` until 3.0; its OkHttp adapters go with step 5 | | Done |
+| 4 | `quartz-android` | `nip55AndroidSigner/` from `nips`; NIP-BE's Bluetooth mesh stays in `client` | nips | Done |
+| 5 | `quartz-okhttp` | The last OkHttp adapters: NIP-05's fetcher, Esplora, NIP-03's calendar and explorer | nips | Queued |
 
 Step 1 notes. `GraspPusher` publishes the signed state through `INostrClient` before it pushes,
 so it needs `client`. It goes with the engine rather than leaving `services` to depend on `git`:
@@ -80,14 +80,30 @@ targets still can't be built on Linux, and it had no dump yet to infer from, so
 `internalDumpKotlinAbi` refused it; its first `namecoin.klib.api` was seeded with the three
 iOS-only blocks `nips.klib.api` held for `ElectrumXClient` and its route types.
 
-Step 3: check that the NIP-03 event class doesn't reference `OtsResolver` before moving it.
+Step 3 found that the verifier is part of the event class's API. `OtsEvent.verify(resolver:
+OtsResolver)`, `verifyState(resolver)` and their companion forms take the resolver, and
+`OtsResolver(explorer: BitcoinExplorer, calendar: RemoteCalendar)` exposes the engine as
+`val ots: OpenTimestamps`. Moving `ots/` would move types those signatures name out from under
+`nips`, which no hidden overload can keep linking. The engine is pure Kotlin
+(`androidx.collection` only), so what it costs a consumer is lines, not a dependency. It stays
+until 3.0, when `OtsEvent` can take an interface. Its three OkHttp adapters
+(`nip03Timestamp/okhttp/`) name nothing `nips` needs, so they go with step 5.
 
-Step 4: `quartz-android` has main code only in `androidMain`. Its other targets publish empty
-klibs, which the convention plugin allows; check that the umbrella's XCFramework doesn't export
-it.
+Step 4: `quartz-android` holds NIP-55 alone, 47 files and 3.7k lines, and takes
+`androidx.core.ktx` off `nips`, which now has no Android-only code. Its main code is all in
+`androidMain`, so its other targets publish empty klibs and its JVM and klib dumps are empty
+files. The umbrella depends on it with `api`, so `quartz` still brings it, but doesn't
+`export` it into the XCFramework. NIP-BE's mesh stays in `client`: 1.5k of its lines are
+common protocol code, and its 535-line Android transport uses only the SDK's
+`android.bluetooth`, so moving it would take no dependency off `client`, and `quartz-android`
+would then have to depend on `client`.
 
-Step 5 moves each adapter beside its engine, or into `quartz-client`, which has OkHttp already.
-Then `nips`' `jvmAndroid` dependency block goes.
+Step 5 can't put the adapters in `quartz-client`, which has OkHttp but doesn't depend on `nips`,
+whose types they implement. So they get one small module, `quartz-okhttp`, above `nips`: NIP-05's
+`OkHttpNip05Fetcher`, NIP-BC's `EsploraBackend` and `OkHttpEsploraTransport`, and NIP-03's
+`OkHttpBitcoinExplorer`, `OkHttpCalendar` and `OkHttpOtsResolverBuilder`. Then `nips`'
+`jvmAndroid` dependency block goes. NIP-96's `ServerInfoParser` stays: its JVM `actual` uses
+`java.net.URI`, from the JDK, not OkHttp.
 
 ## Not split
 

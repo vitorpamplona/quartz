@@ -184,6 +184,7 @@ kotlin {
                 api(project(":quartz:services"))
                 api(project(":quartz:git"))
                 api(project(":quartz:namecoin"))
+                api(project(":quartz:android"))
                 api(project(":quartz:cashu"))
                 api(project(":quartz:concord"))
                 api(project(":quartz:buzz"))
