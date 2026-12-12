@@ -178,6 +178,8 @@ class NostrSignerRemote(
 
     override fun isWriteable(): Boolean = true
 
+    override fun isRemote(): Boolean = true
+
     override suspend fun <T : Event> sign(
         createdAt: Long,
         kind: Int,

@@ -92,8 +92,9 @@ Why these lines and not others:
   joins every module's dump and diffs it against the last release's single dump. The union must
   only gain lines, which is the same rule `checkKotlinAbi` enforces today for one module.
 - **`internal` across modules.** A declaration that was `internal` and is now used from another
-  module becomes `public` with `@InternalQuartzApi` (a `RequiresOptIn` at `ERROR` level, the
-  `@InternalCoroutinesApi` pattern). It is in the dump but not in the supported API.
+  module, or from the umbrella's tests, becomes `public` with `@InternalQuartzApi` (a
+  `RequiresOptIn` at `ERROR` level, the `@InternalCoroutinesApi` pattern). The ABI dumps leave it
+  out: it is not supported API. Quartz's modules opt in build-wide and ship at one version.
 - **Behavior.** Every kind that parsed typed still parses typed in the umbrella:
   `KindRegistryGoldenTest` records, for all 65,536 kinds, the class `create` builds, the class
   `probe` answers, the name, content format, searchability and subject handling, and was recorded
@@ -105,86 +106,91 @@ Why these lines and not others:
 
 ## The kind registry
 
-The four tables become one registry that modules contribute to:
+The four tables became one registry that modules contribute to. Each Gradle module has one
+`KindModule` (`kinds/<Module>KindModule.kt`), generated once from `EventFactory`'s table and kept
+by hand since:
 
 ```kotlin no-compile
 package com.vitorpamplona.quartz.kinds
 
-/** One kind a module builds: how, and what is known about it. */
-class KindSpec(
-    val kind: Int,
-    val build: EventBuilder,
-    val name: KindName? = null,
-    /** Null: the kind's default class. Set: this class only for tags it accepts, tried in order. */
-    val accepts: ((TagArray) -> Boolean)? = null,
-    /** This class answers EventFactory.probe(kind) even though it is tag-discriminated. */
-    val probe: Boolean = accepts == null,
-)
-
-/** A module's kinds. One public class per Gradle module, discovered at startup. */
 interface KindModule {
-    val kinds: List<KindSpec>
-    /** Kinds this module names without building (spec'd kinds no class covers yet). */
-    val names: Map<Int, KindName> get() = emptyMap()
+    val kinds: IntArray                       // the kinds whose class this module owns
+    val claims: IntArray                      // shared kinds it builds for some tags (30078, 38000, ...)
+    fun claimOrder(kind: Int): Int            // among claimants: lower first, then class name
+    fun create(id, pubKey, createdAt, kind, tags, content, sig): Event?   // a `when` over kinds
+    fun claim(id, pubKey, createdAt, kind, tags, content, sig): Event?    // null: not its shape
+    fun probe(kind: Int): Event?              // a tag-chosen kind's primary class
+    fun indexableFields(event: Event): IndexableFields?   // its classes' NIP-50 fields
+    val subjectKinds: IntArray                // the kinds whose subjects it reads
+    fun subjects(event: Event): SubjectReferences?        // by kind, never by class
+    val names: Map<Int, KindName>
 }
 
 object KindRegistry {
     fun install(module: KindModule)
-    fun create(id, pubKey, createdAt, kind, tags, content, sig): Event
-    fun probe(kind: Int): Event
-    val names: Map<Int, KindName>
-    val searchable: IntSet          // derived: kinds whose probe is a SearchableEvent
-    val contentFormats: Map<Int, ContentFormat>   // derived from each probe
+    fun build(id, pubKey, createdAt, kind, tags, content, sig): Event?
+    fun probe(kind: Int): Event?
+    fun indexableFields(event: Event): IndexableFields?
+    fun subjects(event: Event): SubjectReferences?
+    val kinds: IntArray; val names: Map<Int, KindName>
+    val searchableKinds: List<Int>; val contentFormats: Map<Int, ContentFormat>; val subjectKinds: Set<Int>
 }
 ```
 
-- `EventFactory.create`, `probe` and `factories`, `KindNames.names`, `ContentFormats.KINDS` and
-  `SearchableKinds.ALL` keep their signatures and read the registry. `SearchableKinds` and
-  `ContentFormats` stop being hand-kept lists, which removes the class of bug their KDoc
-  describes, where a class is searchable but unregistered.
-- **Dispatch** is one `IntObjectMap` lookup to an entry holding the default builder and, for the
-  ~15 shared kinds (30078, 38000, 30100–30104, 31985, ...), an array of `(accepts, build)` tried in
-  order. It replaces a 2,891-line `when` that had to be split in four to stay under HotSpot's
-  8,000-byte JIT limit.
-- **Order is deterministic.** Modules install sorted by class name, and specs keep their
-  declaration order. Two modules declaring a default for the same kind is an error the
-  `allModulesInstallCleanly` test catches.
+- `EventFactory.create`, `probe` and `factories`, `KindNames.names`, `ContentFormats.KINDS`,
+  `SearchableKinds.ALL`, `SearchFieldExtractor.extract` and `SubjectReferences.of`/`KINDS` keep
+  their signatures and read the registry. `SearchableKinds` and `ContentFormats` stopped being
+  hand-kept lists, which removes the class of bug their KDoc described, where a class is
+  searchable but unregistered.
+- **Dispatch** is one `IntObjectMap` lookup to an entry holding the owner and, for the shared
+  kinds, the claimants in order. `create` and `claim` are `when`s over the module's kinds, not one
+  lambda per kind: ~500 lambdas would be ~500 synthetic classes under D8 and that many objects at
+  startup. The catalogue's `when` stays split in three to stay under HotSpot's 8,000-byte JIT
+  limit. Reads take no lock: `install` swaps an immutable snapshot.
+- **Order is deterministic.** Modules install sorted by class name; a kind with two owners keeps
+  the first and logs, and `KindRegistryTest` fails on it for Quartz's own modules.
 - **Discovery** is what keeps the umbrella's behavior without an init call:
   - JVM and Android: `ServiceLoader` on `KindModule`, each module listing its class in
-    `META-INF/services`. kotlinx.coroutines finds `Dispatchers.Main` this way, and R8 rewrites
-    the lookup to direct construction.
+    `META-INF/services`. kotlinx.coroutines finds `Dispatchers.Main` this way. Core's consumer
+    rules keep every `KindModule`'s constructor for R8.
   - Native, JS and Wasm: each module has one `@EagerInitialization` top-level property that calls
     `KindRegistry.install`. Ktor registers its native and JS engines this way. The annotation is
-    `@ExperimentalStdlibApi` and is documented as possibly going away, so `nativeTest` and
-    `webTest` each assert that a module's kind parses typed with no explicit install. If Kotlin
-    drops the annotation, the fallback is an explicit `Quartz.installAll()` in the umbrella, and
-    the test says which.
+    deprecated as "temporal migration assistance", so the hooks suppress that, and
+    `KindRegistryTest` (common, so it runs on every target) fails if a module stops installing
+    itself. If Kotlin drops the annotation, the fallback is an explicit install call in the
+    umbrella.
   - Anyone can call `KindRegistry.install(myModule)` for app-defined kinds. `EventFactory.factories`
-    keeps working as an alias.
-- **Per-module, not per-package, specs.** Each Gradle module has one `<Module>Kinds.kt` (the
-  catalogue's is the largest, at ~380 specs). Adding a kind means writing its class and adding one
-  line there, which the nostr-expert skill's checklist names.
+    keeps working beside it.
 
 The other inversions in core:
 
 | Back-edge | Inversion |
 |---|---|
-| `SearchFieldExtractor` (`when (event) is X`, 137 classes) | `SearchableEvent.indexableFields()` with the tiered default; each branch moves onto its class as an override. The `tiers`/`clean` helpers become public on `IndexableFields`. `IndexableContentGoldenTest` pins the output. |
-| `SubjectReferences.of` (kind dispatch over NIP-32, 51, 85, Trusted Lists) | A `SubjectReferenceProvider` per kind in `KindSpec`; `KINDS` and `PEOPLE_LISTS` read the registry. |
-| `KotlinSerializationMapper.fromJsonTo<T>` (public `inline`, names NIP-46, 47 and CLINK serializers) | The new body calls a non-inline `fromJsonTo(KClass, String)` that reads a serializer registry. Already-compiled callers keep their old inlined body, whose classes still exist through the umbrella. |
-| `Kind.isRegular`/`isReplaceable` name `ContactListEvent.KIND` and `MetadataEvent.KIND` | The literals 3 and 0. |
-| `tags/geohash/EventExt.kt` (NIP-22, 73), `nip04Dm/EncryptedDmEvent` (NIP-10, 17, inline metadata), `nip50Search/SearchRelayListEvent` (NIP-51 list base), `nip68Picture.PictureMeta`, `nipBC` Taproot, `nip17Dm/NIP17Factory` → remote signer, `nip29` → Buzz workspace labels, `server` → client sockets | Per file: move the small dependency down (the shared base or tag type), or move the extension up to the module that has both. `tools/modules/check.py` lists what is left. |
+| `SearchFieldExtractor` (`when (event) is X`, 134 classes) | Each branch moved into its module's `KindModule.indexableFields`; the extractor asks the kind's claimants and owner, then every module, then falls back to the whole `indexableContent()`. The helpers (`tiers`, `clean`, ...) are `@InternalQuartzApi`. `IndexableContentGoldenTest` pins the output. |
+| `SubjectReferences.of` (kind dispatch over NIP-32, 51, 85, Trusted Lists) | `KindModule.subjects`/`subjectKinds` in the NIPs and experimental modules; `KINDS` reads the registry, `PEOPLE_LISTS` became the literals 30000, 39089, 39092. |
+| `KotlinSerializationMapper.fromJsonTo<T>` (public `inline`, names NIP-46, 47 and CLINK serializers) | Not inverted in 2.x: an inline body is compiled into callers, so the serializers it names (and CLINK's message classes) stay in core until 3.0. |
+| `nip29.isGroupChatContent` named Buzz's timeline classes | `GroupChatTimelineContent`, a marker interface in NIP-29 that Buzz's 13 timeline kinds implement. |
+| `NIP17Factory`: `signer is NostrSignerRemote` (client) | `NostrSigner.isRemote()`, open, `true` in `NostrSignerRemote` and forwarded by `NostrSignerWithClientTag` (which now paces a wrapped bunker too). |
+| `deliverMessage`: sockets (core) tested for `BasicRelayClient`'s listener (client) | `UnguardedWebSocketListener`, an `@InternalQuartzApi` capability the client's listener implements. |
+| `ZapRequestEvent` read the group through NIP-29's `groupId()` | It reads `GroupIdTag` itself; the tag codec moved to core. |
+| `utils/okhttp` and the OkHttp NIP-11 fetcher in core | Moved to client, so core has no OkHttp; `NonPublicAddressException`, which NIP-05 catches, stays in core as its own file. |
+| Everything else `check.py` listed | Small dependencies moved down whole (NIP-94 and zap-poll tag codecs, NIP-68 imeta helpers, NIP-57's base, CLINK's messages, `RejectionReason`, `HttpRelayCommand`) or extensions moved up (`geohash/EventExt.kt`, NIP-04's event, `SearchRelayListEvent`, NIP-54 inline metadata to nips). |
 
 ## Build
 
-- **`build-logic/`**, a convention plugin `quartz.kmp-library`, holds what `quartz/build.gradle.kts`
+- **Layout**: the modules are `quartz/<module>/` (`quartz/core`, `quartz/nips`, ...), Gradle
+  projects `:quartz:<module>`, artifacts `quartz-<module>`. `quartz/` stays the umbrella, so the
+  test suite, the docs and `:quartz:jvmTest` keep their paths.
+- **`build-logic/`**, a convention plugin `quartz.kmp-module`, holds what `quartz/build.gradle.kts`
   sets today for every target: JVM 21 with `-Xjdk-release=21`, the Android library (namespace
   `com.vitorpamplona.quartz.<module>`, consumer rules), iOS/macOS/Linux/JS/Wasm, the custom
   source-set tree, warnings-as-errors, ABI validation, Maven publishing, Magpie and
   `verifyKmpPurity`. Each module's script is its dependencies and nothing else.
-- **Tests stay in `quartz/`** (the umbrella) in phase 2. It sees every module, so no test moves
-  and none needs splitting. Moving a module's own tests next to it is a later, per-module step that
-  buys per-module test runs.
+- **Tests stay in `quartz/`** (the umbrella). It sees every module, so no test moves and none
+  needs splitting. A test that reached an `internal` of a module now reaches an
+  `@InternalQuartzApi` declaration. Each module can still hold tests of its own: `quartz-core`'s
+  `CoreAloneTest` runs with nothing else on the classpath. Moving a module's tests next to it is a
+  later, per-module step that buys per-module test runs.
 - **`tools/modules/check.py`** is the migration tool: given the assignment in `modules.py`, it
   lists every reference from a file to a symbol in a module outside its module's dependency
   closure, before any file moves. Once the modules exist the compiler enforces the same rule,

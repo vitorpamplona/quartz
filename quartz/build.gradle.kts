@@ -33,6 +33,12 @@ kotlin {
     abiValidation {
         // A host that can't build a target keeps that target's part of the committed dump.
         keepLocallyUnsupportedTargets.set(true)
+        // Shared between Quartz's own modules, not API: see InternalQuartzApi.
+        filters {
+            exclude {
+                annotatedWith.add("com.vitorpamplona.quartz.utils.InternalQuartzApi")
+            }
+        }
     }
     jvm {
         compilerOptions {
@@ -234,6 +240,7 @@ kotlin {
     // common to share sources between related targets.
     // See: https://kotlinlang.org/docs/multiplatform-hierarchy.html
     sourceSets {
+        all { languageSettings.optIn("com.vitorpamplona.quartz.utils.InternalQuartzApi") }
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)

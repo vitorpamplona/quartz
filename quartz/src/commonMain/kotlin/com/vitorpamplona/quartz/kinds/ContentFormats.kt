@@ -27,34 +27,12 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
  * [FormattedContentEvent] for, for code that holds a kind and no event (a filter, a feed
  * definition, a renderer registry keyed by kind).
  *
- * Written out for the same reason as [com.vitorpamplona.quartz.nip50Search.SearchableKinds]:
- * common code cannot walk the factory's `when`. `ContentFormatsTest` builds every kind from 0 to
- * 65535 and asserts this map is exactly what the classes declare.
+ * Read from the classes themselves: [KindRegistry] probes each kind it builds once and keeps the
+ * format its class declares.
  */
 object ContentFormats {
     /** Kind to format, sorted by kind. */
-    val KINDS: Map<Int, ContentFormat> =
-        linkedMapOf(
-            1 to ContentFormat.PLAIN_TEXT, // TextNoteEvent
-            14 to ContentFormat.PLAIN_TEXT, // ChatMessageEvent
-            24 to ContentFormat.PLAIN_TEXT, // PublicMessageEvent
-            54 to ContentFormat.MARKDOWN, // PodcastEpisodeEvent
-            1111 to ContentFormat.PLAIN_TEXT, // CommentEvent
-            1618 to ContentFormat.MARKDOWN, // GitPullRequestEvent
-            1621 to ContentFormat.MARKDOWN, // GitIssueEvent
-            1624 to ContentFormat.MARKDOWN, // GitCoverNoteEvent
-            1630 to ContentFormat.MARKDOWN, // GitStatusOpenEvent
-            1631 to ContentFormat.MARKDOWN, // GitStatusAppliedEvent
-            1632 to ContentFormat.MARKDOWN, // GitStatusClosedEvent
-            1633 to ContentFormat.MARKDOWN, // GitStatusDraftEvent
-            30023 to ContentFormat.MARKDOWN, // LongFormContentEvent
-            30024 to ContentFormat.MARKDOWN, // LongFormDraftEvent
-            30041 to ContentFormat.ASCIIDOC, // PublicationContentEvent
-            30063 to ContentFormat.MARKDOWN, // ReleaseArtifactSetEvent
-            30402 to ContentFormat.MARKDOWN, // ClassifiedsEvent
-            30818 to ContentFormat.DJOT, // WikiArticleEvent
-            33953 to ContentFormat.MARKDOWN, // EbookEvent
-        )
+    val KINDS: Map<Int, ContentFormat> get() = KindRegistry.contentFormats
 
     /** The format the kind's NIP names, or null when it names none. */
     fun of(kind: Int): ContentFormat? = KINDS[kind]

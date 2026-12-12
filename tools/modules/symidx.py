@@ -41,7 +41,10 @@ for rel,f in files.items():
             else:
                 pk='.'.join(parts[:-1]) if '.'.join(parts[:-1]) in known else im
                 if im.endswith('*') or pk==im: refs.update(bypkg.get(pk.rstrip('.*'),[]))
-    words=set(re.findall(r'\b([A-Za-z_]\w*)\b',re.sub(r'//.*|/\*.*?\*/','',src,flags=re.S)))
+    words=set(re.findall(r'\b([A-Za-z_]\w*)\b',re.sub(r'//[^\n]*|/\*.*?\*/','',src,flags=re.S)))
+    # A name this file declares itself is its own overload (`summary()`, `geohashes()` on
+    # another receiver), not a reference to the same name elsewhere in the package.
+    words-=set(f['names'])
     for other in bypkg[f['pkg']]:
         if other==rel: continue
         if words & set(files[other]['names']): refs.add(other)

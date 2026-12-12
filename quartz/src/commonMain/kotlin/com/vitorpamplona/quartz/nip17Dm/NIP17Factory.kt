@@ -34,7 +34,6 @@ import com.vitorpamplona.quartz.nip17Dm.messages.ChatMessageEvent
 import com.vitorpamplona.quartz.nip25Reactions.ReactionEvent
 import com.vitorpamplona.quartz.nip30CustomEmoji.EmojiUrlTag
 import com.vitorpamplona.quartz.nip40Expiration.expiration
-import com.vitorpamplona.quartz.nip46RemoteSigner.signer.NostrSignerRemote
 import com.vitorpamplona.quartz.nip59Giftwrap.seals.SealEvent
 import com.vitorpamplona.quartz.nip59Giftwrap.wraps.GiftWrapEvent
 import com.vitorpamplona.quartz.nip59Giftwrap.wraps.GiftWrapTemplateConversion
@@ -82,7 +81,7 @@ class NIP17Factory {
                 }
             }
 
-        val bunkerLimiter = if (signer is NostrSignerRemote) Semaphore(BUNKER_PARALLELISM) else null
+        val bunkerLimiter = if (signer.isRemote()) Semaphore(BUNKER_PARALLELISM) else null
 
         val seals =
             mapNotNullAsync(to.toList()) { next ->
@@ -141,7 +140,7 @@ class NIP17Factory {
      * the default `{ null }` lambda preserves the historical 2-element tag
      * shape for every recipient.
      *
-     * When [signer] is a [NostrSignerRemote] (NIP-46 bunker), seal building
+     * When [signer] is remote ([NostrSigner.isRemote], a NIP-46 bunker), seal building
      * is rate-limited to [BUNKER_PARALLELISM] concurrent operations. Each
      * seal needs `nip44_encrypt` + `sign` round-trips against the bunker; a
      * 5-recipient group otherwise launches 10 concurrent in-flight RPCs and
@@ -167,7 +166,7 @@ class NIP17Factory {
                 }
             }
 
-        val bunkerLimiter = if (signer is NostrSignerRemote) Semaphore(BUNKER_PARALLELISM) else null
+        val bunkerLimiter = if (signer.isRemote()) Semaphore(BUNKER_PARALLELISM) else null
 
         return mapNotNullAsync(
             to.toList(),

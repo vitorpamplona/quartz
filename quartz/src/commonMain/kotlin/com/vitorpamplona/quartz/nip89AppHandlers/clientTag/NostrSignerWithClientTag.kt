@@ -115,6 +115,8 @@ class NostrSignerWithClientTag(
      */
     fun prepareTags(tags: Array<Array<String>>): Array<Array<String>> = if (disabled()) tags else appendClientTag(tags)
 
+    override fun isRemote(): Boolean = inner.isRemote()
+
     override fun finalTags(tags: Array<Array<String>>): Array<Array<String>> = inner.finalTags(prepareTags(tags))
 
     private fun appendClientTag(tags: Array<Array<String>>): Array<Array<String>> {

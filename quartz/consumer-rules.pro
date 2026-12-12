@@ -35,3 +35,8 @@
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
+
+# KindRegistry finds each Quartz module's KindModule through ServiceLoader
+# (META-INF/services/com.vitorpamplona.quartz.kinds.KindModule). R8 rewrites that lookup into
+# direct construction; this keeps the no-argument constructors it calls either way.
+-keep class * implements com.vitorpamplona.quartz.kinds.KindModule { public <init>(); }

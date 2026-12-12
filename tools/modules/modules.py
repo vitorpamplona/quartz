@@ -25,7 +25,7 @@ nip46RemoteSigner nip47WalletConnect""".split()
 RULES = []  # (prefix, module) — most specific wins
 for p in CORE_PKGS: RULES.append((p+'/','core'))
 RULES += [
-  ('nip01Core/relay/client/','client'), ('nip01Core/relay/sockets/','client'),
+  ('nip01Core/relay/client/','client'), ('nip01Core/relay/sockets/okhttp/','client'), ('nip01Core/relay/sockets/','core'),
   ('nip01Core/relay/server/','server'),
   ('nip01Core/relay/','core'),
   ('nip01Core/store/','store'), ('nip01Core/cache/','store'),
@@ -48,10 +48,31 @@ RULES += [
   ('buzz/relay/BuzzMembershipPolicy.kt','buzz'),
   # graduated: experimental pieces standard NIPs already use
   ('experimental/forks/','nips'), ('experimental/nipsOnNostr/','nips'), ('experimental/audio/header/tags/WaveformTag.kt','nips'),
-  ('experimental/nip82SoftwareApps/','nips'), ('experimental/zapPolls/tags/','nips'), ('experimental/ratings/tags/','nips'),
+  ('experimental/nip82SoftwareApps/','nips'), ('experimental/zapPolls/tags/','core'), ('experimental/ratings/tags/','nips'),
   # core needs these until 3.0 (NostrSigner's zap API, metadata's picture meta)
-  ('nip57Zaps/PrivateZapEvent.kt','core'), ('nip57Zaps/ZapRequestEvent.kt','core'), ('nip57Zaps/PrivateZapRequestBuilder.kt','core'),
-  ('nip57Zaps/tags/','core'), ('nipBCOnchainZaps/psbt/','core'), ('experimental/decoupling/','core'),
+  ('nip57Zaps/','core'), ('nip57Zaps/splits/','nips'), ('nip57Zaps/validate/','nips'), ('nip57Zaps/zapraiser/','nips'),
+  ('nip94FileMetadata/tags/','core'),
+  ('nip57Zaps/tags/','core'), ('nipBCOnchainZaps/psbt/','core'), ('nipBCOnchainZaps/taproot/','core'),
+  ('experimental/decoupling/EncryptionKeyDerivation.kt','core'),
+  # KotlinSerializationMapper's public inline fromJsonTo names CLINK's messages (3.0 inverts it)
+  ('experimental/clink/kotlinSerialization/','core'), ('experimental/clink/common/SatRange.kt','core'), ('experimental/clink/debits/DebitMessages.kt','core'),
+  ('experimental/clink/manage/ManageMessages.kt','core'), ('experimental/clink/offers/OfferMessages.kt','core'),
+  ('nip29RelayGroups/tags/GroupIdTag.kt','core'),
+  ('nip68Picture/IMetaTagExt.kt','core'), ('nip68Picture/IMetaTagBuilderExt.kt','core'), ('nip68Picture/tags/','core'),
+  ('nipFERelayOverHttp/HttpRelayStatus.kt','core'), ('nipFERelayOverHttp/HttpRelayCommand.kt','core'),
+  ('nip01Core/store/RejectionReason.kt','core'), ('nip77Negentropy/NegentropySettings.kt','store'), ('experimental/inlineMetadata/','nips'),
+  # kinds and extensions core would otherwise reach up for
+  ('nip04Dm/messages/','nips'), ('nip04Dm/PrivateDMCache.kt','nips'), ('nip01Core/tags/geohash/EventExt.kt','nips'),
+  ('nip50Search/SearchRelayListEvent.kt','nips'),
+  # the Buzz dialect NIP-29's own parsing reads
+  ('buzz/workspace/BuzzChannelLabels.kt','nips'), ('buzz/workspace/BuzzChannelMetadata.kt','nips'),
+  # one KindModule per Gradle module
+  ('kinds/NipsKindModule.kt','nips'), ('kinds/CashuKindModule.kt','cashu'), ('kinds/CommunityKindModule.kt','community'),
+  ('kinds/BuzzKindModule.kt','buzz'), ('kinds/ConcordKindModule.kt','concord'), ('kinds/MarmotKindModule.kt','marmot'),
+  ('kinds/ContextVmKindModule.kt','contextvm'), ('kinds/OpenAgentsKindModule.kt','openagents'), ('kinds/ExperimentalKindModule.kt','experimental'),
+  ('kinds/NipsKindModuleHook','nips'), ('kinds/CashuKindModuleHook','cashu'), ('kinds/CommunityKindModuleHook','community'),
+  ('kinds/BuzzKindModuleHook','buzz'), ('kinds/ConcordKindModuleHook','concord'), ('kinds/MarmotKindModuleHook','marmot'),
+  ('kinds/ContextVmKindModuleHook','contextvm'), ('kinds/OpenAgentsKindModuleHook','openagents'), ('kinds/ExperimentalKindModuleHook','experimental'),
   ('nip68Picture/PictureMeta.kt','core'),
   ('','nips'),
 ]

@@ -13,6 +13,10 @@ open annotation class com.vitorpamplona.quartz.nip11RelayInfo/Nip11DslMarker : k
     constructor <init>() // com.vitorpamplona.quartz.nip11RelayInfo/Nip11DslMarker.<init>|<init>(){}[0]
 }
 
+open annotation class com.vitorpamplona.quartz.utils/InternalQuartzApi : kotlin/Annotation { // com.vitorpamplona.quartz.utils/InternalQuartzApi|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.utils/InternalQuartzApi.<init>|<init>(){}[0]
+}
+
 final enum class com.vitorpamplona.quartz.buzz.amTurnMetrics/StopReason : kotlin/Enum<com.vitorpamplona.quartz.buzz.amTurnMetrics/StopReason> { // com.vitorpamplona.quartz.buzz.amTurnMetrics/StopReason|null[0]
     enum entry CANCELLED // com.vitorpamplona.quartz.buzz.amTurnMetrics/StopReason.CANCELLED|null[0]
     enum entry END_TURN // com.vitorpamplona.quartz.buzz.amTurnMetrics/StopReason.END_TURN|null[0]
@@ -2203,6 +2207,26 @@ abstract interface com.vitorpamplona.quartz.kinds/FormattedContentEvent { // com
     abstract fun contentFormat(): com.vitorpamplona.quartz.kinds/ContentFormat // com.vitorpamplona.quartz.kinds/FormattedContentEvent.contentFormat|contentFormat(){}[0]
 }
 
+abstract interface com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/KindModule|null[0]
+    abstract val kinds // com.vitorpamplona.quartz.kinds/KindModule.kinds|{}kinds[0]
+        abstract fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/KindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    open val claims // com.vitorpamplona.quartz.kinds/KindModule.claims|{}claims[0]
+        open fun <get-claims>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/KindModule.claims.<get-claims>|<get-claims>(){}[0]
+    open val names // com.vitorpamplona.quartz.kinds/KindModule.names|{}names[0]
+        open fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/KindModule.names.<get-names>|<get-names>(){}[0]
+    open val subjectKinds // com.vitorpamplona.quartz.kinds/KindModule.subjectKinds|{}subjectKinds[0]
+        open fun <get-subjectKinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/KindModule.subjectKinds.<get-subjectKinds>|<get-subjectKinds>(){}[0]
+
+    abstract fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/KindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    open fun claim(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/KindModule.claim|claim(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    open fun claimOrder(kotlin/Int): kotlin/Int // com.vitorpamplona.quartz.kinds/KindModule.claimOrder|claimOrder(kotlin.Int){}[0]
+    open fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/KindModule.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    open fun probe(kotlin/Int): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/KindModule.probe|probe(kotlin.Int){}[0]
+    open fun subjects(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip01Core.hints/SubjectReferences? // com.vitorpamplona.quartz.kinds/KindModule.subjects|subjects(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/KindModule.Companion|null[0]
+}
+
 abstract interface com.vitorpamplona.quartz.nip01Core.core/AddressableEvent : com.vitorpamplona.quartz.nip01Core.core/IEvent { // com.vitorpamplona.quartz.nip01Core.core/AddressableEvent|null[0]
     abstract fun address(): com.vitorpamplona.quartz.nip01Core.core/Address // com.vitorpamplona.quartz.nip01Core.core/AddressableEvent.address|address(){}[0]
     abstract fun addressTag(): kotlin/String // com.vitorpamplona.quartz.nip01Core.core/AddressableEvent.addressTag|addressTag(){}[0]
@@ -2674,6 +2698,8 @@ abstract interface com.vitorpamplona.quartz.nip28PublicChat.base/IsInPublicChatC
     abstract fun channel(): com.vitorpamplona.quartz.nip10Notes.tags/MarkedETag? // com.vitorpamplona.quartz.nip28PublicChat.base/IsInPublicChatChannel.channel|channel(){}[0]
     abstract fun channelId(): kotlin/String? // com.vitorpamplona.quartz.nip28PublicChat.base/IsInPublicChatChannel.channelId|channelId(){}[0]
 }
+
+abstract interface com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent // com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent|null[0]
 
 abstract interface com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport { // com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport|null[0]
     abstract suspend fun <#A1: kotlin/Any?> postStreaming(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin/String, kotlin/ByteArray, kotlin/Function2<kotlin/Int, com.vitorpamplona.quartz.nip34Git.git/GitByteSource, #A1>): #A1 // com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport.postStreaming|postStreaming(kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.String;kotlin.ByteArray;kotlin.Function2<kotlin.Int,com.vitorpamplona.quartz.nip34Git.git.GitByteSource,0:0>){0§<kotlin.Any?>}[0]
@@ -4659,6 +4685,7 @@ abstract class com.vitorpamplona.quartz.nip01Core.signers/NostrSigner { // com.v
     final suspend fun <#A1: com.vitorpamplona.quartz.nip01Core.core/Event> sign(com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<#A1>): #A1 // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.sign|sign(com.vitorpamplona.quartz.nip01Core.signers.EventTemplate<0:0>){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
     final suspend fun decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.decrypt|decrypt(kotlin.String;kotlin.String){}[0]
     open fun finalTags(kotlin/Array<kotlin/Array<kotlin/String>>): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.finalTags|finalTags(kotlin.Array<kotlin.Array<kotlin.String>>){}[0]
+    open fun isRemote(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.isRemote|isRemote(){}[0]
     open suspend fun nip44DecryptOnce(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.nip44DecryptOnce|nip44DecryptOnce(kotlin.String;kotlin.String){}[0]
 }
 
@@ -6471,7 +6498,7 @@ final class com.vitorpamplona.quartz.buzz.forum/ForumVoteEvent : com.vitorpamplo
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.huddles/HuddleEndedEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.buzz.huddles/HuddleEndedEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.huddles/HuddleEndedEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent { // com.vitorpamplona.quartz.buzz.huddles/HuddleEndedEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.huddles/HuddleEndedEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channelId(): kotlin/String? // com.vitorpamplona.quartz.buzz.huddles/HuddleEndedEvent.channelId|channelId(){}[0]
@@ -6600,7 +6627,7 @@ final class com.vitorpamplona.quartz.buzz.huddles/HuddleLivenessEvent : com.vito
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantJoinedEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantJoinedEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantJoinedEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent { // com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantJoinedEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantJoinedEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channelId(): kotlin/String? // com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantJoinedEvent.channelId|channelId(){}[0]
@@ -6617,7 +6644,7 @@ final class com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantJoinedEvent :
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantLeftEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantLeftEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantLeftEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent { // com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantLeftEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantLeftEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channelId(): kotlin/String? // com.vitorpamplona.quartz.buzz.huddles/HuddleParticipantLeftEvent.channelId|channelId(){}[0]
@@ -6650,7 +6677,7 @@ final class com.vitorpamplona.quartz.buzz.huddles/HuddleReactionEvent : com.vito
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.huddles/HuddleStartedEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.buzz.huddles/HuddleStartedEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.huddles/HuddleStartedEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent { // com.vitorpamplona.quartz.buzz.huddles/HuddleStartedEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.huddles/HuddleStartedEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channelId(): kotlin/String? // com.vitorpamplona.quartz.buzz.huddles/HuddleStartedEvent.channelId|channelId(){}[0]
@@ -6848,7 +6875,7 @@ final class com.vitorpamplona.quartz.buzz.invite/BuzzInvite { // com.vitorpamplo
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.buzz.invite/BuzzInvite.toString|toString(){}[0]
 }
 
-final class com.vitorpamplona.quartz.buzz.jobs/JobAcceptedEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobAcceptedEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.jobs/JobAcceptedEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobAcceptedEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.jobs/JobAcceptedEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channel(): kotlin/String? // com.vitorpamplona.quartz.buzz.jobs/JobAcceptedEvent.channel|channel(){}[0]
@@ -6868,7 +6895,7 @@ final class com.vitorpamplona.quartz.buzz.jobs/JobAcceptedEvent : com.vitorpampl
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.jobs/JobCancelEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobCancelEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.jobs/JobCancelEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobCancelEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.jobs/JobCancelEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channel(): kotlin/String? // com.vitorpamplona.quartz.buzz.jobs/JobCancelEvent.channel|channel(){}[0]
@@ -6886,7 +6913,7 @@ final class com.vitorpamplona.quartz.buzz.jobs/JobCancelEvent : com.vitorpamplon
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.jobs/JobErrorEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobErrorEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.jobs/JobErrorEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobErrorEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.jobs/JobErrorEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channel(): kotlin/String? // com.vitorpamplona.quartz.buzz.jobs/JobErrorEvent.channel|channel(){}[0]
@@ -6908,7 +6935,7 @@ final class com.vitorpamplona.quartz.buzz.jobs/JobErrorEvent : com.vitorpamplona
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.jobs/JobProgressEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobProgressEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.jobs/JobProgressEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobProgressEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.jobs/JobProgressEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channel(): kotlin/String? // com.vitorpamplona.quartz.buzz.jobs/JobProgressEvent.channel|channel(){}[0]
@@ -6926,7 +6953,7 @@ final class com.vitorpamplona.quartz.buzz.jobs/JobProgressEvent : com.vitorpampl
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.jobs/JobRequestEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobRequestEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.jobs/JobRequestEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobRequestEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.jobs/JobRequestEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channel(): kotlin/String? // com.vitorpamplona.quartz.buzz.jobs/JobRequestEvent.channel|channel(){}[0]
@@ -6944,7 +6971,7 @@ final class com.vitorpamplona.quartz.buzz.jobs/JobRequestEvent : com.vitorpamplo
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.jobs/JobResultEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobResultEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.jobs/JobResultEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.jobs/JobResultEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.jobs/JobResultEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channel(): kotlin/String? // com.vitorpamplona.quartz.buzz.jobs/JobResultEvent.channel|channel(){}[0]
@@ -8178,7 +8205,7 @@ final class com.vitorpamplona.quartz.buzz.stream/StreamMessageBookmarkedEvent : 
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.stream/StreamMessageDiffEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.stream/StreamMessageDiffEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.stream/StreamMessageDiffEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.stream/StreamMessageDiffEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.stream/StreamMessageDiffEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channel(): kotlin/String? // com.vitorpamplona.quartz.buzz.stream/StreamMessageDiffEvent.channel|channel(){}[0]
@@ -8244,7 +8271,7 @@ final class com.vitorpamplona.quartz.buzz.stream/StreamMessageScheduledEvent : c
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.stream/StreamMessageV2Event : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.stream/StreamMessageV2Event|null[0]
+final class com.vitorpamplona.quartz.buzz.stream/StreamMessageV2Event : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.stream/StreamMessageV2Event|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.stream/StreamMessageV2Event.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channel(): kotlin/String? // com.vitorpamplona.quartz.buzz.stream/StreamMessageV2Event.channel|channel(){}[0]
@@ -8287,7 +8314,7 @@ final class com.vitorpamplona.quartz.buzz.stream/StreamReminderEvent : com.vitor
     }
 }
 
-final class com.vitorpamplona.quartz.buzz.stream/SystemMessageEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.stream/SystemMessageEvent|null[0]
+final class com.vitorpamplona.quartz.buzz.stream/SystemMessageEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.buzz.stream/SystemMessageEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.stream/SystemMessageEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
     final fun channel(): kotlin/String? // com.vitorpamplona.quartz.buzz.stream/SystemMessageEvent.channel|channel(){}[0]
@@ -19626,6 +19653,121 @@ final class com.vitorpamplona.quartz.feedDefinition/FeedDefinitionEvent : com.vi
     }
 }
 
+final class com.vitorpamplona.quartz.kinds/BuzzKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/BuzzKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/BuzzKindModule.<init>|<init>(){}[0]
+
+    final val claims // com.vitorpamplona.quartz.kinds/BuzzKindModule.claims|{}claims[0]
+        final fun <get-claims>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/BuzzKindModule.claims.<get-claims>|<get-claims>(){}[0]
+    final val kinds // com.vitorpamplona.quartz.kinds/BuzzKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/BuzzKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/BuzzKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/BuzzKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun claim(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/BuzzKindModule.claim|claim(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/BuzzKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/BuzzKindModule.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/BuzzKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/CashuKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/CashuKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/CashuKindModule.<init>|<init>(){}[0]
+
+    final val claims // com.vitorpamplona.quartz.kinds/CashuKindModule.claims|{}claims[0]
+        final fun <get-claims>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/CashuKindModule.claims.<get-claims>|<get-claims>(){}[0]
+    final val kinds // com.vitorpamplona.quartz.kinds/CashuKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/CashuKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/CashuKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/CashuKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun claim(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/CashuKindModule.claim|claim(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/CashuKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun probe(kotlin/Int): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/CashuKindModule.probe|probe(kotlin.Int){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/CashuKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/CommunityKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/CommunityKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/CommunityKindModule.<init>|<init>(){}[0]
+
+    final val claims // com.vitorpamplona.quartz.kinds/CommunityKindModule.claims|{}claims[0]
+        final fun <get-claims>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/CommunityKindModule.claims.<get-claims>|<get-claims>(){}[0]
+    final val kinds // com.vitorpamplona.quartz.kinds/CommunityKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/CommunityKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/CommunityKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/CommunityKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun claim(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/CommunityKindModule.claim|claim(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/CommunityKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/CommunityKindModule.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final fun probe(kotlin/Int): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/CommunityKindModule.probe|probe(kotlin.Int){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/CommunityKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/ConcordKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/ConcordKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/ConcordKindModule.<init>|<init>(){}[0]
+
+    final val kinds // com.vitorpamplona.quartz.kinds/ConcordKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/ConcordKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/ConcordKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/ConcordKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/ConcordKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/ConcordKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/ContextVmKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/ContextVmKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/ContextVmKindModule.<init>|<init>(){}[0]
+
+    final val kinds // com.vitorpamplona.quartz.kinds/ContextVmKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/ContextVmKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/ContextVmKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/ContextVmKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/ContextVmKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/ContextVmKindModule.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/ContextVmKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/CoreKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/CoreKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/CoreKindModule.<init>|<init>(){}[0]
+
+    final val kinds // com.vitorpamplona.quartz.kinds/CoreKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/CoreKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/CoreKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/CoreKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/CoreKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/CoreKindModule.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/CoreKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/ExperimentalKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/ExperimentalKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.<init>|<init>(){}[0]
+
+    final val claims // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.claims|{}claims[0]
+        final fun <get-claims>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.claims.<get-claims>|<get-claims>(){}[0]
+    final val kinds // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.names.<get-names>|<get-names>(){}[0]
+    final val subjectKinds // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.subjectKinds|{}subjectKinds[0]
+        final fun <get-subjectKinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.subjectKinds.<get-subjectKinds>|<get-subjectKinds>(){}[0]
+
+    final fun claim(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.claim|claim(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun claimOrder(kotlin/Int): kotlin/Int // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.claimOrder|claimOrder(kotlin.Int){}[0]
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final fun probe(kotlin/Int): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.probe|probe(kotlin.Int){}[0]
+    final fun subjects(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip01Core.hints/SubjectReferences? // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.subjects|subjects(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/ExperimentalKindModule.Companion|null[0]
+}
+
 final class com.vitorpamplona.quartz.kinds/KindName { // com.vitorpamplona.quartz.kinds/KindName|null[0]
     constructor <init>(kotlin/String, kotlin/String?) // com.vitorpamplona.quartz.kinds/KindName.<init>|<init>(kotlin.String;kotlin.String?){}[0]
 
@@ -19640,6 +19782,51 @@ final class com.vitorpamplona.quartz.kinds/KindName { // com.vitorpamplona.quart
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.kinds/KindName.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.kinds/KindName.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.kinds/KindName.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/MarmotKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/MarmotKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/MarmotKindModule.<init>|<init>(){}[0]
+
+    final val kinds // com.vitorpamplona.quartz.kinds/MarmotKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/MarmotKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/MarmotKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/MarmotKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/MarmotKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/MarmotKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/NipsKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/NipsKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/NipsKindModule.<init>|<init>(){}[0]
+
+    final val kinds // com.vitorpamplona.quartz.kinds/NipsKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/NipsKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/NipsKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/NipsKindModule.names.<get-names>|<get-names>(){}[0]
+    final val subjectKinds // com.vitorpamplona.quartz.kinds/NipsKindModule.subjectKinds|{}subjectKinds[0]
+        final fun <get-subjectKinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/NipsKindModule.subjectKinds.<get-subjectKinds>|<get-subjectKinds>(){}[0]
+
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/NipsKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/NipsKindModule.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final fun probe(kotlin/Int): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/NipsKindModule.probe|probe(kotlin.Int){}[0]
+    final fun subjects(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip01Core.hints/SubjectReferences? // com.vitorpamplona.quartz.kinds/NipsKindModule.subjects|subjects(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/NipsKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/OpenAgentsKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.<init>|<init>(){}[0]
+
+    final val kinds // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.Companion|null[0]
 }
 
 final class com.vitorpamplona.quartz.lightning/Lud06 { // com.vitorpamplona.quartz.lightning/Lud06|null[0]
@@ -31694,6 +31881,7 @@ final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote 
     final fun closeSubscription() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.closeSubscription|closeSubscription(){}[0]
     final fun convertExceptions(kotlin/String, com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<*>): kotlin/Exception // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.convertExceptions|convertExceptions(kotlin.String;com.vitorpamplona.quartz.nip46RemoteSigner.signer.SignerResult.RequestAddressed<*>){}[0]
     final fun hasForegroundSupport(): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.hasForegroundSupport|hasForegroundSupport(){}[0]
+    final fun isRemote(): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.isRemote|isRemote(){}[0]
     final fun isWriteable(): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.isWriteable|isWriteable(){}[0]
     final fun openSubscription() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.openSubscription|openSubscription(){}[0]
     final suspend fun <#A1: com.vitorpamplona.quartz.nip01Core.core/Event> sign(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): #A1 // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.sign|sign(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
@@ -44918,6 +45106,7 @@ final class com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithC
 
     final fun finalTags(kotlin/Array<kotlin/Array<kotlin/String>>): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.finalTags|finalTags(kotlin.Array<kotlin.Array<kotlin.String>>){}[0]
     final fun hasForegroundSupport(): kotlin/Boolean // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.hasForegroundSupport|hasForegroundSupport(){}[0]
+    final fun isRemote(): kotlin/Boolean // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.isRemote|isRemote(){}[0]
     final fun isWriteable(): kotlin/Boolean // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.isWriteable|isWriteable(){}[0]
     final fun prepareTags(kotlin/Array<kotlin/Array<kotlin/String>>): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.prepareTags|prepareTags(kotlin.Array<kotlin.Array<kotlin.String>>){}[0]
     final suspend fun <#A1: com.vitorpamplona.quartz.nip01Core.core/Event> sign(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): #A1 // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.sign|sign(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
@@ -53126,7 +53315,7 @@ open class com.vitorpamplona.quartz.nip01Core.relay.client.single.basic/BasicRel
     open fun sendIfConnected(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command) // com.vitorpamplona.quartz.nip01Core.relay.client.single.basic/BasicRelayClient.sendIfConnected|sendIfConnected(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command){}[0]
     open fun sendOrConnectAndSync(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command) // com.vitorpamplona.quartz.nip01Core.relay.client.single.basic/BasicRelayClient.sendOrConnectAndSync|sendOrConnectAndSync(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command){}[0]
 
-    final inner class MyWebsocketListener : com.vitorpamplona.quartz.nip01Core.relay.sockets/WebSocketListener { // com.vitorpamplona.quartz.nip01Core.relay.client.single.basic/BasicRelayClient.MyWebsocketListener|null[0]
+    final inner class MyWebsocketListener : com.vitorpamplona.quartz.nip01Core.relay.sockets/UnguardedWebSocketListener { // com.vitorpamplona.quartz.nip01Core.relay.client.single.basic/BasicRelayClient.MyWebsocketListener|null[0]
         constructor <init>() // com.vitorpamplona.quartz.nip01Core.relay.client.single.basic/BasicRelayClient.MyWebsocketListener.<init>|<init>(){}[0]
 
         final var closingReason // com.vitorpamplona.quartz.nip01Core.relay.client.single.basic/BasicRelayClient.MyWebsocketListener.closingReason|{}closingReason[0]
@@ -56238,6 +56427,28 @@ final object com.vitorpamplona.quartz.kinds/KindNames { // com.vitorpamplona.qua
     final fun nameFor(kotlin/Int): kotlin/String? // com.vitorpamplona.quartz.kinds/KindNames.nameFor|nameFor(kotlin.Int){}[0]
     final fun nipFor(kotlin/Int): kotlin/String? // com.vitorpamplona.quartz.kinds/KindNames.nipFor|nipFor(kotlin.Int){}[0]
     final fun search(kotlin/String): kotlin.collections/List<kotlin/Pair<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName>> // com.vitorpamplona.quartz.kinds/KindNames.search|search(kotlin.String){}[0]
+}
+
+final object com.vitorpamplona.quartz.kinds/KindRegistry { // com.vitorpamplona.quartz.kinds/KindRegistry|null[0]
+    final val contentFormats // com.vitorpamplona.quartz.kinds/KindRegistry.contentFormats|{}contentFormats[0]
+        final fun <get-contentFormats>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/ContentFormat> // com.vitorpamplona.quartz.kinds/KindRegistry.contentFormats.<get-contentFormats>|<get-contentFormats>(){}[0]
+    final val kinds // com.vitorpamplona.quartz.kinds/KindRegistry.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/KindRegistry.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val modules // com.vitorpamplona.quartz.kinds/KindRegistry.modules|{}modules[0]
+        final fun <get-modules>(): kotlin.collections/List<com.vitorpamplona.quartz.kinds/KindModule> // com.vitorpamplona.quartz.kinds/KindRegistry.modules.<get-modules>|<get-modules>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/KindRegistry.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/KindRegistry.names.<get-names>|<get-names>(){}[0]
+    final val searchableKinds // com.vitorpamplona.quartz.kinds/KindRegistry.searchableKinds|{}searchableKinds[0]
+        final fun <get-searchableKinds>(): kotlin.collections/List<kotlin/Int> // com.vitorpamplona.quartz.kinds/KindRegistry.searchableKinds.<get-searchableKinds>|<get-searchableKinds>(){}[0]
+    final val subjectKinds // com.vitorpamplona.quartz.kinds/KindRegistry.subjectKinds|{}subjectKinds[0]
+        final fun <get-subjectKinds>(): kotlin.collections/Set<kotlin/Int> // com.vitorpamplona.quartz.kinds/KindRegistry.subjectKinds.<get-subjectKinds>|<get-subjectKinds>(){}[0]
+
+    final fun build(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/KindRegistry.build|build(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun builds(kotlin/Int): kotlin/Boolean // com.vitorpamplona.quartz.kinds/KindRegistry.builds|builds(kotlin.Int){}[0]
+    final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/KindRegistry.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final fun install(com.vitorpamplona.quartz.kinds/KindModule) // com.vitorpamplona.quartz.kinds/KindRegistry.install|install(com.vitorpamplona.quartz.kinds.KindModule){}[0]
+    final fun probe(kotlin/Int): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/KindRegistry.probe|probe(kotlin.Int){}[0]
+    final fun subjects(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip01Core.hints/SubjectReferences? // com.vitorpamplona.quartz.kinds/KindRegistry.subjects|subjects(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
 }
 
 final object com.vitorpamplona.quartz.lightning/LnInvoiceUtil { // com.vitorpamplona.quartz.lightning/LnInvoiceUtil|null[0]

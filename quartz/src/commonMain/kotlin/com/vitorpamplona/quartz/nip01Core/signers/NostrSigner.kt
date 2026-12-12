@@ -38,6 +38,13 @@ abstract class NostrSigner(
 
     abstract fun isWriteable(): Boolean
 
+    /**
+     * True when each sign, encrypt or decrypt is a round trip to another process or device (a
+     * NIP-46 bunker), so a caller about to launch many at once paces them (see `NIP17Factory`).
+     * Signers that hold their key answer false. A decorator forwards it.
+     */
+    open fun isRemote(): Boolean = false
+
     suspend fun <T : Event> sign(ev: EventTemplate<T>): T = sign(ev.createdAt, ev.kind, ev.tags, ev.content)
 
     /**

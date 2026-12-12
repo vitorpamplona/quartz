@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.fastAny
 import com.vitorpamplona.quartz.nip01Core.core.fastFirstOrNull
 import com.vitorpamplona.quartz.nip01Core.core.fastMapNotNull
+import com.vitorpamplona.quartz.nip01Core.core.firstTagValue
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
@@ -43,7 +44,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.events.ETag
 import com.vitorpamplona.quartz.nip01Core.tags.events.eTag
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip01Core.tags.people.pTag
-import com.vitorpamplona.quartz.nip29RelayGroups.groupId
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.GroupIdTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip57Zaps.tags.AnonTag
@@ -147,7 +148,7 @@ class ZapRequestEvent(
                 // serve it to the members (and to the recipient's `#h` notification query) instead of
                 // dropping an unscoped kind-9735 nobody in the group will ever see. Same rule reactions
                 // follow (ReactionAction copies the `h` tag onto the kind-7).
-                zappedEvent.groupId()?.let { zappedGroup(it) }
+                zappedEvent.tags.firstTagValue(GroupIdTag.TAG_NAME)?.let { zappedGroup(it) }
                 if (pollOption != null && pollOption >= 0) pollVote(pollOption)
                 zapTail(amountMillisats, lnurl, zapType)
                 initializer()

@@ -20,7 +20,6 @@
  */
 package com.vitorpamplona.quartz.nip29RelayGroups
 
-import com.vitorpamplona.quartz.buzz.workspace.isBuzzChatTimelineContent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
@@ -72,11 +71,11 @@ fun Event.isGroupScoped(): Boolean = groupId() != null
  * Messages tab. NIP-29 content kinds: 9 ([ChatEvent]), 1068 ([PollEvent]), 11
  * ([ThreadEvent]), 1111 ([CommentEvent]).
  *
- * Plus the Buzz dialect's own chat-timeline rows ([isBuzzChatTimelineContent] — stream
+ * Plus every [GroupChatTimelineContent], such as the Buzz dialect's own chat-timeline rows (stream
  * messages, system lines, diffs, agent-job and huddle lifecycle): they are `h`-scoped, attach
  * to the same channel as a kind-9 and render as chat rows, so they must count as a room's
  * newest message too — otherwise a Buzz channel's Messages-list preview and unread dot never
  * reflect its real activity. (A caller previewing these must summarize their `content`, which
  * is JSON/diff for the non-plain kinds; see the Buzz preview-summary helpers in the UI.)
  */
-fun Event.isGroupChatContent(): Boolean = this is ChatEvent || this is PollEvent || this is ThreadEvent || this is CommentEvent || isBuzzChatTimelineContent()
+fun Event.isGroupChatContent(): Boolean = this is ChatEvent || this is PollEvent || this is ThreadEvent || this is CommentEvent || this is GroupChatTimelineContent

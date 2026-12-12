@@ -20,7 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip01Core.relay.sockets
 
-import com.vitorpamplona.quartz.nip01Core.relay.client.single.basic.BasicRelayClient
+import com.vitorpamplona.quartz.utils.InternalQuartzApi
 
 /**
  * Interface to abstract the socket implementation.
@@ -47,9 +47,20 @@ interface WebSocketListener {
 }
 
 /**
- * How Quartz's own sockets deliver a message: they catch and log what this throws and keep
- * delivering, so a [BasicRelayClient]'s listener can skip its own guard and the continuation
- * that guard costs per message. Any other socket calls [WebSocketListener.onMessage], which
- * stays guarded.
+ * A listener that can take a message without its own guard, because the socket delivering it
+ * catches and logs what it throws. A [WebSocketListener] that is also one of these is handed
+ * messages through [onMessageUnguarded] by [deliverMessage].
  */
-internal suspend fun WebSocketListener.deliverMessage(text: String) = if (this is BasicRelayClient.MyWebsocketListener) onMessageUnguarded(text) else onMessage(text)
+@InternalQuartzApi
+interface UnguardedWebSocketListener : WebSocketListener {
+    suspend fun onMessageUnguarded(text: String)
+}
+
+/**
+ * How Quartz's own sockets deliver a message: they catch and log what this throws and keep
+ * delivering, so an [UnguardedWebSocketListener] (a relay client's) can skip its own guard and
+ * the continuation that guard costs per message. Any other listener gets
+ * [WebSocketListener.onMessage], which stays guarded.
+ */
+@InternalQuartzApi
+suspend fun WebSocketListener.deliverMessage(text: String) = if (this is UnguardedWebSocketListener) onMessageUnguarded(text) else onMessage(text)

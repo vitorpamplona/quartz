@@ -30,11 +30,12 @@ import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MessageDecoder
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.UnguardedWebSocketListener
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocket
-import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.deliverMessage
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.isResolverTimeout
+import com.vitorpamplona.quartz.utils.InternalQuartzApi
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
 import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
@@ -208,7 +209,7 @@ open class BasicRelayClient(
         }
     }
 
-    inner class MyWebsocketListener : WebSocketListener {
+    inner class MyWebsocketListener : UnguardedWebSocketListener {
         /**
          * The socket this listener was built for. A socket may now deliver its last messages and
          * its end after the relay closed it (BasicOkHttpWebSocket drains what it had received),
@@ -297,7 +298,8 @@ open class BasicRelayClient(
          * suspend calls are all tail calls gets no continuation of its own, and this runs once per
          * relay message.
          */
-        internal suspend fun onMessageUnguarded(text: String) {
+        @InternalQuartzApi
+        override suspend fun onMessageUnguarded(text: String) {
             if (!isCurrent()) return
             val msg = decodeOrNull(text) ?: return
             // Before the listener: a refusal's back-off must hold what the listener re-sends.
