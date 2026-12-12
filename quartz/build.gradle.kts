@@ -150,6 +150,10 @@ kotlin {
         (project.findProperty("stageBench") as? String)?.let { systemProperty("stageBench", it) }
         // Opt-in gate for GcPressureBenchmark: `-PgcBench=1`.
         (project.findProperty("gcBench") as? String)?.let { systemProperty("gcBench", it) }
+        // Opt-in gate for KindDispatchBenchmark: `-PkindBench=1`.
+        (project.findProperty("kindBench") as? String)?.let { systemProperty("kindBench", it) }
+        // Re-records KindRegistryGoldenTest's file: `-PkindGoldenWrite=<absolute path>`.
+        (project.findProperty("kindGoldenWrite") as? String)?.let { systemProperty("kindGoldenWrite", it) }
         // Forward the negentropy-benchmark corpus size to the test JVM.
         System.getProperty("negBenchN")?.let { systemProperty("negBenchN", it) }
         System.getProperty("followBenchScale")?.let { systemProperty("followBenchScale", it) }
