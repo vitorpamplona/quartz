@@ -1,0 +1,653 @@
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/ConnectionRegistry {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;)V
+	public final fun closeAll ()V
+	public final fun getActive ()J
+	public final fun register (Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelaySession;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelaySession;
+	public final fun unregister (J)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/EventCommandHandler {
+	public abstract fun handle (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/EventSourceServer : com/vitorpamplona/quartz/nip01Core/relay/server/RelayServerBase {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventSource;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventSource;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/FanoutExecutor {
+	public abstract fun execute (Lkotlin/jvm/functions/Function0;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/LiveFrameSink : com/vitorpamplona/quartz/nip01Core/relay/server/SessionSink {
+	public abstract fun liveEvent (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/LiveFrameSink$DefaultImpls {
+	public static fun getLiveExecutor (Lcom/vitorpamplona/quartz/nip01Core/relay/server/LiveFrameSink;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/FanoutExecutor;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/NegSessionRegistry {
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlinx/coroutines/CoroutineScope;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlinx/coroutines/CoroutineScope;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun clear ()V
+	public final fun close (Lcom/vitorpamplona/quartz/nip77Negentropy/NegCloseCmd;)V
+	public final fun getActiveSessionCount ()I
+	public final fun msg (Lcom/vitorpamplona/quartz/nip77Negentropy/NegMsgCmd;)V
+	public final fun open (Lcom/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/NostrServer : com/vitorpamplona/quartz/nip01Core/relay/server/RelayServerBase {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;ZLcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;ZLcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun ingest (Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ingest$default (Lcom/vitorpamplona/quartz/nip01Core/relay/server/NostrServer;Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun shutdown ()V
+}
+
+public abstract class com/vitorpamplona/quartz/nip01Core/relay/server/RelayServerBase : java/lang/AutoCloseable {
+	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;)V
+	public fun close ()V
+	protected final fun closeConnections ()V
+	public final fun connect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/SessionSink;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelaySession;
+	public final fun connect (Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelaySession;
+	public static synthetic fun connect$default (Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerBase;Lcom/vitorpamplona/quartz/nip01Core/relay/server/SessionSink;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelaySession;
+	public final fun getActiveConnections ()J
+	protected abstract fun getBackend ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;
+	public final fun getCompletenessHints ()Z
+	public final fun getEventCommandHandler ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/EventCommandHandler;
+	public final fun getLimits ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;
+	protected final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public final fun serve (Lcom/vitorpamplona/quartz/nip01Core/relay/server/SessionSink;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun serve (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun serve$default (Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerBase;Lcom/vitorpamplona/quartz/nip01Core/relay/server/SessionSink;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun setCompletenessHints (Z)V
+	public final fun setEventCommandHandler (Lcom/vitorpamplona/quartz/nip01Core/relay/server/EventCommandHandler;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener$Companion;
+	public fun onConnect (J)V
+	public fun onDisconnect (J)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener$Companion {
+	public final fun getNone ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener$DefaultImpls {
+	public static fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;J)V
+	public static fun onDisconnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;J)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/RelaySession : java/lang/AutoCloseable {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelaySession$Companion;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Lkotlinx/coroutines/CoroutineScope;Lcom/vitorpamplona/quartz/nip01Core/relay/server/SessionSink;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;JZLcom/vitorpamplona/quartz/nip01Core/relay/server/EventCommandHandler;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Lkotlinx/coroutines/CoroutineScope;Lcom/vitorpamplona/quartz/nip01Core/relay/server/SessionSink;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;JZLcom/vitorpamplona/quartz/nip01Core/relay/server/EventCommandHandler;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;J)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun authenticateByTransport (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun cancelAllSubscriptions ()V
+	public fun close ()V
+	public final fun getClientAddress ()Ljava/lang/String;
+	public final fun getCompletenessHints ()Z
+	public final fun getId ()J
+	public final fun getPolicy ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+	public final fun getRequestContext ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;
+	public final fun receive (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun receive (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun receive (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun send (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/RelaySession$Companion {
+	public final fun nextConnectionId ()J
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/SessionSink {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/SessionSink$Companion;
+	public fun getLiveExecutor ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/FanoutExecutor;
+	public abstract fun message (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;)V
+	public abstract fun raw (Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/SessionSink$Companion {
+	public final fun of (Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/SessionSink;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/SessionSink$DefaultImpls {
+	public static fun getLiveExecutor (Lcom/vitorpamplona/quartz/nip01Core/relay/server/SessionSink;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/FanoutExecutor;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest : java/lang/AutoCloseable {
+	public abstract fun hasBacklog ()Z
+	public abstract fun submit (Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun submit$default (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest;Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest$DefaultImpls {
+	public static synthetic fun submit$default (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest;Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/backend/EventSource {
+	public fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun events (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/EventSource$DefaultImpls {
+	public static fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventSource;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventSource;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/EventSourceBackend : com/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventSource;)V
+	public fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun sealedNegentropyStorage (Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun snapshotIdsForNegentropy (Ljava/util/List;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun submit (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/IngestQueue : com/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/IngestQueue$Companion;
+	public static final field DEFAULT_CAPACITY I
+	public static final field DEFAULT_MAX_BATCH I
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/coroutines/CoroutineContext;IILkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/coroutines/CoroutineContext;IILkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/coroutines/CoroutineContext;IILkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineDispatcher;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/coroutines/CoroutineContext;IILkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineDispatcher;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public fun hasBacklog ()Z
+	public fun submit (Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/IngestQueue$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/IngestQueue$Submission {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;)V
+	public final fun getEvent ()Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun getOnComplete ()Lkotlin/jvm/functions/Function1;
+	public final fun getSkipVerify ()Z
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveEventStore : com/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveEventStore$Companion;
+	public static final field DEFAULT_MAX_HELD_BEFORE_EOSE I
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest;)V
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest;I)V
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest;ILkotlin/jvm/functions/Function1;)V
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getLiveSubscriptionCount ()I
+	public final fun getMaxHeldBeforeEose ()I
+	public final fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun openSubscription (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveListener;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscription;
+	public fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun sealedNegentropyStorage (Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun snapshotIdsForNegentropy (Ljava/util/List;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun snapshotQuery (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun snapshotQuery (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun submit (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun submit (Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveEventStore$Companion {
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveListener {
+	public abstract fun onLive (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/lang/String;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscription {
+	public abstract fun cancel ()V
+	public abstract fun replay (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun replayRaw (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend : com/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend {
+	public abstract fun openSubscription (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveListener;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscription;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend$DefaultImpls {
+	public static fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun snapshotIdsForNegentropy (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Ljava/util/List;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun submit (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext {
+	public abstract fun getAuthenticatedUsers ()Ljava/util/Set;
+	public fun getClientAddress ()Ljava/lang/String;
+	public abstract fun getConnectionId ()J
+	public fun getLiveExecutor ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/FanoutExecutor;
+	public abstract fun getPolicy ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext$DefaultImpls {
+	public static fun getClientAddress (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;)Ljava/lang/String;
+	public static fun getLiveExecutor (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/FanoutExecutor;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend {
+	public abstract fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun sealedNegentropyStorage (Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun snapshotIdsForNegentropy (Ljava/util/List;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun submit (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend$DefaultImpls {
+	public static fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun snapshotIdsForNegentropy (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Ljava/util/List;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun submit (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/inprocess/InProcessWebSocket : com/vitorpamplona/quartz/nip01Core/relay/sockets/WebSocket {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/NostrServer;Lcom/vitorpamplona/quartz/nip01Core/relay/sockets/WebSocketListener;)V
+	public fun connect ()V
+	public fun disconnect ()V
+	public fun endedByPeer ()Z
+	public fun needsReconnect ()Z
+	public fun send (Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/EmptyPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/EmptyPolicy;
+}
+
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/FullAuthPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
+	public fun <init> (Ljava/util/Set;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/AuthCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun acceptMessage (Ljava/lang/String;)Ljava/lang/String;
+	public fun acceptSubscription (Ljava/lang/String;I)Ljava/lang/String;
+	public final fun acceptTransportIdentity (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun authorize (Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun authorizeTransport (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun canSendToSession (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	protected final fun getAuthenticatedUsers ()Ljava/util/Set;
+	public final fun getChallenge ()Ljava/lang/String;
+	protected final fun getConnectionScope ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;
+	public fun getFiltersOutgoingEvents ()Z
+	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun getRelays ()Ljava/util/Set;
+	public final fun isAuthenticated ()Z
+	public final fun onAuthenticated (Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
+	public fun plus (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+	protected final fun sendToClient (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy {
+	public abstract fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/AuthCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public abstract fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public abstract fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public abstract fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun acceptMessage (Ljava/lang/String;)Ljava/lang/String;
+	public fun acceptSubscription (Ljava/lang/String;I)Ljava/lang/String;
+	public fun acceptTransportIdentity (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun canSendToSession (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	public fun getFiltersOutgoingEvents ()Z
+	public fun onAuthenticated (Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
+	public fun plus (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy$DefaultImpls {
+	public static fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Lcom/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public static fun acceptMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Ljava/lang/String;)Ljava/lang/String;
+	public static fun acceptSubscription (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Ljava/lang/String;I)Ljava/lang/String;
+	public static fun acceptTransportIdentity (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun canSendToSession (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	public static fun getFiltersOutgoingEvents (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)Z
+	public static fun onAuthenticated (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun plus (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicyKt {
+	public static final field TRANSPORT_IDENTITY_REFUSED Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/KindAllowDenyPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public final fun getAllow ()Ljava/util/Set;
+	public final fun getDeny ()Ljava/util/Set;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/LimitsPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun acceptMessage (Ljava/lang/String;)Ljava/lang/String;
+	public fun acceptSubscription (Ljava/lang/String;I)Ljava/lang/String;
+}
+
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OptionalAuthPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/FullAuthPolicy {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
+	public fun <init> (Ljava/util/Set;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+}
+
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy {
+	public fun <init> ()V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/AuthCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun acceptMessage (Ljava/lang/String;)Ljava/lang/String;
+	public fun acceptSubscription (Ljava/lang/String;I)Ljava/lang/String;
+	public fun acceptTransportIdentity (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun canSendToSession (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	public fun getFiltersOutgoingEvents ()Z
+	public fun onAuthenticated (Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
+	public fun plus (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult$Accepted : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
+	public final fun getCmd ()Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult$Rejected : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult$Rejected$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getParams ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult$Rejected$Companion {
+	public final fun rateLimited (Ljava/lang/String;Ljava/lang/Long;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult$Rejected;
+	public static synthetic fun rateLimited$default (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult$Rejected$Companion;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult$Rejected;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyStack : com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy {
+	public fun <init> ([Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/AuthCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun acceptMessage (Ljava/lang/String;)Ljava/lang/String;
+	public fun acceptSubscription (Ljava/lang/String;I)Ljava/lang/String;
+	public fun acceptTransportIdentity (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun canSendToSession (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	public fun getFiltersOutgoingEvents ()Z
+	public final fun getPolicies ()Ljava/util/List;
+	public fun onAuthenticated (Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
+	public fun plus (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PubkeyAllowDenyPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/RateLimitPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RateLimitPolicy$Companion;
+	public static final field EVENTS_REFUSED Ljava/lang/String;
+	public static final field REQS_REFUSED Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RateLimiter;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RateLimiter;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/RateLimitPolicy$Companion {
+	public final fun clientKeyOf (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/RateLimiter {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RateLimiter$Companion;
+	public static final field MIN_SWEEP_INTERVAL_MS J
+	public fun <init> (IILkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (IILkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun acquire (Ljava/lang/String;)J
+	public final fun getBurst ()I
+	public final fun getPerMinute ()I
+	public final fun sweep ()V
+	public final fun trackedClients ()I
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/RateLimiter$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/RejectFutureEventsPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public fun <init> (ILkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (ILkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public final fun getMaxFutureSeconds ()I
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ZZZLjava/lang/Long;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ZZZLjava/lang/Long;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAuthRequired ()Z
+	public final fun getCreatedAtLowerLimit ()Ljava/lang/Long;
+	public final fun getCreatedAtUpperLimit ()Ljava/lang/Long;
+	public final fun getDefaultLimit ()Ljava/lang/Integer;
+	public final fun getMaxContentLength ()Ljava/lang/Integer;
+	public final fun getMaxEventTags ()Ljava/lang/Integer;
+	public final fun getMaxFilters ()Ljava/lang/Integer;
+	public final fun getMaxLimit ()Ljava/lang/Integer;
+	public final fun getMaxMessageLength ()Ljava/lang/Integer;
+	public final fun getMaxSubidLength ()Ljava/lang/Integer;
+	public final fun getMaxSubscriptions ()Ljava/lang/Integer;
+	public final fun getMinPowDifficulty ()Ljava/lang/Integer;
+	public final fun getPaymentRequired ()Z
+	public final fun getRestrictedWrites ()Z
+	public final fun toNip11Limitation ()Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/VerifyAuthOnlyPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/VerifyEventsAndAuthPolicy {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/VerifyAuthOnlyPolicy;
+}
+
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/VerifyEventsAndAuthPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy {
+	public fun <init> (Z)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/AuthCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult$Accepted;
+	public synthetic fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult$Accepted;
+	public synthetic fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun acceptMessage (Ljava/lang/String;)Ljava/lang/String;
+	public fun acceptSubscription (Ljava/lang/String;I)Ljava/lang/String;
+	public fun acceptTransportIdentity (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun canSendToSession (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	public fun getFiltersOutgoingEvents ()Z
+	public fun onAuthenticated (Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
+	public fun plus (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/VerifyPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/VerifyEventsAndAuthPolicy {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/VerifyPolicy;
+}
+
+public abstract interface annotation class com/vitorpamplona/quartz/nip11RelayInfo/Nip11DslMarker : java/lang/annotation/Annotation {
+}
+
+public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder {
+	public fun <init> ()V
+	public final fun build ()Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;
+	public final fun countries ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun fees (Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun getBanner ()Ljava/lang/String;
+	public final fun getContact ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getIcon ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPaymentsUrl ()Ljava/lang/String;
+	public final fun getPostingPolicy ()Ljava/lang/String;
+	public final fun getPrivacyPolicy ()Ljava/lang/String;
+	public final fun getPubkey ()Ljava/lang/String;
+	public final fun getSelf ()Ljava/lang/String;
+	public final fun getSoftware ()Ljava/lang/String;
+	public final fun getTermsOfService ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public final fun grasps ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun languages ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun limitation (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun limitation (Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun nip50Features ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun retention (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public static synthetic fun retention$default (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun setBanner (Ljava/lang/String;)V
+	public final fun setContact (Ljava/lang/String;)V
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setIcon (Ljava/lang/String;)V
+	public final fun setId (Ljava/lang/String;)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setPaymentsUrl (Ljava/lang/String;)V
+	public final fun setPostingPolicy (Ljava/lang/String;)V
+	public final fun setPrivacyPolicy (Ljava/lang/String;)V
+	public final fun setPubkey (Ljava/lang/String;)V
+	public final fun setSelf (Ljava/lang/String;)V
+	public final fun setSoftware (Ljava/lang/String;)V
+	public final fun setTermsOfService (Ljava/lang/String;)V
+	public final fun setVersion (Ljava/lang/String;)V
+	public final fun subgroups (Z)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public static synthetic fun subgroups$default (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;ZILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun supports ([I)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun supports ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun supportsExtensions ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+	public final fun tags ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder {
+	public fun <init> ()V
+	public final fun admission (Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder;
+	public static synthetic fun admission$default (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder;
+	public final fun build ()Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;
+	public final fun publication (Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder;
+	public static synthetic fun publication$default (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder;
+	public final fun subscription (Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder;
+	public static synthetic fun subscription$default (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$FeesBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilder$LimitationBuilder {
+	public fun <init> ()V
+	public final fun build ()Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;
+	public final fun getAuthRequired ()Ljava/lang/Boolean;
+	public final fun getCreatedAtLowerLimit ()Ljava/lang/Integer;
+	public final fun getCreatedAtUpperLimit ()Ljava/lang/Integer;
+	public final fun getDefaultLimit ()Ljava/lang/Integer;
+	public final fun getMaxContentLength ()Ljava/lang/Integer;
+	public final fun getMaxEventTags ()Ljava/lang/Integer;
+	public final fun getMaxFilters ()Ljava/lang/Integer;
+	public final fun getMaxLimit ()Ljava/lang/Integer;
+	public final fun getMaxMessageLength ()Ljava/lang/Integer;
+	public final fun getMaxSubidLength ()Ljava/lang/Integer;
+	public final fun getMaxSubscriptions ()Ljava/lang/Integer;
+	public final fun getMinPowDifficulty ()Ljava/lang/Integer;
+	public final fun getMinPrefix ()Ljava/lang/Integer;
+	public final fun getPaymentRequired ()Ljava/lang/Boolean;
+	public final fun getRestrictedWrites ()Ljava/lang/Boolean;
+	public final fun setAuthRequired (Ljava/lang/Boolean;)V
+	public final fun setCreatedAtLowerLimit (Ljava/lang/Integer;)V
+	public final fun setCreatedAtUpperLimit (Ljava/lang/Integer;)V
+	public final fun setDefaultLimit (Ljava/lang/Integer;)V
+	public final fun setMaxContentLength (Ljava/lang/Integer;)V
+	public final fun setMaxEventTags (Ljava/lang/Integer;)V
+	public final fun setMaxFilters (Ljava/lang/Integer;)V
+	public final fun setMaxLimit (Ljava/lang/Integer;)V
+	public final fun setMaxMessageLength (Ljava/lang/Integer;)V
+	public final fun setMaxSubidLength (Ljava/lang/Integer;)V
+	public final fun setMaxSubscriptions (Ljava/lang/Integer;)V
+	public final fun setMinPowDifficulty (Ljava/lang/Integer;)V
+	public final fun setMinPrefix (Ljava/lang/Integer;)V
+	public final fun setPaymentRequired (Ljava/lang/Boolean;)V
+	public final fun setRestrictedWrites (Ljava/lang/Boolean;)V
+}
+
+public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformationBuilderKt {
+	public static final fun relayInformation (Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;
+}
+
+public final class com/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayHandler {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayHandler$Companion;
+	public static final field DEFAULT_MAX_QUEUED_FRAMES I
+	public static final field TOKEN_WINDOW_SECONDS J
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerBase;Lkotlin/jvm/functions/Function0;JIJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerBase;Lkotlin/jvm/functions/Function0;JIJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getMaxBodyBytes ()Ljava/lang/Long;
+	public final fun handle (Lcom/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayRequest;Lcom/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayResponse;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayHandler$Companion {
+	public final fun getDEFAULT_DEADLINE-UwyO8pc ()J
+	public final fun getDEFAULT_TAIL_GRACE-UwyO8pc ()J
+	public final fun notice (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayLines {
+	public abstract fun flush (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun line (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayReaderStalled : java/lang/Exception {
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayRequest {
+	public fun <init> (Ljava/lang/String;[BLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;[BLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAuthorization ()Ljava/lang/String;
+	public final fun getBody ()[B
+	public final fun getClientAddress ()Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayResponse {
+	public fun single (ILjava/lang/String;Ljava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun single (ILjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun stream (Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayResponse$DefaultImpls {
+	public static fun single (Lcom/vitorpamplona/quartz/nipFERelayOverHttp/HttpRelayResponse;ILjava/lang/String;Ljava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

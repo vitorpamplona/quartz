@@ -198,6 +198,32 @@ The other inversions in core:
 - **Publishing**: `publishToNostr` and `publishAllPublicationsToMagpieLocalRepository` run for
   every module (the release workflow calls the root tasks). Magpie resolves the whole
   `com.vitorpamplona.quartz` group, so consumers need no new configuration.
+  Each module is its own Magpie release event, so a release asks the bunker for 15 signatures
+  instead of one.
+
+### What the split turned up
+
+- **Smart casts**: Kotlin won't smart-cast a public property declared in another module (it
+  could change between compilations). 12 main-code sites (mostly `Filter.since`/`limit`/`kinds`
+  read in client, store and server) and 94 test sites (15 files) now read the property into a
+  local `val` or use `assertNotNull`/`assertIs`'s return value. External dependents already
+  compiled under this rule; behaviour is unchanged.
+- **Internals**: 156 declarations other modules or the umbrella's tests reached became
+  `@InternalQuartzApi` (`tools/modules/expose.py` from the compiler's "it is internal" errors,
+  then a review: it matches by name, and four hits were unrelated declarations of the same name,
+  put back). Nested classes and companions of an excluded class are not excluded by the dump
+  filter, so they carry the annotation too; two inline functions reach their class's state
+  through `@PublishedApi internal`.
+- **ABI**: the union of the 14 module dumps equals the old dump exactly (6,393 JVM classes,
+  6,478 Android classes, 47,095 klib declarations; `abi-union-check.py`). The umbrella has no
+  main code, so no dump. Linux can't build the iOS targets of a module with cinterops (nips):
+  its iOS-only declarations (ElectrumX) were copied into `nips.klib.api` from the old dump, and
+  `keepLocallyUnsupportedTargets` keeps them.
+- **Gradle**: nips' iOS cinterops are commonized, and the other native metadata jars read that
+  output without declaring it, which Gradle rejects once a second module compiles against nips;
+  nips' build script adds the dependency. `quartz/src/androidDeviceTest` needs OkHttp itself now.
+- **Tools**: `check.py`'s index read `*/src`, which after the move is only the umbrella's tests;
+  it reads `quartz/<module>/src` now and takes each file's module from where it lives.
 
 ## Measurements
 

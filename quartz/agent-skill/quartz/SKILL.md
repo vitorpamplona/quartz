@@ -15,7 +15,7 @@ The full guides live in the repo:
   running a relay on Quartz: event stores, policies, NIP-11 limits and documents.
 - [Client architecture](https://github.com/vitorpamplona/quartz/blob/main/quartz/README.md) —
   how to structure a feed-style app on top of it.
-- [One-shot relay operations](https://github.com/vitorpamplona/quartz/blob/main/quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md) —
+- [One-shot relay operations](https://github.com/vitorpamplona/quartz/blob/main/quartz/client/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md) —
   the catalog of `fetch*`, `count`, publish and negentropy helpers.
 
 Two references beside this file go deeper, read them when the task touches them:

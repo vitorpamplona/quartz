@@ -1,0 +1,2165 @@
+public final class com/vitorpamplona/quartz/kinds/CashuKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field Companion Lcom/vitorpamplona/quartz/kinds/CashuKindModule$Companion;
+	public fun <init> ()V
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun claimOrder (I)I
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun getSubjectKinds ()[I
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun subjects (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/hints/SubjectReferences;
+}
+
+public final class com/vitorpamplona/quartz/kinds/CashuKindModule$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/bdhke/Bdhke {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/bdhke/Bdhke;
+	public final fun blind ([B[B)[B
+	public final fun hashToCurveCompressed ([B)[B
+	public final fun randomScalar ()[B
+	public final fun randomSecret ()[B
+	public final fun sign ([B[B)[B
+	public final fun signFull ([B[B[B)Lkotlin/Triple;
+	public static synthetic fun signFull$default (Lcom/vitorpamplona/quartz/nip60Cashu/bdhke/Bdhke;[B[B[BILjava/lang/Object;)Lkotlin/Triple;
+	public final fun unblind ([B[B[B)[B
+	public final fun verify ([B[B[B)Z
+	public final fun verifyDleq ([B[B[B[B[B)Z
+	public final fun verifyDleqCarol ([B[B[B[B[B[B)Z
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/history/CashuSpendingHistoryEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/history/CashuSpendingHistoryEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun amount (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun cachedPrivateTags (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun destroyedReferences ()Ljava/util/List;
+	public final fun direction (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun eventHints ()Ljava/util/List;
+	public fun linkedEventIds ()Ljava/util/List;
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun nutzapSenders ()Ljava/util/List;
+	public fun pubKeyHints ()Ljava/util/List;
+	public final fun publicTokenReferences ()Ljava/util/List;
+	public final fun redeemedNutzaps ()Ljava/util/List;
+	public final fun redeemedReferences ()Ljava/util/List;
+	public final fun tokenReferences (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun unit (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/history/CashuSpendingHistoryEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection;JLjava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip60Cashu/history/CashuSpendingHistoryEvent$Companion;Lcom/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection;JLjava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection : java/lang/Enum {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection$Companion;
+	public static final field IN Lcom/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection;
+	public static final field OUT Lcom/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection$Companion {
+	public final fun fromCode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/history/SpendingDirection;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/history/TagArrayExtKt {
+	public static final fun spendingAmount ([[Ljava/lang/String;)Ljava/lang/Long;
+	public static final fun spendingDirectionCode ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun spendingUnit ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/history/TokenReference {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/history/TokenReference$Companion;
+	public static final field MARKER_CREATED Ljava/lang/String;
+	public static final field MARKER_DESTROYED Ljava/lang/String;
+	public static final field MARKER_REDEEMED Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/history/TokenReference;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/history/TokenReference;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/history/TokenReference;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEventId ()Ljava/lang/String;
+	public final fun getMarker ()Ljava/lang/String;
+	public final fun getRelay ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/history/TokenReference$Companion {
+	public final fun assemble (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parseFromTag ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/history/TokenReference;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/AmbiguousKeysetIdException : java/lang/IllegalArgumentException {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun getCandidates ()Ljava/util/List;
+	public final fun getKeysetId ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/AmountSplitKt {
+	public static final fun splitAmountIntoDenominations (J)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto$Companion;
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;)V
+	public synthetic fun <init> (JLjava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto;JLjava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()J
+	public final fun getCTick ()Ljava/lang/String;
+	public final fun getDleq ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/BlindSignatureDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto$Companion;
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto;JLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()J
+	public final fun getBTick ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/BlindedMessageDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintOperations {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintOperations$Companion;
+	public static final field MAX_CHECKSTATE_REQUEST_ITEMS I
+	public static final field MAX_RESTORE_REQUEST_ITEMS I
+	public fun <init> (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpClient;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpClient;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun activeKeyset (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun activeKeysetInputFeeFor (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun checkStates (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun dleqFailures (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun inputFeeFor (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun meltProofs (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto;Ljava/util/List;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun meltProofs$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintOperations;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto;Ljava/util/List;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun meltQuoteStatus (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun mintProofs (Ljava/lang/String;JLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun mintProofs$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintOperations;Ljava/lang/String;JLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun mintQuoteStatus (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun redeemNutzap (Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun redeemToken (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun requestMeltQuote (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun requestMintQuote (JLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun requestMintQuote$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintOperations;JLjava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun restorableKeysetIds (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun restorableKeysetIds$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintOperations;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun restore ([BLjava/lang/String;JIILjava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun restore$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintOperations;[BLjava/lang/String;JIILjava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun swap (Ljava/util/List;Ljava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun swap$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintOperations;Ljava/util/List;Ljava/lang/Long;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun swapToLocked (Ljava/util/List;Ljava/lang/String;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun verifyTokenDleq (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintOperations$Companion {
+	public final fun computeInputFee (ILjava/lang/Long;)J
+	public final fun computeInputFee (Ljava/util/List;Ljava/util/Map;)J
+	public final fun splitAmounts (J)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintUrlValidator {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintUrlValidator;
+	public final fun isPrivateHost (Ljava/lang/String;)Z
+	public final fun parseIpv4 (Ljava/lang/String;)Ljava/lang/Long;
+	public final fun parseIpv6 (Ljava/lang/String;)[B
+	public final fun validatedBaseUrl (Ljava/lang/String;Z)Ljava/lang/String;
+	public static synthetic fun validatedBaseUrl$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CashuMintUrlValidator;Ljava/lang/String;ZILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getYs ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStates ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateResponseDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getState ()Ljava/lang/String;
+	public final fun getWitness ()Ljava/lang/String;
+	public final fun getY ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRowDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/DerivedSecret {
+	public fun <init> (Ljava/lang/String;[B)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()[B
+	public final fun copy (Ljava/lang/String;[B)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DerivedSecret;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DerivedSecret;Ljava/lang/String;[BILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DerivedSecret;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlindingFactor ()[B
+	public final fun getSecretHex ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/DeterministicSecretFactory : com/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory {
+	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun derive (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretReservation;I)Ljava/util/List;
+	public fun nextSecret (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nextSecrets (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reserve (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getE ()Ljava/lang/String;
+	public final fun getR ()Ljava/lang/String;
+	public final fun getS ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeysets ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysResponseDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Long;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getInputFeePpk ()Ljava/lang/Long;
+	public final fun getKeys ()Ljava/util/Map;
+	public final fun getUnit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeysets ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetListResponseDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/Long;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActive ()Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getInputFeePpk ()Ljava/lang/Long;
+	public final fun getUnit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/KeysetSummaryDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInputs ()Ljava/util/List;
+	public final fun getOutputs ()Ljava/util/List;
+	public final fun getQuote ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Boolean;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChange ()Ljava/util/List;
+	public final fun getPaid ()Ljava/lang/Boolean;
+	public final fun getPayment_preimage ()Ljava/lang/String;
+	public final fun getQuote ()Ljava/lang/String;
+	public final fun getState ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11ResponseDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRequest ()Ljava/lang/String;
+	public final fun getUnit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/Long;Ljava/lang/Boolean;)V
+	public synthetic fun <init> (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/Long;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun component6 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;Ljava/lang/Long;Ljava/lang/Boolean;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/Long;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()J
+	public final fun getExpiry ()Ljava/lang/Long;
+	public final fun getFeeReserve ()J
+	public final fun getPaid ()Ljava/lang/Boolean;
+	public final fun getQuote ()Ljava/lang/String;
+	public final fun getState ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11ResponseDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MeltResult {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltResult;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltResult;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChangeProofs ()Ljava/util/List;
+	public final fun getKeysetId ()Ljava/lang/String;
+	public final fun getPreimage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOutputs ()Ljava/util/List;
+	public final fun getQuote ()Ljava/lang/String;
+	public final fun getSignature ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSignatures ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11ResponseDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInfo ()Ljava/lang/String;
+	public final fun getMethod ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintContactDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/Integer;
+	public final fun getDetail ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintErrorDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpClient {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpClient$Companion;
+	public fun <init> (Ljava/lang/String;ZLcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpTransport;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpTransport;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun activeKeysets (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun checkState (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/CheckStateRequestDto;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun info (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun info$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpClient;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun keysetById (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun keysets (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun meltBolt11 (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltBolt11RequestDto;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun meltQuoteBolt11 (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MeltQuoteBolt11RequestDto;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun meltQuoteBolt11Status (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun mintBolt11 (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintBolt11RequestDto;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun mintQuoteBolt11 (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun mintQuoteBolt11Status (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun restore (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun swap (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpClient$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpException : java/lang/RuntimeException {
+	public fun <init> (ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;)V
+	public final fun getCode ()Ljava/lang/Integer;
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getHttpStatus ()I
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpResponse {
+	public fun <init> (ILjava/lang/String;)V
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getStatus ()I
+	public final fun isSuccessful ()Z
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpTransport {
+	public abstract fun get (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun postJson (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContact ()Ljava/util/List;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getDescriptionLong ()Ljava/lang/String;
+	public final fun getIconUrl ()Ljava/lang/String;
+	public final fun getMotd ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPubkey ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintInfoDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintProtocolException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto$Companion;
+	public fun <init> (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()J
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getPubkey ()Ljava/lang/String;
+	public final fun getUnit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11RequestDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Boolean;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun component5 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Boolean;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpiry ()Ljava/lang/Long;
+	public final fun getPaid ()Ljava/lang/Boolean;
+	public final fun getQuote ()Ljava/lang/String;
+	public final fun getRequest ()Ljava/lang/String;
+	public final fun getState ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isSettled ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteSignature {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteSignature;
+	public final fun buildSigningPayload (Ljava/lang/String;Ljava/util/List;)[B
+	public final fun sign (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintQuoteBolt11ResponseDto;Ljava/util/List;[B)Ljava/lang/String;
+	public final fun sign (Ljava/lang/String;Ljava/util/List;[B)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintUrlException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/MintedProofs {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintedProofs;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintedProofs;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintedProofs;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeysetId ()Ljava/lang/String;
+	public final fun getProofs ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun toTokenContent (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/token/TokenContent;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/OkHttpMintTransport : com/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpTransport {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/OkHttpMintTransport$Companion;
+	public fun <init> (Lkotlin/jvm/functions/Function1;)V
+	public fun get (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun postJson (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/OkHttpMintTransport$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/OkHttpMintTransportKt {
+	public static final fun MintHttpClient (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpClient;
+	public static synthetic fun MintHttpClient$default (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/MintHttpClient;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto$Companion;
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()J
+	public final fun getC ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getSecret ()Ljava/lang/String;
+	public final fun getWitness ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ProofDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState : java/lang/Enum {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState$Companion;
+	public static final field PENDING Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState;
+	public static final field SPENT Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState;
+	public static final field UNKNOWN Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState;
+	public static final field UNSPENT Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState$Companion {
+	public final fun fromWire (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ProofState;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/RandomSecretFactory : com/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RandomSecretFactory;
+	public fun derive (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretReservation;I)Ljava/util/List;
+	public fun nextSecret (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nextSecrets (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reserve (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/RecoveredProof {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuProof;J)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuProof;
+	public final fun component2 ()J
+	public final fun copy (Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuProof;J)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RecoveredProof;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RecoveredProof;Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuProof;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RecoveredProof;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCounter ()J
+	public final fun getProof ()Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuProof;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOutputs ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreRequestDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto$Companion;
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOutputs ()Ljava/util/List;
+	public final fun getSignatures ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResponseDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResult {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;J)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;Ljava/util/List;J)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResult;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResult;Ljava/lang/String;Ljava/util/List;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/RestoreResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeysetId ()Ljava/lang/String;
+	public final fun getNextCounterAfterScan ()J
+	public final fun getProofs ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory {
+	public abstract fun derive (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretReservation;I)Ljava/util/List;
+	public fun nextSecret (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nextSecrets (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun reserve (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory$DefaultImpls {
+	public static fun nextSecret (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun nextSecrets (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretFactory;Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/SecretReservation {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Long;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Long;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretReservation;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretReservation;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SecretReservation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFirstCounter ()Ljava/lang/Long;
+	public final fun getKeysetId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/SwapFeeExceedsInputsException : java/lang/IllegalArgumentException {
+	public fun <init> (JJ)V
+	public final fun getFee ()J
+	public final fun getInputTotal ()J
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto$Companion;
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInputs ()Ljava/util/List;
+	public final fun getOutputs ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/SwapRequestDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSignatures ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResponseDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResult {
+	public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/util/List;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResult;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResult;Ljava/util/List;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/SwapResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeep ()Ljava/util/List;
+	public final fun getKeysetId ()Ljava/lang/String;
+	public final fun getSend ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/NutSeventeenKinds {
+	public static final field BOLT11_MELT_QUOTE Ljava/lang/String;
+	public static final field BOLT11_MINT_QUOTE Ljava/lang/String;
+	public static final field BOLT12_MELT_QUOTE Ljava/lang/String;
+	public static final field BOLT12_MINT_QUOTE Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/NutSeventeenKinds;
+	public static final field PROOF_STATE Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getState ()Ljava/lang/String;
+	public final fun getWitness ()Ljava/lang/String;
+	public final fun getY ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/ProofStateNotificationDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError$Companion;
+	public fun <init> (ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+	public synthetic fun <init> (ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()I
+	public final fun getData ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getJsonrpc ()Ljava/lang/String;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getParams ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotification$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPayload ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getSubId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsNotificationParams$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;J)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;
+	public final fun component4 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;J)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public final fun getJsonrpc ()Ljava/lang/String;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getParams ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequest$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFilters ()Ljava/util/List;
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getSubId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsRequestParams$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;J)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component3 ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;
+	public final fun component4 ()J
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;J)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsError;
+	public final fun getId ()J
+	public final fun getJsonrpc ()Ljava/lang/String;
+	public final fun getResult ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/mintApi/ws/WsResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK;
+	public final fun lockedSecret (Ljava/lang/String;)Ljava/lang/String;
+	public final fun parseSecret (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk;
+	public final fun signWitness (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNonceHex ()Ljava/lang/String;
+	public final fun getPubKeyHex ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/p2pk/P2PK$ParsedP2pk$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/p2pk/P2PKRedeemKt {
+	public static final fun anyP2pkLocked (Ljava/util/List;)Z
+	public static final fun firstUnsignableP2pkLock (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public static final fun signP2pkWitnesses (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/p2pk/P2PKUnredeemableException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getLockPubKeyHex ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Companion;
+	public static final field KIND I
+	public static final field TWO_WEEKS_SECONDS J
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun decrypt (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun mint ()Ljava/lang/String;
+	public final fun quoteId (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun signingPrivkey (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;JJLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;JJLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getP2pkPriv ()Ljava/lang/String;
+	public final fun getQuoteId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/quote/CashuMintQuoteEvent$Decrypted$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/quote/TagArrayExtKt {
+	public static final fun mint ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/seed/CashuDeterministic {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/seed/CashuDeterministic;
+	public final fun blindingFactor ([BLjava/lang/String;J)[B
+	public final fun deriveWalletSeed ([B)[B
+	public final fun keysetIdToInt (Ljava/lang/String;)J
+	public final fun secretAsAscii ([BLjava/lang/String;J)[B
+	public final fun secretBytes ([BLjava/lang/String;J)[B
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/CashuMintTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/tags/CashuMintTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/CashuMintTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/SpendingAmountTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/tags/SpendingAmountTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/SpendingAmountTag$Companion {
+	public final fun assemble (J)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/SpendingDirectionTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/tags/SpendingDirectionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/SpendingDirectionTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/SpendingUnitTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/tags/SpendingUnitTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/SpendingUnitTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/WalletPrivkeyTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/tags/WalletPrivkeyTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/tags/WalletPrivkeyTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/CashuProof {
+	public fun <init> (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;)V
+	public synthetic fun <init> (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;
+	public final fun copy (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;)Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuProof;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuProof;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuProof;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()J
+	public final fun getC ()Ljava/lang/String;
+	public final fun getDleq ()Lcom/vitorpamplona/quartz/nip60Cashu/mintApi/DleqProofDto;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getSecret ()Ljava/lang/String;
+	public final fun getWitness ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/CashuToken {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuToken;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuToken;Ljava/lang/String;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuToken;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMemo ()Ljava/lang/String;
+	public final fun getMint ()Ljava/lang/String;
+	public final fun getProofs ()Ljava/util/List;
+	public final fun getToken ()Ljava/lang/String;
+	public final fun getTotalAmount ()J
+	public final fun getUnit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/CashuTokenB64Parser {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuTokenB64Parser;
+	public final fun getCashuAPrefix ()Lcom/vitorpamplona/quartz/utils/DualCase;
+	public final fun getCashuBPrefix ()Lcom/vitorpamplona/quartz/utils/DualCase;
+	public final fun parse (Ljava/lang/String;)Ljava/util/List;
+	public final fun parseCashuA (Ljava/lang/String;)Ljava/util/List;
+	public final fun parseCashuB (Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/CashuTokenEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuTokenEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun tokenContent (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/CashuTokenEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip60Cashu/token/TokenContent;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuTokenEvent$Companion;Lcom/vitorpamplona/quartz/nip60Cashu/token/TokenContent;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/TokenContent {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip60Cashu/token/TokenContent;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip60Cashu/token/TokenContent;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip60Cashu/token/TokenContent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDel ()Ljava/util/List;
+	public final fun getMint ()Ljava/lang/String;
+	public final fun getProofs ()Ljava/util/List;
+	public final fun getUnit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun totalAmount ()J
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/TokenContentParser {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/token/TokenContentParser;
+	public final fun fromJson (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip60Cashu/token/TokenContent;
+	public final fun toJson (Lcom/vitorpamplona/quartz/nip60Cashu/token/TokenContent;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof$Companion;
+	public fun <init> ([B[B[B)V
+	public final fun getE ()[B
+	public final fun getR ()[B
+	public final fun getS ()[B
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/V4Encoder {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Encoder;
+	public final fun encode (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun encode$default (Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Encoder;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/V4Proof {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Proof$Companion;
+	public fun <init> (ILjava/lang/String;[BLcom/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof;Ljava/lang/String;)V
+	public synthetic fun <init> (ILjava/lang/String;[BLcom/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getA ()I
+	public final fun getC ()[B
+	public final fun getD ()Lcom/vitorpamplona/quartz/nip60Cashu/token/V4DleqProof;
+	public final fun getS ()Ljava/lang/String;
+	public final fun getW ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/token/V4Proof$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Proof$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Proof;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Proof;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/V4Proof$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/V4T {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/token/V4T$Companion;
+	public fun <init> ([B[Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Proof;)V
+	public final fun getI ()[B
+	public final fun getP ()[Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Proof;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/token/V4T$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/token/V4T$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/token/V4T;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/token/V4T;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/V4T$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/V4Token {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Token$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[Lcom/vitorpamplona/quartz/nip60Cashu/token/V4T;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[Lcom/vitorpamplona/quartz/nip60Cashu/token/V4T;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getD ()Ljava/lang/String;
+	public final fun getM ()Ljava/lang/String;
+	public final fun getT ()[Lcom/vitorpamplona/quartz/nip60Cashu/token/V4T;
+	public final fun getU ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip60Cashu/token/V4Token$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Token$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Token;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip60Cashu/token/V4Token;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/token/V4Token$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/wallet/CashuWalletDiff : com/vitorpamplona/quartz/nip01Core/diff/EventDiff {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/diff/ContentChange;)V
+	public final fun getWallet ()Lcom/vitorpamplona/quartz/nip01Core/diff/ContentChange;
+	public fun removesData ()Z
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/wallet/CashuWalletEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip01Core/diff/DiffableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip60Cashu/wallet/CashuWalletEvent$Companion;
+	public static final field FIXED_D_TAG Ljava/lang/String;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun cachedPrivateTags (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/diff/EventDiff;
+	public fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip60Cashu/wallet/CashuWalletDiff;
+	public final fun mints (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun privkey (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/wallet/CashuWalletEvent$Companion {
+	public final fun build (Ljava/util/List;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip60Cashu/wallet/CashuWalletEvent$Companion;Ljava/util/List;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun createAddress (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/wallet/TagArrayExtKt {
+	public static final fun privkey ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun walletMints ([[Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/NutzapInfoDiff : com/vitorpamplona/quartz/nip01Core/diff/EventDiff {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;Lcom/vitorpamplona/quartz/nip01Core/diff/ValueChange;)V
+	public final fun getMints ()Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;
+	public final fun getP2pkPubkey ()Lcom/vitorpamplona/quartz/nip01Core/diff/ValueChange;
+	public final fun getRelays ()Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;
+	public fun removesData ()Z
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/NutzapInfoEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip01Core/diff/DiffableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip61Nutzaps/info/NutzapInfoEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/diff/EventDiff;
+	public fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip61Nutzaps/info/NutzapInfoDiff;
+	public final fun mints ()Ljava/util/List;
+	public final fun p2pkPubkey ()Ljava/lang/String;
+	public final fun relays ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/NutzapInfoEvent$Companion {
+	public final fun build (Ljava/util/List;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip61Nutzaps/info/NutzapInfoEvent$Companion;Ljava/util/List;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildEmpty (JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildEmpty$default (Lcom/vitorpamplona/quartz/nip61Nutzaps/info/NutzapInfoEvent$Companion;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun createAddress (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/TagArrayBuilderExtKt {
+	public static final fun mints (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun p2pkPubkey (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun relays (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/TagArrayExtKt {
+	public static final fun mints ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun p2pkPubkey ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun relays ([[Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapMintTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapMintTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun getMintUrl ()Ljava/lang/String;
+	public final fun getUnits ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapMintTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapMintTag;)[Ljava/lang/String;
+	public final fun assemble (Ljava/lang/String;Ljava/util/List;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapMintTag;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapPubkeyTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapPubkeyTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapPubkeyTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapRelayTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapRelayTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/info/tags/NutzapRelayTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/NutzapEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip61Nutzaps/nutzap/NutzapEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun eventHints ()Ljava/util/List;
+	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
+	public fun indexableContent ()Ljava/lang/String;
+	public fun indexableSeparator ()Ljava/lang/String;
+	public fun linkedEventIds ()Ljava/util/List;
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun mintUrl ()Ljava/lang/String;
+	public final fun proofs ()Ljava/util/List;
+	public fun pubKeyHints ()Ljava/util/List;
+	public final fun recipient ()Ljava/lang/String;
+	public final fun unit ()Ljava/lang/String;
+	public final fun zappedEventId ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/NutzapEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip61Nutzaps/nutzap/NutzapEvent$Companion;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildToUser (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildToUser$default (Lcom/vitorpamplona/quartz/nip61Nutzaps/nutzap/NutzapEvent$Companion;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/NutzapEventExtKt {
+	public static final fun claimedSatsTotal (Lcom/vitorpamplona/quartz/nip61Nutzaps/nutzap/NutzapEvent;)J
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/TagArrayBuilderExtKt {
+	public static final fun mintUrl (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun proofs (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun recipient (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun unit (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun zappedEvent (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun zappedEventKind (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/TagArrayExtKt {
+	public static final fun mintUrl ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun proofs ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun unit ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/tags/MintUrlTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip61Nutzaps/nutzap/tags/MintUrlTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/tags/MintUrlTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/tags/ProofTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip61Nutzaps/nutzap/tags/ProofTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/tags/ProofTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/tags/UnitTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip61Nutzaps/nutzap/tags/UnitTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/nutzap/tags/UnitTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/redemption/NutzapRedemptionEventKt {
+	public static final fun build (Lcom/vitorpamplona/quartz/nip60Cashu/history/CashuSpendingHistoryEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip60Cashu/history/CashuSpendingHistoryEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static final fun buildNutzapRedemption (Lcom/vitorpamplona/quartz/nip60Cashu/history/CashuSpendingHistoryEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildNutzapRedemption$default (Lcom/vitorpamplona/quartz/nip60Cashu/history/CashuSpendingHistoryEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/redemption/TagArrayBuilderExtKt {
+	public static final fun notifySender (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun redeemedNutzap (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/redemption/TagArrayExtKt {
+	public static final fun redeemedNutzaps ([[Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip61Nutzaps/token/TokenEventKt {
+	public static final fun build (Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuTokenEvent$Companion;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuTokenEvent$Companion;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/MintUrlTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/MintUrlTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/MintUrlTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/NetworkTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/NetworkTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/NetworkTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/NetworkType : java/lang/Enum {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType$Companion;
+	public static final field MAINNET Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+	public static final field REGTEST Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+	public static final field SIGNET Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+	public static final field TESTNET Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/NetworkType$Companion {
+	public final fun fromCode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/cashu/CashuMintEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/cashu/CashuMintEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun mintUrl ()Ljava/lang/String;
+	public final fun network ()Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+	public final fun nuts ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/cashu/CashuMintEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip87Ecash/cashu/CashuMintEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/cashu/TagArrayBuilderExtKt {
+	public static final fun dTag (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun mintUrl (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun network (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun nuts (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/cashu/TagArrayExtKt {
+	public static final fun dTag ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun mintUrl ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun network ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+	public static final fun nuts ([[Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/cashu/tags/NutsTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/cashu/tags/NutsTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/cashu/tags/NutsTag$Companion {
+	public final fun assemble (Ljava/util/List;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/fedimint/FedimintEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/fedimint/FedimintEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun inviteCodes ()Ljava/util/List;
+	public final fun modules ()Ljava/util/List;
+	public final fun network ()Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/fedimint/FedimintEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip87Ecash/fedimint/FedimintEvent$Companion;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/fedimint/TagArrayBuilderExtKt {
+	public static final fun dTag (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun inviteCodes (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun modules (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun network (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/fedimint/TagArrayExtKt {
+	public static final fun dTag ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun inviteCodes ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun modules ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun network ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/fedimint/tags/ModulesTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/fedimint/tags/ModulesTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/fedimint/tags/ModulesTag$Companion {
+	public final fun assemble (Ljava/util/List;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/recommendation/MintRecommendationEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/recommendation/MintRecommendationEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun addressHints ()Ljava/util/List;
+	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
+	public fun indexableContent ()Ljava/lang/String;
+	public fun indexableSeparator ()Ljava/lang/String;
+	public final fun isCashuRecommendation ()Z
+	public final fun isFedimintRecommendation ()Z
+	public fun linkedAddressIds ()Ljava/util/List;
+	public final fun mintEventAddresses ()Ljava/util/List;
+	public final fun mintEventKind ()Ljava/lang/Integer;
+	public final fun mintUrls ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/recommendation/MintRecommendationEvent$Companion {
+	public final fun build (Ljava/lang/String;ILjava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip87Ecash/recommendation/MintRecommendationEvent$Companion;Ljava/lang/String;ILjava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun isMintRecommendation ([[Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/recommendation/TagArrayBuilderExtKt {
+	public static final fun aTag (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static synthetic fun aTag$default (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun dTag (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun kTag (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun mintUrl (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/recommendation/TagArrayExtKt {
+	public static final fun dTag ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun mintEventAddresses ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun mintEventKind ([[Ljava/lang/String;)Ljava/lang/Integer;
+	public static final fun mintUrls ([[Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/recommendation/UnrecognizedKind38000Event : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/core/UnrecognizedShape {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/recommendation/tags/MintKindTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/recommendation/tags/MintKindTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip87Ecash/recommendation/tags/MintKindTag$Companion {
+	public final fun assemble (I)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+

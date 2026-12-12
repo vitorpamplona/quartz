@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Checks that splitting Quartz into modules removed nothing from its public API.
+
+Compares the single-artifact ABI dump at a git ref (quartz/api/ before the split) with the union
+of every module's dump in the working tree (quartz/*/api/). Each class in the old JVM and Android
+dumps must still exist, in exactly one module, with every member it had; each declaration line of
+the old klib dump must appear in some module's klib dump. A class may gain members and supertypes
+(a minor release); a missing class or member is a break for compiled dependents.
+
+Usage: tools/modules/abi-union-check.py [<git-ref>]   (default: origin/main, the last release's tree)
+"""
+import glob
+import os
+import re
+import subprocess
+import sys
+
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+REF = sys.argv[1] if len(sys.argv) > 1 else 'origin/main'
+
+
+def old(path):
+    return subprocess.run(['git', 'show', f'{REF}:{path}'], cwd=REPO, check=True, capture_output=True, text=True).stdout
+
+
+def classes(text):
+    """class name -> (supertypes, member lines) from a JVM .api dump."""
+    out = {}
+    for block in re.split(r'\n\n+', text.strip()):
+        lines = block.strip().split('\n')
+        m = re.match(r'^(.*?)(?:class|interface) (\S+)(?: : (.*?))? \{$', lines[0])
+        if not m:
+            continue
+        supers = set(s.strip() for s in (m.group(3) or '').split(',') if s.strip())
+        out[m.group(2)] = (supers, set(l.strip() for l in lines[1:-1]))
+    return out
+
+
+def check_jvm(kind):
+    before = classes(old(f'quartz/api/{kind}/quartz.api'))
+    after = {}
+    owner = {}
+    for path in sorted(glob.glob(os.path.join(REPO, 'quartz', '*', 'api', kind, '*.api'))):
+        module = path.split(os.sep)[-4]
+        for name, value in classes(open(path).read()).items():
+            if name in after:
+                print(f'{kind}: {name} is in both {owner[name]} and {module}')
+                return 1
+            after[name] = value
+            owner[name] = module
+    problems = 0
+    for name, (supers, members) in before.items():
+        if name not in after:
+            print(f'{kind}: class {name} is gone')
+            problems += 1
+            continue
+        new_supers, new_members = after[name]
+        for s in sorted(supers - new_supers):
+            # A supertype may be replaced by a subtype of it (WebSocketListener by
+            # UnguardedWebSocketListener): the old one still holds through the new.
+            if not any(s in after.get(n, (set(), set()))[0] for n in new_supers):
+                print(f'{kind}: {name} lost supertype {s}')
+                problems += 1
+        for member in sorted(members - new_members):
+            print(f'{kind}: {name} lost {member}')
+            problems += 1
+    print(f'{kind}: {len(before)} classes before, {len(after)} after, in {len(set(owner.values()))} modules; {problems} problems')
+    return problems
+
+
+def check_klib():
+    def decls(text):
+        return set(
+            l.strip() for l in text.split('\n')
+            if l.strip() and not l.startswith('//') and not l.strip().startswith('// ') and l.strip() not in ('}', '{')
+        )
+    before = decls(old('quartz/api/quartz.klib.api'))
+    after = set()
+    for path in glob.glob(os.path.join(REPO, 'quartz', '*', 'api', '*.klib.api')):
+        after |= decls(open(path).read())
+    # A class header line changes when the class gains a supertype; judge those by the JVM dumps.
+    missing = sorted(l for l in before - after if not re.match(r'^(?:\w+ )*(?:class|interface|object) ', l))
+    for l in missing[:50]:
+        print(f'klib: lost {l}')
+    print(f'klib: {len(before)} declarations before, {len(after)} after; {len(missing)} missing')
+    return len(missing)
+
+
+sys.exit(1 if check_jvm('jvm') + check_jvm('android') + check_klib() else 0)

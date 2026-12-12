@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Symbol index of every Kotlin file under */src: top-level names per file, and the files each file references (imports, plus same-package names). Used by check.py."""
+"""Symbol index of every Kotlin file under quartz/src and quartz/<module>/src: top-level names per file, and the files each file references (imports, plus same-package names). Used by check.py."""
 # symbol index: (pkg, name) -> files ; per file: referenced (pkg,name) via imports + same-package word refs
 import os,re,json,collections
 import sys, glob; REPO=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')); P='com.vitorpamplona.quartz.'
 decl_re=re.compile(r'^(?:@\S+\s+)*(?:(?:public|internal|private|protected|expect|actual|data|sealed|abstract|open|enum|value|inline|annotation|fun|const|operator|infix|tailrec|suspend|override|external)\s+)*(?:class|object|interface|fun|val|var|typealias)\s+(?:<[^>]*>\s*)?(?:[\w<>?,. ]+\.)?`?(\w+)`?',re.M)
 files={}
-for root in sorted(glob.glob(os.path.join(REPO,'*','src'))):
+for root in sorted(glob.glob(os.path.join(REPO,'quartz','src'))+glob.glob(os.path.join(REPO,'quartz','*','src'))):
   for dp,_,fs in os.walk(root):
     for f in fs:
         if not f.endswith('.kt'): continue
@@ -20,7 +20,7 @@ for root in sorted(glob.glob(os.path.join(REPO,'*','src'))):
             if line[:1].isspace() or not line: continue
             mm=decl_re.match(line)
             if mm and not line.startswith('private '): names.add(mm.group(1))
-        files[rel]={'pkg':pkg,'ss':rel.split('/')[2],'names':sorted(names),'lines':src.count('\n')}
+        files[rel]={'pkg':pkg,'ss':rel.split('/src/',1)[1].split('/')[0],'names':sorted(names),'lines':src.count('\n')}
 idx=collections.defaultdict(list)
 for rel,f in files.items():
     for n in f['names']: idx[f['pkg']+'.'+n].append(rel)

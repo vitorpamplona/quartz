@@ -3,7 +3,8 @@
 
 set -e
 
-QUARTZ_PATH="${QUARTZ_PATH:-./quartz/src/commonMain/kotlin/com/vitorpamplona/quartz}"
+# Every module's sources (quartz/<module>/src/<sourceSet>/kotlin/...): one package can span modules.
+QUARTZ_PATH="${QUARTZ_PATH:-./quartz}"
 
 if [ $# -eq 0 ]; then
     echo "Usage: $0 <nip-number|search-term>"
@@ -32,7 +33,7 @@ if [[ "$SEARCH_TERM" =~ ^[0-9]+$ || "$SEARCH_TERM" =~ ^[0-9A-Fa-f]{2}$ ]]; then
     echo ""
 
     # Find directories matching nip##*
-    find "$QUARTZ_PATH" -type d -iname "nip${NIP_NUM}*" | while read -r dir; do
+    find "$QUARTZ_PATH" -path "*/build" -prune -o -path "*/src/*Main/kotlin/*" -type d -iname "nip${NIP_NUM}*" -print | while read -r dir; do
         echo "📁 $(basename "$dir")/"
         find "$dir" -name "*.kt" -type f | while read -r file; do
             rel_path="${file#$QUARTZ_PATH/}"
@@ -46,7 +47,7 @@ else
     echo "================================================"
     echo ""
 
-    find "$QUARTZ_PATH" -type d -name "nip*" | while read -r dir; do
+    find "$QUARTZ_PATH" -path "*/build" -prune -o -path "*/src/*Main/kotlin/*" -type d -name "nip*" -print | while read -r dir; do
         if grep -r -l -i "$SEARCH_TERM" "$dir" --include="*.kt" 2>/dev/null | head -1 > /dev/null; then
             echo "📁 $(basename "$dir")/"
             grep -r -l -i "$SEARCH_TERM" "$dir" --include="*.kt" 2>/dev/null | while read -r file; do

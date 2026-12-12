@@ -717,8 +717,13 @@ coroutine — keep them cheap and non-blocking.
 
 ## Key Source Files
 
+The relay server is the `quartz-server` module; it builds on `quartz-store` (the event store) and
+`quartz-core` (commands, filters, search parsing). Each path below is under
+`quartz/<module>/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/`: `relay/server/` in
+`server`, `store/` in `store`, `relay/commands/`, `relay/filters/` and `nip50Search/` in `core`.
+
 ```
-quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/
+nip01Core/
 ├── relay/server/                  # engine + entry points
 │   ├── RelayServerBase.kt      # Shared engine (connect/serve/policy/registry)
 │   ├── NostrServer.kt          # Storage-backed engine (IEventStore)

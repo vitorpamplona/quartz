@@ -1,6 +1,6 @@
 # EventFactory and registering a new kind
 
-`quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/EventFactory.kt` turns a
+`quartz/core/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/EventFactory.kt` turns a
 parsed `(id, pubKey, createdAt, kind, tags, content, sig)` into the typed `Event`
 subclass. Callers normally reach it through `Event.fromJson(...)` or the relay message
 parser.

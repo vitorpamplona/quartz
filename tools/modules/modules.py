@@ -74,9 +74,15 @@ RULES += [
   ('kinds/BuzzKindModuleHook','buzz'), ('kinds/ConcordKindModuleHook','concord'), ('kinds/MarmotKindModuleHook','marmot'),
   ('kinds/ContextVmKindModuleHook','contextvm'), ('kinds/OpenAgentsKindModuleHook','openagents'), ('kinds/ExperimentalKindModuleHook','experimental'),
   ('nip68Picture/PictureMeta.kt','core'),
+  # OkHttp stays out of core: its guard and NIP-11 fetcher are the client's
+  ('utils/okhttp/','client'), ('utils/okhttp/NonPublicAddressException.kt','core'), ('nip11RelayInfo/OkHttpNip11Fetcher.kt','client'),
   ('','nips'),
 ]
 def module_of(rel):
+    # Where the file lives decides, once it has moved into quartz/<module>/src; RULES place the
+    # files still in quartz/src (the split's input, and the umbrella's tests).
+    parts=rel.split('/')
+    if len(parts)>3 and parts[0]=='quartz' and parts[2]=='src' and parts[1] in DEPS: return parts[1]
     path=rel.split('/kotlin/com/vitorpamplona/quartz/',1)[1]
     best=None
     for pre,m in RULES:

@@ -84,9 +84,9 @@ class ControlEditionTest {
         assertEquals(author, ed.author)
         assertEquals(rumor.id, ed.rumorId)
         assertContentEquals(EditionHash.hash(eid, 4, prev, content), ed.hash)
-        assertNotNull(ed.authorityCitation)
-        assertContentEquals(grantId, ed.authorityCitation.grantId)
-        assertEquals(2, ed.authorityCitation.grantVersion)
+        val authorityCitation = assertNotNull(ed.authorityCitation)
+        assertContentEquals(grantId, authorityCitation.grantId)
+        assertEquals(2, authorityCitation.grantVersion)
     }
 
     @Test

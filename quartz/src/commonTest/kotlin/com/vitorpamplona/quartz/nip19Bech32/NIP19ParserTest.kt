@@ -32,9 +32,9 @@ import com.vitorpamplona.quartz.nip19Bech32.entities.NProfile
 import com.vitorpamplona.quartz.nip19Bech32.entities.NPub
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class NIP19ParserTest {
     @Test()
@@ -56,10 +56,10 @@ class NIP19ParserTest {
         val actual =
             Nip19Parser.uriToRoute("nostr:npub1hv7k2s755n697sptva8vkh9jz40lzfzklnwj6ekewfmxp5crwdjs27007y")
 
-        assertTrue(actual?.entity is NPub)
+        val entity = assertIs<NPub>(actual?.entity)
         assertEquals(
             "bb3d6543d4a4f45f402b674ecb5cb2155ff12456fcdd2d66d9727660d3037365",
-            actual.entity.hex,
+            entity.hex,
         )
     }
 
@@ -108,33 +108,33 @@ class NIP19ParserTest {
         val actual = Nip19Parser.uriToRoute("nostr:nprofile1qqsyvrp9u6p0mfur9dfdru3d853tx9mdjuhkphxuxgfwmryja7zsvhqpzamhxue69uhhv6t5daezumn0wd68yvfwvdhk6tcpz9mhxue69uhkummnw3ezuamfdejj7qgwwaehxw309ahx7uewd3hkctcscpyug")
 
         assertNotNull(actual)
-        assertTrue(actual.entity is NProfile)
-        assertEquals("460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c", actual.entity.hex)
-        assertEquals(NormalizedRelayUrl("wss://vitor.nostr1.com/"), actual.entity.relay.first())
+        val entity = assertIs<NProfile>(actual.entity)
+        assertEquals("460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c", entity.hex)
+        assertEquals(NormalizedRelayUrl("wss://vitor.nostr1.com/"), entity.relay.first())
     }
 
     @Test()
     fun uri_to_route_complete_nprofile() {
         val actual = Nip19Parser.uriToRoute("nostr:nprofile1qy2hwumn8ghj7un9d3shjtnyv9kh2uewd9hj7qgwwaehxw309ahx7uewd3hkctcpr9mhxue69uhhyetvv9ujuumwdae8gtnnda3kjctv9uqzq9thu3vem5gvsc6f3l3uyz7c92h6lq56t9wws0zulzkrgc6nrvym5jfztf")
 
-        assertTrue(actual?.entity is NProfile)
-        assertEquals("1577e4599dd10c863498fe3c20bd82aafaf829a595ce83c5cf8ac3463531b09b", actual.entity.hex)
+        val entity = assertIs<NProfile>(actual?.entity)
+        assertEquals("1577e4599dd10c863498fe3c20bd82aafaf829a595ce83c5cf8ac3463531b09b", entity.hex)
     }
 
     @Test()
     fun uri_to_route_complete_nevent() {
         val actual = Nip19Parser.uriToRoute("nostr:nevent1qy2hwumn8ghj7un9d3shjtnyv9kh2uewd9hj7qgwwaehxw309ahx7uewd3hkctcpr9mhxue69uhhyetvv9ujuumwdae8gtnnda3kjctv9uq36amnwvaz7tmjv4kxz7fwvd5xjcmpvahhqmr9vfejucm0d5hsz9mhwden5te0wfjkccte9ec8y6tdv9kzumn9wshsz8thwden5te0dehhxarj9ekh2arfdeuhwctvd3jhgtnrdakj7qg3waehxw309ucngvpwvcmh5tnfduhszythwden5te0dehhxarj9emkjmn99uq3jamnwvaz7tmhv4kxxmmdv5hxummnw3ezuamfdejj7qpqvsup5xk3e2quedxjvn2gjppc0lqny5dmnr2ypc9tftwmdxta0yjqrd6n50")
 
-        assertTrue(actual?.entity is NEvent)
-        assertEquals("64381a1ad1ca81ccb4d264d48904387fc13251bb98d440e0ab4addb6997d7924", actual.entity.hex)
+        val entity = assertIs<NEvent>(actual?.entity)
+        assertEquals("64381a1ad1ca81ccb4d264d48904387fc13251bb98d440e0ab4addb6997d7924", entity.hex)
     }
 
     @Test()
     fun uri_to_route_complete_naddr() {
         val actual = Nip19Parser.uriToRoute("nostr:naddr1qqyxzmt9w358jum5qyt8wumn8ghj7un9d3shjtnwdaehgu3wvfskueqzypd7v3r24z33cydnk3fmlrd0exe5dlej3506zxs05q4puerp765mzqcyqqq8scsq6mk7u")
 
-        assertTrue(actual?.entity is NAddress)
-        assertEquals("30818:5be6446aa8a31c11b3b453bf8dafc9b346ff328d1fa11a0fa02a1e6461f6a9b1:amethyst", actual.entity.aTag())
+        val entity = assertIs<NAddress>(actual?.entity)
+        assertEquals("30818:5be6446aa8a31c11b3b453bf8dafc9b346ff328d1fa11a0fa02a1e6461f6a9b1:amethyst", entity.aTag())
     }
 
     @Test
@@ -183,12 +183,12 @@ class NIP19ParserTest {
                 "naddr1qqyrswtyv5mnjv3sqy28wumn8ghj7un9d3shjtnyv9kh2uewd9hsygx3uczxts4hwue9ayfn7ggq62anzstde2qs749pm9tx2csuthhpjvpsgqqqw4rs8pmj38",
             )
         assertNotNull(result)
-        assertTrue(result.entity is NAddress)
+        val entity = assertIs<NAddress>(result.entity)
         assertEquals(
             "30023:d1e60465c2b777325e9133f2100d2bb31416dca810f54a1d95665621c5dee193:89de7920",
-            result.entity.aTag(),
+            entity.aTag(),
         )
-        assertEquals(NormalizedRelayUrl("wss://relay.damus.io/"), result.entity.relay[0])
+        assertEquals(NormalizedRelayUrl("wss://relay.damus.io/"), entity.relay[0])
     }
 
     @Test

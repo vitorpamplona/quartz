@@ -1,7 +1,7 @@
 # NIP-85 trusted assertions in Quartz
 
 Package `com.vitorpamplona.quartz.nip85TrustedAssertions`
-([source](https://github.com/vitorpamplona/quartz/tree/main/quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip85TrustedAssertions)).
+([source](https://github.com/vitorpamplona/quartz/tree/main/quartz/nips/src/commonMain/kotlin/com/vitorpamplona/quartz/nip85TrustedAssertions)).
 NIP-85 is a draft; this package is what Amethyst-family software writes and reads. Read it
 before parsing or ranking on kind 10040 / 30382–30385, or projecting them into a store.
 

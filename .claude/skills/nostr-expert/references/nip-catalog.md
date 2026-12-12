@@ -1,13 +1,12 @@
 # Quartz package catalog
 
-Every top-level package under `quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/`
-and the event classes it defines, keyed by their `const val KIND`. Generated from the
-tree by `scripts/nip-catalog.py`; regenerate it after adding a package or a kind
+Every top-level package under `com/vitorpamplona/quartz/` in the modules'
+`quartz/<module>/src/commonMain/kotlin/`, and the event classes it defines, keyed by their
+`const val KIND`. Generated from the tree by `scripts/nip-catalog.py`; regenerate it after adding a package or a kind
 instead of editing by hand:
 
 ```bash
 python3 .claude/skills/nostr-expert/scripts/nip-catalog.py \
-  quartz/src/commonMain/kotlin/com/vitorpamplona/quartz \
   > .claude/skills/nostr-expert/references/nip-catalog.md
 ```
 

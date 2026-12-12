@@ -927,10 +927,13 @@ fun main() =
 
 ## Key Source Files
 
-All client infrastructure lives in the `quartz` module:
+The client is the `quartz-client` module (`relay/client/`); the transport interfaces, filters,
+url normalizer, keys and signers it builds on are in `quartz-core`. Each path below is under
+`quartz/<module>/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/`: `relay/client/` in
+`client`, everything else in `core`.
 
 ```
-quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/
+nip01Core/
 ├── relay/client/
 │   ├── NostrClient.kt               # Main client (manages relay pool + subscriptions)
 │   ├── INostrClient.kt              # Client interface

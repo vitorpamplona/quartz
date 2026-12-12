@@ -79,13 +79,13 @@ class ConcordInviteJoinFlowTest {
             // Reconstruct the root and open the Control Plane as a plain member does: the
             // delivered control_pk is the address to verify against, the derived read key
             // decrypts (CORD-02 §5). No write key anywhere on this path.
-            assertNotNull(invite.controlPk)
+            val controlPk = assertNotNull(invite.controlPk)
             val controlPlane =
                 ControlPlaneKeys.forMember(
                     invite.communityRoot.hexToByteArray(),
                     invite.communityId.hexToByteArray(),
                     invite.rootEpoch,
-                    invite.controlPk,
+                    controlPk,
                 )
             assertFalse(controlPlane.canWrite, "an invite must never hand a joiner the write key")
             val editions = community.genesisWraps.mapNotNull { ControlEdition.fromRumor(ConcordStreamEnvelope.open(it, controlPlane).rumor) }

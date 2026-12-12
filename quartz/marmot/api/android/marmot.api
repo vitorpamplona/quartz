@@ -1,0 +1,637 @@
+public final class com/vitorpamplona/quartz/kinds/MarmotKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field Companion Lcom/vitorpamplona/quartz/kinds/MarmotKindModule$Companion;
+	public fun <init> ()V
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun claimOrder (I)I
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun getSubjectKinds ()[I
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun subjects (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/hints/SubjectReferences;
+}
+
+public final class com/vitorpamplona/quartz/kinds/MarmotKindModule$Companion {
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage {
+	public static final field APP_DATA_UPDATE_PROPOSAL Ljava/lang/String;
+	public static final field CURRENT_PROFILE_EXTENSION Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun allRelays ()Ljava/util/List;
+	public fun appComponents ()Ljava/util/List;
+	public fun clientName ()Ljava/lang/String;
+	public fun encoding ()Ljava/lang/String;
+	public fun hasValidEncoding ()Z
+	public fun isCurrentProfile ()Z
+	public fun keyPackageBase64 ()Ljava/lang/String;
+	public fun keyPackageRef ()Ljava/lang/String;
+	public fun mlsCiphersuite ()Ljava/lang/String;
+	public fun mlsExtensions ()Ljava/util/List;
+	public fun mlsProposals ()Ljava/util/List;
+	public fun mlsProtocolVersion ()Ljava/lang/String;
+	public fun relays ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildCurrentProfile (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildCurrentProfile$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun idHex (I)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip01Core/diff/DiffableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun allRelays ()Ljava/util/List;
+	public synthetic fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/diff/EventDiff;
+	public fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip51Lists/relayLists/RelayListDiff;
+	public final fun relays ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent$Companion {
+	public final fun build (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun create (Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun create (Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync;J)Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent$Companion;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent$Companion;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent;
+	public final fun createAddress (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun createAddressTag (Ljava/lang/String;)Ljava/lang/String;
+	public final fun updateRelayList (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun updateRelayList$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent$Companion;Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/KeyPackageRelayListEvent;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/LegacyKeyPackageEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/LegacyKeyPackageEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun allRelays ()Ljava/util/List;
+	public fun appComponents ()Ljava/util/List;
+	public fun clientName ()Ljava/lang/String;
+	public fun encoding ()Ljava/lang/String;
+	public fun hasValidEncoding ()Z
+	public fun isCurrentProfile ()Z
+	public fun keyPackageBase64 ()Ljava/lang/String;
+	public fun keyPackageRef ()Ljava/lang/String;
+	public fun mlsCiphersuite ()Ljava/lang/String;
+	public fun mlsExtensions ()Ljava/util/List;
+	public fun mlsProposals ()Ljava/util/List;
+	public fun mlsProtocolVersion ()Ljava/lang/String;
+	public fun relays ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/LegacyKeyPackageEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/LegacyKeyPackageEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public abstract interface class com/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage : com/vitorpamplona/quartz/nip01Core/core/IEvent {
+	public fun allRelays ()Ljava/util/List;
+	public fun appComponents ()Ljava/util/List;
+	public fun clientName ()Ljava/lang/String;
+	public fun encoding ()Ljava/lang/String;
+	public abstract fun getContent ()Ljava/lang/String;
+	public abstract fun getCreatedAt ()J
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getKind ()I
+	public abstract fun getPubKey ()Ljava/lang/String;
+	public abstract fun getTags ()[[Ljava/lang/String;
+	public fun hasValidEncoding ()Z
+	public fun isCurrentProfile ()Z
+	public fun keyPackageBase64 ()Ljava/lang/String;
+	public fun keyPackageRef ()Ljava/lang/String;
+	public fun mlsCiphersuite ()Ljava/lang/String;
+	public fun mlsExtensions ()Ljava/util/List;
+	public fun mlsProposals ()Ljava/util/List;
+	public fun mlsProtocolVersion ()Ljava/lang/String;
+	public fun relays ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage$DefaultImpls {
+	public static fun allRelays (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/util/List;
+	public static fun appComponents (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/util/List;
+	public static fun clientName (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/lang/String;
+	public static fun encoding (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/lang/String;
+	public static fun hasValidEncoding (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Z
+	public static fun isCurrentProfile (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Z
+	public static fun keyPackageBase64 (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/lang/String;
+	public static fun keyPackageRef (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/lang/String;
+	public static fun mlsCiphersuite (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/lang/String;
+	public static fun mlsExtensions (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/util/List;
+	public static fun mlsProposals (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/util/List;
+	public static fun mlsProtocolVersion (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/lang/String;
+	public static fun relays (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/TagArrayBuilderExtKt {
+	public static final fun appComponents (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun client (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun encoding (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun keyPackageRef (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun keyPackageRelays (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun mlsCiphersuite (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static synthetic fun mlsCiphersuite$default (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun mlsExtensions (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun mlsProposals (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun mlsProtocolVersion (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static synthetic fun mlsProtocolVersion$default (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun relays (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/TagArrayExtKt {
+	public static final fun allKeyPackageRelays ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun appComponents ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun clientName ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun encoding ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun keyPackageRef ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun keyPackageRelays ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun mlsCiphersuite ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun mlsExtensions ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun mlsProposals ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun mlsProtocolVersion ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/AppComponentsTag {
+	public static final field ACCOUNT_IDENTITY_PROOF_V2 Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/AppComponentsTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/AppComponentsTag$Companion {
+	public final fun assemble (Ljava/util/List;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/ClientTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/ClientTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/ClientTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/EncodingTag {
+	public static final field BASE64 Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/EncodingTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/EncodingTag$Companion {
+	public final fun assemble ()[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/KeyPackageRefTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/KeyPackageRefTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/KeyPackageRefTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/KeyPackageRelayTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/KeyPackageRelayTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/KeyPackageRelayTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun parseUnfiltered ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsCiphersuiteTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsCiphersuiteTag$Companion;
+	public static final field DEFAULT_CIPHERSUITE Ljava/lang/String;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsCiphersuiteTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public static synthetic fun assemble$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsCiphersuiteTag$Companion;Ljava/lang/String;ILjava/lang/Object;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsExtensionsTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsExtensionsTag$Companion;
+	public static final field LAST_RESORT Ljava/lang/String;
+	public static final field MARMOT_GROUP_DATA Ljava/lang/String;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsExtensionsTag$Companion {
+	public final fun assemble (Ljava/util/List;)[Ljava/lang/String;
+	public final fun assembleDefault ()[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsProposalsTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsProposalsTag$Companion;
+	public static final field SELF_REMOVE Ljava/lang/String;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsProposalsTag$Companion {
+	public final fun assemble (Ljava/util/List;)[Ljava/lang/String;
+	public final fun assembleDefault ()[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsProtocolVersionTag {
+	public static final field CURRENT_VERSION Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsProtocolVersionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsProtocolVersionTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public static synthetic fun assemble$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/MlsProtocolVersionTag$Companion;Ljava/lang/String;ILjava/lang/Object;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/RelaysTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/RelaysTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/RelaysTag$Companion {
+	public final fun assemble (Ljava/util/List;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/util/List;
+	public final fun parseUnfiltered ([Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/TagArrayBuilderExtKt {
+	public static final fun encoding (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun keyPackageEventId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun welcomeRelays (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/TagArrayExtKt {
+	public static final fun allWelcomeRelays ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun keyPackageEventId ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun welcomeEncoding ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun welcomeGroupId ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun welcomeRelays ([[Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/WelcomeEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field ALT_DESCRIPTION Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip02Welcome/WelcomeEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun allRelays ()Ljava/util/List;
+	public final fun encoding ()Ljava/lang/String;
+	public fun isContentEncoded ()Z
+	public final fun keyPackageEventId ()Ljava/lang/String;
+	public final fun nostrGroupId ()Ljava/lang/String;
+	public final fun relays ()Ljava/util/List;
+	public final fun welcomeBase64 ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/WelcomeEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip02Welcome/WelcomeEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/tags/KeyPackageEventTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip02Welcome/tags/KeyPackageEventTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/tags/KeyPackageEventTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/tags/WelcomeGroupIdTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip02Welcome/tags/WelcomeGroupIdTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/tags/WelcomeGroupIdTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/tags/WelcomeRelaysTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip02Welcome/tags/WelcomeRelaysTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/tags/WelcomeRelaysTag$Companion {
+	public final fun assemble (Ljava/util/List;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/util/List;
+	public final fun parseUnfiltered ([Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/GroupEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip59Giftwrap/HasInnerEvent {
+	public static final field ALT_DESCRIPTION Ljava/lang/String;
+	public static final field AUTH_TAG_LENGTH I
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip03GroupMessages/GroupEvent$Companion;
+	public static final field EXPORTER_CONTEXT Ljava/lang/String;
+	public static final field EXPORTER_KEY_LENGTH I
+	public static final field EXPORTER_LABEL Ljava/lang/String;
+	public static final field KIND I
+	public static final field MIN_CONTENT_LENGTH I
+	public static final field NONCE_LENGTH I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun encryptedContent ()Ljava/lang/String;
+	public fun getInnerEventId ()Ljava/lang/String;
+	public final fun groupId ()Ljava/lang/String;
+	public fun isContentEncoded ()Z
+	public fun setInnerEventId (Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/GroupEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip03GroupMessages/GroupEvent$Companion;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/TagArrayBuilderExtKt {
+	public static final fun marmotGroupId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/TagArrayExtKt {
+	public static final fun marmotGroupId ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/tags/GroupIdTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip03GroupMessages/tags/GroupIdTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/tags/GroupIdTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/NotificationRequestEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/NotificationRequestEvent$Companion;
+	public static final field KIND I
+	public static final field MAX_CHUNKS I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun chunks ()Ljava/util/List;
+	public fun isContentEncoded ()Z
+	public final fun tokensBase64 ()Ljava/lang/String;
+	public final fun version ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/NotificationRequestEvent$Companion {
+	public final fun build (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/NotificationRequestEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushBase64 {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushBase64;
+	public final fun decodeOrNull (Ljava/lang/String;)[B
+	public final fun encode ([B)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushGossip {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushGossip;
+	public static final field MAX_ENTRIES I
+	public static final field OWNER_TS_MAX_FUTURE_MILLIS J
+	public static final field VERSION Ljava/lang/String;
+	public final fun decodeRemovals (Ljava/lang/String;)Ljava/util/List;
+	public final fun decodeTokens (Ljava/lang/String;)Ljava/util/List;
+	public final fun encodeRemovals (Ljava/util/List;)Ljava/lang/String;
+	public final fun encodeRequest ()Ljava/lang/String;
+	public final fun encodeTokens (Ljava/util/List;)Ljava/lang/String;
+	public final fun isSupportedVersion (Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushHex {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushHex;
+	public final fun bytes (Ljava/lang/String;)[B
+	public final fun isLower (Ljava/lang/String;I)Z
+	public final fun of ([B)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushOwnerProof {
+	public static final field CREATED_AT J
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushOwnerProof;
+	public static final field KIND I
+	public static final field LEGACY_KIND I
+	public final fun create (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushOwnerProof;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun eventId (Ljava/lang/String;[[Ljava/lang/String;Ljava/lang/String;)[B
+	public final fun signingTemplate ([[Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun tags (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;)[[Ljava/lang/String;
+	public final fun toHex ([B)Ljava/lang/String;
+	public final fun verify ([BLjava/lang/String;[[Ljava/lang/String;Ljava/lang/String;I)Z
+	public static synthetic fun verify$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushOwnerProof;[BLjava/lang/String;[[Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Z
+	public final fun verifyRawDigest ([BLjava/lang/String;[B)Z
+	public final fun verifyRecord ([BLcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;)Z
+	public static synthetic fun verifyRecord$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushOwnerProof;[BLcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)Z
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform : java/lang/Enum {
+	public static final field APNS Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform$Companion;
+	public static final field FCM Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWireName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public static fun values ()[Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform$Companion {
+	public final fun fromByte (B)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public final fun fromWireName (Ljava/lang/String;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKey {
+	public fun <init> (Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKey;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKey;Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLeafIndex ()I
+	public final fun getMemberIdHex ()Ljava/lang/String;
+	public final fun getPlatform ()Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public final fun getServerPubKeyHex ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind : java/lang/Enum {
+	public static final field REMOVAL Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;
+	public static final field TOKEN Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;
+	public final fun getDomainTag ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;
+	public static fun values ()[Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordStamp : java/lang/Comparable {
+	public fun <init> (JLjava/lang/String;)V
+	public fun compareTo (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordStamp;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (JLjava/lang/String;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordStamp;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordStamp;JLjava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordStamp;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDigestHex ()Ljava/lang/String;
+	public final fun getOwnerTsMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRemovalEntry {
+	public fun <init> (Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;Ljava/lang/String;J[B)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()J
+	public final fun component7 ()[B
+	public final fun copy (Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;Ljava/lang/String;J[B)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRemovalEntry;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRemovalEntry;Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;Ljava/lang/String;J[BILjava/lang/Object;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRemovalEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKey;
+	public final fun getLeafIndex ()I
+	public final fun getMemberIdHex ()Ljava/lang/String;
+	public final fun getOwnerSig ()[B
+	public final fun getOwnerTsMillis ()J
+	public final fun getPlatform ()Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public final fun getServerPubKeyHex ()Ljava/lang/String;
+	public final fun getTokenFingerprint ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun signedRecord (Ljava/lang/String;)[B
+	public final fun stamp (Ljava/lang/String;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordStamp;
+	public fun toString ()Ljava/lang/String;
+	public final fun verifyOwner (Ljava/lang/String;Z)Z
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushSignedRecord {
+	public static final field ENCRYPTED_TOKEN_BYTES I
+	public static final field FINGERPRINT_BYTES I
+	public static final field FINGERPRINT_HEX_LENGTH I
+	public static final field FINGERPRINT_PREFIX Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushSignedRecord;
+	public final fun digestHex ([B)Ljava/lang/String;
+	public final fun encode (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;Ljava/lang/String;Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;[B)[B
+	public static synthetic fun encode$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushSignedRecord;Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKind;Ljava/lang/String;Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;[BILjava/lang/Object;)[B
+	public final fun fingerprintBytes (Ljava/lang/String;)[B
+	public final fun fingerprintOf (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;[B)Ljava/lang/String;
+	public final fun normalizeRelayHint (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/PushTokenEntry {
+	public fun <init> (Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BJ[B)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()[B
+	public final fun component8 ()J
+	public final fun component9 ()[B
+	public final fun copy (Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BJ[B)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushTokenEntry;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushTokenEntry;Ljava/lang/String;ILcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BJ[BILjava/lang/Object;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushTokenEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEncryptedToken ()[B
+	public final fun getEncryptedTokenBase64 ()Ljava/lang/String;
+	public final fun getKey ()Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordKey;
+	public final fun getLeafIndex ()I
+	public final fun getMemberIdHex ()Ljava/lang/String;
+	public final fun getOwnerSig ()[B
+	public final fun getOwnerTsMillis ()J
+	public final fun getPlatform ()Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushPlatform;
+	public final fun getRelayHint ()Ljava/lang/String;
+	public final fun getServerPubKeyHex ()Ljava/lang/String;
+	public final fun getTokenFingerprint ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun signedRecord (Ljava/lang/String;)[B
+	public final fun stamp (Ljava/lang/String;)Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/PushRecordStamp;
+	public fun toString ()Ljava/lang/String;
+	public final fun verifyOwner (Ljava/lang/String;Z)Z
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/TagArrayExtKt {
+	public static final fun notificationVersion ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenListEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenListEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun entries ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenListEvent$Companion {
+	public final fun build (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenListEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenRemovalEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenRemovalEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun entries ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenRemovalEvent$Companion {
+	public final fun build (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenRemovalEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenRequestEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenRequestEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun entries ()Ljava/util/List;
+	public final fun isRequest ()Z
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenRequestEvent$Companion {
+	public final fun build (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenRequestEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildRequest (JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildRequest$default (Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/TokenRequestEvent$Companion;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/tags/VersionTag {
+	public static final field CURRENT_VERSION Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/tags/VersionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/tags/VersionTag$Companion {
+	public final fun assemble ()[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+

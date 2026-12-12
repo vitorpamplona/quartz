@@ -7,7 +7,7 @@ expression. **Update this file in the same PR as any change to the searchable se
 Counts: 218 concrete classes covering 218 kind values (`GitStatusEvent` spans 4 kinds;
 kind 30063 is shared by two NIPs, kind 38000 by three classes, kind 30301 by two, kind 38385 with other apps, kinds 30405 / 30406 with Shopstr, kind 30054 with drss.io's legacy listening progress, and drss.io's 30100, 30101, 30102, 30104 and 31985 with other apps — see the footnotes). The kind
 set is exactly `SearchableKinds.ALL` (`nip50Search/SearchableKinds.kt`). File paths are under
-`quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/`.
+`com/vitorpamplona/quartz/` in each module's `quartz/<module>/src/commonMain/kotlin/`.
 
 Separator legend: **NL** = `joinToString("\n")`, **SP** = `joinToString(" ")`.
 
@@ -298,12 +298,12 @@ answer as `ModelTorrentEvent` and `ModelRequestEvent`.
 
 ```bash
 # The authoritative kind set (sorted, one comment per kind naming the class):
-cat quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip50Search/SearchableKinds.kt
+cat quartz/core/src/commonMain/kotlin/com/vitorpamplona/quartz/nip50Search/SearchableKinds.kt
 # All implementor files:
 grep -rln "override fun indexableContent" quartz/src/commonMain
 # For each, pair the KIND constant with the indexableContent() body.
 # Searchability on the store path additionally requires EventFactory registration:
-grep -n "<ClassName>" quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/EventFactory.kt
+grep -n "<ClassName>" quartz/core/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/EventFactory.kt
 ```
 
 Two tests keep the code side from drifting: `SearchableKindsTest` (commonTest) builds every kind

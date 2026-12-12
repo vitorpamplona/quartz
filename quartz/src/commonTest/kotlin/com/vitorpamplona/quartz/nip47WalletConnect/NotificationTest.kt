@@ -39,17 +39,17 @@ class NotificationTest {
             """{"notification_type":"payment_received","notification":{"type":"incoming","invoice":"lnbc50n1...","description":"coffee","preimage":"abc","payment_hash":"hash123","amount":5000,"fees_paid":10,"created_at":1693876497,"expires_at":1694876497,"settled_at":1694876500}}"""
         val notification = OptimizedJsonMapper.fromJsonTo<Notification>(json)
         assertIs<PaymentReceivedNotification>(notification)
-        assertNotNull(notification.notification)
-        assertEquals("incoming", notification.notification.type)
-        assertEquals("lnbc50n1...", notification.notification.invoice)
-        assertEquals("coffee", notification.notification.description)
-        assertEquals("abc", notification.notification.preimage)
-        assertEquals("hash123", notification.notification.payment_hash)
-        assertEquals(5000L, notification.notification.amount)
-        assertEquals(10L, notification.notification.fees_paid)
-        assertEquals(1693876497L, notification.notification.created_at)
-        assertEquals(1694876497L, notification.notification.expires_at)
-        assertEquals(1694876500L, notification.notification.settled_at)
+        val payload = assertNotNull(notification.notification)
+        assertEquals("incoming", payload.type)
+        assertEquals("lnbc50n1...", payload.invoice)
+        assertEquals("coffee", payload.description)
+        assertEquals("abc", payload.preimage)
+        assertEquals("hash123", payload.payment_hash)
+        assertEquals(5000L, payload.amount)
+        assertEquals(10L, payload.fees_paid)
+        assertEquals(1693876497L, payload.created_at)
+        assertEquals(1694876497L, payload.expires_at)
+        assertEquals(1694876500L, payload.settled_at)
     }
 
     @Test
@@ -58,12 +58,12 @@ class NotificationTest {
             """{"notification_type":"payment_sent","notification":{"type":"outgoing","invoice":"lnbc100n1...","preimage":"def456","payment_hash":"hash456","amount":10000,"fees_paid":50,"created_at":1693876497,"settled_at":1694876500}}"""
         val notification = OptimizedJsonMapper.fromJsonTo<Notification>(json)
         assertIs<PaymentSentNotification>(notification)
-        assertNotNull(notification.notification)
-        assertEquals("outgoing", notification.notification.type)
-        assertEquals("lnbc100n1...", notification.notification.invoice)
-        assertEquals("def456", notification.notification.preimage)
-        assertEquals(10000L, notification.notification.amount)
-        assertEquals(50L, notification.notification.fees_paid)
+        val payload = assertNotNull(notification.notification)
+        assertEquals("outgoing", payload.type)
+        assertEquals("lnbc100n1...", payload.invoice)
+        assertEquals("def456", payload.preimage)
+        assertEquals(10000L, payload.amount)
+        assertEquals(50L, payload.fees_paid)
     }
 
     @Test
@@ -72,14 +72,14 @@ class NotificationTest {
             """{"notification_type":"hold_invoice_accepted","notification":{"type":"incoming","invoice":"lnbc200n1...","payment_hash":"hash789","amount":20000,"created_at":1693876497,"expires_at":1694876497,"settle_deadline":800000}}"""
         val notification = OptimizedJsonMapper.fromJsonTo<Notification>(json)
         assertIs<HoldInvoiceAcceptedNotification>(notification)
-        assertNotNull(notification.notification)
-        assertEquals("incoming", notification.notification.type)
-        assertEquals("lnbc200n1...", notification.notification.invoice)
-        assertEquals("hash789", notification.notification.payment_hash)
-        assertEquals(20000L, notification.notification.amount)
-        assertEquals(800000L, notification.notification.settle_deadline)
-        assertEquals(1693876497L, notification.notification.created_at)
-        assertEquals(1694876497L, notification.notification.expires_at)
+        val payload = assertNotNull(notification.notification)
+        assertEquals("incoming", payload.type)
+        assertEquals("lnbc200n1...", payload.invoice)
+        assertEquals("hash789", payload.payment_hash)
+        assertEquals(20000L, payload.amount)
+        assertEquals(800000L, payload.settle_deadline)
+        assertEquals(1693876497L, payload.created_at)
+        assertEquals(1694876497L, payload.expires_at)
     }
 
     @Test

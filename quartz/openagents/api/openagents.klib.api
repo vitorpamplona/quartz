@@ -1,0 +1,825 @@
+// Klib ABI Dump
+// Targets: [js, linuxX64, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <quartz.quartz:openagents>
+final class com.vitorpamplona.quartz.kinds/OpenAgentsKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.<init>|<init>(){}[0]
+
+    final val kinds // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+    final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/OpenAgentsKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.openagents.core/ArtifactRef { // com.vitorpamplona.quartz.openagents.core/ArtifactRef|null[0]
+    constructor <init>(kotlin/String, kotlin/Long, kotlin/String, kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/EventRef? = ..., kotlin.collections/List<com.vitorpamplona.quartz.openagents.core/ArtifactSource>? = ...) // com.vitorpamplona.quartz.openagents.core/ArtifactRef.<init>|<init>(kotlin.String;kotlin.Long;kotlin.String;kotlin.String?;com.vitorpamplona.quartz.openagents.core.EventRef?;kotlin.collections.List<com.vitorpamplona.quartz.openagents.core.ArtifactSource>?){}[0]
+
+    final val digest // com.vitorpamplona.quartz.openagents.core/ArtifactRef.digest|{}digest[0]
+        final fun <get-digest>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/ArtifactRef.digest.<get-digest>|<get-digest>(){}[0]
+    final val event // com.vitorpamplona.quartz.openagents.core/ArtifactRef.event|{}event[0]
+        final fun <get-event>(): com.vitorpamplona.quartz.openagents.core/EventRef? // com.vitorpamplona.quartz.openagents.core/ArtifactRef.event.<get-event>|<get-event>(){}[0]
+    final val mediaType // com.vitorpamplona.quartz.openagents.core/ArtifactRef.mediaType|{}mediaType[0]
+        final fun <get-mediaType>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/ArtifactRef.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
+    final val schema // com.vitorpamplona.quartz.openagents.core/ArtifactRef.schema|{}schema[0]
+        final fun <get-schema>(): kotlin/String? // com.vitorpamplona.quartz.openagents.core/ArtifactRef.schema.<get-schema>|<get-schema>(){}[0]
+    final val size // com.vitorpamplona.quartz.openagents.core/ArtifactRef.size|{}size[0]
+        final fun <get-size>(): kotlin/Long // com.vitorpamplona.quartz.openagents.core/ArtifactRef.size.<get-size>|<get-size>(){}[0]
+    final val sources // com.vitorpamplona.quartz.openagents.core/ArtifactRef.sources|{}sources[0]
+        final fun <get-sources>(): kotlin.collections/List<com.vitorpamplona.quartz.openagents.core/ArtifactSource>? // com.vitorpamplona.quartz.openagents.core/ArtifactRef.sources.<get-sources>|<get-sources>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.openagents.core/ArtifactRef.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // com.vitorpamplona.quartz.openagents.core/ArtifactRef.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.vitorpamplona.quartz.openagents.core/ArtifactRef.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.openagents.core/ArtifactRef.component4|component4(){}[0]
+    final fun component5(): com.vitorpamplona.quartz.openagents.core/EventRef? // com.vitorpamplona.quartz.openagents.core/ArtifactRef.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/List<com.vitorpamplona.quartz.openagents.core/ArtifactSource>? // com.vitorpamplona.quartz.openagents.core/ArtifactRef.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Long = ..., kotlin/String = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/EventRef? = ..., kotlin.collections/List<com.vitorpamplona.quartz.openagents.core/ArtifactSource>? = ...): com.vitorpamplona.quartz.openagents.core/ArtifactRef // com.vitorpamplona.quartz.openagents.core/ArtifactRef.copy|copy(kotlin.String;kotlin.Long;kotlin.String;kotlin.String?;com.vitorpamplona.quartz.openagents.core.EventRef?;kotlin.collections.List<com.vitorpamplona.quartz.openagents.core.ArtifactSource>?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/ArtifactRef.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.core/ArtifactRef.hashCode|hashCode(){}[0]
+    final fun isWellFormed(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/ArtifactRef.isWellFormed|isWellFormed(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.core/ArtifactRef.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.core/ArtifactRef> { // com.vitorpamplona.quartz.openagents.core/ArtifactRef.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.core/ArtifactRef.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.core/ArtifactRef.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.core/ArtifactRef.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.core/ArtifactRef // com.vitorpamplona.quartz.openagents.core/ArtifactRef.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.core/ArtifactRef) // com.vitorpamplona.quartz.openagents.core/ArtifactRef.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.core.ArtifactRef){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.core/ArtifactRef.Companion|null[0]
+        final const val DIGEST_PREFIX // com.vitorpamplona.quartz.openagents.core/ArtifactRef.Companion.DIGEST_PREFIX|{}DIGEST_PREFIX[0]
+            final fun <get-DIGEST_PREFIX>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/ArtifactRef.Companion.DIGEST_PREFIX.<get-DIGEST_PREFIX>|<get-DIGEST_PREFIX>(){}[0]
+
+        final val $childSerializers // com.vitorpamplona.quartz.openagents.core/ArtifactRef.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.core/ArtifactRef> // com.vitorpamplona.quartz.openagents.core/ArtifactRef.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.core/ArtifactSource { // com.vitorpamplona.quartz.openagents.core/ArtifactSource|null[0]
+    constructor <init>(kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/EventRef? = ...) // com.vitorpamplona.quartz.openagents.core/ArtifactSource.<init>|<init>(kotlin.String?;com.vitorpamplona.quartz.openagents.core.EventRef?){}[0]
+
+    final val event // com.vitorpamplona.quartz.openagents.core/ArtifactSource.event|{}event[0]
+        final fun <get-event>(): com.vitorpamplona.quartz.openagents.core/EventRef? // com.vitorpamplona.quartz.openagents.core/ArtifactSource.event.<get-event>|<get-event>(){}[0]
+    final val url // com.vitorpamplona.quartz.openagents.core/ArtifactSource.url|{}url[0]
+        final fun <get-url>(): kotlin/String? // com.vitorpamplona.quartz.openagents.core/ArtifactSource.url.<get-url>|<get-url>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.openagents.core/ArtifactSource.component1|component1(){}[0]
+    final fun component2(): com.vitorpamplona.quartz.openagents.core/EventRef? // com.vitorpamplona.quartz.openagents.core/ArtifactSource.component2|component2(){}[0]
+    final fun copy(kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/EventRef? = ...): com.vitorpamplona.quartz.openagents.core/ArtifactSource // com.vitorpamplona.quartz.openagents.core/ArtifactSource.copy|copy(kotlin.String?;com.vitorpamplona.quartz.openagents.core.EventRef?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/ArtifactSource.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.core/ArtifactSource.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.core/ArtifactSource.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.core/ArtifactSource> { // com.vitorpamplona.quartz.openagents.core/ArtifactSource.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.core/ArtifactSource.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.core/ArtifactSource.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.core/ArtifactSource.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.core/ArtifactSource // com.vitorpamplona.quartz.openagents.core/ArtifactSource.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.core/ArtifactSource) // com.vitorpamplona.quartz.openagents.core/ArtifactSource.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.core.ArtifactSource){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.core/ArtifactSource.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.core/ArtifactSource> // com.vitorpamplona.quartz.openagents.core/ArtifactSource.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.core/DefinitionRef { // com.vitorpamplona.quartz.openagents.core/DefinitionRef|null[0]
+    constructor <init>(kotlin/String, com.vitorpamplona.quartz.openagents.core/ArtifactRef, com.vitorpamplona.quartz.openagents.core/EventRef? = ...) // com.vitorpamplona.quartz.openagents.core/DefinitionRef.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.openagents.core.ArtifactRef;com.vitorpamplona.quartz.openagents.core.EventRef?){}[0]
+
+    final val artifact // com.vitorpamplona.quartz.openagents.core/DefinitionRef.artifact|{}artifact[0]
+        final fun <get-artifact>(): com.vitorpamplona.quartz.openagents.core/ArtifactRef // com.vitorpamplona.quartz.openagents.core/DefinitionRef.artifact.<get-artifact>|<get-artifact>(){}[0]
+    final val event // com.vitorpamplona.quartz.openagents.core/DefinitionRef.event|{}event[0]
+        final fun <get-event>(): com.vitorpamplona.quartz.openagents.core/EventRef? // com.vitorpamplona.quartz.openagents.core/DefinitionRef.event.<get-event>|<get-event>(){}[0]
+    final val id // com.vitorpamplona.quartz.openagents.core/DefinitionRef.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/DefinitionRef.id.<get-id>|<get-id>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.openagents.core/DefinitionRef.component1|component1(){}[0]
+    final fun component2(): com.vitorpamplona.quartz.openagents.core/ArtifactRef // com.vitorpamplona.quartz.openagents.core/DefinitionRef.component2|component2(){}[0]
+    final fun component3(): com.vitorpamplona.quartz.openagents.core/EventRef? // com.vitorpamplona.quartz.openagents.core/DefinitionRef.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef = ..., com.vitorpamplona.quartz.openagents.core/EventRef? = ...): com.vitorpamplona.quartz.openagents.core/DefinitionRef // com.vitorpamplona.quartz.openagents.core/DefinitionRef.copy|copy(kotlin.String;com.vitorpamplona.quartz.openagents.core.ArtifactRef;com.vitorpamplona.quartz.openagents.core.EventRef?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/DefinitionRef.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.core/DefinitionRef.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.core/DefinitionRef.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.core/DefinitionRef> { // com.vitorpamplona.quartz.openagents.core/DefinitionRef.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.core/DefinitionRef.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.core/DefinitionRef.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.core/DefinitionRef.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.core/DefinitionRef // com.vitorpamplona.quartz.openagents.core/DefinitionRef.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.core/DefinitionRef) // com.vitorpamplona.quartz.openagents.core/DefinitionRef.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.core.DefinitionRef){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.core/DefinitionRef.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.core/DefinitionRef> // com.vitorpamplona.quartz.openagents.core/DefinitionRef.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.core/EventRef { // com.vitorpamplona.quartz.openagents.core/EventRef|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Int, kotlin/String? = ...) // com.vitorpamplona.quartz.openagents.core/EventRef.<init>|<init>(kotlin.String;kotlin.String;kotlin.Int;kotlin.String?){}[0]
+
+    final val coordinate // com.vitorpamplona.quartz.openagents.core/EventRef.coordinate|{}coordinate[0]
+        final fun <get-coordinate>(): kotlin/String? // com.vitorpamplona.quartz.openagents.core/EventRef.coordinate.<get-coordinate>|<get-coordinate>(){}[0]
+    final val id // com.vitorpamplona.quartz.openagents.core/EventRef.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/EventRef.id.<get-id>|<get-id>(){}[0]
+    final val kind // com.vitorpamplona.quartz.openagents.core/EventRef.kind|{}kind[0]
+        final fun <get-kind>(): kotlin/Int // com.vitorpamplona.quartz.openagents.core/EventRef.kind.<get-kind>|<get-kind>(){}[0]
+    final val pubkey // com.vitorpamplona.quartz.openagents.core/EventRef.pubkey|{}pubkey[0]
+        final fun <get-pubkey>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/EventRef.pubkey.<get-pubkey>|<get-pubkey>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.openagents.core/EventRef.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.openagents.core/EventRef.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // com.vitorpamplona.quartz.openagents.core/EventRef.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.openagents.core/EventRef.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/Int = ..., kotlin/String? = ...): com.vitorpamplona.quartz.openagents.core/EventRef // com.vitorpamplona.quartz.openagents.core/EventRef.copy|copy(kotlin.String;kotlin.String;kotlin.Int;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/EventRef.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.core/EventRef.hashCode|hashCode(){}[0]
+    final fun isWellFormed(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/EventRef.isWellFormed|isWellFormed(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.core/EventRef.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.core/EventRef> { // com.vitorpamplona.quartz.openagents.core/EventRef.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.core/EventRef.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.core/EventRef.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.core/EventRef.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.core/EventRef // com.vitorpamplona.quartz.openagents.core/EventRef.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.core/EventRef) // com.vitorpamplona.quartz.openagents.core/EventRef.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.core.EventRef){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.core/EventRef.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.core/EventRef> // com.vitorpamplona.quartz.openagents.core/EventRef.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.core/PackageId { // com.vitorpamplona.quartz.openagents.core/PackageId|null[0]
+    constructor <init>(kotlin/String, kotlin/String) // com.vitorpamplona.quartz.openagents.core/PackageId.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+    final val root // com.vitorpamplona.quartz.openagents.core/PackageId.root|{}root[0]
+        final fun <get-root>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/PackageId.root.<get-root>|<get-root>(){}[0]
+    final val slug // com.vitorpamplona.quartz.openagents.core/PackageId.slug|{}slug[0]
+        final fun <get-slug>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/PackageId.slug.<get-slug>|<get-slug>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.openagents.core/PackageId.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.openagents.core/PackageId.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ...): com.vitorpamplona.quartz.openagents.core/PackageId // com.vitorpamplona.quartz.openagents.core/PackageId.copy|copy(kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/PackageId.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.core/PackageId.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.core/PackageId.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.core/PackageId.Companion|null[0]
+        final fun parse(kotlin/String?): com.vitorpamplona.quartz.openagents.core/PackageId? // com.vitorpamplona.quartz.openagents.core/PackageId.Companion.parse|parse(kotlin.String?){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.core/QualifiedId { // com.vitorpamplona.quartz.openagents.core/QualifiedId|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.openagents.core/QualifiedId.<init>|<init>(kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final val componentSlug // com.vitorpamplona.quartz.openagents.core/QualifiedId.componentSlug|{}componentSlug[0]
+        final fun <get-componentSlug>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/QualifiedId.componentSlug.<get-componentSlug>|<get-componentSlug>(){}[0]
+    final val packageSlug // com.vitorpamplona.quartz.openagents.core/QualifiedId.packageSlug|{}packageSlug[0]
+        final fun <get-packageSlug>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/QualifiedId.packageSlug.<get-packageSlug>|<get-packageSlug>(){}[0]
+    final val publisher // com.vitorpamplona.quartz.openagents.core/QualifiedId.publisher|{}publisher[0]
+        final fun <get-publisher>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/QualifiedId.publisher.<get-publisher>|<get-publisher>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.openagents.core/QualifiedId.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.openagents.core/QualifiedId.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.vitorpamplona.quartz.openagents.core/QualifiedId.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): com.vitorpamplona.quartz.openagents.core/QualifiedId // com.vitorpamplona.quartz.openagents.core/QualifiedId.copy|copy(kotlin.String;kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/QualifiedId.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.core/QualifiedId.hashCode|hashCode(){}[0]
+    final fun path(): kotlin/String // com.vitorpamplona.quartz.openagents.core/QualifiedId.path|path(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.core/QualifiedId.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.core/QualifiedId.Companion|null[0]
+        final fun parse(kotlin/String?): com.vitorpamplona.quartz.openagents.core/QualifiedId? // com.vitorpamplona.quartz.openagents.core/QualifiedId.Companion.parse|parse(kotlin.String?){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract? = ..., kotlinx.serialization.json/JsonObject? = ...) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.RemoteContract?;kotlin.String?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.ServiceContract?;kotlinx.serialization.json.JsonObject?){}[0]
+
+    final val abi // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.abi|{}abi[0]
+        final fun <get-abi>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.abi.<get-abi>|<get-abi>(){}[0]
+    final val context // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.context|{}context[0]
+        final fun <get-context>(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.context.<get-context>|<get-context>(){}[0]
+    final val interfaceId // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.interfaceId|{}interfaceId[0]
+        final fun <get-interfaceId>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.interfaceId.<get-interfaceId>|<get-interfaceId>(){}[0]
+    final val isolation // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.isolation|{}isolation[0]
+        final fun <get-isolation>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.isolation.<get-isolation>|<get-isolation>(){}[0]
+    final val operation // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.operation|{}operation[0]
+        final fun <get-operation>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.operation.<get-operation>|<get-operation>(){}[0]
+    final val operations // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.operations|{}operations[0]
+        final fun <get-operations>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.operations.<get-operations>|<get-operations>(){}[0]
+    final val plugin // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.plugin|{}plugin[0]
+        final fun <get-plugin>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.plugin.<get-plugin>|<get-plugin>(){}[0]
+    final val remote // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.remote|{}remote[0]
+        final fun <get-remote>(): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.remote.<get-remote>|<get-remote>(){}[0]
+    final val service // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.service|{}service[0]
+        final fun <get-service>(): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.service.<get-service>|<get-service>(){}[0]
+    final val task // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.task|{}task[0]
+        final fun <get-task>(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.task.<get-task>|<get-task>(){}[0]
+    final val transport // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.transport|{}transport[0]
+        final fun <get-transport>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.transport.<get-transport>|<get-transport>(){}[0]
+    final val x402 // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.x402|{}x402[0]
+        final fun <get-x402>(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.x402.<get-x402>|<get-x402>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component1|component1(){}[0]
+    final fun component10(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component10|component10(){}[0]
+    final fun component11(): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component11|component11(){}[0]
+    final fun component12(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component12|component12(){}[0]
+    final fun component2(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component4|component4(){}[0]
+    final fun component5(): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component5|component5(){}[0]
+    final fun component6(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component6|component6(){}[0]
+    final fun component7(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component7|component7(){}[0]
+    final fun component8(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component8|component8(){}[0]
+    final fun component9(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.component9|component9(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract? = ..., kotlinx.serialization.json/JsonObject? = ...): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.copy|copy(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.RemoteContract?;kotlin.String?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.ServiceContract?;kotlinx.serialization.json.JsonObject?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract> { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.BindingContract){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.Companion|null[0]
+        final val $childSerializers // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition|null[0]
+    constructor <init>(kotlin/Int? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects? = ..., kotlinx.serialization.json/JsonObject? = ..., kotlinx.serialization.json/JsonObject? = ..., com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract? = ..., com.vitorpamplona.quartz.openagents.core/DefinitionRef? = ..., kotlinx.serialization.json/JsonObject? = ...) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.<init>|<init>(kotlin.Int?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityEffects?;kotlinx.serialization.json.JsonObject?;kotlinx.serialization.json.JsonObject?;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.BindingContract?;com.vitorpamplona.quartz.openagents.core.DefinitionRef?;kotlinx.serialization.json.JsonObject?){}[0]
+
+    final val bindingContract // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.bindingContract|{}bindingContract[0]
+        final fun <get-bindingContract>(): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.bindingContract.<get-bindingContract>|<get-bindingContract>(){}[0]
+    final val definition // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.definition|{}definition[0]
+        final fun <get-definition>(): com.vitorpamplona.quartz.openagents.core/DefinitionRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.definition.<get-definition>|<get-definition>(){}[0]
+    final val effects // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.effects|{}effects[0]
+        final fun <get-effects>(): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.effects.<get-effects>|<get-effects>(){}[0]
+    final val id // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.id|{}id[0]
+        final fun <get-id>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.id.<get-id>|<get-id>(){}[0]
+    final val input // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.input|{}input[0]
+        final fun <get-input>(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.input.<get-input>|<get-input>(){}[0]
+    final val meta // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.meta|{}meta[0]
+        final fun <get-meta>(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.meta.<get-meta>|<get-meta>(){}[0]
+    final val minimum // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.minimum|{}minimum[0]
+        final fun <get-minimum>(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.minimum.<get-minimum>|<get-minimum>(){}[0]
+    final val output // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.output|{}output[0]
+        final fun <get-output>(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.output.<get-output>|<get-output>(){}[0]
+    final val profile // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.profile|{}profile[0]
+        final fun <get-profile>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.profile.<get-profile>|<get-profile>(){}[0]
+    final val requires // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.requires|{}requires[0]
+        final fun <get-requires>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.requires.<get-requires>|<get-requires>(){}[0]
+    final val summary // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.summary|{}summary[0]
+        final fun <get-summary>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.summary.<get-summary>|<get-summary>(){}[0]
+    final val support // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.support|{}support[0]
+        final fun <get-support>(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.support.<get-support>|<get-support>(){}[0]
+    final val v // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.v|{}v[0]
+        final fun <get-v>(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.v.<get-v>|<get-v>(){}[0]
+
+    final fun component1(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component1|component1(){}[0]
+    final fun component10(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component10|component10(){}[0]
+    final fun component11(): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component11|component11(){}[0]
+    final fun component12(): com.vitorpamplona.quartz.openagents.core/DefinitionRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component12|component12(){}[0]
+    final fun component13(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component13|component13(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component5|component5(){}[0]
+    final fun component6(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component6|component6(){}[0]
+    final fun component7(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component7|component7(){}[0]
+    final fun component8(): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component8|component8(){}[0]
+    final fun component9(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.component9|component9(){}[0]
+    final fun copy(kotlin/Int? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects? = ..., kotlinx.serialization.json/JsonObject? = ..., kotlinx.serialization.json/JsonObject? = ..., com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/BindingContract? = ..., com.vitorpamplona.quartz.openagents.core/DefinitionRef? = ..., kotlinx.serialization.json/JsonObject? = ...): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.copy|copy(kotlin.Int?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityEffects?;kotlinx.serialization.json.JsonObject?;kotlinx.serialization.json.JsonObject?;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.BindingContract?;com.vitorpamplona.quartz.openagents.core.DefinitionRef?;kotlinx.serialization.json.JsonObject?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.hashCode|hashCode(){}[0]
+    final fun isHead(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.isHead|isHead(){}[0]
+    final fun qualifiedId(): com.vitorpamplona.quartz.openagents.core/QualifiedId? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.qualifiedId|qualifiedId(){}[0]
+    final fun toJson(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.toJson|toJson(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.toString|toString(){}[0]
+    final fun transports(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.transports|transports(){}[0]
+    final fun workers(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin.collections/List<kotlin/String>>> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.workers|workers(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition> { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityDefinition){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion|null[0]
+        final const val PROFILE_ADAPTER // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_ADAPTER|{}PROFILE_ADAPTER[0]
+            final fun <get-PROFILE_ADAPTER>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_ADAPTER.<get-PROFILE_ADAPTER>|<get-PROFILE_ADAPTER>(){}[0]
+        final const val PROFILE_EXECUTOR // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_EXECUTOR|{}PROFILE_EXECUTOR[0]
+            final fun <get-PROFILE_EXECUTOR>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_EXECUTOR.<get-PROFILE_EXECUTOR>|<get-PROFILE_EXECUTOR>(){}[0]
+        final const val PROFILE_NATIVE // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_NATIVE|{}PROFILE_NATIVE[0]
+            final fun <get-PROFILE_NATIVE>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_NATIVE.<get-PROFILE_NATIVE>|<get-PROFILE_NATIVE>(){}[0]
+        final const val PROFILE_PLUGIN // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_PLUGIN|{}PROFILE_PLUGIN[0]
+            final fun <get-PROFILE_PLUGIN>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_PLUGIN.<get-PROFILE_PLUGIN>|<get-PROFILE_PLUGIN>(){}[0]
+        final const val PROFILE_SERVICE // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_SERVICE|{}PROFILE_SERVICE[0]
+            final fun <get-PROFILE_SERVICE>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.PROFILE_SERVICE.<get-PROFILE_SERVICE>|<get-PROFILE_SERVICE>(){}[0]
+
+        final val $childSerializers // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun parse(kotlin/String): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.parse|parse(kotlin.String){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent : com.vitorpamplona.quartz.nip01Core.core/BaseAddressableEvent, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun capability(): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.capability|capability(){}[0]
+    final fun eventHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/EventIdHint> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.eventHints|eventHints(){}[0]
+    final fun forEachIndexableField(com.vitorpamplona.quartz.nip50Search/IndexableFieldVisitor) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.forEachIndexableField|forEachIndexableField(com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor){}[0]
+    final fun indexableContent(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.indexableContent|indexableContent(){}[0]
+    final fun interfaceId(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.interfaceId|interfaceId(){}[0]
+    final fun isConsistent(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.isConsistent|isConsistent(){}[0]
+    final fun isDev(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.isDev|isDev(){}[0]
+    final fun isHead(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.isHead|isHead(){}[0]
+    final fun isTest(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.isTest|isTest(){}[0]
+    final fun linkedEventIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.linkedEventIds|linkedEventIds(){}[0]
+    final fun linkedPubKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.linkedPubKeys|linkedPubKeys(){}[0]
+    final fun operations(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.operations|operations(){}[0]
+    final fun profile(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.profile|profile(){}[0]
+    final fun pubKeyHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/PubKeyHint> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.pubKeyHints|pubKeyHints(){}[0]
+    final fun qualifiedId(): com.vitorpamplona.quartz.openagents.core/QualifiedId? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.qualifiedId|qualifiedId(){}[0]
+    final fun summary(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.summary|summary(){}[0]
+    final fun transports(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.transports|transports(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion|null[0]
+        final const val ALT // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.ALT|{}ALT[0]
+            final fun <get-ALT>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.ALT.<get-ALT>|<get-ALT>(){}[0]
+        final const val DEV_MARKER // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.DEV_MARKER|{}DEV_MARKER[0]
+            final fun <get-DEV_MARKER>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.DEV_MARKER.<get-DEV_MARKER>|<get-DEV_MARKER>(){}[0]
+        final const val KIND // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+        final const val MARKER // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.MARKER|{}MARKER[0]
+            final fun <get-MARKER>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.MARKER.<get-MARKER>|<get-MARKER>(){}[0]
+        final const val PROFILE_PREFIX // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.PROFILE_PREFIX|{}PROFILE_PREFIX[0]
+            final fun <get-PROFILE_PREFIX>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.PROFILE_PREFIX.<get-PROFILE_PREFIX>|<get-PROFILE_PREFIX>(){}[0]
+        final const val TEST_MARKER // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.TEST_MARKER|{}TEST_MARKER[0]
+            final fun <get-TEST_MARKER>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.TEST_MARKER.<get-TEST_MARKER>|<get-TEST_MARKER>(){}[0]
+        final const val TRANSPORT_PREFIX // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.TRANSPORT_PREFIX|{}TRANSPORT_PREFIX[0]
+            final fun <get-TRANSPORT_PREFIX>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.TRANSPORT_PREFIX.<get-TRANSPORT_PREFIX>|<get-TRANSPORT_PREFIX>(){}[0]
+
+        final fun build(kotlin/String, com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDefinition, kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.build|build(kotlin.String;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityDefinition;kotlin.Boolean;kotlin.Boolean;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityDiscoveryEvent>,kotlin.Unit>){}[0]
+        final fun buildHead(kotlin/String, com.vitorpamplona.quartz.openagents.core/DefinitionRef, kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityDiscoveryEvent.Companion.buildHead|buildHead(kotlin.String;com.vitorpamplona.quartz.openagents.core.DefinitionRef;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.Boolean;kotlin.Boolean;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityDiscoveryEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects|null[0]
+    constructor <init>(kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.<init>|<init>(kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val delegates // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.delegates|{}delegates[0]
+        final fun <get-delegates>(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.delegates.<get-delegates>|<get-delegates>(){}[0]
+    final val network // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.network|{}network[0]
+        final fun <get-network>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.network.<get-network>|<get-network>(){}[0]
+    final val process // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.process|{}process[0]
+        final fun <get-process>(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.process.<get-process>|<get-process>(){}[0]
+    final val reads // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.reads|{}reads[0]
+        final fun <get-reads>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.reads.<get-reads>|<get-reads>(){}[0]
+    final val spend // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.spend|{}spend[0]
+        final fun <get-spend>(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.spend.<get-spend>|<get-spend>(){}[0]
+    final val writes // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.writes|{}writes[0]
+        final fun <get-writes>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.writes.<get-writes>|<get-writes>(){}[0]
+
+    final fun component1(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.component6|component6(){}[0]
+    final fun copy(kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.copy|copy(kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects> { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.CapabilityEffects){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.Companion|null[0]
+        final val $childSerializers // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/CapabilityEffects.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ...) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.<init>|<init>(kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.String?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?){}[0]
+
+    final val endpoint // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.endpoint|{}endpoint[0]
+        final fun <get-endpoint>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.endpoint.<get-endpoint>|<get-endpoint>(){}[0]
+    final val identity // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.identity|{}identity[0]
+        final fun <get-identity>(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.identity.<get-identity>|<get-identity>(){}[0]
+    final val relays // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.relays|{}relays[0]
+        final fun <get-relays>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.relays.<get-relays>|<get-relays>(){}[0]
+    final val worker // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.worker|{}worker[0]
+        final fun <get-worker>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.worker.<get-worker>|<get-worker>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.component3|component3(){}[0]
+    final fun component4(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.component4|component4(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ...): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.copy|copy(kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.String?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract> { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.RemoteContract){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.Companion|null[0]
+        final val $childSerializers // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/RemoteContract.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract|null[0]
+    constructor <init>(kotlin.collections/List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane>? = ..., kotlin.collections/List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor>? = ..., kotlinx.serialization.json/JsonObject? = ..., kotlinx.serialization.json/JsonObject? = ...) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.<init>|<init>(kotlin.collections.List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.ServiceLane>?;kotlin.collections.List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.ServiceDoor>?;kotlinx.serialization.json.JsonObject?;kotlinx.serialization.json.JsonObject?){}[0]
+
+    final val doors // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.doors|{}doors[0]
+        final fun <get-doors>(): kotlin.collections/List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.doors.<get-doors>|<get-doors>(){}[0]
+    final val lanes // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.lanes|{}lanes[0]
+        final fun <get-lanes>(): kotlin.collections/List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.lanes.<get-lanes>|<get-lanes>(){}[0]
+    final val limits // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.limits|{}limits[0]
+        final fun <get-limits>(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.limits.<get-limits>|<get-limits>(){}[0]
+    final val versions // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.versions|{}versions[0]
+        final fun <get-versions>(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.versions.<get-versions>|<get-versions>(){}[0]
+
+    final fun component1(): kotlin.collections/List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.component2|component2(){}[0]
+    final fun component3(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.component3|component3(){}[0]
+    final fun component4(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.component4|component4(){}[0]
+    final fun copy(kotlin.collections/List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane>? = ..., kotlin.collections/List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor>? = ..., kotlinx.serialization.json/JsonObject? = ..., kotlinx.serialization.json/JsonObject? = ...): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.copy|copy(kotlin.collections.List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.ServiceLane>?;kotlin.collections.List<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.ServiceDoor>?;kotlinx.serialization.json.JsonObject?;kotlinx.serialization.json.JsonObject?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract> { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.ServiceContract){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.Companion|null[0]
+        final val $childSerializers // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceContract.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+
+    final val artifactSignature // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.artifactSignature|{}artifactSignature[0]
+        final fun <get-artifactSignature>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.artifactSignature.<get-artifactSignature>|<get-artifactSignature>(){}[0]
+    final val model // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.model|{}model[0]
+        final fun <get-model>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.model.<get-model>|<get-model>(){}[0]
+    final val name // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.name.<get-name>|<get-name>(){}[0]
+    final val version // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.version|{}version[0]
+        final fun <get-version>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.version.<get-version>|<get-version>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.component4|component4(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.copy|copy(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor> { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.ServiceDoor){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceDoor.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ...) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.Int?;kotlin.Int?;kotlin.Int?){}[0]
+
+    final val call // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.call|{}call[0]
+        final fun <get-call>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.call.<get-call>|<get-call>(){}[0]
+    final val endpoint // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.endpoint|{}endpoint[0]
+        final fun <get-endpoint>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.endpoint.<get-endpoint>|<get-endpoint>(){}[0]
+    final val feedbackKind // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.feedbackKind|{}feedbackKind[0]
+        final fun <get-feedbackKind>(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.feedbackKind.<get-feedbackKind>|<get-feedbackKind>(){}[0]
+    final val models // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.models|{}models[0]
+        final fun <get-models>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.models.<get-models>|<get-models>(){}[0]
+    final val relays // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.relays|{}relays[0]
+        final fun <get-relays>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.relays.<get-relays>|<get-relays>(){}[0]
+    final val requestKind // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.requestKind|{}requestKind[0]
+        final fun <get-requestKind>(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.requestKind.<get-requestKind>|<get-requestKind>(){}[0]
+    final val resultKind // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.resultKind|{}resultKind[0]
+        final fun <get-resultKind>(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.resultKind.<get-resultKind>|<get-resultKind>(){}[0]
+    final val transport // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.transport|{}transport[0]
+        final fun <get-transport>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.transport.<get-transport>|<get-transport>(){}[0]
+    final val worker // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.worker|{}worker[0]
+        final fun <get-worker>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.worker.<get-worker>|<get-worker>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.component6|component6(){}[0]
+    final fun component7(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.component7|component7(){}[0]
+    final fun component8(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.component8|component8(){}[0]
+    final fun component9(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.component9|component9(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.copy|copy(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.Int?;kotlin.Int?;kotlin.Int?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane> { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane) // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery.ServiceLane){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.Companion|null[0]
+        final val $childSerializers // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane> // com.vitorpamplona.quartz.openagents.nipCapCapabilities.discovery/ServiceLane.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing { // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing|null[0]
+    constructor <init>(kotlin/Int? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/EventRef? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlinx.serialization.json/JsonObject? = ...) // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.<init>|<init>(kotlin.Int?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.openagents.core.EventRef?;kotlin.String?;kotlin.String?;kotlinx.serialization.json.JsonObject?){}[0]
+
+    final val description // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.description.<get-description>|<get-description>(){}[0]
+    final val meta // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.meta|{}meta[0]
+        final fun <get-meta>(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.meta.<get-meta>|<get-meta>(){}[0]
+    final val packageId // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.packageId|{}packageId[0]
+        final fun <get-packageId>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.packageId.<get-packageId>|<get-packageId>(){}[0]
+    final val release // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.release|{}release[0]
+        final fun <get-release>(): com.vitorpamplona.quartz.openagents.core/EventRef? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.release.<get-release>|<get-release>(){}[0]
+    final val requires // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.requires|{}requires[0]
+        final fun <get-requires>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.requires.<get-requires>|<get-requires>(){}[0]
+    final val state // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.state|{}state[0]
+        final fun <get-state>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.state.<get-state>|<get-state>(){}[0]
+    final val title // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.title.<get-title>|<get-title>(){}[0]
+    final val type // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.type|{}type[0]
+        final fun <get-type>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.type.<get-type>|<get-type>(){}[0]
+    final val v // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.v|{}v[0]
+        final fun <get-v>(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.v.<get-v>|<get-v>(){}[0]
+
+    final fun component1(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.component5|component5(){}[0]
+    final fun component6(): com.vitorpamplona.quartz.openagents.core/EventRef? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.component6|component6(){}[0]
+    final fun component7(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.component7|component7(){}[0]
+    final fun component8(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.component8|component8(){}[0]
+    final fun component9(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.component9|component9(){}[0]
+    final fun copy(kotlin/Int? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/EventRef? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlinx.serialization.json/JsonObject? = ...): com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.copy|copy(kotlin.Int?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.openagents.core.EventRef?;kotlin.String?;kotlin.String?;kotlinx.serialization.json.JsonObject?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.hashCode|hashCode(){}[0]
+    final fun isHidden(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.isHidden|isHidden(){}[0]
+    final fun isPublished(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.isPublished|isPublished(){}[0]
+    final fun isWellFormed(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.isWellFormed|isWellFormed(){}[0]
+    final fun parsedPackage(): com.vitorpamplona.quartz.openagents.core/PackageId? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.parsedPackage|parsedPackage(){}[0]
+    final fun toJson(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.toJson|toJson(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing> { // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing) // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.nipExtExtensions.listing.ExtensionListing){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.Companion|null[0]
+        final const val STATE_HIDDEN // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.Companion.STATE_HIDDEN|{}STATE_HIDDEN[0]
+            final fun <get-STATE_HIDDEN>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.Companion.STATE_HIDDEN.<get-STATE_HIDDEN>|<get-STATE_HIDDEN>(){}[0]
+        final const val STATE_PUBLISHED // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.Companion.STATE_PUBLISHED|{}STATE_PUBLISHED[0]
+            final fun <get-STATE_PUBLISHED>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.Companion.STATE_PUBLISHED.<get-STATE_PUBLISHED>|<get-STATE_PUBLISHED>(){}[0]
+
+        final val $childSerializers // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun parse(kotlin/String): com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.Companion.parse|parse(kotlin.String){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing> // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent : com.vitorpamplona.quartz.nip01Core.core/BaseAddressableEvent, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun description(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.description|description(){}[0]
+    final fun eventHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/EventIdHint> // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.eventHints|eventHints(){}[0]
+    final fun forEachIndexableField(com.vitorpamplona.quartz.nip50Search/IndexableFieldVisitor) // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.forEachIndexableField|forEachIndexableField(com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor){}[0]
+    final fun indexableContent(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.indexableContent|indexableContent(){}[0]
+    final fun isConsistent(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.isConsistent|isConsistent(){}[0]
+    final fun isHidden(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.isHidden|isHidden(){}[0]
+    final fun isPublished(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.isPublished|isPublished(){}[0]
+    final fun linkedEventIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.linkedEventIds|linkedEventIds(){}[0]
+    final fun listing(): com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListing? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.listing|listing(){}[0]
+    final fun packageId(): com.vitorpamplona.quartz.openagents.core/PackageId? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.packageId|packageId(){}[0]
+    final fun release(): com.vitorpamplona.quartz.openagents.core/EventRef? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.release|release(){}[0]
+    final fun slug(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.slug|slug(){}[0]
+    final fun title(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.title|title(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.Companion|null[0]
+        final const val ALT // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.Companion.ALT|{}ALT[0]
+            final fun <get-ALT>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.Companion.ALT.<get-ALT>|<get-ALT>(){}[0]
+        final const val KIND // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final val MARKER // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.Companion.MARKER|{}MARKER[0]
+            final fun <get-MARKER>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.Companion.MARKER.<get-MARKER>|<get-MARKER>(){}[0]
+
+        final fun build(kotlin/String, kotlin/String, com.vitorpamplona.quartz.openagents.core/EventRef, kotlin/String, kotlin/String, kotlinx.serialization.json/JsonObject? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent> // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.Companion.build|build(kotlin.String;kotlin.String;com.vitorpamplona.quartz.openagents.core.EventRef;kotlin.String;kotlin.String;kotlinx.serialization.json.JsonObject?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipExtExtensions.listing.ExtensionListingEvent>,kotlin.Unit>){}[0]
+        final fun buildHidden(kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlinx.serialization.json/JsonObject? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent> // com.vitorpamplona.quartz.openagents.nipExtExtensions.listing/ExtensionListingEvent.Companion.buildHidden|buildHidden(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlinx.serialization.json.JsonObject?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipExtExtensions.listing.ExtensionListingEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease { // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease|null[0]
+    constructor <init>(kotlin/Int? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., kotlin/Long? = ..., kotlin/String? = ..., kotlinx.serialization.json/JsonObject? = ...) // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.<init>|<init>(kotlin.Int?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;kotlin.Long?;kotlin.String?;kotlinx.serialization.json.JsonObject?){}[0]
+
+    final val feeMsat // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.feeMsat|{}feeMsat[0]
+        final fun <get-feeMsat>(): kotlin/Long? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.feeMsat.<get-feeMsat>|<get-feeMsat>(){}[0]
+    final val manifest // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.manifest|{}manifest[0]
+        final fun <get-manifest>(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.manifest.<get-manifest>|<get-manifest>(){}[0]
+    final val meta // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.meta|{}meta[0]
+        final fun <get-meta>(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.meta.<get-meta>|<get-meta>(){}[0]
+    final val packageId // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.packageId|{}packageId[0]
+        final fun <get-packageId>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.packageId.<get-packageId>|<get-packageId>(){}[0]
+    final val payout // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.payout|{}payout[0]
+        final fun <get-payout>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.payout.<get-payout>|<get-payout>(){}[0]
+    final val requires // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.requires|{}requires[0]
+        final fun <get-requires>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.requires.<get-requires>|<get-requires>(){}[0]
+    final val type // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.type|{}type[0]
+        final fun <get-type>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.type.<get-type>|<get-type>(){}[0]
+    final val v // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.v|{}v[0]
+        final fun <get-v>(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.v.<get-v>|<get-v>(){}[0]
+    final val version // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.version|{}version[0]
+        final fun <get-version>(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.version.<get-version>|<get-version>(){}[0]
+
+    final fun component1(): kotlin/Int? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.component5|component5(){}[0]
+    final fun component6(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.component6|component6(){}[0]
+    final fun component7(): kotlin/Long? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.component7|component7(){}[0]
+    final fun component8(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.component8|component8(){}[0]
+    final fun component9(): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.component9|component9(){}[0]
+    final fun copy(kotlin/Int? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.openagents.core/ArtifactRef? = ..., kotlin/Long? = ..., kotlin/String? = ..., kotlinx.serialization.json/JsonObject? = ...): com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.copy|copy(kotlin.Int?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.openagents.core.ArtifactRef?;kotlin.Long?;kotlin.String?;kotlinx.serialization.json.JsonObject?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.hashCode|hashCode(){}[0]
+    final fun isWellFormed(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.isWellFormed|isWellFormed(){}[0]
+    final fun parsedPackage(): com.vitorpamplona.quartz.openagents.core/PackageId? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.parsedPackage|parsedPackage(){}[0]
+    final fun toJson(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.toJson|toJson(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease> { // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease) // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.openagents.nipExtExtensions.release.ExtensionRelease){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.Companion|null[0]
+        final const val MANIFEST_SCHEMA // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.Companion.MANIFEST_SCHEMA|{}MANIFEST_SCHEMA[0]
+            final fun <get-MANIFEST_SCHEMA>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.Companion.MANIFEST_SCHEMA.<get-MANIFEST_SCHEMA>|<get-MANIFEST_SCHEMA>(){}[0]
+
+        final val $childSerializers // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun parse(kotlin/String): com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.Companion.parse|parse(kotlin.String){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease> // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/AddressHintProvider, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun addressHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/AddressHint> // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.addressHints|addressHints(){}[0]
+    final fun eventHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/EventIdHint> // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.eventHints|eventHints(){}[0]
+    final fun feeMsat(): kotlin/Long // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.feeMsat|feeMsat(){}[0]
+    final fun forEachIndexableField(com.vitorpamplona.quartz.nip50Search/IndexableFieldVisitor) // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.forEachIndexableField|forEachIndexableField(com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor){}[0]
+    final fun indexableContent(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.indexableContent|indexableContent(){}[0]
+    final fun isConsistent(): kotlin/Boolean // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.isConsistent|isConsistent(){}[0]
+    final fun linkedAddressIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.linkedAddressIds|linkedAddressIds(){}[0]
+    final fun linkedEventIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.linkedEventIds|linkedEventIds(){}[0]
+    final fun listingAddress(): com.vitorpamplona.quartz.nip01Core.core/Address? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.listingAddress|listingAddress(){}[0]
+    final fun manifest(): com.vitorpamplona.quartz.openagents.core/ArtifactRef? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.manifest|manifest(){}[0]
+    final fun packageId(): com.vitorpamplona.quartz.openagents.core/PackageId? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.packageId|packageId(){}[0]
+    final fun packageSlug(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.packageSlug|packageSlug(){}[0]
+    final fun payout(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.payout|payout(){}[0]
+    final fun release(): com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionRelease? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.release|release(){}[0]
+    final fun toEventRef(): com.vitorpamplona.quartz.openagents.core/EventRef // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.toEventRef|toEventRef(){}[0]
+    final fun version(): kotlin/String? // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.version|version(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.Companion|null[0]
+        final const val ALT // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.Companion.ALT|{}ALT[0]
+            final fun <get-ALT>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.Companion.ALT.<get-ALT>|<get-ALT>(){}[0]
+        final const val KIND // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final val MARKER // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.Companion.MARKER|{}MARKER[0]
+            final fun <get-MARKER>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.Companion.MARKER.<get-MARKER>|<get-MARKER>(){}[0]
+
+        final fun build(kotlin/String, kotlin/String, kotlin/String, com.vitorpamplona.quartz.openagents.core/ArtifactRef, kotlin/Long? = ..., kotlin/String? = ..., kotlinx.serialization.json/JsonObject? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent> // com.vitorpamplona.quartz.openagents.nipExtExtensions.release/ExtensionReleaseEvent.Companion.build|build(kotlin.String;kotlin.String;kotlin.String;com.vitorpamplona.quartz.openagents.core.ArtifactRef;kotlin.Long?;kotlin.String?;kotlinx.serialization.json.JsonObject?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.openagents.nipExtExtensions.release.ExtensionReleaseEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final object com.vitorpamplona.quartz.openagents.core/OaIds { // com.vitorpamplona.quartz.openagents.core/OaIds|null[0]
+    final fun isSlug(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/OaIds.isSlug|isSlug(kotlin.String){}[0]
+    final fun packageId(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.openagents.core/OaIds.packageId|packageId(kotlin.String;kotlin.String){}[0]
+}
+
+final object com.vitorpamplona.quartz.openagents.core/OaJson { // com.vitorpamplona.quartz.openagents.core/OaJson|null[0]
+    final const val VERSION // com.vitorpamplona.quartz.openagents.core/OaJson.VERSION|{}VERSION[0]
+        final fun <get-VERSION>(): kotlin/Int // com.vitorpamplona.quartz.openagents.core/OaJson.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+
+    final val json // com.vitorpamplona.quartz.openagents.core/OaJson.json|{}json[0]
+        final fun <get-json>(): kotlinx.serialization.json/Json // com.vitorpamplona.quartz.openagents.core/OaJson.json.<get-json>|<get-json>(){}[0]
+}
+
+final object com.vitorpamplona.quartz.openagents.core/OaMarkerTag { // com.vitorpamplona.quartz.openagents.core/OaMarkerTag|null[0]
+    final const val PREFIX // com.vitorpamplona.quartz.openagents.core/OaMarkerTag.PREFIX|{}PREFIX[0]
+        final fun <get-PREFIX>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/OaMarkerTag.PREFIX.<get-PREFIX>|<get-PREFIX>(){}[0]
+    final const val TAG_NAME // com.vitorpamplona.quartz.openagents.core/OaMarkerTag.TAG_NAME|{}TAG_NAME[0]
+        final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.openagents.core/OaMarkerTag.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+    final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.openagents.core/OaMarkerTag.assemble|assemble(kotlin.String){}[0]
+    final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.openagents.core/OaMarkerTag.parse|parse(kotlin.Array<kotlin.String>){}[0]
+}
+
+final object com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType { // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType|null[0]
+    final const val CHECKPOINT // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.CHECKPOINT|{}CHECKPOINT[0]
+        final fun <get-CHECKPOINT>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.CHECKPOINT.<get-CHECKPOINT>|<get-CHECKPOINT>(){}[0]
+    final const val LISTING // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.LISTING|{}LISTING[0]
+        final fun <get-LISTING>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.LISTING.<get-LISTING>|<get-LISTING>(){}[0]
+    final const val MIGRATION // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.MIGRATION|{}MIGRATION[0]
+        final fun <get-MIGRATION>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.MIGRATION.<get-MIGRATION>|<get-MIGRATION>(){}[0]
+    final const val RELEASE // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.RELEASE|{}RELEASE[0]
+        final fun <get-RELEASE>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.RELEASE.<get-RELEASE>|<get-RELEASE>(){}[0]
+    final const val REVOCATION // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.REVOCATION|{}REVOCATION[0]
+        final fun <get-REVOCATION>(): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.REVOCATION.<get-REVOCATION>|<get-REVOCATION>(){}[0]
+
+    final fun marker(kotlin/String): kotlin/String // com.vitorpamplona.quartz.openagents.nipExtExtensions/ExtRecordType.marker|marker(kotlin.String){}[0]
+}
+
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openagents.core/hasOaMarker(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.openagents.core/hasOaMarker|hasOaMarker@kotlin.Array<kotlin.Array<kotlin.String>>(kotlin.String){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openagents.core/oaMarkers(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.core/oaMarkers|oaMarkers@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.openagents.core/oaMarkersWith(kotlin/String): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.openagents.core/oaMarkersWith|oaMarkersWith@kotlin.Array<kotlin.Array<kotlin.String>>(kotlin.String){}[0]

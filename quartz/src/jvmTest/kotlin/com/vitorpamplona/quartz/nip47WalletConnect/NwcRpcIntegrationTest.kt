@@ -140,9 +140,9 @@ class NwcRpcIntegrationTest {
             // Client decrypts
             val response = responseEvent.decrypt(clientSigner)
             assertIs<MakeInvoiceSuccessResponse>(response)
-            assertNotNull(response.result)
-            assertEquals(fakeInvoice, response.result.invoice)
-            assertEquals("abc123hash", response.result.payment_hash)
+            val result = assertNotNull(response.result)
+            assertEquals(fakeInvoice, result.invoice)
+            assertEquals("abc123hash", result.payment_hash)
         }
 
     @Test

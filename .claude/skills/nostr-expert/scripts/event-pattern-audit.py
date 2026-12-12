@@ -4,13 +4,25 @@
 #   python3 .claude/skills/nostr-expert/scripts/event-pattern-audit.py            # every class
 #   python3 .claude/skills/nostr-expert/scripts/event-pattern-audit.py nip88Polls # one package (path substring)
 #
-# Reads every class EventFactory.create builds. Heuristic: read the class before changing it.
+# Reads every class a module's KindModule (`kinds/*KindModule.kt`) builds. Heuristic: read the
+# class before changing it.
+import glob
 import os
 import re
 import sys
 
-ROOT = "quartz/src/commonMain/kotlin"
-FACTORY = ROOT + "/com/vitorpamplona/quartz/utils/EventFactory.kt"
+# Every module's common sources: quartz/<module>/src/commonMain/kotlin.
+ROOTS = sorted(glob.glob("quartz/*/src/commonMain/kotlin"))
+KIND_MODULES = sorted(glob.glob("quartz/*/src/commonMain/kotlin/com/vitorpamplona/quartz/kinds/*KindModule.kt"))
+
+
+def source_of(fqn):
+    """The file that declares [fqn], in whichever module holds it, or None."""
+    for root in ROOTS:
+        path = os.path.join(root, fqn.replace(".", "/") + ".kt")
+        if os.path.exists(path):
+            return path
+    return None
 REFERENCE_PARSERS = r"(ETag|ATag|PTag|QTag|MarkedETag|EventBookmark|AddressBookmark)"
 # Which provider each reference parser needs; a `q` may quote an event or an address.
 PROVIDER_FOR = {"PTag": ("PubKey",), "ETag": ("Event",), "ATag": ("Address",), "QTag": ("Event", "Address")}
@@ -58,10 +70,10 @@ def superclass_sources(path, src, name, depth=0):
         return []
     imported = re.search(r"^import ([\w.]+\." + parent_name + r")$", src, re.M)
     if imported:
-        parent = os.path.join(ROOT, imported.group(1).replace(".", "/") + ".kt")
+        parent = source_of(imported.group(1))
     else:
-        parent = os.path.join(os.path.dirname(path), parent_name + ".kt")
-    if not os.path.exists(parent):
+        parent = source_of(package_of(src) + "." + parent_name)
+    if not parent:
         return []
     parent_src = open(parent).read()
     return [parent_src] + superclass_sources(parent, parent_src, parent_name, depth + 1)
@@ -111,16 +123,23 @@ CHECKS = [
 ]
 
 
+def package_of(src):
+    m = re.search(r"^package ([\w.]+)", src, re.M)
+    return m.group(1) if m else ""
+
+
 def factory_classes():
-    src = open(FACTORY).read()
-    imports = {m.group(2): m.group(1) for m in re.finditer(r"^import ([\w.]+\.(\w+))$", src, re.M)}
-    body = src[src.index("fun <T : Event> create(") : src.index("fun isKnownKind(")]
-    for name in sorted(set(re.findall(r"\b([A-Z]\w*)\(id\b", body)) - {"Event"}):
-        if name.startswith("UnrecognizedKind") or name not in imports:
-            continue
-        path = os.path.join(ROOT, imports[name].replace(".", "/") + ".kt")
-        if os.path.exists(path):
-            yield name, path
+    seen = set()
+    for module in KIND_MODULES:
+        src = open(module).read()
+        imports = {m.group(2): m.group(1) for m in re.finditer(r"^import ([\w.]+\.(\w+))$", src, re.M)}
+        for name in sorted(set(re.findall(r"\b([A-Z]\w*)\(id\b", src)) - {"Event"}):
+            if name.startswith("UnrecognizedKind") or name not in imports or name in seen:
+                continue
+            path = source_of(imports[name])
+            if path:
+                seen.add(name)
+                yield name, path
 
 
 def main():
@@ -133,7 +152,7 @@ def main():
         parents = superclass_sources(path, src, name)
         for label, check in CHECKS:
             if check(src, parents, name):
-                found[label].append(path[len(ROOT) + 1 :])
+                found[label].append(path)
     total = 0
     for label, paths in found.items():
         if not paths:

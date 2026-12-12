@@ -20,6 +20,16 @@ dependencies {
 }
 ```
 
+`quartz` is everything. A project that needs only part of it can depend on that part instead,
+at the same version: `quartz-core` (events, tags, keys, signers, NIP-19, NIP-44, filters),
+`quartz-client` (`NostrClient` and the relay accessories), `quartz-store` (the event stores),
+`quartz-server` (the relay engine), `quartz-nips` (the other standard NIPs' kinds), and
+`quartz-cashu`, `quartz-marmot`, `quartz-concord`, `quartz-openagents`, `quartz-buzz`,
+`quartz-contextvm`, `quartz-community`, `quartz-services` and `quartz-experimental`. Each
+brings its dependencies with it. Every module registers its own kinds, so `EventFactory`
+parses a kind into its class only when that kind's module is on the classpath; others parse
+as a plain `Event`.
+
 Since 2.19.0, releases go to Nostr + Blossom through [Magpie](https://github.com/vitorpamplona/magpie)
 instead of Maven Central (2.18.0 and older are on Central), and so do
 [crypto-kmp](https://github.com/vitorpamplona/crypto-kmp),
@@ -98,7 +108,7 @@ guaranteed stable.
 - [Client architecture](quartz/README.md): wiring the store, cache, client and signer into an app.
 - [Client API](quartz/CLIENT.md): transports, fetching, subscribing and publishing.
 - [Relay](quartz/RELAY.md): running a relay on Quartz's server code.
-- [One-shot relay operations](quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md):
+- [One-shot relay operations](quartz/client/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md):
   `fetchAll`, `fetchFirst`, `fetchAllPages`, `publishAndConfirm`, `count`, `negentropyReconcile`.
 - [Agent skill](quartz/agent-skill/README.md): install it in your project so a coding agent
   reaches for Quartz's helpers instead of re-implementing them.
@@ -221,7 +231,7 @@ the subscription on every relay. Call `metadataSub.close()` to stop it.
 
 For one-shot work (fetch a set of events and stop, page past a relay's limit, publish and wait for
 the relay's `OK`, NIP-45 counts, NIP-77 sync), use the extensions listed in
-[One-shot relay operations](quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md)
+[One-shot relay operations](quartz/client/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md)
 instead of writing a subscribe-and-collect loop.
 
 When your app goes to the background, you can use NostrClient's `connect` and `disconnect`
@@ -243,8 +253,8 @@ Android, OkHttp is the bundled WebSocket transport.
 ```bash
 ./gradlew installGitHook            # pre-commit (spotless) and pre-push (checks + tests) hooks
 ./gradlew spotlessApply
-./gradlew :quartz:jvmTest
-./gradlew :quartz:verifyKmpPurity :quartz:compileCommonMainKotlinMetadata :quartz:compileAppleMainKotlinMetadata
+./gradlew jvmTest                   # every module (the suite lives in :quartz, the umbrella)
+./gradlew verifyKmpPurity compileCommonMainKotlinMetadata compileAppleMainKotlinMetadata
 ./gradlew :quartz:linuxX64Test      # the whole suite on Linux Native
 ./gradlew :quartz:jsNodeTest :quartz:wasmJsNodeTest   # the suite on Node
 ./gradlew :quartz:iosSimulatorArm64Test   # macOS only

@@ -511,7 +511,9 @@ class Nip5fSocketSignerTest {
                     suspend fun answerTo(id: String): Nip5fResponse {
                         while (id !in answers) {
                             val message = Nip5fJson.parse(assertNotNull(connection.readLine()))
-                            if (message is Nip5fResponse && message.id != null) answers[message.id] = message
+                            val response = message as? Nip5fResponse
+                            val messageId = response?.id
+                            if (response != null && messageId != null) answers[messageId] = response
                         }
                         return answers.getValue(id)
                     }

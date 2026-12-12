@@ -160,14 +160,14 @@ class ResponseTest {
             """{"result_type":"make_invoice","result":{"type":"incoming","invoice":"lnbc50n1...","description":"test","payment_hash":"abc","amount":5000,"fees_paid":0,"created_at":1693876497,"expires_at":1694876497}}"""
         val response = OptimizedJsonMapper.fromJsonTo<Response>(json)
         assertIs<MakeInvoiceSuccessResponse>(response)
-        assertNotNull(response.result)
-        assertEquals("incoming", response.result.type)
-        assertEquals("lnbc50n1...", response.result.invoice)
-        assertEquals("test", response.result.description)
-        assertEquals("abc", response.result.payment_hash)
-        assertEquals(5000L, response.result.amount)
-        assertEquals(1693876497L, response.result.created_at)
-        assertEquals(1694876497L, response.result.expires_at)
+        val result = assertNotNull(response.result)
+        assertEquals("incoming", result.type)
+        assertEquals("lnbc50n1...", result.invoice)
+        assertEquals("test", result.description)
+        assertEquals("abc", result.payment_hash)
+        assertEquals(5000L, result.amount)
+        assertEquals(1693876497L, result.created_at)
+        assertEquals(1694876497L, result.expires_at)
     }
 
     // --- LookupInvoice Success ---
@@ -177,12 +177,12 @@ class ResponseTest {
         val json = """{"result_type":"lookup_invoice","result":{"type":"incoming","state":"settled","invoice":"lnbc...","payment_hash":"hash123","amount":1000,"settled_at":1694876497}}"""
         val response = OptimizedJsonMapper.fromJsonTo<Response>(json)
         assertIs<LookupInvoiceSuccessResponse>(response)
-        assertNotNull(response.result)
-        assertEquals("incoming", response.result.type)
-        assertEquals("settled", response.result.state)
-        assertEquals("hash123", response.result.payment_hash)
-        assertEquals(1000L, response.result.amount)
-        assertEquals(1694876497L, response.result.settled_at)
+        val result = assertNotNull(response.result)
+        assertEquals("incoming", result.type)
+        assertEquals("settled", result.state)
+        assertEquals("hash123", result.payment_hash)
+        assertEquals(1000L, result.amount)
+        assertEquals(1694876497L, result.settled_at)
     }
 
     // --- ListTransactions Success ---
@@ -193,23 +193,23 @@ class ResponseTest {
             """{"result_type":"list_transactions","result":{"transactions":[{"type":"incoming","invoice":"lnbc1...","amount":100,"created_at":1000},{"type":"outgoing","invoice":"lnbc2...","amount":200,"created_at":2000}]}}"""
         val response = OptimizedJsonMapper.fromJsonTo<Response>(json)
         assertIs<ListTransactionsSuccessResponse>(response)
-        assertNotNull(response.result?.transactions)
-        assertEquals(2, response.result.transactions.size)
+        val transactions = assertNotNull(response.result?.transactions)
+        assertEquals(2, transactions.size)
         assertEquals(
             "incoming",
-            response.result.transactions[0].type,
+            transactions[0].type,
         )
         assertEquals(
             100L,
-            response.result.transactions[0].amount,
+            transactions[0].amount,
         )
         assertEquals(
             "outgoing",
-            response.result.transactions[1].type,
+            transactions[1].type,
         )
         assertEquals(
             200L,
-            response.result.transactions[1].amount,
+            transactions[1].amount,
         )
     }
 
@@ -218,8 +218,8 @@ class ResponseTest {
         val json = """{"result_type":"list_transactions","result":{"transactions":[]}}"""
         val response = OptimizedJsonMapper.fromJsonTo<Response>(json)
         assertIs<ListTransactionsSuccessResponse>(response)
-        assertNotNull(response.result?.transactions)
-        assertEquals(0, response.result.transactions.size)
+        val transactions = assertNotNull(response.result?.transactions)
+        assertEquals(0, transactions.size)
     }
 
     // --- GetBalance Success ---
@@ -248,15 +248,15 @@ class ResponseTest {
             """{"result_type":"get_info","result":{"alias":"MyNode","color":"#ff9900","pubkey":"abc123","network":"mainnet","block_height":800000,"block_hash":"hash","methods":["pay_invoice","get_balance"],"notifications":["payment_received"]}}"""
         val response = OptimizedJsonMapper.fromJsonTo<Response>(json)
         assertIs<GetInfoSuccessResponse>(response)
-        assertNotNull(response.result)
-        assertEquals("MyNode", response.result.alias)
-        assertEquals("#ff9900", response.result.color)
-        assertEquals("abc123", response.result.pubkey)
-        assertEquals("mainnet", response.result.network)
-        assertEquals(800000L, response.result.block_height)
-        assertEquals("hash", response.result.block_hash)
-        assertEquals(listOf("pay_invoice", "get_balance"), response.result.methods)
-        assertEquals(listOf("payment_received"), response.result.notifications)
+        val result = assertNotNull(response.result)
+        assertEquals("MyNode", result.alias)
+        assertEquals("#ff9900", result.color)
+        assertEquals("abc123", result.pubkey)
+        assertEquals("mainnet", result.network)
+        assertEquals(800000L, result.block_height)
+        assertEquals("hash", result.block_hash)
+        assertEquals(listOf("pay_invoice", "get_balance"), result.methods)
+        assertEquals(listOf("payment_received"), result.notifications)
     }
 
     // --- MakeHoldInvoice Success ---
@@ -266,9 +266,9 @@ class ResponseTest {
         val json = """{"result_type":"make_hold_invoice","result":{"type":"incoming","invoice":"lnbc...","payment_hash":"hash","amount":5000,"created_at":1000,"expires_at":2000}}"""
         val response = OptimizedJsonMapper.fromJsonTo<Response>(json)
         assertIs<MakeHoldInvoiceSuccessResponse>(response)
-        assertNotNull(response.result)
-        assertEquals("lnbc...", response.result.invoice)
-        assertEquals("hash", response.result.payment_hash)
+        val result = assertNotNull(response.result)
+        assertEquals("lnbc...", result.invoice)
+        assertEquals("hash", result.payment_hash)
     }
 
     // --- CancelHoldInvoice Success ---
@@ -341,11 +341,11 @@ class ResponseTest {
         val json = """{"result_type":"get_budget","result":{"used_budget":50000,"total_budget":100000,"renews_at":1700000000,"renewal_period":"monthly"}}"""
         val response = OptimizedJsonMapper.fromJsonTo<Response>(json)
         assertIs<GetBudgetSuccessResponse>(response)
-        assertNotNull(response.result)
-        assertEquals(50000L, response.result.used_budget)
-        assertEquals(100000L, response.result.total_budget)
-        assertEquals(1700000000L, response.result.renews_at)
-        assertEquals("monthly", response.result.renewal_period)
+        val result = assertNotNull(response.result)
+        assertEquals(50000L, result.used_budget)
+        assertEquals(100000L, result.total_budget)
+        assertEquals(1700000000L, result.renews_at)
+        assertEquals("monthly", result.renewal_period)
     }
 
     @Test
@@ -366,9 +366,9 @@ class ResponseTest {
         val json = """{"result_type":"sign_message","result":{"message":"Hello Nostr","signature":"sig123abc"}}"""
         val response = OptimizedJsonMapper.fromJsonTo<Response>(json)
         assertIs<SignMessageSuccessResponse>(response)
-        assertNotNull(response.result)
-        assertEquals("Hello Nostr", response.result.message)
-        assertEquals("sig123abc", response.result.signature)
+        val result = assertNotNull(response.result)
+        assertEquals("Hello Nostr", result.message)
+        assertEquals("sig123abc", result.signature)
     }
 
     // --- CreateConnection Success ---
@@ -378,8 +378,8 @@ class ResponseTest {
         val json = """{"result_type":"create_connection","result":{"wallet_pubkey":"walletpub123"}}"""
         val response = OptimizedJsonMapper.fromJsonTo<Response>(json)
         assertIs<CreateConnectionSuccessResponse>(response)
-        assertNotNull(response.result)
-        assertEquals("walletpub123", response.result.wallet_pubkey)
+        val result = assertNotNull(response.result)
+        assertEquals("walletpub123", result.wallet_pubkey)
     }
 
     // --- GetInfo with extended fields ---

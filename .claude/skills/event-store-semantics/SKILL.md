@@ -5,7 +5,7 @@ description: Quartz IEventStore/SQLite store contract (STORE-* rules) and NIP-50
 
 # Event store semantics and NIP-50 search
 
-The SQLite `EventStore` (`quartz/src/nonWebMain/kotlin/com/vitorpamplona/quartz/nip01Core/store/sqlite/`)
+The SQLite `EventStore` (`quartz/store/src/nonWebMain/kotlin/com/vitorpamplona/quartz/nip01Core/store/sqlite/`)
 is the reference implementation of a Quartz event store (on every target but js and wasmJs). The filesystem store
 (`quartz/src/jvmMain/.../nip01Core/store/fs/`, held to parity by
 `quartz/src/jvmTest/.../store/fs/FsParityTest.kt`), geode and external engines (e.g. a

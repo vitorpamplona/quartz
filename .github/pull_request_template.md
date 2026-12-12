@@ -4,7 +4,7 @@
 
 ## Public API
 
-<!-- From `git diff main -- quartz/api/` (refresh with `./gradlew :quartz:updateKotlinAbi`):
+<!-- From `git diff main -- 'quartz/*api/'` (refresh with `./gradlew updateKotlinAbi`):
      "none", "added only" (a minor), or the removed/changed lines and their deprecation path
      (AGENTS.md › Versioning). A breaking change waits for a major. -->
 

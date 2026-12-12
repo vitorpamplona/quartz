@@ -351,8 +351,8 @@ class Nip86ServerTest {
         runBlocking {
             val (server, _, _) = fixture()
             val resp = server.dispatch(admin, Nip86Request(method = "frobnicate"))
-            assertNotNull(resp.error)
-            assertTrue(resp.error.contains("frobnicate"))
+            val error = assertNotNull(resp.error)
+            assertTrue(error.contains("frobnicate"))
         }
     }
 
@@ -362,8 +362,8 @@ class Nip86ServerTest {
             val (server, _, _) = fixture()
             // banpubkey requires at least one positional param.
             val resp = server.dispatch(admin, Nip86Request(method = Nip86Method.BAN_PUBKEY))
-            assertNotNull(resp.error)
-            assertTrue(resp.error.startsWith("invalid params"))
+            val error = assertNotNull(resp.error)
+            assertTrue(error.startsWith("invalid params"))
         }
     }
 
@@ -373,8 +373,8 @@ class Nip86ServerTest {
             val (server, banStore, _) = fixture()
             val intruder = "e".repeat(64)
             val resp = server.dispatch(intruder, Nip86Request.banPubkey(pk, "spam"))
-            assertNotNull(resp.error)
-            assertTrue(resp.error.contains("not on the admin list"))
+            val error = assertNotNull(resp.error)
+            assertTrue(error.contains("not on the admin list"))
             // And no state was mutated.
             assertTrue(!banStore.isBanned(pk))
         }

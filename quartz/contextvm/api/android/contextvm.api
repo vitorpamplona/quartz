@@ -1,0 +1,1352 @@
+public final class com/vitorpamplona/quartz/contextvm/cep04Encryption/CvmEncryptionException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep04Encryption/CvmGiftWrap {
+	public fun <init> ()V
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/EncryptionMode;Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/GiftWrapMode;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/EncryptionMode;Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/GiftWrapMode;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun acceptsPlaintext ()Z
+	public final fun capabilityTags ()Ljava/util/List;
+	public final fun negotiatedWrapKind (Z)I
+	public final fun peerSupportsEncryption ([[Ljava/lang/String;)Z
+	public final fun peerSupportsEphemeral ([[Ljava/lang/String;)Z
+	public final fun receivableWrapTags ()Ljava/util/List;
+	public final fun shouldEncrypt (Z)Z
+	public final fun unwrap (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun wrap (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun wrap$default (Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/CvmGiftWrap;Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/lang/String;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun wrapKind ()I
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep04Encryption/EncryptionMode : java/lang/Enum {
+	public static final field DISABLED Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/EncryptionMode;
+	public static final field OPTIONAL Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/EncryptionMode;
+	public static final field REQUIRED Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/EncryptionMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/EncryptionMode;
+	public static fun values ()[Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/EncryptionMode;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep04Encryption/GiftWrapMode : java/lang/Enum {
+	public static final field EPHEMERAL Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/GiftWrapMode;
+	public static final field PERSISTENT Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/GiftWrapMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/GiftWrapMode;
+	public static fun values ()[Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/GiftWrapMode;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/AnnouncedTools {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/AnnouncedTools$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun getNames ()Ljava/util/Set;
+	public final fun getTools ()Ljava/util/List;
+	public final fun serves (Ljava/util/Collection;)Z
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/AnnouncedTools$Companion {
+	public final fun from (Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/ServerAnnouncement;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/AnnouncedTools;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/AnnouncedTools;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/CvmServerAnnouncementEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/CvmServerAnnouncementEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun about ()Ljava/lang/String;
+	public final fun discovery ()Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
+	public fun indexableContent ()Ljava/lang/String;
+	public fun indexableSeparator ()Ljava/lang/String;
+	public final fun serverName ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/CvmServerAnnouncementEvent$Companion {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/CvmToolsListEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/CvmToolsListEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun tools ()Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/AnnouncedTools;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/CvmToolsListEvent$Companion {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZZLjava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun component8 ()Z
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZZLjava/util/List;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZZLjava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAbout ()Ljava/lang/String;
+	public final fun getDeclaresNothing ()Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPicture ()Ljava/lang/String;
+	public final fun getSupportsEncryption ()Z
+	public final fun getSupportsEphemeralEncryption ()Z
+	public final fun getSupportsOpenStream ()Z
+	public final fun getSupportsOversizedTransfer ()Z
+	public final fun getUnknownTags ()Ljava/util/List;
+	public final fun getWebsite ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun rawTag (Ljava/lang/String;)[Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface$Companion {
+	public final fun parse ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/ServerAnnouncement {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/ServerAnnouncement$Companion;
+	public fun <init> (ILjava/lang/String;JLjava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+	public final fun copy (ILjava/lang/String;JLjava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/ServerAnnouncement;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/ServerAnnouncement;ILjava/lang/String;JLjava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/ServerAnnouncement;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContent ()Ljava/lang/String;
+	public final fun getCreatedAt ()J
+	public final fun getDiscovery ()Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+	public final fun getKind ()I
+	public final fun getPubKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/ServerAnnouncement$Companion {
+	public final fun latestOf (Ljava/util/List;)Ljava/util/Map;
+	public final fun latestPerKind (Ljava/util/List;)Ljava/util/Map;
+	public final fun parseOrNull (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/ServerAnnouncement;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/CanonicalInvocation {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CanonicalInvocation;
+	public final fun authorizationKey (Ljava/lang/String;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcRequest;)Ljava/lang/String;
+	public final fun identityOf (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcRequest;)Ljava/lang/String;
+	public final fun identityOf (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Ljava/lang/String;
+	public final fun semanticParams (Lkotlinx/serialization/json/JsonObject;)Lkotlinx/serialization/json/JsonObject;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/CapTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapTag$Companion;
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;Ljava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;Ljava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price;Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapTag;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapTag;Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;Ljava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPrice ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price;
+	public final fun getUnit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun toTag ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/CapTag$Companion {
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapTag;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind : java/lang/Enum {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind$Companion;
+	public static final field PROMPT Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;
+	public static final field RESOURCE Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;
+	public static final field TOOL Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getPrefix ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;
+	public static fun values ()[Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/CapabilityKind;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/PaymentAccepted {
+	public fun <init> (DLcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (DLcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (DLcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Lkotlinx/serialization/json/JsonObject;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentAccepted;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentAccepted;DLcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentAccepted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()D
+	public final fun getMeta ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getPmi ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction : java/lang/Enum {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction$Companion;
+	public static final field EXPLICIT_GATING Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;
+	public static final field TRANSPARENT Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;
+	public static fun values ()[Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction$Companion {
+	public final fun fromWire (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;
+	public final fun getDEFAULT ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/PaymentMessages {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentMessages;
+	public static final field INSTRUCTIONS Ljava/lang/String;
+	public static final field PAYMENT_OPTIONS Ljava/lang/String;
+	public static final field RETRY_AFTER Ljava/lang/String;
+	public final fun instructions (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;)Ljava/lang/String;
+	public final fun paymentAccepted (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentAccepted;
+	public final fun paymentOptions (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;)Ljava/util/List;
+	public final fun paymentRejected (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRejected;
+	public final fun paymentRequired (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest;
+	public final fun retryAfter (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;)Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRejected {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/Double;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/Double;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+	public final fun component2 ()Ljava/lang/Double;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/Double;Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRejected;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRejected;Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/Double;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRejected;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()Ljava/lang/Double;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPmi ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest {
+	public static final field AMOUNT Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest$Companion;
+	public static final field DESCRIPTION Ljava/lang/String;
+	public static final field META Ljava/lang/String;
+	public static final field PAY_REQ Ljava/lang/String;
+	public static final field PMI Ljava/lang/String;
+	public static final field TTL Ljava/lang/String;
+	public fun <init> (DLcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (DLcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun component6 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (DLcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest;DLcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()D
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getMeta ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getPayRequest ()Ljava/lang/String;
+	public final fun getPmi ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+	public final fun getTtl ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest$Companion {
+	public final fun parseOrNull (Lkotlinx/serialization/json/JsonObject;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/PaymentSession {
+	public fun <init> ()V
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;ZLjava/util/List;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;ZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getEffectiveMode ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;
+	public final fun getNegotiationFailed ()Z
+	public final fun intersectPmis (Ljava/util/List;)Ljava/util/List;
+	public final fun isNegotiated ()Z
+	public final fun mayAutoPay (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest;)Z
+	public final fun negotiationTags ()Ljava/util/List;
+	public final fun observeLaterServerTags ([[Ljava/lang/String;)V
+	public final fun observeServerTags ([[Ljava/lang/String;)V
+	public final fun selectPayable (Ljava/util/List;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentRequest;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/PaymentTags {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentTags;
+	public final fun change (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/String;)[Ljava/lang/String;
+	public final fun directPayment (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parseCaps ([[Ljava/lang/String;)Ljava/util/List;
+	public final fun parseChange ([[Ljava/lang/String;)Lkotlin/Pair;
+	public final fun parseDirectPayments ([[Ljava/lang/String;)Ljava/util/List;
+	public final fun parsePaymentInteraction ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;
+	public final fun parsePmis ([[Ljava/lang/String;)Ljava/util/List;
+	public final fun paymentInteraction (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/PaymentInteraction;)[Ljava/lang/String;
+	public final fun pmi (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;)[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/Pmi {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi$Companion;
+	public static final field DIRECT_SUFFIX Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSupportsDirectPayment ()Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/Pmi$Companion {
+	public final fun getLIGHTNING_BOLT11 ()Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Pmi;
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/cep08Payments/Price {
+	public fun includes (J)Z
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/Price$DefaultImpls {
+	public static fun includes (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price;J)Z
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/Price$Fixed : com/vitorpamplona/quartz/contextvm/cep08Payments/Price {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price$Fixed;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price$Fixed;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price$Fixed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()J
+	public fun hashCode ()I
+	public fun includes (J)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep08Payments/Price$Range : com/vitorpamplona/quartz/contextvm/cep08Payments/Price {
+	public fun <init> (JJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun copy (JJ)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price$Range;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price$Range;JJILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep08Payments/Price$Range;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMax ()J
+	public final fun getMin ()J
+	public fun hashCode ()I
+	public fun includes (J)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep15CommonSchemas/CommonToolSchema {
+	public static final field INPUT_SCHEMA Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep15CommonSchemas/CommonToolSchema;
+	public static final field META Ljava/lang/String;
+	public static final field META_NAMESPACE Ljava/lang/String;
+	public static final field NAME Ljava/lang/String;
+	public static final field OUTPUT_SCHEMA Ljava/lang/String;
+	public static final field SCHEMA_HASH Ljava/lang/String;
+	public static final field VENDOR_PREFIX Ljava/lang/String;
+	public final fun advertisedHash (Lkotlinx/serialization/json/JsonObject;)Ljava/lang/String;
+	public final fun externalIdTag (Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	public final fun externalKindTag ()[Ljava/lang/String;
+	public final fun getANNOTATION_KEYWORDS ()Ljava/util/Set;
+	public final fun hash (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;)Ljava/lang/String;
+	public static synthetic fun hash$default (Lcom/vitorpamplona/quartz/contextvm/cep15CommonSchemas/CommonToolSchema;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun hashOf (Lkotlinx/serialization/json/JsonObject;)Ljava/lang/String;
+	public final fun metaFor (Ljava/lang/String;)Lkotlinx/serialization/json/JsonObject;
+	public final fun normalize (Lkotlinx/serialization/json/JsonElement;)Lkotlinx/serialization/json/JsonElement;
+	public final fun parseExternalIds ([[Ljava/lang/String;)Ljava/util/List;
+	public final fun verify (Lkotlinx/serialization/json/JsonObject;)Z
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep17RelayList/ServerRelay {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep17RelayList/ServerRelay$Companion;
+	public static final field READ Ljava/lang/String;
+	public static final field WRITE Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;ZZ)Lcom/vitorpamplona/quartz/contextvm/cep17RelayList/ServerRelay;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep17RelayList/ServerRelay;Ljava/lang/String;ZZILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep17RelayList/ServerRelay;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRead ()Z
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getWrite ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep17RelayList/ServerRelay$Companion {
+	public final fun operational (Ljava/util/List;)Ljava/util/List;
+	public final fun parseAll (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/util/List;
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame {
+	public static final field ABORT Ljava/lang/String;
+	public static final field ACCEPT Ljava/lang/String;
+	public static final field CHUNK Ljava/lang/String;
+	public static final field COMPLETION_MODE Ljava/lang/String;
+	public static final field COMPLETION_MODE_RENDER Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Companion;
+	public static final field DATA Ljava/lang/String;
+	public static final field DIGEST Ljava/lang/String;
+	public static final field DIGEST_PREFIX_SHA256 Ljava/lang/String;
+	public static final field END Ljava/lang/String;
+	public static final field REASON Ljava/lang/String;
+	public static final field START Ljava/lang/String;
+	public static final field TOTAL_BYTES Ljava/lang/String;
+	public static final field TOTAL_CHUNKS Ljava/lang/String;
+	public abstract fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Abort : com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Abort;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Abort;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Abort;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public final fun getReason ()Ljava/lang/String;
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Accept : com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Accept;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Accept;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Accept;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Chunk : com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Chunk;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Chunk;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Chunk;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()Ljava/lang/String;
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Companion {
+	public static final field ABORT Ljava/lang/String;
+	public static final field ACCEPT Ljava/lang/String;
+	public static final field CHUNK Ljava/lang/String;
+	public static final field COMPLETION_MODE Ljava/lang/String;
+	public static final field COMPLETION_MODE_RENDER Ljava/lang/String;
+	public static final field DATA Ljava/lang/String;
+	public static final field DIGEST Ljava/lang/String;
+	public static final field DIGEST_PREFIX_SHA256 Ljava/lang/String;
+	public static final field END Ljava/lang/String;
+	public static final field REASON Ljava/lang/String;
+	public static final field START Ljava/lang/String;
+	public static final field TOTAL_BYTES Ljava/lang/String;
+	public static final field TOTAL_CHUNKS Ljava/lang/String;
+	public final fun abort (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Abort;
+	public static synthetic fun abort$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Companion;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Abort;
+	public final fun accept (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;D)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Accept;
+	public final fun chunk (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Chunk;
+	public final fun end (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$End;
+	public static synthetic fun end$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Companion;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$End;
+	public final fun parseOrNull (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame;
+	public final fun start (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;JJLjava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Start;
+	public static synthetic fun start$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Companion;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;JJLjava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Start;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$DefaultImpls {
+	public static fun getProgress (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame;)D
+	public static fun getToken (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame;)Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$End : com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$End;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$End;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$End;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Start : com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;Ljava/lang/String;JJ)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;Ljava/lang/String;JJ)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Start;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Start;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;Ljava/lang/String;JJILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame$Start;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCompletionMode ()Ljava/lang/String;
+	public final fun getDigest ()Ljava/lang/String;
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public final fun getTotalBytes ()J
+	public final fun getTotalChunks ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedLimits {
+	public fun <init> ()V
+	public fun <init> (JJI)V
+	public synthetic fun <init> (JJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()I
+	public final fun copy (JJI)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedLimits;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedLimits;JJIILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedLimits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxPendingChunks ()I
+	public final fun getMaxTotalBytes ()J
+	public final fun getMaxTotalChunks ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Aborted : com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Aborted;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Aborted;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Aborted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Completed : com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Completed;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Completed;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Completed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;
+	public final fun getRaw ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Continue : com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$Continue;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$SendAccept : com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult$SendAccept;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedTransferException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedTransferReceiver {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedLimits;Z)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedLimits;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun accept (Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedFrame;)Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedProgressResult;
+	public final fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public final fun isTerminal ()Z
+	public final fun markAccepted ()V
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedTransferSender {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedTransferSender$Companion;
+	public static final field DEFAULT_CHUNK_CHARS I
+	public fun <init> ()V
+	public fun <init> (I)V
+	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun frame (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;Ljava/lang/String;)Ljava/util/List;
+	public final fun shouldFragment (Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedTransferSender$Companion {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep24Reviews/ServerReview {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep24Reviews/ServerReview;
+	public final fun coordinate (Ljava/lang/String;)Ljava/lang/String;
+	public final fun replyTags (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
+	public static synthetic fun replyTags$default (Lcom/vitorpamplona/quartz/contextvm/cep24Reviews/ServerReview;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/List;
+	public final fun topLevelTags (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
+	public static synthetic fun topLevelTags$default (Lcom/vitorpamplona/quartz/contextvm/cep24Reviews/ServerReview;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep35Discovery/SessionDiscovery {
+	public fun <init> ()V
+	public final fun getDeclaredPeer ()Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+	public final fun getHasLearned ()Z
+	public final fun getPeer ()Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+	public final fun observe ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+	public final fun replaceBaseline ([[Ljava/lang/String;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Aborted : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Aborted;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Aborted;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Aborted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Closed : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent {
+	public fun <init> (Ljava/lang/Long;)V
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/Long;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Closed;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Closed;Ljava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Closed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLastChunkIndex ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Continue : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Continue;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Delivered : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Delivered;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Delivered;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Delivered;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFragments ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Pong : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Pong;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Pong;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$Pong;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNonce ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$SendAccept : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent$SendAccept;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame {
+	public static final field ABORT Ljava/lang/String;
+	public static final field ACCEPT Ljava/lang/String;
+	public static final field CHUNK Ljava/lang/String;
+	public static final field CHUNK_INDEX Ljava/lang/String;
+	public static final field CLOSE Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Companion;
+	public static final field DATA Ljava/lang/String;
+	public static final field LAST_CHUNK_INDEX Ljava/lang/String;
+	public static final field MAX_NONCE_BYTES I
+	public static final field NONCE Ljava/lang/String;
+	public static final field PING Ljava/lang/String;
+	public static final field PONG Ljava/lang/String;
+	public static final field REASON Ljava/lang/String;
+	public static final field START Ljava/lang/String;
+	public abstract fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Abort : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Abort;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Abort;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Abort;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public final fun getReason ()Ljava/lang/String;
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Accept : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Accept;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Accept;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Accept;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Chunk : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;J)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;J)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Chunk;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Chunk;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Chunk;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChunkIndex ()J
+	public final fun getData ()Ljava/lang/String;
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Close : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/Long;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/Long;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Close;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Close;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Close;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun getLastChunkIndex ()Ljava/lang/Long;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Companion {
+	public static final field ABORT Ljava/lang/String;
+	public static final field ACCEPT Ljava/lang/String;
+	public static final field CHUNK Ljava/lang/String;
+	public static final field CHUNK_INDEX Ljava/lang/String;
+	public static final field CLOSE Ljava/lang/String;
+	public static final field DATA Ljava/lang/String;
+	public static final field LAST_CHUNK_INDEX Ljava/lang/String;
+	public static final field MAX_NONCE_BYTES I
+	public static final field NONCE Ljava/lang/String;
+	public static final field PING Ljava/lang/String;
+	public static final field PONG Ljava/lang/String;
+	public static final field REASON Ljava/lang/String;
+	public static final field START Ljava/lang/String;
+	public final fun abort (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Abort;
+	public static synthetic fun abort$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Companion;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Abort;
+	public final fun accept (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;D)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Accept;
+	public final fun chunk (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DJLjava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Chunk;
+	public final fun close (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/Long;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Close;
+	public static synthetic fun close$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Companion;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Close;
+	public final fun parseOrNull (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame;
+	public final fun ping (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Ping;
+	public final fun pong (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Pong;
+	public final fun start (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;D)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Start;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$DefaultImpls {
+	public static fun getProgress (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame;)D
+	public static fun getToken (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame;)Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Ping : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Ping;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Ping;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Ping;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun getNonce ()Ljava/lang/String;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Pong : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Pong;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Pong;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Pong;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun getNonce ()Ljava/lang/String;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Start : com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Start;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Start;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame$Start;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEnvelope ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun getProgress ()D
+	public fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamPolicy {
+	public fun <init> ()V
+	public fun <init> (JJI)V
+	public synthetic fun <init> (JJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()I
+	public final fun copy (JJI)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamPolicy;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamPolicy;JJIILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamPolicy;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIdleTimeoutMs ()J
+	public final fun getMaxPendingChunks ()I
+	public final fun getProbeTimeoutMs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamReceiver {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamPolicy;ZLkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamPolicy;ZLkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun accept (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamFrame;)Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamEvent;
+	public final fun failLocally (Ljava/lang/String;)Ljava/lang/Void;
+	public final fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public final fun isTerminal ()Z
+	public final fun markAccepted ()V
+	public final fun markProbeSent (Ljava/lang/String;J)V
+	public static synthetic fun markProbeSent$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamReceiver;Ljava/lang/String;JILjava/lang/Object;)V
+	public final fun needsProbe (J)Z
+	public static synthetic fun needsProbe$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamReceiver;JILjava/lang/Object;)Z
+	public final fun probeExpired (J)Z
+	public static synthetic fun probeExpired$default (Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamReceiver;JILjava/lang/Object;)Z
+}
+
+public final class com/vitorpamplona/quartz/contextvm/core/CvmKinds {
+	public static final field EPHEMERAL_GIFT_WRAP I
+	public static final field GIFT_WRAP I
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/core/CvmKinds;
+	public static final field MESSAGE I
+	public static final field PROFILE_METADATA I
+	public static final field PROMPTS_LIST I
+	public static final field RELAY_LIST I
+	public static final field RESOURCES_LIST I
+	public static final field RESOURCE_TEMPLATES_LIST I
+	public static final field REVIEW I
+	public static final field SERVER_ANNOUNCEMENT I
+	public static final field TOOLS_LIST I
+	public final fun getANNOUNCEMENTS ()[I
+	public final fun getGIFT_WRAPS ()[I
+	public final fun isGiftWrap (I)Z
+	public final fun isTransient (I)Z
+}
+
+public final class com/vitorpamplona/quartz/contextvm/core/CvmMessageEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/core/CvmMessageEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
+	public final fun discoveryTags ()Ljava/util/List;
+	public final fun getContent ()Ljava/lang/String;
+	public final fun getCreatedAt ()J
+	public final fun getEvent ()Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getPubKey ()Ljava/lang/String;
+	public final fun getTags ()[[Ljava/lang/String;
+	public final fun inReplyTo ()Ljava/lang/String;
+	public final fun message ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;
+	public final fun recipient ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/core/CvmMessageEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/contextvm/core/CvmMessageEvent$Companion;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun create (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;Ljava/util/List;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/contextvm/core/CvmMessageEvent$Companion;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;Ljava/util/List;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun fromOrNull (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/contextvm/core/CvmMessageEvent;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/core/CvmTags {
+	public static final field ABOUT Ljava/lang/String;
+	public static final field CAPABILITY_PRICE Ljava/lang/String;
+	public static final field CHANGE Ljava/lang/String;
+	public static final field COMMON_SCHEMA_NAMESPACE Ljava/lang/String;
+	public static final field DIRECT_PAYMENT Ljava/lang/String;
+	public static final field EVENT_ID Ljava/lang/String;
+	public static final field EXTERNAL_ID Ljava/lang/String;
+	public static final field EXTERNAL_KIND Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/core/CvmTags;
+	public static final field NAME Ljava/lang/String;
+	public static final field PAYMENT_INTERACTION Ljava/lang/String;
+	public static final field PAYMENT_METHOD Ljava/lang/String;
+	public static final field PICTURE Ljava/lang/String;
+	public static final field PUBKEY Ljava/lang/String;
+	public static final field RELAY Ljava/lang/String;
+	public static final field SUPPORT_ENCRYPTION Ljava/lang/String;
+	public static final field SUPPORT_ENCRYPTION_EPHEMERAL Ljava/lang/String;
+	public static final field SUPPORT_OPEN_STREAM Ljava/lang/String;
+	public static final field SUPPORT_OVERSIZED_TRANSFER Ljava/lang/String;
+	public static final field WEBSITE Ljava/lang/String;
+	public final fun flag (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun getROUTING ()Ljava/util/Set;
+	public final fun hasFlag ([[Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun isRouting (Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/contextvm/fixture/CvmFixtureServer {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/fixture/InMemoryRelayPool;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/CvmGiftWrap;Lcom/vitorpamplona/quartz/contextvm/fixture/FixtureFaults;ZLjava/util/List;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/fixture/InMemoryRelayPool;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/CvmGiftWrap;Lcom/vitorpamplona/quartz/contextvm/fixture/FixtureFaults;ZLjava/util/List;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getHandledParams ()Ljava/util/List;
+	public final fun pump (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun reply (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun start ()Lcom/vitorpamplona/quartz/contextvm/transport/CvmSubscription;
+	public final fun stop ()V
+}
+
+public final class com/vitorpamplona/quartz/contextvm/fixture/CvmRequest {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun component3 ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;
+	public final fun component4 ()Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/contextvm/fixture/CvmRequest;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/fixture/CvmRequest;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Lcom/vitorpamplona/quartz/nip01Core/core/Event;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/fixture/CvmRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun getId ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/fixture/FixtureFaults {
+	public fun <init> ()V
+	public fun <init> (ZZZZZI)V
+	public synthetic fun <init> (ZZZZZIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()I
+	public final fun copy (ZZZZZI)Lcom/vitorpamplona/quartz/contextvm/fixture/FixtureFaults;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/fixture/FixtureFaults;ZZZZZIILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/fixture/FixtureFaults;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMalformedResponse ()Z
+	public final fun getMismatchedResponseId ()Z
+	public final fun getNoisePrefix ()I
+	public final fun getOmitCorrelationTag ()Z
+	public final fun getSilent ()Z
+	public final fun getWrongCorrelationTag ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/fixture/InMemoryRelayPool : com/vitorpamplona/quartz/contextvm/transport/CvmRelayPool {
+	public fun <init> ()V
+	public final fun getDropped ()Ljava/util/List;
+	public final fun getPublished ()Ljava/util/List;
+	public fun publish (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun subscribe (Ljava/lang/String;[ILkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/contextvm/transport/CvmSubscription;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/json/PlainJsonKt {
+	public static final fun toPlainJson (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcCodec {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcCodec;
+	public final fun decode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;
+	public final fun decode (Lkotlinx/serialization/json/JsonObject;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;
+	public final fun encode (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;)Ljava/lang/String;
+	public final fun toJsonObject (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage;)Lkotlinx/serialization/json/JsonObject;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError$Companion;
+	public static final field INTERNAL_ERROR I
+	public static final field INVALID_PARAMS I
+	public static final field INVALID_REQUEST I
+	public static final field METHOD_NOT_FOUND I
+	public static final field PARSE_ERROR I
+	public static final field PAYMENT_PENDING I
+	public static final field PAYMENT_REQUIRED I
+	public fun <init> (ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+	public synthetic fun <init> (ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()I
+	public final fun getData ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError$Companion {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcFailure : com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;
+	public final fun component2 ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcFailure;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcFailure;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;
+	public final fun getId ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcFormatException : java/lang/IllegalArgumentException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId$Num : com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId$Num;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId$Num;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId$Num;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId$Text : com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId$Text;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId$Text;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage$Companion;
+	public static final field VERSION Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage$Companion {
+	public static final field VERSION Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification : com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcRequest : com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcRequest;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcRequest;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcSuccess : com/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcMessage {
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Lkotlinx/serialization/json/JsonElement;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Lkotlinx/serialization/json/JsonElement;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcSuccess;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcSuccess;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcSuccess;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcId;
+	public final fun getResult ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/mcp/CvmMcpClient {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/mcp/CvmMcpClient$Companion;
+	public static final field PROTOCOL_VERSION Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transport/CvmTransport;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedLimits;Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamPolicy;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/transport/CvmTransport;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep22OversizedTransfer/OversizedLimits;Lcom/vitorpamplona/quartz/contextvm/cep41OpenStreams/OpenStreamPolicy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun callTool (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;JLcom/vitorpamplona/quartz/contextvm/transport/TimeoutMode;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun callTool$default (Lcom/vitorpamplona/quartz/contextvm/mcp/CvmMcpClient;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;JLcom/vitorpamplona/quartz/contextvm/transport/TimeoutMode;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getOversizedTransfersCompleted ()I
+	public final fun initialize (Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun initialize$default (Lcom/vitorpamplona/quartz/contextvm/mcp/CvmMcpClient;Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun listTools (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun listTools$default (Lcom/vitorpamplona/quartz/contextvm/mcp/CvmMcpClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/mcp/CvmMcpClient$Companion {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/mcp/McpMethods {
+	public static final field INITIALIZE Ljava/lang/String;
+	public static final field INITIALIZED Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/mcp/McpMethods;
+	public static final field PAYMENT_ACCEPTED Ljava/lang/String;
+	public static final field PAYMENT_REJECTED Ljava/lang/String;
+	public static final field PAYMENT_REQUIRED Ljava/lang/String;
+	public static final field PING Ljava/lang/String;
+	public static final field PROGRESS Ljava/lang/String;
+	public static final field PROMPTS_LIST Ljava/lang/String;
+	public static final field RESOURCES_LIST Ljava/lang/String;
+	public static final field RESOURCE_TEMPLATES_LIST Ljava/lang/String;
+	public static final field TOOLS_CALL Ljava/lang/String;
+	public static final field TOOLS_LIST Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/mcp/McpParams {
+	public static final field ARGUMENTS Ljava/lang/String;
+	public static final field CLIENT_PUBKEY Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/mcp/McpParams;
+	public static final field META Ljava/lang/String;
+	public static final field NAME Ljava/lang/String;
+	public static final field PROGRESS_TOKEN Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/mcp/ToolCallResult {
+	public fun <init> (Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;Ljava/util/List;Z)V
+	public synthetic fun <init> (Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component2 ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Z
+	public final fun copy (Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;Ljava/util/List;Z)Lcom/vitorpamplona/quartz/contextvm/mcp/ToolCallResult;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/mcp/ToolCallResult;Lkotlinx/serialization/json/JsonElement;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;Ljava/util/List;ZILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/mcp/ToolCallResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcError;
+	public final fun getResult ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getStreamed ()Ljava/util/List;
+	public final fun getViaOversizedTransfer ()Z
+	public fun hashCode ()I
+	public final fun isError ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope {
+	public static final field CVM Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope$Companion;
+	public static final field FRAME_TYPE Ljava/lang/String;
+	public static final field MESSAGE Ljava/lang/String;
+	public static final field PROGRESS Ljava/lang/String;
+	public static final field TOTAL Ljava/lang/String;
+	public static final field TYPE Ljava/lang/String;
+	public static final field TYPE_OPEN_STREAM Ljava/lang/String;
+	public static final field TYPE_OVERSIZED Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/Double;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/Double;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public final fun component2 ()D
+	public final fun component3 ()Ljava/lang/Double;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/Double;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;DLjava/lang/Double;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCvm ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getFrameType ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getProgress ()D
+	public final fun getToken ()Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken;
+	public final fun getTotal ()Ljava/lang/Double;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun toNotification ()Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope$Companion {
+	public final fun parseOrNull (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;)Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressEnvelope;
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/transfer/ProgressToken {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transfer/ProgressToken$Num : com/vitorpamplona/quartz/contextvm/transfer/ProgressToken {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken$Num;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken$Num;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken$Num;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transfer/ProgressToken$Text : com/vitorpamplona/quartz/contextvm/transfer/ProgressToken {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken$Text;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken$Text;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/transfer/ProgressToken$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transfer/TransferFrameException : java/lang/IllegalArgumentException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/transport/CvmRelayPool {
+	public abstract fun publish (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun subscribe (Ljava/lang/String;[ILkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/contextvm/transport/CvmSubscription;
+}
+
+public abstract interface class com/vitorpamplona/quartz/contextvm/transport/CvmSubscription {
+	public abstract fun close ()V
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transport/CvmTransport {
+	public static final field Companion Lcom/vitorpamplona/quartz/contextvm/transport/CvmTransport$Companion;
+	public static final field DEFAULT_TIMEOUT_MS J
+	public fun <init> (Lcom/vitorpamplona/quartz/contextvm/transport/CvmRelayPool;Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner;Ljava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/CvmGiftWrap;Lcom/vitorpamplona/quartz/contextvm/cep35Discovery/SessionDiscovery;ZZ)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/contextvm/transport/CvmRelayPool;Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner;Ljava/lang/String;Lcom/vitorpamplona/quartz/contextvm/cep04Encryption/CvmGiftWrap;Lcom/vitorpamplona/quartz/contextvm/cep35Discovery/SessionDiscovery;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getPeer ()Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/DiscoverySurface;
+	public final fun notify (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun notify$default (Lcom/vitorpamplona/quartz/contextvm/transport/CvmTransport;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcNotification;Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun request (Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcRequest;Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;JLcom/vitorpamplona/quartz/contextvm/transport/TimeoutMode;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun request$default (Lcom/vitorpamplona/quartz/contextvm/transport/CvmTransport;Lcom/vitorpamplona/quartz/contextvm/jsonrpc/JsonRpcRequest;Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;JLcom/vitorpamplona/quartz/contextvm/transport/TimeoutMode;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun selfDiscoveryTags ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transport/CvmTransport$Companion {
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transport/CvmTransportException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transport/DualSigner {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;)V
+	public final fun getEphemeral ()Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;
+	public final fun getStable ()Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;
+	public final fun signerFor (Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;)Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity : java/lang/Enum {
+	public static final field EPHEMERAL Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;
+	public static final field STABLE Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;
+	public static fun values ()[Lcom/vitorpamplona/quartz/contextvm/transport/DualSigner$Identity;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transport/NostrClientCvmRelayPoolExtKt {
+	public static final fun cvmAddressedTo (Ljava/lang/String;[I)Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;
+	public static final fun cvmRelayPool (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/Set;Lkotlin/jvm/functions/Function2;)Lcom/vitorpamplona/quartz/contextvm/transport/CvmRelayPool;
+	public static synthetic fun cvmRelayPool$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/Set;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/contextvm/transport/CvmRelayPool;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/transport/TimeoutMode : java/lang/Enum {
+	public static final field IDLE Lcom/vitorpamplona/quartz/contextvm/transport/TimeoutMode;
+	public static final field TOTAL Lcom/vitorpamplona/quartz/contextvm/transport/TimeoutMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/transport/TimeoutMode;
+	public static fun values ()[Lcom/vitorpamplona/quartz/contextvm/transport/TimeoutMode;
+}
+
+public final class com/vitorpamplona/quartz/kinds/ContextVmKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field Companion Lcom/vitorpamplona/quartz/kinds/ContextVmKindModule$Companion;
+	public fun <init> ()V
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun claimOrder (I)I
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun getSubjectKinds ()[I
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun subjects (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/hints/SubjectReferences;
+}
+
+public final class com/vitorpamplona/quartz/kinds/ContextVmKindModule$Companion {
+}
+

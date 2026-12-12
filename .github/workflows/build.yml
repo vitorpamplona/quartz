@@ -56,7 +56,7 @@ jobs:
             exit 0
           fi
           # A PR's checkout is its merge into the base branch, whose first parent is the base.
-          pattern='^(quartz/src/(native|apple|ios|macos)[^/]*/|(quartz/)?build\.gradle\.kts$|settings\.gradle\.kts$|gradle/|gradlew$|Package\.swift$|swift/|\.github/workflows/build\.yml$|\.github/actions/)'
+          pattern='^(quartz/([^/]+/)?src/(native|apple|ios|macos)[^/]*/|(quartz/([^/]+/)?)?build\.gradle\.kts$|settings\.gradle\.kts$|build-logic/|gradle/|gradlew$|Package\.swift$|swift/|\.github/workflows/build\.yml$|\.github/actions/)'
           matched="$(git diff --name-only HEAD^1 HEAD | grep -E "$pattern" || true)"
           # gradle.properties holds Kotlin/Native settings, and VERSION_NAME, which every release
           # PR changes: the release runs the Apple tests itself, so that line alone doesn't count.
@@ -100,7 +100,8 @@ jobs:
       - name: Cache Kotlin/Native toolchain
         uses: ./.github/actions/cache-konan
 
-      # checkKotlinAbi compares the public API with the dumps in quartz/api/ (AGENTS.md ›
+      # Unqualified task names run in every module. checkKotlinAbi compares each module's public API
+      # with its dumps in quartz/<module>/api/ (AGENTS.md ›
       # Versioning). The metadata compiles resolve commonMain against only the deps every target shares,
       # which is the Apple classpath: a dependency that reaches the JVM transitively (okio via
       # OkHttp) but is missing for iOS fails here, on Linux, instead of in test-apple. The
@@ -108,16 +109,16 @@ jobs:
       - name: Linter (gradle)
         run: |
           ./gradlew spotlessCheck \
-            :quartz:verifyKmpPurity \
-            :quartz:compileCommonMainKotlinMetadata \
-            :quartz:compileAppleMainKotlinMetadata \
+            verifyKmpPurity \
+            compileCommonMainKotlinMetadata \
+            compileAppleMainKotlinMetadata \
             :quartz:compileAndroidHostTest \
-            :quartz:checkKotlinAbi
+            checkKotlinAbi
 
       # Linux compiles the macosArm64 klibs (no cinterops there, unlike the iOS targets), so the
       # Apple test sources compile here on every PR, with or without test-apple.
       - name: Build (gradle)
-        run: ./gradlew :quartz:assemble :quartz:compileTestKotlinMacosArm64
+        run: ./gradlew assemble compileTestKotlinMacosArm64
 
   # Its own job, beside build: lint, JVM tests and assemble one after the other took ~18 min.
   test-jvm:
@@ -140,7 +141,7 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Test JVM (gradle)
-        run: ./gradlew :quartz:jvmTest
+        run: ./gradlew jvmTest
 
       # The console names the failing test and stops there; the annotations carry the
       # exception message (NegentropySyncException's `detail`, for one) past the runner.
@@ -148,7 +149,7 @@ jobs:
         uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
         if: always()
         with:
-          report_paths: 'quartz/build/test-results/jvmTest/TEST-*.xml'
+          report_paths: 'quartz/**/build/test-results/jvmTest/TEST-*.xml'
           annotate_only: true
           detailed_summary: true
           fail_on_failure: true
@@ -191,13 +192,13 @@ jobs:
         uses: ./.github/actions/cache-konan
 
       - name: Test Linux Native
-        run: ./gradlew :quartz:linuxX64Test
+        run: ./gradlew linuxX64Test
 
       - name: Linux Native Test Report
         uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
         if: always()
         with:
-          report_paths: 'quartz/build/test-results/linuxX64Test/TEST-*.xml'
+          report_paths: 'quartz/**/build/test-results/linuxX64Test/TEST-*.xml'
           annotate_only: true
           detailed_summary: true
           fail_on_failure: true
@@ -233,13 +234,13 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Test JS and Wasm (Node)
-        run: ./gradlew :quartz:jsNodeTest :quartz:wasmJsNodeTest --continue
+        run: ./gradlew jsNodeTest wasmJsNodeTest --continue
 
       - name: Web Test Report
         uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
         if: always()
         with:
-          report_paths: 'quartz/build/test-results/*NodeTest/TEST-*.xml'
+          report_paths: 'quartz/**/build/test-results/*NodeTest/TEST-*.xml'
           annotate_only: true
           detailed_summary: true
           fail_on_failure: true
@@ -295,8 +296,8 @@ jobs:
           ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             -Pquartz.ios.testSimulator="${{ steps.boot-simulator.outputs.device_id }}" \
-            :quartz:iosSimulatorArm64Test \
-            :quartz:compileTestKotlinIosArm64
+            iosSimulatorArm64Test \
+            compileTestKotlinIosArm64
 
       # Swift Package Manager users get QuartzKit.xcframework (see Package.swift). Link a debug
       # framework (the release one is an optimized link that takes many minutes here) and run a
@@ -318,7 +319,7 @@ jobs:
         uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
         if: always()
         with:
-          report_paths: 'quartz/build/test-results/iosSimulatorArm64Test/TEST-*.xml'
+          report_paths: 'quartz/**/build/test-results/iosSimulatorArm64Test/TEST-*.xml'
           annotate_only: true
           detailed_summary: true
           fail_on_failure: true

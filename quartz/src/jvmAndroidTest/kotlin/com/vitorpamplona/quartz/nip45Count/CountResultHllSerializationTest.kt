@@ -114,8 +114,8 @@ class CountResultHllSerializationTest {
 
         val result = CountResultKSerializer.deserializeFromElement(jsonObject)
         assertEquals(42, result.count)
-        assertNotNull(result.hll)
-        assertEquals(256, result.hll.size)
-        assertEquals(5, result.hll[0].toInt() and 0xFF)
+        val decoded = assertNotNull(result.hll)
+        assertEquals(256, decoded.size)
+        assertEquals(5, decoded[0].toInt() and 0xFF)
     }
 }

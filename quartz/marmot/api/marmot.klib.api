@@ -1,0 +1,657 @@
+// Klib ABI Dump
+// Targets: [js, linuxX64, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <quartz.quartz:marmot>
+final enum class com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform : kotlin/Enum<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform> { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform|null[0]
+    enum entry APNS // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.APNS|null[0]
+    enum entry FCM // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.FCM|null[0]
+
+    final val byte // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.byte|{}byte[0]
+        final fun <get-byte>(): kotlin/Byte // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.byte.<get-byte>|<get-byte>(){}[0]
+    final val entries // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val wireName // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.wireName|{}wireName[0]
+        final fun <get-wireName>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.wireName.<get-wireName>|<get-wireName>(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.values|values#static(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.Companion|null[0]
+        final fun fromByte(kotlin/Byte): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform? // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.Companion.fromByte|fromByte(kotlin.Byte){}[0]
+        final fun fromWireName(kotlin/String): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform? // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform.Companion.fromWireName|fromWireName(kotlin.String){}[0]
+    }
+}
+
+final enum class com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind : kotlin/Enum<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind> { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind|null[0]
+    enum entry REMOVAL // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind.REMOVAL|null[0]
+    enum entry TOKEN // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind.TOKEN|null[0]
+
+    final val domainTag // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind.domainTag|{}domainTag[0]
+        final fun <get-domainTag>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind.domainTag.<get-domainTag>|<get-domainTag>(){}[0]
+    final val entries // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind.values|values#static(){}[0]
+}
+
+sealed interface com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage : com.vitorpamplona.quartz.nip01Core.core/IEvent { // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage|null[0]
+    abstract val content // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.content|{}content[0]
+        abstract fun <get-content>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.content.<get-content>|<get-content>(){}[0]
+    abstract val createdAt // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.createdAt|{}createdAt[0]
+        abstract fun <get-createdAt>(): kotlin/Long // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.createdAt.<get-createdAt>|<get-createdAt>(){}[0]
+    abstract val id // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.id|{}id[0]
+        abstract fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.id.<get-id>|<get-id>(){}[0]
+    abstract val kind // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.kind|{}kind[0]
+        abstract fun <get-kind>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.kind.<get-kind>|<get-kind>(){}[0]
+    abstract val pubKey // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.pubKey|{}pubKey[0]
+        abstract fun <get-pubKey>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.pubKey.<get-pubKey>|<get-pubKey>(){}[0]
+    abstract val tags // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.tags|{}tags[0]
+        abstract fun <get-tags>(): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.tags.<get-tags>|<get-tags>(){}[0]
+
+    open fun allRelays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.allRelays|allRelays(){}[0]
+    open fun appComponents(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.appComponents|appComponents(){}[0]
+    open fun clientName(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.clientName|clientName(){}[0]
+    open fun encoding(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.encoding|encoding(){}[0]
+    open fun hasValidEncoding(): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.hasValidEncoding|hasValidEncoding(){}[0]
+    open fun isCurrentProfile(): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.isCurrentProfile|isCurrentProfile(){}[0]
+    open fun keyPackageBase64(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.keyPackageBase64|keyPackageBase64(){}[0]
+    open fun keyPackageRef(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.keyPackageRef|keyPackageRef(){}[0]
+    open fun mlsCiphersuite(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.mlsCiphersuite|mlsCiphersuite(){}[0]
+    open fun mlsExtensions(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.mlsExtensions|mlsExtensions(){}[0]
+    open fun mlsProposals(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.mlsProposals|mlsProposals(){}[0]
+    open fun mlsProtocolVersion(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.mlsProtocolVersion|mlsProtocolVersion(){}[0]
+    open fun relays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage.relays|relays(){}[0]
+}
+
+final class com.vitorpamplona.quartz.kinds/MarmotKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/MarmotKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/MarmotKindModule.<init>|<init>(){}[0]
+
+    final val kinds // com.vitorpamplona.quartz.kinds/MarmotKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/MarmotKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val names // com.vitorpamplona.quartz.kinds/MarmotKindModule.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Map<kotlin/Int, com.vitorpamplona.quartz.kinds/KindName> // com.vitorpamplona.quartz.kinds/MarmotKindModule.names.<get-names>|<get-names>(){}[0]
+
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/MarmotKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/MarmotKindModule.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag.Companion|null[0]
+        final const val ACCOUNT_IDENTITY_PROOF_V2 // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag.Companion.ACCOUNT_IDENTITY_PROOF_V2|{}ACCOUNT_IDENTITY_PROOF_V2[0]
+            final fun <get-ACCOUNT_IDENTITY_PROOF_V2>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag.Companion.ACCOUNT_IDENTITY_PROOF_V2.<get-ACCOUNT_IDENTITY_PROOF_V2>|<get-ACCOUNT_IDENTITY_PROOF_V2>(){}[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin.collections/List<kotlin/String>): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag.Companion.assemble|assemble(kotlin.collections.List<kotlin.String>){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/AppComponentsTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/ClientTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/ClientTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/ClientTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/ClientTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/ClientTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/ClientTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/ClientTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/ClientTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag.Companion|null[0]
+        final const val BASE64 // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag.Companion.BASE64|{}BASE64[0]
+            final fun <get-BASE64>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag.Companion.BASE64.<get-BASE64>|<get-BASE64>(){}[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag.Companion.assemble|assemble(){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/EncodingTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRefTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRefTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRefTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRefTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRefTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRefTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRefTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRefTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRelayTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRelayTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRelayTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRelayTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRelayTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRelayTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRelayTag.Companion.assemble|assemble(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRelayTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+        final fun parseUnfiltered(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/KeyPackageRelayTag.Companion.parseUnfiltered|parseUnfiltered(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag.Companion|null[0]
+        final const val DEFAULT_CIPHERSUITE // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag.Companion.DEFAULT_CIPHERSUITE|{}DEFAULT_CIPHERSUITE[0]
+            final fun <get-DEFAULT_CIPHERSUITE>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag.Companion.DEFAULT_CIPHERSUITE.<get-DEFAULT_CIPHERSUITE>|<get-DEFAULT_CIPHERSUITE>(){}[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String = ...): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsCiphersuiteTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion|null[0]
+        final const val LAST_RESORT // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion.LAST_RESORT|{}LAST_RESORT[0]
+            final fun <get-LAST_RESORT>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion.LAST_RESORT.<get-LAST_RESORT>|<get-LAST_RESORT>(){}[0]
+        final const val MARMOT_GROUP_DATA // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion.MARMOT_GROUP_DATA|{}MARMOT_GROUP_DATA[0]
+            final fun <get-MARMOT_GROUP_DATA>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion.MARMOT_GROUP_DATA.<get-MARMOT_GROUP_DATA>|<get-MARMOT_GROUP_DATA>(){}[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin.collections/List<kotlin/String>): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion.assemble|assemble(kotlin.collections.List<kotlin.String>){}[0]
+        final fun assembleDefault(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion.assembleDefault|assembleDefault(){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsExtensionsTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag.Companion|null[0]
+        final const val SELF_REMOVE // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag.Companion.SELF_REMOVE|{}SELF_REMOVE[0]
+            final fun <get-SELF_REMOVE>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag.Companion.SELF_REMOVE.<get-SELF_REMOVE>|<get-SELF_REMOVE>(){}[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin.collections/List<kotlin/String>): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag.Companion.assemble|assemble(kotlin.collections.List<kotlin.String>){}[0]
+        final fun assembleDefault(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag.Companion.assembleDefault|assembleDefault(){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProposalsTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag.Companion|null[0]
+        final const val CURRENT_VERSION // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag.Companion.CURRENT_VERSION|{}CURRENT_VERSION[0]
+            final fun <get-CURRENT_VERSION>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag.Companion.CURRENT_VERSION.<get-CURRENT_VERSION>|<get-CURRENT_VERSION>(){}[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String = ...): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/MlsProtocolVersionTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/RelaysTag { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/RelaysTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/RelaysTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/RelaysTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/RelaysTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/RelaysTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/RelaysTag.Companion.assemble|assemble(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/RelaysTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+        final fun parseUnfiltered(kotlin/Array<kotlin/String>): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages.tags/RelaysTag.Companion.parseUnfiltered|parseUnfiltered(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent : com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage, com.vitorpamplona.quartz.nip01Core.core/BaseAddressableEvent { // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion|null[0]
+        final const val APP_DATA_UPDATE_PROPOSAL // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion.APP_DATA_UPDATE_PROPOSAL|{}APP_DATA_UPDATE_PROPOSAL[0]
+            final fun <get-APP_DATA_UPDATE_PROPOSAL>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion.APP_DATA_UPDATE_PROPOSAL.<get-APP_DATA_UPDATE_PROPOSAL>|<get-APP_DATA_UPDATE_PROPOSAL>(){}[0]
+        final const val CURRENT_PROFILE_EXTENSION // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion.CURRENT_PROFILE_EXTENSION|{}CURRENT_PROFILE_EXTENSION[0]
+            final fun <get-CURRENT_PROFILE_EXTENSION>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion.CURRENT_PROFILE_EXTENSION.<get-CURRENT_PROFILE_EXTENSION>|<get-CURRENT_PROFILE_EXTENSION>(){}[0]
+        final const val KIND // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin/String, kotlin/String, kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/String = ..., kotlin/String? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion.build|build(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.String;kotlin.String?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages.KeyPackageEvent>,kotlin.Unit>){}[0]
+        final fun buildCurrentProfile(kotlin/String, kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/String = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion.buildCurrentProfile|buildCurrentProfile(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.String?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages.KeyPackageEvent>,kotlin.Unit>){}[0]
+        final fun idHex(kotlin/Int): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageEvent.Companion.idHex|idHex(kotlin.Int){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent : com.vitorpamplona.quartz.nip01Core.core/BaseReplaceableEvent, com.vitorpamplona.quartz.nip01Core.diff/DiffableEvent<com.vitorpamplona.quartz.nip51Lists.relayLists/RelayListDiff> { // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun allRelays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.allRelays|allRelays(){}[0]
+    final fun diffFrom(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip51Lists.relayLists/RelayListDiff? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.diffFrom|diffFrom(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final fun relays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.relays|relays(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.Companion.build|build(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages.KeyPackageRelayListEvent>,kotlin.Unit>){}[0]
+        final fun create(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, com.vitorpamplona.quartz.nip01Core.signers/NostrSignerSync, kotlin/Long = ...): com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.Companion.create|create(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync;kotlin.Long){}[0]
+        final fun createAddress(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Address // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.Companion.createAddress|createAddress(kotlin.String){}[0]
+        final fun createAddressTag(kotlin/String): kotlin/String // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.Companion.createAddressTag|createAddressTag(kotlin.String){}[0]
+        final suspend fun create(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ...): com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.Companion.create|create(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long){}[0]
+        final suspend fun updateRelayList(com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ...): com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent // com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent.Companion.updateRelayList|updateRelayList(com.vitorpamplona.quartz.marmot.mip00KeyPackages.KeyPackageRelayListEvent;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip00KeyPackages/LegacyKeyPackageEvent : com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage, com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.marmot.mip00KeyPackages/LegacyKeyPackageEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.marmot.mip00KeyPackages/LegacyKeyPackageEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip00KeyPackages/LegacyKeyPackageEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.marmot.mip00KeyPackages/LegacyKeyPackageEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip00KeyPackages/LegacyKeyPackageEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin/String, kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/String = ..., kotlin/String? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages/LegacyKeyPackageEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip00KeyPackages/LegacyKeyPackageEvent> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/LegacyKeyPackageEvent.Companion.build|build(kotlin.String;kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.String;kotlin.String?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages.LegacyKeyPackageEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip02Welcome.tags/KeyPackageEventTag { // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/KeyPackageEventTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/KeyPackageEventTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/KeyPackageEventTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/KeyPackageEventTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/KeyPackageEventTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/KeyPackageEventTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/KeyPackageEventTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeGroupIdTag { // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeGroupIdTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeGroupIdTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeGroupIdTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeGroupIdTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeGroupIdTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeGroupIdTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeGroupIdTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeRelaysTag { // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeRelaysTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeRelaysTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeRelaysTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeRelaysTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeRelaysTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeRelaysTag.Companion.assemble|assemble(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeRelaysTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+        final fun parseUnfiltered(kotlin/Array<kotlin/String>): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip02Welcome.tags/WelcomeRelaysTag.Companion.parseUnfiltered|parseUnfiltered(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun allRelays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.allRelays|allRelays(){}[0]
+    final fun encoding(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.encoding|encoding(){}[0]
+    final fun isContentEncoded(): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.isContentEncoded|isContentEncoded(){}[0]
+    final fun keyPackageEventId(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.keyPackageEventId|keyPackageEventId(){}[0]
+    final fun nostrGroupId(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.nostrGroupId|nostrGroupId(){}[0]
+    final fun relays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.relays|relays(){}[0]
+    final fun welcomeBase64(): kotlin/String // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.welcomeBase64|welcomeBase64(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.Companion|null[0]
+        final const val ALT_DESCRIPTION // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.Companion.ALT_DESCRIPTION|{}ALT_DESCRIPTION[0]
+            final fun <get-ALT_DESCRIPTION>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.Companion.ALT_DESCRIPTION.<get-ALT_DESCRIPTION>|<get-ALT_DESCRIPTION>(){}[0]
+        final const val KIND // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin/String, kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/String? = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent> // com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent.Companion.build|build(kotlin.String;kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.String?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome.WelcomeEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip03GroupMessages.tags/GroupIdTag { // com.vitorpamplona.quartz.marmot.mip03GroupMessages.tags/GroupIdTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip03GroupMessages.tags/GroupIdTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip03GroupMessages.tags/GroupIdTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip03GroupMessages.tags/GroupIdTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip03GroupMessages.tags/GroupIdTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip03GroupMessages.tags/GroupIdTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.marmot.mip03GroupMessages.tags/GroupIdTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip59Giftwrap/HasInnerEvent { // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final var innerEventId // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.innerEventId|{}innerEventId[0]
+        final fun <get-innerEventId>(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.innerEventId.<get-innerEventId>|<get-innerEventId>(){}[0]
+        final fun <set-innerEventId>(kotlin/String?) // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.innerEventId.<set-innerEventId>|<set-innerEventId>(kotlin.String?){}[0]
+
+    final fun encryptedContent(): kotlin/String // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.encryptedContent|encryptedContent(){}[0]
+    final fun groupId(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.groupId|groupId(){}[0]
+    final fun isContentEncoded(): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.isContentEncoded|isContentEncoded(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion|null[0]
+        final const val ALT_DESCRIPTION // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.ALT_DESCRIPTION|{}ALT_DESCRIPTION[0]
+            final fun <get-ALT_DESCRIPTION>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.ALT_DESCRIPTION.<get-ALT_DESCRIPTION>|<get-ALT_DESCRIPTION>(){}[0]
+        final const val AUTH_TAG_LENGTH // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.AUTH_TAG_LENGTH|{}AUTH_TAG_LENGTH[0]
+            final fun <get-AUTH_TAG_LENGTH>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.AUTH_TAG_LENGTH.<get-AUTH_TAG_LENGTH>|<get-AUTH_TAG_LENGTH>(){}[0]
+        final const val EXPORTER_CONTEXT // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.EXPORTER_CONTEXT|{}EXPORTER_CONTEXT[0]
+            final fun <get-EXPORTER_CONTEXT>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.EXPORTER_CONTEXT.<get-EXPORTER_CONTEXT>|<get-EXPORTER_CONTEXT>(){}[0]
+        final const val EXPORTER_KEY_LENGTH // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.EXPORTER_KEY_LENGTH|{}EXPORTER_KEY_LENGTH[0]
+            final fun <get-EXPORTER_KEY_LENGTH>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.EXPORTER_KEY_LENGTH.<get-EXPORTER_KEY_LENGTH>|<get-EXPORTER_KEY_LENGTH>(){}[0]
+        final const val EXPORTER_LABEL // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.EXPORTER_LABEL|{}EXPORTER_LABEL[0]
+            final fun <get-EXPORTER_LABEL>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.EXPORTER_LABEL.<get-EXPORTER_LABEL>|<get-EXPORTER_LABEL>(){}[0]
+        final const val KIND // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+        final const val MIN_CONTENT_LENGTH // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.MIN_CONTENT_LENGTH|{}MIN_CONTENT_LENGTH[0]
+            final fun <get-MIN_CONTENT_LENGTH>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.MIN_CONTENT_LENGTH.<get-MIN_CONTENT_LENGTH>|<get-MIN_CONTENT_LENGTH>(){}[0]
+        final const val NONCE_LENGTH // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.NONCE_LENGTH|{}NONCE_LENGTH[0]
+            final fun <get-NONCE_LENGTH>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.NONCE_LENGTH.<get-NONCE_LENGTH>|<get-NONCE_LENGTH>(){}[0]
+
+        final fun build(kotlin/String, kotlin/String, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent> // com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent.Companion.build|build(kotlin.String;kotlin.String;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip03GroupMessages.GroupEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag { // com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag.Companion|null[0]
+        final const val CURRENT_VERSION // com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag.Companion.CURRENT_VERSION|{}CURRENT_VERSION[0]
+            final fun <get-CURRENT_VERSION>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag.Companion.CURRENT_VERSION.<get-CURRENT_VERSION>|<get-CURRENT_VERSION>(){}[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag.Companion.assemble|assemble(){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.marmot.mip05PushNotifications.tags/VersionTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun chunks(): kotlin.collections/List<kotlin/ByteArray>? // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.chunks|chunks(){}[0]
+    final fun isContentEncoded(): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.isContentEncoded|isContentEncoded(){}[0]
+    final fun tokensBase64(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.tokensBase64|tokensBase64(){}[0]
+    final fun version(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.version|version(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+        final const val MAX_CHUNKS // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.Companion.MAX_CHUNKS|{}MAX_CHUNKS[0]
+            final fun <get-MAX_CHUNKS>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.Companion.MAX_CHUNKS.<get-MAX_CHUNKS>|<get-MAX_CHUNKS>(){}[0]
+
+        final fun build(kotlin.collections/List<kotlin/ByteArray>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/NotificationRequestEvent.Companion.build|build(kotlin.collections.List<kotlin.ByteArray>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications.NotificationRequestEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform, kotlin/String) // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.<init>|<init>(kotlin.String;kotlin.Int;com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushPlatform;kotlin.String){}[0]
+
+    final val leafIndex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.leafIndex|{}leafIndex[0]
+        final fun <get-leafIndex>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.leafIndex.<get-leafIndex>|<get-leafIndex>(){}[0]
+    final val memberIdHex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.memberIdHex|{}memberIdHex[0]
+        final fun <get-memberIdHex>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.memberIdHex.<get-memberIdHex>|<get-memberIdHex>(){}[0]
+    final val platform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.platform|{}platform[0]
+        final fun <get-platform>(): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.platform.<get-platform>|<get-platform>(){}[0]
+    final val serverPubKeyHex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.serverPubKeyHex|{}serverPubKeyHex[0]
+        final fun <get-serverPubKeyHex>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.serverPubKeyHex.<get-serverPubKeyHex>|<get-serverPubKeyHex>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.component2|component2(){}[0]
+    final fun component3(): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.component3|component3(){}[0]
+    final fun component4(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform = ..., kotlin/String = ...): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.copy|copy(kotlin.String;kotlin.Int;com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushPlatform;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp : kotlin/Comparable<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp> { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp|null[0]
+    constructor <init>(kotlin/Long, kotlin/String) // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.<init>|<init>(kotlin.Long;kotlin.String){}[0]
+
+    final val digestHex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.digestHex|{}digestHex[0]
+        final fun <get-digestHex>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.digestHex.<get-digestHex>|<get-digestHex>(){}[0]
+    final val ownerTsMillis // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.ownerTsMillis|{}ownerTsMillis[0]
+        final fun <get-ownerTsMillis>(): kotlin/Long // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.ownerTsMillis.<get-ownerTsMillis>|<get-ownerTsMillis>(){}[0]
+
+    final fun compareTo(com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.compareTo|compareTo(com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushRecordStamp){}[0]
+    final fun component1(): kotlin/Long // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.component2|component2(){}[0]
+    final fun copy(kotlin/Long = ..., kotlin/String = ...): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.copy|copy(kotlin.Long;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform, kotlin/String, kotlin/String, kotlin/Long, kotlin/ByteArray) // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.<init>|<init>(kotlin.String;kotlin.Int;com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushPlatform;kotlin.String;kotlin.String;kotlin.Long;kotlin.ByteArray){}[0]
+
+    final val key // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.key|{}key[0]
+        final fun <get-key>(): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.key.<get-key>|<get-key>(){}[0]
+    final val leafIndex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.leafIndex|{}leafIndex[0]
+        final fun <get-leafIndex>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.leafIndex.<get-leafIndex>|<get-leafIndex>(){}[0]
+    final val memberIdHex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.memberIdHex|{}memberIdHex[0]
+        final fun <get-memberIdHex>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.memberIdHex.<get-memberIdHex>|<get-memberIdHex>(){}[0]
+    final val ownerSig // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.ownerSig|{}ownerSig[0]
+        final fun <get-ownerSig>(): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.ownerSig.<get-ownerSig>|<get-ownerSig>(){}[0]
+    final val ownerTsMillis // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.ownerTsMillis|{}ownerTsMillis[0]
+        final fun <get-ownerTsMillis>(): kotlin/Long // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.ownerTsMillis.<get-ownerTsMillis>|<get-ownerTsMillis>(){}[0]
+    final val platform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.platform|{}platform[0]
+        final fun <get-platform>(): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.platform.<get-platform>|<get-platform>(){}[0]
+    final val serverPubKeyHex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.serverPubKeyHex|{}serverPubKeyHex[0]
+        final fun <get-serverPubKeyHex>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.serverPubKeyHex.<get-serverPubKeyHex>|<get-serverPubKeyHex>(){}[0]
+    final val tokenFingerprint // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.tokenFingerprint|{}tokenFingerprint[0]
+        final fun <get-tokenFingerprint>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.tokenFingerprint.<get-tokenFingerprint>|<get-tokenFingerprint>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.component2|component2(){}[0]
+    final fun component3(): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.component3|component3(){}[0]
+    final fun component4(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.component4|component4(){}[0]
+    final fun component5(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.component5|component5(){}[0]
+    final fun component6(): kotlin/Long // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.component6|component6(){}[0]
+    final fun component7(): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.component7|component7(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Long = ..., kotlin/ByteArray = ...): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.copy|copy(kotlin.String;kotlin.Int;com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushPlatform;kotlin.String;kotlin.String;kotlin.Long;kotlin.ByteArray){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.hashCode|hashCode(){}[0]
+    final fun signedRecord(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.signedRecord|signedRecord(kotlin.String){}[0]
+    final fun stamp(kotlin/String): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.stamp|stamp(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.toString|toString(){}[0]
+    final fun verifyOwner(kotlin/String, kotlin/Boolean): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry.verifyOwner|verifyOwner(kotlin.String;kotlin.Boolean){}[0]
+}
+
+final class com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform, kotlin/String, kotlin/String, kotlin/String, kotlin/ByteArray, kotlin/Long, kotlin/ByteArray) // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.<init>|<init>(kotlin.String;kotlin.Int;com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushPlatform;kotlin.String;kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.Long;kotlin.ByteArray){}[0]
+
+    final val encryptedToken // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.encryptedToken|{}encryptedToken[0]
+        final fun <get-encryptedToken>(): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.encryptedToken.<get-encryptedToken>|<get-encryptedToken>(){}[0]
+    final val encryptedTokenBase64 // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.encryptedTokenBase64|{}encryptedTokenBase64[0]
+        final fun <get-encryptedTokenBase64>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.encryptedTokenBase64.<get-encryptedTokenBase64>|<get-encryptedTokenBase64>(){}[0]
+    final val key // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.key|{}key[0]
+        final fun <get-key>(): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKey // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.key.<get-key>|<get-key>(){}[0]
+    final val leafIndex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.leafIndex|{}leafIndex[0]
+        final fun <get-leafIndex>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.leafIndex.<get-leafIndex>|<get-leafIndex>(){}[0]
+    final val memberIdHex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.memberIdHex|{}memberIdHex[0]
+        final fun <get-memberIdHex>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.memberIdHex.<get-memberIdHex>|<get-memberIdHex>(){}[0]
+    final val ownerSig // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.ownerSig|{}ownerSig[0]
+        final fun <get-ownerSig>(): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.ownerSig.<get-ownerSig>|<get-ownerSig>(){}[0]
+    final val ownerTsMillis // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.ownerTsMillis|{}ownerTsMillis[0]
+        final fun <get-ownerTsMillis>(): kotlin/Long // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.ownerTsMillis.<get-ownerTsMillis>|<get-ownerTsMillis>(){}[0]
+    final val platform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.platform|{}platform[0]
+        final fun <get-platform>(): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.platform.<get-platform>|<get-platform>(){}[0]
+    final val relayHint // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.relayHint|{}relayHint[0]
+        final fun <get-relayHint>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.relayHint.<get-relayHint>|<get-relayHint>(){}[0]
+    final val serverPubKeyHex // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.serverPubKeyHex|{}serverPubKeyHex[0]
+        final fun <get-serverPubKeyHex>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.serverPubKeyHex.<get-serverPubKeyHex>|<get-serverPubKeyHex>(){}[0]
+    final val tokenFingerprint // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.tokenFingerprint|{}tokenFingerprint[0]
+        final fun <get-tokenFingerprint>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.tokenFingerprint.<get-tokenFingerprint>|<get-tokenFingerprint>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.component2|component2(){}[0]
+    final fun component3(): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.component3|component3(){}[0]
+    final fun component4(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.component4|component4(){}[0]
+    final fun component5(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.component5|component5(){}[0]
+    final fun component6(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.component6|component6(){}[0]
+    final fun component7(): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.component7|component7(){}[0]
+    final fun component8(): kotlin/Long // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.component8|component8(){}[0]
+    final fun component9(): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.component9|component9(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/ByteArray = ..., kotlin/Long = ..., kotlin/ByteArray = ...): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.copy|copy(kotlin.String;kotlin.Int;com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushPlatform;kotlin.String;kotlin.String;kotlin.String;kotlin.ByteArray;kotlin.Long;kotlin.ByteArray){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.hashCode|hashCode(){}[0]
+    final fun signedRecord(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.signedRecord|signedRecord(kotlin.String){}[0]
+    final fun stamp(kotlin/String): com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordStamp // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.stamp|stamp(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.toString|toString(){}[0]
+    final fun verifyOwner(kotlin/String, kotlin/Boolean): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry.verifyOwner|verifyOwner(kotlin.String;kotlin.Boolean){}[0]
+}
+
+final class com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun entries(): kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent.entries|entries(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenListEvent.Companion.build|build(kotlin.collections.List<com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushTokenEntry>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications.TokenListEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun entries(): kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent.entries|entries(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRemovalEvent.Companion.build|build(kotlin.collections.List<com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushRemovalEntry>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications.TokenRemovalEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun entries(): kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent.entries|entries(){}[0]
+    final fun isRequest(): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent.isRequest|isRequest(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent.Companion.build|build(kotlin.collections.List<com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushTokenEntry>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications.TokenRequestEvent>,kotlin.Unit>){}[0]
+        final fun buildRequest(kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/TokenRequestEvent.Companion.buildRequest|buildRequest(kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip05PushNotifications.TokenRequestEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final object com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushBase64 { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushBase64|null[0]
+    final fun decodeOrNull(kotlin/String): kotlin/ByteArray? // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushBase64.decodeOrNull|decodeOrNull(kotlin.String){}[0]
+    final fun encode(kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushBase64.encode|encode(kotlin.ByteArray){}[0]
+}
+
+final object com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip|null[0]
+    final const val MAX_ENTRIES // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.MAX_ENTRIES|{}MAX_ENTRIES[0]
+        final fun <get-MAX_ENTRIES>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.MAX_ENTRIES.<get-MAX_ENTRIES>|<get-MAX_ENTRIES>(){}[0]
+    final const val OWNER_TS_MAX_FUTURE_MILLIS // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.OWNER_TS_MAX_FUTURE_MILLIS|{}OWNER_TS_MAX_FUTURE_MILLIS[0]
+        final fun <get-OWNER_TS_MAX_FUTURE_MILLIS>(): kotlin/Long // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.OWNER_TS_MAX_FUTURE_MILLIS.<get-OWNER_TS_MAX_FUTURE_MILLIS>|<get-OWNER_TS_MAX_FUTURE_MILLIS>(){}[0]
+    final const val VERSION // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.VERSION|{}VERSION[0]
+        final fun <get-VERSION>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+
+    final fun decodeRemovals(kotlin/String): kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.decodeRemovals|decodeRemovals(kotlin.String){}[0]
+    final fun decodeTokens(kotlin/String): kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.decodeTokens|decodeTokens(kotlin.String){}[0]
+    final fun encodeRemovals(kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRemovalEntry>): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.encodeRemovals|encodeRemovals(kotlin.collections.List<com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushRemovalEntry>){}[0]
+    final fun encodeRequest(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.encodeRequest|encodeRequest(){}[0]
+    final fun encodeTokens(kotlin.collections/List<com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushTokenEntry>): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.encodeTokens|encodeTokens(kotlin.collections.List<com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushTokenEntry>){}[0]
+    final fun isSupportedVersion(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushGossip.isSupportedVersion|isSupportedVersion(kotlin.String){}[0]
+}
+
+final object com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushHex { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushHex|null[0]
+    final fun bytes(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushHex.bytes|bytes(kotlin.String){}[0]
+    final fun isLower(kotlin/String, kotlin/Int): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushHex.isLower|isLower(kotlin.String;kotlin.Int){}[0]
+    final fun of(kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushHex.of|of(kotlin.ByteArray){}[0]
+}
+
+final object com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof|null[0]
+    final const val CREATED_AT // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.CREATED_AT|{}CREATED_AT[0]
+        final fun <get-CREATED_AT>(): kotlin/Long // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.CREATED_AT.<get-CREATED_AT>|<get-CREATED_AT>(){}[0]
+    final const val KIND // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.KIND|{}KIND[0]
+        final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.KIND.<get-KIND>|<get-KIND>(){}[0]
+    final const val LEGACY_KIND // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.LEGACY_KIND|{}LEGACY_KIND[0]
+        final fun <get-LEGACY_KIND>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.LEGACY_KIND.<get-LEGACY_KIND>|<get-LEGACY_KIND>(){}[0]
+
+    final fun eventId(kotlin/String, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.eventId|eventId(kotlin.String;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){}[0]
+    final fun signingTemplate(kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip01Core.core/Event> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.signingTemplate|signingTemplate(kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){}[0]
+    final fun tags(com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind, kotlin/String, kotlin/String, kotlin/Int, kotlin/String, kotlin/String, kotlin/String, kotlin/Long, kotlin/String): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.tags|tags(com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushRecordKind;kotlin.String;kotlin.String;kotlin.Int;kotlin.String;kotlin.String;kotlin.String;kotlin.Long;kotlin.String){}[0]
+    final fun toHex(kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.toHex|toHex(kotlin.ByteArray){}[0]
+    final fun verify(kotlin/ByteArray, kotlin/String, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/Int = ...): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.verify|verify(kotlin.ByteArray;kotlin.String;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.Int){}[0]
+    final fun verifyRawDigest(kotlin/ByteArray, kotlin/String, kotlin/ByteArray): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.verifyRawDigest|verifyRawDigest(kotlin.ByteArray;kotlin.String;kotlin.ByteArray){}[0]
+    final fun verifyRecord(kotlin/ByteArray, com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind, kotlin/String, kotlin/String, kotlin/Int, kotlin/String, kotlin/String, kotlin/String, kotlin/Long, kotlin/String = ..., kotlin/String = ..., kotlin/Boolean, kotlin/Function0<kotlin/ByteArray>? = ...): kotlin/Boolean // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.verifyRecord|verifyRecord(kotlin.ByteArray;com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushRecordKind;kotlin.String;kotlin.String;kotlin.Int;kotlin.String;kotlin.String;kotlin.String;kotlin.Long;kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Function0<kotlin.ByteArray>?){}[0]
+    final suspend fun create(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind, kotlin/String, kotlin/Int, kotlin/String, kotlin/String, kotlin/String, kotlin/Long, kotlin/String = ..., kotlin/String = ...): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushOwnerProof.create|create(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushRecordKind;kotlin.String;kotlin.Int;kotlin.String;kotlin.String;kotlin.String;kotlin.Long;kotlin.String;kotlin.String){}[0]
+}
+
+final object com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord { // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord|null[0]
+    final const val ENCRYPTED_TOKEN_BYTES // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.ENCRYPTED_TOKEN_BYTES|{}ENCRYPTED_TOKEN_BYTES[0]
+        final fun <get-ENCRYPTED_TOKEN_BYTES>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.ENCRYPTED_TOKEN_BYTES.<get-ENCRYPTED_TOKEN_BYTES>|<get-ENCRYPTED_TOKEN_BYTES>(){}[0]
+    final const val FINGERPRINT_BYTES // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.FINGERPRINT_BYTES|{}FINGERPRINT_BYTES[0]
+        final fun <get-FINGERPRINT_BYTES>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.FINGERPRINT_BYTES.<get-FINGERPRINT_BYTES>|<get-FINGERPRINT_BYTES>(){}[0]
+    final const val FINGERPRINT_HEX_LENGTH // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.FINGERPRINT_HEX_LENGTH|{}FINGERPRINT_HEX_LENGTH[0]
+        final fun <get-FINGERPRINT_HEX_LENGTH>(): kotlin/Int // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.FINGERPRINT_HEX_LENGTH.<get-FINGERPRINT_HEX_LENGTH>|<get-FINGERPRINT_HEX_LENGTH>(){}[0]
+    final const val FINGERPRINT_PREFIX // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.FINGERPRINT_PREFIX|{}FINGERPRINT_PREFIX[0]
+        final fun <get-FINGERPRINT_PREFIX>(): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.FINGERPRINT_PREFIX.<get-FINGERPRINT_PREFIX>|<get-FINGERPRINT_PREFIX>(){}[0]
+
+    final fun digestHex(kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.digestHex|digestHex(kotlin.ByteArray){}[0]
+    final fun encode(com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushRecordKind, kotlin/String, kotlin/String, kotlin/Int, com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform, kotlin/String, kotlin/String, kotlin/Long, kotlin/String = ..., kotlin/ByteArray? = ...): kotlin/ByteArray // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.encode|encode(com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushRecordKind;kotlin.String;kotlin.String;kotlin.Int;com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushPlatform;kotlin.String;kotlin.String;kotlin.Long;kotlin.String;kotlin.ByteArray?){}[0]
+    final fun fingerprintBytes(kotlin/String): kotlin/ByteArray? // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.fingerprintBytes|fingerprintBytes(kotlin.String){}[0]
+    final fun fingerprintOf(com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushPlatform, kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.fingerprintOf|fingerprintOf(com.vitorpamplona.quartz.marmot.mip05PushNotifications.PushPlatform;kotlin.ByteArray){}[0]
+    final fun normalizeRelayHint(kotlin/String?): kotlin/String // com.vitorpamplona.quartz.marmot.mip05PushNotifications/PushSignedRecord.normalizeRelayHint|normalizeRelayHint(kotlin.String?){}[0]
+}
+
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/relays(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages/KeyPackageRelayListEvent> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/relays|relays@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip00KeyPackages.KeyPackageRelayListEvent>(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent>).com.vitorpamplona.quartz.marmot.mip02Welcome/encoding(): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent> // com.vitorpamplona.quartz.marmot.mip02Welcome/encoding|encoding@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome.WelcomeEvent>(){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent>).com.vitorpamplona.quartz.marmot.mip02Welcome/keyPackageEventId(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent> // com.vitorpamplona.quartz.marmot.mip02Welcome/keyPackageEventId|keyPackageEventId@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome.WelcomeEvent>(kotlin.String){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent>).com.vitorpamplona.quartz.marmot.mip02Welcome/welcomeRelays(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome/WelcomeEvent> // com.vitorpamplona.quartz.marmot.mip02Welcome/welcomeRelays|welcomeRelays@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip02Welcome.WelcomeEvent>(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent>).com.vitorpamplona.quartz.marmot.mip03GroupMessages/marmotGroupId(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip03GroupMessages/GroupEvent> // com.vitorpamplona.quartz.marmot.mip03GroupMessages/marmotGroupId|marmotGroupId@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.marmot.mip03GroupMessages.GroupEvent>(kotlin.String){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/allKeyPackageRelays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/allKeyPackageRelays|allKeyPackageRelays@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/appComponents(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/appComponents|appComponents@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/clientName(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/clientName|clientName@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/encoding(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/encoding|encoding@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/keyPackageRef(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/keyPackageRef|keyPackageRef@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/keyPackageRelays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/keyPackageRelays|keyPackageRelays@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsCiphersuite(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsCiphersuite|mlsCiphersuite@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsExtensions(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsExtensions|mlsExtensions@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsProposals(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsProposals|mlsProposals@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsProtocolVersion(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsProtocolVersion|mlsProtocolVersion@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip02Welcome/allWelcomeRelays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip02Welcome/allWelcomeRelays|allWelcomeRelays@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip02Welcome/keyPackageEventId(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip02Welcome/keyPackageEventId|keyPackageEventId@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip02Welcome/welcomeEncoding(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip02Welcome/welcomeEncoding|welcomeEncoding@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip02Welcome/welcomeGroupId(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip02Welcome/welcomeGroupId|welcomeGroupId@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip02Welcome/welcomeRelays(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.marmot.mip02Welcome/welcomeRelays|welcomeRelays@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip03GroupMessages/marmotGroupId(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip03GroupMessages/marmotGroupId|marmotGroupId@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.marmot.mip05PushNotifications/notificationVersion(): kotlin/String? // com.vitorpamplona.quartz.marmot.mip05PushNotifications/notificationVersion|notificationVersion@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun <#A: com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/appComponents(kotlin.collections/List<kotlin/String>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/appComponents|appComponents@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.collections.List<kotlin.String>){0§<com.vitorpamplona.quartz.marmot.mip00KeyPackages.PublishedKeyPackage>}[0]
+final fun <#A: com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/client(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/client|client@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.String){0§<com.vitorpamplona.quartz.marmot.mip00KeyPackages.PublishedKeyPackage>}[0]
+final fun <#A: com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/encoding(): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/encoding|encoding@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(){0§<com.vitorpamplona.quartz.marmot.mip00KeyPackages.PublishedKeyPackage>}[0]
+final fun <#A: com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/keyPackageRef(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/keyPackageRef|keyPackageRef@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.String){0§<com.vitorpamplona.quartz.marmot.mip00KeyPackages.PublishedKeyPackage>}[0]
+final fun <#A: com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/keyPackageRelays(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/keyPackageRelays|keyPackageRelays@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){0§<com.vitorpamplona.quartz.marmot.mip00KeyPackages.PublishedKeyPackage>}[0]
+final fun <#A: com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsCiphersuite(kotlin/String = ...): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsCiphersuite|mlsCiphersuite@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.String){0§<com.vitorpamplona.quartz.marmot.mip00KeyPackages.PublishedKeyPackage>}[0]
+final fun <#A: com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsExtensions(kotlin.collections/List<kotlin/String>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsExtensions|mlsExtensions@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.collections.List<kotlin.String>){0§<com.vitorpamplona.quartz.marmot.mip00KeyPackages.PublishedKeyPackage>}[0]
+final fun <#A: com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsProposals(kotlin.collections/List<kotlin/String>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsProposals|mlsProposals@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.collections.List<kotlin.String>){0§<com.vitorpamplona.quartz.marmot.mip00KeyPackages.PublishedKeyPackage>}[0]
+final fun <#A: com.vitorpamplona.quartz.marmot.mip00KeyPackages/PublishedKeyPackage> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsProtocolVersion(kotlin/String = ...): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.marmot.mip00KeyPackages/mlsProtocolVersion|mlsProtocolVersion@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.String){0§<com.vitorpamplona.quartz.marmot.mip00KeyPackages.PublishedKeyPackage>}[0]

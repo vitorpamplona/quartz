@@ -12,7 +12,7 @@ mkdir -p /tmp/ucd && for f in UnicodeData.txt DerivedNormalizationProps.txt; do
   curl -sSfo /tmp/ucd/$f https://www.unicode.org/Public/$V/ucd/$f
 done
 tools/unicode-nfkc/generate.py /tmp/ucd \
-  quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/unicode/NfkcData.kt
+  quartz/core/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/unicode/NfkcData.kt
 ```
 
 Commit the regenerated file. `NfkcNormalizerJdkParityTest` (jvmTest) checks the

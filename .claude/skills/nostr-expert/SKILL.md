@@ -5,7 +5,8 @@ description: Quartz Nostr code: adding or fixing an event class (tags/ codecs, T
 
 # Nostr in Quartz
 
-Quartz (`quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/`) has one package per
+Quartz (`quartz/<module>/src/commonMain/kotlin/com/vitorpamplona/quartz/`, one Gradle module per
+artifact: `core`, `nips`, `client`, …) has one package per
 NIP — `nipXX<Name>/` directories (hex ids too: `nip5aStaticWebsites`,
 `nipB7Blossom`, `nipXX…` for unnumbered drafts) — plus `experimental/` and the non-NIP
 protocol families (`marmot/`, `concord/`, `contextvm/`, `buzz/`, …)
@@ -137,7 +138,7 @@ Full API (`Nip05Id`, `Nip05Parser`, `KeyInfoSet`, Namecoin `.bit`) and the anti-
 
 Relay operations (fetch, page, publish-and-confirm, count, negentropy) are
 `INostrClient` extensions — see AGENTS.md › Rules ("Reuse before writing") and the catalog in
-`quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md`.
+`quartz/client/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md`.
 `quartz/CLIENT.md` walks through a client end to end; `quartz/RELAY.md` covers the relay server.
 
 ## References

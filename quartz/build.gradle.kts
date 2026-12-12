@@ -1,76 +1,22 @@
-import com.vanniktech.maven.publish.KotlinMultiplatform
-import com.vanniktech.maven.publish.SourcesJar
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
+import org.jetbrains.kotlin.konan.target.Family
 
+// `com.vitorpamplona.quartz:quartz`, the umbrella: every Quartz module, as one dependency, and
+// QuartzKit.xcframework, the same for Swift. It holds no code of its own: the code is in the
+// modules beside it (quartz/core, quartz/nips, ...; AGENTS.md › Layout), and the whole test suite
+// is here, where it sees every module. The convention (build-logic, `quartz.kmp-module`) sets the
+// targets, the source-set tree, the compiler and publishing.
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidKotlinMultiplatformLibrary)
-    alias(libs.plugins.serialization)
-    alias(libs.plugins.vanniktech.mavenPublish)
-    // Releases also go to Nostr + Blossom: publishToNostr. Its relays come from gradle.properties
-    // (magpie.*). No version: the Magpie settings plugin (settings.gradle.kts) already put this
-    // plugin on the classpath, and Gradle refuses a second version request for it.
-    id("com.vitorpamplona.magpie.publish")
+    id("quartz.kmp-module")
 }
 
 kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xexpect-actual-classes")
-    }
-
-    // The public API, dumped to quartz/api/ and committed: `checkKotlinAbi` (part of `check`)
-    // fails when the compiled API no longer matches the dump; `updateKotlinAbi` rewrites it. A
-    // removed or changed line in the dump's diff is a break for compiled dependents (marmot-kmp,
-    // cordn-kmp): see AGENTS.md › Versioning. Linux builds the Apple klibs too, so every host
-    // produces the same dump.
-    @OptIn(ExperimentalAbiValidation::class)
-    abiValidation {
-        // A host that can't build a target keeps that target's part of the committed dump.
-        keepLocallyUnsupportedTargets.set(true)
-        // Shared between Quartz's own modules, not API: see InternalQuartzApi.
-        filters {
-            exclude {
-                annotatedWith.add("com.vitorpamplona.quartz.utils.InternalQuartzApi")
-            }
-        }
-    }
-    jvm {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
-            // Built on JDK 25 for users on JDK 21: compile against JDK 21's API too (javac's
-            // --release), so a call to an API from a newer JDK fails here, not on their JVM.
-            freeCompilerArgs.add("-Xjdk-release=21")
-        }
-    }
-
     android {
-        namespace = "com.vitorpamplona.quartz"
-        compileSdk =
-            libs.versions.android.compileSdk
-                .get()
-                .toInt()
-        minSdk =
-            libs.versions.android.minSdk
-                .get()
-                .toInt()
-
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
-        }
-
-        optimization {
-            consumerKeepRules.apply {
-                publish = true
-                file("consumer-rules.pro")
-            }
-        }
-
         withHostTest {}
 
         withDeviceTest {
@@ -81,17 +27,13 @@ kotlin {
     // QuartzKit.xcframework is what Swift Package Manager users get: Package.swift at the repo root
     // points at the zip the release workflow attaches to each GitHub release. Dynamic, so the
     // framework carries every native library it links (secp256k1, SQLite) and a Swift app links
-    // nothing else. `assembleQuartzKitReleaseXCFramework` builds it; macOS only.
+    // nothing else. Every module is exported, so Swift sees the whole API as before the split.
+    // `assembleQuartzKitReleaseXCFramework` builds it; macOS only.
     val quartzKit = XCFramework("QuartzKit")
     val appleVersion = project.findProperty("VERSION_NAME")?.toString() ?: "0.0.0"
 
     listOf(iosArm64(), iosSimulatorArm64(), macosArm64()).forEach { target ->
         if (target.name.startsWith("ios")) {
-            listOf("networkReceive", "securityTrust", "socks5Framer").forEach { name ->
-                target.compilations.getByName("main").cinterops.create(name) {
-                    definitionFile.set(project.file("src/nativeInterop/cinterop/$name.def"))
-                }
-            }
             // Loopback SOCKS5 server and Security fixtures: test compilations only, so they
             // stay out of the published klib and the public API.
             target.compilations.getByName("test").cinterops.create("appleTestFixtures") {
@@ -107,24 +49,21 @@ kotlin {
             binaryOption("bundleVersion", appleVersion)
             // Lets Swift call Quartz's suspend functions from any thread, not just the main one.
             binaryOption("objcExportSuspendFunctionLaunchThreadRestriction", "none")
+            export(project(":quartz:core"))
+            export(project(":quartz:nips"))
+            export(project(":quartz:store"))
+            export(project(":quartz:client"))
+            export(project(":quartz:server"))
+            export(project(":quartz:services"))
+            export(project(":quartz:cashu"))
+            export(project(":quartz:marmot"))
+            export(project(":quartz:concord"))
+            export(project(":quartz:buzz"))
+            export(project(":quartz:contextvm"))
+            export(project(":quartz:openagents"))
+            export(project(":quartz:community"))
+            export(project(":quartz:experimental"))
             quartzKit.add(this)
-        }
-    }
-
-    linuxX64()
-
-    // The web targets. Node runs their tests; a browser app consumes the same klibs.
-    // Mocha's default timeout is 2 s a test: the suite's vector and benchmark tests take longer.
-    js {
-        nodejs {
-            testTask { useMocha { timeout = "600s" } }
-        }
-    }
-
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        nodejs {
-            testTask { useMocha { timeout = "600s" } }
         }
     }
 
@@ -225,158 +164,55 @@ kotlin {
     // test suite minus the benchmark runs in ~90 s instead of ~25 s. Net win on
     // every machine, and it is what made the test-quartz-ios job hit its timeout.
     targets
-        .withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>()
-        .matching { it.konanTarget.family == org.jetbrains.kotlin.konan.target.Family.LINUX }
+        .withType<KotlinNativeTarget>()
+        .matching { it.konanTarget.family == Family.LINUX }
         .configureEach {
-            binaries.withType<org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable>().configureEach {
+            binaries.withType<TestExecutable>().configureEach {
                 optimized = true
                 debuggable = false
             }
         }
 
-    // Source set declarations.
-    // Declaring a target automatically creates a source set with the same name. By default, the
-    // Kotlin Gradle Plugin creates additional source sets that depend on each other, since it is
-    // common to share sources between related targets.
-    // See: https://kotlinlang.org/docs/multiplatform-hierarchy.html
     sourceSets {
-        all { languageSettings.optIn("com.vitorpamplona.quartz.utils.InternalQuartzApi") }
         commonMain {
             dependencies {
-                implementation(libs.kotlin.stdlib)
-                implementation(libs.kotlinx.coroutines.core)
+                api(project(":quartz:core"))
+                api(project(":quartz:nips"))
+                api(project(":quartz:store"))
+                api(project(":quartz:client"))
+                api(project(":quartz:server"))
+                api(project(":quartz:services"))
+                api(project(":quartz:cashu"))
+                api(project(":quartz:marmot"))
+                api(project(":quartz:concord"))
+                api(project(":quartz:buzz"))
+                api(project(":quartz:contextvm"))
+                api(project(":quartz:openagents"))
+                api(project(":quartz:community"))
+                api(project(":quartz:experimental"))
 
-                // For LruCache
-                implementation(libs.androidx.collection)
-
-                // @Immutable and @Stable
+                // What the tests use beside Quartz's own API: the modules keep these to themselves.
                 implementation(libs.androidx.compose.runtime.annotation)
-
-                // Kotlin serialization for the times where we need the Json tree and performance is not that important.
-                implementation(libs.kotlinx.serialization.json)
-
-                // CBOR serialization for the NUT-00 v4 (cashuB) token wire format.
                 implementation(libs.kotlinx.serialization.cbor)
-
-                // immutable collections to avoid recomposition
-                implementation(libs.kotlinx.collections.immutable)
-
-                // SQLite KMP driver for event store
-                api(libs.androidx.sqlite)
-
-                // Negentropy set reconciliation (NIP-77)
-                api(libs.negentropy.kmp)
-
-                // SHA, HMAC, HKDF, AES, ChaCha20, X25519, Ed25519 and secure random, from
-                // vitorpamplona/crypto-kmp. api: Quartz's own API takes and returns its types.
-                api(libs.crypto)
-
-                // Pure-Kotlin secp256k1 (vitorpamplona/libschnorr256k1-kotlin): Cashu's public-point
-                // math and Secp256k1InstanceKotlin. implementation: no Quartz API exposes its types.
                 implementation(libs.schnorr256k1.kotlin)
             }
         }
 
-        commonTest {
+        getByName("nonWebTest") {
             dependencies {
-                implementation(libs.kotlin.test)
-                implementation(libs.kotlinx.coroutines.test)
+                // SQLite bundled driver for the store's tests
+                implementation(libs.androidx.sqlite.bundled)
             }
         }
 
-        // Every target but the web ones: code on libraries with no JS or Wasm build, and on
-        // blocking APIs the web has no form of. Must be defined before jvmAndroid and nativeMain.
-        val nonWebMain =
-            create("nonWebMain") {
-                dependsOn(commonMain.get())
-
-                dependencies {
-                    // Bitcoin secp256k1 bindings: libsecp256k1, behind utils/secp256k1/Secp256k1Backend.
-                    api(libs.secp256k1.kmp.common)
-
-                    // The SQLite event store's bundled driver. The store runs SQLite's blocking API,
-                    // which the web driver doesn't offer.
-                    implementation(libs.androidx.sqlite.bundled)
-                }
-            }
-
-        val nonWebTest =
-            create("nonWebTest") {
-                dependsOn(commonTest.get())
-
-                dependencies {
-                    // SQLite bundled driver for the store's tests
-                    implementation(libs.androidx.sqlite.bundled)
-                }
-            }
-
-        // Native and web: pure-Kotlin actuals both share, where the JVM has its own (java.util,
-        // java.math, java.net).
-        val nonJvmMain =
-            create("nonJvmMain") {
-                dependsOn(commonMain.get())
-            }
-
-        val nonJvmTest =
-            create("nonJvmTest") {
-                dependsOn(commonTest.get())
-            }
-
-        // Linux and the web: the pure-Kotlin actuals for a platform with no library to lean on
-        // (no java.net or Foundation): URI parsing, BigDecimal, NFKC.
-        val linuxAndWebMain =
-            create("linuxAndWebMain") {
-                dependsOn(nonJvmMain)
-            }
-
-        // js and wasmJs: Kotlin/JS and Kotlin/Wasm on a JavaScript host (a browser or Node).
-        val webMain =
-            create("webMain") {
-                dependsOn(linuxAndWebMain)
-            }
-
-        val webTest =
-            create("webTest") {
-                dependsOn(nonJvmTest)
-            }
-
-        listOf("js", "wasmJs").forEach {
-            getByName("${it}Main").dependsOn(webMain)
-            getByName("${it}Test").dependsOn(webTest)
-        }
-
-        // Must be defined before androidMain and jvmMain
-        val jvmAndroid =
-            create("jvmAndroid") {
-                dependsOn(nonWebMain)
-
-                dependencies {
-                    // Websockets API
-                    implementation(libs.okhttp)
-                    implementation(libs.okhttpCoroutines)
-                }
-            }
-
-        // Must be defined before androidMain and jvmMain
-        val jvmAndroidTest =
-            create("jvmAndroidTest") {
-                dependsOn(nonWebTest)
-                dependencies {
-                    implementation(libs.kotlin.test)
-                    implementation(libs.kotlinx.coroutines.test)
-                }
-            }
-
-        jvmMain {
-            dependsOn(jvmAndroid)
+        getByName("jvmAndroidTest") {
             dependencies {
-                // Bitcoin secp256k1 bindings
-                implementation(libs.secp256k1.kmp.jni.jvm)
+                implementation(libs.okhttp)
+                implementation(libs.okhttpCoroutines)
             }
         }
 
         jvmTest {
-            dependsOn(jvmAndroidTest)
             dependencies {
                 // Bitcoin secp256k1 bindings
                 implementation(libs.secp256k1.kmp.jni.jvm)
@@ -394,18 +230,8 @@ kotlin {
             }
         }
 
-        androidMain {
-            dependsOn(jvmAndroid)
-            dependencies {
-                implementation(libs.androidx.core.ktx)
-
-                // Bitcoin secp256k1 bindings to Android
-                api(libs.secp256k1.kmp.jni.android)
-            }
-        }
-
         getByName("androidHostTest") {
-            dependsOn(nonWebTest)
+            dependsOn(getByName("nonWebTest"))
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(libs.kotlinx.coroutines.test)
@@ -420,6 +246,8 @@ kotlin {
 
         getByName("androidDeviceTest") {
             dependencies {
+                // OtsTest builds its own OkHttpClient; the modules keep OkHttp off their api.
+                implementation(libs.okhttp)
                 implementation(libs.androidx.runner)
                 implementation(libs.androidx.core)
                 implementation(libs.androidx.junit)
@@ -429,154 +257,8 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.test)
 
                 // Bitcoin secp256k1 bindings to Android
-                api(libs.secp256k1.kmp.jni.android)
+                implementation(libs.secp256k1.kmp.jni.android)
             }
-        }
-
-        // Must be defined before appleMain, linuxMain, etc.
-        val nativeMain =
-            create("nativeMain") {
-                dependsOn(nonWebMain)
-                dependsOn(nonJvmMain)
-            }
-
-        val nativeTest =
-            create("nativeTest") {
-                dependsOn(nonWebTest)
-                dependsOn(nonJvmTest)
-            }
-
-        // Must be defined before iosMain and macosMain
-        val appleMain =
-            create("appleMain") {
-                dependsOn(nativeMain)
-            }
-
-        val appleTest =
-            create("appleTest") {
-                dependsOn(nativeTest)
-            }
-
-        iosMain {
-            dependsOn(appleMain)
-        }
-
-        getByName("iosArm64Main") {
-            dependsOn(iosMain.get())
-        }
-
-        getByName("iosSimulatorArm64Main") {
-            dependsOn(iosMain.get())
-        }
-
-        iosTest {
-            dependsOn(appleTest)
-        }
-
-        getByName("iosArm64Test") {
-            dependsOn(iosTest.get())
-        }
-
-        getByName("iosSimulatorArm64Test") {
-            dependsOn(iosTest.get())
-        }
-
-        val macosMain =
-            create("macosMain") {
-                dependsOn(appleMain)
-            }
-
-        val macosTest =
-            create("macosTest") {
-                dependsOn(appleTest)
-            }
-
-        getByName("macosArm64Main") {
-            dependsOn(macosMain)
-        }
-
-        getByName("macosArm64Test") {
-            dependsOn(macosTest)
-        }
-
-        val linuxMain =
-            create("linuxMain") {
-                dependsOn(nativeMain)
-                dependsOn(linuxAndWebMain)
-            }
-
-        val linuxTest =
-            create("linuxTest") {
-                dependsOn(nativeTest)
-            }
-
-        getByName("linuxX64Main") {
-            dependsOn(linuxMain)
-        }
-
-        getByName("linuxX64Test") {
-            dependsOn(linuxTest)
-        }
-    }
-}
-
-// iOS purity gate. JVM-only libraries (OkHttp, and Jackson should it come back)
-// must never appear
-// in source sets that compile for iOS / native / common targets. The KMP
-// build would eventually fail with an "unresolved reference" if these
-// leaked in, but that requires a macOS runner. This task is a fast Linux
-// linter that fails with a clear message before iOS CI ever spins up.
-//
-// Scope: source sets whose code is compiled for at least one non-JVM
-// target. Excludes jvmAndroid, jvmMain, androidMain (and their tests),
-// where JVM-only libraries such as OkHttp are legitimately used.
-//
-// See gradle/kmp-purity.gradle.kts for the pattern table and checked dirs.
-apply(from = rootProject.file("gradle/kmp-purity.gradle.kts"))
-
-mavenPublishing {
-    // sources publishing is always enabled by the Kotlin Multiplatform plugin
-    configure(
-        KotlinMultiplatform(
-            // whether to publish a sources jar
-            sourcesJar = SourcesJar.Sources(),
-        ),
-    )
-
-    // groupId, artifactId, and version are configured via gradle.properties
-    // (GROUP, POM_ARTIFACT_ID, VERSION_NAME) so CI can override VERSION_NAME
-    // via ORG_GRADLE_PROJECT_VERSION_NAME without conflicting with a hardcoded value.
-
-    // Releases go to Nostr + Blossom only, through Magpie's publishToNostr (the plugin above): its
-    // signed release event pins every file's hash, so the files carry no GPG signatures.
-
-    pom {
-        name = "Quartz: Nostr Library for Kotlin Multiplatform"
-        description = "Nostr protocol library for Kotlin Multiplatform: JVM, Android, iOS, macOS and Linux"
-        inceptionYear = "2025"
-        url = "https://github.com/vitorpamplona/quartz/"
-        licenses {
-            license {
-                name = "MIT License"
-                url = "https://github.com/vitorpamplona/quartz/blob/main/LICENSE"
-            }
-        }
-        developers {
-            developer {
-                id = "vitorpamplona"
-                name = "Vitor Pamplona"
-                url = "https://vitorpamplona.com"
-                email = "vitor@vitorpamplona.com"
-            }
-        }
-        scm {
-            url = "https://github.com/vitorpamplona/quartz/"
-            connection = "scm:git:https://github.com/vitorpamplona/quartz.git"
-            developerConnection = "scm:git:ssh://git@github.com/vitorpamplona/quartz.git"
-        }
-        issueManagement {
-            system = "GitHub"
-            url = "https://github.com/vitorpamplona/quartz/issues"
         }
     }
 }

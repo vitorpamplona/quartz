@@ -91,17 +91,22 @@ class MergeQueryCorrectnessTest {
         all: List<Event>,
         filter: Filter,
         limit: Int,
-    ): List<String> =
-        all
+    ): List<String> {
+        val authors = filter.authors
+        val kinds = filter.kinds
+        val since = filter.since
+        val until = filter.until
+        return all
             .asSequence()
-            .filter { filter.authors == null || it.pubKey in filter.authors }
-            .filter { filter.kinds == null || it.kind in filter.kinds }
-            .filter { filter.since == null || it.createdAt >= filter.since }
-            .filter { filter.until == null || it.createdAt <= filter.until }
+            .filter { authors == null || it.pubKey in authors }
+            .filter { kinds == null || it.kind in kinds }
+            .filter { since == null || it.createdAt >= since }
+            .filter { until == null || it.createdAt <= until }
             .sortedWith(newestFirst)
             .take(limit)
             .map { it.id }
             .toList()
+    }
 
     /** Runs the raw single-SQL plan (bypassing the merge) and returns its ids. */
     private fun sqlIds(

@@ -22,14 +22,15 @@ echo "Running test... "
 # The same checks as CI's build job. The JVM tests compile shared code for the JVM only, where
 # java.util and java.io APIs still resolve; the metadata compiles reject them, so a break that only
 # iOS or Linux Native would hit fails here on any host. linuxX64Test and the Apple tests run in CI.
+# Unqualified task names run in every module (quartz/core, quartz/nips, ... and the quartz umbrella).
 TASKS=(
     spotlessCheck
-    :quartz:verifyKmpPurity
-    :quartz:compileCommonMainKotlinMetadata
-    :quartz:compileAppleMainKotlinMetadata
+    verifyKmpPurity
+    compileCommonMainKotlinMetadata
+    compileAppleMainKotlinMetadata
     :quartz:compileAndroidHostTest
-    :quartz:checkKotlinAbi
-    :quartz:jvmTest
+    checkKotlinAbi
+    jvmTest
 )
 
 # Warnings are errors by default; say so here so ~/.gradle/gradle.properties cannot turn it off.

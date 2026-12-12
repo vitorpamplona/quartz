@@ -2,7 +2,7 @@
 
 Quartz is the Nostr protocol library behind [Amethyst](https://github.com/vitorpamplona/amethyst),
 a Kotlin Multiplatform library for JVM, Android, iOS, macOS, Linux and the web (JS and Wasm), published as
-`com.vitorpamplona.quartz:quartz` on Nostr + Blossom through [Magpie](https://github.com/vitorpamplona/magpie)
+`com.vitorpamplona.quartz:quartz` (the umbrella; `quartz-core`, `quartz-client`, … for one part) on Nostr + Blossom through [Magpie](https://github.com/vitorpamplona/magpie)
 (Maven Central up to 2.18.0). It holds implementations of Nostr specifications and the
 utilities to build on them: NIPs under `nipXX` packages, and whole non-NIP protocol families beside
 them: `marmot/` (MLS over Nostr, `mipXX`: event classes, tags and content codecs only),
@@ -25,8 +25,31 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
 
 ## Layout
 
-- `quartz/`: the library module. `quartz/src/<sourceSet>/kotlin/com/vitorpamplona/quartz/…`.
-  - Source sets: `commonMain`, with two branches that meet in `nativeMain`:
+- `quartz/<module>/`: the library, one Gradle module per artifact (`:quartz:<module>`, published
+  as `quartz-<module>`), main code only, in `quartz/<module>/src/<sourceSet>/kotlin/com/vitorpamplona/quartz/…`.
+  Packages keep their names across modules (`nip01Core` spans core, client, store and server).
+  The dependency graph (`tools/modules/modules.py` › `DEPS`, enforced by `tools/modules/check.py`):
+  - `core`: events, tags, keys and signers, NIP-19/44, filters, relay commands and messages,
+    socket interfaces, the kind registry; depends on nothing in Quartz.
+  - `nips` (every other standard NIP's kinds and helpers), `store` (the event stores),
+    `client` (`NostrClient`, relay pool, accessories), `server` (the relay engine),
+    `services` (NIP-85 and other client+server services), and the protocol families `cashu`,
+    `marmot`, `concord`, `openagents`, `buzz`, `contextvm`, `community`, `experimental`.
+  - Each module with kinds has a `kinds/<Name>KindModule.kt`: what `EventFactory`, `KindNames`,
+    `ContentFormats`, NIP-50 search and `SubjectReferences` know of its kinds, installed through
+    `KindRegistry` (ServiceLoader on the JVM, `@EagerInitialization` elsewhere). A module never
+    reaches into another's kinds; core asks the registry.
+  - A declaration another module (or the umbrella's tests) needs but users shouldn't call is
+    `public` with `@InternalQuartzApi` (an opt-in error outside Quartz, left out of the ABI
+    dumps), never a widened `internal`.
+  - `build-logic/`: the `quartz.kmp-module` convention plugin every module applies (targets, the
+    source-set tree below, compiler flags, ABI validation, publishing).
+- `quartz/`: the umbrella, `com.vitorpamplona.quartz:quartz`. No main code: it depends on every
+  module (`api`), builds the `QuartzKit` XCFramework, and holds the whole test suite
+  (`quartz/src/<x>Test/`), so `:quartz:jvmTest` still runs everything. `quartz/core` has
+  `CoreAloneTest`, which runs with no other module installed.
+  - Source sets (every module has the same tree, from the convention plugin; tests mirror it in
+    the umbrella): `commonMain`, with two branches that meet in `nativeMain`:
     - `nonWebMain` (every target but `js` and `wasmJs`: secp256k1-kmp and the SQLite store,
       `nip01Core/store/sqlite/`, which have no web build) above `jvmAndroid` (OkHttp; shared by
       `jvmMain` and `androidMain`) and `nativeMain`;
@@ -90,7 +113,7 @@ alongside quartz, build a local checkout: `./gradlew -PcryptoKmpDir=../crypto-km
   in that package in line.
 - **Reuse before writing.** Relay operations (fetch a set, fetch one, page past the relay cap,
   publish-and-confirm, NIP-45 count, NIP-77 sync) are `INostrClient` extension functions in
-  `quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/`
+  `quartz/client/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/`
   (its `README.md` catalogs them). Because they're extensions they don't show up as members:
   grep that package before writing a new subscribe/collect loop.
 - **Mechanism here, policy in the app.** If a second client, relay or store would write it the
@@ -130,24 +153,33 @@ it before stating it: write the failing case first, watch it fail, then explain.
 
 ## Build and test
 
+Unqualified task names run in every module; `:quartz:<task>` is the umbrella (the tests),
+`:quartz:core:<task>` one module.
+
 ```bash
 ./gradlew installGitHook                        # git config core.hooksPath git-hooks: pre-commit (spotless), pre-push (checks + tests)
 ./gradlew spotlessApply
-./gradlew :quartz:jvmTest                       # also `./gradlew test`
+./gradlew jvmTest                               # the suite (:quartz) and core alone (:quartz:core); also `./gradlew test`
 ./gradlew :quartz:jvmTest --tests "com.vitorpamplona.quartz.nip52Calendar.*"
-./gradlew :quartz:verifyKmpPurity :quartz:compileCommonMainKotlinMetadata :quartz:compileAppleMainKotlinMetadata
-./gradlew :quartz:checkKotlinAbi                # public API vs quartz/api/; :quartz:updateKotlinAbi rewrites the dumps
+./gradlew verifyKmpPurity compileCommonMainKotlinMetadata compileAppleMainKotlinMetadata
+./gradlew checkKotlinAbi                        # public API vs quartz/<module>/api/; updateKotlinAbi rewrites the dumps
+./gradlew :quartz:nips:compileKotlinJvm         # one module
+python3 tools/modules/check.py                  # no file reaches a module its module doesn't depend on
 ./gradlew :quartz:linuxX64Test                  # the whole suite on Linux Native (slow)
 ./gradlew :quartz:jsNodeTest :quartz:wasmJsNodeTest   # the suite on Node, minus the SQLite store's tests
 ./gradlew :quartz:iosSimulatorArm64Test         # macOS only
 ```
+
+A new file goes in the lowest module whose dependencies cover what it imports; `check.py`
+says which module each import needs. A kind goes in its module's `KindModule` (and the module's
+`META-INF/services` file lists that class).
 
 `:quartz:testAndroidHostTest` (~5.8k tests, its own `androidHostTest` source set) is not run by
 `test`, the pre-push hook or CI. Run it explicitly when touching relay-server or store code.
 
 Before pushing, the pre-push hook runs `spotlessCheck`, `verifyKmpPurity`, the common and Apple
 metadata compiles, `compileAndroidHostTest` (it holds the Android README samples), `checkKotlinAbi`
-and `jvmTest`, the same list as CI's `build` and `test-jvm` jobs. It runs only once
+and `jvmTest`, in every module, the same list as CI's `build` and `test-jvm` jobs. It runs only once
 `installGitHook` has pointed git at `git-hooks/` (cloud setups do it for you); without it, run
 `bash git-hooks/pre-push` yourself before pushing. It takes about 9 minutes in a 4-core cloud
 container (most of it `jvmTest`), near or past a foreground tool call's time limit, so run the
@@ -174,7 +206,7 @@ POM, not your memory. Quartz is MIT and ships inside apps.
 
 ## Kotlin style
 
-- **Log through Quartz's `Log`** (`quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/Log.kt`),
+- **Log through Quartz's `Log`** (`quartz/core/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/Log.kt`),
   never `android.util.Log`. Interpolated messages use the lambda overload
   (`Log.d(TAG) { "…$x" }`) so they cost nothing below `Log.minLevel`; in a catch block pass the
   throwable (`Log.w(TAG, "…", e)`) instead of interpolating `${e.message}`.
@@ -216,7 +248,7 @@ Both agents read the same rules, skills, checks and environment setup, laid out 
 ## Versioning
 
 [Semantic versioning](https://semver.org/) over Quartz's public API: every `public` declaration
-in `quartz/`, in source and binary form (marmot-kmp, cordn-kmp and other libraries ship compiled
+in `quartz/`'s modules, except `@InternalQuartzApi` ones, in source and binary form (marmot-kmp, cordn-kmp and other libraries ship compiled
 against it, so a signature they call must still exist at runtime), and the Swift API of
 `QuartzKit`. On top of semver:
 
@@ -225,10 +257,12 @@ against it, so a signature they call must still exist at runtime), and the Swift
 - **Minors are batched**: one goes out when a dependent needs the new API or a few weeks of
   features have piled up, not after each merged feature. Patches go out whenever a fix is needed.
 
-The public API is dumped in `quartz/api/` (JVM, Android and one klib dump for the native
-targets) and `:quartz:checkKotlinAbi` (in `check`, the pre-push hook and CI) fails when the code no
-longer matches it. After an intended API change, run `./gradlew :quartz:updateKotlinAbi` and
-commit the dumps with the change. Read their diff: added lines are a minor, a removed or changed
+The public API is dumped per module in `quartz/<module>/api/` (JVM, Android and one klib dump for
+the native targets) and `checkKotlinAbi` (in `check`, the pre-push hook and CI) fails when the code no
+longer matches it. After an intended API change, run `./gradlew updateKotlinAbi` and
+commit the dumps with the change. Moving a file between modules moves its lines between dumps
+without breaking anyone (same FQNs, and the umbrella depends on every module):
+`tools/modules/abi-union-check.py <ref>` checks the union of the dumps against an earlier one. Read their diff: added lines are a minor, a removed or changed
 line breaks compiled dependents and needs the deprecation path below. A declaration that shows up
 in the dump by accident (a member left `public`) is API too: make it `internal` or `private`
 before it ships.
@@ -267,5 +301,5 @@ asks, and before opening, revising or merging one by either path, use the `ngit-
 
 Merge a PR that sets `VERSION_NAME=X.Y.Z` in `gradle.properties`; the `Release` workflow does the
 rest. Never push the tag by hand: `Package.swift` must already name the release's XCFramework at
-the tag. Picking the version from the commits and the `quartz/api/` diff, what the workflow does
+the tag. Picking the version from the commits and the `quartz/*/api/` diff, what the workflow does
 and how to re-run its failed jobs: the `release` skill.
