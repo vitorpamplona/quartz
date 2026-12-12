@@ -102,9 +102,11 @@ jobs:
     needs: check-version
     if: needs.check-version.outputs.release == 'true'
     runs-on: macos-latest
-    # The Apple tests (~15 min), three optimized framework links (20 to 46 min, one after the
-    # other), the publications, and however long the signer takes to approve the Nostr release.
-    timeout-minutes: 180
+    # The Apple tests (~35 min), three optimized framework links (100 to 115 min in all, one after
+    # the other), the publications, and however long the signer takes to approve the Nostr
+    # release. 2.36.0 ran out of 180 minutes twice while building the publications, so this is
+    # GitHub's limit for a hosted runner's job.
+    timeout-minutes: 360
     permissions:
       contents: write
       actions: read

@@ -50,6 +50,10 @@ and publishes to Nostr + Blossom from the tag. GitHub Actions must be allowed to
   failed) keeps that tag: it skips the tests and the links, takes the zip the tag names from the
   earlier attempt's artifact, and does only the steps after the tag. A release commit that
   doesn't merge into `main` only warns: merge it by hand.
+- A `release` job that fails or times out before the tag starts over on a re-run (tests, links
+  and all). A re-run also keeps the workflow file its run started with, so after a fix to
+  `release.yml` (a longer `timeout-minutes`, say) run the release again from the Actions tab on
+  `main`, with the version, instead of re-running the old run.
 - Only one release waits behind a running one: a third version bump in that window cancels the
   waiting run, so that version is never released by its push; run it from the Actions tab if it
   should exist.
