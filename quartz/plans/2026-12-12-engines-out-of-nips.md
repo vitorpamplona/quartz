@@ -1,0 +1,110 @@
+# Engines out of `quartz-nips`
+
+Status: in progress (2026-12-12). Step 1 (`quartz-git`) is on `claude/ecstatic-johnson-dmufuh`;
+the others are queued in order below. Follows
+[2026-12-12-modular-artifacts.md](2026-12-12-modular-artifacts.md).
+
+## Problem
+
+AGENTS.md's rule for what Quartz holds is that every event class stays, so any client or relay
+parses every kind typed, and a protocol's heavy engine does not. The first split put every
+standard NIP in `quartz-nips`, engines included, so the catalogue a consumer adds to parse kinds
+also brings:
+
+- a git implementation (objects, packfiles, deltas, smart HTTP, push, a merge planner) for
+  NIP-34, about 5.7k lines;
+- a Namecoin resolver (ElectrumX, Namecoin Core RPC, and three iOS cinterops) for NIP-05, 4.8k
+  lines;
+- an OpenTimestamps verifier (calendars, a Bitcoin explorer) for NIP-03, 3.3k lines;
+- NIP-55's Android external-signer client, 3.7k lines, the one reason `nips` depends on
+  `androidx.core.ktx`;
+- OkHttp on the JVM and Android, used only by those engines' transports and three small
+  adapters (the NIP-05 fetcher, Esplora for NIP-BC, NIP-96's server info).
+
+The client module has the same shape on a smaller scale: NIP-BE's Bluetooth mesh (2k lines,
+Android only) sits in `quartz-client`.
+
+## Goal
+
+`quartz-nips` becomes the catalogue alone: event classes, tags, codecs and pure helpers, with no
+OkHttp and no Android library, on every target. Each engine becomes an opt-in module that depends
+on `nips`. No public declaration changes its fully-qualified name or signature, so the umbrella
+and every compiled dependent keep working; `tools/modules/abi-union-check.py` checks each step.
+
+A module costs about 0.15 s of configuration on every build, its API dumps, and one more Magpie
+release event to approve. Each one below either takes a third-party or platform dependency off
+`nips` or moves 3k+ lines of engine, which is the bar the first split's phase 5 set.
+
+## Steps
+
+| # | Module | Moves | Depends on | Status |
+|---|---|---|---|---|
+| 1 | `quartz-git` | `nip34Git/git/` and `nip34Git/merge/` from `nips`, `GraspPush.kt` from `services` | nips, client | Done |
+| 2 | `quartz-namecoin` | `nip05DnsIdentifiers/namecoin/`, its iOS cinterops | nips | Queued |
+| 3 | `quartz-ots` | `nip03Timestamp/ots/`, `okhttp/`, `OtsResolver*` | nips | Queued |
+| 4 | `quartz-android` | `nip55AndroidSigner/` from `nips`, `nipBEBle/` from `client` | nips, client | Queued |
+| 5 | (none) | The last OkHttp adapters: NIP-05's fetcher, Esplora, NIP-96's server info | | Queued |
+
+Step 1 notes. `GraspPusher` publishes the signed state through `INostrClient` before it pushes,
+so it needs `client`. It goes with the engine rather than leaving `services` to depend on `git`:
+otherwise every consumer of NIP-85 or the relay monitor would ship a git implementation. The NIP-34
+event classes, CI kinds included, stay in `nips`; nothing there references the engine.
+
+Step 2 also closes a gap the first split opened. Linux can't build `nips`' iOS targets, because
+of Namecoin's cinterops, so it can't build the iOS targets of any module above `nips` either.
+The klib dumps of `cashu`, `concord`, `buzz`, `contextvm`, `community`, `services`, `git` and
+`experimental` list no iOS targets (`// Targets: [js, linuxX64, macosArm64, wasmJs]`), where the
+single dump before the split listed iOS for everything. Nothing fails, since no macOS job runs
+`checkKotlinAbi`, but nothing records those modules' iOS API either. `abi-union-check.py`
+compares declarations, not the targets each one is listed for, so it doesn't see this. With the
+cinterops gone, `updateKotlinAbi` on Linux writes the iOS targets for every module again.
+
+Step 2 has a compatibility question to settle first. `Nip05Client` already takes Namecoin as a
+hook (`namecoinResolverBuilder: (() -> NamecoinNameResolver)?`), but the parameter's type is the
+engine's class, so the constructor's JVM signature names it. Either `NamecoinNameResolver`
+becomes a small interface in `nips` with the implementation in `quartz-namecoin` (same FQN, and
+the class's members have to fit an interface for that to stay binary-compatible), or the
+constructor gains a resolver interface and keeps the old one as a hidden deprecated overload until
+3.0. Moving the cinterops also lets Linux build `nips`' iOS targets, so its klib dump stops
+needing the iOS blocks inferred from the old dump. Inferred blocks don't follow a moved class: step
+1 had to delete an iOS-only `GitTreeBuilder` block the inference left in `nips.klib.api`.
+
+Step 3: check that the NIP-03 event class doesn't reference `OtsResolver` before moving it.
+
+Step 4: `quartz-android` has main code only in `androidMain`. Its other targets publish empty
+klibs, which the convention plugin allows; check that the umbrella's XCFramework doesn't export
+it.
+
+Step 5 moves each adapter beside its engine, or into `quartz-client`, which has OkHttp already.
+Then `nips`' `jvmAndroid` dependency block goes.
+
+## Not split
+
+- One module per NIP: the NIPs reference each other (comments, reactions, reposts, lists, zaps),
+  and most are a few hundred to a few thousand lines. See the first plan's verdict.
+- The client's accessories (10.6k lines): they are the client's API.
+- `experimental`: nothing depends on it, and code leaves it when it graduates.
+- secp256k1-kmp's JVM natives (8.8 MB for macOS, Linux and Windows, against `core`'s 2.3 MB):
+  libsecp256k1 signs everything secret, so it stays. Which platforms a desktop app ships is the
+  app's call; the POM lists each platform as its own dependency, so an app can exclude the ones
+  it doesn't ship.
+
+Moves within existing modules, also queued (no new module): NIP-47 Wallet Connect (3.9k lines)
+from `core` to `nips` once `core`'s serialization stops naming it; NIP-06 key derivation (2.4k,
+used only by `cashu`); the URL detector (2.3k, used by `nips`' content parsing and one line of
+`Rfc3986.kt`).
+
+## Measurements
+
+Filled in as each step lands: the `nips` jar, its line count, and its runtime dependencies.
+
+| | Before | After step 1 |
+|---|---|---|
+| `nips` main code | 126.2k lines | 120.8k lines |
+| `nips` JVM jar | 7.14 MB | 6.80 MB |
+| `quartz-git` | | 5.5k lines, 0.36 MB, OkHttp on the JVM and Android |
+| Modules (and Magpie release events, with the umbrella) | 12 (13) | 13 (14) |
+
+Step 1 moved 35 files; no declaration changed its name or signature (`abi-union-check.py HEAD`:
+6,393 JVM classes, 6,478 Android classes and 47,095 klib declarations, as before). `nips` keeps
+OkHttp until steps 2, 3 and 5.

@@ -14,50 +14,6 @@ abstract fun interface com.vitorpamplona.quartz.nip85TrustedAssertions.users.ind
     abstract fun onProgress(kotlin/Int, kotlin/Int?) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkProgress.onProgress|onProgress(kotlin.Int;kotlin.Int?){}[0]
 }
 
-final class com.vitorpamplona.quartz.nip34Git.merge/GraspPushResult { // com.vitorpamplona.quartz.nip34Git.merge/GraspPushResult|null[0]
-    constructor <init>(kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome>) // com.vitorpamplona.quartz.nip34Git.merge/GraspPushResult.<init>|<init>(kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.merge.GraspServerOutcome>){}[0]
-
-    final val isSuccess // com.vitorpamplona.quartz.nip34Git.merge/GraspPushResult.isSuccess|{}isSuccess[0]
-        final fun <get-isSuccess>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.merge/GraspPushResult.isSuccess.<get-isSuccess>|<get-isSuccess>(){}[0]
-    final val servers // com.vitorpamplona.quartz.nip34Git.merge/GraspPushResult.servers|{}servers[0]
-        final fun <get-servers>(): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome> // com.vitorpamplona.quartz.nip34Git.merge/GraspPushResult.servers.<get-servers>|<get-servers>(){}[0]
-
-    final fun describeFailures(): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GraspPushResult.describeFailures|describeFailures(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.merge/GraspPusher { // com.vitorpamplona.quartz.nip34Git.merge/GraspPusher|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient, com.vitorpamplona.quartz.nip34Git.git/GitPushClient, kotlin/Long = ..., kotlin/Int = ...) // com.vitorpamplona.quartz.nip34Git.merge/GraspPusher.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient;com.vitorpamplona.quartz.nip34Git.git.GitPushClient;kotlin.Long;kotlin.Int){}[0]
-
-    final suspend fun push(com.vitorpamplona.quartz.nip34Git.state/GitRepositoryStateEvent, kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.merge/GraspTarget>, kotlin/String, kotlin/String, kotlin.collections/Collection<com.vitorpamplona.quartz.nip34Git.git/GitObject>, com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects? = ...): com.vitorpamplona.quartz.nip34Git.merge/GraspPushResult // com.vitorpamplona.quartz.nip34Git.merge/GraspPusher.push|push(com.vitorpamplona.quartz.nip34Git.state.GitRepositoryStateEvent;kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.merge.GraspTarget>;kotlin.String;kotlin.String;kotlin.collections.Collection<com.vitorpamplona.quartz.nip34Git.git.GitObject>;com.vitorpamplona.quartz.nip34Git.merge.GitBranchObjects?){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome { // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.merge/GraspTarget, kotlin/Boolean, kotlin/Boolean, kotlin/String?) // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome.<init>|<init>(com.vitorpamplona.quartz.nip34Git.merge.GraspTarget;kotlin.Boolean;kotlin.Boolean;kotlin.String?){}[0]
-
-    final val error // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome.error|{}error[0]
-        final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome.error.<get-error>|<get-error>(){}[0]
-    final val pushed // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome.pushed|{}pushed[0]
-        final fun <get-pushed>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome.pushed.<get-pushed>|<get-pushed>(){}[0]
-    final val stateAccepted // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome.stateAccepted|{}stateAccepted[0]
-        final fun <get-stateAccepted>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome.stateAccepted.<get-stateAccepted>|<get-stateAccepted>(){}[0]
-    final val target // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome.target|{}target[0]
-        final fun <get-target>(): com.vitorpamplona.quartz.nip34Git.merge/GraspTarget // com.vitorpamplona.quartz.nip34Git.merge/GraspServerOutcome.target.<get-target>|<get-target>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.merge/GraspTarget { // com.vitorpamplona.quartz.nip34Git.merge/GraspTarget|null[0]
-    constructor <init>(kotlin/String, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl) // com.vitorpamplona.quartz.nip34Git.merge/GraspTarget.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
-
-    final val cloneUrl // com.vitorpamplona.quartz.nip34Git.merge/GraspTarget.cloneUrl|{}cloneUrl[0]
-        final fun <get-cloneUrl>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GraspTarget.cloneUrl.<get-cloneUrl>|<get-cloneUrl>(){}[0]
-    final val relay // com.vitorpamplona.quartz.nip34Git.merge/GraspTarget.relay|{}relay[0]
-        final fun <get-relay>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip34Git.merge/GraspTarget.relay.<get-relay>|<get-relay>(){}[0]
-
-    final object Companion { // com.vitorpamplona.quartz.nip34Git.merge/GraspTarget.Companion|null[0]
-        final fun coversAllClones(com.vitorpamplona.quartz.nip34Git.repository/GitRepositoryEvent): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.merge/GraspTarget.Companion.coversAllClones|coversAllClones(com.vitorpamplona.quartz.nip34Git.repository.GitRepositoryEvent){}[0]
-        final fun of(com.vitorpamplona.quartz.nip34Git.repository/GitRepositoryEvent): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.merge/GraspTarget> // com.vitorpamplona.quartz.nip34Git.merge/GraspTarget.Companion.of|of(com.vitorpamplona.quartz.nip34Git.repository.GitRepositoryEvent){}[0]
-    }
-}
-
 final class com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer : com.vitorpamplona.quartz.nip01Core.relay.server/EventCommandHandler { // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer|null[0]
     constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSignerSync, com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore, kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean>, kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event>>, kotlinx.coroutines/CoroutineScope? = ..., kotlin/String? = ..., kotlin/Long = ..., kotlin/Function0<kotlin/Long> = ...) // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync;com.vitorpamplona.quartz.nip86RelayManagement.server.BanStore;kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Boolean>;kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter,kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.core.Event>>;kotlinx.coroutines.CoroutineScope?;kotlin.String?;kotlin.Long;kotlin.Function0<kotlin.Long>){}[0]
 

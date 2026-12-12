@@ -24,8 +24,9 @@ dependencies {
 at the same version: `quartz-core` (events, tags, keys, signers, NIP-19, NIP-44, filters),
 `quartz-client` (`NostrClient` and the relay accessories), `quartz-store` (the event stores),
 `quartz-server` (the relay engine), `quartz-nips` (the other standard NIPs' kinds, with
-Marmot's and OpenAgents'), and `quartz-cashu`, `quartz-concord`, `quartz-buzz`,
-`quartz-contextvm`, `quartz-community`, `quartz-services` and `quartz-experimental`. Each
+Marmot's and OpenAgents'), `quartz-git` (NIP-34's git engine: fetch, push, merge), and
+`quartz-cashu`, `quartz-concord`, `quartz-buzz`, `quartz-contextvm`, `quartz-community`,
+`quartz-services` and `quartz-experimental`. Each
 brings its dependencies with it. Every module registers its own kinds, so `EventFactory`
 parses a kind into its class only when that kind's module is on the classpath; others parse
 as a plain `Event`.

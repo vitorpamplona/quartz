@@ -41,6 +41,7 @@ listOf(
     "client",
     "server",
     "services",
+    "git",
     "cashu",
     "concord",
     "buzz",

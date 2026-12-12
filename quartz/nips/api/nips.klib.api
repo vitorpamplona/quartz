@@ -1,6 +1,5 @@
 // Klib ABI Dump
 // Targets: [iosArm64, iosSimulatorArm64, js, linuxX64, macosArm64, wasmJs]
-// Alias: native => [iosArm64, iosSimulatorArm64, linuxX64, macosArm64]
 // Alias: ios => [iosArm64, iosSimulatorArm64]
 // Rendering settings:
 // - Signature version: 2
@@ -220,55 +219,6 @@ final enum class com.vitorpamplona.quartz.nip34Git.ci.tags/CiWorkflowStatus : ko
     final object Companion { // com.vitorpamplona.quartz.nip34Git.ci.tags/CiWorkflowStatus.Companion|null[0]
         final fun parse(kotlin/String): com.vitorpamplona.quartz.nip34Git.ci.tags/CiWorkflowStatus? // com.vitorpamplona.quartz.nip34Git.ci.tags/CiWorkflowStatus.Companion.parse|parse(kotlin.String){}[0]
     }
-}
-
-final enum class com.vitorpamplona.quartz.nip34Git.git/GitObjectType : kotlin/Enum<com.vitorpamplona.quartz.nip34Git.git/GitObjectType> { // com.vitorpamplona.quartz.nip34Git.git/GitObjectType|null[0]
-    enum entry BLOB // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.BLOB|null[0]
-    enum entry COMMIT // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.COMMIT|null[0]
-    enum entry TAG // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.TAG|null[0]
-    enum entry TREE // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.TREE|null[0]
-
-    final val entries // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.nip34Git.git/GitObjectType> // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.entries.<get-entries>|<get-entries>#static(){}[0]
-    final val header // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.header|{}header[0]
-        final fun <get-header>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.header.<get-header>|<get-header>(){}[0]
-
-    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.nip34Git.git/GitObjectType // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip34Git.git/GitObjectType> // com.vitorpamplona.quartz.nip34Git.git/GitObjectType.values|values#static(){}[0]
-}
-
-final enum class com.vitorpamplona.quartz.nip34Git.git/GitPackSkip : kotlin/Enum<com.vitorpamplona.quartz.nip34Git.git/GitPackSkip> { // com.vitorpamplona.quartz.nip34Git.git/GitPackSkip|null[0]
-    enum entry MISSING_BASE // com.vitorpamplona.quartz.nip34Git.git/GitPackSkip.MISSING_BASE|null[0]
-    enum entry TOO_LARGE // com.vitorpamplona.quartz.nip34Git.git/GitPackSkip.TOO_LARGE|null[0]
-
-    final val entries // com.vitorpamplona.quartz.nip34Git.git/GitPackSkip.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.nip34Git.git/GitPackSkip> // com.vitorpamplona.quartz.nip34Git.git/GitPackSkip.entries.<get-entries>|<get-entries>#static(){}[0]
-
-    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.nip34Git.git/GitPackSkip // com.vitorpamplona.quartz.nip34Git.git/GitPackSkip.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip34Git.git/GitPackSkip> // com.vitorpamplona.quartz.nip34Git.git/GitPackSkip.values|values#static(){}[0]
-}
-
-final enum class com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage : kotlin/Enum<com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage> { // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage|null[0]
-    enum entry CHANGES // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage.CHANGES|null[0]
-    enum entry HISTORY // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage.HISTORY|null[0]
-    enum entry MERGING // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage.MERGING|null[0]
-
-    final val entries // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage> // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage.entries.<get-entries>|<get-entries>#static(){}[0]
-
-    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage> // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage.values|values#static(){}[0]
-}
-
-final enum class com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy : kotlin/Enum<com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy> { // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy|null[0]
-    enum entry APPLY_TO_TIP // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy.APPLY_TO_TIP|null[0]
-    enum entry MERGE_COMMIT // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy.MERGE_COMMIT|null[0]
-
-    final val entries // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy> // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy.entries.<get-entries>|<get-entries>#static(){}[0]
-
-    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy> // com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy.values|values#static(){}[0]
 }
 
 final enum class com.vitorpamplona.quartz.nip34Git.patch/GitDiffLineType : kotlin/Enum<com.vitorpamplona.quartz.nip34Git.patch/GitDiffLineType> { // com.vitorpamplona.quartz.nip34Git.patch/GitDiffLineType|null[0]
@@ -785,15 +735,6 @@ abstract fun interface com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/Nam
     abstract suspend fun nameShow(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NameShowResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameBackend.nameShow|nameShow(kotlin.String){}[0]
 }
 
-abstract fun interface com.vitorpamplona.quartz.nip34Git.git/GitByteSource { // com.vitorpamplona.quartz.nip34Git.git/GitByteSource|null[0]
-    abstract fun read(kotlin/ByteArray, kotlin/Int, kotlin/Int): kotlin/Int // com.vitorpamplona.quartz.nip34Git.git/GitByteSource.read|read(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
-    open fun available(): kotlin/Int // com.vitorpamplona.quartz.nip34Git.git/GitByteSource.available|available(){}[0]
-
-    final object Companion { // com.vitorpamplona.quartz.nip34Git.git/GitByteSource.Companion|null[0]
-        final fun of(kotlin/ByteArray, kotlin/Int = ..., kotlin/Int = ...): com.vitorpamplona.quartz.nip34Git.git/GitByteSource // com.vitorpamplona.quartz.nip34Git.git/GitByteSource.Companion.of|of(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
-    }
-}
-
 abstract fun interface com.vitorpamplona.quartz.nip57Zaps.validate/LnurlEndpointResolver { // com.vitorpamplona.quartz.nip57Zaps.validate/LnurlEndpointResolver|null[0]
     abstract suspend fun resolve(kotlin/String): com.vitorpamplona.quartz.nip57Zaps.validate/LnurlEndpointInfo? // com.vitorpamplona.quartz.nip57Zaps.validate/LnurlEndpointResolver.resolve|resolve(kotlin.String){}[0]
 }
@@ -900,12 +841,6 @@ abstract interface com.vitorpamplona.quartz.nip28PublicChat.base/IsInPublicChatC
 }
 
 abstract interface com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent // com.vitorpamplona.quartz.nip29RelayGroups/GroupChatTimelineContent|null[0]
-
-abstract interface com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport { // com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport|null[0]
-    abstract suspend fun <#A1: kotlin/Any?> postStreaming(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin/String, kotlin/ByteArray, kotlin/Function2<kotlin/Int, com.vitorpamplona.quartz.nip34Git.git/GitByteSource, #A1>): #A1 // com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport.postStreaming|postStreaming(kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.String;kotlin.ByteArray;kotlin.Function2<kotlin.Int,com.vitorpamplona.quartz.nip34Git.git.GitByteSource,0:0>){0§<kotlin.Any?>}[0]
-    abstract suspend fun get(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>): com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse // com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport.get|get(kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
-    abstract suspend fun post(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin/String, kotlin/ByteArray): com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse // com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport.post|post(kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.String;kotlin.ByteArray){}[0]
-}
 
 abstract interface com.vitorpamplona.quartz.nip37Drafts/ExposeInDraft { // com.vitorpamplona.quartz.nip37Drafts/ExposeInDraft|null[0]
     abstract fun exposeInDraft(): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip37Drafts/ExposeInDraft.exposeInDraft|exposeInDraft(){}[0]
@@ -1109,60 +1044,6 @@ sealed interface com.vitorpamplona.quartz.nip29RelayGroups.tags/GroupPin { // co
         final fun fromReference(kotlin/String): com.vitorpamplona.quartz.nip29RelayGroups.tags/GroupPin? // com.vitorpamplona.quartz.nip29RelayGroups.tags/GroupPin.Companion.fromReference|fromReference(kotlin.String){}[0]
         final fun parse(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.nip29RelayGroups.tags/GroupPin? // com.vitorpamplona.quartz.nip29RelayGroups.tags/GroupPin.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
     }
-}
-
-sealed interface com.vitorpamplona.quartz.nip34Git.git/PktLine { // com.vitorpamplona.quartz.nip34Git.git/PktLine|null[0]
-    final class Data : com.vitorpamplona.quartz.nip34Git.git/PktLine { // com.vitorpamplona.quartz.nip34Git.git/PktLine.Data|null[0]
-        constructor <init>(kotlin/ByteArray) // com.vitorpamplona.quartz.nip34Git.git/PktLine.Data.<init>|<init>(kotlin.ByteArray){}[0]
-
-        final val payload // com.vitorpamplona.quartz.nip34Git.git/PktLine.Data.payload|{}payload[0]
-            final fun <get-payload>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/PktLine.Data.payload.<get-payload>|<get-payload>(){}[0]
-
-        final fun text(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/PktLine.Data.text|text(){}[0]
-    }
-
-    final object Delim : com.vitorpamplona.quartz.nip34Git.git/PktLine // com.vitorpamplona.quartz.nip34Git.git/PktLine.Delim|null[0]
-
-    final object Flush : com.vitorpamplona.quartz.nip34Git.git/PktLine // com.vitorpamplona.quartz.nip34Git.git/PktLine.Flush|null[0]
-
-    final object ResponseEnd : com.vitorpamplona.quartz.nip34Git.git/PktLine // com.vitorpamplona.quartz.nip34Git.git/PktLine.ResponseEnd|null[0]
-}
-
-sealed interface com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan { // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan|null[0]
-    final class Conflicts : com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan { // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Conflicts|null[0]
-        constructor <init>(kotlin.collections/List<kotlin/String>) // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Conflicts.<init>|<init>(kotlin.collections.List<kotlin.String>){}[0]
-
-        final val paths // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Conflicts.paths|{}paths[0]
-            final fun <get-paths>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Conflicts.paths.<get-paths>|<get-paths>(){}[0]
-    }
-
-    final class Failed : com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan { // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Failed|null[0]
-        constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Failed.<init>|<init>(kotlin.String){}[0]
-
-        final val reason // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Failed.reason|{}reason[0]
-            final fun <get-reason>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Failed.reason.<get-reason>|<get-reason>(){}[0]
-    }
-
-    final class Ready : com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan { // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready|null[0]
-        constructor <init>(com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy, kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitObject>, kotlin/String, kotlin.collections/List<kotlin/String>, com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects? = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitCommit> = ...) // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.<init>|<init>(com.vitorpamplona.quartz.nip34Git.merge.GitMergeStrategy;kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.GitObject>;kotlin.String;kotlin.collections.List<kotlin.String>;com.vitorpamplona.quartz.nip34Git.merge.GitBranchObjects?;kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.GitCommit>){}[0]
-
-        final val appliedCommits // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.appliedCommits|{}appliedCommits[0]
-            final fun <get-appliedCommits>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.appliedCommits.<get-appliedCommits>|<get-appliedCommits>(){}[0]
-        final val branch // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.branch|{}branch[0]
-            final fun <get-branch>(): com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects? // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.branch.<get-branch>|<get-branch>(){}[0]
-        final val mergeCommit // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.mergeCommit|{}mergeCommit[0]
-            final fun <get-mergeCommit>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.mergeCommit.<get-mergeCommit>|<get-mergeCommit>(){}[0]
-        final val newCommits // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.newCommits|{}newCommits[0]
-            final fun <get-newCommits>(): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitCommit> // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.newCommits.<get-newCommits>|<get-newCommits>(){}[0]
-        final val newTip // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.newTip|{}newTip[0]
-            final fun <get-newTip>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.newTip.<get-newTip>|<get-newTip>(){}[0]
-        final val objects // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.objects|{}objects[0]
-            final fun <get-objects>(): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitObject> // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.objects.<get-objects>|<get-objects>(){}[0]
-        final val strategy // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.strategy|{}strategy[0]
-            final fun <get-strategy>(): com.vitorpamplona.quartz.nip34Git.merge/GitMergeStrategy // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.Ready.strategy.<get-strategy>|<get-strategy>(){}[0]
-    }
-
-    final object AlreadyMerged : com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan.AlreadyMerged|null[0]
 }
 
 sealed interface com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags/BookmarkIdTag { // com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags/BookmarkIdTag|null[0]
@@ -7374,272 +7255,6 @@ final class com.vitorpamplona.quartz.nip34Git.coverNote/GitCoverNoteEvent : com.
     }
 }
 
-final class com.vitorpamplona.quartz.nip34Git.git/GitBlame { // com.vitorpamplona.quartz.nip34Git.git/GitBlame|null[0]
-    constructor <init>(kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitFileVersion>, kotlin/IntArray, kotlin/Boolean) // com.vitorpamplona.quartz.nip34Git.git/GitBlame.<init>|<init>(kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.GitFileVersion>;kotlin.IntArray;kotlin.Boolean){}[0]
-
-    final val lines // com.vitorpamplona.quartz.nip34Git.git/GitBlame.lines|{}lines[0]
-        final fun <get-lines>(): kotlin/IntArray // com.vitorpamplona.quartz.nip34Git.git/GitBlame.lines.<get-lines>|<get-lines>(){}[0]
-    final val truncated // com.vitorpamplona.quartz.nip34Git.git/GitBlame.truncated|{}truncated[0]
-        final fun <get-truncated>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitBlame.truncated.<get-truncated>|<get-truncated>(){}[0]
-    final val versions // com.vitorpamplona.quartz.nip34Git.git/GitBlame.versions|{}versions[0]
-        final fun <get-versions>(): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitFileVersion> // com.vitorpamplona.quartz.nip34Git.git/GitBlame.versions.<get-versions>|<get-versions>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitCapabilities { // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities|null[0]
-    constructor <init>(kotlin/String?, kotlin/String, kotlin/Boolean, kotlin.collections/Set<kotlin/String>) // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.<init>|<init>(kotlin.String?;kotlin.String;kotlin.Boolean;kotlin.collections.Set<kotlin.String>){}[0]
-
-    final val agent // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.agent|{}agent[0]
-        final fun <get-agent>(): kotlin/String? // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.agent.<get-agent>|<get-agent>(){}[0]
-    final val fetchFeatures // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.fetchFeatures|{}fetchFeatures[0]
-        final fun <get-fetchFeatures>(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.fetchFeatures.<get-fetchFeatures>|<get-fetchFeatures>(){}[0]
-    final val objectFormat // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.objectFormat|{}objectFormat[0]
-        final fun <get-objectFormat>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.objectFormat.<get-objectFormat>|<get-objectFormat>(){}[0]
-    final val supportsFetch // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.supportsFetch|{}supportsFetch[0]
-        final fun <get-supportsFetch>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.supportsFetch.<get-supportsFetch>|<get-supportsFetch>(){}[0]
-    final val supportsFilter // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.supportsFilter|{}supportsFilter[0]
-        final fun <get-supportsFilter>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.supportsFilter.<get-supportsFilter>|<get-supportsFilter>(){}[0]
-    final val supportsLsRefs // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.supportsLsRefs|{}supportsLsRefs[0]
-        final fun <get-supportsLsRefs>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.supportsLsRefs.<get-supportsLsRefs>|<get-supportsLsRefs>(){}[0]
-    final val supportsShallow // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.supportsShallow|{}supportsShallow[0]
-        final fun <get-supportsShallow>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.supportsShallow.<get-supportsShallow>|<get-supportsShallow>(){}[0]
-
-    final var rawHadFetch // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.rawHadFetch|{}rawHadFetch[0]
-        final fun <get-rawHadFetch>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.rawHadFetch.<get-rawHadFetch>|<get-rawHadFetch>(){}[0]
-        final fun <set-rawHadFetch>(kotlin/Boolean) // com.vitorpamplona.quartz.nip34Git.git/GitCapabilities.rawHadFetch.<set-rawHadFetch>|<set-rawHadFetch>(kotlin.Boolean){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitCommit { // com.vitorpamplona.quartz.nip34Git.git/GitCommit|null[0]
-    constructor <init>(kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/String, kotlin/String, kotlin/Long, kotlin/String) // com.vitorpamplona.quartz.nip34Git.git/GitCommit.<init>|<init>(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.String;kotlin.String;kotlin.Long;kotlin.String){}[0]
-
-    final val authorEmail // com.vitorpamplona.quartz.nip34Git.git/GitCommit.authorEmail|{}authorEmail[0]
-        final fun <get-authorEmail>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitCommit.authorEmail.<get-authorEmail>|<get-authorEmail>(){}[0]
-    final val authorName // com.vitorpamplona.quartz.nip34Git.git/GitCommit.authorName|{}authorName[0]
-        final fun <get-authorName>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitCommit.authorName.<get-authorName>|<get-authorName>(){}[0]
-    final val authorTimeSec // com.vitorpamplona.quartz.nip34Git.git/GitCommit.authorTimeSec|{}authorTimeSec[0]
-        final fun <get-authorTimeSec>(): kotlin/Long // com.vitorpamplona.quartz.nip34Git.git/GitCommit.authorTimeSec.<get-authorTimeSec>|<get-authorTimeSec>(){}[0]
-    final val message // com.vitorpamplona.quartz.nip34Git.git/GitCommit.message|{}message[0]
-        final fun <get-message>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitCommit.message.<get-message>|<get-message>(){}[0]
-    final val oid // com.vitorpamplona.quartz.nip34Git.git/GitCommit.oid|{}oid[0]
-        final fun <get-oid>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitCommit.oid.<get-oid>|<get-oid>(){}[0]
-    final val parents // com.vitorpamplona.quartz.nip34Git.git/GitCommit.parents|{}parents[0]
-        final fun <get-parents>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitCommit.parents.<get-parents>|<get-parents>(){}[0]
-    final val shortOid // com.vitorpamplona.quartz.nip34Git.git/GitCommit.shortOid|{}shortOid[0]
-        final fun <get-shortOid>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitCommit.shortOid.<get-shortOid>|<get-shortOid>(){}[0]
-    final val summary // com.vitorpamplona.quartz.nip34Git.git/GitCommit.summary|{}summary[0]
-        final fun <get-summary>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitCommit.summary.<get-summary>|<get-summary>(){}[0]
-    final val treeOid // com.vitorpamplona.quartz.nip34Git.git/GitCommit.treeOid|{}treeOid[0]
-        final fun <get-treeOid>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitCommit.treeOid.<get-treeOid>|<get-treeOid>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitContentMatch { // com.vitorpamplona.quartz.nip34Git.git/GitContentMatch|null[0]
-    constructor <init>(kotlin.collections/List<kotlin/String>, kotlin/Int, kotlin/String) // com.vitorpamplona.quartz.nip34Git.git/GitContentMatch.<init>|<init>(kotlin.collections.List<kotlin.String>;kotlin.Int;kotlin.String){}[0]
-
-    final val line // com.vitorpamplona.quartz.nip34Git.git/GitContentMatch.line|{}line[0]
-        final fun <get-line>(): kotlin/Int // com.vitorpamplona.quartz.nip34Git.git/GitContentMatch.line.<get-line>|<get-line>(){}[0]
-    final val path // com.vitorpamplona.quartz.nip34Git.git/GitContentMatch.path|{}path[0]
-        final fun <get-path>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitContentMatch.path.<get-path>|<get-path>(){}[0]
-    final val text // com.vitorpamplona.quartz.nip34Git.git/GitContentMatch.text|{}text[0]
-        final fun <get-text>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitContentMatch.text.<get-text>|<get-text>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitFileHistory { // com.vitorpamplona.quartz.nip34Git.git/GitFileHistory|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport) // com.vitorpamplona.quartz.nip34Git.git/GitFileHistory.<init>|<init>(com.vitorpamplona.quartz.nip34Git.git.GitSmartHttpTransport){}[0]
-
-    final suspend fun blame(kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/Int = ..., kotlin/Int = ...): com.vitorpamplona.quartz.nip34Git.git/GitBlame? // com.vitorpamplona.quartz.nip34Git.git/GitFileHistory.blame|blame(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.Int;kotlin.Int){}[0]
-    final suspend fun history(kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/Int = ...): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitFileVersion> // com.vitorpamplona.quartz.nip34Git.git/GitFileHistory.history|history(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.Int){}[0]
-
-    final object Companion { // com.vitorpamplona.quartz.nip34Git.git/GitFileHistory.Companion|null[0]
-        final const val DEFAULT_BLAME_VERSIONS // com.vitorpamplona.quartz.nip34Git.git/GitFileHistory.Companion.DEFAULT_BLAME_VERSIONS|{}DEFAULT_BLAME_VERSIONS[0]
-            final fun <get-DEFAULT_BLAME_VERSIONS>(): kotlin/Int // com.vitorpamplona.quartz.nip34Git.git/GitFileHistory.Companion.DEFAULT_BLAME_VERSIONS.<get-DEFAULT_BLAME_VERSIONS>|<get-DEFAULT_BLAME_VERSIONS>(){}[0]
-        final const val DEFAULT_DEPTH // com.vitorpamplona.quartz.nip34Git.git/GitFileHistory.Companion.DEFAULT_DEPTH|{}DEFAULT_DEPTH[0]
-            final fun <get-DEFAULT_DEPTH>(): kotlin/Int // com.vitorpamplona.quartz.nip34Git.git/GitFileHistory.Companion.DEFAULT_DEPTH.<get-DEFAULT_DEPTH>|<get-DEFAULT_DEPTH>(){}[0]
-    }
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitFileVersion { // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.git/GitCommit, kotlin/String?, kotlin/Boolean = ..., kotlin.collections/List<kotlin/String> = ...) // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion.<init>|<init>(com.vitorpamplona.quartz.nip34Git.git.GitCommit;kotlin.String?;kotlin.Boolean;kotlin.collections.List<kotlin.String>){}[0]
-
-    final val atHistoryEdge // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion.atHistoryEdge|{}atHistoryEdge[0]
-        final fun <get-atHistoryEdge>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion.atHistoryEdge.<get-atHistoryEdge>|<get-atHistoryEdge>(){}[0]
-    final val blobOid // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion.blobOid|{}blobOid[0]
-        final fun <get-blobOid>(): kotlin/String? // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion.blobOid.<get-blobOid>|<get-blobOid>(){}[0]
-    final val commit // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion.commit|{}commit[0]
-        final fun <get-commit>(): com.vitorpamplona.quartz.nip34Git.git/GitCommit // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion.commit.<get-commit>|<get-commit>(){}[0]
-    final val parentVersions // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion.parentVersions|{}parentVersions[0]
-        final fun <get-parentVersions>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitFileVersion.parentVersions.<get-parentVersions>|<get-parentVersions>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitHttpClient { // com.vitorpamplona.quartz.nip34Git.git/GitHttpClient|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport, com.vitorpamplona.quartz.nip34Git.git/GitHttpAuth? = ...) // com.vitorpamplona.quartz.nip34Git.git/GitHttpClient.<init>|<init>(com.vitorpamplona.quartz.nip34Git.git.GitHttpTransport;com.vitorpamplona.quartz.nip34Git.git.GitHttpAuth?){}[0]
-
-    final val files // com.vitorpamplona.quartz.nip34Git.git/GitHttpClient.files|{}files[0]
-        final fun <get-files>(): com.vitorpamplona.quartz.nip34Git.git/GitFileHistory // com.vitorpamplona.quartz.nip34Git.git/GitHttpClient.files.<get-files>|<get-files>(){}[0]
-
-    final suspend fun computeDiff(kotlin/String, kotlin/String, kotlin/String?): com.vitorpamplona.quartz.nip34Git.patch/ParsedPatch // com.vitorpamplona.quartz.nip34Git.git/GitHttpClient.computeDiff|computeDiff(kotlin.String;kotlin.String;kotlin.String?){}[0]
-    final suspend fun loadHistory(kotlin/String, kotlin/String?, kotlin/Int = ...): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitCommit> // com.vitorpamplona.quartz.nip34Git.git/GitHttpClient.loadHistory|loadHistory(kotlin.String;kotlin.String?;kotlin.Int){}[0]
-    final suspend fun open(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot // com.vitorpamplona.quartz.nip34Git.git/GitHttpClient.open|open(kotlin.String;kotlin.String?){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitHttpException : kotlin/Exception { // com.vitorpamplona.quartz.nip34Git.git/GitHttpException|null[0]
-    constructor <init>(kotlin/String, kotlin/Int? = ..., kotlin/Boolean = ...) // com.vitorpamplona.quartz.nip34Git.git/GitHttpException.<init>|<init>(kotlin.String;kotlin.Int?;kotlin.Boolean){}[0]
-
-    final val httpCode // com.vitorpamplona.quartz.nip34Git.git/GitHttpException.httpCode|{}httpCode[0]
-        final fun <get-httpCode>(): kotlin/Int? // com.vitorpamplona.quartz.nip34Git.git/GitHttpException.httpCode.<get-httpCode>|<get-httpCode>(){}[0]
-    final val noBranches // com.vitorpamplona.quartz.nip34Git.git/GitHttpException.noBranches|{}noBranches[0]
-        final fun <get-noBranches>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitHttpException.noBranches.<get-noBranches>|<get-noBranches>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse { // com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse|null[0]
-    constructor <init>(kotlin/Int, kotlin/ByteArray) // com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse.<init>|<init>(kotlin.Int;kotlin.ByteArray){}[0]
-
-    final val body // com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse.body|{}body[0]
-        final fun <get-body>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse.body.<get-body>|<get-body>(){}[0]
-    final val isSuccessful // com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse.isSuccessful|{}isSuccessful[0]
-        final fun <get-isSuccessful>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse.isSuccessful.<get-isSuccessful>|<get-isSuccessful>(){}[0]
-    final val status // com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse.status|{}status[0]
-        final fun <get-status>(): kotlin/Int // com.vitorpamplona.quartz.nip34Git.git/GitHttpResponse.status.<get-status>|<get-status>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitObject { // com.vitorpamplona.quartz.nip34Git.git/GitObject|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.git/GitObjectType, kotlin/ByteArray, kotlin/String) // com.vitorpamplona.quartz.nip34Git.git/GitObject.<init>|<init>(com.vitorpamplona.quartz.nip34Git.git.GitObjectType;kotlin.ByteArray;kotlin.String){}[0]
-
-    final val data // com.vitorpamplona.quartz.nip34Git.git/GitObject.data|{}data[0]
-        final fun <get-data>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitObject.data.<get-data>|<get-data>(){}[0]
-    final val oid // com.vitorpamplona.quartz.nip34Git.git/GitObject.oid|{}oid[0]
-        final fun <get-oid>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitObject.oid.<get-oid>|<get-oid>(){}[0]
-    final val type // com.vitorpamplona.quartz.nip34Git.git/GitObject.type|{}type[0]
-        final fun <get-type>(): com.vitorpamplona.quartz.nip34Git.git/GitObjectType // com.vitorpamplona.quartz.nip34Git.git/GitObject.type.<get-type>|<get-type>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitPerson { // com.vitorpamplona.quartz.nip34Git.git/GitPerson|null[0]
-    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int = ...) // com.vitorpamplona.quartz.nip34Git.git/GitPerson.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int){}[0]
-
-    final val email // com.vitorpamplona.quartz.nip34Git.git/GitPerson.email|{}email[0]
-        final fun <get-email>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitPerson.email.<get-email>|<get-email>(){}[0]
-    final val name // com.vitorpamplona.quartz.nip34Git.git/GitPerson.name|{}name[0]
-        final fun <get-name>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitPerson.name.<get-name>|<get-name>(){}[0]
-    final val timeSec // com.vitorpamplona.quartz.nip34Git.git/GitPerson.timeSec|{}timeSec[0]
-        final fun <get-timeSec>(): kotlin/Long // com.vitorpamplona.quartz.nip34Git.git/GitPerson.timeSec.<get-timeSec>|<get-timeSec>(){}[0]
-    final val tzOffsetMinutes // com.vitorpamplona.quartz.nip34Git.git/GitPerson.tzOffsetMinutes|{}tzOffsetMinutes[0]
-        final fun <get-tzOffsetMinutes>(): kotlin/Int // com.vitorpamplona.quartz.nip34Git.git/GitPerson.tzOffsetMinutes.<get-tzOffsetMinutes>|<get-tzOffsetMinutes>(){}[0]
-
-    final fun format(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitPerson.format|format(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitPushClient { // com.vitorpamplona.quartz.nip34Git.git/GitPushClient|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport, kotlin/String = ..., com.vitorpamplona.quartz.nip34Git.git/GitHttpAuth? = ...) // com.vitorpamplona.quartz.nip34Git.git/GitPushClient.<init>|<init>(com.vitorpamplona.quartz.nip34Git.git.GitHttpTransport;kotlin.String;com.vitorpamplona.quartz.nip34Git.git.GitHttpAuth?){}[0]
-
-    final suspend fun advertisement(kotlin/String): com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement // com.vitorpamplona.quartz.nip34Git.git/GitPushClient.advertisement|advertisement(kotlin.String){}[0]
-    final suspend fun push(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate>, kotlin.collections/Collection<com.vitorpamplona.quartz.nip34Git.git/GitObject>, com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement? = ...): com.vitorpamplona.quartz.nip34Git.git/GitPushReport // com.vitorpamplona.quartz.nip34Git.git/GitPushClient.push|push(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.GitRefUpdate>;kotlin.collections.Collection<com.vitorpamplona.quartz.nip34Git.git.GitObject>;com.vitorpamplona.quartz.nip34Git.git.GitReceivePackAdvertisement?){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitPushReport { // com.vitorpamplona.quartz.nip34Git.git/GitPushReport|null[0]
-    constructor <init>(kotlin/String?, kotlin.collections/List<kotlin/String>, kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin.collections/List<kotlin/String> = ...) // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.<init>|<init>(kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.List<kotlin.String>){}[0]
-
-    final val accepted // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.accepted|{}accepted[0]
-        final fun <get-accepted>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.accepted.<get-accepted>|<get-accepted>(){}[0]
-    final val isSuccess // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.isSuccess|{}isSuccess[0]
-        final fun <get-isSuccess>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.isSuccess.<get-isSuccess>|<get-isSuccess>(){}[0]
-    final val refErrors // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.refErrors|{}refErrors[0]
-        final fun <get-refErrors>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.refErrors.<get-refErrors>|<get-refErrors>(){}[0]
-    final val remoteMessages // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.remoteMessages|{}remoteMessages[0]
-        final fun <get-remoteMessages>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.remoteMessages.<get-remoteMessages>|<get-remoteMessages>(){}[0]
-    final val unpackError // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.unpackError|{}unpackError[0]
-        final fun <get-unpackError>(): kotlin/String? // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.unpackError.<get-unpackError>|<get-unpackError>(){}[0]
-
-    final fun describe(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitPushReport.describe|describe(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement { // com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement|null[0]
-    constructor <init>(kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin.collections/Set<kotlin/String>) // com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.Set<kotlin.String>){}[0]
-
-    final val capabilities // com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement.capabilities|{}capabilities[0]
-        final fun <get-capabilities>(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
-    final val refs // com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement.refs|{}refs[0]
-        final fun <get-refs>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement.refs.<get-refs>|<get-refs>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitRef { // com.vitorpamplona.quartz.nip34Git.git/GitRef|null[0]
-    constructor <init>(kotlin/String, kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip34Git.git/GitRef.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?){}[0]
-
-    final val name // com.vitorpamplona.quartz.nip34Git.git/GitRef.name|{}name[0]
-        final fun <get-name>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitRef.name.<get-name>|<get-name>(){}[0]
-    final val oid // com.vitorpamplona.quartz.nip34Git.git/GitRef.oid|{}oid[0]
-        final fun <get-oid>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitRef.oid.<get-oid>|<get-oid>(){}[0]
-    final val symrefTarget // com.vitorpamplona.quartz.nip34Git.git/GitRef.symrefTarget|{}symrefTarget[0]
-        final fun <get-symrefTarget>(): kotlin/String? // com.vitorpamplona.quartz.nip34Git.git/GitRef.symrefTarget.<get-symrefTarget>|<get-symrefTarget>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate { // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate|null[0]
-    constructor <init>(kotlin/String, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate.<init>|<init>(kotlin.String;kotlin.String;kotlin.String){}[0]
-
-    final val isDelete // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate.isDelete|{}isDelete[0]
-        final fun <get-isDelete>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate.isDelete.<get-isDelete>|<get-isDelete>(){}[0]
-    final val newOid // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate.newOid|{}newOid[0]
-        final fun <get-newOid>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate.newOid.<get-newOid>|<get-newOid>(){}[0]
-    final val oldOid // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate.oldOid|{}oldOid[0]
-        final fun <get-oldOid>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate.oldOid.<get-oldOid>|<get-oldOid>(){}[0]
-    final val ref // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate.ref|{}ref[0]
-        final fun <get-ref>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate.ref.<get-ref>|<get-ref>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot { // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot|null[0]
-    constructor <init>(kotlin/String, kotlin/String, kotlin/String?, kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String, kotlin.collections/Map<kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry>>, kotlin.collections/Map<kotlin/String, kotlin/ByteArray>, com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport, com.vitorpamplona.quartz.nip34Git.git/GitCapabilities, com.vitorpamplona.quartz.nip34Git.git/GitCommit? = ...) // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.GitTreeEntry>>;kotlin.collections.Map<kotlin.String,kotlin.ByteArray>;com.vitorpamplona.quartz.nip34Git.git.GitSmartHttpTransport;com.vitorpamplona.quartz.nip34Git.git.GitCapabilities;com.vitorpamplona.quartz.nip34Git.git.GitCommit?){}[0]
-
-    final val branch // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.branch|{}branch[0]
-        final fun <get-branch>(): kotlin/String? // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.branch.<get-branch>|<get-branch>(){}[0]
-    final val branches // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.branches|{}branches[0]
-        final fun <get-branches>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.branches.<get-branches>|<get-branches>(){}[0]
-    final val cloneUrl // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.cloneUrl|{}cloneUrl[0]
-        final fun <get-cloneUrl>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.cloneUrl.<get-cloneUrl>|<get-cloneUrl>(){}[0]
-    final val headCommit // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.headCommit|{}headCommit[0]
-        final fun <get-headCommit>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.headCommit.<get-headCommit>|<get-headCommit>(){}[0]
-    final val tags // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.tags|{}tags[0]
-        final fun <get-tags>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.tags.<get-tags>|<get-tags>(){}[0]
-    final val tipCommit // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.tipCommit|{}tipCommit[0]
-        final fun <get-tipCommit>(): com.vitorpamplona.quartz.nip34Git.git/GitCommit? // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.tipCommit.<get-tipCommit>|<get-tipCommit>(){}[0]
-
-    final fun entriesAt(kotlin.collections/List<kotlin/String>): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry>? // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.entriesAt|entriesAt(kotlin.collections.List<kotlin.String>){}[0]
-    final fun entryAt(kotlin.collections/List<kotlin/String>): com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry? // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.entryAt|entryAt(kotlin.collections.List<kotlin.String>){}[0]
-    final fun hasBlob(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.hasBlob|hasBlob(kotlin.String){}[0]
-    final fun rootEntries(): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry> // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.rootEntries|rootEntries(){}[0]
-    final fun searchFiles(kotlin/String, kotlin/Int = ...): kotlin.collections/List<kotlin.collections/List<kotlin/String>> // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.searchFiles|searchFiles(kotlin.String;kotlin.Int){}[0]
-    final fun walkFileNames(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.walkFileNames|walkFileNames(){}[0]
-    final suspend fun readBlob(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.readBlob|readBlob(kotlin.String){}[0]
-    final suspend fun searchContents(kotlin/String, kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Function2<kotlin/Int, kotlin/Int, kotlin/Unit> = ...): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitContentMatch> // com.vitorpamplona.quartz.nip34Git.git/GitRepoSnapshot.searchContents|searchContents(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Int,kotlin.Unit>){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport { // com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.git/GitHttpTransport, com.vitorpamplona.quartz.nip34Git.git/GitHttpAuth? = ...) // com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport.<init>|<init>(com.vitorpamplona.quartz.nip34Git.git.GitHttpTransport;com.vitorpamplona.quartz.nip34Git.git.GitHttpAuth?){}[0]
-
-    final suspend fun <#A1: kotlin/Any?> fetchPackSource(kotlin/String, com.vitorpamplona.quartz.nip34Git.git/GitCapabilities, kotlin.collections/List<kotlin/String>, kotlin/Int?, kotlin/String?, kotlin/Function1<com.vitorpamplona.quartz.nip34Git.git/GitByteSource, #A1>): #A1 // com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport.fetchPackSource|fetchPackSource(kotlin.String;com.vitorpamplona.quartz.nip34Git.git.GitCapabilities;kotlin.collections.List<kotlin.String>;kotlin.Int?;kotlin.String?;kotlin.Function1<com.vitorpamplona.quartz.nip34Git.git.GitByteSource,0:0>){0§<kotlin.Any?>}[0]
-    final suspend fun fetchCapabilities(kotlin/String): com.vitorpamplona.quartz.nip34Git.git/GitCapabilities // com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport.fetchCapabilities|fetchCapabilities(kotlin.String){}[0]
-    final suspend fun fetchPack(kotlin/String, com.vitorpamplona.quartz.nip34Git.git/GitCapabilities, kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin/String>, kotlin/Int?, kotlin/String?): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport.fetchPack|fetchPack(kotlin.String;com.vitorpamplona.quartz.nip34Git.git.GitCapabilities;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.Int?;kotlin.String?){}[0]
-    final suspend fun fetchPack(kotlin/String, com.vitorpamplona.quartz.nip34Git.git/GitCapabilities, kotlin.collections/List<kotlin/String>, kotlin/Int?, kotlin/String?): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport.fetchPack|fetchPack(kotlin.String;com.vitorpamplona.quartz.nip34Git.git.GitCapabilities;kotlin.collections.List<kotlin.String>;kotlin.Int?;kotlin.String?){}[0]
-    final suspend fun lsRefs(kotlin/String, com.vitorpamplona.quartz.nip34Git.git/GitCapabilities): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitRef> // com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport.lsRefs|lsRefs(kotlin.String;com.vitorpamplona.quartz.nip34Git.git.GitCapabilities){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry { // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry|null[0]
-    constructor <init>(kotlin/String, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.<init>|<init>(kotlin.String;kotlin.String;kotlin.String){}[0]
-
-    final val isDirectory // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isDirectory|{}isDirectory[0]
-        final fun <get-isDirectory>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isDirectory.<get-isDirectory>|<get-isDirectory>(){}[0]
-    final val isExecutable // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isExecutable|{}isExecutable[0]
-        final fun <get-isExecutable>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isExecutable.<get-isExecutable>|<get-isExecutable>(){}[0]
-    final val isFolder // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isFolder|{}isFolder[0]
-        final fun <get-isFolder>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isFolder.<get-isFolder>|<get-isFolder>(){}[0]
-    final val isSubmodule // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isSubmodule|{}isSubmodule[0]
-        final fun <get-isSubmodule>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isSubmodule.<get-isSubmodule>|<get-isSubmodule>(){}[0]
-    final val isSymlink // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isSymlink|{}isSymlink[0]
-        final fun <get-isSymlink>(): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.isSymlink.<get-isSymlink>|<get-isSymlink>(){}[0]
-    final val mode // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.mode|{}mode[0]
-        final fun <get-mode>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.mode.<get-mode>|<get-mode>(){}[0]
-    final val name // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.name|{}name[0]
-        final fun <get-name>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.name.<get-name>|<get-name>(){}[0]
-    final val oid // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.oid|{}oid[0]
-        final fun <get-oid>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry.oid.<get-oid>|<get-oid>(){}[0]
-}
-
 final class com.vitorpamplona.quartz.nip34Git.grasp.tags/GraspTag { // com.vitorpamplona.quartz.nip34Git.grasp.tags/GraspTag|null[0]
     constructor <init>() // com.vitorpamplona.quartz.nip34Git.grasp.tags/GraspTag.<init>|<init>(){}[0]
 
@@ -7695,85 +7310,6 @@ final class com.vitorpamplona.quartz.nip34Git.issue/GitIssueEvent : com.vitorpam
             final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.nip34Git.issue/GitIssueEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
 
         final fun build(kotlin/String, kotlin/String, com.vitorpamplona.quartz.nip01Core.hints/EventHintBundle<com.vitorpamplona.quartz.nip34Git.repository/GitRepositoryEvent>, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.tags.people/PTag>, kotlin.collections/List<kotlin/String>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip34Git.issue/GitIssueEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip34Git.issue/GitIssueEvent> // com.vitorpamplona.quartz.nip34Git.issue/GitIssueEvent.Companion.build|build(kotlin.String;kotlin.String;com.vitorpamplona.quartz.nip01Core.hints.EventHintBundle<com.vitorpamplona.quartz.nip34Git.repository.GitRepositoryEvent>;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.tags.people.PTag>;kotlin.collections.List<kotlin.String>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip34Git.issue.GitIssueEvent>,kotlin.Unit>){}[0]
-    }
-}
-
-final class com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects { // com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects|null[0]
-    constructor <init>(kotlin/String, kotlin/String?, com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource) // com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects.<init>|<init>(kotlin.String;kotlin.String?;com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource){}[0]
-
-    final val tip // com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects.tip|{}tip[0]
-        final fun <get-tip>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects.tip.<get-tip>|<get-tip>(){}[0]
-
-    final suspend fun objects(): kotlin.collections/Collection<com.vitorpamplona.quartz.nip34Git.git/GitObject> // com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects.objects|objects(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner { // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource, kotlin/Function1<com.vitorpamplona.quartz.nip34Git.merge/GitMergeStage, kotlin/Unit> = ..., kotlin/Int = ...) // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner.<init>|<init>(com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource;kotlin.Function1<com.vitorpamplona.quartz.nip34Git.merge.GitMergeStage,kotlin.Unit>;kotlin.Int){}[0]
-
-    final suspend fun planPatches(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.patch/GitPatchEvent>, com.vitorpamplona.quartz.nip34Git.git/GitPerson, kotlin/String): com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner.planPatches|planPatches(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.patch.GitPatchEvent>;com.vitorpamplona.quartz.nip34Git.git.GitPerson;kotlin.String){}[0]
-    final suspend fun planPullRequest(kotlin/String, kotlin/String, com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource, com.vitorpamplona.quartz.nip34Git.git/GitPerson, kotlin/String): com.vitorpamplona.quartz.nip34Git.merge/GitMergePlan // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner.planPullRequest|planPullRequest(kotlin.String;kotlin.String;com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource;com.vitorpamplona.quartz.nip34Git.git.GitPerson;kotlin.String){}[0]
-
-    final object Companion { // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner.Companion|null[0]
-        final const val DEFAULT_HISTORY_DEPTH // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner.Companion.DEFAULT_HISTORY_DEPTH|{}DEFAULT_HISTORY_DEPTH[0]
-            final fun <get-DEFAULT_HISTORY_DEPTH>(): kotlin/Int // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner.Companion.DEFAULT_HISTORY_DEPTH.<get-DEFAULT_HISTORY_DEPTH>|<get-DEFAULT_HISTORY_DEPTH>(){}[0]
-
-        final fun commitMessage(com.vitorpamplona.quartz.nip34Git.patch/GitPatchEvent): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner.Companion.commitMessage|commitMessage(com.vitorpamplona.quartz.nip34Git.patch.GitPatchEvent){}[0]
-        final fun personOf(com.vitorpamplona.quartz.nip34Git.patch.tags/Committer): com.vitorpamplona.quartz.nip34Git.git/GitPerson? // com.vitorpamplona.quartz.nip34Git.merge/GitMergePlanner.Companion.personOf|personOf(com.vitorpamplona.quartz.nip34Git.patch.tags.Committer){}[0]
-    }
-}
-
-final class com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit { // com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit|null[0]
-    constructor <init>(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitObject>) // com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit.<init>|<init>(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.GitObject>){}[0]
-
-    final val commit // com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit.commit|{}commit[0]
-        final fun <get-commit>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit.commit.<get-commit>|<get-commit>(){}[0]
-    final val objects // com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit.objects|{}objects[0]
-        final fun <get-objects>(): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitObject> // com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit.objects.<get-objects>|<get-objects>(){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource { // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.git/GitSmartHttpTransport, kotlin.collections/List<kotlin/String>) // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.<init>|<init>(com.vitorpamplona.quartz.nip34Git.git.GitSmartHttpTransport;kotlin.collections.List<kotlin.String>){}[0]
-
-    final fun add(com.vitorpamplona.quartz.nip34Git.git/GitObject) // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.add|add(com.vitorpamplona.quartz.nip34Git.git.GitObject){}[0]
-    final fun adopt(com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource) // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.adopt|adopt(com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource){}[0]
-    final fun ancestors(kotlin/String): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.ancestors|ancestors(kotlin.String){}[0]
-    final fun commitsBetween(kotlin.collections/List<kotlin/String>, kotlin/String): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitCommit> // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.commitsBetween|commitsBetween(kotlin.collections.List<kotlin.String>;kotlin.String){}[0]
-    final fun known(kotlin/String): com.vitorpamplona.quartz.nip34Git.git/GitObject? // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.known|known(kotlin.String){}[0]
-    final suspend fun blob(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.blob|blob(kotlin.String){}[0]
-    final suspend fun commit(kotlin/String): com.vitorpamplona.quartz.nip34Git.git/GitCommit // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.commit|commit(kotlin.String){}[0]
-    final suspend fun fetch(kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ..., kotlin/Int? = ...): kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.nip34Git.git/GitObject> // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.fetch|fetch(kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.String?;kotlin.Int?){}[0]
-    final suspend fun loadFullHistory(kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin/String> = ...) // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.loadFullHistory|loadFullHistory(kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>){}[0]
-    final suspend fun loadHistory(kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin/String> = ..., kotlin/Int? = ...) // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.loadHistory|loadHistory(kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.Int?){}[0]
-    final suspend fun mergeBase(kotlin/String, kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.mergeBase|mergeBase(kotlin.String;kotlin.String){}[0]
-    final suspend fun prefetch(kotlin.collections/Collection<kotlin/String>) // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.prefetch|prefetch(kotlin.collections.Collection<kotlin.String>){}[0]
-    final suspend fun tree(kotlin/String): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry> // com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource.tree|tree(kotlin.String){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder { // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource) // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.<init>|<init>(com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource){}[0]
-
-    final val conflicts // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.conflicts|{}conflicts[0]
-        final fun <get-conflicts>(): kotlin.collections/ArrayList<kotlin/String> // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.conflicts.<get-conflicts>|<get-conflicts>(){}[0]
-    final val created // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.created|{}created[0]
-        // Targets: [native, wasmJs]
-        final fun <get-created>(): kotlin.collections/HashMap<kotlin/String, com.vitorpamplona.quartz.nip34Git.git/GitObject> // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.created.<get-created>|<get-created>(){}[0]
-
-        // Targets: [js]
-        final fun <get-created>(): kotlin.collections/LinkedHashMap<kotlin/String, com.vitorpamplona.quartz.nip34Git.git/GitObject> // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.created.<get-created>|<get-created>(){}[0]
-
-    final fun keep(com.vitorpamplona.quartz.nip34Git.git/GitObject): com.vitorpamplona.quartz.nip34Git.git/GitObject // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.keep|keep(com.vitorpamplona.quartz.nip34Git.git.GitObject){}[0]
-    final suspend fun entryAt(kotlin/String, kotlin.collections/List<kotlin/String>): com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry? // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.entryAt|entryAt(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
-    final suspend fun mergeTrees(kotlin/String?, kotlin/String, kotlin/String, kotlin/String = ...): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.mergeTrees|mergeTrees(kotlin.String?;kotlin.String;kotlin.String;kotlin.String){}[0]
-    final suspend fun rewrite(kotlin/String?, kotlin.collections/Map<kotlin.collections/List<kotlin/String>, com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry?>): kotlin/String? // com.vitorpamplona.quartz.nip34Git.merge/GitTreeBuilder.rewrite|rewrite(kotlin.String?;kotlin.collections.Map<kotlin.collections.List<kotlin.String>,com.vitorpamplona.quartz.nip34Git.git.GitTreeEntry?>){}[0]
-}
-
-final class com.vitorpamplona.quartz.nip34Git.merge/GraspProposalPusher { // com.vitorpamplona.quartz.nip34Git.merge/GraspProposalPusher|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip34Git.git/GitPushClient) // com.vitorpamplona.quartz.nip34Git.merge/GraspProposalPusher.<init>|<init>(com.vitorpamplona.quartz.nip34Git.git.GitPushClient){}[0]
-
-    final suspend fun push(kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/String, kotlin.collections/Collection<com.vitorpamplona.quartz.nip34Git.git/GitObject> = ..., com.vitorpamplona.quartz.nip34Git.merge/GitBranchObjects? = ...): kotlin.collections/Map<kotlin/String, kotlin/String?> // com.vitorpamplona.quartz.nip34Git.merge/GraspProposalPusher.push|push(kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.String;kotlin.collections.Collection<com.vitorpamplona.quartz.nip34Git.git.GitObject>;com.vitorpamplona.quartz.nip34Git.merge.GitBranchObjects?){}[0]
-
-    final object Companion { // com.vitorpamplona.quartz.nip34Git.merge/GraspProposalPusher.Companion|null[0]
-        final fun refOf(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GraspProposalPusher.Companion.refOf|refOf(kotlin.String){}[0]
     }
 }
 
@@ -22911,16 +22447,6 @@ open class com.vitorpamplona.quartz.nip28PublicChat.base/BasePublicChatEvent : c
     open fun channelId(): kotlin/String? // com.vitorpamplona.quartz.nip28PublicChat.base/BasePublicChatEvent.channelId|channelId(){}[0]
 }
 
-open class com.vitorpamplona.quartz.nip34Git.git/GitHttpAuth { // com.vitorpamplona.quartz.nip34Git.git/GitHttpAuth|null[0]
-    constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ...) // com.vitorpamplona.quartz.nip34Git.git/GitHttpAuth.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long){}[0]
-
-    open suspend fun header(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip34Git.git/GitHttpAuth.header|header(kotlin.String){}[0]
-
-    final object Companion { // com.vitorpamplona.quartz.nip34Git.git/GitHttpAuth.Companion|null[0]
-        final fun repositoryUrl(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitHttpAuth.Companion.repositoryUrl|repositoryUrl(kotlin.String){}[0]
-    }
-}
-
 open class com.vitorpamplona.quartz.nip64Chess.baseEvent/BaseChessEvent : com.vitorpamplona.quartz.nip01Core.core/BaseAddressableEvent, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.nip64Chess.baseEvent/BaseChessEvent|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip64Chess.baseEvent/BaseChessEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 
@@ -23474,76 +23000,6 @@ final object com.vitorpamplona.quartz.nip29RelayGroups/SubgroupTree { // com.vit
     final fun build(kotlin.collections/Collection<com.vitorpamplona.quartz.nip29RelayGroups.metadata/GroupMetadataEvent>): kotlin.collections/List<com.vitorpamplona.quartz.nip29RelayGroups/GroupTreeNode> // com.vitorpamplona.quartz.nip29RelayGroups/SubgroupTree.build|build(kotlin.collections.Collection<com.vitorpamplona.quartz.nip29RelayGroups.metadata.GroupMetadataEvent>){}[0]
 }
 
-final object com.vitorpamplona.quartz.nip34Git.git/GitBinaryFiles { // com.vitorpamplona.quartz.nip34Git.git/GitBinaryFiles|null[0]
-    final val EXTENSIONS // com.vitorpamplona.quartz.nip34Git.git/GitBinaryFiles.EXTENSIONS|{}EXTENSIONS[0]
-        final fun <get-EXTENSIONS>(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitBinaryFiles.EXTENSIONS.<get-EXTENSIONS>|<get-EXTENSIONS>(){}[0]
-
-    final fun hasBinaryExtension(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip34Git.git/GitBinaryFiles.hasBinaryExtension|hasBinaryExtension(kotlin.String){}[0]
-}
-
-final object com.vitorpamplona.quartz.nip34Git.git/GitDelta { // com.vitorpamplona.quartz.nip34Git.git/GitDelta|null[0]
-    final fun apply(kotlin/ByteArray, kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitDelta.apply|apply(kotlin.ByteArray;kotlin.ByteArray){}[0]
-}
-
-final object com.vitorpamplona.quartz.nip34Git.git/GitObjectParser { // com.vitorpamplona.quartz.nip34Git.git/GitObjectParser|null[0]
-    final fun findTreeEntry(kotlin/ByteArray, kotlin/String): com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry? // com.vitorpamplona.quartz.nip34Git.git/GitObjectParser.findTreeEntry|findTreeEntry(kotlin.ByteArray;kotlin.String){}[0]
-    final fun parseCommit(kotlin/String, kotlin/ByteArray): com.vitorpamplona.quartz.nip34Git.git/GitCommit // com.vitorpamplona.quartz.nip34Git.git/GitObjectParser.parseCommit|parseCommit(kotlin.String;kotlin.ByteArray){}[0]
-    final fun parseCommitTree(kotlin/ByteArray): kotlin/String? // com.vitorpamplona.quartz.nip34Git.git/GitObjectParser.parseCommitTree|parseCommitTree(kotlin.ByteArray){}[0]
-    final fun parseTree(kotlin/ByteArray): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry> // com.vitorpamplona.quartz.nip34Git.git/GitObjectParser.parseTree|parseTree(kotlin.ByteArray){}[0]
-}
-
-final object com.vitorpamplona.quartz.nip34Git.git/GitObjectWriter { // com.vitorpamplona.quartz.nip34Git.git/GitObjectWriter|null[0]
-    final fun blob(kotlin/ByteArray): com.vitorpamplona.quartz.nip34Git.git/GitObject // com.vitorpamplona.quartz.nip34Git.git/GitObjectWriter.blob|blob(kotlin.ByteArray){}[0]
-    final fun commit(kotlin/String, kotlin.collections/List<kotlin/String>, com.vitorpamplona.quartz.nip34Git.git/GitPerson, com.vitorpamplona.quartz.nip34Git.git/GitPerson, kotlin/String): com.vitorpamplona.quartz.nip34Git.git/GitObject // com.vitorpamplona.quartz.nip34Git.git/GitObjectWriter.commit|commit(kotlin.String;kotlin.collections.List<kotlin.String>;com.vitorpamplona.quartz.nip34Git.git.GitPerson;com.vitorpamplona.quartz.nip34Git.git.GitPerson;kotlin.String){}[0]
-    final fun oidOf(com.vitorpamplona.quartz.nip34Git.git/GitObjectType, kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GitObjectWriter.oidOf|oidOf(com.vitorpamplona.quartz.nip34Git.git.GitObjectType;kotlin.ByteArray){}[0]
-    final fun tree(kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitTreeEntry>): com.vitorpamplona.quartz.nip34Git.git/GitObject // com.vitorpamplona.quartz.nip34Git.git/GitObjectWriter.tree|tree(kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.GitTreeEntry>){}[0]
-}
-
-final object com.vitorpamplona.quartz.nip34Git.git/GitPackReader { // com.vitorpamplona.quartz.nip34Git.git/GitPackReader|null[0]
-    final const val DEFAULT_RETAIN_BYTES // com.vitorpamplona.quartz.nip34Git.git/GitPackReader.DEFAULT_RETAIN_BYTES|{}DEFAULT_RETAIN_BYTES[0]
-        final fun <get-DEFAULT_RETAIN_BYTES>(): kotlin/Long // com.vitorpamplona.quartz.nip34Git.git/GitPackReader.DEFAULT_RETAIN_BYTES.<get-DEFAULT_RETAIN_BYTES>|<get-DEFAULT_RETAIN_BYTES>(){}[0]
-
-    final fun read(com.vitorpamplona.quartz.nip34Git.git/GitByteSource, kotlin/Long = ..., kotlin/Long = ..., kotlin/Function2<kotlin/String?, com.vitorpamplona.quartz.nip34Git.git/GitPackSkip, kotlin/Unit> = ..., kotlin/Function1<com.vitorpamplona.quartz.nip34Git.git/GitObject, kotlin/Unit>) // com.vitorpamplona.quartz.nip34Git.git/GitPackReader.read|read(com.vitorpamplona.quartz.nip34Git.git.GitByteSource;kotlin.Long;kotlin.Long;kotlin.Function2<kotlin.String?,com.vitorpamplona.quartz.nip34Git.git.GitPackSkip,kotlin.Unit>;kotlin.Function1<com.vitorpamplona.quartz.nip34Git.git.GitObject,kotlin.Unit>){}[0]
-}
-
-final object com.vitorpamplona.quartz.nip34Git.git/GitReceivePack { // com.vitorpamplona.quartz.nip34Git.git/GitReceivePack|null[0]
-    final fun chooseCapabilities(kotlin.collections/Set<kotlin/String>, kotlin/Int, kotlin/String): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.git/GitReceivePack.chooseCapabilities|chooseCapabilities(kotlin.collections.Set<kotlin.String>;kotlin.Int;kotlin.String){}[0]
-    final fun parseAdvertisement(kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/PktLine>): com.vitorpamplona.quartz.nip34Git.git/GitReceivePackAdvertisement // com.vitorpamplona.quartz.nip34Git.git/GitReceivePack.parseAdvertisement|parseAdvertisement(kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.PktLine>){}[0]
-    final fun parseReport(kotlin/ByteArray, kotlin/Boolean): com.vitorpamplona.quartz.nip34Git.git/GitPushReport // com.vitorpamplona.quartz.nip34Git.git/GitReceivePack.parseReport|parseReport(kotlin.ByteArray;kotlin.Boolean){}[0]
-    final fun request(kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitRefUpdate>, kotlin.collections/List<kotlin/String>, kotlin/ByteArray?): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitReceivePack.request|request(kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.GitRefUpdate>;kotlin.collections.List<kotlin.String>;kotlin.ByteArray?){}[0]
-}
-
-final object com.vitorpamplona.quartz.nip34Git.git/GitUploadPack { // com.vitorpamplona.quartz.nip34Git.git/GitUploadPack|null[0]
-    final fun extractPack(kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/PktLine>): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitUploadPack.extractPack|extractPack(kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.PktLine>){}[0]
-    final fun fetchRequest(kotlin/String, kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin/String>, kotlin/Int?, kotlin/String?): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitUploadPack.fetchRequest|fetchRequest(kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>;kotlin.Int?;kotlin.String?){}[0]
-    final fun fetchRequest(kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/Int?, kotlin/String?): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitUploadPack.fetchRequest|fetchRequest(kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.Int?;kotlin.String?){}[0]
-    final fun lsRefsRequest(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/GitUploadPack.lsRefsRequest|lsRefsRequest(kotlin.String){}[0]
-    final fun packSource(com.vitorpamplona.quartz.nip34Git.git/GitByteSource): com.vitorpamplona.quartz.nip34Git.git/GitByteSource // com.vitorpamplona.quartz.nip34Git.git/GitUploadPack.packSource|packSource(com.vitorpamplona.quartz.nip34Git.git.GitByteSource){}[0]
-    final fun parseCapabilities(kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/PktLine>): com.vitorpamplona.quartz.nip34Git.git/GitCapabilities // com.vitorpamplona.quartz.nip34Git.git/GitUploadPack.parseCapabilities|parseCapabilities(kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.PktLine>){}[0]
-    final fun parseRefs(kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/PktLine>): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/GitRef> // com.vitorpamplona.quartz.nip34Git.git/GitUploadPack.parseRefs|parseRefs(kotlin.collections.List<com.vitorpamplona.quartz.nip34Git.git.PktLine>){}[0]
-}
-
-final object com.vitorpamplona.quartz.nip34Git.git/Packfile { // com.vitorpamplona.quartz.nip34Git.git/Packfile|null[0]
-    final fun parse(kotlin/ByteArray): kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.nip34Git.git/GitObject> // com.vitorpamplona.quartz.nip34Git.git/Packfile.parse|parse(kotlin.ByteArray){}[0]
-}
-
-final object com.vitorpamplona.quartz.nip34Git.git/PackfileWriter { // com.vitorpamplona.quartz.nip34Git.git/PackfileWriter|null[0]
-    final fun write(kotlin.collections/Collection<com.vitorpamplona.quartz.nip34Git.git/GitObject>): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/PackfileWriter.write|write(kotlin.collections.Collection<com.vitorpamplona.quartz.nip34Git.git.GitObject>){}[0]
-}
-
-final object com.vitorpamplona.quartz.nip34Git.git/PktLines { // com.vitorpamplona.quartz.nip34Git.git/PktLines|null[0]
-    final val DELIM // com.vitorpamplona.quartz.nip34Git.git/PktLines.DELIM|{}DELIM[0]
-        final fun <get-DELIM>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/PktLines.DELIM.<get-DELIM>|<get-DELIM>(){}[0]
-    final val FLUSH // com.vitorpamplona.quartz.nip34Git.git/PktLines.FLUSH|{}FLUSH[0]
-        final fun <get-FLUSH>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/PktLines.FLUSH.<get-FLUSH>|<get-FLUSH>(){}[0]
-
-    final fun build(kotlin/Function1<com.vitorpamplona.quartz.utils/ByteArrayOutputStream, kotlin/Unit>): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/PktLines.build|build(kotlin.Function1<com.vitorpamplona.quartz.utils.ByteArrayOutputStream,kotlin.Unit>){}[0]
-    final fun dataLine(kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/PktLines.dataLine|dataLine(kotlin.ByteArray){}[0]
-    final fun dataLine(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.nip34Git.git/PktLines.dataLine|dataLine(kotlin.String){}[0]
-    final fun parse(kotlin/ByteArray): kotlin.collections/List<com.vitorpamplona.quartz.nip34Git.git/PktLine> // com.vitorpamplona.quartz.nip34Git.git/PktLines.parse|parse(kotlin.ByteArray){}[0]
-    final fun read(com.vitorpamplona.quartz.nip34Git.git/GitByteSource): com.vitorpamplona.quartz.nip34Git.git/PktLine? // com.vitorpamplona.quartz.nip34Git.git/PktLines.read|read(com.vitorpamplona.quartz.nip34Git.git.GitByteSource){}[0]
-}
-
 final object com.vitorpamplona.quartz.nip34Git.grasp/GraspServer { // com.vitorpamplona.quartz.nip34Git.grasp/GraspServer|null[0]
     final val DEFAULT_SERVERS // com.vitorpamplona.quartz.nip34Git.grasp/GraspServer.DEFAULT_SERVERS|{}DEFAULT_SERVERS[0]
         final fun <get-DEFAULT_SERVERS>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip34Git.grasp/GraspServer.DEFAULT_SERVERS.<get-DEFAULT_SERVERS>|<get-DEFAULT_SERVERS>(){}[0]
@@ -23567,10 +23023,6 @@ final object com.vitorpamplona.quartz.nip34Git.issue/GitClosingReferences { // c
         final val line // com.vitorpamplona.quartz.nip34Git.issue/GitClosingReferences.Reference.line|{}line[0]
             final fun <get-line>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.issue/GitClosingReferences.Reference.line.<get-line>|<get-line>(){}[0]
     }
-}
-
-final object com.vitorpamplona.quartz.nip34Git.merge/GitMergeMessage { // com.vitorpamplona.quartz.nip34Git.merge/GitMergeMessage|null[0]
-    final fun build(kotlin/String, kotlin/String, kotlin/String, kotlin/String?, kotlin/String, kotlin/String?, kotlin/Boolean): kotlin/String // com.vitorpamplona.quartz.nip34Git.merge/GitMergeMessage.build|build(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.String;kotlin.String?;kotlin.Boolean){}[0]
 }
 
 final object com.vitorpamplona.quartz.nip34Git.patch/IntralineDiff { // com.vitorpamplona.quartz.nip34Git.patch/IntralineDiff|null[0]
@@ -24504,8 +23956,6 @@ final const val com.vitorpamplona.quartz.buzz.workspace/BUZZ_VISIBILITY_OPEN // 
     final fun <get-BUZZ_VISIBILITY_OPEN>(): kotlin/String // com.vitorpamplona.quartz.buzz.workspace/BUZZ_VISIBILITY_OPEN.<get-BUZZ_VISIBILITY_OPEN>|<get-BUZZ_VISIBILITY_OPEN>(){}[0]
 final const val com.vitorpamplona.quartz.buzz.workspace/BUZZ_VISIBILITY_PRIVATE // com.vitorpamplona.quartz.buzz.workspace/BUZZ_VISIBILITY_PRIVATE|{}BUZZ_VISIBILITY_PRIVATE[0]
     final fun <get-BUZZ_VISIBILITY_PRIVATE>(): kotlin/String // com.vitorpamplona.quartz.buzz.workspace/BUZZ_VISIBILITY_PRIVATE.<get-BUZZ_VISIBILITY_PRIVATE>|<get-BUZZ_VISIBILITY_PRIVATE>(){}[0]
-final const val com.vitorpamplona.quartz.nip34Git.git/GIT_ZERO_OID // com.vitorpamplona.quartz.nip34Git.git/GIT_ZERO_OID|{}GIT_ZERO_OID[0]
-    final fun <get-GIT_ZERO_OID>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.git/GIT_ZERO_OID.<get-GIT_ZERO_OID>|<get-GIT_ZERO_OID>(){}[0]
 final const val com.vitorpamplona.quartz.nip34Git.review/RESOLVED_LABEL // com.vitorpamplona.quartz.nip34Git.review/RESOLVED_LABEL|{}RESOLVED_LABEL[0]
     final fun <get-RESOLVED_LABEL>(): kotlin/String // com.vitorpamplona.quartz.nip34Git.review/RESOLVED_LABEL.<get-RESOLVED_LABEL>|<get-RESOLVED_LABEL>(){}[0]
 final const val com.vitorpamplona.quartz.nip5aStaticWebsites.resolver/GENERIC_CONTENT_TYPE // com.vitorpamplona.quartz.nip5aStaticWebsites.resolver/GENERIC_CONTENT_TYPE|{}GENERIC_CONTENT_TYPE[0]
@@ -26181,12 +25631,10 @@ final fun com.vitorpamplona.quartz.nipCCGeocaching.listing/rot13(kotlin/String):
 final inline fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip51Lists/filterToArray(kotlin/Function1<kotlin/Array<kotlin/String>, kotlin/Boolean>): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip51Lists/filterToArray|filterToArray@kotlin.Array<kotlin.Array<kotlin.String>>(kotlin.Function1<kotlin.Array<kotlin.String>,kotlin.Boolean>){}[0]
 final inline fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip51Lists/remove(kotlin/Function1<kotlin/Array<kotlin/String>, kotlin/Boolean>): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip51Lists/remove|remove@kotlin.Array<kotlin.Array<kotlin.String>>(kotlin.Function1<kotlin.Array<kotlin.String>,kotlin.Boolean>){}[0]
 final inline fun <#A: kotlin/Any> (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip34Git.ci/ciSingleOrNull(kotlin/Function1<kotlin/Array<kotlin/String>, #A?>): #A? // com.vitorpamplona.quartz.nip34Git.ci/ciSingleOrNull|ciSingleOrNull@kotlin.Array<kotlin.Array<kotlin.String>>(kotlin.Function1<kotlin.Array<kotlin.String>,0:0?>){0§<kotlin.Any>}[0]
-final suspend fun (com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource).com.vitorpamplona.quartz.nip34Git.merge/commitChanges(kotlin/String, kotlin.collections/Map<kotlin.collections/List<kotlin/String>, kotlin/ByteArray?>, com.vitorpamplona.quartz.nip34Git.git/GitPerson, kotlin/String): com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit // com.vitorpamplona.quartz.nip34Git.merge/commitChanges|commitChanges@com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource(kotlin.String;kotlin.collections.Map<kotlin.collections.List<kotlin.String>,kotlin.ByteArray?>;com.vitorpamplona.quartz.nip34Git.git.GitPerson;kotlin.String){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnector).com.vitorpamplona.quartz.nip5fSocketSigner.client/probe(kotlin/Long = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello? // com.vitorpamplona.quartz.nip5fSocketSigner.client/probe|probe@com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnector(kotlin.Long){}[0]
 final suspend fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona.quartz.nip01Core.signers/NostrSigner).com.vitorpamplona.quartz.nip51Lists.encryption/signNip51List(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/Array<kotlin/Array<kotlin/String>>): #A // com.vitorpamplona.quartz.nip51Lists.encryption/signNip51List|signNip51List@com.vitorpamplona.quartz.nip01Core.signers.NostrSigner(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.Array<kotlin.Array<kotlin.String>>){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
 final suspend fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona.quartz.nip51Lists/PrivateTagsCache<#A>).com.vitorpamplona.quartz.nip51Lists/privateTagsForEdit(#A): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip51Lists/privateTagsForEdit|privateTagsForEdit@com.vitorpamplona.quartz.nip51Lists.PrivateTagsCache<0:0>(0:0){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
 final suspend fun com.vitorpamplona.quartz.nip05DnsIdentifiers/resolveUserHexOrNull(kotlin/String, com.vitorpamplona.quartz.nip05DnsIdentifiers/INip05Client? = ...): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers/resolveUserHexOrNull|resolveUserHexOrNull(kotlin.String;com.vitorpamplona.quartz.nip05DnsIdentifiers.INip05Client?){}[0]
-final suspend fun com.vitorpamplona.quartz.nip34Git.merge/mergeBaseOf(com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource, kotlin/String, com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource, kotlin/String, kotlin/Int = ...): kotlin/String? // com.vitorpamplona.quartz.nip34Git.merge/mergeBaseOf|mergeBaseOf(com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource;kotlin.String;com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource;kotlin.String;kotlin.Int){}[0]
 
 // Targets: [ios]
 abstract fun interface com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider|null[0]

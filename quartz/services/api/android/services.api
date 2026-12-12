@@ -1,37 +1,3 @@
-public final class com/vitorpamplona/quartz/nip34Git/merge/GraspPushResult {
-	public fun <init> (Ljava/util/List;)V
-	public final fun describeFailures ()Ljava/lang/String;
-	public final fun getServers ()Ljava/util/List;
-	public final fun isSuccess ()Z
-}
-
-public final class com/vitorpamplona/quartz/nip34Git/merge/GraspPusher {
-	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip34Git/git/GitPushClient;JI)V
-	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip34Git/git/GitPushClient;JIILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun push (Lcom/vitorpamplona/quartz/nip34Git/state/GitRepositoryStateEvent;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/Collection;Lcom/vitorpamplona/quartz/nip34Git/merge/GitBranchObjects;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun push$default (Lcom/vitorpamplona/quartz/nip34Git/merge/GraspPusher;Lcom/vitorpamplona/quartz/nip34Git/state/GitRepositoryStateEvent;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/Collection;Lcom/vitorpamplona/quartz/nip34Git/merge/GitBranchObjects;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-}
-
-public final class com/vitorpamplona/quartz/nip34Git/merge/GraspServerOutcome {
-	public fun <init> (Lcom/vitorpamplona/quartz/nip34Git/merge/GraspTarget;ZZLjava/lang/String;)V
-	public final fun getError ()Ljava/lang/String;
-	public final fun getPushed ()Z
-	public final fun getStateAccepted ()Z
-	public final fun getTarget ()Lcom/vitorpamplona/quartz/nip34Git/merge/GraspTarget;
-}
-
-public final class com/vitorpamplona/quartz/nip34Git/merge/GraspTarget {
-	public static final field Companion Lcom/vitorpamplona/quartz/nip34Git/merge/GraspTarget$Companion;
-	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
-	public final fun getCloneUrl ()Ljava/lang/String;
-	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
-}
-
-public final class com/vitorpamplona/quartz/nip34Git/merge/GraspTarget$Companion {
-	public final fun coversAllClones (Lcom/vitorpamplona/quartz/nip34Git/repository/GitRepositoryEvent;)Z
-	public final fun of (Lcom/vitorpamplona/quartz/nip34Git/repository/GitRepositoryEvent;)Ljava/util/List;
-}
-
 public final class com/vitorpamplona/quartz/nip43RelayMembers/server/RelayMembershipServer : com/vitorpamplona/quartz/nip01Core/relay/server/EventCommandHandler {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/server/RelayMembershipServer$Companion;
 	public static final field DEFAULT_REQUEST_WINDOW_SECONDS J

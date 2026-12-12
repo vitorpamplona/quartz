@@ -29,7 +29,7 @@ kotlin {
 
         getByName("jvmAndroid") {
             dependencies {
-                // The OkHttp transports of NIP-05, NIP-03 timestamps, git over HTTP and Esplora.
+                // The OkHttp transports of NIP-05, NIP-03 timestamps and Esplora.
                 implementation(libs.okhttp)
                 implementation(libs.okhttpCoroutines)
             }
