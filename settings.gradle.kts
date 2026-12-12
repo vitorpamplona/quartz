@@ -42,11 +42,9 @@ listOf(
     "server",
     "services",
     "cashu",
-    "marmot",
     "concord",
     "buzz",
     "contextvm",
-    "openagents",
     "community",
     "experimental",
 ).forEach { include(":quartz:$it") }

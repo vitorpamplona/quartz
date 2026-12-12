@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Checks that splitting Quartz into modules removed nothing from its public API.
 
-Compares the single-artifact ABI dump at a git ref (quartz/api/ before the split) with the union
-of every module's dump in the working tree (quartz/*/api/). Each class in the old JVM and Android
-dumps must still exist, in exactly one module, with every member it had; each declaration line of
-the old klib dump must appear in some module's klib dump. A class may gain members and supertypes
+Compares the ABI at a git ref (the single dump, quartz/api/, before the split; the union of the
+module dumps, quartz/*/api/, after it) with the union of every module's dump in the working tree,
+so it also holds when a file or a whole module moves into another. Each class in the old JVM and
+Android dumps must still exist, in exactly one module, with every member it had; each declaration
+line of the old klib dumps must appear in some module's klib dump. A class may gain members and supertypes
 (a minor release); a missing class or member is a break for compiled dependents.
 
 Usage: tools/modules/abi-union-check.py [<git-ref>]   (default: origin/main, the last release's tree)
@@ -23,6 +24,12 @@ def old(path):
     return subprocess.run(['git', 'show', f'{REF}:{path}'], cwd=REPO, check=True, capture_output=True, text=True).stdout
 
 
+def old_dumps(pattern):
+    """The text of every dump at REF whose path matches pattern (quartz/api/ or quartz/*/api/)."""
+    paths = subprocess.run(['git', 'ls-tree', '-r', '--name-only', REF, 'quartz'], cwd=REPO, check=True, capture_output=True, text=True).stdout.split()
+    return [old(p) for p in paths if re.fullmatch(pattern, p)]
+
+
 def classes(text):
     """class name -> (supertypes, member lines) from a JVM .api dump."""
     out = {}
@@ -37,7 +44,9 @@ def classes(text):
 
 
 def check_jvm(kind):
-    before = classes(old(f'quartz/api/{kind}/quartz.api'))
+    before = {}
+    for text in old_dumps(rf'quartz/(?:[a-z]+/)?api/{kind}/[a-z]+\.api'):
+        before.update(classes(text))
     after = {}
     owner = {}
     for path in sorted(glob.glob(os.path.join(REPO, 'quartz', '*', 'api', kind, '*.api'))):
@@ -74,7 +83,9 @@ def check_klib():
             l.strip() for l in text.split('\n')
             if l.strip() and not l.startswith('//') and not l.strip().startswith('// ') and l.strip() not in ('}', '{')
         )
-    before = decls(old('quartz/api/quartz.klib.api'))
+    before = set()
+    for text in old_dumps(r'quartz/(?:[a-z]+/)?api/[a-z]+\.klib\.api'):
+        before |= decls(text)
     after = set()
     for path in glob.glob(os.path.join(REPO, 'quartz', '*', 'api', '*.klib.api')):
         after |= decls(open(path).read())

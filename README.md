@@ -23,8 +23,8 @@ dependencies {
 `quartz` is everything. A project that needs only part of it can depend on that part instead,
 at the same version: `quartz-core` (events, tags, keys, signers, NIP-19, NIP-44, filters),
 `quartz-client` (`NostrClient` and the relay accessories), `quartz-store` (the event stores),
-`quartz-server` (the relay engine), `quartz-nips` (the other standard NIPs' kinds), and
-`quartz-cashu`, `quartz-marmot`, `quartz-concord`, `quartz-openagents`, `quartz-buzz`,
+`quartz-server` (the relay engine), `quartz-nips` (the other standard NIPs' kinds, with
+Marmot's and OpenAgents'), and `quartz-cashu`, `quartz-concord`, `quartz-buzz`,
 `quartz-contextvm`, `quartz-community`, `quartz-services` and `quartz-experimental`. Each
 brings its dependencies with it. Every module registers its own kinds, so `EventFactory`
 parses a kind into its class only when that kind's module is on the classpath; others parse

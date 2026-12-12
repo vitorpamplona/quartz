@@ -11,11 +11,9 @@ kotlin {
             dependencies {
                 api(project(":quartz:services"))
                 api(project(":quartz:cashu"))
-                api(project(":quartz:marmot"))
                 api(project(":quartz:concord"))
                 api(project(":quartz:buzz"))
                 api(project(":quartz:contextvm"))
-                api(project(":quartz:openagents"))
                 api(project(":quartz:community"))
 
                 implementation(libs.androidx.compose.runtime.annotation)

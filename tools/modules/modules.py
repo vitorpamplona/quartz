@@ -8,13 +8,11 @@ DEPS = {
   'server': ['core','store'],
   'services': ['core','nips','store','client','server'],
   'cashu':  ['core','nips','store','client'],
-  'marmot': ['core','nips'],
   'concord':['core','nips'],
   'buzz':   ['core','nips','client','store','server'],
   'contextvm':['core','nips','store','client'],
-  'openagents':['core','nips'],
   'community':['core','nips','store','client','cashu'],
-  'experimental':['core','nips','client','store','server','services','cashu','marmot','concord','buzz','contextvm','openagents','community'],
+  'experimental':['core','nips','client','store','server','services','cashu','concord','buzz','contextvm','community'],
 }
 CORE_PKGS = """nip01Core/core nip01Core/crypto nip01Core/diff nip01Core/hints nip01Core/kite nip01Core/kotlinSerialization
 nip01Core/metadata nip01Core/signers nip01Core/tags nip01Core/relay/commands nip01Core/relay/filters nip01Core/relay/normalizer
@@ -30,7 +28,7 @@ RULES += [
   ('nip01Core/relay/','core'),
   ('nip01Core/store/','store'), ('nip01Core/cache/','store'),
   ('nip60Cashu/','cashu'), ('nip61Nutzaps/','cashu'), ('nip87Ecash/','cashu'),
-  ('marmot/','marmot'), ('concord/','concord'), ('buzz/','buzz'), ('contextvm/','contextvm'), ('openagents/','openagents'),
+  ('marmot/','nips'), ('concord/','concord'), ('buzz/','buzz'), ('contextvm/','contextvm'), ('openagents/','nips'),
   ('drss/','community'), ('llamagarden/','community'), ('openfumes/','community'), ('routstr/','community'), ('cyberspace/','community'),
   ('nipXXPodcasting20/','community'),
   ('experimental/','experimental'),
@@ -68,11 +66,11 @@ RULES += [
   ('buzz/workspace/BuzzChannelLabels.kt','nips'), ('buzz/workspace/BuzzChannelMetadata.kt','nips'),
   # one KindModule per Gradle module
   ('kinds/NipsKindModule.kt','nips'), ('kinds/CashuKindModule.kt','cashu'), ('kinds/CommunityKindModule.kt','community'),
-  ('kinds/BuzzKindModule.kt','buzz'), ('kinds/ConcordKindModule.kt','concord'), ('kinds/MarmotKindModule.kt','marmot'),
-  ('kinds/ContextVmKindModule.kt','contextvm'), ('kinds/OpenAgentsKindModule.kt','openagents'), ('kinds/ExperimentalKindModule.kt','experimental'),
+  ('kinds/BuzzKindModule.kt','buzz'), ('kinds/ConcordKindModule.kt','concord'), ('kinds/MarmotKindModule.kt','nips'),
+  ('kinds/ContextVmKindModule.kt','contextvm'), ('kinds/OpenAgentsKindModule.kt','nips'), ('kinds/ExperimentalKindModule.kt','experimental'),
   ('kinds/NipsKindModuleHook','nips'), ('kinds/CashuKindModuleHook','cashu'), ('kinds/CommunityKindModuleHook','community'),
-  ('kinds/BuzzKindModuleHook','buzz'), ('kinds/ConcordKindModuleHook','concord'), ('kinds/MarmotKindModuleHook','marmot'),
-  ('kinds/ContextVmKindModuleHook','contextvm'), ('kinds/OpenAgentsKindModuleHook','openagents'), ('kinds/ExperimentalKindModuleHook','experimental'),
+  ('kinds/BuzzKindModuleHook','buzz'), ('kinds/ConcordKindModuleHook','concord'), ('kinds/MarmotKindModuleHook','nips'),
+  ('kinds/ContextVmKindModuleHook','contextvm'), ('kinds/OpenAgentsKindModuleHook','nips'), ('kinds/ExperimentalKindModuleHook','experimental'),
   ('nip68Picture/PictureMeta.kt','core'),
   # OkHttp stays out of core: its guard and NIP-11 fetcher are the client's
   ('utils/okhttp/','client'), ('utils/okhttp/NonPublicAddressException.kt','core'), ('nip11RelayInfo/OkHttpNip11Fetcher.kt','client'),

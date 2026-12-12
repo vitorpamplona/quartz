@@ -54,13 +54,13 @@ waits for 3.0 (see [3.0.0](#300)).
 | Module (artifact) | Depends on | Holds | Lines |
 |---|---|---|---|
 | `quartz-core` | crypto-kmp, secp256k1-kmp, negentropy-kmp | `nip01Core` model (core, crypto, tags, signers, hints, metadata, diff, kite, kotlinSerialization), the relay wire protocol (`relay/commands`, `relay/filters`, `relay/normalizer`), `utils`, the kind registry (`kinds`), and the NIPs the protocol itself needs: 02, 04, 06, 09, 11 (model), 13, 19, 21, 31, 36, 39, 40, 42, 44, 45, 46 (messages and serializers), 47 (messages and serializers), 49, 50 (search contract and matcher), 59, 62, 65, 70, 77 (wire), 92, 98, lightning; plus what `NostrSigner`'s 2.x API names (NIP-57 zap request/private zap, NIP-BC PSBT, decoupled-key derivation) | ~61k |
-| `quartz-nips` | core | Every other standard NIP's event classes, tags and pure helpers | ~119k |
+| `quartz-nips` | core | Every other standard NIP's event classes, tags and pure helpers, and the two smallest families, Marmot and OpenAgents (each keeps its own `KindModule`) | ~126k |
 | `quartz-store` | core, androidx.sqlite | `IEventStore` and its modules, the cache and projections, the SQLite store (`nonWebMain`), the file store (JVM), the conformance suite, negentropy's server-side index | ~11k |
 | `quartz-client` | core, store, OkHttp (JVM/Android) | `NostrClient`, pool, accessories, sockets, the NIP-46 remote signer, NIP-77 sync manager, BLE mesh, relay-over-HTTP client | ~30k |
 | `quartz-server` | core, store | The relay server engine and policies, NIP-11 builder, relay-over-HTTP handler | ~7k |
 | `quartz-services` | core, nips, store, client, server | NIP-specific engines that need both event classes and an engine: NIP-66 relay monitor, NIP-85 trust-network index, NIP-34 GRASP push, NIP-43 and NIP-86 servers | ~5k |
 | `quartz-cashu` | core, nips, client, kotlinx-serialization-cbor, libschnorr256k1-kotlin | NIP-60, NIP-61, NIP-87 | ~7k |
-| `quartz-marmot`, `quartz-concord`, `quartz-buzz`, `quartz-contextvm`, `quartz-openagents` | core, nips (+ client, store, server where they use them) | Each protocol family | 3k–18k |
+| `quartz-concord`, `quartz-buzz`, `quartz-contextvm` | core, nips (+ client, store, server where they use them) | Each protocol family | 5k–19k |
 | `quartz-community` | core, nips, cashu | One-app protocols: drss, llamagarden, openfumes, routstr, cyberspace, Podcasting 2.0 | ~15k |
 | `quartz-experimental` | everything above | `experimental/*` minus what graduated | ~35k |
 | `quartz` (umbrella) | `api` on every module | No main code: the XCFramework, the full test suite, the doc samples | 0 |
@@ -198,7 +198,7 @@ The other inversions in core:
 - **Publishing**: `publishToNostr` and `publishAllPublicationsToMagpieLocalRepository` run for
   every module (the release workflow calls the root tasks). Magpie resolves the whole
   `com.vitorpamplona.quartz` group, so consumers need no new configuration.
-  Each module is its own Magpie release event, so a release asks the bunker for 15 signatures
+  Each module is its own Magpie release event, so a release asks the bunker for 13 signatures
   instead of one.
 
 ### What the split turned up
@@ -214,8 +214,8 @@ The other inversions in core:
   put back). Nested classes and companions of an excluded class are not excluded by the dump
   filter, so they carry the annotation too; two inline functions reach their class's state
   through `@PublishedApi internal`.
-- **ABI**: the union of the 14 module dumps equals the old dump exactly (6,393 JVM classes,
-  6,478 Android classes, 47,095 klib declarations; `abi-union-check.py`). The umbrella has no
+- **ABI**: the union of the module dumps (14, then 12) equals the old dump exactly (6,393 JVM
+  classes, 6,478 Android classes, 47,095 klib declarations; `abi-union-check.py`). The umbrella has no
   main code, so no dump. Linux can't build the iOS targets of a module with cinterops (nips):
   its iOS-only declarations (ElectrumX) were copied into `nips.klib.api` from the old dump, and
   `keepLocallyUnsupportedTargets` keeps them.
@@ -247,7 +247,7 @@ The leaf edit is the first compile after the script restarts the Gradle daemon, 
 cold compiler in both columns; with a warm daemon it was 67 s before and 27 s after. A core edit
 that doesn't touch what a dependent calls recompiles `quartz-core` alone now; before, it
 recompiled the whole library. No change costs about 2 s more: fifteen projects to configure and
-check.
+check (thirteen since `marmot` and `openagents` went into `nips`).
 
 | Linux Native klib (`compileKotlinLinuxX64`, one run) | Before | After |
 |---|---|---|
@@ -262,10 +262,10 @@ private edit includes the leaf revert, the public edit the private one's.
 
 | Depends on | Jars | Main code compiled against |
 |---|---|---|
-| `quartz` (everything, before and after) | 17.9 MB → 18.0 MB in 14 | 335k lines |
+| `quartz` (everything, before and after) | 17.9 MB → 18.0 MB in 12 | 335k lines |
 | `quartz-core` | 2.3 MB (13%) | 61.6k lines (18%) |
 | `quartz-client` (core, store, client) | 4.2 MB (24%) | 98.3k lines (29%) |
-| `quartz-client` + `quartz-nips` | 11.1 MB (61%) | 219.6k lines (66%) |
+| `quartz-client` + `quartz-nips` | 11.4 MB (63%) | 224.5k lines (67%) |
 
 **Dispatch**, `KindDispatchBenchmark`, ns per op, the median of four interleaved runs per column:
 
@@ -300,10 +300,11 @@ which this container's proxy refuses; JS (6,417 tests), Linux Native (6,836) and
 Phase 5's verdict, module by module: `core`, `store`, `client` and `server` are the boundaries a
 small consumer stops at (a client needs no relay engine, a relay no `NostrClient`), and `nips` is
 the catalogue most consumers add. The protocol families are what those consumers leave out. Two
-barely pay: `marmot` (3.4k lines, 0.15 MB) and `openagents` (1.6k lines, 0.16 MB) each cost a
-Gradle project (about 0.15 s of every build) and a release event, and save a consumer little.
-They stay as modules until a maintainer decides; folding either into `nips` before the first
-release breaks no one, after it is a published coordinate.
+didn't pay: `marmot` (3.4k lines, 0.15 MB) and `openagents` (1.6k lines, 0.16 MB) each cost a
+Gradle project (about 0.15 s of every build) and a release event, and saved a consumer little.
+Both went into `nips` before the first release, so no published coordinate changed. Each keeps
+its package and its own `KindModule` (`nips` lists three in its ServiceLoader file), so either
+can move back out whole if it grows.
 
 ## 3.0.0
 

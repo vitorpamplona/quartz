@@ -31,12 +31,14 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
   The dependency graph (`tools/modules/modules.py` › `DEPS`, enforced by `tools/modules/check.py`):
   - `core`: events, tags, keys and signers, NIP-19/44, filters, relay commands and messages,
     socket interfaces, the kind registry; depends on nothing in Quartz.
-  - `nips` (every other standard NIP's kinds and helpers), `store` (the event stores),
-    `client` (`NostrClient`, relay pool, accessories), `server` (the relay engine),
-    `services` (NIP-85 and other client+server services), and the protocol families `cashu`,
-    `marmot`, `concord`, `openagents`, `buzz`, `contextvm`, `community`, `experimental`.
-  - Each module with kinds has a `kinds/<Name>KindModule.kt`: what `EventFactory`, `KindNames`,
-    `ContentFormats`, NIP-50 search and `SubjectReferences` know of its kinds, installed through
+  - `nips` (every other standard NIP's kinds and helpers, plus the small `marmot/` and
+    `openagents/` families), `store` (the event stores), `client` (`NostrClient`, relay pool,
+    accessories), `server` (the relay engine), `services` (NIP-85 and other client+server
+    services), and the protocol families `cashu`, `concord`, `buzz`, `contextvm`, `community`,
+    `experimental`.
+  - Each module with kinds has a `kinds/<Name>KindModule.kt` (`nips` has three: its own,
+    Marmot's and OpenAgents'): what `EventFactory`, `KindNames`, `ContentFormats`, NIP-50 search
+    and `SubjectReferences` know of its kinds, installed through
     `KindRegistry` (ServiceLoader on the JVM, `@EagerInitialization` elsewhere). A module never
     reaches into another's kinds; core asks the registry.
   - A declaration another module (or the umbrella's tests) needs but users shouldn't call is

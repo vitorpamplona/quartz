@@ -1,1 +1,3 @@
 com.vitorpamplona.quartz.kinds.NipsKindModule
+com.vitorpamplona.quartz.kinds.MarmotKindModule
+com.vitorpamplona.quartz.kinds.OpenAgentsKindModule
