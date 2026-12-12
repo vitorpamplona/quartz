@@ -1,7 +1,8 @@
 # Engines out of `quartz-nips`
 
-Status: in progress (2026-12-12). Step 1 (`quartz-git`) is on `claude/ecstatic-johnson-dmufuh`;
-the others are queued in order below. Follows
+Status: implemented, awaiting review (2026-12-12), on `claude/ecstatic-johnson-dmufuh`: four
+new modules (`quartz-git`, `quartz-namecoin`, `quartz-android`, `quartz-okhttp`) and the core
+trims. Follows
 [2026-12-12-modular-artifacts.md](2026-12-12-modular-artifacts.md).
 
 ## Problem
@@ -140,15 +141,34 @@ Three moves within existing modules, after step 5:
 
 ## Measurements
 
-Filled in as each step lands: the `nips` jar, its line count, and its runtime dependencies.
+Main code from `git ls-tree` (every `.kt` under the module's `src/`); JVM jars from `jvmJar`.
 
-| | Before | After step 1 |
-|---|---|---|
-| `nips` main code | 126.2k lines | 120.8k lines |
-| `nips` JVM jar | 7.14 MB | 6.80 MB |
-| `quartz-git` | | 5.5k lines, 0.36 MB, OkHttp on the JVM and Android |
-| Modules (and Magpie release events, with the umbrella) | 12 (13) | 13 (14) |
+| | Before | After step 1 | After step 5 | After the core trims |
+|---|---|---|---|---|
+| `nips` main code | 126.2k lines | 120.8k lines | 113.8k lines | 120.2k lines |
+| `nips` JVM jar | 7.14 MB | 6.80 MB | 6.38 MB | 6.67 MB |
+| `nips` runtime dependencies | `core`, OkHttp, `androidx.core.ktx` (Android) | same | `core` | `core` |
+| `core` main code | 61.7k lines | 61.7k lines | 61.7k lines | 54.6k lines |
+| `core` JVM jar | 2.24 MB | 2.24 MB | 2.24 MB | 1.89 MB |
+| Modules (and Magpie release events, with the umbrella) | 12 (13) | 13 (14) | 16 (17) | 16 (17) |
+
+The new modules: `quartz-git` 5.5k lines and a 0.34 MB jar, OkHttp on the JVM and Android;
+`quartz-namecoin` 2.8k lines and 0.08 MB, OkHttp and three iOS cinterops; `quartz-android` 3.7k
+lines and a 0.20 MB AAR, `androidx.core.ktx`; `quartz-okhttp` 0.5k lines and 0.03 MB, OkHttp.
+
+What a consumer gets:
+
+- `quartz-nips` is the catalogue on every target: no OkHttp, no Android library, no cinterop,
+  so Linux builds and dumps its iOS targets. It grew back 6.4k lines in the trims, NIP-47 and
+  NIP-06, which every consumer of `nips` already had through `core`.
+- `quartz-core` alone, the smallest Nostr client (keys, events, signers, the wire), is 7.1k
+  lines and 16% of its jar smaller, with no Wallet Connect or BIP-39 word list.
+- The umbrella is unchanged in what it holds. Every step kept every declaration's FQN and
+  signature: `abi-union-check.py` against the commit before each step found 0 problems, and the
+  dumps only added (the `JsonCodec` hook).
+- The cost is four more modules: about 0.6 s more configuration per build, four more dump sets,
+  and four more release events to approve, 17 in all. Two of the four (`android`, `okhttp`) are
+  small; they exist for the dependency they take off `nips`, not for their size.
 
 Step 1 moved 35 files; no declaration changed its name or signature (`abi-union-check.py HEAD`:
-6,393 JVM classes, 6,478 Android classes and 47,095 klib declarations, as before). `nips` keeps
-OkHttp until steps 2, 3 and 5.
+6,393 JVM classes, 6,478 Android classes and 47,095 klib declarations, as before).
