@@ -7,13 +7,13 @@ DEPS = {
   'client': ['core','store'],
   'server': ['core','store'],
   'services': ['core','nips','store','client','server'],
-  'cashu':  ['core','nips','client'],
+  'cashu':  ['core','nips','store','client'],
   'marmot': ['core','nips'],
   'concord':['core','nips'],
   'buzz':   ['core','nips','client','store','server'],
-  'contextvm':['core','nips','client'],
+  'contextvm':['core','nips','store','client'],
   'openagents':['core','nips'],
-  'community':['core','nips','cashu'],
+  'community':['core','nips','store','client','cashu'],
   'experimental':['core','nips','client','store','server','services','cashu','marmot','concord','buzz','contextvm','openagents','community'],
 }
 CORE_PKGS = """nip01Core/core nip01Core/crypto nip01Core/diff nip01Core/hints nip01Core/kite nip01Core/kotlinSerialization

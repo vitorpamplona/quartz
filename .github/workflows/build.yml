@@ -84,6 +84,9 @@ jobs:
       - name: Agent config (Claude Code and Codex read the same rules and skills)
         run: tools/agent-hooks/agent_config_check.py
 
+      - name: Module graph (tools/modules/modules.py matches the Gradle modules)
+        run: python3 tools/modules/check.py
+
       - name: Set up JDK 25
         uses: actions/setup-java@v6.3.0
         with:

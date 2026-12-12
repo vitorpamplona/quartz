@@ -1,7 +1,7 @@
 # Modular artifacts: a core and opt-in modules
 
-Status: in progress (2026-12-12). Phase 1 (kind registry) and the measurements below are on
-`claude/ecstatic-johnson-dmufuh`; later phases are tracked at the end.
+Status: implemented on `claude/ecstatic-johnson-dmufuh` (2026-12-12), all five phases, awaiting
+review. Measurements below; what is left to decide is at the end of [Phases](#phases).
 
 ## Problem
 
@@ -227,25 +227,63 @@ The other inversions in core:
 
 ## Measurements
 
-The before numbers below were taken before any change (v2.36.0, `c630d17`, 4-core cloud container).
-The after column is filled in when each phase lands, by the same scripts:
-`tools/modules/buildbench.sh` and `KindDispatchBenchmark` (`-PkindBench=1`).
+Same 4-core cloud container throughout. "Before" is the last commit before the split (`e8e0e86`:
+the kind registry, one module), re-measured beside the split so both columns share the machine's
+state; the first table's original column is v2.36.0 (`c630d17`), from before any change. Scripts:
+`tools/modules/buildbench.sh` (`compileKotlinJvm --no-build-cache`; before `:quartz:` only, after
+every module) and `KindDispatchBenchmark` (`-PkindBench=1`).
 
-| | Before | After |
+**Builds**, medians of three, each edit compiled and reverted before the next one is timed:
+
+| JVM compile | v2.36.0 | Before | After |
+|---|---|---|---|
+| No change | 1.0 s | 1.6 s | 3.8 s |
+| Public edit in `PollEvent.kt` (NIP-88, a leaf) | 54.1 s | 109 s | 65 s |
+| Private edit in `Event.kt` (core) | 52.7 s | 53 s | 17 s |
+| Public edit in `Event.kt` (core) | 53.1 s | 59 s | 13 s |
+| Cold (after `clean`) | 3 min 49 s | 134 s | 109 s |
+
+The leaf edit is the first compile after the script restarts the Gradle daemon, so it runs on a
+cold compiler in both columns; with a warm daemon it was 67 s before and 27 s after. A core edit
+that doesn't touch what a dependent calls recompiles `quartz-core` alone now; before, it
+recompiled the whole library. No change costs about 2 s more: fifteen projects to configure and
+check.
+
+| Linux Native klib (`compileKotlinLinuxX64`, one run) | Before | After |
 |---|---|---|
-| `EventFactory.create`, 20k-event corpus | 95.8 ns/event | |
-| `EventFactory.create`, all 493 named kinds | 406.4 ns/op | |
-| JSON → Event, corpus | 1,047 ns/event | |
-| JVM compile, no change | 1.0 s | |
-| JVM compile after a public edit in `PollEvent.kt` (NIP-88) | 54.1 s | |
-| JVM compile after a private edit in `Event.kt` | 52.7 s | |
-| JVM compile after a public edit in `Event.kt` | 53.1 s | |
-| Cold JVM compile (configuration and downloads included) | 3 min 49 s | |
-| Linux Native klib, cold (toolchain already downloaded) | 111 s | |
-| Linux Native klib after a public edit in `PollEvent.kt` | 52.6 s | |
-| Linux Native klib after a private / public edit in `Event.kt` | 40.3 s / 37.2 s | |
-| JVM jar | 17.9 MB | |
-| Main code a core + client consumer compiles against | 333k lines (all) | |
+| Cold (toolchain downloaded) | 79 s | 67 s |
+| Public edit in `PollEvent.kt` | 49 s | 27 s |
+| Private / public edit in `Event.kt`* | 49 s / 39 s | 33 s / 29 s |
+
+\* From the first version of `buildbench.sh`, which compiled a revert inside the next timing: the
+private edit includes the leaf revert, the public edit the private one's.
+
+**Consumers**, JVM jars:
+
+| Depends on | Jars | Main code compiled against |
+|---|---|---|
+| `quartz` (everything, before and after) | 17.9 MB → 18.0 MB in 14 | 335k lines |
+| `quartz-core` | 2.3 MB (13%) | 61.6k lines (18%) |
+| `quartz-client` (core, store, client) | 4.2 MB (24%) | 98.3k lines (29%) |
+| `quartz-client` + `quartz-nips` | 11.1 MB (61%) | 219.6k lines (66%) |
+
+**Dispatch**, `KindDispatchBenchmark`, ns per op, the median of four interleaved runs per column:
+
+| | v2.36.0 | Before | After |
+|---|---|---|---|
+| `EventFactory.create`, 20k-event corpus | 95.8 | ~125 | ~190 |
+| `EventFactory.create`, all 493 named kinds | 406.4 | ~575 | ~430 |
+| JSON → Event, corpus | 1,047 | ~950 | ~870 |
+
+Runs of one column swing by 40%, so only the direction of a row means anything. Timed one kind at
+a time, the corpus's kinds cost the same before and after (kind 1: 34–36 ns before, 42 ns after;
+kind 1059: 96–101 ns, 79–81 ns; kind 7: 36–47 ns, 37–40 ns). What the mixed stream adds is the one
+call through `KindModule` that can't be inlined, now that consecutive events land in different
+modules. A two-level array in place of the registry's `IntObjectMap` didn't change it (88 KB for
+nothing) and was not kept. End to end, parsing JSON into typed events is no slower.
+
+Not measured here: the Wasm tests. `kotlinWasmToolingSetup` fetches from `codeload.github.com`,
+which this container's proxy refuses; JS (6,417 tests), Linux Native (6,836) and JVM (8,291) ran.
 
 ## Phases
 
@@ -258,6 +296,14 @@ The after column is filled in when each phase lands, by the same scripts:
 4. **Docs and CI**: AGENTS.md › Layout, README install lines, CLIENT.md, the nostr-expert skill's
    paths, the release workflow, `check.py` in CI.
 5. **Measure** the after column; a module that doesn't pay for itself is merged back.
+
+Phase 5's verdict, module by module: `core`, `store`, `client` and `server` are the boundaries a
+small consumer stops at (a client needs no relay engine, a relay no `NostrClient`), and `nips` is
+the catalogue most consumers add. The protocol families are what those consumers leave out. Two
+barely pay: `marmot` (3.4k lines, 0.15 MB) and `openagents` (1.6k lines, 0.16 MB) each cost a
+Gradle project (about 0.15 s of every build) and a release event, and save a consumer little.
+They stay as modules until a maintainer decides; folding either into `nips` before the first
+release breaks no one, after it is a published coordinate.
 
 ## 3.0.0
 

@@ -6,9 +6,10 @@
 cd "$(dirname "$0")/../.."
 T=$1; LEAF=$2; CORE=$3
 run(){ local s=$(date +%s.%N); ./gradlew $T -PwarningsAsErrors=false -q --console=plain >/dev/null 2>&1 || echo FAIL; echo "$(echo "$(date +%s.%N) - $s" | bc)"; }
-./gradlew $T -PwarningsAsErrors=false -q >/dev/null 2>&1
+# Untimed: compiles a reverted edit, so the next timing holds only its own edit.
+settle(){ ./gradlew $T -PwarningsAsErrors=false -q >/dev/null 2>&1; }
+settle
 echo "noop $(run)"
-cp $LEAF "${TMPDIR:-/tmp}/leaf.bak"; printf '\nfun benchLeafAbi%s(): Int = 1\n' $RANDOM >> $LEAF; echo "leaf-abi $(run)"; cp "${TMPDIR:-/tmp}/leaf.bak" $LEAF
-cp $CORE "${TMPDIR:-/tmp}/core.bak"; printf '\nprivate fun benchCoreBody%s(): Int = 2\n' $RANDOM >> $CORE; echo "core-private $(run)"; cp "${TMPDIR:-/tmp}/core.bak" $CORE
-cp $CORE "${TMPDIR:-/tmp}/core.bak"; printf '\nfun benchCoreAbi%s(): Int = 3\n' $RANDOM >> $CORE; echo "core-abi $(run)"; cp "${TMPDIR:-/tmp}/core.bak" $CORE
-./gradlew $T -PwarningsAsErrors=false -q >/dev/null 2>&1
+cp $LEAF "${TMPDIR:-/tmp}/leaf.bak"; printf '\nfun benchLeafAbi%s(): Int = 1\n' $RANDOM >> $LEAF; echo "leaf-abi $(run)"; cp "${TMPDIR:-/tmp}/leaf.bak" $LEAF; settle
+cp $CORE "${TMPDIR:-/tmp}/core.bak"; printf '\nprivate fun benchCoreBody%s(): Int = 2\n' $RANDOM >> $CORE; echo "core-private $(run)"; cp "${TMPDIR:-/tmp}/core.bak" $CORE; settle
+cp $CORE "${TMPDIR:-/tmp}/core.bak"; printf '\nfun benchCoreAbi%s(): Int = 3\n' $RANDOM >> $CORE; echo "core-abi $(run)"; cp "${TMPDIR:-/tmp}/core.bak" $CORE; settle
