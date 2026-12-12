@@ -1,7 +1,7 @@
 # Engines out of `quartz-nips`
 
 Status: implemented, awaiting review (2026-12-12), on `claude/ecstatic-johnson-dmufuh`: four
-new modules (`quartz-git`, `quartz-namecoin`, `quartz-android`, `quartz-okhttp`) and the core
+new modules (`quartz-git`, `quartz-namecoin`, `quartz-androidsigner`, `quartz-okhttp`) and the core
 trims. Follows
 [2026-12-12-modular-artifacts.md](2026-12-12-modular-artifacts.md).
 
@@ -43,7 +43,7 @@ release event to approve. Each one below either takes a third-party or platform 
 | 1 | `quartz-git` | `nip34Git/git/` and `nip34Git/merge/` from `nips`, `GraspPush.kt` from `services` | nips, client | Done |
 | 2 | `quartz-namecoin` | Namecoin's transports (ElectrumX on the JVM, Android and iOS, Namecoin Core's RPC) and the three iOS cinterops; the resolver stays | nips | Done |
 | 3 | (none) | The OpenTimestamps verifier stays in `nips` until 3.0; its OkHttp adapters go with step 5 | | Done |
-| 4 | `quartz-android` | `nip55AndroidSigner/` from `nips`; NIP-BE's Bluetooth mesh stays in `client` | nips | Done |
+| 4 | `quartz-androidsigner` | `nip55AndroidSigner/` from `nips`; NIP-BE's Bluetooth mesh stays in `client` | nips | Done |
 | 5 | `quartz-okhttp` | The last OkHttp adapters: NIP-05's fetcher, Esplora, NIP-03's calendar and explorer | nips | Done |
 
 Step 1 notes. `GraspPusher` publishes the signed state through `INostrClient` before it pushes,
@@ -90,13 +90,13 @@ OtsResolver)`, `verifyState(resolver)` and their companion forms take the resolv
 until 3.0, when `OtsEvent` can take an interface. Its three OkHttp adapters
 (`nip03Timestamp/okhttp/`) name nothing `nips` needs, so they go with step 5.
 
-Step 4: `quartz-android` holds NIP-55 alone, 47 files and 3.7k lines, and takes
+Step 4: `quartz-androidsigner` holds NIP-55 alone, 47 files and 3.7k lines, and takes
 `androidx.core.ktx` off `nips`, which now has no Android-only code. Its main code is all in
 `androidMain`, so its other targets publish empty klibs and its JVM and klib dumps are empty
 files. The umbrella depends on it with `api`, so `quartz` still brings it, but doesn't
 `export` it into the XCFramework. NIP-BE's mesh stays in `client`: 1.5k of its lines are
 common protocol code, and its 535-line Android transport uses only the SDK's
-`android.bluetooth`, so moving it would take no dependency off `client`, and `quartz-android`
+`android.bluetooth`, so moving it would take no dependency off `client`, and `quartz-androidsigner`
 would then have to depend on `client`.
 
 Step 5 can't put the adapters in `quartz-client`, which has OkHttp but doesn't depend on `nips`,
@@ -153,7 +153,7 @@ Main code from `git ls-tree` (every `.kt` under the module's `src/`); JVM jars f
 | Modules (and Magpie release events, with the umbrella) | 12 (13) | 13 (14) | 16 (17) | 16 (17) |
 
 The new modules: `quartz-git` 5.5k lines and a 0.34 MB jar, OkHttp on the JVM and Android;
-`quartz-namecoin` 2.8k lines and 0.08 MB, OkHttp and three iOS cinterops; `quartz-android` 3.7k
+`quartz-namecoin` 2.8k lines and 0.08 MB, OkHttp and three iOS cinterops; `quartz-androidsigner` 3.7k
 lines and a 0.20 MB AAR, `androidx.core.ktx`; `quartz-okhttp` 0.5k lines and 0.03 MB, OkHttp.
 
 What a consumer gets:

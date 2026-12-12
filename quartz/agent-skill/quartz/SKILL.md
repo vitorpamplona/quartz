@@ -59,6 +59,19 @@ is not constant-time; per-target artifacts such as `quartz-jvm` and `quartz-andr
 exist for non-KMP builds). Ktor is not a dependency: on JVM and Android, Quartz talks to
 relays through OkHttp. JSON is Quartz's own code on every target (Kite plus kotlinx.serialization); there is no Jackson.
 
+`quartz` is the umbrella over every module; depend on it unless the project asks for a smaller
+build. The parts, at the same version: `quartz-core` (events, tags, keys, signers, NIP-19/44,
+filters, the kind registry), `quartz-nips` (every other standard NIP's kinds, no OkHttp or Android
+library), `quartz-store`, `quartz-client`, `quartz-server`, `quartz-services`, the engines and
+transports above `nips` (`quartz-okhttp` for NIP-05, NIP-03 and Esplora over OkHttp,
+`quartz-androidsigner` for NIP-55, `quartz-namecoin`, `quartz-git`), and the protocol families
+(`quartz-cashu`, `quartz-concord`, `quartz-buzz`, `quartz-contextvm`, `quartz-community`,
+`quartz-experimental`). Packages and class names are the same whichever artifact holds them. A
+kind whose module isn't on the classpath parses as a plain `Event`, so a missing module shows up
+as `Event` where a typed class was expected, not as a compile error. An app's own kinds, and the
+JSON codecs of its own non-event messages (`jsonCodecs`), go in a `KindModule` installed with
+`KindRegistry.install` (the client guide's JSON section has an example).
+
 ## Where things are
 
 Packages are named after the NIP they implement: `nip01Core` (events, filters, relay

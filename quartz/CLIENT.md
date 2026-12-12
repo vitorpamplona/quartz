@@ -36,6 +36,14 @@ dependencies {
 }
 ```
 
+`quartz` is every module. A client that wants less can depend on parts at the same version, such as
+`quartz-client` (the relay client, with `quartz-core` and `quartz-store`) and `quartz-nips` (the
+standard kinds). The engines and transports are opt-in modules above `quartz-nips`:
+`quartz-okhttp` (OkHttp transports for NIP-05 lookups, NIP-03 timestamps and NIP-BC's Esplora),
+`quartz-androidsigner` (NIP-55, an external signer app on Android), `quartz-namecoin` (`.bit`
+names) and `quartz-git` (NIP-34's git). A kind whose module is missing parses as a plain `Event`.
+The README lists every module.
+
 ### 2. Implement the Ktor WebSocket Transport
 
 Quartz uses three interfaces for WebSocket connectivity (abridged: see `relay/sockets/` for the
@@ -662,8 +670,74 @@ Relay responds with:
 Quartz's JSON is the same code on every target, behind `OptimizedJsonMapper` (and the event id
 behind `EventHasher`). Kite (`nip01Core.kite`), Quartz's own reader and writer for Nostr JSON,
 handles events, relay messages, client commands, filters, tags, rumors, event templates and the
-NIP-46 and NIP-55 signer messages. Everything else (NIP-47, CLINK, …) goes through
-kotlinx.serialization. There is nothing to configure, and Quartz no longer depends on Jackson.
+NIP-46 and NIP-55 signer messages. Every other message (NIP-47's requests and responses, CLINK's,
+…) goes through kotlinx.serialization, with a codec the message's module registers in its
+`KindModule`, next to its kinds. There is nothing to configure, and Quartz no longer depends on
+Jackson.
+
+An app's own messages go through the same mapper once its `KindModule` lists their codecs in
+`jsonCodecs`:
+
+```kotlin
+import com.vitorpamplona.quartz.kinds.JsonCodec
+import com.vitorpamplona.quartz.kinds.KindModule
+import com.vitorpamplona.quartz.kinds.KindRegistry
+import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
+import com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable
+import com.vitorpamplona.quartz.nip01Core.core.TagArray
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+
+// An app's own message, sent as a JSON string.
+class Ping(
+    val nonce: String,
+) : OptimizedSerializable
+
+object PingSerializer : KSerializer<Ping> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("Ping", PrimitiveKind.STRING)
+
+    override fun serialize(
+        encoder: Encoder,
+        value: Ping,
+    ) = encoder.encodeString(value.nonce)
+
+    override fun deserialize(decoder: Decoder) = Ping(decoder.decodeString())
+}
+
+// The app's KindModule: its kinds (none here) and its messages' codecs.
+class MyAppKindModule : KindModule {
+    override val kinds = IntArray(0)
+
+    override fun create(
+        id: HexKey,
+        pubKey: HexKey,
+        createdAt: Long,
+        kind: Int,
+        tags: TagArray,
+        content: String,
+        sig: HexKey,
+    ): Event? = null
+
+    override val jsonCodecs = listOf(JsonCodec(Ping::class, PingSerializer))
+}
+
+fun roundTrip() {
+    KindRegistry.install(MyAppKindModule())
+
+    val json = OptimizedJsonMapper.toJson(Ping("abc")) // "abc", quoted
+    val ping = OptimizedJsonMapper.fromJsonTo<Ping>(json)
+}
+```
+
+`fromJsonTo<T>()` finds the codec registered for exactly `T`; `toJson` takes the first whose type
+the value is an instance of, so one codec for a sealed class covers its subclasses. A type no
+installed module registers throws `IllegalArgumentException`.
 
 ## Filters
 

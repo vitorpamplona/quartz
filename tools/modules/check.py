@@ -5,7 +5,9 @@ For every main-code file, module_of() (modules.py) names the module it belongs t
 to a symbol whose file belongs to a module outside that module's dependency closure is a
 violation: the file can't live there until the reference is cut or the target moves down.
 It also fails when DEPS (modules.py) no longer matches the modules' build.gradle.kts files, the
-graph Gradle compiles against.
+graph Gradle compiles against, and when a module's name is a target's: the umbrella publishes
+each target as quartz-<target> (quartz-jvm, quartz-android, ...), so a module named like one
+would publish a second artifact at the same coordinates.
 Usage: tools/modules/check.py [-v] [--from MODULE]
 """
 import os, re, sys, collections
@@ -28,6 +30,12 @@ def gradle_closure(m, seen=None):
 drift = {m: (set(DEPS[m]), gradle_closure(m)) for m in DEPS if set(DEPS[m]) != gradle_closure(m)}
 for m, (planned, built) in sorted(drift.items()):
     print(f"DEPS['{m}'] is {sorted(planned)}, its build.gradle.kts reaches {sorted(built)}")
+
+# The targets of build-logic's quartz.kmp-module convention, as their publications' artifact suffixes.
+TARGET_ARTIFACTS = {'jvm', 'android', 'iosarm64', 'iossimulatorarm64', 'macosarm64', 'linuxx64', 'js', 'wasm-js', 'metadata'}
+clashes = sorted(m for m in DEPS if m in TARGET_ARTIFACTS)
+for m in clashes:
+    print(f"module '{m}' would publish quartz-{m}, the umbrella's {m} target artifact: rename it")
 
 files = symidx.OUT
 verbose = '-v' in sys.argv
@@ -52,4 +60,4 @@ print()
 for (m, t, k), v in sorted(bad.items()):
     print(f"{m} -> {t}: {k}" + (("\n    " + "\n    ".join(sorted(v))) if verbose else f"  ({len(v)})"))
 print(f"\n{len(bad)} files with violations")
-sys.exit(1 if bad or drift else 0)
+sys.exit(1 if bad or drift or clashes else 0)

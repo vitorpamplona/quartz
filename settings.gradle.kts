@@ -43,7 +43,7 @@ listOf(
     "services",
     "git",
     "namecoin",
-    "android",
+    "androidsigner",
     "okhttp",
     "cashu",
     "concord",

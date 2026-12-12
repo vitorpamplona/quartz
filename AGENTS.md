@@ -35,7 +35,7 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     `openagents/` families; no OkHttp and no Android library), `store` (the event stores), `client` (`NostrClient`, relay pool,
     accessories), `server` (the relay engine), `services` (NIP-85 and other client+server
     services), `git` (NIP-34's git engine; its event classes stay in `nips`), `namecoin`
-    (NIP-05's ElectrumX and Namecoin Core transports, the only main code with cinterops), `android`
+    (NIP-05's ElectrumX and Namecoin Core transports, the only main code with cinterops), `androidsigner`
     (NIP-55's external-signer client, the only `androidx` dependency; Android-only, left out of
     the XCFramework), `okhttp` (the OkHttp transports of `nips`' interfaces: NIP-05's
     fetcher, NIP-03's calendar and explorer, NIP-BC's Esplora), and
