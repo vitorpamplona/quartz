@@ -48,6 +48,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.server.policies.PolicyResult
 import com.vitorpamplona.quartz.nip01Core.store.IEventStore
 import com.vitorpamplona.quartz.nip01Core.store.RawEvent
 import com.vitorpamplona.quartz.nip01Core.store.RejectionReason
+import com.vitorpamplona.quartz.nip70ProtectedEvts.isProtected
 import com.vitorpamplona.quartz.nip77Negentropy.NegCloseCmd
 import com.vitorpamplona.quartz.nip77Negentropy.NegMsgCmd
 import com.vitorpamplona.quartz.nip77Negentropy.NegOpenCmd
@@ -622,6 +623,13 @@ class RelaySession(
                 send(handled)
                 return
             }
+        }
+
+        // NIP-70: a protected event is published only by its author, so it needs the connection
+        // to have authenticated as that author, whatever the policy stack would allow.
+        if (cmd.event.isProtected() && cmd.event.pubKey !in authenticatedUsers) {
+            send(OkMessage.rejected(cmd.event.id, MachineReadablePrefix.AUTH_REQUIRED, "this event may only be published by its author"))
+            return
         }
 
         val result = policy.accept(cmd)

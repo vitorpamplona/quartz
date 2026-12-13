@@ -285,6 +285,10 @@ Policies control what clients can do. They validate commands and can rewrite fil
 val server = NostrServer(store) // Uses VerifyPolicy by default
 ```
 
+Whatever the policy, the engine rejects a protected event (NIP-70, tagged `["-"]`) unless the
+connection authenticated (NIP-42) as its author: `OK false` with `auth-required:`. A relay that
+never sends an AUTH challenge therefore rejects every protected event, which is NIP-70's default.
+
 **`EmptyPolicy`** — Accepts everything. Useful for testing.
 
 ```kotlin
