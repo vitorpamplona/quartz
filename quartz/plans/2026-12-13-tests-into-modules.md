@@ -1,6 +1,6 @@
 # Tests into their modules
 
-Status: in progress (2026-12-13), on `claude/ecstatic-johnson-dmufuh`. Follows
+Status: implemented, awaiting review (2026-12-13), on `claude/ecstatic-johnson-dmufuh`. Follows
 [2026-12-12-modular-artifacts.md](2026-12-12-modular-artifacts.md) and
 [2026-12-12-engines-out-of-nips.md](2026-12-12-engines-out-of-nips.md).
 
@@ -157,5 +157,30 @@ module outside its home's closure and `TEST_DEPS`, or when the two drift.
 
 ## Measurements
 
-To fill in after the move: test counts per target before and after, and the time of an
-incremental `jvmTest` after a one-line change in `quartz-buzz` and in `quartz-core`.
+Test cases per target, before (every test in the umbrella, at `88833cf`) and after. Every case
+that ran before still runs; the three new ones are core's `CoreAloneTest`. No failures either way.
+
+| Target | Before | After |
+| ------ | -----: | ----: |
+| JVM (`jvmTest`) | 8,295 | 8,298 |
+| Android host (`testAndroidHostTest`) | 6,842 | 6,845 |
+| Linux Native (`linuxX64Test`) | 6,839 | 6,842 |
+| JS (`jsNodeTest`) | 6,420 | 6,423 |
+| Wasm (`wasmJsNodeTest`) | not run | not run |
+
+Wasm's test runtime setup downloads yarn from `codeload.github.com`, which this container's
+network refuses; the Wasm test compiles pass with warnings as errors.
+
+An incremental `jvmTest` after a one-line change (a line added above `package`, so every class
+of the file changes) in a 4-core cloud container, warm daemon and build cache, the tree
+otherwise built:
+
+| Change in | Before: tests run | Before: time | After: tests run | After: time |
+| --------- | ----------------: | -----------: | ---------------: | ----------: |
+| `quartz-buzz` (`buzz/ParseFailed.kt`) | 8,295 | 389 s | 1,315 | 23 s |
+| `quartz-core` (`utils/StringUtils.kt`) | 8,295 | 392 s | 8,298 | 236 s |
+
+A change in buzz used to recompile and rerun the whole suite, since every test was the
+umbrella's; now it reruns buzz's tests and the umbrella's 27. A change in core still reruns
+everything, as every module depends on it, but in 40% less time: the modules' test tasks run in
+parallel where the umbrella's one task ran alone.
