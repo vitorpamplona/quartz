@@ -31,7 +31,8 @@ import com.vitorpamplona.quartz.nip50Search.SearchFieldExtractor
  * The event kinds one part of Quartz (or an app) knows how to build, installed into
  * [KindRegistry]. Every Quartz module ships one ([CoreKindModule], [NipsKindModule], …), and the
  * registry finds them on its own: `ServiceLoader` on the JVM and Android, an eagerly initialized
- * hook on Native and the web. An app adds its own kinds with [KindRegistry.install].
+ * hook on Native and the web (on Kotlin/JS once the module's code loads: see [KindRegistry]). An
+ * app adds its own kinds with [KindRegistry.install].
  *
  * A kind has one owner, whose [create] builds its class. A kind other apps reuse (30078, 38000,
  * 30100 and others) can also be [claims]ed: a claimant's [claim] builds its class when the tags

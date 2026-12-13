@@ -46,6 +46,10 @@ import kotlin.reflect.KClass
  * the web). Depending on `quartz` brings every module, so every kind parses typed; depending on
  * `quartz-core` alone parses the core kinds typed and the rest as plain [Event]s.
  *
+ * On Kotlin/JS a module's code, and with it its hook, loads only once code that runs references
+ * the module. An app there that parses a module's kinds without using any of its classes installs
+ * it itself, `KindRegistry.install(BuzzKindModule())`; installing a module twice changes nothing.
+ *
  * Reads take no lock: they see an immutable snapshot that [install] replaces.
  */
 object KindRegistry {

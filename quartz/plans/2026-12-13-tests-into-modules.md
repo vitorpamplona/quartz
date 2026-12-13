@@ -46,36 +46,45 @@ counts as before the move.
 6. **Pinned** to the umbrella: the tests that sweep or snapshot every kind (the registry tests,
    `KindRegistryGoldenTest`, `IndexableContentGoldenTest`, `SearchableKindsTest`,
    `ContentFormatsTest`, `KindNamesCoverageTest`, `KindDispatchBenchmark`,
-   `EventFactoryJitSizeTest`) and the doc samples (`docs/`, which compile the docs against the
-   whole API).
+   `EventFactoryJitSizeTest`, `UnrecognizedShapeTest`), core's mechanisms checked against
+   several modules' kinds through the registry (`SubjectReferencesTest`,
+   `EventSearchMatcherTest`), the Kite readers pinned against Jackson with every kind typed, the
+   doc samples (`docs/`, which compile the docs against the whole API), and the iOS tests that
+   use the umbrella's test cinterop (below).
+7. A test that needs another module's kinds only at run time, through the registry, shows no
+   import of it: `RUNTIME_NEEDS` adds the module (`IndexableFieldVisitorTest` needs nips'). They
+   were found by running each module's tests alone: a core test that passed in the umbrella and
+   failed in core.
 
-Result before the move (1,354 files):
+Result (1,365 files: the 1,354 the first count saw, the root package's `TestResourceLoader`
+actuals and `RandomInstanceTest` it missed, and two web files added below):
 
-| Home | Test files | Test dependencies beyond its own |
-| ---- | ---------: | -------------------------------- |
-| nips | 409 | client, server, store, testing |
-| core | 203 | testing |
-| client | 167 | nips, server, testing |
-| buzz | 130 | testing |
-| experimental | 116 | testing |
-| concord | 64 | testing |
-| store | 63 | nips, testing |
-| server | 47 | nips, testing |
-| community | 35 | testing |
-| cashu | 29 | testing |
-| git | 19 | server, testing |
+| Home | Test files | Test dependencies beyond its own and `testing` |
+| ---- | ---------: | ---------------------------------------------- |
+| nips | 410 | client, server, store |
+| core | 196 | none (it runs alone) |
+| client | 167 | nips, server |
+| buzz | 130 | |
+| experimental | 118 | |
+| concord | 64 | |
+| store | 63 | nips |
+| server | 47 | nips |
+| community | 35 | |
+| cashu | 29 | |
+| umbrella (pinned) | 25 | |
+| git | 19 | server |
 | testing (fixtures) | 17 | |
-| umbrella (pinned) | 16 | |
 | contextvm | 15 | |
-| services | 13 | testing |
+| services | 13 | |
 | androidsigner | 10 | |
-| namecoin | 9 | |
+| namecoin | 5 | |
 | okhttp | 2 | client |
 
-The shared fixtures: `TestResourceLoader` (expect and its seven actuals), `SignerUtils`,
+The shared fixtures: `TestResourceLoader` (the expect and its actuals, the JVM's and Android's now
+one `jvmAndroid` actual), `SignerUtils`, the Kite tests' `Pin`,
 `SyntheticEvents`, the in-process relay (`TestRelay`, `TestRelayExtensions`, `InProcessRelays`,
 `RelayClientTest`, `SubscriptionTesting`), `FakeRelayClient`, and the SQLite store's `BaseDBTest`
-and `AssertUtils`.
+and `AssertUtils`, and the `android.util.Log` stand-in the Android host tests log through.
 
 ## Resources
 
@@ -87,6 +96,33 @@ directories (the module's `src/commonTest/resources`, then the shared one), and
 `TestResourceLoader` tries each, on the JVM and Android after the classpath. The device tests'
 copies in `androidDeviceTest/resources` move with their tests.
 
+## What the move found
+
+Running each module's tests alone showed what the umbrella hid, since every test there ran with
+every module installed and loaded:
+
+- **Kinds reached only at run time.** Six core tests passed in the umbrella and failed in core:
+  they build `Event`s of other modules' kinds and let the registry type them, so no import shows
+  the need. `IndexableFieldVisitorTest` needs nips' kinds and moved there (`RUNTIME_NEEDS`).
+  `UnrecognizedShapeTest`, `SubjectReferencesTest` and `EventSearchMatcherTest` check core's
+  mechanisms against several modules' kinds, and the two Kite readers are pinned against Jackson
+  with outcomes that name each event's typed class: those five are pinned to the umbrella.
+- **Kotlin/JS loads a module only when running code references it**, and a module's
+  `@EagerInitialization` kind hook runs when it loads. The umbrella's JS registry sweeps saw
+  five of the ten `KindModule`s once its tests stopped referencing every module. It isn't a test
+  artifact: an app on the web that depends on `quartz` and parses Buzz events without touching a
+  Buzz class parses them as plain `Event`s, which `KindRegistry`'s KDoc said couldn't happen.
+  The KDoc now says what does happen and what an app calls (`KindRegistry.install(BuzzKindModule())`,
+  a no-op the second time); the umbrella's `jsTest` and `wasmJsTest` load every module before the
+  sweeps (`LoadEveryKindModule`). Making the web install modules without a reference needs an
+  entry point the app calls, which is new API: left for a decision.
+- **The corpus off the classpath.** Nine benchmarks and pinned tests opened the 72 MB corpus
+  with `getResourceAsStream`; they read it through `TestResourceLoader().openStream` now, which
+  also looks in `quartz/testing/resources`.
+- **Parallel native links.** Up to four modules link an optimized Linux test binary at once,
+  and LLVM runs inside the Gradle daemon, outside its heap: the first `linuxX64Test` ran a 16 GB
+  container out of memory. A build service in the convention lets one test binary link at a time.
+
 ## Build
 
 The convention plugin (`quartz.kmp-module`) gives every module what only the umbrella had:
@@ -95,9 +131,15 @@ The convention plugin (`quartz.kmp-module`) gives every module what only the umb
   `jvmAndroidTest`, secp256k1's JNI for the JVM and Android host tests;
 - test task settings: a 4 GB heap, `TEST_RESOURCES_ROOT`, and the benchmark and golden system
   properties (`-PstageBench`, `-PkindGoldenWrite`, …) passed to every module's `jvmTest`;
-- `withHostTest` and `withDeviceTest` for a module that has `src/androidHostTest` or
-  `src/androidDeviceTest`, and the `appleTestFixtures` cinterop for one that has
-  `src/nativeInterop/cinterop/appleTestFixtures.def` (namecoin's iOS tests).
+- `withHostTest` for a module with tests (it runs the common and nonWeb tests on the Android
+  variant, as the umbrella's host suite did) and `withDeviceTest` for one with
+  `src/androidDeviceTest`;
+- the `appleTestFixtures` cinterop for a module that has
+  `src/nativeInterop/cinterop/appleTestFixtures.def`. Only the umbrella does: the cinterop reads
+  Network and Security headers, which a Linux host doesn't have, so in a module with main code
+  it would stop that module's iOS klibs from cross-compiling on Linux. The four namecoin iOS
+  tests that use it (the loopback ElectrumX fixture, the Security identity) stay in the
+  umbrella.
 
 A module's test-only dependencies go in its own `build.gradle.kts`, in the source set that needs
 them; `modules.py`'s `TEST_DEPS` lists the same, and `check.py` fails when a test reaches a

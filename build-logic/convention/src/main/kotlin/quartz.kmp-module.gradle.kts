@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
@@ -55,7 +56,9 @@ val hasTests = file("src").listFiles().orEmpty().any { it.isDirectory && it.name
 val hasDeviceTests = file("src/androidDeviceTest").isDirectory
 
 // iOS-only native test helpers (a loopback SOCKS5 server, Security fixtures): bound to the test
-// compilations of the module that has the definition, so none of it ships or becomes API.
+// compilations of the module that has the definition, so none of it ships or becomes API. Only the
+// umbrella has one: its Network and Security headers aren't on a Linux host, and a module with
+// main code that had it would stop cross-compiling its iOS klibs there.
 val appleTestFixtures = file("src/nativeInterop/cinterop/appleTestFixtures.def")
 
 /** `com.vitorpamplona.quartz` for the umbrella, `com.vitorpamplona.quartz.<module>` for the rest. */
@@ -284,6 +287,19 @@ kotlin {
                 debuggable = false
             }
         }
+}
+
+// One native test binary links at a time, across every module: an optimized Linux link runs LLVM
+// inside the Gradle daemon, outside its heap, and four at once ran a 16 GB machine out of memory.
+abstract class NativeTestLinks : BuildService<BuildServiceParameters.None>
+
+val nativeTestLinks =
+    gradle.sharedServices.registerIfAbsent("quartzNativeTestLinks", NativeTestLinks::class) {
+        maxParallelUsages.set(1)
+    }
+
+tasks.withType<KotlinNativeLink>().configureEach {
+    if (binary is TestExecutable) usesService(nativeTestLinks)
 }
 
 // Test data: the module's own src/commonTest/resources, then quartz/testing/resources, the files

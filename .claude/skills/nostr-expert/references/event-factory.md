@@ -14,8 +14,12 @@ The registry is built from one `KindModule` per Quartz module that has kinds
 its artifact is on the classpath: `ServiceLoader` on the JVM and Android (the module's
 `jvmAndroid/resources/META-INF/services/com.vitorpamplona.quartz.kinds.KindModule` lists the
 class), an `@EagerInitialization` hook elsewhere (`<Name>KindModuleHook.{js,wasmJs,native}.kt`).
-A kind whose module isn't installed parses as a plain `Event`. An app adds its own module with
-`KindRegistry.install`.
+On Kotlin/JS the hook runs only once the module's code loads, which takes code that references
+the module: an app that parses its kinds without using its classes calls
+`KindRegistry.install(BuzzKindModule())` (a second install is a no-op), and the umbrella's
+`quartz/src/jsTest/kotlin/com/vitorpamplona/quartz/kinds/LoadEveryKindModule.js.kt` loads every
+module for its sweeps. A kind whose module isn't installed parses as a plain `Event`. An app adds
+its own module with `KindRegistry.install`.
 
 What a `KindModule` answers:
 

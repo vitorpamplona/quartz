@@ -46,8 +46,9 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
   - Each module with kinds has a `kinds/<Name>KindModule.kt` (`nips` has three: its own,
     Marmot's and OpenAgents'): what `EventFactory`, `KindNames`, `ContentFormats`, NIP-50 search
     and `SubjectReferences` know of its kinds, installed through
-    `KindRegistry` (ServiceLoader on the JVM, `@EagerInitialization` elsewhere). A module never
-    reaches into another's kinds; core asks the registry.
+    `KindRegistry` (ServiceLoader on the JVM, `@EagerInitialization` elsewhere; on Kotlin/JS only
+    once code that runs references the module). A module never reaches into another's kinds; core
+    asks the registry.
   - A declaration another module (or another module's tests) needs but users shouldn't call is
     `public` with `@InternalQuartzApi` (an opt-in error outside Quartz, left out of the ABI
     dumps), never a widened `internal`.

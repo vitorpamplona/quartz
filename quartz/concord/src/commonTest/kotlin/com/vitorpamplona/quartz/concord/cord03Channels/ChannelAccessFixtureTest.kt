@@ -123,7 +123,7 @@ class ChannelAccessFixtureTest {
             val cert = delivery.certs.getValue(member)
             assertEquals(f.actor("writer_cert"), cert)
             assertTrue(ConcordWritersLedger.verifyCertificate(f.id, general.hexToByteArray(), writerEpoch, member, live.certifier!!, cert))
-            assertFalse(ConcordWritersLedger.verifyCertificate(f.id, general.hexToByteArray(), writerEpoch, "ab".repeat(32), live.certifier!!, cert))
+            assertFalse(ConcordWritersLedger.verifyCertificate(f.id, general.hexToByteArray(), writerEpoch, "ab".repeat(32), live.certifier, cert))
         }
 
     @Test

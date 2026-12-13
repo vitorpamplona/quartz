@@ -42,6 +42,7 @@ import platform.posix.memcpy
 actual class TestResourceLoader {
     actual fun loadDecompressString(file: String): String = GZip.decompress(loadFileData(file))
 
+    @OptIn(ExperimentalForeignApi::class)
     actual fun loadString(file: String): String = NSString.stringWithContentsOfFile(path(file), encoding = NSUTF8StringEncoding, error = null) as String
 
     @OptIn(ExperimentalForeignApi::class)

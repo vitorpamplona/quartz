@@ -69,7 +69,10 @@ def inner(rel):
 
 
 tests = sorted(r for r in files if is_test(r))
-pinned = {t for t in tests if any(inner(t).startswith(p) for p in PINNED)}
+# The iOS test cinterop (appleTestFixtures: Network and Security headers) stays the umbrella's:
+# in a module with main code it would stop that module's iOS klibs from cross-compiling on Linux.
+APPLE_TEST_FIXTURES = 'com.vitorpamplona.quartz.testfixtures'
+pinned = {t for t in tests if any(inner(t).startswith(p) for p in PINNED) or APPLE_TEST_FIXTURES in open(os.path.join(REPO, t)).read()}
 
 # need(t): the modules of the main files t reaches, through test files too. A fixpoint, since test
 # files reference each other in cycles (expect/actual, helpers that call back).
@@ -129,6 +132,15 @@ for t in tests:
     else:
         home[t] = lowest(need[t]) or next((m for m in TEST_DEP_ORDER if m in need[t] and can_host(m, need[t])), UMBRELLA)
 
+# A test that uses a pinned file is pinned too.
+changed = True
+while changed:
+    changed = False
+    for t in tests:
+        if home[t] != UMBRELLA and any(is_test(r) and home[r] == UMBRELLA and r in pinned for r in files[t]['refs']):
+            home[t] = UMBRELLA
+            changed = True
+
 # A helper (a test file other tests use) goes with its users when they all have one home that can
 # host it: AppleTestIdentity is namecoin's, whatever its package says.
 users = collections.defaultdict(set)
@@ -143,18 +155,9 @@ while changed:
         homes = {home[u] for u in users[r] if u != r}
         if r not in pinned and len(homes) == 1:
             (h,) = homes
-            if h != home[r] and h != UMBRELLA and can_host(h, need[r]):
+            if h != home[r] and (h == UMBRELLA or can_host(h, need[r])):
                 home[r] = h
                 changed = True
-
-# A test that uses a pinned file is pinned too.
-changed = True
-while changed:
-    changed = False
-    for t in tests:
-        if home[t] != UMBRELLA and any(is_test(r) and home[r] == UMBRELLA and r in pinned for r in files[t]['refs']):
-            home[t] = UMBRELLA
-            changed = True
 
 # Shared fixtures: test files whose users have other homes than theirs.
 shared = set()
