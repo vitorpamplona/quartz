@@ -14,5 +14,14 @@ kotlin {
                 implementation(libs.androidx.compose.runtime.annotation)
             }
         }
+
+        commonTest {
+            dependencies {
+                // Tests only: NIP-29, NIP-46 and the other relay-backed tests run against the in-process server.
+                implementation(project(":quartz:store"))
+                implementation(project(":quartz:client"))
+                implementation(project(":quartz:server"))
+            }
+        }
     }
 }

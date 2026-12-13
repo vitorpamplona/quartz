@@ -217,7 +217,7 @@ the kind's name is not this event's. Then:
 
 ## Tests
 
-In `quartz/src/commonTest/…/<package>/`: parse real events from relays (cut long tag lists, say
+In `quartz/<module>/src/commonTest/…/<package>/` (the module the kind is in): parse real events from relays (cut long tag lists, say
 where and when they came from), one per shape and one per other app's shape on a shared kind; read
 every accessor; check `linkedXxx()` and the hints, including a `nostr:` URI in the text; sign each
 `build()` and assert it parses back as its class; check `SearchFieldExtractor.extract` when the kind

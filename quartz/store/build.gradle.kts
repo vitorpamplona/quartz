@@ -26,5 +26,12 @@ kotlin {
                 implementation(libs.androidx.sqlite.bundled)
             }
         }
+
+        commonTest {
+            dependencies {
+                // Tests only: the store's tests write and query NIPs' kinds.
+                implementation(project(":quartz:nips"))
+            }
+        }
     }
 }

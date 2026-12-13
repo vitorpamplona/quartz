@@ -23,5 +23,13 @@ kotlin {
                 implementation(libs.okhttpCoroutines)
             }
         }
+
+        commonTest {
+            dependencies {
+                // Tests only: the relay round trips run against the in-process server and publish NIPs' kinds.
+                implementation(project(":quartz:nips"))
+                implementation(project(":quartz:server"))
+            }
+        }
     }
 }

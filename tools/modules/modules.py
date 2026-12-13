@@ -1,5 +1,6 @@
 """Planned module graph (DEPS) and the rule table that assigns each source file to a module (RULES, most specific prefix wins)."""
 # Module DAG and assignment rules. A rule is a path prefix under com/vitorpamplona/quartz/ (package dirs, or a file).
+import re
 DEPS = {
   'core':   [],
   'nips':   ['core'],
@@ -17,6 +18,20 @@ DEPS = {
   'contextvm':['core','nips','store','client'],
   'community':['core','nips','store','client','cashu'],
   'experimental':['core','nips','client','store','server','services','cashu','concord','buzz','contextvm','community'],
+}
+# The tests' shared fixtures (quartz/testing): main code, not published; every module's tests may use
+# it. Its dependencies must have no KindModule, so it installs no kinds in a module's tests.
+FIXTURES = 'testing'
+FIXTURE_DEPS = ['core','store','client','server']
+# What a module's tests reach beyond its own closure (its build.gradle.kts's commonTest block),
+# besides the fixtures. Core takes none: its tests run with only CoreKindModule installed.
+TEST_DEPS = {
+  'client': ['nips','server'],
+  'git':    ['server'],
+  'nips':   ['store','client','server'],
+  'okhttp': ['client'],
+  'server': ['nips'],
+  'store':  ['nips'],
 }
 CORE_PKGS = """nip01Core/core nip01Core/crypto nip01Core/diff nip01Core/hints nip01Core/kite nip01Core/kotlinSerialization
 nip01Core/metadata nip01Core/signers nip01Core/tags nip01Core/relay/commands nip01Core/relay/filters nip01Core/relay/normalizer
@@ -46,6 +61,8 @@ RULES += [
   ('nipBEBle/','client'), ('nipFERelayOverHttp/','client'), ('nipFERelayOverHttp/HttpRelayHandler.kt','server'),
   ('nip34Git/git/','git'), ('nip34Git/merge/','git'),
   ('nip55AndroidSigner/','androidsigner'),
+  ('nip05DnsIdentifiers/namecoin/ElectrumXClient.kt','namecoin'), ('nip05DnsIdentifiers/namecoin/NamecoinCoreRpcClient.kt','namecoin'),
+  ('nip05DnsIdentifiers/namecoin/NetworkElectrumXConnectionFactory.kt','namecoin'), ('nip05DnsIdentifiers/namecoin/AppleCertificateSupport.kt','namecoin'),
   ('nip03Timestamp/okhttp/','okhttp'), ('nip05DnsIdentifiers/OkHttpNip05Fetcher.kt','okhttp'),
   ('nipBCOnchainZaps/chain/EsploraBackend.kt','okhttp'), ('nipBCOnchainZaps/chain/OkHttpEsploraTransport.kt','okhttp'),
   ('nip11RelayInfo/Nip11RelayInformationBuilder.kt','server'),
@@ -80,20 +97,28 @@ RULES += [
   ('utils/okhttp/','client'), ('utils/okhttp/NonPublicAddressException.kt','core'), ('nip11RelayInfo/OkHttpNip11Fetcher.kt','client'),
   ('','nips'),
 ]
-def module_of(rel):
-    # Where the file lives decides, once it has moved into quartz/<module>/src; RULES place the
-    # files still in quartz/src (the split's input, and the umbrella's tests).
-    parts=rel.split('/')
-    if len(parts)>3 and parts[0]=='quartz' and parts[2]=='src' and parts[1] in DEPS: return parts[1]
-    path=rel.split('/kotlin/com/vitorpamplona/quartz/',1)[1]
+def rule_of(path):
+    # The module RULES name for a path under com/vitorpamplona/quartz/: the most specific prefix.
     best=None
     for pre,m in RULES:
         if path.startswith(pre) and (best is None or len(pre)>len(best[0])): best=(pre,m)
     return best[1]
+def module_of(rel):
+    # Where the file lives decides, once it has moved into quartz/<module>/src; RULES place the
+    # files still in quartz/src (the split's input, and the umbrella's tests).
+    parts=rel.split('/')
+    if len(parts)>3 and parts[0]=='quartz' and parts[2]=='src' and (parts[1] in DEPS or parts[1]==FIXTURES): return parts[1]
+    return rule_of(re.split(r'/(?:kotlin|java)/com/vitorpamplona/quartz/',rel,maxsplit=1)[1])
 def closure(m):
     s={m}; st=[m]
     while st:
         x=st.pop()
-        for d in DEPS[x]:
+        for d in (FIXTURE_DEPS if x==FIXTURES else DEPS[x]):
             if d not in s: s.add(d); st.append(d)
+    return s
+def test_closure(m):
+    # What m's tests may reach: m's closure and its TEST_DEPS' (the fixtures come on top, checked
+    # through what they need themselves).
+    s=closure(m)
+    for d in TEST_DEPS.get(m,[]): s|=closure(d)
     return s

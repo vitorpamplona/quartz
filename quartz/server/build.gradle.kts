@@ -13,5 +13,12 @@ kotlin {
                 api(project(":quartz:store"))
             }
         }
+
+        commonTest {
+            dependencies {
+                // Tests only: the relay engine's tests store and serve NIPs' kinds.
+                implementation(project(":quartz:nips"))
+            }
+        }
     }
 }

@@ -72,7 +72,7 @@ three that silently lose events when missed (two here, one in Amethyst):
 
 Then, if relevant: make it `SearchableEvent` (see `event-class-anatomy.md` › Searchable or
 not), add it to the subscription filter that should fetch it, and add a test in
-`quartz/src/commonTest/...`. Regenerate `nip-catalog.md` with `scripts/nip-catalog.py`.
+the kind's module, `quartz/<module>/src/commonTest/...`. Regenerate `nip-catalog.md` with `scripts/nip-catalog.py`.
 
 `NipsKindModule.kt` is one large file most new kinds edit — expect merge conflicts and keep both
 sides.

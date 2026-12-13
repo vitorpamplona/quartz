@@ -21,5 +21,12 @@ kotlin {
                 implementation(libs.okhttpCoroutines)
             }
         }
+
+        commonTest {
+            dependencies {
+                // Tests only: the NIP-05 fetcher's test reads through the client's OkHttp guard.
+                implementation(project(":quartz:client"))
+            }
+        }
     }
 }

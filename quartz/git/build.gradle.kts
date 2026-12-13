@@ -25,5 +25,12 @@ kotlin {
                 implementation(libs.okhttpCoroutines)
             }
         }
+
+        commonTest {
+            dependencies {
+                // Tests only: the GRASP push tests run against the in-process server.
+                implementation(project(":quartz:server"))
+            }
+        }
     }
 }

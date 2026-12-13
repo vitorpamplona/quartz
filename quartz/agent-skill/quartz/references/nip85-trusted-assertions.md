@@ -138,4 +138,4 @@ the relay dropped, the tail of a second denser than the relay's page.
   `TrustProviderListEvent` extends the addressable base, so a stray `d` tag shows in `dTag()`.
 
 Fixtures: `ServiceParser.kt` (a real 10040 pointing at Brainstorm) and `AssertionEventTest.kt`
-in [the tests](https://github.com/vitorpamplona/quartz/tree/main/quartz/src/commonTest/kotlin/com/vitorpamplona/quartz/experimental/nip85TrustedAssertions).
+in [the tests](https://github.com/vitorpamplona/quartz/tree/main/quartz/experimental/src/commonTest/kotlin/com/vitorpamplona/quartz/experimental/nip85TrustedAssertions).

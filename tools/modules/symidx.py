@@ -11,8 +11,8 @@ for root in sorted(glob.glob(os.path.join(REPO,'quartz','src'))+glob.glob(os.pat
         if not f.endswith('.kt'): continue
         p=os.path.join(dp,f); src=open(p).read()
         m=re.search(r'^package\s+(\S+)',src,re.M)
-        if not m or not m.group(1).startswith(P): continue
-        pkg=m.group(1)[len(P):]
+        if not m or not (m.group(1)+'.').startswith(P): continue
+        pkg=m.group(1)[len(P):]  # '' for the root package
         rel=os.path.relpath(p,REPO)
         # only top-level decls: lines starting at col 0
         names=set()
@@ -23,7 +23,7 @@ for root in sorted(glob.glob(os.path.join(REPO,'quartz','src'))+glob.glob(os.pat
         files[rel]={'pkg':pkg,'ss':rel.split('/src/',1)[1].split('/')[0],'names':sorted(names),'lines':src.count('\n')}
 idx=collections.defaultdict(list)
 for rel,f in files.items():
-    for n in f['names']: idx[f['pkg']+'.'+n].append(rel)
+    for n in f['names']: idx[(f['pkg']+'.' if f['pkg'] else '')+n].append(rel)
 known=set(f['pkg'] for f in files.values())
 bypkg=collections.defaultdict(list)
 for rel,f in files.items(): bypkg[f['pkg']].append(rel)

@@ -194,7 +194,7 @@ jobs:
         if: failure() && steps.state.outputs.tagged == 'false'
         with:
           name: Quartz iOS Test Reports
-          path: quartz/build/reports
+          path: quartz/**/build/reports
           overwrite: true
 
       # The three optimized links (iosArm64, iosSimulatorArm64, macosArm64) and xcodebuild

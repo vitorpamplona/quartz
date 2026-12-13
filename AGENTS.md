@@ -48,17 +48,31 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     and `SubjectReferences` know of its kinds, installed through
     `KindRegistry` (ServiceLoader on the JVM, `@EagerInitialization` elsewhere). A module never
     reaches into another's kinds; core asks the registry.
-  - A declaration another module (or the umbrella's tests) needs but users shouldn't call is
+  - A declaration another module (or another module's tests) needs but users shouldn't call is
     `public` with `@InternalQuartzApi` (an opt-in error outside Quartz, left out of the ABI
     dumps), never a widened `internal`.
   - `build-logic/`: the `quartz.kmp-module` convention plugin every module applies (targets, the
     source-set tree below, compiler flags, ABI validation, publishing).
 - `quartz/`: the umbrella, `com.vitorpamplona.quartz:quartz`. No main code: it depends on every
-  module (`api`), builds the `QuartzKit` XCFramework, and holds the whole test suite
-  (`quartz/src/<x>Test/`), so `:quartz:jvmTest` still runs everything. `quartz/core` has
-  `CoreAloneTest`, which runs with no other module installed.
-  - Source sets (every module has the same tree, from the convention plugin; tests mirror it in
-    the umbrella): `commonMain`, with two branches that meet in `nativeMain`:
+  module (`api`) and builds the `QuartzKit` XCFramework. Its tests (`quartz/src/<x>Test/`) are
+  the ones that need every module installed: the kind registry's sweeps and goldens
+  (`KindRegistryGoldenTest`, `SearchableKindsTest`, …) and the docs' samples.
+- Tests live with the module they test, in `quartz/<module>/src/<x>Test/`, and run in its test
+  tasks (`./gradlew jvmTest` still runs every one). `tools/modules/test_homes.py` names a test's
+  module: its subject's (`FooTest.kt` tests `Foo.kt`), with test-only dependencies on modules
+  that don't depend on it (`modules.py` › `TEST_DEPS`, each module's `commonTest` block); `core`'s
+  tests take none and run with only `CoreKindModule` installed (`CoreAloneTest`). `check.py`
+  fails on a test outside its module. The plan: `quartz/plans/2026-12-13-tests-into-modules.md`.
+- `quartz/testing/`: the fixtures several modules' tests share, as main code every module's tests
+  depend on, never published (`quartz.publish=false`): `TestResourceLoader`, the in-process test
+  relay (`TestRelay`, `InProcessRelays`, `RelayClientTest`, `SyntheticEvents`, `preload`,
+  `collectUntilEose`), `FakeRelayClient`, the SQLite store's `BaseDBTest`. Relay-client tests run
+  against the test relay, with no socket and no network; tests that need a real socket relay
+  (Ktor) live in Amethyst's `geode` module. It depends on `core`, `store`, `client` and `server`
+  only, which have no `KindModule`. A resource goes in its module's `src/<x>Test/resources`; one
+  several modules read goes in `quartz/testing/resources/` (`TEST_RESOURCES_ROOT` lists both).
+  - Source sets (every module has the same tree, from the convention plugin, and its tests
+    mirror it): `commonMain`, with two branches that meet in `nativeMain`:
     - `nonWebMain` (every target but `js` and `wasmJs`: secp256k1-kmp and the SQLite store,
       `nip01Core/store/sqlite/`, which have no web build) above `jvmAndroid` (OkHttp; shared by
       `jvmMain` and `androidMain`) and `nativeMain`;
@@ -88,10 +102,6 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     changes; `DocSnippetsTest` compiles the code in both, so add a block's code to its sample file.
   - `quartz/plans/`: design docs, `YYYY-MM-DD-<slug>.md`, each with a row in `plans/README.md`
     (the agent-config check enforces it); finished ones go to `plans/archive/`, row and all.
-- `quartz/src/jvmAndroidTest/kotlin/com/vitorpamplona/quartz/testing/`: the in-process test
-  relay (`TestRelay`, `InProcessRelays`, `RelayClientTest`, `SyntheticEvents`, `preload`,
-  `collectUntilEose`). Relay-client tests run against it, with no socket and no network.
-  Tests that need a real socket relay (Ktor) live in Amethyst's `geode` module.
 - `gradle/kmp-purity.gradle.kts`: the `verifyKmpPurity` task (JVM-only APIs in Apple-targeted
   source sets). Amethyst keeps the same file for `commons`/`commonsUI`: change both.
 
@@ -162,29 +172,33 @@ it before stating it: write the failing case first, watch it fail, then explain.
 
 ## Build and test
 
-Unqualified task names run in every module; `:quartz:<task>` is the umbrella (the tests),
-`:quartz:core:<task>` one module.
+Unqualified task names run in every module; `:quartz:<task>` is the umbrella,
+`:quartz:core:<task>` one module (its tests too).
 
 ```bash
 ./gradlew installGitHook                        # git config core.hooksPath git-hooks: pre-commit (spotless), pre-push (checks + tests)
 ./gradlew spotlessApply
-./gradlew jvmTest                               # the suite (:quartz) and core alone (:quartz:core); also `./gradlew test`
-./gradlew :quartz:jvmTest --tests "com.vitorpamplona.quartz.nip52Calendar.*"
+./gradlew jvmTest                               # every module's tests; also `./gradlew test`
+./gradlew :quartz:nips:jvmTest --tests "com.vitorpamplona.quartz.nip52Calendar.*"
 ./gradlew verifyKmpPurity compileCommonMainKotlinMetadata compileAppleMainKotlinMetadata
 ./gradlew checkKotlinAbi                        # public API vs quartz/<module>/api/; updateKotlinAbi rewrites the dumps
 ./gradlew :quartz:nips:compileKotlinJvm         # one module
-python3 tools/modules/check.py                  # no file reaches a module its module doesn't depend on
-./gradlew :quartz:linuxX64Test                  # the whole suite on Linux Native (slow)
-./gradlew :quartz:jsNodeTest :quartz:wasmJsNodeTest   # the suite on Node, minus the SQLite store's tests
-./gradlew :quartz:iosSimulatorArm64Test         # macOS only
+python3 tools/modules/check.py                  # no file reaches a module its module doesn't depend on; every test is in its module
+python3 tools/modules/test_homes.py --files     # the module each test belongs in
+./gradlew linuxX64Test                          # the whole suite on Linux Native (slow)
+./gradlew jsNodeTest wasmJsNodeTest             # the suite on Node, minus the SQLite store's tests
+./gradlew iosSimulatorArm64Test                 # macOS only
 ```
 
 A new file goes in the lowest module whose dependencies cover what it imports; `check.py`
-says which module each import needs. A kind goes in its module's `KindModule` (and the module's
-`META-INF/services` file lists that class).
+says which module each import needs. A new test goes in the module of the code it tests
+(`test_homes.py --files` and `check.py` say where). A kind goes in its module's `KindModule`
+(and the module's `META-INF/services` file lists that class).
 
-`:quartz:testAndroidHostTest` (~5.8k tests, its own `androidHostTest` source set) is not run by
-`test`, the pre-push hook or CI. Run it explicitly when touching relay-server or store code.
+`testAndroidHostTest` (~6.8k tests: every module's common, nonWeb and `androidHostTest` tests on
+the Android variant) is not run by `test`, the pre-push hook or CI. Run it explicitly when
+touching relay-server or store code (`:quartz:server:testAndroidHostTest`,
+`:quartz:store:testAndroidHostTest`).
 
 Before pushing, the pre-push hook runs `spotlessCheck`, `verifyKmpPurity`, the common and Apple
 metadata compiles, `compileAndroidHostTest` (it holds the Android README samples), `checkKotlinAbi`

@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.kinds
 
+import com.vitorpamplona.quartz.TestResourceLoader
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.utils.EventFactory
@@ -59,7 +60,7 @@ class KindDispatchBenchmark {
     @Test
     fun dispatch() {
         if (System.getProperty("kindBench") == null) return
-        val stream = javaClass.classLoader?.getResourceAsStream(CORPUS) ?: throw IllegalStateException("corpus $CORPUS missing")
+        val stream = TestResourceLoader().openStream(CORPUS) ?: throw IllegalStateException("corpus $CORPUS missing")
         val events: List<Event> = GZIPInputStream(stream).use { OptimizedJsonMapper.fromJsonToEventList(it.readBytes().toString(Charsets.UTF_8)) }.take(20_000)
         val json = events.map { it.toJson() }
         val kinds = KindNames.names.keys.toIntArray()

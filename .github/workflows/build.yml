@@ -162,7 +162,7 @@ jobs:
         if: failure()
         with:
           name: Quartz JVM Test Reports
-          path: quartz/build/reports/tests
+          path: quartz/**/build/reports/tests
 
   # Runs the whole suite on a Linux Native frontend, which also catches a commonMain or
   # commonTest source reaching for a JVM-only API on a target that, unlike Apple, has no
@@ -211,7 +211,7 @@ jobs:
         if: failure()
         with:
           name: Quartz Linux Native Test Reports
-          path: quartz/build/reports
+          path: quartz/**/build/reports
 
   # Runs the whole suite on Node for both web targets, js and wasmJs. Their commonMain
   # differs from every other target's: no threads that can block, no SQLite store
@@ -253,12 +253,12 @@ jobs:
         if: failure()
         with:
           name: Quartz Web Test Reports
-          path: quartz/build/reports
+          path: quartz/**/build/reports
 
   # Apple test binaries link and run only on macOS. macos-latest is 3 M1 cores and 7 GB of
   # RAM, 5 to 10x slower than a laptop on Kotlin/Native links, so the daemon heap is capped at
   # 4 GB (gradle.properties asks for 6) and the test binaries link unoptimized (see
-  # quartz/build.gradle.kts): an optimized iOS test link alone took 12 minutes here. A macOS
+  # build-logic's quartz.kmp-module convention): an optimized iOS test link alone took 12 minutes here. A macOS
   # runner can also take hours to start: the changes job says when this job is worth that wait.
   # When it is skipped, a required check on it still passes.
   test-apple:
@@ -332,4 +332,4 @@ jobs:
         if: failure()
         with:
           name: Quartz iOS Test Reports
-          path: quartz/build/reports
+          path: quartz/**/build/reports

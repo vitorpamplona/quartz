@@ -53,6 +53,9 @@ listOf(
     "experimental",
 ).forEach { include(":quartz:$it") }
 
+// The tests' shared fixtures: every module's tests depend on it; never published.
+include(":quartz:testing")
+
 // To change crypto-kmp alongside quartz, point Gradle at a local checkout and it builds that
 // checkout instead of the published artifact:
 //   ./gradlew -PcryptoKmpDir=../crypto-kmp :quartz:jvmTest

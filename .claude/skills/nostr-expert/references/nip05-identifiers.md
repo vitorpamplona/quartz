@@ -95,4 +95,4 @@ val ok: Boolean = nip05Client.verify(Nip05Id.parse("alice@domain.tld")!!, profil
 
 ## Tests
 
-`quartz/src/commonTest/…/nip05DnsIdentifiers/Nip05Test.kt` covers parsing, URL construction, case-normalization, CLINK offers, and the validation rejects (IP literals, malformed domains).
+`quartz/nips/src/commonTest/…/nip05DnsIdentifiers/Nip05Test.kt` covers parsing, URL construction, case-normalization, CLINK offers, and the validation rejects (IP literals, malformed domains).

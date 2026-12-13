@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip01Core.kite
 
+import com.vitorpamplona.quartz.TestResourceLoader
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.AuthMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.ClosedMessage
@@ -179,7 +180,7 @@ class KiteReaderFramePinnedTest {
 
     private fun capturedEvents(count: Int): List<String> {
         val out = ArrayList<String>(count)
-        val stream = javaClass.classLoader?.getResourceAsStream(CORPUS) ?: throw IllegalStateException("corpus $CORPUS missing")
+        val stream = TestResourceLoader().openStream(CORPUS) ?: throw IllegalStateException("corpus $CORPUS missing")
         GZIPInputStream(stream).bufferedReader().use { reader ->
             val buf = CharArray(1 shl 16)
             val sb = StringBuilder()

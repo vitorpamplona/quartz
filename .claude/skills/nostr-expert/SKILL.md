@@ -19,7 +19,7 @@ to its event classes and kinds.
    (zero-pad: `01.md`; hex ids as named: `B7.md`).
 2. `.claude/skills/nostr-expert/scripts/nip-lookup.sh NN` lists the package's files
    (`NN` decimal or two-char hex; a word does a text search across `nip*` packages).
-3. `grep -rln "NIP-NN\|nipNN" quartz/src/` for code outside the package.
+3. `grep -rln "NIP-NN\|nipNN" quartz/*/src/` for code outside the package.
 4. Keep what the NIP requires apart from what Quartz already does and from your advice.
 
 ## Building events

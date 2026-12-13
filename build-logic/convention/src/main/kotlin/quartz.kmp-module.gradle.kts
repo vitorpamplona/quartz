@@ -1,12 +1,20 @@
 import com.vanniktech.maven.publish.KotlinMultiplatform
+import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import com.vanniktech.maven.publish.SourcesJar
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
+import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
+import org.jetbrains.kotlin.konan.target.Family
 
 // What every Quartz module shares: the targets, the source-set tree, the compiler settings, the
 // ABI check and publishing. A module's own build script adds its dependencies and nothing else
-// it can avoid; `:quartz`, the umbrella, adds the tests and the XCFramework.
+// it can avoid; `:quartz`, the umbrella, adds the XCFramework and the tests that need every module.
+// Each module's tests are its own (`src/<x>Test/`), wired here the same way for all of them.
 //
 // The source-set tree (AGENTS.md › Layout): commonMain, with nonWebMain (every target but js and
 // wasmJs) above jvmAndroid and nativeMain, and nonJvmMain above nativeMain and linuxAndWebMain,
@@ -17,12 +25,18 @@ plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("com.android.kotlin.multiplatform.library")
     id("org.jetbrains.kotlin.plugin.serialization")
-    id("com.vanniktech.maven.publish")
 }
 
-// Releases also go to Nostr + Blossom: publishToNostr. The Magpie settings plugin
-// (settings.gradle.kts) puts it on the build's classpath, so it is applied by id.
-pluginManager.apply("com.vitorpamplona.magpie.publish")
+// `quartz.publish=false` in a module's gradle.properties keeps it out of every release:
+// quartz/testing, the tests' shared fixtures. It has no API to dump either.
+val published = findProperty("quartz.publish")?.toString() != "false"
+
+if (published) {
+    pluginManager.apply("com.vanniktech.maven.publish")
+    // Releases also go to Nostr + Blossom: publishToNostr. The Magpie settings plugin
+    // (settings.gradle.kts) puts it on the build's classpath, so it is applied by id.
+    pluginManager.apply("com.vitorpamplona.magpie.publish")
+}
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
@@ -33,6 +47,16 @@ fun version(alias: String) =
         .findVersion(alias)
         .get()
         .requiredVersion
+
+// A module's tests are its src/<x>Test/ folders. Android runs the common and nonWeb ones on the host
+// (androidHostTest) wherever a module has tests, as the umbrella's suite did, and the device tests
+// where a module has src/androidDeviceTest.
+val hasTests = file("src").listFiles().orEmpty().any { it.isDirectory && it.name.endsWith("Test") }
+val hasDeviceTests = file("src/androidDeviceTest").isDirectory
+
+// iOS-only native test helpers (a loopback SOCKS5 server, Security fixtures): bound to the test
+// compilations of the module that has the definition, so none of it ships or becomes API.
+val appleTestFixtures = file("src/nativeInterop/cinterop/appleTestFixtures.def")
 
 /** `com.vitorpamplona.quartz` for the umbrella, `com.vitorpamplona.quartz.<module>` for the rest. */
 val androidNamespace =
@@ -49,7 +73,7 @@ kotlin {
     // cordn-kmp): see AGENTS.md › Versioning. Linux builds the Apple klibs too, so every host
     // produces the same dump. The umbrella (:quartz) has no main code, so no API and no dump:
     // calling abiValidation is what turns it on, so the umbrella doesn't.
-    if (project.path != ":quartz") {
+    if (project.path != ":quartz" && published) {
         @OptIn(ExperimentalAbiValidation::class)
         abiValidation {
             // A host that can't build a target keeps that target's part of the committed dump.
@@ -81,6 +105,13 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_21)
         }
 
+        if (hasTests) withHostTest {}
+        if (hasDeviceTests) {
+            withDeviceTest {
+                instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+            }
+        }
+
         // A module's R8 rules travel with its AAR, so an app that shrinks keeps what the module
         // reads by reflection (its KindModule, which ServiceLoader instantiates).
         if (file("consumer-rules.pro").exists()) {
@@ -93,8 +124,13 @@ kotlin {
         }
     }
 
-    iosArm64()
-    iosSimulatorArm64()
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        if (appleTestFixtures.exists()) {
+            target.compilations.getByName("test").cinterops.create("appleTestFixtures") {
+                definitionFile.set(appleTestFixtures)
+            }
+        }
+    }
     macosArm64()
     linuxX64()
 
@@ -126,6 +162,8 @@ kotlin {
             dependencies {
                 implementation(lib("kotlin-test"))
                 implementation(lib("kotlinx-coroutines-test"))
+                // The fixtures the modules' tests share (TestResourceLoader, the in-process relay).
+                if (project.path != ":quartz:testing") implementation(project(":quartz:testing"))
             }
         }
 
@@ -190,13 +228,145 @@ kotlin {
         val linuxTest = create("linuxTest") { dependsOn(nativeTest) }
         getByName("linuxX64Main").dependsOn(linuxMain)
         getByName("linuxX64Test").dependsOn(linuxTest)
+
+        // What every module's tests run on, beside the module's own dependencies.
+        nonWebTest.dependencies {
+            // The SQLite store's bundled driver
+            implementation(lib("androidx-sqlite-bundled"))
+        }
+        jvmAndroidTest.dependencies {
+            implementation(lib("okhttp"))
+            implementation(lib("okhttpCoroutines"))
+        }
+        jvmTest {
+            dependencies {
+                implementation(lib("secp256k1-kmp-jni-jvm"))
+                implementation(lib("androidx-sqlite-bundled-jvm"))
+            }
+        }
+        if (hasTests) {
+            getByName("androidHostTest") {
+                dependsOn(nonWebTest)
+                dependencies {
+                    implementation(lib("kotlin-test"))
+                    implementation(lib("kotlinx-coroutines-test"))
+                    implementation(lib("secp256k1-kmp-jni-jvm"))
+                    implementation(lib("androidx-sqlite-bundled-jvm"))
+                }
+            }
+        }
+        if (hasDeviceTests) {
+            getByName("androidDeviceTest") {
+                dependencies {
+                    implementation(lib("okhttp"))
+                    implementation(lib("androidx-runner"))
+                    implementation(lib("androidx-core"))
+                    implementation(lib("androidx-junit"))
+                    implementation(lib("androidx-espresso-core"))
+                    implementation(lib("kotlin-test"))
+                    implementation(lib("kotlinx-coroutines-test"))
+                    implementation(lib("secp256k1-kmp-jni-android"))
+                }
+            }
+        }
     }
+
+    // An unoptimized Linux test binary runs ~20x slower code, which the vector and benchmark tests
+    // feel. The binary-level switch, not -opt, which conflicts with -g. The Apple test binaries stay
+    // unoptimized: an optimized link disables the dependency cache and took 12 minutes on the
+    // 3-core macOS runner.
+    targets
+        .withType<KotlinNativeTarget>()
+        .matching { it.konanTarget.family == Family.LINUX }
+        .configureEach {
+            binaries.withType<TestExecutable>().configureEach {
+                optimized = true
+                debuggable = false
+            }
+        }
+}
+
+// Test data: the module's own src/commonTest/resources, then quartz/testing/resources, the files
+// several modules' tests read (a plain folder, so no jar packs its 72 MB corpus).
+// TestResourceLoader (quartz/testing) tries each root in TEST_RESOURCES_ROOT, after the classpath
+// on the JVM and Android.
+val sharedTestResources = rootProject.file("quartz/testing/resources")
+val testResourceRoots = listOf(file("src/commonTest/resources"), sharedTestResources).joinToString(":") { it.path }
+
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "4g"
+    environment("TEST_RESOURCES_ROOT", testResourceRoots)
+    inputs
+        .files(fileTree(sharedTestResources))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("sharedTestResources")
+    // Opt-in gate for ProductionReceiverBenchmark (opens sockets to live relays).
+    // `-PprodRelayBench=1` reaches the daemon even when an env var would not survive daemon reuse.
+    (findProperty("prodRelayBench") as? String)?.let { environment("PROD_RELAY_BENCH", it) }
+    // Opt-in gate for StageThroughputBenchmark: `-PstageBench=1` runs every stage, any other value
+    // only the stages whose label contains it.
+    (findProperty("stageBench") as? String)?.let { systemProperty("stageBench", it) }
+    // Opt-in gate for GcPressureBenchmark: `-PgcBench=1`.
+    (findProperty("gcBench") as? String)?.let { systemProperty("gcBench", it) }
+    // Opt-in gate for KindDispatchBenchmark: `-PkindBench=1`.
+    (findProperty("kindBench") as? String)?.let { systemProperty("kindBench", it) }
+    // Re-records KindRegistryGoldenTest's file: `-PkindGoldenWrite=<absolute path>`.
+    (findProperty("kindGoldenWrite") as? String)?.let { systemProperty("kindGoldenWrite", it) }
+    // Benchmark sizes, forwarded to the test JVM.
+    listOf(
+        "negBenchN",
+        "followBenchScale",
+        "tagBenchScale",
+        "fsBenchScale",
+        "powBenchRounds",
+        "fanoutBenchSubs",
+        "fanoutBenchEvents",
+        "fanoutBenchSubsPerConn",
+    ).forEach { name -> System.getProperty(name)?.let { systemProperty(name, it) } }
+    // Opt-in JFR profiling of a benchmark run (-PnegProfile=/tmp/neg.jfr).
+    (findProperty("negProfile") as? String)?.let {
+        jvmArgs("-XX:+FlightRecorder", "-XX:StartFlightRecording=filename=$it,settings=profile,dumponexit=true")
+    }
+}
+
+tasks.withType<KotlinJsTest>().configureEach {
+    environment("TEST_RESOURCES_ROOT", testResourceRoots)
+}
+
+tasks.withType<KotlinNativeTest>().configureEach {
+    environment("TEST_RESOURCES_ROOT", testResourceRoots)
+    // The simulator passes a variable on to the test process only with this prefix.
+    environment("SIMCTL_CHILD_TEST_RESOURCES_ROOT", testResourceRoots)
+}
+
+// A non-standalone test run needs its simulator booted already. CI boots one itself; this boots the
+// test task's device (a name or a UDID) everywhere else, so a plain local `iosSimulatorArm64Test`
+// works. `simctl boot` fails on a device that is already booted, so only `bootstatus` decides.
+val bootIosTestSimulator =
+    tasks.register<Exec>("bootIosTestSimulator") {
+        group = "verification"
+        description = "Boots the simulator iosSimulatorArm64Test runs on, if it is not booted."
+        val device = tasks.named<KotlinNativeSimulatorTest>("iosSimulatorArm64Test").flatMap { it.device }
+        commandLine("sh", "-c", "xcrun simctl boot \"$1\" 2>/dev/null; xcrun simctl bootstatus \"$1\" -b", "sh")
+        argumentProviders.add(CommandLineArgumentProvider { listOf(device.get()) })
+    }
+
+tasks.named<KotlinNativeSimulatorTest>("iosSimulatorArm64Test") {
+    // Standalone simctl children cannot reach trustd (SecTrustEvaluateWithError fails with
+    // OSStatus -26276). Run in the simulator's normal launchd session for the TLS tests.
+    standalone.set(false)
+    // CI boots one simulator and passes its UDID so the test task cannot select another.
+    val testSimulator = providers.gradleProperty("quartz.ios.testSimulator")
+    if (testSimulator.isPresent) {
+        device.set(testSimulator)
+    }
+    dependsOn(bootIosTestSimulator)
 }
 
 // iOS purity gate: JVM-only APIs in source sets that compile for a non-JVM target. See the script.
 apply(from = rootProject.file("gradle/kmp-purity.gradle.kts"))
 
-mavenPublishing {
+if (published) extensions.configure<MavenPublishBaseExtension> {
     configure(KotlinMultiplatform(sourcesJar = SourcesJar.Sources()))
 
     // groupId and version come from the root gradle.properties (GROUP, VERSION_NAME, which CI

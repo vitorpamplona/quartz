@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip01Core.kite
 
+import com.vitorpamplona.quartz.TestResourceLoader
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.EventMessage
 import java.util.concurrent.atomic.AtomicInteger
@@ -101,8 +102,8 @@ class KiteReaderPinnedTest {
     /** Every top-level object of the capture's single-line JSON array, as the raw text. */
     private fun forEachCapturedEvent(action: (String) -> Unit) {
         val stream =
-            javaClass.classLoader?.getResourceAsStream(CORPUS)
-                ?: throw IllegalStateException("corpus $CORPUS missing from the test classpath")
+            TestResourceLoader().openStream(CORPUS)
+                ?: throw IllegalStateException("corpus $CORPUS missing from the test resources")
         GZIPInputStream(stream).bufferedReader().use { reader ->
             val buf = CharArray(1 shl 16)
             val sb = StringBuilder()
