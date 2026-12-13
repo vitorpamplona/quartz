@@ -53,8 +53,26 @@ fun TagArray.archivalRequestId(): String? = firstNotNullOfOrNull(ETag::parseId)
 /** Whether the event carries the NIP-70 `-` protection marker. */
 fun TagArray.isProtected(): Boolean = firstNotNullOfOrNull(ProtectedTag::parse) == true
 
-/** Every archived-identity pubkey listed as a bare `p` tag (used by the 13535 snapshot). */
+/** Every archived-identity pubkey listed as a `p` tag (used by the 13535 snapshot). */
 fun TagArray.archivedIdentities(): List<HexKey> = mapNotNull(PTag::parseKey)
+
+/**
+ * The replacement of each archived identity on a 13535 snapshot, `["p", <archived>, <replacement>]`
+ * (buzz `03b60a205`, NIP-IA "Archived Identities List"). A third value that is not 64 lowercase hex
+ * characters, or that names the archived key itself, is ignored: the identity is still archived, with
+ * no replacement. A relay that does not list replacements writes bare `p` tags, so this is empty.
+ */
+fun TagArray.archivedReplacements(): Map<HexKey, HexKey> {
+    var found: MutableMap<HexKey, HexKey>? = null
+    forEach { tag ->
+        if (tag.size > 2 && tag[0] == PTag.TAG_NAME && tag[2] != tag[1] && isLowerHexKey(tag[2]) && PTag.parseKey(tag) != null) {
+            (found ?: LinkedHashMap<HexKey, HexKey>().also { found = it }).put(tag[1], tag[2])
+        }
+    }
+    return found ?: emptyMap()
+}
+
+private fun isLowerHexKey(value: String): Boolean = value.length == 64 && value.all { it in '0'..'9' || it in 'a'..'f' }
 
 /**
  * Every pubkey a NIP-IA event names, in tag order: the `p` target, the `replaced-by` successor,

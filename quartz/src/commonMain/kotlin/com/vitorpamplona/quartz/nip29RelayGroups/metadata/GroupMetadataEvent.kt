@@ -110,7 +110,7 @@ class GroupMetadataEvent(
 
     /**
      * The Buzz channel type, carried as a `t` tag alongside the NIP-29 metadata:
-     * `stream` (linear chat, the default), `forum`, `dm`, or `workflow`. Ground truth:
+     * `stream` (linear chat, the default), `forum`, `dm`, `workflow`, `system` or `group`. Ground truth:
      * `ChannelType` in Buzz's `buzz-core/src/channel.rs`, emitted by the relay in
      * `side_effects.rs` as `["t", channel_type]`.
      *
@@ -132,6 +132,15 @@ class GroupMetadataEvent(
      * fail-closed ([buzzJoinRole]). An open channel whose joiners become guests is an announce channel.
      */
     fun buzzJoinRole(): String = tags.buzzJoinRole()
+
+    /**
+     * Buzz only: **admin-only adds** ([com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzAdminAddsTag]):
+     * only owners and admins add people, and nobody joins on their own. Always on for a group.
+     */
+    fun buzzAdminAdds(): Boolean = tags.buzzAdminAdds()
+
+    /** Buzz only: a **group**, a named list of people that takes no posts (`t` = `group`). */
+    fun isBuzzGroup(): Boolean = buzzChannelType() == BuzzChannelTypeTag.GROUP
 
     /** Buzz only: the channel's labels (NIP-CL), every `t` value but the channel type ([BuzzChannelLabels]). */
     fun buzzChannelLabels(): List<String> = BuzzChannelLabels.of(this)

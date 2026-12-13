@@ -22,7 +22,7 @@ package com.vitorpamplona.quartz.buzz.workspace
 
 /**
  * The one Buzz role ([BUZZ_ROLES]) a NIP-29 role list maps to, for a kind:9000's `role` tag: Buzz
- * refuses the whole put-user for any role outside owner/admin/member/guest/bot, and has no
+ * refuses the whole put-user for any role outside owner/admin/member/guest/bot/writer, and has no
  * moderator. The strongest role named wins; anything Buzz doesn't know (`moderator`) is a member.
  */
 fun buzzRoleFor(roles: List<String>): String {
@@ -31,6 +31,7 @@ fun buzzRoleFor(roles: List<String>): String {
         has(BUZZ_ROLE_OWNER) -> BUZZ_ROLE_OWNER
         has(BUZZ_ROLE_ADMIN) -> BUZZ_ROLE_ADMIN
         has(BUZZ_ROLE_BOT) -> BUZZ_ROLE_BOT
+        has(BUZZ_ROLE_WRITER) -> BUZZ_ROLE_WRITER
         has(BUZZ_ROLE_GUEST) -> BUZZ_ROLE_GUEST
         else -> BUZZ_ROLE_MEMBER
     }

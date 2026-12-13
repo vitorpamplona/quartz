@@ -37,7 +37,13 @@ class BuzzChannelTypeTag {
         const val DM = "dm"
         const val WORKFLOW = "workflow"
 
-        val TYPES = setOf(STREAM, FORUM, DM, WORKFLOW)
+        /** An access-control channel (NIP-CL), served only to reads that ask with `#t:["system"]`. */
+        const val SYSTEM = "system"
+
+        /** A named list of people that takes no posts (buzz `59af4a0e8`), read by id or `#t:["group"]`. */
+        const val GROUP = "group"
+
+        val TYPES = setOf(STREAM, FORUM, DM, WORKFLOW, SYSTEM, GROUP)
 
         fun parse(tag: Array<String>): String? {
             ensure(tag.has(1)) { return null }

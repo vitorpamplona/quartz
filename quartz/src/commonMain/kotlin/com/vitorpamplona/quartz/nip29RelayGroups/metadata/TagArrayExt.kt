@@ -22,11 +22,14 @@ package com.vitorpamplona.quartz.nip29RelayGroups.metadata
 
 import com.vitorpamplona.quartz.buzz.workspace.BUZZ_ROLE_GUEST
 import com.vitorpamplona.quartz.buzz.workspace.BUZZ_ROLE_MEMBER
+import com.vitorpamplona.quartz.buzz.workspace.BUZZ_ROLE_WRITER
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
+import com.vitorpamplona.quartz.nip01Core.core.fastAny
 import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
 import com.vitorpamplona.quartz.nip01Core.core.fastForEach
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzAdminAddsTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzChannelTypeTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzJoinRoleTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.SupportedKindsTag
@@ -45,15 +48,27 @@ fun TagArray.buzzJoinRole(): String {
 }
 
 /** Buzz only: the guests on a 39002, the `p` tags whose fourth value (the role) is [BUZZ_ROLE_GUEST]. */
-fun TagArray.buzzGuests(): Set<HexKey> {
-    var guests: MutableSet<HexKey>? = null
+fun TagArray.buzzGuests(): Set<HexKey> = buzzMembersWithRole(BUZZ_ROLE_GUEST)
+
+/**
+ * Buzz only: the write-only members on a 39002, the `p` tags whose fourth value is [BUZZ_ROLE_WRITER].
+ * Only members who can read the list see them; a writer never reads it.
+ */
+fun TagArray.buzzWriters(): Set<HexKey> = buzzMembersWithRole(BUZZ_ROLE_WRITER)
+
+/** Buzz only: the `p` keys of a 39002 whose fourth value (the role) is [role]. */
+fun TagArray.buzzMembersWithRole(role: String): Set<HexKey> {
+    var found: MutableSet<HexKey>? = null
     fastForEach { tag ->
-        if (tag.size > 3 && tag[0] == PTag.TAG_NAME && tag[3] == BUZZ_ROLE_GUEST) {
-            (guests ?: HashSet<HexKey>().also { guests = it }).add(tag[1])
+        if (tag.size > 3 && tag[0] == PTag.TAG_NAME && tag[3] == role) {
+            (found ?: HashSet<HexKey>().also { found = it }).add(tag[1])
         }
     }
-    return guests ?: emptySet()
+    return found ?: emptySet()
 }
+
+/** Buzz only: whether a 39000 carries the bare `admin_adds` flag ([BuzzAdminAddsTag]). */
+fun TagArray.buzzAdminAdds(): Boolean = fastAny(BuzzAdminAddsTag::isFlag)
 
 /** The first `supported_kinds` tag's kinds; null when there is none. */
 fun TagArray.supportedKinds() = fastFirstNotNullOfOrNull(SupportedKindsTag::parse)

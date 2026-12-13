@@ -1259,6 +1259,7 @@ public final class com/vitorpamplona/quartz/buzz/dm/TagArrayExtKt {
 }
 
 public final class com/vitorpamplona/quartz/buzz/dm/tags/DmHistoryTag {
+	public static final field AGENTS Ljava/lang/String;
 	public static final field ASK Ljava/lang/String;
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/dm/tags/DmHistoryTag$Companion;
 	public static final field INCLUDE Ljava/lang/String;
@@ -1756,6 +1757,7 @@ public final class com/vitorpamplona/quartz/buzz/iaIdentityArchival/ArchivedIden
 	public final fun isProtected ()Z
 	public fun linkedPubKeys ()Ljava/util/List;
 	public fun pubKeyHints ()Ljava/util/List;
+	public final fun replacements ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/iaIdentityArchival/ArchivedIdentitiesListEvent$Companion {
@@ -1796,6 +1798,7 @@ public final class com/vitorpamplona/quartz/buzz/iaIdentityArchival/TagArrayExtK
 	public static final fun archivalRequestId ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun archivalTarget ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun archivedIdentities ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun archivedReplacements ([[Ljava/lang/String;)Ljava/util/Map;
 	public static final fun isProtected ([[Ljava/lang/String;)Z
 }
 
@@ -2112,6 +2115,33 @@ public final class com/vitorpamplona/quartz/buzz/jobs/tags/StatusTag {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/links/BuzzOpenLink {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink$Companion;
+	public static final field MARKER Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannelId ()Ljava/lang/String;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getMessageId ()Ljava/lang/String;
+	public final fun getSecure ()Z
+	public final fun getThreadId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun relayUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/links/BuzzOpenLink$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;
 }
 
 public final class com/vitorpamplona/quartz/buzz/managedAgents/ManagedAgentContent {
@@ -4275,6 +4305,12 @@ public final class com/vitorpamplona/quartz/buzz/workflow/ApprovalGrantEvent$Com
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/workflow/ApprovalGrantEvent$Companion;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/buzz/workflow/BuzzApprovalToken {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/workflow/BuzzApprovalToken;
+	public final fun hash (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isToken (Ljava/lang/String;)Z
+}
+
 public final class com/vitorpamplona/quartz/buzz/workflow/TagArrayBuilderExtKt {
 	public static final fun workflowApprover (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun workflowChannel (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -4469,12 +4505,15 @@ public final class com/vitorpamplona/quartz/buzz/workspace/BuzzChannelLabels {
 public final class com/vitorpamplona/quartz/buzz/workspace/BuzzChannelMetadataKt {
 	public static final field BUZZ_CHANNEL_TYPE_DM Ljava/lang/String;
 	public static final field BUZZ_CHANNEL_TYPE_FORUM Ljava/lang/String;
+	public static final field BUZZ_CHANNEL_TYPE_GROUP Ljava/lang/String;
 	public static final field BUZZ_CHANNEL_TYPE_STREAM Ljava/lang/String;
+	public static final field BUZZ_CHANNEL_TYPE_SYSTEM Ljava/lang/String;
 	public static final field BUZZ_ROLE_ADMIN Ljava/lang/String;
 	public static final field BUZZ_ROLE_BOT Ljava/lang/String;
 	public static final field BUZZ_ROLE_GUEST Ljava/lang/String;
 	public static final field BUZZ_ROLE_MEMBER Ljava/lang/String;
 	public static final field BUZZ_ROLE_OWNER Ljava/lang/String;
+	public static final field BUZZ_ROLE_WRITER Ljava/lang/String;
 	public static final field BUZZ_VISIBILITY_OPEN Ljava/lang/String;
 	public static final field BUZZ_VISIBILITY_PRIVATE Ljava/lang/String;
 	public static final fun buzzParticipants (Lcom/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetadataEvent;)Ljava/util/List;
@@ -29626,6 +29665,7 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMembe
 	public static final field KIND I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun buzzGuests ()Ljava/util/Set;
+	public final fun buzzWriters ()Ljava/util/Set;
 	public final fun groupId ()Ljava/lang/String;
 	public fun linkedPubKeys ()Ljava/util/List;
 	public final fun memberCount ()I
@@ -29645,6 +29685,7 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetad
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun about ()Ljava/lang/String;
 	public final fun banner ()Ljava/lang/String;
+	public final fun buzzAdminAdds ()Z
 	public final fun buzzChannelLabels ()Ljava/util/List;
 	public final fun buzzChannelType ()Ljava/lang/String;
 	public final fun buzzJoinRole ()Ljava/lang/String;
@@ -29658,6 +29699,7 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetad
 	public fun indexableSeparator ()Ljava/lang/String;
 	public final fun isArchived ()Z
 	public final fun isBuzzDmChannel ()Z
+	public final fun isBuzzGroup ()Z
 	public final fun isClosed ()Z
 	public final fun isHidden ()Z
 	public final fun isPrivate ()Z
@@ -29744,9 +29786,12 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupRoles
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/TagArrayExtKt {
+	public static final fun buzzAdminAdds ([[Ljava/lang/String;)Z
 	public static final fun buzzChannelType ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun buzzGuests ([[Ljava/lang/String;)Ljava/util/Set;
 	public static final fun buzzJoinRole ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun buzzMembersWithRole ([[Ljava/lang/String;Ljava/lang/String;)Ljava/util/Set;
+	public static final fun buzzWriters ([[Ljava/lang/String;)Ljava/util/Set;
 	public static final fun supportedKinds ([[Ljava/lang/String;)Ljava/util/List;
 }
 
@@ -29888,6 +29933,7 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/moderation/GroupUpd
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/moderation/TagArrayBuilderExtKt {
+	public static final fun buzzAdminAdds (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Z)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun childGroups (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun groupId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun groupPins (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -29963,11 +30009,26 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/AddressPin$Com
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/AddressPin;
 }
 
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzAdminAddsTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzAdminAddsTag$Companion;
+	public static final field NIP11_EXTENSION Ljava/lang/String;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzAdminAddsTag$Companion {
+	public final fun assemble (Z)[Ljava/lang/String;
+	public final fun isFlag ([Ljava/lang/String;)Z
+	public final fun parseValue ([Ljava/lang/String;)Ljava/lang/Boolean;
+}
+
 public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzChannelTypeTag {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzChannelTypeTag$Companion;
 	public static final field DM Ljava/lang/String;
 	public static final field FORUM Ljava/lang/String;
+	public static final field GROUP Ljava/lang/String;
 	public static final field STREAM Ljava/lang/String;
+	public static final field SYSTEM Ljava/lang/String;
 	public static final field TAG_NAME Ljava/lang/String;
 	public static final field WORKFLOW Ljava/lang/String;
 	public fun <init> ()V

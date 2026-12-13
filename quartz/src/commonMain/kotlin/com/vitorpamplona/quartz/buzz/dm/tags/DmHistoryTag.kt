@@ -28,7 +28,10 @@ import com.vitorpamplona.quartz.utils.ensure
  * `97d5a46cc`, `handle_dm_add_member`): [INCLUDE] grows the DM in place and shows the newcomer its
  * earlier messages; [ASK] makes the relay refuse with `needs-choice: history` (BuzzDmRules.NEEDS_HISTORY_CHOICE)
  * so the client can ask the user first; no tag (what older clients send) adds no one in place: the
- * relay finds or creates the DM of the old people plus the newcomer.
+ * relay finds or creates the DM of the old people plus the newcomer. [AGENTS] (buzz `5e00da8bb`,
+ * advertised as `buzz-dm-agents` in NIP-11) adds agents to this very DM with its history, or changes
+ * nothing: the relay refuses the whole add with `invalid: only agents join this DM in place` when
+ * anyone it names is a person.
  */
 class DmHistoryTag {
     companion object {
@@ -36,6 +39,7 @@ class DmHistoryTag {
 
         const val INCLUDE = "include"
         const val ASK = "ask"
+        const val AGENTS = "agents"
 
         fun parse(tag: Array<String>): String? {
             ensure(tag.has(1)) { return null }

@@ -33,8 +33,9 @@ import com.vitorpamplona.quartz.utils.TimeUtils
 
 /**
  * A Buzz NIP-IA archived-identities list snapshot (`kind:13535`), **signed by the relay**
- * and replaceable by convention. Carries the NIP-70 `-` protection marker and one bare `p`
- * tag per currently-archived identity; `content` is empty. Republished by the relay after
+ * and replaceable by convention. Carries the NIP-70 `-` protection marker and one `p` tag per
+ * currently-archived identity, `["p", <archived>]` or, once a replacement is known (buzz
+ * `03b60a205`), `["p", <archived>, <replacement>]`; `content` is empty. Republished by the relay after
  * every archive/unarchive so the latest event is always the authoritative archived set.
  * Clients never publish this kind; [build] exists for fixtures/tests. Ground truth:
  * `buzz-relay/src/handlers/side_effects.rs::publish_nipia_archival_list`.
@@ -49,12 +50,16 @@ class ArchivedIdentitiesListEvent(
     sig: HexKey,
 ) : BaseReplaceableEvent(id, pubKey, createdAt, KIND, tags, content, sig),
     PubKeyHintProvider {
-    override fun pubKeyHints(): List<PubKeyHint> = tags.mapNotNull(PTag::parseAsHint)
+    // The third value of a 13535 `p` is the archived key's replacement (NIP-IA), never a relay hint.
+    override fun pubKeyHints(): List<PubKeyHint> = emptyList()
 
     override fun linkedPubKeys(): List<HexKey> = archivedIdentities()
 
-    /** Every archived-identity pubkey listed as a bare `p` tag. */
+    /** Every archived-identity pubkey listed as a `p` tag. */
     fun archivedIdentities() = tags.archivedIdentities()
+
+    /** Archived key → its replacement, for the entries that name one (`["p", <old>, <new>]`). */
+    fun replacements() = tags.archivedReplacements()
 
     /** Whether the NIP-70 `-` protection marker is present (it always should be). */
     fun isProtected() = tags.isProtected()
