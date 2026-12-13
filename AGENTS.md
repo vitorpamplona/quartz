@@ -30,7 +30,9 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
   Packages keep their names across modules (`nip01Core` spans core, client, store and server).
   The dependency graph (`tools/modules/modules.py` › `DEPS`, enforced by `tools/modules/check.py`):
   - `core`: events, tags, keys and signers, NIP-19/44, filters, relay commands and messages,
-    socket interfaces, the kind registry; depends on nothing in Quartz.
+    socket interfaces, the kind registry; depends on nothing in Quartz. It holds a NIP only if the
+    signers, the relay protocol or `store`, `client` and `server` use it; app kinds, kind 0 and
+    follow lists among them, are `nips`': `quartz/plans/2026-12-13-core-is-the-machinery.md`.
   - `nips` (every other standard NIP's kinds and helpers, plus the small `marmot/` and
     `openagents/` families; no OkHttp and no Android library), `store` (the event stores), `client` (`NostrClient`, relay pool,
     accessories), `server` (the relay engine), `services` (NIP-85 and other client+server

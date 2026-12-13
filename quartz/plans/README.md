@@ -1,6 +1,6 @@
 # quartz plans
 
-_Indexed 2026-12-13: 43 plans, 28 open (queued, in progress, drafts and decisions), 15 archived. A plan whose status says shipped or done goes to `archive/`; add a row here when you add a plan, and move its row when you archive it._
+_Indexed 2026-12-13: 44 plans, 29 open (queued, in progress, drafts and decisions), 15 archived. A plan whose status says shipped or done goes to `archive/`; add a row here when you add a plan, and move its row when you archive it._
 
 ## Queued
 | Plan | Summary |
@@ -18,6 +18,7 @@ _Indexed 2026-12-13: 43 plans, 28 open (queued, in progress, drafts and decision
 ## Designs, reviews and investigations
 | Plan | Summary |
 | ---- | ------- |
+| [2026-12-13-core-is-the-machinery.md](2026-12-13-core-is-the-machinery.md) | Implemented, awaiting review: a NIP is in `quartz-core` only if the signers, the relay protocol or store, client and server use it. Kind 0, NIP-02, 13, 39, 49 and the picture, imeta and file-metadata tags move to `quartz-nips` (core 54.5k to 48.7k lines); NIP-73 stays in `nips`. `quartz-server` now enforces NIP-70: a protected event needs AUTH as its author. |
 | [2026-12-13-tests-into-modules.md](2026-12-13-tests-into-modules.md) | Implemented, awaiting review: every test moves from the umbrella into the module it tests (`tools/modules/test_homes.py` decides: the subject's module, with test dependencies that make no cycle; core's tests stay alone), shared fixtures into an unpublished `quartz/testing` module, and only the all-kinds sweeps, goldens and doc samples stay in the umbrella. `check.py` enforces test placement. A one-line change in buzz reruns 1,315 tests in 23 s instead of 8,295 in 389 s. |
 | [2026-12-12-engines-out-of-nips.md](2026-12-12-engines-out-of-nips.md) | Implemented, awaiting review: `quartz-nips` becomes the catalogue alone. NIP-34's git engine goes to `quartz-git`, NIP-05's Namecoin transports and iOS cinterops to `quartz-namecoin`, NIP-55 to `quartz-androidsigner`, the OkHttp adapters to `quartz-okhttp`; `nips` keeps no OkHttp or Android dependency. NIP-47 and NIP-06 leave `core` through a `KindModule.jsonCodecs` hook. The OpenTimestamps verifier and the URL detector stay, since public signatures name them. No FQN or signature changes. |
 | [2026-12-12-modular-artifacts.md](2026-12-12-modular-artifacts.md) | Implemented, awaiting review: split the one artifact into `quartz-core` (model, signers, wire, kind registry), `quartz-nips`, `-store`, `-client`, `-server`, `-services` and protocol-family modules, with `quartz` as the umbrella so nothing breaks. One `KindRegistry` (ServiceLoader / `@EagerInitialization` discovery) replaces `EventFactory`'s 2,891-line `when` and the hand-kept `KindNames`, `ContentFormats`, `SearchableKinds`. Before/after measurements: incremental builds 2–4× faster, a client consumer ships 24% of the jar, a no-change build 2 s slower. |
