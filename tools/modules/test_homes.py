@@ -34,6 +34,7 @@ PINNED = [
     'kinds/ContentFormatsTest.kt', 'kinds/KindDispatchBenchmark.kt',
     'nip50Search/SearchableKindsTest.kt', 'nip50Search/IndexableContentGoldenTest.kt',
     'utils/EventFactoryJitSizeTest.kt',
+    'kinds/LoadEveryKindModule.',  # the web's sweeps load every module first (KindRegistry's KDoc)
     # Core's mechanisms checked against the kinds of several modules, through the registry.
     'utils/UnrecognizedShapeTest.kt',  # the shared kinds of nips, experimental and community
     'nip50Search/EventSearchMatcherTest.kt',  # NIP-50 matching on nips' and experimental's kinds

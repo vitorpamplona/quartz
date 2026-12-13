@@ -1,7 +1,7 @@
 # concord-vector-gen
 
 Regenerates the Concord app-event interop vectors in
-`quartz/src/commonTest/resources/concord/app-events/` against
+`quartz/concord/src/commonTest/resources/concord/app-events/` against
 Armada (soapbox.pub), the reference Concord client.
 
 ```bash

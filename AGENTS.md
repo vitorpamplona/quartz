@@ -118,7 +118,7 @@ pure-Kotlin [libschnorr256k1-kotlin](https://github.com/vitorpamplona/libschnorr
 (`libs.schnorr256k1.kotlin`, `com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1`: Cashu's public
 points, `Secp256k1InstanceKotlin`); benchmarks of both are in
 [libschnorr256k1-bench](https://github.com/vitorpamplona/libschnorr256k1-bench). To change either
-alongside quartz, build a local checkout: `./gradlew -PcryptoKmpDir=../crypto-kmp :quartz:jvmTest`,
+alongside quartz, build a local checkout: `./gradlew -PcryptoKmpDir=../crypto-kmp jvmTest`,
 `-Pschnorr256k1KotlinDir=../libschnorr256k1-kotlin`.
 
 ## Rules

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Regenerates quartz/src/commonTest/resources/nip17/ with nostr-tools.
+# Regenerates quartz/nips/src/commonTest/resources/nip17/ with nostr-tools.
 #
 #   quartz/tools/nip17-vector-gen/gen.sh
 #
@@ -11,16 +11,16 @@ set -euo pipefail
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd -- "$HERE/../../.." && pwd)"
-OUT="$ROOT/quartz/src/commonTest/resources/nip17"
+OUT="$ROOT/quartz/nips/src/commonTest/resources/nip17"
 DUMP="$ROOT/quartz/build/nip17-vectors/ours.wraps.json"
 
 cd "$ROOT"
 # shellcheck disable=SC2086
-NIP17_VECTORS_DUMP="$DUMP" ./gradlew ${GRADLE_ARGS:-} :quartz:jvmTest \
+NIP17_VECTORS_DUMP="$DUMP" ./gradlew ${GRADLE_ARGS:-} :quartz:nips:jvmTest \
   --tests 'com.vitorpamplona.quartz.nip17Dm.interop.Nip17OursDump' --rerun
 [[ -s "$DUMP" ]] || { echo "no dump at $DUMP" >&2; exit 1; }
 (cd "$HERE" && { [[ -d node_modules/nostr-tools ]] || npm ci --no-audit --no-fund; })
 mkdir -p "$OUT"
 (cd "$HERE" && OURS_IN="$DUMP" VECTORS_OUT="$OUT" node gen.mjs)
 # shellcheck disable=SC2086
-./gradlew ${GRADLE_ARGS:-} :quartz:jvmTest --tests 'com.vitorpamplona.quartz.nip17Dm.interop.*'
+./gradlew ${GRADLE_ARGS:-} :quartz:nips:jvmTest --tests 'com.vitorpamplona.quartz.nip17Dm.interop.*'

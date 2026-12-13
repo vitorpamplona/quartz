@@ -5,7 +5,7 @@
  * Armada checkout (`$ARMADA_DIR/src/__quartz_vectors__/`, so its `@/…` imports resolve), runs it
  * with Armada's own vitest config, and deletes it again. Only the JSON it writes (protocol messages
  * and what Armada made of them) is committed, to
- * `quartz/src/commonTest/resources/concord/app-events/`.
+ * `quartz/concord/src/commonTest/resources/concord/app-events/`.
  *
  * Two files come out:
  *

@@ -1,4 +1,4 @@
-// nip29-vector-gen regenerates quartz/src/commonTest/resources/nip29/ against fiatjaf/relay29
+// nip29-vector-gen regenerates quartz/nips/src/commonTest/resources/nip29/ against fiatjaf/relay29
 // (MIT), the NIP-29 relay library by the NIP's author, and go-nostr's nip29 package it uses.
 //
 //	go run . -out DIR [-ours FILE]

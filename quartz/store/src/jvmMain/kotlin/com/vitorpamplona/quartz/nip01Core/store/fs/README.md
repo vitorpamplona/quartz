@@ -48,7 +48,7 @@ Everything documented in [`../sqlite/README.md`](../sqlite/README.md):
 | Transactions | ✓ `transaction { … }` holds the flock for the whole batch |
 
 A parity test
-([`FsParityTest`](../../../../../../jvmTest/kotlin/com/vitorpamplona/quartz/nip01Core/store/fs/FsParityTest.kt))
+([`FsParityTest`](../../../../../../../../jvmTest/kotlin/com/vitorpamplona/quartz/nip01Core/store/fs/FsParityTest.kt))
 drives both this store and the SQLite reference with identical event
 streams and asserts query results agree.
 
@@ -295,7 +295,7 @@ filesystem-backed cache will actually see:
 ## Testing
 
 Tests live under
-[`quartz/src/jvmTest/kotlin/.../store/fs/`](../../../../../../jvmTest/kotlin/com/vitorpamplona/quartz/nip01Core/store/fs/):
+[`quartz/store/src/jvmTest/kotlin/.../store/fs/`](../../../../../../../../jvmTest/kotlin/com/vitorpamplona/quartz/nip01Core/store/fs/):
 
 | File | Coverage |
 |---|---|
@@ -310,7 +310,7 @@ Tests live under
 | `FsParityTest`       | drive both this store and SQLite with identical streams and assert results match |
 
 ```bash
-./gradlew :quartz:jvmTest --tests "com.vitorpamplona.quartz.nip01Core.store.fs.*"
+./gradlew :quartz:store:jvmTest --tests "com.vitorpamplona.quartz.nip01Core.store.fs.*"
 ```
 
 113 tests, ~5 s on a laptop.

@@ -1,6 +1,6 @@
 # nip17-vector-gen
 
-Regenerates the NIP-17 / NIP-59 interop vectors in `quartz/src/commonTest/resources/nip17/` with
+Regenerates the NIP-17 / NIP-59 interop vectors in `quartz/nips/src/commonTest/resources/nip17/` with
 [nostr-tools](https://github.com/nbd-wtf/nostr-tools) (Unlicense), offline.
 
 ```bash

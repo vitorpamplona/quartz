@@ -1,6 +1,6 @@
 # nip29-vector-gen
 
-Regenerates the NIP-29 interop vectors in `quartz/src/commonTest/resources/nip29/` against
+Regenerates the NIP-29 interop vectors in `quartz/nips/src/commonTest/resources/nip29/` against
 [fiatjaf/relay29](https://github.com/fiatjaf/relay29) (MIT), the NIP-29 relay library by the NIP's
 author, and go-nostr's `nip29` package it is built on. relay29 is pinned in `go.mod`.
 

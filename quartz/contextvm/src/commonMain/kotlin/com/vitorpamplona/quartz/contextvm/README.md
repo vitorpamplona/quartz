@@ -98,8 +98,8 @@ is fine; do not paste spec prose into this repo.
 ## Testing
 
 ```bash
-./gradlew :quartz:jvmTest --tests '*.contextvm.*'
-./gradlew :quartz:testAndroidHostTest --tests '*.contextvm.*'
+./gradlew :quartz:contextvm:jvmTest --tests '*.contextvm.*'
+./gradlew :quartz:contextvm:testAndroidHostTest --tests '*.contextvm.*'
 ```
 
 Protocol-level tests live in `commonTest` and run on every target; the ones

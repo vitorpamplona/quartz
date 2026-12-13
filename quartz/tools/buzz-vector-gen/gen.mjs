@@ -1,4 +1,4 @@
-// Regenerates quartz/src/commonTest/resources/buzz/vectors/ against a running buzz-relay (see gen.sh).
+// Regenerates quartz/buzz/src/commonTest/resources/buzz/vectors/ against a running buzz-relay (see gen.sh).
 //
 //   RELAY=ws://127.0.0.1:7600 OURS_IN=dump.json VECTORS_OUT=dir BUZZ_REV=… node gen.mjs
 //

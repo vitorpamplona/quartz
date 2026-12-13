@@ -1,4 +1,4 @@
-// Regenerates quartz/src/commonTest/resources/nip17/ with nostr-tools (Unlicense), offline.
+// Regenerates quartz/nips/src/commonTest/resources/nip17/ with nostr-tools (Unlicense), offline.
 //
 //   OURS_IN=dump.json VECTORS_OUT=dir node gen.mjs
 //

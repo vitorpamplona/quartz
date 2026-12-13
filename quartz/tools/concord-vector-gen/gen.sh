@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Regenerates quartz/src/commonTest/resources/concord/app-events/ against Armada.
+# Regenerates quartz/concord/src/commonTest/resources/concord/app-events/ against Armada.
 #
 #   ARMADA_DIR=/path/to/armada quartz/tools/concord-vector-gen/gen.sh
 #
@@ -17,14 +17,14 @@ set -euo pipefail
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd -- "$HERE/../../.." && pwd)"
-OUT="$ROOT/quartz/src/commonTest/resources/concord/app-events"
+OUT="$ROOT/quartz/concord/src/commonTest/resources/concord/app-events"
 DUMP="$ROOT/quartz/build/concord-app-events/ours.rumors.json"
 : "${ARMADA_DIR:?set ARMADA_DIR to an Armada checkout with npm ci done}"
 [[ -n "${NODE_DIR:-}" ]] && export PATH="$NODE_DIR:$PATH"
 
 cd "$ROOT"
 # shellcheck disable=SC2086
-CONCORD_VECTORS_DUMP="$DUMP" ./gradlew ${GRADLE_ARGS:-} :quartz:jvmTest \
+CONCORD_VECTORS_DUMP="$DUMP" ./gradlew ${GRADLE_ARGS:-} :quartz:concord:jvmTest \
   --tests 'com.vitorpamplona.quartz.concord.appEvents.ConcordAppEventOursDump' --rerun
 [[ -s "$DUMP" ]] || { echo "no dump at $DUMP" >&2; exit 1; }
 

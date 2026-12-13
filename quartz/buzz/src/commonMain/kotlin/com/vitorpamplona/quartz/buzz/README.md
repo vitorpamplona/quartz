@@ -66,7 +66,7 @@ hand-transcribed schemas:
   `buzz-core` (deterministic keys owner sk=1 / agent sk=2). `AgentTurnMetricVectorTest`
   (jvmTest) dispatches it through `EventFactory`, NIP-44-decrypts it, and asserts the
   payload — proving Quartz reads real Buzz events end to end. The fixture and its
-  generator live at `quartz/src/jvmTest/resources/buzz/turn_metric_vector.json` and
+  generator live at `quartz/buzz/src/jvmTest/resources/buzz/turn_metric_vector.json` and
   `.../gen_turn_metric.rs` (drop the `.rs` into a `block/buzz` checkout's
   `crates/buzz-core/examples/` and run `cargo run -p buzz-core --example gen_turn_metric`
   to regenerate).
@@ -192,7 +192,7 @@ defines them.
 ```
 BUZZ_RELAY_WS=ws://localhost:3000 \
 BUZZ_MEMBER_SK=<member sk hex> BUZZ_OWNER_SK=<member sk hex> \
-./gradlew :quartz:jvmTest --tests "*BuzzRelayLiveInteropTest"
+./gradlew :quartz:buzz:jvmTest --tests "*BuzzRelayLiveInteropTest"
 ```
 
 Verified end-to-end (relay log shows the ingests):

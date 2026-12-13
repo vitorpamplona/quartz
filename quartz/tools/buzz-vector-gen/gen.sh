@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Regenerates quartz/src/commonTest/resources/buzz/vectors/ against block/buzz's relay (Apache-2.0).
+# Regenerates quartz/buzz/src/commonTest/resources/buzz/vectors/ against block/buzz's relay (Apache-2.0).
 #
 #   BUZZ_RELAY_BIN=/path/to/buzz-relay [BUZZ_SRC=/path/to/buzz] quartz/tools/buzz-vector-gen/gen.sh
 #
@@ -16,7 +16,7 @@ set -euo pipefail
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd -- "$HERE/../../.." && pwd)"
-OUT="$ROOT/quartz/src/commonTest/resources/buzz/vectors"
+OUT="$ROOT/quartz/buzz/src/commonTest/resources/buzz/vectors"
 DUMP="$ROOT/quartz/build/buzz-vectors/ours.templates.json"
 WORK="$ROOT/quartz/build/buzz-vectors"
 PORT="${PORT:-7600}"
@@ -26,7 +26,7 @@ PROJECT=quartz-buzz-vectors
 cd "$ROOT"
 if [[ "${SKIP_DUMP:-0}" != 1 ]]; then
   # shellcheck disable=SC2086
-  BUZZ_VECTORS_DUMP="$DUMP" ./gradlew ${GRADLE_ARGS:-} :quartz:jvmTest \
+  BUZZ_VECTORS_DUMP="$DUMP" ./gradlew ${GRADLE_ARGS:-} :quartz:buzz:jvmTest \
     --tests 'com.vitorpamplona.quartz.buzz.vectors.BuzzOursDump' --rerun
 fi
 [[ -s "$DUMP" ]] || { echo "no dump at $DUMP" >&2; exit 1; }
@@ -61,4 +61,4 @@ mkdir -p "$OUT"
 (cd "$HERE" && { [[ -d node_modules/nostr-tools ]] || npm ci --no-audit --no-fund; })
 (cd "$HERE" && RELAY="ws://127.0.0.1:$PORT" OURS_IN="$DUMP" VECTORS_OUT="$OUT" BUZZ_REV="$REV" node gen.mjs)
 # shellcheck disable=SC2086
-./gradlew ${GRADLE_ARGS:-} :quartz:jvmTest --tests 'com.vitorpamplona.quartz.buzz.vectors.*'
+./gradlew ${GRADLE_ARGS:-} :quartz:buzz:jvmTest --tests 'com.vitorpamplona.quartz.buzz.vectors.*'

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Regenerates quartz/src/commonTest/resources/nip29/ against fiatjaf/relay29 (MIT).
+# Regenerates quartz/nips/src/commonTest/resources/nip29/ against fiatjaf/relay29 (MIT).
 #
 #   quartz/tools/nip29-vector-gen/gen.sh
 #
@@ -13,12 +13,12 @@ set -euo pipefail
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd -- "$HERE/../../.." && pwd)"
-OUT="$ROOT/quartz/src/commonTest/resources/nip29"
+OUT="$ROOT/quartz/nips/src/commonTest/resources/nip29"
 DUMP="$ROOT/quartz/build/nip29-vectors/ours.events.json"
 
 cd "$ROOT"
 # shellcheck disable=SC2086
-NIP29_VECTORS_DUMP="$DUMP" ./gradlew ${GRADLE_ARGS:-} :quartz:jvmTest \
+NIP29_VECTORS_DUMP="$DUMP" ./gradlew ${GRADLE_ARGS:-} :quartz:nips:jvmTest \
   --tests 'com.vitorpamplona.quartz.nip29RelayGroups.interop.Nip29OursDump' --rerun
 [[ -s "$DUMP" ]] || { echo "no dump at $DUMP" >&2; exit 1; }
 
@@ -27,4 +27,4 @@ mkdir -p "$OUT"
 (cd "$HERE" && RELAY29_VERSION="$REV" go run . -out "$OUT" -ours "$DUMP")
 echo "wrote $OUT/relay29.json and $OUT/ours-read-by-relay29.json"
 # shellcheck disable=SC2086
-./gradlew ${GRADLE_ARGS:-} :quartz:jvmTest --tests 'com.vitorpamplona.quartz.nip29RelayGroups.interop.*'
+./gradlew ${GRADLE_ARGS:-} :quartz:nips:jvmTest --tests 'com.vitorpamplona.quartz.nip29RelayGroups.interop.*'

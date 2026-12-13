@@ -1,6 +1,6 @@
 # buzz-vector-gen
 
-Regenerates the Buzz interop vectors in `quartz/src/commonTest/resources/buzz/vectors/` against
+Regenerates the Buzz interop vectors in `quartz/buzz/src/commonTest/resources/buzz/vectors/` against
 a real `buzz-relay` from [block/buzz](https://github.com/block/buzz) (Apache-2.0), run as a separate
 program.
 

@@ -65,13 +65,13 @@ actuals and `RandomInstanceTest` it missed, and two web files added below):
 | core | 196 | none (it runs alone) |
 | client | 167 | nips, server |
 | buzz | 130 | |
-| experimental | 118 | |
+| experimental | 116 | |
 | concord | 64 | |
 | store | 63 | nips |
 | server | 47 | nips |
 | community | 35 | |
 | cashu | 29 | |
-| umbrella (pinned) | 25 | |
+| umbrella (pinned) | 27 | |
 | git | 19 | server |
 | testing (fixtures) | 17 | |
 | contextvm | 15 | |
