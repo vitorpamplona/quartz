@@ -1,6 +1,6 @@
 ---
 name: nostr-expert
-description: Quartz Nostr code: adding or fixing an event class (tags/ codecs, TagArrayExt, builders, hint providers, SearchableEvent), EventFactory, NIP-19 bech32, NIP-44, hex/time/hash utils, NIP-05 resolution, NIP specs. Use before writing protocol code in quartz/.
+description: Quartz Nostr code: adding or fixing an event class (tags/ codecs, TagArrayExt, builders, hint providers, SearchableEvent), EventFactory and KindModule registration, NIP-19 bech32, NIP-44, hex/time/hash utils, NIP-05 resolution, NIP specs. Use before writing protocol code in quartz/.
 ---
 
 # Nostr in Quartz
@@ -55,8 +55,9 @@ val signed: TextNoteEvent = signer.sign(template)
 - Kind ranges (`nip01Core/core/Kind.kt`): `isRegular()` is `> 0 && < 10_000 && != 3`
   (kind 0 and 3 are replaceable), `isReplaceable()` is 0, 3 and 10000–19999,
   `isEphemeral()` 20000–29999, `isAddressable()` 30000–39999.
-- A new kind needs a class, an `EventFactory` branch and a `KindNames` entry here, or it
-  parses as a plain `Event`: `references/event-factory.md`, and the registration table in
+- A new kind needs a class and, in its module's `kinds/<Name>KindModule.kt`, a `kinds` entry, a
+  `create` branch and a `names` entry, or it parses as a plain `Event`; then re-record
+  `kind-registry.golden`: `references/event-factory.md`, and the registration table in
   `references/event-class-anatomy.md`. Amethyst then needs its own `LocalCache` dispatch
   branch (a separate repo, after the release that ships the kind), or the app drops the event.
 
@@ -148,7 +149,7 @@ Relay operations (fetch, page, publish-and-confirm, count, negentropy) are
   `scripts/nip-catalog.py`; regenerate, don't hand-edit)
 - `references/event-hierarchy.md` — `Event` / `BaseReplaceableEvent` / `BaseAddressableEvent`, kind ranges, hint interfaces
 - `references/tag-patterns.md` — tag codec layout, `TagArrayBuilder`, core tags, readers
-- `references/event-factory.md` — `EventFactory` and the registrations a new kind needs
+- `references/event-factory.md` — `EventFactory`, `KindRegistry`, the `KindModule`s and the registrations a new kind needs
 - `references/nip19-bech32.md` — `Nip19Parser`, entities, encoders
 - `references/nip05-identifiers.md` — `resolveUserHexOrNull`, `Nip05Client`, Namecoin
 - `references/crypto-and-encryption.md` — `EventHasher`, `Nip01Crypto`, NIP-44

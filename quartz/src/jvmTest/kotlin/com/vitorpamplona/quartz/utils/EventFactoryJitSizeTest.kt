@@ -20,6 +20,8 @@
  */
 package com.vitorpamplona.quartz.utils
 
+import com.vitorpamplona.quartz.kinds.KindModule
+import com.vitorpamplona.quartz.kinds.KindRegistry
 import java.io.DataInputStream
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -37,6 +39,23 @@ class EventFactoryJitSizeTest {
         assertTrue("create" in sizes, "class file not read: $sizes")
         val tooBig = sizes.filterValues { it > LIMIT }
         assertTrue(tooBig.isEmpty(), "over $LIMIT bytes of bytecode, split further: $tooBig")
+    }
+
+    /**
+     * The kinds' `when`s now live in each module's [KindModule]: [KindModule.create] (split into
+     * `createPartN` where it grew), [KindModule.claim], [KindModule.probe] and
+     * [KindModule.indexableFields] run for every parsed or indexed event. One-time setup, such as
+     * a module's names table, is left out.
+     */
+    @Test
+    fun everyKindModuleDispatchStaysJitCompilable() {
+        val perEvent = Regex("^(create|claim|probe|indexableFields).*")
+        KindRegistry.modules.forEach { module ->
+            val sizes = methodCodeSizes(module::class.java)
+            assertTrue("create" in sizes, "class file not read for ${module::class.simpleName}: $sizes")
+            val tooBig = sizes.filter { (name, size) -> perEvent.matches(name) && size > LIMIT }
+            assertTrue(tooBig.isEmpty(), "${module::class.simpleName}: over $LIMIT bytes of bytecode, split further: $tooBig")
+        }
     }
 
     /** Method name to the length of its bytecode, read from the class file. */

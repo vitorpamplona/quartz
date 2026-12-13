@@ -6,7 +6,8 @@ expression. **Update this file in the same PR as any change to the searchable se
 
 Counts: 218 concrete classes covering 218 kind values (`GitStatusEvent` spans 4 kinds;
 kind 30063 is shared by two NIPs, kind 38000 by three classes, kind 30301 by two, kind 38385 with other apps, kinds 30405 / 30406 with Shopstr, kind 30054 with drss.io's legacy listening progress, and drss.io's 30100, 30101, 30102, 30104 and 31985 with other apps — see the footnotes). The kind
-set is exactly `SearchableKinds.ALL` (`nip50Search/SearchableKinds.kt`). File paths are under
+set is exactly `SearchableKinds.ALL`, the kinds whose class an installed `KindModule` builds as a
+`SearchableEvent`. File paths are under
 `com/vitorpamplona/quartz/` in each module's `quartz/<module>/src/commonMain/kotlin/`.
 
 Separator legend: **NL** = `joinToString("\n")`, **SP** = `joinToString(" ")`.
@@ -297,18 +298,20 @@ answer as `ModelTorrentEvent` and `ModelRequestEvent`.
 ## How to regenerate / verify this table
 
 ```bash
-# The authoritative kind set (sorted, one comment per kind naming the class):
-cat quartz/core/src/commonMain/kotlin/com/vitorpamplona/quartz/nip50Search/SearchableKinds.kt
-# All implementor files:
-grep -rln "override fun indexableContent" quartz/src/commonMain
+# The authoritative kind set: the rows whose sixth column starts with `S` (one row per kind,
+# naming the class the registry builds):
+awk -F'\t' '$6 ~ /^S/' quartz/src/jvmTest/resources/kind-registry.golden
+# All implementor files, in every module:
+grep -rln "override fun indexableContent" quartz/*/src/commonMain
 # For each, pair the KIND constant with the indexableContent() body.
-# Searchability on the store path additionally requires EventFactory registration:
-grep -n "<ClassName>" quartz/core/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/EventFactory.kt
+# Searchability on the store path additionally requires a KindModule to build the class:
+grep -rn "<ClassName>" quartz/*/src/commonMain/kotlin/com/vitorpamplona/quartz/kinds/
 ```
 
-Two tests keep the code side from drifting: `SearchableKindsTest` (commonTest) builds every kind
-0–65535 through `EventFactory` and asserts the searchable ones are exactly `SearchableKinds.ALL`,
-and `IndexableContentGoldenTest` (jvmTest) records each kind's `indexableContent()` for a
+Two golden files keep the code side from drifting: `KindRegistryGoldenTest` (jvmTest) records
+every kind 0–65535 as the registry answers it, searchable or not, in
+`quartz/src/jvmTest/resources/kind-registry.golden`, and `IndexableContentGoldenTest` (jvmTest)
+records each kind's `indexableContent()` for a
 tag-rich sample event in `quartz/src/jvmTest/resources/indexable-content.golden` — a CI-diffable
-snapshot. Diff `SearchableKinds.kt` and the golden file at a version bump; this table is still
+snapshot. Diff both golden files at a version bump; this table is still
 updated by hand.

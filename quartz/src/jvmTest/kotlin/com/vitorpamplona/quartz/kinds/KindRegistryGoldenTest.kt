@@ -35,7 +35,7 @@ import kotlin.test.assertEquals
  * [ContentFormats] entry, whether it is in [SearchableKinds] and [SubjectReferences.KINDS]. A
  * kind with no answer anywhere is left out. The file was recorded before the kind tables became a
  * registry, so it pins that nothing about dispatch moved; a deliberate change re-records it with
- * `-DkindGoldenWrite=<path to kind-registry.golden>`.
+ * `-PkindGoldenWrite=<absolute path to kind-registry.golden>` (a Gradle property).
  */
 class KindRegistryGoldenTest {
     private fun snapshot(): String {

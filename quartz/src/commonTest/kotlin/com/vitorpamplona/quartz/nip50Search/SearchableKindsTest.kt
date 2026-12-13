@@ -26,15 +26,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * [SearchableKinds.ALL] against the only authority there is: the factory.
+ * [SearchableKinds.ALL] against the factory: every kind in the 16-bit space is built and asked
+ * whether it came back searchable.
  *
- * The list is written out because nothing in common code can walk a `when`, and a list written
- * out is a list that goes stale. So it is checked the expensive way — every kind in the 16-bit
- * space is built and asked whether it came back searchable — which costs one sweep in the test
- * suite and buys the guarantee that the recorded set is never a guess.
- *
- * A new [SearchableEvent] in Quartz therefore fails here, naming its kind, rather than quietly
- * being left out of everything downstream that reads this list.
+ * The set is no longer written out: `KindRegistry` derives it from its modules' kinds, so this
+ * sweep only checks that the derived list covers every kind `EventFactory.probe` answers as
+ * searchable, sorted and once each. `KindRegistryGoldenTest` is what pins the set itself, so a new
+ * [SearchableEvent] shows up there as a one-kind diff.
  */
 class SearchableKindsTest {
     // Through the factory's kind probe, like the stores' reindex pre-filters: a kind whose class

@@ -100,8 +100,9 @@ row per class.
 A kind is `SearchableEvent` when it carries text a person would search for: a title, a name, a
 description, a note. Implement both `indexableContent()` (the joined write path) and
 `forEachIndexableField(visitor)` (the read path; the same fields, in the same order, without
-joining). Then, in the same change: add the kind to `nip50Search/SearchableKinds.kt` `ALL`, add a
-`SearchFieldExtractor` branch when titles should outrank the body, add its row to the
+joining). Then, in the same change: add an `indexableFields` branch to its module's `KindModule`
+when titles should outrank the body (`SearchableKinds.ALL` picks the kind up from the class; the
+re-recorded `kind-registry.golden` shows it), add its row to the
 `event-store-semantics` skill's `references/searchable-kinds.md`, and regenerate
 `jvmTest/resources/indexable-content.golden` (delete it and run `IndexableContentGoldenTest`; the
 diff must show only your kind). Numbers about another event, ciphertext and key material are not
@@ -113,7 +114,8 @@ searchable. A kind that carries a title but stays out of search says why in its 
 A kind is `FormattedContentEvent` (`kinds/ContentFormat.kt`) when its NIP names the markup of its
 `content`: plain text, Markdown, Djot or AsciiDoc. Override `contentFormat()` with what the spec
 says, not with what clients happen to render (kind 1 is `PLAIN_TEXT`; NIP-10 says markup SHOULD
-NOT be used), and add the kind to `kinds/ContentFormats.kt` `KINDS` in the same change. A kind
+NOT be used). `ContentFormats.KINDS` reads it from the class, and `kind-registry.golden` records
+it. A kind
 whose NIP says nothing about its content's format, or whose content is not prose (JSON, a patch,
 ciphertext), leaves it out.
 
@@ -189,10 +191,11 @@ other shape becomes an `UnrecognizedKindNNNNNEvent` beside it: same base class, 
 hints, not searchable, and implementing `UnrecognizedShape` (`nip01Core/core/`), which tells clients
 the kind's name is not this event's. Then:
 
-- `EventFactory.create` picks the class with the classifier (an `if` or a `when`), in whichever of
-  the four `createPartN` it lives in; keep each part under the JIT limit (`EventFactoryJitSizeTest`).
-- `EventFactory.probe(kind)` answers as your class, since a tagless probe falls to the fallback.
-- `KindNames` names the kind after your class; say in a comment that the kind is shared.
+- The owning module's `KindModule.create` picks the class with the classifier (an `if` or a
+  `when`); a module that only reads another's kind adds it to `claims` and builds it in `claim`.
+  Keep `NipsKindModule`'s `createPartN` under the JIT limit (`EventFactoryJitSizeTest`).
+- The module's `probe(kind)` answers as your class, since a tagless probe falls to the fallback.
+- The module's `names` names the kind after your class; say in a comment that the kind is shared.
 - Document the split in the class KDoc, and in `searchable-kinds.md` when the class is searchable.
 
 `drss/` (30054, 30100, 30101, 30102, 30104, 31985) and `nip99Classifieds/` (30405, 30406) are worked examples.
@@ -201,10 +204,11 @@ the kind's name is not this event's. Then:
 
 | Where | What | Enforced by |
 |---|---|---|
-| `utils/EventFactory.kt` | a branch in a `createPartN` (and `probe` for a shared kind) | the kind parses as plain `Event` without it |
-| `kinds/KindNames.kt` | a name | `KindNamesCoverageTest` |
-| `nip50Search/` | `SearchableKinds.ALL` and the golden file, when searchable | `SearchableKindsTest`, `IndexableContentGoldenTest` |
-| `kinds/ContentFormats.kt` | `KINDS`, when the NIP names its content's format | `ContentFormatsTest` |
+| `kinds/<Name>KindModule.kt` of the class's module | the kind in `kinds`, a `create` branch (a `createPartN` in `NipsKindModule`; `claims`/`claim` and `probe` for a shared kind) | the kind parses as plain `Event` without it |
+| the same `KindModule` | a `names` entry | `KindNamesCoverageTest` |
+| the same `KindModule` | an `indexableFields` branch, when searchable and titles should outrank the body | review |
+| `jvmTest/resources/kind-registry.golden` | re-recorded (`-PkindGoldenWrite`): class, name, content format, searchable, subjects | `KindRegistryGoldenTest` |
+| `jvmTest/resources/indexable-content.golden` | regenerated, when searchable | `IndexableContentGoldenTest` |
 | skill references | `searchable-kinds.md` row; `nip-catalog.md` regenerated with `scripts/nip-catalog.py` (never hand-edited) | review |
 | `references/graph-link-appendix.md` | one row per class | review |
 | Amethyst `EventCache.justConsumeInnerInner` | a branch, or the event is dropped with "Event Not Supported" | its tests |

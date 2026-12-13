@@ -7,7 +7,7 @@ description: Quartz IEventStore/SQLite store contract (STORE-* rules) and NIP-50
 
 The SQLite `EventStore` (`quartz/store/src/nonWebMain/kotlin/com/vitorpamplona/quartz/nip01Core/store/sqlite/`)
 is the reference implementation of a Quartz event store (on every target but js and wasmJs). The filesystem store
-(`quartz/src/jvmMain/.../nip01Core/store/fs/`, held to parity by
+(`quartz/store/src/jvmMain/.../nip01Core/store/fs/`, held to parity by
 `quartz/src/jvmTest/.../store/fs/FsParityTest.kt`), geode and external engines (e.g. a
 Vespa-backed store) reimplement its observable behavior. Every behavior is a numbered rule
 in **`references/store-rules.md`** so a divergence is a lookup. When you change store
@@ -80,8 +80,9 @@ interface SearchableEvent {
 }
 ```
 
-A kind is searchable iff its class implements this **and** is wired into `EventFactory` (the
-stores probe by kind). The set is `nip50Search/SearchableKinds.kt` `ALL`, with
+A kind is searchable iff its class implements this **and** an installed `KindModule` builds it
+(the stores probe by kind through `EventFactory`, which asks `KindRegistry`). The set is
+`SearchableKinds.ALL`, which the registry derives from the classes, with
 one row each in **`references/searchable-kinds.md`** with the exact `indexableContent()`
 expression.
 
@@ -101,9 +102,10 @@ Implementation rules:
 
 1. Update `references/searchable-kinds.md` in the same PR — external search engines mirror it
    at pin bumps.
-2. List the kind in `SearchableKinds.ALL` (`SearchableKindsTest` sweeps kinds 0–65535 through
-   `EventFactory` and fails otherwise) and register the class in `EventFactory`, or
-   `FullTextSearchModule.isSearchableKind` and the reindex scan never see it.
+2. Register the class in its module's `kinds/<Name>KindModule.kt` (`kinds` and `create`), or
+   `FullTextSearchModule.isSearchableKind` and the reindex scan never see it, and re-record
+   `quartz/src/jvmTest/resources/kind-registry.golden` (`KindRegistryGoldenTest`,
+   `-PkindGoldenWrite=<absolute path>`): its searchable column must change for your kind only.
 3. Regenerate `quartz/src/jvmTest/resources/indexable-content.golden`
    (`IndexableContentGoldenTest`).
 4. Existing databases don't reindex themselves: old rows keep their text until

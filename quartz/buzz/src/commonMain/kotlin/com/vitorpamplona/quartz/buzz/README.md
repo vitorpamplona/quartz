@@ -15,9 +15,9 @@ and layers an agent + workspace vocabulary on top.
 Because of that lineage, this package models only the **Buzz-custom extensions**. The
 standard/NIP-29 kinds are reused from their existing Quartz packages
 (`nip29RelayGroups`, `nip34Git`, `nip51Lists`, `nip42RelayAuth`, `nip43RelayMembers`,
-…). There is no central kind registry — each event declares its own `const val KIND`
-on its companion (the idiomatic Quartz convention), and dispatch is wired in
-`utils/EventFactory.kt` like every other kind.
+…). Each event declares its own `const val KIND` on its companion (the idiomatic Quartz
+convention), and dispatch is wired in `kinds/BuzzKindModule.kt`, which `KindRegistry`
+installs when `quartz-buzz` is on the classpath.
 
 ## Source of truth
 
@@ -76,7 +76,7 @@ hand-transcribed schemas:
 Each feature is a sub-package following the standard Quartz per-NIP shape (`<Feature>Event`
 with a `KIND` companion, a `tags/` folder of tag classes, `TagArrayBuilderExt` write-DSL
 verbs, and `TagArrayExt` read accessors), mirroring e.g. `nip88Polls`. There is one event
-class per kind, ~84 in total, each registered in `utils/EventFactory.kt` (except the
+class per kind, ~84 in total, each registered in `kinds/BuzzKindModule.kt` (except the
 conflicts below).
 
 | Package | Buzz NIP | Kind(s) |
