@@ -22,8 +22,8 @@ package com.vitorpamplona.quartz.nip01Core.core
 
 typealias Kind = Int
 
-// NIP-01 makes these two replaceable below 10,000. Their classes, MetadataEvent and
-// ContactListEvent, are app kinds and live in quartz-nips; the rule only needs the numbers.
+// NIP-01 makes these two replaceable below 10,000. The follow list's class, ContactListEvent, is
+// an app kind in quartz-nips; the rule only needs the numbers.
 private const val PROFILE_KIND = 0
 private const val FOLLOW_LIST_KIND = 3
 

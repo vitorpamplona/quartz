@@ -6,18 +6,18 @@ Status: implemented, awaiting review (2026-12-13), on `claude/ecstatic-johnson-d
 ## Problem
 
 `quartz-core` was cut as "the protocol's own kinds": events, signers and the relay wire, but also
-whatever NIP sat next to them when the split happened: kind 0 profiles, NIP-02 follow lists,
-NIP-13 proof of work, NIP-49 encrypted keys, NIP-39 identities and the picture, imeta and
-file-metadata tags kind 0 reads. Nothing in core's machinery used them, so an app that wants
-only the protocol (a relay, a DVM, a signer, a bot) carried them anyway, and there was no rule to
-say what the next NIP in core should be.
+whatever NIP sat next to them when the split happened: NIP-02 follow lists, NIP-13 proof of
+work, NIP-49 encrypted keys, and whole tag packages of which kind 0 uses a part. Nothing in
+core's machinery used them, so an app that wants only the protocol (a relay, a DVM, a signer, a
+bot) carried them anyway, and there was no rule to say what the next NIP in core should be.
 
 ## The rule
 
-A NIP is in core only if the machinery uses it: the signers, the relay protocol, or `store`,
-`client` and `server`, which depend on core alone. Everything else, the app kinds, is in `nips`.
-Being popular doesn't make a kind core: kind 1 notes, reactions, reposts and lists are in almost
-every client and are `nips`'. Neither does being a hub inside the catalogue: NIP-73's external ids
+A NIP is in core if the machinery uses it (the signers, the relay protocol, or `store`, `client`
+and `server`, which depend on core alone), or if it is one of the two kinds every app reads to
+reach anyone: kind 0 profiles and NIP-65 relay lists. Everything else, the app kinds, is in
+`nips`. Being common in clients isn't enough: kind 1 notes, reactions, reposts, follow lists and
+lists are in almost every client and are `nips`'. Neither does being a hub inside the catalogue: NIP-73's external ids
 are what NIP-22 comments, NIP-25 reactions, highlights and voice messages share, and nothing in
 the machinery reads them, so they are `nips`'.
 
@@ -35,29 +35,36 @@ packages and which of `store`, `client` and `server` reference it.
 | NIP-70 | the relay must enforce it, and now does (below) |
 | NIP-57's zap kinds, NIP-BC's psbt and taproot, `lightning/` | `NostrSigner`'s public signatures name them, until 3.0 |
 
-| Moves to `nips` | Lines |
-| --------------- | ----: |
-| kind 0, `nip01Core/metadata/` | 1,515 |
-| NIP-02 follow lists | 696 |
-| NIP-13 proof of work | 1,014 |
-| NIP-39 external identities | 470 |
-| NIP-49 encrypted private keys | 643 |
-| the tags only kind 0 reads: NIP-68 picture meta, NIP-92 imeta, NIP-94 file metadata, NIP-31 alt, NIP-36 content warning | 1,465 |
+| Kind 0 and what its public members name | Why it stays |
+| ---------------------------------------- | ------------ |
+| `nip01Core/metadata/` | every app reads profiles |
+| NIP-39 identities, NIP-31 alt | `MetadataEvent`'s claims and its builders |
+| NIP-68 `PictureMeta`, NIP-92 `IMetaTag`, NIP-94's file tags, NIP-36 `ContentWarningTag` | the profile's picture and banner meta |
 
-Core goes from 54,538 to 48,686 lines; `nips` from 120,203 to 126,044.
+Kind 0's members name those types, and turning a member into an extension breaks code compiled
+against 2.36, so they stay with it: 53 files, found by following references from
+`nip01Core/metadata/`. Only those files: the rest of NIP-36, 68, 92 and 94 is `nips`'.
 
-Kind 0 is the one judgement call: NIP-01 defines it, but it is an app kind like kind 1, and a
-relay, a DVM or a signer never reads it. Core's only tie to kinds 0 and 3 was
-`Kind.isReplaceable()`, which named their classes for their numbers; it now names the numbers.
+| Moves to `nips` | Files | Lines |
+| --------------- | ----: | ----: |
+| NIP-02 follow lists | 6 | 696 |
+| NIP-13 proof of work | 10 | 1,014 |
+| NIP-49 encrypted private keys | 4 | 643 |
+| NIP-36, NIP-68, NIP-92 and NIP-94 files kind 0 doesn't name | 7 | 223 |
+
+Core goes from 54,538 to 51,957 lines; `nips` from 120,203 to 122,786. Core's only tie to kind 3
+was `Kind.isReplaceable()`, which named `ContactListEvent` for its number; it now names the
+numbers.
+
+A first pass moved kind 0 out too, as an app kind like kind 1; it came back, with its 53 files,
+because every app reads it.
 
 ## Compatibility
 
 Packages and class names don't change, and the umbrella depends on every module, so nobody
 building against `quartz` sees a difference. `quartz-core` and the kind registry aren't on `main`
-yet, so moving kinds from `CoreKindModule` to `NipsKindModule` breaks no released API. The union
-of the ABI dumps (`tools/modules/abi-union-check.py`) is unchanged but for one line:
-`CoreKindModule.indexableFields`, an override that held only kind 0 and now inherits the
-interface's default.
+yet, so moving kind 3 from `CoreKindModule` to `NipsKindModule` breaks no released API. The union
+of the ABI dumps (`tools/modules/abi-union-check.py`) is unchanged.
 
 ## NIP-70
 
@@ -76,9 +83,9 @@ path for mirrors and imports, whose callers own their screening.
 
 ## Steps
 
-1. Move the packages and their tests (`test_homes.py` decides each test's module); the three
-   core tests that touched them split, the touching case going to `nips`.
-2. Move their registrations from `CoreKindModule` to `NipsKindModule`.
-3. `modules.py`'s `CORE_PKGS` lists the rule's packages; `check.py` keeps them there.
+1. Move the packages and their tests (`test_homes.py` decides each test's module); the core tests
+   that touched them split, the touching case going to `nips`.
+2. Move kind 3's registration from `CoreKindModule` to `NipsKindModule`.
+3. `modules.py`'s `CORE_PKGS` and file rules list what stays; `check.py` keeps it there.
 4. NIP-70 in the server, test first.
 5. AGENTS.md, the README, `RELAY.md` and the distributed skill describe core by the rule.

@@ -23,9 +23,13 @@ package com.vitorpamplona.quartz.kinds
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
+import com.vitorpamplona.quartz.nip01Core.metadata.MetadataEvent
 import com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent
+import com.vitorpamplona.quartz.nip39ExtIdentities.ExternalIdentitiesEvent
 import com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent
 import com.vitorpamplona.quartz.nip46RemoteSigner.NostrConnectEvent
+import com.vitorpamplona.quartz.nip50Search.IndexableFields
+import com.vitorpamplona.quartz.nip50Search.SearchFieldExtractor
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
 import com.vitorpamplona.quartz.nip57Zaps.ZapReceiptEvent
 import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
@@ -37,7 +41,7 @@ import com.vitorpamplona.quartz.nip65RelayList.AdvertisedRelayListEvent
 import com.vitorpamplona.quartz.nip98HttpAuth.HTTPAuthorizationEvent
 
 /**
- * The kinds the protocol's machinery needs: deletions, gift wraps and seals, relay lists, auth, remote signing, vanish requests and the zap kinds `NostrSigner` names. App kinds, profiles and follow lists among them, are `quartz-nips`'. Generated from `EventFactory`'s table when the kinds became a
+ * The kinds the protocol's machinery needs (deletions, gift wraps and seals, relay lists, auth, remote signing, vanish requests, the zap kinds `NostrSigner` names) and kind 0, the profile every app reads. Other app kinds, follow lists among them, are `quartz-nips`'. Generated from `EventFactory`'s table when the kinds became a
  * registry; add a kind here, next to its peers, when you add its class.
  */
 class CoreKindModule : KindModule {
@@ -45,12 +49,14 @@ class CoreKindModule : KindModule {
         intArrayOf(
             AdvertisedRelayListEvent.KIND,
             DeletionRequestEvent.KIND,
+            ExternalIdentitiesEvent.KIND,
             GiftWrapEvent.KIND,
             EphemeralGiftWrapEvent.KIND,
             HTTPAuthorizationEvent.KIND,
             ZapReceiptEvent.KIND,
             PrivateZapEvent.KIND,
             ZapRequestEvent.KIND,
+            MetadataEvent.KIND,
             NostrConnectEvent.KIND,
             RelayAuthEvent.KIND,
             RequestToVanishEvent.KIND,
@@ -73,6 +79,10 @@ class CoreKindModule : KindModule {
 
             DeletionRequestEvent.KIND -> {
                 DeletionRequestEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            ExternalIdentitiesEvent.KIND -> {
+                ExternalIdentitiesEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
             GiftWrapEvent.KIND -> {
@@ -99,6 +109,10 @@ class CoreKindModule : KindModule {
                 ZapRequestEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
+            MetadataEvent.KIND -> {
+                MetadataEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
             NostrConnectEvent.KIND -> {
                 NostrConnectEvent(id, pubKey, createdAt, tags, content, sig)
             }
@@ -120,6 +134,34 @@ class CoreKindModule : KindModule {
             }
         }
 
+    // The fields each searchable class splits into for NIP-50 search: what SearchFieldExtractor
+    // used to hold for every kind. Keep a branch in step with its class's indexableContent().
+    override fun indexableFields(event: Event): IndexableFields? =
+        with(SearchFieldExtractor) {
+            when (event) {
+                // kind 0 -> the profile fields, each in its own role.
+                is MetadataEvent -> {
+                    val md = event.contactMetaData()
+                    if (md == null) {
+                        IndexableFields.Profile()
+                    } else {
+                        IndexableFields.Profile(
+                            name = clean(md.name),
+                            displayName = clean(md.displayName),
+                            about = clean(md.about),
+                            nip05 = clean(md.nip05),
+                            lud16 = clean(md.lud16),
+                            website = clean(md.website),
+                        )
+                    }
+                }
+
+                else -> {
+                    null
+                }
+            }
+        }
+
     override val names: Map<Int, KindName> get() = NAMES
 
     companion object {
@@ -133,10 +175,12 @@ class CoreKindModule : KindModule {
                 ZapReceiptEvent.KIND to KindName("Zaps", "57"),
                 PrivateZapEvent.KIND to KindName("Private Zaps", "57"),
                 ZapRequestEvent.KIND to KindName("Zap Req", "57"),
+                MetadataEvent.KIND to KindName("Profile", "01"),
                 NostrConnectEvent.KIND to KindName("Nostr Connect", "46"),
                 RelayAuthEvent.KIND to KindName("Relay Auth", "42"),
                 RequestToVanishEvent.KIND to KindName("User Delete", "62"),
                 SealEvent.KIND to KindName("Seals", "59"),
+                ExternalIdentitiesEvent.KIND to KindName("External Identities", "39"),
             )
         }
     }

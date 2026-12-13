@@ -33,9 +33,10 @@ TEST_DEPS = {
   'server': ['nips'],
   'store':  ['nips'],
 }
-# Core is the machinery: what the signers, the relay protocol and the store, client and server on
-# top of it use. App kinds (profiles, follow lists, notes, lists) are nips', even NIP-01's kind 0.
-CORE_PKGS = """nip01Core/core nip01Core/crypto nip01Core/diff nip01Core/hints nip01Core/kite nip01Core/kotlinSerialization
+# Core is the machinery (what the signers, the relay protocol and the store, client and server on
+# top of it use) plus the two kinds every app reads: kind 0 profiles and NIP-65 relay lists. Other
+# app kinds (follow lists, notes, reactions, lists) are nips'.
+CORE_PKGS = """nip01Core/core nip01Core/metadata nip31Alts nip39ExtIdentities nip01Core/crypto nip01Core/diff nip01Core/hints nip01Core/kite nip01Core/kotlinSerialization
 nip01Core/signers nip01Core/tags nip01Core/relay/commands nip01Core/relay/filters nip01Core/relay/normalizer
 utils kinds nip04Dm nip09Deletions nip11RelayInfo nip19Bech32 nip21UriScheme
 nip40Expiration nip42RelayAuth nip44Encryption nip45Count
@@ -73,6 +74,11 @@ RULES += [
   # graduated: experimental pieces standard NIPs already use
   ('experimental/forks/','nips'), ('experimental/nipsOnNostr/','nips'), ('experimental/audio/header/tags/WaveformTag.kt','nips'),
   ('experimental/nip82SoftwareApps/','nips'), ('experimental/zapPolls/tags/','core'), ('experimental/ratings/tags/','nips'),
+  # the tags kind 0's public members name: its picture meta
+  ('nip36SensitiveContent/ContentWarningTag.kt','core'), ('nip92IMeta/IMetaTag.kt','core'),
+  ('nip92IMeta/IMetaTagBuilder.kt','core'), ('nip92IMeta/TagArrayBuilderExt.kt','core'),
+  ('nip68Picture/PictureMeta.kt','core'), ('nip68Picture/IMetaTagExt.kt','core'), ('nip68Picture/IMetaTagBuilderExt.kt','core'),
+  ('nip68Picture/tags/UserAnnotationTag.kt','core'), ('nip94FileMetadata/tags/','core'), ('nip94FileMetadata/tags/UrlTag.kt','nips'),
   # core needs these until 3.0: NostrSigner's zap API names them
   ('nip57Zaps/','core'), ('nip57Zaps/splits/','nips'), ('nip57Zaps/validate/','nips'), ('nip57Zaps/zapraiser/','nips'),
   ('nip57Zaps/tags/','core'), ('nipBCOnchainZaps/psbt/','core'), ('nipBCOnchainZaps/taproot/','core'),

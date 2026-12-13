@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.kinds
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.metadata.MetadataEvent
 import com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
@@ -48,10 +49,16 @@ class CoreAloneTest {
     }
 
     @Test
+    fun theProfileIsACoreKind() {
+        val event = EventFactory.create<Event>(id, id, 1L, MetadataEvent.KIND, emptyArray(), "{}", id)
+        assertTrue(event is MetadataEvent)
+    }
+
+    @Test
     fun aKindFromAnotherModuleParsesAsAPlainEvent() {
-        // Kind 1, a text note, and kind 0, a profile: app kinds, whose classes are in quartz-nips,
-        // which this test can't see.
-        for (kind in intArrayOf(0, 1)) {
+        // Kind 1, a text note, and kind 3, a follow list: app kinds, whose classes are in
+        // quartz-nips, which this test can't see.
+        for (kind in intArrayOf(1, 3)) {
             val event = EventFactory.create<Event>(id, id, 1L, kind, emptyArray(), "{}", id)
             assertEquals(Event::class, event::class)
             assertFalse(EventFactory.isKnownKind(kind))
