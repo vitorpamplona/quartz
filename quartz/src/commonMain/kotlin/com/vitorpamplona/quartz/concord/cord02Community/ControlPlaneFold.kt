@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.concord.cord02Community
 
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordCategories
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelSeal
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordWritersLedger
 import com.vitorpamplona.quartz.concord.cord03Channels.WritersLedgerDoc
@@ -153,6 +154,12 @@ internal class ControlPlaneFold(
     fun everDeletedChannels(): Set<String> =
         (byKind[ControlEntityKind.CHANNEL] ?: emptyList())
             .filter { channelGate(it) && ConcordJson.decodeOrNull<ChannelEntity>(it.content)?.deleted == true }
+            .mapTo(HashSet()) { it.entityIdHex }
+
+    /** The Categories any gated edition ever deleted: deletion is terminal (CORD-03 §4). */
+    fun everDeletedCategories(): Set<String> =
+        (byKind[ControlEntityKind.CATEGORY] ?: emptyList())
+            .filter { authority.admits(it, ConcordPermissions.MANAGE_CHANNELS) && ConcordCategories.read(it.content)?.deleted == true }
             .mapTo(HashSet()) { it.entityIdHex }
 
     // ---- Overwrites (CORD-04 §8) --------------------------------------------------------------

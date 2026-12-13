@@ -180,4 +180,30 @@ class ConcordTenureTest {
         assertNull(ConcordTenure.next(roster(plane), heads(plane), owner, alice, bob, null), "a peer at her own rank")
         assertNotNull(ConcordTenure.next(roster(plane), heads(plane), owner, owner, bob, null))
     }
+
+    @Test
+    fun aRoleEditThatDropsABitOrRankReducesItsHolders() {
+        val mod = assertNotNull(roster(world).role(modRole))
+        assertFalse(ConcordTenure.reducesAuthority(mod, mod), "an unchanged Role reduces nobody")
+        assertTrue(ConcordTenure.reducesAuthority(mod, null), "a deletion reduces")
+        assertTrue(ConcordTenure.reducesAuthority(mod, mod.copy(permissions = ConcordPermissions.of(ConcordPermissions.MANAGE_ROLES))), "a dropped bit reduces")
+        assertTrue(ConcordTenure.reducesAuthority(mod, mod.copy(rank = "N")), "a greater rank key ranks lower")
+        assertFalse(ConcordTenure.reducesAuthority(mod, mod.copy(rank = "L")), "moving up reduces nobody")
+        val more = mod.copy(permissions = mod.permissions.with(ConcordPermissions.KICK))
+        assertFalse(ConcordTenure.reducesAuthority(mod, more), "an added bit reduces nobody")
+    }
+
+    @Test
+    fun onlyASealerHoldingEveryBitSealsAWholeStanding() {
+        val r = roster(world)
+        val heads = heads(world)
+        assertTrue(ConcordTenure.canSealWhole(r, heads, owner, owner, alice), "the owner seals anyone")
+        assertTrue(ConcordTenure.canSealWhole(r, heads, owner, alice, bob), "bob holds no Role: nothing is owed")
+        // bob, a fellow Mod: alice holds every bit but doesn't outrank him.
+        val g = grant(bob)
+        val plane0 = world + g
+        val plane = plane0 + cite(edition(ControlEntityKind.CHANNEL, bobsRoom, """{"name":"annex"}""", bob), plane0)
+        assertFalse(ConcordTenure.canSealWhole(roster(plane), heads(plane), owner, alice, bob), "a peer can't seal")
+        assertTrue(ConcordTenure.canSealWhole(roster(plane), heads(plane), owner, owner, bob))
+    }
 }

@@ -20,6 +20,9 @@
  */
 package com.vitorpamplona.quartz.concord.cord02Community
 
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordCategories
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordCategory
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelGroup
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelHistory
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelOrder
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelSeal
@@ -58,9 +61,11 @@ data class ConcordChannel(
     val armadaOrder: Long? = null,
     /** The earlier planes a Public Channel's plain metadata publishes (CORD-03 §2 `history`). */
     val history: List<ConcordHistoryPlane> = emptyList(),
+    /** The Category it files under (CORD-03 §2 `category`, §4), or null when uncategorized or malformed. */
+    val category: HexKey? = null,
 ) {
     @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
-    constructor(channelIdHex: String, definition: ChannelEntity) : this(channelIdHex, definition, null, null, emptyList())
+    constructor(channelIdHex: String, definition: ChannelEntity) : this(channelIdHex, definition, null, null, emptyList(), null)
 
     @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
@@ -68,7 +73,25 @@ data class ConcordChannel(
         definition: ChannelEntity,
         position: String?,
         armadaOrder: Long?,
-    ) : this(channelIdHex, definition, position, armadaOrder, emptyList())
+        history: List<ConcordHistoryPlane>,
+    ) : this(channelIdHex, definition, position, armadaOrder, history, null)
+
+    @Deprecated("Use copy with category. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        channelIdHex: String = this.channelIdHex,
+        definition: ChannelEntity = this.definition,
+        position: String? = this.position,
+        armadaOrder: Long? = this.armadaOrder,
+        history: List<ConcordHistoryPlane> = this.history,
+    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category)
+
+    @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        channelIdHex: String,
+        definition: ChannelEntity,
+        position: String?,
+        armadaOrder: Long?,
+    ) : this(channelIdHex, definition, position, armadaOrder, emptyList(), null)
 
     @Deprecated("Use copy with history. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     fun copy(
@@ -76,14 +99,14 @@ data class ConcordChannel(
         definition: ChannelEntity = this.definition,
         position: String? = this.position,
         armadaOrder: Long? = this.armadaOrder,
-    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history)
+    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category)
 
     /** The `copy` this data class had before the order fields, kept so a caller compiled against it still links. */
     @Deprecated("Use copy with the order fields. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     fun copy(
         channelIdHex: String = this.channelIdHex,
         definition: ChannelEntity = this.definition,
-    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history)
+    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category)
 }
 
 /**
@@ -125,7 +148,45 @@ data class ConcordCommunityState(
     val syncs: Map<HexKey, HexKey> = emptyMap(),
     /** Each restricted Channel's folded Writers ledger (CORD-03 §1, vsk 18), keyed by channel id. */
     val writers: Map<HexKey, ConcordWritersLedger> = emptyMap(),
+    /** The live Categories (CORD-03 §4, vsk 15), at most [ConcordCategories.MAX_CATEGORIES], keyed by id. */
+    val categories: Map<HexKey, ConcordCategory> = emptyMap(),
 ) {
+    @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        ownerPubKey: String,
+        metadata: MetadataEntity?,
+        channels: Map<String, ConcordChannel>,
+        roles: Map<String, RoleEntity>,
+        authority: AuthorityResolver,
+        dissolved: Boolean,
+        inviteRegistries: Map<HexKey, List<HexKey>>,
+        sealedChannels: Map<HexKey, SealedChannelMeta>,
+        openedChannels: Map<HexKey, OpenedChannelSeal>,
+        overwrites: List<ChannelOverwrite>,
+        syncs: Map<HexKey, HexKey>,
+        writers: Map<HexKey, ConcordWritersLedger>,
+    ) : this(ownerPubKey, metadata, channels, roles, authority, dissolved, inviteRegistries, sealedChannels, openedChannels, overwrites, syncs, writers, emptyMap())
+
+    /** The `copy` this data class had before [categories], kept so a caller compiled against it still links. */
+    @Deprecated("Use copy with categories. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        ownerPubKey: String = this.ownerPubKey,
+        metadata: MetadataEntity? = this.metadata,
+        channels: Map<String, ConcordChannel> = this.channels,
+        roles: Map<String, RoleEntity> = this.roles,
+        authority: AuthorityResolver = this.authority,
+        dissolved: Boolean = this.dissolved,
+        inviteRegistries: Map<HexKey, List<HexKey>> = this.inviteRegistries,
+        sealedChannels: Map<HexKey, SealedChannelMeta> = this.sealedChannels,
+        openedChannels: Map<HexKey, OpenedChannelSeal> = this.openedChannels,
+        overwrites: List<ChannelOverwrite> = this.overwrites,
+        syncs: Map<HexKey, HexKey> = this.syncs,
+        writers: Map<HexKey, ConcordWritersLedger> = this.writers,
+    ): ConcordCommunityState = ConcordCommunityState(ownerPubKey, metadata, channels, roles, authority, dissolved, inviteRegistries, sealedChannels, openedChannels, overwrites, syncs, writers, categories)
+
+    /** The sidebar (CORD-03 §4) of [visible] Channels (default: every folded one): uncategorized first, then each Category holding one. */
+    fun sidebar(visible: Collection<ConcordChannel> = channels.values): List<ConcordChannelGroup> = ConcordCategories.group(visible, categories)
+
     @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         ownerPubKey: String,
@@ -357,6 +418,7 @@ data class ConcordCommunityState(
             overwrites,
             syncs,
             writers,
+            categories,
         )
 
     companion object {
@@ -532,13 +594,16 @@ data class ConcordCommunityState(
                             ChannelEntity(name = opened?.name ?: "", private = true),
                             opened?.fields?.let(ConcordChannelOrder::positionOf),
                             opened?.fields?.let(ConcordChannelOrder::armadaOrderOf),
+                            emptyList(),
+                            opened?.fields?.let(ConcordCategories::categoryOf),
                         )
                     continue
                 }
                 val def = ConcordJson.decodeOrNull<ChannelEntity>(head.content) ?: continue
                 if (def.deleted) continue
                 val (position, armadaOrder) = ConcordChannelOrder.ordersOf(head.content)
-                channels[head.entityIdHex] = ConcordChannel(head.entityIdHex, def, position, armadaOrder, ConcordChannelHistory.parse(head.content))
+                channels[head.entityIdHex] =
+                    ConcordChannel(head.entityIdHex, def, position, armadaOrder, ConcordChannelHistory.parse(head.content), ConcordCategories.categoryOf(head.content))
             }
 
             // Role definitions come from the authority-gated fold (not the raw structural heads): a
@@ -564,6 +629,22 @@ data class ConcordCommunityState(
                 inviteRegistries[head.author.lowercase()] = links
             }
 
+            // Categories (CORD-03 §4), under MANAGE_CHANNELS on either Roster. Deletion is terminal over
+            // the whole gated chain, as for a Channel; at most 100 fold, the lowest live ids.
+            val everDeletedCategories = plane.everDeletedCategories()
+            val categories =
+                plane
+                    .heads(ControlEntityKind.CATEGORY)
+                    .values
+                    .asSequence()
+                    .filter { it.entityIdHex !in everDeletedCategories }
+                    .mapNotNull { head ->
+                        val read = ConcordCategories.read(head.content) ?: return@mapNotNull null
+                        if (read.deleted) null else ConcordCategory(head.entityIdHex, read.name, read.position)
+                    }.sortedBy { it.categoryIdHex }
+                    .take(ConcordCategories.MAX_CATEGORIES)
+                    .associateBy { it.categoryIdHex }
+
             return ConcordCommunityState(
                 ownerPubKey = ownerPubKey.lowercase(),
                 metadata = metadata,
@@ -578,6 +659,7 @@ data class ConcordCommunityState(
                 overwrites = plane.overwrites(),
                 syncs = plane.syncs(),
                 writers = plane.writers(),
+                categories = categories,
             )
         }
     }

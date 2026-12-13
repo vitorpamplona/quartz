@@ -95,6 +95,53 @@ object ConcordTenure {
         return content(m, entries)
     }
 
+    /**
+     * Whether [sealer] can seal [member]'s whole standing (CORD-04 §9 "When a sealer can't seal it
+     * whole"): true when no Tenure is owed at all (the owner, the sealer themselves, a member holding
+     * no Role or who authored no standing head), or when the sealer is the owner, or outranks the
+     * member's highest Role and holds `MANAGE_ROLES` and every one of the member's bits through Roles
+     * ranked strictly above it, and the member authored at most [RankedRosterContent.MAX_TENURE_HEADS]
+     * heads. A Role edit or a strip whose sealer can't MUST be refused (it waits for someone who
+     * can); a removal (Kick, ban) is never refused for this and seals what it can ([next]).
+     */
+    fun canSealWhole(
+        roster: RankedRosterFold,
+        heads: Collection<ControlEdition>,
+        owner: HexKey,
+        sealer: HexKey,
+        member: HexKey,
+    ): Boolean {
+        val m = member.lowercase()
+        val s = sealer.lowercase()
+        if (m == owner.lowercase() || m == s) return true
+        val roles = roster.rolesOf(m)
+        val highest = roles.minByOrNull { it.position } ?: return true
+        val authored = heads.count { it.author.equals(m, ignoreCase = true) }
+        if (authored == 0) return true
+        if (authored > RankedRosterContent.MAX_TENURE_HEADS) return false
+        if (s == owner.lowercase()) return true
+        val sealerHighest = roster.highestPosition(s) ?: return false
+        if (sealerHighest >= highest.position) return false
+        var bits = ConcordPermissions.NONE
+        for (r in roles) bits = bits union r.permissions
+        val support = roster.permissionsAbove(s, highest.position)
+        return support.has(ConcordPermissions.MANAGE_ROLES) && support.hasAll(bits)
+    }
+
+    /**
+     * Whether editing a Role from [before] to [after] reduces its holders' authority (CORD-04 §9
+     * "Who writes it"): it drops a bit, moves down in rank (a greater rank key), or deletes the Role
+     * ([after] null). Every holder's Tenure is then owed, written before the edit.
+     */
+    fun reducesAuthority(
+        before: RankedRole,
+        after: RankedRole?,
+    ): Boolean {
+        if (after == null) return true
+        if (!after.permissions.hasAll(before.permissions)) return true
+        return RankKey.compare(after.rank, before.rank) > 0
+    }
+
     /** A Tenure's content as CORD-04 §9 writes it: `{"member", "sealed": [{"rank", "permissions", "heads"}]}`. */
     fun content(
         member: HexKey,
