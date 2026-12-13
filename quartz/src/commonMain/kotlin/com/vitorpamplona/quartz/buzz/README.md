@@ -105,8 +105,27 @@ header, not an event.
 
 ### Upstream sync
 
-Last reconciled against `block/buzz` `4ef23609b` (2026-09-29); the previous full sync was
-`03fe19d6` (2026-07-21). Behaviour picked up in that pass, beyond the new kinds above:
+Last reconciled against `block/buzz` `5414efb66` (2026-12-11), checked against a running relay
+by Amethyst's `cli/tests/buzz/buzz-relay-interop.sh`. Picked up in that pass (Amethyst's
+`commons/plans/2026-12-13-buzz-upstream-resync.md` has the survey):
+
+- **Writer role** (`BUZZ_ROLE_WRITER`, 39002 `p[3]`, `GroupMembersEvent.buzzWriters()`): posts and
+  reads, but cannot add people or pin, and is never granted on join.
+- **Admin-only adds** (`nip29RelayGroups/tags/BuzzAdminAddsTag`, NIP-11 `buzz-admin-adds`): a 9007
+  or 9002 carries `["admin_adds","true"|"false"]`; the relay-signed 39000 carries a bare
+  `["admin_adds"]` with `restricted` and `closed`. Then only owners and admins add people (9000),
+  and nobody joins (9021) by themselves. Only stream, forum and group channels take it.
+- **Groups** (`BuzzChannelTypeTag.GROUP`, NIP-11 `buzz-groups`): channel type `group`, a list of
+  people with unique names. Always admin-only adds, no posts, no writer role, no agents; read only
+  by id or with `#t:["group"]`. `group` is a reserved label.
+- **DMs**: `["history","agents"]` (`DmHistoryTag.AGENTS`, NIP-11 `buzz-dm-agents`) adds an agent
+  in place without forking the DM; anyone in a DM can remove an agent from it.
+- **Edits (40003)** need exactly one `e` tag.
+- **Archived identities (13535)**: a `p` tag's third value is now the replacement identity
+  (`ArchivedIdentitiesListEvent.replacements()`), no longer a relay hint.
+
+The pass before that was against `4ef23609b` (2026-09-29); the full sync before it,
+`03fe19d6` (2026-07-21). Behaviour picked up in the `4ef23609b` pass, beyond the new kinds above:
 
 - **Read gates.** Personas (30175) and the team catalog (30178) are author-only unless the event
   carries exactly `["shared","true"]` (`apPersonas/tags/SharedTag`); a malformed `shared` tag is

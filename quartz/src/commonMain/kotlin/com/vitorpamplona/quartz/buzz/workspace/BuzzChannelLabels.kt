@@ -48,7 +48,7 @@ object BuzzChannelLabels {
     const val MAX_LENGTH = 64
 
     /** Channel type names: the relay refuses them as labels. */
-    val RESERVED = setOf("stream", "forum", "dm", "workflow", "system")
+    val RESERVED = setOf("stream", "forum", "dm", "workflow", "system", "group")
 
     const val TAG_NAME = "t"
 

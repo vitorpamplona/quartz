@@ -23,6 +23,7 @@ package com.vitorpamplona.quartz.nip29RelayGroups.moderation
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzAdminAddsTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.ChildTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.CodeTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.GroupIdTag
@@ -61,3 +62,10 @@ fun <T : Event> TagArrayBuilder<T>.userPubKeyWithRoles(
 ) = add(arrayOf("p", pubKey, *roles.toTypedArray()))
 
 fun <T : Event> TagArrayBuilder<T>.inviteCode(code: String) = addUnique(CodeTag.assemble(code))
+
+/**
+ * Buzz only: sets **admin-only adds** on a create (9007) or edit (9002), `["admin_adds", "true"|"false"]`
+ * ([BuzzAdminAddsTag]). Owners and admins only; check the relay's NIP-11 for
+ * [BuzzAdminAddsTag.NIP11_EXTENSION] first, since an older relay ignores it.
+ */
+fun <T : Event> TagArrayBuilder<T>.buzzAdminAdds(on: Boolean) = addUnique(BuzzAdminAddsTag.assemble(on))
