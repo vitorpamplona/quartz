@@ -174,6 +174,31 @@ class OnchainZapBuilderTest {
     }
 
     @Test
+    fun refusesAmountsAboveTheBitcoinSupply() {
+        // Long.MAX_VALUE plus the fee wraps negative, so without a cap the "funded?" check passes
+        // on one UTXO smaller than the fee, and the change computation wraps back to a huge positive
+        // output: a "transaction" paying out far more than it spends.
+        val p2wpkh = BitcoinAddress.scriptPubKeyFor("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4")
+        assertFailsWith<IllegalArgumentException> {
+            OnchainZapBuilder.buildToScripts(senderPubKey, listOf(p2wpkh to Long.MAX_VALUE), 50.0, listOf(utxo(5_000L, 1)))
+        }
+        // Two halves that each fit a Long but whose sum does not.
+        assertFailsWith<IllegalArgumentException> {
+            OnchainZapBuilder.buildToScripts(
+                senderPubKey,
+                listOf(p2wpkh to Long.MAX_VALUE / 2 + 1, p2wpkh to Long.MAX_VALUE / 2 + 1),
+                50.0,
+                listOf(utxo(5_000L, 1)),
+            )
+        }
+        // Each within the supply, together above it.
+        val fifteenMillionBtc = 15_000_000L * 100_000_000L
+        assertFailsWith<IllegalArgumentException> {
+            OnchainZapBuilder.buildToScripts(senderPubKey, listOf(p2wpkh to fifteenMillionBtc, p2wpkh to fifteenMillionBtc), 5.0, listOf(utxo(5_000L, 1)))
+        }
+    }
+
+    @Test
     fun excludesUnconfirmedUtxosByDefault() {
         // Only a 0-conf UTXO is available — by default it must not be spent,
         // so there are effectively no funds.

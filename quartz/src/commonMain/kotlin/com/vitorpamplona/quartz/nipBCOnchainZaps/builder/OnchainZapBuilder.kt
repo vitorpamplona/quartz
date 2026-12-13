@@ -61,6 +61,9 @@ object OnchainZapBuilder {
      */
     const val RBF_SEQUENCE = 0xFFFFFFFDL
 
+    /** 21 million BTC: no output, or sum of outputs, can exceed it. */
+    private const val MAX_MONEY_SATS = 21_000_000L * 100_000_000L
+
     // Virtual-size estimates for an all-P2TR-key-path transaction.
     private const val OVERHEAD_VBYTES = 10.5
     private const val P2TR_INPUT_VBYTES = 57.5
@@ -242,6 +245,13 @@ object OnchainZapBuilder {
     ): Result {
         require(recipients.isNotEmpty()) { "must have at least one recipient" }
         require(recipients.all { it.second > 0 }) { "all amounts must be positive" }
+        // Capped at the supply, each and in total, before any arithmetic: an amount near Long.MAX_VALUE
+        // overflows `total + fee` and the change computation into a transaction paying out more than it spends.
+        var cappedTotal = 0L
+        recipients.forEach { (_, sats) ->
+            require(sats <= MAX_MONEY_SATS - cappedTotal) { "amounts exceed the 21 million BTC supply" }
+            cappedTotal += sats
+        }
         // Per output type: 330 for the P2TR outputs of a zap, up to 546 for a legacy P2PKH address.
         // Below it nodes refuse to relay the transaction, so fail here instead of at broadcast.
         recipients.forEach { (script, sats) ->
