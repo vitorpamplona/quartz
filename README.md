@@ -257,15 +257,16 @@ Android, OkHttp is the bundled WebSocket transport.
 ```bash
 ./gradlew installGitHook            # pre-commit (spotless) and pre-push (checks + tests) hooks
 ./gradlew spotlessApply
-./gradlew jvmTest                   # every module (the suite lives in :quartz, the umbrella)
+./gradlew jvmTest                   # every module's tests, each in the module it tests
+./gradlew :quartz:nips:jvmTest      # one module's
 ./gradlew verifyKmpPurity compileCommonMainKotlinMetadata compileAppleMainKotlinMetadata
-./gradlew :quartz:linuxX64Test      # the whole suite on Linux Native
-./gradlew :quartz:jsNodeTest :quartz:wasmJsNodeTest   # the suite on Node
-./gradlew :quartz:iosSimulatorArm64Test   # macOS only
+./gradlew linuxX64Test              # the whole suite on Linux Native
+./gradlew jsNodeTest wasmJsNodeTest # the suite on Node
+./gradlew iosSimulatorArm64Test     # macOS only
 ```
 
 To work on crypto-kmp alongside Quartz, point Gradle at a local checkout:
-`./gradlew -PcryptoKmpDir=../crypto-kmp :quartz:jvmTest`. To try a Quartz
+`./gradlew -PcryptoKmpDir=../crypto-kmp jvmTest`. To try a Quartz
 change in Amethyst, build Amethyst with `-PquartzDir=../quartz`.
 
 [AGENTS.md](AGENTS.md) has the project rules, for people and coding agents alike.
