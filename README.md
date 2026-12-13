@@ -20,20 +20,28 @@ dependencies {
 }
 ```
 
-`quartz` is everything. A project that needs only part of it can depend on that part instead,
-at the same version: `quartz-core` (events, tags, keys, signers, NIP-19, NIP-44, filters, relay
-messages, profiles and relay lists),
-`quartz-client` (`NostrClient` and the relay accessories), `quartz-store` (the event stores),
-`quartz-server` (the relay engine), `quartz-nips` (the standard NIPs' other kinds, follow lists
-among them, with Marmot's and OpenAgents'), `quartz-git` (NIP-34's git engine: fetch, push, merge),
-`quartz-namecoin` (the ElectrumX and Namecoin Core transports for NIP-05's `.bit` names),
-`quartz-androidsigner` (NIP-55's client for an external signer app such as Amber), `quartz-okhttp`
-(OkHttp transports for NIP-05, NIP-03's timestamps and NIP-BC's Esplora), and
-`quartz-cashu`, `quartz-concord`, `quartz-buzz`, `quartz-contextvm`, `quartz-community`,
-`quartz-services` and `quartz-experimental`. Each
-brings its dependencies with it. Every module registers its own kinds, so `EventFactory`
-parses a kind into its class only when that kind's module is on the classpath; others parse
-as a plain `Event`.
+`quartz` is everything. A project that needs only part of it can depend on the module for its
+job instead, at the same version; each brings what it needs with it:
+
+| I want to… | Depend on | What it holds |
+| ---------- | --------- | ------------- |
+| build a Nostr app | `quartz` | every module below |
+| connect a bot, CLI or library to relays | `quartz-client` | `NostrClient`, the relay pool and its accessories |
+| keep events | `quartz-store` | the SQLite, file and in-memory event stores |
+| run a relay | `quartz-relay` | the relay engine, NIP-43 membership and NIP-86 management |
+| sign, or be a signer | `quartz-signer` | NIP-46 bunkers and remote signers, NIP-55 Android signers such as Amber, NIP-5F socket signers, NIP-49 encrypted keys, NIP-06 seed words |
+| pay and get paid | `quartz-wallet` | NIP-47 Nostr Wallet Connect (client and wallet service) and a Cashu mint client for NIP-60 wallets |
+| know which relays answer | `quartz-monitor` | NIP-66 probing, reachability and host strikes |
+| rank people by trust | `quartz-trust` | NIP-85 trust networks and GrapeRank |
+| use git over Nostr | `quartz-git` | NIP-34's git engine: fetch, push, merge |
+| speak Concord, Buzz or ContextVM | `quartz-concord`, `quartz-buzz`, `quartz-contextvm` | one protocol each |
+| use OkHttp, or resolve `.bit` names | `quartz-okhttp`, `quartz-namecoin` | OkHttp transports for NIP-05, NIP-03 and NIP-BC's Esplora; ElectrumX and Namecoin Core for NIP-05 |
+
+Two modules sit under all of them: `quartz-core` (events, tags, keys, signers, NIP-19, NIP-44,
+filters, relay messages, profiles and relay lists) and `quartz-nips`, the catalogue: the kinds of
+every other NIP and of the protocols that are only kinds (Marmot, OpenAgents, Cashu's NIP-60/61/87
+and the drafts). Every module registers its own kinds, so `EventFactory` parses a kind into its
+class only when that kind's module is on the classpath; others parse as a plain `Event`.
 
 Since 2.19.0, releases go to Nostr + Blossom through [Magpie](https://github.com/vitorpamplona/magpie)
 instead of Maven Central (2.18.0 and older are on Central), and so do

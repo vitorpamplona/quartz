@@ -36,8 +36,8 @@ PINNED = [
     'utils/EventFactoryJitSizeTest.kt',
     'kinds/LoadEveryKindModule.',  # the web's sweeps load every module first (KindRegistry's KDoc)
     # Core's mechanisms checked against the kinds of several modules, through the registry.
-    'utils/UnrecognizedShapeTest.kt',  # the shared kinds of nips, experimental and community
-    'nip50Search/EventSearchMatcherTest.kt',  # NIP-50 matching on nips' and experimental's kinds
+    'utils/UnrecognizedShapeTest.kt',  # the shared kinds of nips and the protocol modules
+    'nip50Search/EventSearchMatcherTest.kt',  # NIP-50 matching on the catalogue's and the protocols' kinds
     'nip01Core/hints/SubjectReferencesTest.kt',  # every module's SubjectReferences contributions
     # Pinned against Jackson with every kind typed: the outcomes name each event's class.
     'nip01Core/kite/KiteReaderPinnedTest.kt', 'nip01Core/kite/KiteReaderFramePinnedTest.kt',
@@ -102,7 +102,7 @@ def lowest(mods):
 # Core's tests run with no other module installed (CoreAloneTest), so they take no test
 # dependencies; any other module's tests may depend on modules that don't depend on it.
 ALONE = {'core'}
-TEST_DEP_ORDER = ['client', 'server', 'store', 'nips']  # who hosts a mixed test whose package can't
+TEST_DEP_ORDER = ['client', 'relay', 'store', 'nips']  # who hosts a mixed test whose package can't
 
 
 def can_host(m, mods):
@@ -131,7 +131,12 @@ for t in tests:
     elif can_host(pkg, need[t]):
         home[t] = pkg  # with the code it tests
     else:
-        home[t] = lowest(need[t]) or next((m for m in TEST_DEP_ORDER if m in need[t] and can_host(m, need[t])), UMBRELLA)
+        # The lowest module that covers what the test needs, if it is one of those modules; a
+        # module above them all (buzz, for a client-and-relay test) only covers it by accident, so
+        # the infrastructure modules, with test dependencies, come first.
+        low = lowest(need[t])
+        by_order = next((m for m in TEST_DEP_ORDER if m in need[t] and can_host(m, need[t])), None)
+        home[t] = (low if low in need[t] else None) or by_order or low or UMBRELLA
 
 # A test that uses a pinned file is pinned too.
 changed = True
@@ -189,6 +194,13 @@ def dest(t):
     if h == FIXTURES and where(t) == FIXTURES:
         return t
     ss_and_rest = t.split('/src/', 1)[1]
+    if where(t) == FIXTURES:
+        # A fixture only one module's tests still use goes back to that module's tests.
+        ss, rest = ss_and_rest.split('/', 1)
+        ss_and_rest = {'commonMain': 'commonTest', 'jvmAndroid': 'jvmAndroidTest', 'nonWebMain': 'nonWebTest',
+                       'jvmMain': 'jvmTest', 'nativeMain': 'nativeTest', 'appleMain': 'appleTest', 'iosMain': 'iosTest',
+                       'linuxMain': 'linuxTest', 'jsMain': 'jsTest', 'wasmJsMain': 'wasmJsTest', 'webMain': 'webTest',
+                       'nonJvmMain': 'nonJvmTest', 'androidMain': 'androidHostTest'}[ss] + '/' + rest
     if h == UMBRELLA:
         return 'quartz/src/' + ss_and_rest
     if h == FIXTURES:

@@ -38,11 +38,12 @@ dependencies {
 
 `quartz` is every module. A client that wants less can depend on parts at the same version, such as
 `quartz-client` (the relay client, with `quartz-core` and `quartz-store`) and `quartz-nips` (the
-standard kinds). The engines and transports are opt-in modules above `quartz-nips`:
-`quartz-okhttp` (OkHttp transports for NIP-05 lookups, NIP-03 timestamps and NIP-BC's Esplora),
-`quartz-androidsigner` (NIP-55, an external signer app on Android), `quartz-namecoin` (`.bit`
-names) and `quartz-git` (NIP-34's git). A kind whose module is missing parses as a plain `Event`.
-The README lists every module.
+catalogue of kinds). Each job has its own module above those: `quartz-signer` (NIP-46 remote
+signers and NIP-55 Android signers), `quartz-wallet` (NIP-47 wallet connect, Cashu), `quartz-relay`,
+`quartz-monitor` (NIP-66), `quartz-trust` (NIP-85), `quartz-git` (NIP-34), and the transports
+`quartz-okhttp` (NIP-05 lookups, NIP-03 timestamps, NIP-BC's Esplora) and `quartz-namecoin` (`.bit`
+names). A kind whose module is missing parses as a plain `Event`. The README's Install section
+lists every module by what it is for.
 
 ### 2. Implement the Ktor WebSocket Transport
 

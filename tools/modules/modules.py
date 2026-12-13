@@ -6,34 +6,34 @@ DEPS = {
   'nips':   ['core'],
   'store':  ['core'],
   'client': ['core','store'],
-  'server': ['core','store'],
-  'services': ['core','nips','store','client','server'],
+  'relay':  ['core','store'],
+  'signer': ['core','store','client'],
+  'wallet': ['core','nips','store','client','signer'],
+  'monitor':['core','nips','store','client'],
+  'trust':  ['core','nips','store','client'],
   'git':    ['core','nips','store','client'],
   'namecoin': ['core','nips'],
-  'androidsigner': ['core','nips'],
   'okhttp': ['core','nips'],
-  'cashu':  ['core','nips','store','client'],
   'concord':['core','nips'],
-  'buzz':   ['core','nips','client','store','server'],
+  'buzz':   ['core','nips','client','store','relay'],
   'contextvm':['core','nips','store','client'],
-  'community':['core','nips','store','client','cashu'],
-  'experimental':['core','nips','client','store','server','services','cashu','concord','buzz','contextvm','community'],
 }
 # The tests' shared fixtures (quartz/testing): main code, not published; every module's tests may use
 # it. Its dependencies must have no KindModule, so it installs no kinds in a module's tests.
 FIXTURES = 'testing'
-FIXTURE_DEPS = ['core','store','client','server']
+FIXTURE_DEPS = ['core','store','client','relay']
 # What a module's tests reach beyond its own closure (its build.gradle.kts's commonTest block),
 # besides the fixtures. Core takes none: its tests run with only CoreKindModule installed.
 TEST_DEPS = {
-  'client': ['nips','server'],
-  'git':    ['server'],
-  'nips':   ['store','client','server'],
+  'client': ['nips','relay'],
+  'git':    ['relay'],
+  'nips':   ['store','client','relay'],
   'okhttp': ['client'],
-  'server': ['nips'],
+  'relay':  ['nips'],
+  'signer': ['nips','relay'],
   'store':  ['nips'],
 }
-# Core is the machinery (what the signers, the relay protocol and the store, client and server on
+# Core is the machinery (what the signers, the relay protocol and the store, client and relay on
 # top of it use) plus the two kinds every app reads: kind 0 profiles and NIP-65 relay lists. Other
 # app kinds (follow lists, notes, reactions, lists) are nips'.
 CORE_PKGS = """nip01Core/core nip01Core/metadata nip31Alts nip39ExtIdentities nip01Core/crypto nip01Core/diff nip01Core/hints nip01Core/kite nip01Core/kotlinSerialization
@@ -41,39 +41,43 @@ nip01Core/signers nip01Core/tags nip01Core/relay/commands nip01Core/relay/filter
 utils kinds nip04Dm nip09Deletions nip11RelayInfo nip19Bech32 nip21UriScheme
 nip40Expiration nip42RelayAuth nip44Encryption nip45Count
 nip50Search nip59Giftwrap nip62RequestToVanish nip65RelayList nip70ProtectedEvts nip77Negentropy nip98HttpAuth lightning
-nip46RemoteSigner""".split()
+nip46RemoteSigner nip43RelayMembers nip86RelayManagement""".split()
 RULES = []  # (prefix, module) — most specific wins
 for p in CORE_PKGS: RULES.append((p+'/','core'))
 RULES += [
   ('nip01Core/relay/client/','client'), ('nip01Core/relay/sockets/okhttp/','client'), ('nip01Core/relay/sockets/','core'),
-  ('nip01Core/relay/server/','server'),
+  ('nip01Core/relay/server/','relay'),
   ('nip01Core/relay/','core'),
   ('nip01Core/store/','store'), ('nip01Core/cache/','store'),
-  ('nip60Cashu/','cashu'), ('nip61Nutzaps/','cashu'), ('nip87Ecash/','cashu'),
+  # Cashu's mint client is the wallet's; NIP-60/61/87's kinds and codecs are the catalogue's
+  ('nip60Cashu/mintApi/','wallet'), ('nip60Cashu/mintApi/MintApiDtos.kt','nips'), ('nip60Cashu/bdhke/','wallet'),
+  ('nip60Cashu/p2pk/','wallet'), ('nip60Cashu/seed/','wallet'),
   ('marmot/','nips'), ('concord/','concord'), ('buzz/','buzz'), ('contextvm/','contextvm'), ('openagents/','nips'),
-  ('drss/','community'), ('llamagarden/','community'), ('openfumes/','community'), ('routstr/','community'), ('cyberspace/','community'),
-  ('nipXXPodcasting20/','community'),
-  ('experimental/','experimental'),
+  ('experimental/graperank/','trust'),
   # engine files inside event packages
-  ('nip46RemoteSigner/signer/NostrSignerRemote.kt','client'), ('nip46RemoteSigner/signer/RemoteSignerManager.kt','client'),
-  ('nip46RemoteSigner/server/','client'),
-  ('nip66RelayMonitor/reachability/','services'),
+  # signing: NIP-46's bunker and remote signer (its messages stay in core), NIP-55, NIP-5F, keys
+  ('nip46RemoteSigner/signer/NostrSignerRemote','signer'), ('nip46RemoteSigner/signer/RemoteSignerManager','signer'),
+  ('nip46RemoteSigner/server/','signer'), ('nip55AndroidSigner/','signer'), ('nip5fSocketSigner/','signer'),
+  ('nip49PrivKeyEnc/','signer'), ('nip06KeyDerivation/','signer'),
+  # paying: NWC's client, service and URI (its kinds and RPC codecs stay in the catalogue)
+  ('nip47WalletConnect/Nip47Client.kt','wallet'), ('nip47WalletConnect/Nip47Server.kt','wallet'),
+  ('nip47WalletConnect/Nip47WalletConnect.kt','wallet'), ('nip47WalletConnect/Nip47DeepLink.kt','wallet'),
+  ('nip47WalletConnect/cache/','wallet'),
+  ('nip66RelayMonitor/reachability/','monitor'),
   ('nip77Negentropy/NegentropyManager.kt','client'), ('nip77Negentropy/LiveNegentropyIndex.kt','store'),
   ('nip77Negentropy/NegentropyServerSession.kt','store'), ('nip77Negentropy/NegentropySync.kt','store'),
-  ('nip85TrustedAssertions/users/index/','services'),
-  ('nipBEBle/','client'), ('nipFERelayOverHttp/','client'), ('nipFERelayOverHttp/HttpRelayHandler.kt','server'),
+  ('nip85TrustedAssertions/users/index/','trust'),
+  ('nipBEBle/','client'), ('nipFERelayOverHttp/','client'), ('nipFERelayOverHttp/HttpRelayHandler.kt','relay'),
   ('nip34Git/git/','git'), ('nip34Git/merge/','git'),
-  ('nip55AndroidSigner/','androidsigner'),
   ('nip05DnsIdentifiers/namecoin/ElectrumXClient.kt','namecoin'), ('nip05DnsIdentifiers/namecoin/NamecoinCoreRpcClient.kt','namecoin'),
   ('nip05DnsIdentifiers/namecoin/NetworkElectrumXConnectionFactory.kt','namecoin'), ('nip05DnsIdentifiers/namecoin/AppleCertificateSupport.kt','namecoin'),
   ('nip03Timestamp/okhttp/','okhttp'), ('nip05DnsIdentifiers/OkHttpNip05Fetcher.kt','okhttp'),
   ('nipBCOnchainZaps/chain/EsploraBackend.kt','okhttp'), ('nipBCOnchainZaps/chain/OkHttpEsploraTransport.kt','okhttp'),
-  ('nip11RelayInfo/Nip11RelayInformationBuilder.kt','server'),
-  ('nip43RelayMembers/server/','services'), ('nip86RelayManagement/server/','services'),
+  ('nip11RelayInfo/Nip11RelayInformationBuilder.kt','relay'),
+  ('nip43RelayMembers/server/','relay'), ('nip86RelayManagement/server/','relay'),
   ('buzz/relay/BuzzMembershipPolicy.kt','buzz'),
-  # graduated: experimental pieces standard NIPs already use
-  ('experimental/forks/','nips'), ('experimental/nipsOnNostr/','nips'), ('experimental/audio/header/tags/WaveformTag.kt','nips'),
-  ('experimental/nip82SoftwareApps/','nips'), ('experimental/zapPolls/tags/','core'), ('experimental/ratings/tags/','nips'),
+  # the drafts' tags core's zap API names
+  ('experimental/zapPolls/tags/','core'),
   # the tags kind 0's public members name: its picture meta
   ('nip36SensitiveContent/ContentWarningTag.kt','core'), ('nip92IMeta/IMetaTag.kt','core'),
   ('nip92IMeta/IMetaTagBuilder.kt','core'), ('nip92IMeta/TagArrayBuilderExt.kt','core'),
@@ -85,19 +89,19 @@ RULES += [
   ('experimental/decoupling/EncryptionKeyDerivation.kt','core'),
   ('nip29RelayGroups/tags/GroupIdTag.kt','core'),
   ('nipFERelayOverHttp/HttpRelayStatus.kt','core'), ('nipFERelayOverHttp/HttpRelayCommand.kt','core'),
-  ('nip01Core/store/RejectionReason.kt','core'), ('nip77Negentropy/NegentropySettings.kt','store'), ('experimental/inlineMetadata/','nips'),
+  ('nip01Core/store/RejectionReason.kt','core'), ('nip77Negentropy/NegentropySettings.kt','store'),
   # kinds and extensions core would otherwise reach up for
   ('nip04Dm/messages/','nips'), ('nip04Dm/PrivateDMCache.kt','nips'), ('nip01Core/tags/geohash/EventExt.kt','nips'),
   ('nip50Search/SearchRelayListEvent.kt','nips'),
   # the Buzz dialect NIP-29's own parsing reads
   ('buzz/workspace/BuzzChannelLabels.kt','nips'), ('buzz/workspace/BuzzChannelMetadata.kt','nips'),
   # one KindModule per Gradle module
-  ('kinds/NipsKindModule.kt','nips'), ('kinds/CashuKindModule.kt','cashu'), ('kinds/CommunityKindModule.kt','community'),
+  ('kinds/NipsKindModule.kt','nips'), ('kinds/CashuKindModule.kt','nips'), ('kinds/CommunityKindModule.kt','nips'),
   ('kinds/BuzzKindModule.kt','buzz'), ('kinds/ConcordKindModule.kt','concord'), ('kinds/MarmotKindModule.kt','nips'),
-  ('kinds/ContextVmKindModule.kt','contextvm'), ('kinds/OpenAgentsKindModule.kt','nips'), ('kinds/ExperimentalKindModule.kt','experimental'),
-  ('kinds/NipsKindModuleHook','nips'), ('kinds/CashuKindModuleHook','cashu'), ('kinds/CommunityKindModuleHook','community'),
+  ('kinds/ContextVmKindModule.kt','contextvm'), ('kinds/OpenAgentsKindModule.kt','nips'), ('kinds/ExperimentalKindModule.kt','nips'),
+  ('kinds/NipsKindModuleHook','nips'), ('kinds/CashuKindModuleHook','nips'), ('kinds/CommunityKindModuleHook','nips'),
   ('kinds/BuzzKindModuleHook','buzz'), ('kinds/ConcordKindModuleHook','concord'), ('kinds/MarmotKindModuleHook','nips'),
-  ('kinds/ContextVmKindModuleHook','contextvm'), ('kinds/OpenAgentsKindModuleHook','nips'), ('kinds/ExperimentalKindModuleHook','experimental'),
+  ('kinds/ContextVmKindModuleHook','contextvm'), ('kinds/OpenAgentsKindModuleHook','nips'), ('kinds/ExperimentalKindModuleHook','nips'),
   # OkHttp stays out of core: its guard and NIP-11 fetcher are the client's
   ('utils/okhttp/','client'), ('utils/okhttp/NonPublicAddressException.kt','core'), ('nip11RelayInfo/OkHttpNip11Fetcher.kt','client'),
   ('','nips'),

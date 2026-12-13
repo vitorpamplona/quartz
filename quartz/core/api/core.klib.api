@@ -3298,6 +3298,234 @@ final class com.vitorpamplona.quartz.nip42RelayAuth/RelayAuthEvent : com.vitorpa
     }
 }
 
+final class com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun linkedPubKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent.linkedPubKeys|linkedPubKeys(){}[0]
+    final fun memberPubKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent.memberPubKeys|memberPubKeys(){}[0]
+    final fun pubKeyHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/PubKeyHint> // com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent.pubKeyHints|pubKeyHints(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin.collections/List<kotlin/String>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent> // com.vitorpamplona.quartz.nip43RelayMembers.addMember/RelayAddMemberEvent.Companion.build|build(kotlin.collections.List<kotlin.String>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.addMember.RelayAddMemberEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest/RelayInviteRequestEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest/RelayInviteRequestEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest/RelayInviteRequestEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest/RelayInviteRequestEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest/RelayInviteRequestEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest/RelayInviteRequestEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest/RelayInviteRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest/RelayInviteRequestEvent> // com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest/RelayInviteRequestEvent.Companion.build|build(kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest.RelayInviteRequestEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.tags/ClaimTag { // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.tags/ClaimTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.tags/ClaimTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.tags/ClaimTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.tags/ClaimTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.tags/ClaimTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.tags/ClaimTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.tags/ClaimTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun claim(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent.claim|claim(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin/String, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent> // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent.Companion.build|build(kotlin.String;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.RelayJoinRequestEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest/RelayLeaveRequestEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest/RelayLeaveRequestEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest/RelayLeaveRequestEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest/RelayLeaveRequestEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest/RelayLeaveRequestEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest/RelayLeaveRequestEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest/RelayLeaveRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest/RelayLeaveRequestEvent> // com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest/RelayLeaveRequestEvent.Companion.build|build(kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest.RelayLeaveRequestEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag { // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.Companion.assemble|assemble(com.vitorpamplona.quartz.nip43RelayMembers.list.tags.RelayMember){}[0]
+        final fun assemble(kotlin.collections/List<kotlin/String>): kotlin.collections/List<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.Companion.assemble|assemble(kotlin.collections.List<kotlin.String>){}[0]
+        final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun assemble(kotlin/String, kotlin.collections/List<kotlin/String>): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.Companion.assemble|assemble(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+        final fun parseMember(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember? // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/MemberTag.Companion.parseMember|parseMember(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember { // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<kotlin/String> = ...) // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.<init>|<init>(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+
+    final val pubKey // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.pubKey|{}pubKey[0]
+        final fun <get-pubKey>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.pubKey.<get-pubKey>|<get-pubKey>(){}[0]
+    final val roles // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.roles|{}roles[0]
+        final fun <get-roles>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.roles.<get-roles>|<get-roles>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin.collections/List<kotlin/String> = ...): com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.copy|copy(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent : com.vitorpamplona.quartz.nip01Core.core/BaseReplaceableEvent, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun linkedPubKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.linkedPubKeys|linkedPubKeys(){}[0]
+    final fun members(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.members|members(){}[0]
+    final fun membersWithRoles(): kotlin.collections/List<com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember> // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.membersWithRoles|membersWithRoles(){}[0]
+    final fun pubKeyHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/PubKeyHint> // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.pubKeyHints|pubKeyHints(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin.collections/List<kotlin/String>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent> // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.Companion.build|build(kotlin.collections.List<kotlin.String>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list.RelayMembershipListEvent>,kotlin.Unit>){}[0]
+        final fun buildWithRoles(kotlin.collections/List<com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent> // com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent.Companion.buildWithRoles|buildWithRoles(kotlin.collections.List<com.vitorpamplona.quartz.nip43RelayMembers.list.tags.RelayMember>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list.RelayMembershipListEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent : com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider { // com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun linkedPubKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent.linkedPubKeys|linkedPubKeys(){}[0]
+    final fun memberPubKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent.memberPubKeys|memberPubKeys(){}[0]
+    final fun pubKeyHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/PubKeyHint> // com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent.pubKeyHints|pubKeyHints(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(kotlin.collections/List<kotlin/String>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent> // com.vitorpamplona.quartz.nip43RelayMembers.removeMember/RelayRemoveMemberEvent.Companion.build|build(kotlin.collections.List<kotlin.String>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.removeMember.RelayRemoveMemberEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleColorTag { // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleColorTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleColorTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleColorTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleColorTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleColorTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/Int): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleColorTag.Companion.assemble|assemble(kotlin.Int){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleColorTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleDescriptionTag { // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleDescriptionTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleDescriptionTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleDescriptionTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleDescriptionTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleDescriptionTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleDescriptionTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleDescriptionTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleLabelTag { // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleLabelTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleLabelTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleLabelTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleLabelTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleLabelTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleLabelTag.Companion.assemble|assemble(kotlin.String){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleLabelTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleOrderTag { // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleOrderTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleOrderTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleOrderTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleOrderTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleOrderTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/Int): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleOrderTag.Companion.assemble|assemble(kotlin.Int){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles.tags/RoleOrderTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole { // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin/Int? = ...) // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.<init>|<init>(kotlin.String;kotlin.String?;kotlin.String?;kotlin.Int?;kotlin.Int?){}[0]
+
+    final val color // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.color|{}color[0]
+        final fun <get-color>(): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.color.<get-color>|<get-color>(){}[0]
+    final val description // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.description.<get-description>|<get-description>(){}[0]
+    final val id // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.id.<get-id>|<get-id>(){}[0]
+    final val label // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.label|{}label[0]
+        final fun <get-label>(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.label.<get-label>|<get-label>(){}[0]
+    final val order // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.order|{}order[0]
+        final fun <get-order>(): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.order.<get-order>|<get-order>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.component3|component3(){}[0]
+    final fun component4(): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.component4|component4(){}[0]
+    final fun component5(): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.component5|component5(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.copy|copy(kotlin.String;kotlin.String?;kotlin.String?;kotlin.Int?;kotlin.Int?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.Companion|null[0]
+        final const val MAX_HUE // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.Companion.MAX_HUE|{}MAX_HUE[0]
+            final fun <get-MAX_HUE>(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.Companion.MAX_HUE.<get-MAX_HUE>|<get-MAX_HUE>(){}[0]
+        final const val MIN_HUE // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.Companion.MIN_HUE|{}MIN_HUE[0]
+            final fun <get-MIN_HUE>(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.Companion.MIN_HUE.<get-MIN_HUE>|<get-MIN_HUE>(){}[0]
+
+        final fun isValidHue(kotlin/Int): kotlin/Boolean // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole.Companion.isValidHue|isValidHue(kotlin.Int){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent : com.vitorpamplona.quartz.nip01Core.core/BaseAddressableEvent, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun color(): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.color|color(){}[0]
+    final fun description(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.description|description(){}[0]
+    final fun forEachIndexableField(com.vitorpamplona.quartz.nip50Search/IndexableFieldVisitor) // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.forEachIndexableField|forEachIndexableField(com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor){}[0]
+    final fun indexableContent(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.indexableContent|indexableContent(){}[0]
+    final fun label(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.label|label(){}[0]
+    final fun order(): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.order|order(){}[0]
+    final fun role(): com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.role|role(){}[0]
+    final fun roleId(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.roleId|roleId(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent> // com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent.Companion.build|build(com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRole;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRoleEvent>,kotlin.Unit>){}[0]
+    }
+}
+
 final class com.vitorpamplona.quartz.nip44Encryption.crypto/MessageKey { // com.vitorpamplona.quartz.nip44Encryption.crypto/MessageKey|null[0]
     constructor <init>(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray) // com.vitorpamplona.quartz.nip44Encryption.crypto/MessageKey.<init>|<init>(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
 
@@ -4639,6 +4867,276 @@ final class com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd : com.vitorpampl
     final object Companion { // com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd.Companion|null[0]
         final const val LABEL // com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd.Companion.LABEL|{}LABEL[0]
             final fun <get-LABEL>(): kotlin/String // com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd.Companion.LABEL.<get-LABEL>|<get-LABEL>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+    final val id // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.id.<get-id>|<get-id>(){}[0]
+    final val reason // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String? // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.reason.<get-reason>|<get-reason>(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent> { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip86RelayManagement.rpc.AllowedEvent){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+    final val pubkey // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.pubkey|{}pubkey[0]
+        final fun <get-pubkey>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.pubkey.<get-pubkey>|<get-pubkey>(){}[0]
+    final val reason // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String? // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.reason.<get-reason>|<get-reason>(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey> { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip86RelayManagement.rpc.AllowedPubkey){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+    final val id // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.id.<get-id>|<get-id>(){}[0]
+    final val reason // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String? // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.reason.<get-reason>|<get-reason>(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent> { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip86RelayManagement.rpc.BannedEvent){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+    final val pubkey // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.pubkey|{}pubkey[0]
+        final fun <get-pubkey>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.pubkey.<get-pubkey>|<get-pubkey>(){}[0]
+    final val reason // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String? // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.reason.<get-reason>|<get-reason>(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey> { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip86RelayManagement.rpc.BannedPubkey){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+    final val ip // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.ip|{}ip[0]
+        final fun <get-ip>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.ip.<get-ip>|<get-ip>(){}[0]
+    final val reason // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String? // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.reason.<get-reason>|<get-reason>(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp> { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip86RelayManagement.rpc.BlockedIp){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+    final val id // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.id.<get-id>|<get-id>(){}[0]
+    final val reason // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String? // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.reason.<get-reason>|<get-reason>(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration> { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip86RelayManagement.rpc.EventNeedingModeration){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request|null[0]
+    constructor <init>(kotlin/String, kotlinx.serialization.json/JsonArray = ...) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonArray){}[0]
+
+    final val method // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.method|{}method[0]
+        final fun <get-method>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.method.<get-method>|<get-method>(){}[0]
+    final val params // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.params|{}params[0]
+        final fun <get-params>(): kotlinx.serialization.json/JsonArray // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.params.<get-params>|<get-params>(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request> { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Request){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion|null[0]
+        final fun allowEvent(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.allowEvent|allowEvent(kotlin.String;kotlin.String?){}[0]
+        final fun allowKind(kotlin/Int): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.allowKind|allowKind(kotlin.Int){}[0]
+        final fun allowPubkey(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.allowPubkey|allowPubkey(kotlin.String;kotlin.String?){}[0]
+        final fun assignRole(kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.assignRole|assignRole(kotlin.String;kotlin.String){}[0]
+        final fun banEvent(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.banEvent|banEvent(kotlin.String;kotlin.String?){}[0]
+        final fun banPubkey(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.banPubkey|banPubkey(kotlin.String;kotlin.String?){}[0]
+        final fun blockIp(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.blockIp|blockIp(kotlin.String;kotlin.String?){}[0]
+        final fun changeRelayDescription(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.changeRelayDescription|changeRelayDescription(kotlin.String){}[0]
+        final fun changeRelayIcon(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.changeRelayIcon|changeRelayIcon(kotlin.String){}[0]
+        final fun changeRelayName(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.changeRelayName|changeRelayName(kotlin.String){}[0]
+        final fun createClaim(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.createClaim|createClaim(kotlin.String){}[0]
+        final fun createRole(kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.createRole|createRole(kotlin.String;kotlin.String?;kotlin.String?;kotlin.Int?;kotlin.Int?){}[0]
+        final fun deleteClaim(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.deleteClaim|deleteClaim(kotlin.String){}[0]
+        final fun deleteRole(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.deleteRole|deleteRole(kotlin.String){}[0]
+        final fun disallowKind(kotlin/Int): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.disallowKind|disallowKind(kotlin.Int){}[0]
+        final fun editRole(kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.editRole|editRole(kotlin.String;kotlin.String?;kotlin.String?;kotlin.Int?;kotlin.Int?){}[0]
+        final fun listAllowedEvents(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.listAllowedEvents|listAllowedEvents(){}[0]
+        final fun listAllowedKinds(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.listAllowedKinds|listAllowedKinds(){}[0]
+        final fun listAllowedPubkeys(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.listAllowedPubkeys|listAllowedPubkeys(){}[0]
+        final fun listBannedEvents(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.listBannedEvents|listBannedEvents(){}[0]
+        final fun listBannedPubkeys(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.listBannedPubkeys|listBannedPubkeys(){}[0]
+        final fun listBlockedIps(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.listBlockedIps|listBlockedIps(){}[0]
+        final fun listClaims(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.listClaims|listClaims(){}[0]
+        final fun listDisallowedKinds(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.listDisallowedKinds|listDisallowedKinds(){}[0]
+        final fun listEventsNeedingModeration(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.listEventsNeedingModeration|listEventsNeedingModeration(){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.serializer|serializer(){}[0]
+        final fun supportedMethods(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.supportedMethods|supportedMethods(){}[0]
+        final fun unallowEvent(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.unallowEvent|unallowEvent(kotlin.String;kotlin.String?){}[0]
+        final fun unallowPubkey(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.unallowPubkey|unallowPubkey(kotlin.String;kotlin.String?){}[0]
+        final fun unassignRole(kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.unassignRole|unassignRole(kotlin.String;kotlin.String){}[0]
+        final fun unbanEvent(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.unbanEvent|unbanEvent(kotlin.String;kotlin.String?){}[0]
+        final fun unbanPubkey(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.unbanPubkey|unbanPubkey(kotlin.String;kotlin.String?){}[0]
+        final fun unblockIp(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request.Companion.unblockIp|unblockIp(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response|null[0]
+    constructor <init>(kotlinx.serialization.json/JsonElement? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.<init>|<init>(kotlinx.serialization.json.JsonElement?;kotlin.String?){}[0]
+
+    final val error // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.error|{}error[0]
+        final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.error.<get-error>|<get-error>(){}[0]
+    final val result // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.result|{}result[0]
+        final fun <get-result>(): kotlinx.serialization.json/JsonElement? // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.result.<get-result>|<get-result>(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response> { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response) // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response> // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client { // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner) // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
+
+    final val httpUrl // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.httpUrl|{}httpUrl[0]
+        final fun <get-httpUrl>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.httpUrl.<get-httpUrl>|<get-httpUrl>(){}[0]
+    final val relayUrl // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.relayUrl|{}relayUrl[0]
+        final fun <get-relayUrl>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.relayUrl.<get-relayUrl>|<get-relayUrl>(){}[0]
+    final val signer // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.signer|{}signer[0]
+        final fun <get-signer>(): com.vitorpamplona.quartz.nip01Core.signers/NostrSigner // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.signer.<get-signer>|<get-signer>(){}[0]
+
+    final fun allowEventRequest(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.allowEventRequest|allowEventRequest(kotlin.String;kotlin.String?){}[0]
+    final fun allowKindRequest(kotlin/Int): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.allowKindRequest|allowKindRequest(kotlin.Int){}[0]
+    final fun allowPubkeyRequest(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.allowPubkeyRequest|allowPubkeyRequest(kotlin.String;kotlin.String?){}[0]
+    final fun assignRoleRequest(kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.assignRoleRequest|assignRoleRequest(kotlin.String;kotlin.String){}[0]
+    final fun banEventRequest(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.banEventRequest|banEventRequest(kotlin.String;kotlin.String?){}[0]
+    final fun banPubkeyRequest(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.banPubkeyRequest|banPubkeyRequest(kotlin.String;kotlin.String?){}[0]
+    final fun blockIpRequest(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.blockIpRequest|blockIpRequest(kotlin.String;kotlin.String?){}[0]
+    final fun changeRelayDescriptionRequest(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.changeRelayDescriptionRequest|changeRelayDescriptionRequest(kotlin.String){}[0]
+    final fun changeRelayIconRequest(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.changeRelayIconRequest|changeRelayIconRequest(kotlin.String){}[0]
+    final fun changeRelayNameRequest(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.changeRelayNameRequest|changeRelayNameRequest(kotlin.String){}[0]
+    final fun createClaimRequest(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.createClaimRequest|createClaimRequest(kotlin.String){}[0]
+    final fun createRoleRequest(kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.createRoleRequest|createRoleRequest(kotlin.String;kotlin.String?;kotlin.String?;kotlin.Int?;kotlin.Int?){}[0]
+    final fun deleteClaimRequest(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.deleteClaimRequest|deleteClaimRequest(kotlin.String){}[0]
+    final fun deleteRoleRequest(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.deleteRoleRequest|deleteRoleRequest(kotlin.String){}[0]
+    final fun disallowKindRequest(kotlin/Int): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.disallowKindRequest|disallowKindRequest(kotlin.Int){}[0]
+    final fun editRoleRequest(kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.editRoleRequest|editRoleRequest(kotlin.String;kotlin.String?;kotlin.String?;kotlin.Int?;kotlin.Int?){}[0]
+    final fun listAllowedEventsRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.listAllowedEventsRequest|listAllowedEventsRequest(){}[0]
+    final fun listAllowedKindsRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.listAllowedKindsRequest|listAllowedKindsRequest(){}[0]
+    final fun listAllowedPubkeysRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.listAllowedPubkeysRequest|listAllowedPubkeysRequest(){}[0]
+    final fun listBannedEventsRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.listBannedEventsRequest|listBannedEventsRequest(){}[0]
+    final fun listBannedPubkeysRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.listBannedPubkeysRequest|listBannedPubkeysRequest(){}[0]
+    final fun listBlockedIpsRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.listBlockedIpsRequest|listBlockedIpsRequest(){}[0]
+    final fun listClaimsRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.listClaimsRequest|listClaimsRequest(){}[0]
+    final fun listDisallowedKindsRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.listDisallowedKindsRequest|listDisallowedKindsRequest(){}[0]
+    final fun listEventsNeedingModerationRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.listEventsNeedingModerationRequest|listEventsNeedingModerationRequest(){}[0]
+    final fun parseAllowedEvents(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedEvent>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseAllowedEvents|parseAllowedEvents(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseAllowedKinds(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<kotlin/Int>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseAllowedKinds|parseAllowedKinds(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseAllowedPubkeys(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<com.vitorpamplona.quartz.nip86RelayManagement.rpc/AllowedPubkey>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseAllowedPubkeys|parseAllowedPubkeys(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseBannedEvents(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedEvent>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseBannedEvents|parseBannedEvents(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseBannedPubkeys(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<com.vitorpamplona.quartz.nip86RelayManagement.rpc/BannedPubkey>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseBannedPubkeys|parseBannedPubkeys(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseBlockedIps(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<com.vitorpamplona.quartz.nip86RelayManagement.rpc/BlockedIp>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseBlockedIps|parseBlockedIps(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseBooleanResult(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin/Boolean? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseBooleanResult|parseBooleanResult(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseClaims(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseClaims|parseClaims(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseDisallowedKinds(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<kotlin/Int>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseDisallowedKinds|parseDisallowedKinds(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseEventsNeedingModeration(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<com.vitorpamplona.quartz.nip86RelayManagement.rpc/EventNeedingModeration>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseEventsNeedingModeration|parseEventsNeedingModeration(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun parseResponse(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseResponse|parseResponse(kotlin.String){}[0]
+    final fun parseSupportedMethods(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.parseSupportedMethods|parseSupportedMethods(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response){}[0]
+    final fun serializeRequest(com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.serializeRequest|serializeRequest(com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Request){}[0]
+    final fun supportedMethodsRequest(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.supportedMethodsRequest|supportedMethodsRequest(){}[0]
+    final fun unallowEventRequest(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.unallowEventRequest|unallowEventRequest(kotlin.String;kotlin.String?){}[0]
+    final fun unallowPubkeyRequest(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.unallowPubkeyRequest|unallowPubkeyRequest(kotlin.String;kotlin.String?){}[0]
+    final fun unassignRoleRequest(kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.unassignRoleRequest|unassignRoleRequest(kotlin.String;kotlin.String){}[0]
+    final fun unbanEventRequest(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.unbanEventRequest|unbanEventRequest(kotlin.String;kotlin.String?){}[0]
+    final fun unbanPubkeyRequest(kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.unbanPubkeyRequest|unbanPubkeyRequest(kotlin.String;kotlin.String?){}[0]
+    final fun unblockIpRequest(kotlin/String): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.unblockIpRequest|unblockIpRequest(kotlin.String){}[0]
+    final suspend fun buildAuthHeader(kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.buildAuthHeader|buildAuthHeader(kotlin.ByteArray){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.Companion|null[0]
+        final fun supportsNip86(kotlin.collections/List<kotlin/String>?): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement/Nip86Client.Companion.supportsNip86|supportsNip86(kotlin.collections.List<kotlin.String>?){}[0]
     }
 }
 
@@ -6288,6 +6786,73 @@ final object com.vitorpamplona.quartz.nip59Giftwrap.rumors.kotlinSerialization/R
     final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip59Giftwrap.rumors/Rumor) // com.vitorpamplona.quartz.nip59Giftwrap.rumors.kotlinSerialization/RumorKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip59Giftwrap.rumors.Rumor){}[0]
 }
 
+final object com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method { // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method|null[0]
+    final const val ALLOW_EVENT // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.ALLOW_EVENT|{}ALLOW_EVENT[0]
+        final fun <get-ALLOW_EVENT>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.ALLOW_EVENT.<get-ALLOW_EVENT>|<get-ALLOW_EVENT>(){}[0]
+    final const val ALLOW_KIND // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.ALLOW_KIND|{}ALLOW_KIND[0]
+        final fun <get-ALLOW_KIND>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.ALLOW_KIND.<get-ALLOW_KIND>|<get-ALLOW_KIND>(){}[0]
+    final const val ALLOW_PUBKEY // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.ALLOW_PUBKEY|{}ALLOW_PUBKEY[0]
+        final fun <get-ALLOW_PUBKEY>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.ALLOW_PUBKEY.<get-ALLOW_PUBKEY>|<get-ALLOW_PUBKEY>(){}[0]
+    final const val ASSIGN_ROLE // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.ASSIGN_ROLE|{}ASSIGN_ROLE[0]
+        final fun <get-ASSIGN_ROLE>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.ASSIGN_ROLE.<get-ASSIGN_ROLE>|<get-ASSIGN_ROLE>(){}[0]
+    final const val BAN_EVENT // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.BAN_EVENT|{}BAN_EVENT[0]
+        final fun <get-BAN_EVENT>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.BAN_EVENT.<get-BAN_EVENT>|<get-BAN_EVENT>(){}[0]
+    final const val BAN_PUBKEY // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.BAN_PUBKEY|{}BAN_PUBKEY[0]
+        final fun <get-BAN_PUBKEY>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.BAN_PUBKEY.<get-BAN_PUBKEY>|<get-BAN_PUBKEY>(){}[0]
+    final const val BLOCK_IP // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.BLOCK_IP|{}BLOCK_IP[0]
+        final fun <get-BLOCK_IP>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.BLOCK_IP.<get-BLOCK_IP>|<get-BLOCK_IP>(){}[0]
+    final const val CHANGE_RELAY_DESCRIPTION // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CHANGE_RELAY_DESCRIPTION|{}CHANGE_RELAY_DESCRIPTION[0]
+        final fun <get-CHANGE_RELAY_DESCRIPTION>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CHANGE_RELAY_DESCRIPTION.<get-CHANGE_RELAY_DESCRIPTION>|<get-CHANGE_RELAY_DESCRIPTION>(){}[0]
+    final const val CHANGE_RELAY_ICON // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CHANGE_RELAY_ICON|{}CHANGE_RELAY_ICON[0]
+        final fun <get-CHANGE_RELAY_ICON>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CHANGE_RELAY_ICON.<get-CHANGE_RELAY_ICON>|<get-CHANGE_RELAY_ICON>(){}[0]
+    final const val CHANGE_RELAY_NAME // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CHANGE_RELAY_NAME|{}CHANGE_RELAY_NAME[0]
+        final fun <get-CHANGE_RELAY_NAME>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CHANGE_RELAY_NAME.<get-CHANGE_RELAY_NAME>|<get-CHANGE_RELAY_NAME>(){}[0]
+    final const val CREATE_CLAIM // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CREATE_CLAIM|{}CREATE_CLAIM[0]
+        final fun <get-CREATE_CLAIM>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CREATE_CLAIM.<get-CREATE_CLAIM>|<get-CREATE_CLAIM>(){}[0]
+    final const val CREATE_ROLE // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CREATE_ROLE|{}CREATE_ROLE[0]
+        final fun <get-CREATE_ROLE>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.CREATE_ROLE.<get-CREATE_ROLE>|<get-CREATE_ROLE>(){}[0]
+    final const val DELETE_CLAIM // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.DELETE_CLAIM|{}DELETE_CLAIM[0]
+        final fun <get-DELETE_CLAIM>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.DELETE_CLAIM.<get-DELETE_CLAIM>|<get-DELETE_CLAIM>(){}[0]
+    final const val DELETE_ROLE // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.DELETE_ROLE|{}DELETE_ROLE[0]
+        final fun <get-DELETE_ROLE>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.DELETE_ROLE.<get-DELETE_ROLE>|<get-DELETE_ROLE>(){}[0]
+    final const val DISALLOW_KIND // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.DISALLOW_KIND|{}DISALLOW_KIND[0]
+        final fun <get-DISALLOW_KIND>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.DISALLOW_KIND.<get-DISALLOW_KIND>|<get-DISALLOW_KIND>(){}[0]
+    final const val EDIT_ROLE // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.EDIT_ROLE|{}EDIT_ROLE[0]
+        final fun <get-EDIT_ROLE>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.EDIT_ROLE.<get-EDIT_ROLE>|<get-EDIT_ROLE>(){}[0]
+    final const val LIST_ALLOWED_EVENTS // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_ALLOWED_EVENTS|{}LIST_ALLOWED_EVENTS[0]
+        final fun <get-LIST_ALLOWED_EVENTS>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_ALLOWED_EVENTS.<get-LIST_ALLOWED_EVENTS>|<get-LIST_ALLOWED_EVENTS>(){}[0]
+    final const val LIST_ALLOWED_KINDS // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_ALLOWED_KINDS|{}LIST_ALLOWED_KINDS[0]
+        final fun <get-LIST_ALLOWED_KINDS>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_ALLOWED_KINDS.<get-LIST_ALLOWED_KINDS>|<get-LIST_ALLOWED_KINDS>(){}[0]
+    final const val LIST_ALLOWED_PUBKEYS // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_ALLOWED_PUBKEYS|{}LIST_ALLOWED_PUBKEYS[0]
+        final fun <get-LIST_ALLOWED_PUBKEYS>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_ALLOWED_PUBKEYS.<get-LIST_ALLOWED_PUBKEYS>|<get-LIST_ALLOWED_PUBKEYS>(){}[0]
+    final const val LIST_BANNED_EVENTS // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_BANNED_EVENTS|{}LIST_BANNED_EVENTS[0]
+        final fun <get-LIST_BANNED_EVENTS>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_BANNED_EVENTS.<get-LIST_BANNED_EVENTS>|<get-LIST_BANNED_EVENTS>(){}[0]
+    final const val LIST_BANNED_PUBKEYS // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_BANNED_PUBKEYS|{}LIST_BANNED_PUBKEYS[0]
+        final fun <get-LIST_BANNED_PUBKEYS>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_BANNED_PUBKEYS.<get-LIST_BANNED_PUBKEYS>|<get-LIST_BANNED_PUBKEYS>(){}[0]
+    final const val LIST_BLOCKED_IPS // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_BLOCKED_IPS|{}LIST_BLOCKED_IPS[0]
+        final fun <get-LIST_BLOCKED_IPS>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_BLOCKED_IPS.<get-LIST_BLOCKED_IPS>|<get-LIST_BLOCKED_IPS>(){}[0]
+    final const val LIST_CLAIMS // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_CLAIMS|{}LIST_CLAIMS[0]
+        final fun <get-LIST_CLAIMS>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_CLAIMS.<get-LIST_CLAIMS>|<get-LIST_CLAIMS>(){}[0]
+    final const val LIST_DISALLOWED_KINDS // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_DISALLOWED_KINDS|{}LIST_DISALLOWED_KINDS[0]
+        final fun <get-LIST_DISALLOWED_KINDS>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_DISALLOWED_KINDS.<get-LIST_DISALLOWED_KINDS>|<get-LIST_DISALLOWED_KINDS>(){}[0]
+    final const val LIST_EVENTS_NEEDING_MODERATION // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_EVENTS_NEEDING_MODERATION|{}LIST_EVENTS_NEEDING_MODERATION[0]
+        final fun <get-LIST_EVENTS_NEEDING_MODERATION>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.LIST_EVENTS_NEEDING_MODERATION.<get-LIST_EVENTS_NEEDING_MODERATION>|<get-LIST_EVENTS_NEEDING_MODERATION>(){}[0]
+    final const val SUPPORTED_METHODS // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.SUPPORTED_METHODS|{}SUPPORTED_METHODS[0]
+        final fun <get-SUPPORTED_METHODS>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.SUPPORTED_METHODS.<get-SUPPORTED_METHODS>|<get-SUPPORTED_METHODS>(){}[0]
+    final const val UNALLOW_EVENT // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNALLOW_EVENT|{}UNALLOW_EVENT[0]
+        final fun <get-UNALLOW_EVENT>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNALLOW_EVENT.<get-UNALLOW_EVENT>|<get-UNALLOW_EVENT>(){}[0]
+    final const val UNALLOW_PUBKEY // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNALLOW_PUBKEY|{}UNALLOW_PUBKEY[0]
+        final fun <get-UNALLOW_PUBKEY>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNALLOW_PUBKEY.<get-UNALLOW_PUBKEY>|<get-UNALLOW_PUBKEY>(){}[0]
+    final const val UNASSIGN_ROLE // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNASSIGN_ROLE|{}UNASSIGN_ROLE[0]
+        final fun <get-UNASSIGN_ROLE>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNASSIGN_ROLE.<get-UNASSIGN_ROLE>|<get-UNASSIGN_ROLE>(){}[0]
+    final const val UNBAN_EVENT // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNBAN_EVENT|{}UNBAN_EVENT[0]
+        final fun <get-UNBAN_EVENT>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNBAN_EVENT.<get-UNBAN_EVENT>|<get-UNBAN_EVENT>(){}[0]
+    final const val UNBAN_PUBKEY // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNBAN_PUBKEY|{}UNBAN_PUBKEY[0]
+        final fun <get-UNBAN_PUBKEY>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNBAN_PUBKEY.<get-UNBAN_PUBKEY>|<get-UNBAN_PUBKEY>(){}[0]
+    final const val UNBLOCK_IP // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNBLOCK_IP|{}UNBLOCK_IP[0]
+        final fun <get-UNBLOCK_IP>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Method.UNBLOCK_IP.<get-UNBLOCK_IP>|<get-UNBLOCK_IP>(){}[0]
+}
+
 final object com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/PsbtFinalizer { // com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/PsbtFinalizer|null[0]
     final fun finalize(com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/Psbt): com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/BitcoinTransaction // com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/PsbtFinalizer.finalize|finalize(com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.Psbt){}[0]
     final fun finalizeToHex(com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/Psbt): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/PsbtFinalizer.finalizeToHex|finalizeToHex(com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.Psbt){}[0]
@@ -6717,6 +7282,13 @@ final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamp
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip01Core.metadata/MetadataEvent>).com.vitorpamplona.quartz.nip01Core.metadata/website(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip01Core.metadata/MetadataEvent> // com.vitorpamplona.quartz.nip01Core.metadata/website|website@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip01Core.metadata.MetadataEvent>(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip42RelayAuth/RelayAuthEvent>).com.vitorpamplona.quartz.nip42RelayAuth/challenge(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip42RelayAuth/RelayAuthEvent> // com.vitorpamplona.quartz.nip42RelayAuth/challenge|challenge@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent>(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip42RelayAuth/RelayAuthEvent>).com.vitorpamplona.quartz.nip42RelayAuth/relay(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip42RelayAuth/RelayAuthEvent> // com.vitorpamplona.quartz.nip42RelayAuth/relay|relay@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent>).com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/claim(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/RelayJoinRequestEvent> // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/claim|claim@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.RelayJoinRequestEvent>(kotlin.String){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent>).com.vitorpamplona.quartz.nip43RelayMembers.list/members(kotlin.collections/List<kotlin/String>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent> // com.vitorpamplona.quartz.nip43RelayMembers.list/members|members@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list.RelayMembershipListEvent>(kotlin.collections.List<kotlin.String>){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent>).com.vitorpamplona.quartz.nip43RelayMembers.list/membersWithRoles(kotlin.collections/List<com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list/RelayMembershipListEvent> // com.vitorpamplona.quartz.nip43RelayMembers.list/membersWithRoles|membersWithRoles@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.list.RelayMembershipListEvent>(kotlin.collections.List<com.vitorpamplona.quartz.nip43RelayMembers.list.tags.RelayMember>){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent>).com.vitorpamplona.quartz.nip43RelayMembers.roles/roleColor(kotlin/Int): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent> // com.vitorpamplona.quartz.nip43RelayMembers.roles/roleColor|roleColor@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRoleEvent>(kotlin.Int){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent>).com.vitorpamplona.quartz.nip43RelayMembers.roles/roleDescription(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent> // com.vitorpamplona.quartz.nip43RelayMembers.roles/roleDescription|roleDescription@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRoleEvent>(kotlin.String){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent>).com.vitorpamplona.quartz.nip43RelayMembers.roles/roleLabel(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent> // com.vitorpamplona.quartz.nip43RelayMembers.roles/roleLabel|roleLabel@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRoleEvent>(kotlin.String){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent>).com.vitorpamplona.quartz.nip43RelayMembers.roles/roleOrder(kotlin/Int): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRoleEvent> // com.vitorpamplona.quartz.nip43RelayMembers.roles/roleOrder|roleOrder@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRoleEvent>(kotlin.Int){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip57Zaps/ZapReceiptEvent>).com.vitorpamplona.quartz.nip57Zaps/bolt11(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip57Zaps/ZapReceiptEvent> // com.vitorpamplona.quartz.nip57Zaps/bolt11|bolt11@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip57Zaps.ZapReceiptEvent>(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip57Zaps/ZapReceiptEvent>).com.vitorpamplona.quartz.nip57Zaps/preimage(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip57Zaps/ZapReceiptEvent> // com.vitorpamplona.quartz.nip57Zaps/preimage|preimage@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip57Zaps.ZapReceiptEvent>(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip57Zaps/ZapReceiptEvent>).com.vitorpamplona.quartz.nip57Zaps/zapRequest(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip57Zaps/ZapReceiptEvent> // com.vitorpamplona.quartz.nip57Zaps/zapRequest|zapRequest@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip57Zaps.ZapReceiptEvent>(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
@@ -6910,6 +7482,13 @@ final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.n
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip40Expiration/expiration(): kotlin/Long? // com.vitorpamplona.quartz.nip40Expiration/expiration|expiration@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip40Expiration/isExpirationBefore(kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.nip40Expiration/isExpirationBefore|isExpirationBefore@kotlin.Array<kotlin.Array<kotlin.String>>(kotlin.Long){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip40Expiration/isExpired(): kotlin/Boolean // com.vitorpamplona.quartz.nip40Expiration/isExpired|isExpired@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/claim(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.joinRequest/claim|claim@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip43RelayMembers.list/members(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip43RelayMembers.list/members|members@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip43RelayMembers.list/membersWithRoles(): kotlin.collections/List<com.vitorpamplona.quartz.nip43RelayMembers.list.tags/RelayMember> // com.vitorpamplona.quartz.nip43RelayMembers.list/membersWithRoles|membersWithRoles@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip43RelayMembers.roles/roleColor(): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles/roleColor|roleColor@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip43RelayMembers.roles/roleDescription(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles/roleDescription|roleDescription@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip43RelayMembers.roles/roleLabel(): kotlin/String? // com.vitorpamplona.quartz.nip43RelayMembers.roles/roleLabel|roleLabel@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip43RelayMembers.roles/roleOrder(): kotlin/Int? // com.vitorpamplona.quartz.nip43RelayMembers.roles/roleOrder|roleOrder@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip57Zaps/bolt11(): kotlin/String? // com.vitorpamplona.quartz.nip57Zaps/bolt11|bolt11@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip57Zaps/preimage(): kotlin/String? // com.vitorpamplona.quartz.nip57Zaps/preimage|preimage@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip57Zaps/zapRequestDescription(): kotlin/String? // com.vitorpamplona.quartz.nip57Zaps/zapRequestDescription|zapRequestDescription@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]

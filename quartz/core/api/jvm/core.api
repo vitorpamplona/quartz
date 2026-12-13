@@ -3401,6 +3401,248 @@ public final class com/vitorpamplona/quartz/nip42RelayAuth/tags/RelayTag$Compani
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
 }
 
+public final class com/vitorpamplona/quartz/nip43RelayMembers/addMember/RelayAddMemberEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/addMember/RelayAddMemberEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun memberPubKeys ()Ljava/util/List;
+	public fun pubKeyHints ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/addMember/RelayAddMemberEvent$Companion {
+	public final fun build (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/addMember/RelayAddMemberEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/inviteRequest/RelayInviteRequestEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/inviteRequest/RelayInviteRequestEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/inviteRequest/RelayInviteRequestEvent$Companion {
+	public final fun build (JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/inviteRequest/RelayInviteRequestEvent$Companion;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/joinRequest/RelayJoinRequestEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/joinRequest/RelayJoinRequestEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun claim ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/joinRequest/RelayJoinRequestEvent$Companion {
+	public final fun build (Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/joinRequest/RelayJoinRequestEvent$Companion;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/joinRequest/TagArrayBuilderExtKt {
+	public static final fun claim (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/joinRequest/TagArrayExtKt {
+	public static final fun claim ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/joinRequest/tags/ClaimTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/joinRequest/tags/ClaimTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/joinRequest/tags/ClaimTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/leaveRequest/RelayLeaveRequestEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/leaveRequest/RelayLeaveRequestEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/leaveRequest/RelayLeaveRequestEvent$Companion {
+	public final fun build (JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/leaveRequest/RelayLeaveRequestEvent$Companion;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/list/RelayMembershipListEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/list/RelayMembershipListEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun members ()Ljava/util/List;
+	public final fun membersWithRoles ()Ljava/util/List;
+	public fun pubKeyHints ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/list/RelayMembershipListEvent$Companion {
+	public final fun build (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/list/RelayMembershipListEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildWithRoles (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildWithRoles$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/list/RelayMembershipListEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/list/TagArrayBuilderExtKt {
+	public static final fun members (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun membersWithRoles (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/list/TagArrayExtKt {
+	public static final fun members ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun membersWithRoles ([[Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/list/tags/MemberTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/list/tags/MemberTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/list/tags/MemberTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip43RelayMembers/list/tags/RelayMember;)[Ljava/lang/String;
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun assemble (Ljava/lang/String;Ljava/util/List;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+	public final fun parseMember ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip43RelayMembers/list/tags/RelayMember;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/list/tags/RelayMember {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip43RelayMembers/list/tags/RelayMember;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/list/tags/RelayMember;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip43RelayMembers/list/tags/RelayMember;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPubKey ()Ljava/lang/String;
+	public final fun getRoles ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/removeMember/RelayRemoveMemberEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/removeMember/RelayRemoveMemberEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun memberPubKeys ()Ljava/util/List;
+	public fun pubKeyHints ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/removeMember/RelayRemoveMemberEvent$Companion {
+	public final fun build (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/removeMember/RelayRemoveMemberEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRole {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRole$Companion;
+	public static final field MAX_HUE I
+	public static final field MIN_HUE I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRole;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRole;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRole;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor ()Ljava/lang/Integer;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getOrder ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRole$Companion {
+	public final fun isValidHue (I)Z
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRoleEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRoleEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun color ()Ljava/lang/Integer;
+	public final fun description ()Ljava/lang/String;
+	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
+	public fun indexableContent ()Ljava/lang/String;
+	public fun indexableSeparator ()Ljava/lang/String;
+	public final fun label ()Ljava/lang/String;
+	public final fun order ()Ljava/lang/Integer;
+	public final fun role ()Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRole;
+	public final fun roleId ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRoleEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRole;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRoleEvent$Companion;Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/RelayRole;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/TagArrayBuilderExtKt {
+	public static final fun roleColor (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun roleDescription (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun roleLabel (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun roleOrder (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/TagArrayExtKt {
+	public static final fun roleColor ([[Ljava/lang/String;)Ljava/lang/Integer;
+	public static final fun roleDescription ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun roleLabel ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun roleOrder ([[Ljava/lang/String;)Ljava/lang/Integer;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleColorTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleColorTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleColorTag$Companion {
+	public final fun assemble (I)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/Integer;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleDescriptionTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleDescriptionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleDescriptionTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleLabelTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleLabelTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleLabelTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleOrderTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleOrderTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/roles/tags/RoleOrderTag$Companion {
+	public final fun assemble (I)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/Integer;
+}
+
 public final class com/vitorpamplona/quartz/nip44Encryption/EncryptedInfoString {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip44Encryption/EncryptedInfoString$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)V
@@ -5149,6 +5391,339 @@ public final class com/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd : com/vit
 }
 
 public final class com/vitorpamplona/quartz/nip77Negentropy/NegOpenCmd$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/Nip86Client {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client$Companion;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;)V
+	public final fun allowEventRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun allowEventRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun allowKindRequest (I)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun allowPubkeyRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun allowPubkeyRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun assignRoleRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun banEventRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun banEventRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun banPubkeyRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun banPubkeyRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun blockIpRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun blockIpRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun buildAuthHeader ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun changeRelayDescriptionRequest (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun changeRelayIconRequest (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun changeRelayNameRequest (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun createClaimRequest (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun createRoleRequest (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun createRoleRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun deleteClaimRequest (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun deleteRoleRequest (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun disallowKindRequest (I)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun editRoleRequest (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun editRoleRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun getHttpUrl ()Ljava/lang/String;
+	public final fun getRelayUrl ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun getSigner ()Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;
+	public final fun listAllowedEventsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listAllowedKindsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listAllowedPubkeysRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listBannedEventsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listBannedPubkeysRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listBlockedIpsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listClaimsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listDisallowedKindsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listEventsNeedingModerationRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun parseAllowedEvents (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun parseAllowedKinds (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun parseAllowedPubkeys (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun parseBannedEvents (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun parseBannedPubkeys (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun parseBlockedIps (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun parseBooleanResult (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/lang/Boolean;
+	public final fun parseClaims (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun parseDisallowedKinds (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun parseEventsNeedingModeration (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun parseResponse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;
+	public final fun parseSupportedMethods (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun serializeRequest (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;)Ljava/lang/String;
+	public final fun supportedMethodsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unallowEventRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun unallowEventRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unallowPubkeyRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun unallowPubkeyRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unassignRoleRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unbanEventRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun unbanEventRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unbanPubkeyRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun unbanPubkeyRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unblockIpRequest (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/Nip86Client$Companion {
+	public final fun supportsNip86 (Ljava/util/List;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedEvent$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getId ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedEvent$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedEvent;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedEvent;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedEvent$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedPubkey {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedPubkey$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getPubkey ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedPubkey$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedPubkey$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedPubkey;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedPubkey;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/AllowedPubkey$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedEvent$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getId ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedEvent$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedEvent;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedEvent;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedEvent$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedPubkey {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedPubkey$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getPubkey ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedPubkey$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedPubkey$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedPubkey;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedPubkey;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/BannedPubkey$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/BlockedIp {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BlockedIp$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getIp ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip86RelayManagement/rpc/BlockedIp$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BlockedIp$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BlockedIp;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/BlockedIp;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/BlockedIp$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/EventNeedingModeration {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/EventNeedingModeration$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getId ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip86RelayManagement/rpc/EventNeedingModeration$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/EventNeedingModeration$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/EventNeedingModeration;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/EventNeedingModeration;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/EventNeedingModeration$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Method {
+	public static final field ALLOW_EVENT Ljava/lang/String;
+	public static final field ALLOW_KIND Ljava/lang/String;
+	public static final field ALLOW_PUBKEY Ljava/lang/String;
+	public static final field ASSIGN_ROLE Ljava/lang/String;
+	public static final field BAN_EVENT Ljava/lang/String;
+	public static final field BAN_PUBKEY Ljava/lang/String;
+	public static final field BLOCK_IP Ljava/lang/String;
+	public static final field CHANGE_RELAY_DESCRIPTION Ljava/lang/String;
+	public static final field CHANGE_RELAY_ICON Ljava/lang/String;
+	public static final field CHANGE_RELAY_NAME Ljava/lang/String;
+	public static final field CREATE_CLAIM Ljava/lang/String;
+	public static final field CREATE_ROLE Ljava/lang/String;
+	public static final field DELETE_CLAIM Ljava/lang/String;
+	public static final field DELETE_ROLE Ljava/lang/String;
+	public static final field DISALLOW_KIND Ljava/lang/String;
+	public static final field EDIT_ROLE Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Method;
+	public static final field LIST_ALLOWED_EVENTS Ljava/lang/String;
+	public static final field LIST_ALLOWED_KINDS Ljava/lang/String;
+	public static final field LIST_ALLOWED_PUBKEYS Ljava/lang/String;
+	public static final field LIST_BANNED_EVENTS Ljava/lang/String;
+	public static final field LIST_BANNED_PUBKEYS Ljava/lang/String;
+	public static final field LIST_BLOCKED_IPS Ljava/lang/String;
+	public static final field LIST_CLAIMS Ljava/lang/String;
+	public static final field LIST_DISALLOWED_KINDS Ljava/lang/String;
+	public static final field LIST_EVENTS_NEEDING_MODERATION Ljava/lang/String;
+	public static final field SUPPORTED_METHODS Ljava/lang/String;
+	public static final field UNALLOW_EVENT Ljava/lang/String;
+	public static final field UNALLOW_PUBKEY Ljava/lang/String;
+	public static final field UNASSIGN_ROLE Ljava/lang/String;
+	public static final field UNBAN_EVENT Ljava/lang/String;
+	public static final field UNBAN_PUBKEY Ljava/lang/String;
+	public static final field UNBLOCK_IP Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonArray;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonArray;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/json/JsonArray;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion {
+	public final fun allowEvent (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun allowEvent$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun allowKind (I)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun allowPubkey (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun allowPubkey$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun assignRole (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun banEvent (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun banEvent$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun banPubkey (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun banPubkey$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun blockIp (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun blockIp$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun changeRelayDescription (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun changeRelayIcon (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun changeRelayName (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun createClaim (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun createRole (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun createRole$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun deleteClaim (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun deleteRole (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun disallowKind (I)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun editRole (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun editRole$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listAllowedEvents ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listAllowedKinds ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listAllowedPubkeys ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listBannedEvents ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listBannedPubkeys ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listBlockedIps ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listClaims ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listDisallowedKinds ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun listEventsNeedingModeration ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public final fun supportedMethods ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unallowEvent (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun unallowEvent$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unallowPubkey (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun unallowPubkey$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unassignRole (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unbanEvent (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun unbanEvent$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unbanPubkey (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public static synthetic fun unbanPubkey$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unblockIp (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response$Companion;
+	public fun <init> ()V
+	public fun <init> (Lkotlinx/serialization/json/JsonElement;Ljava/lang/String;)V
+	public synthetic fun <init> (Lkotlinx/serialization/json/JsonElement;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getError ()Ljava/lang/String;
+	public final fun getResult ()Lkotlinx/serialization/json/JsonElement;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class com/vitorpamplona/quartz/nip92IMeta/IMetaTag {

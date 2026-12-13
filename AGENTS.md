@@ -27,27 +27,33 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
 
 - `quartz/<module>/`: the library, one Gradle module per artifact (`:quartz:<module>`, published
   as `quartz-<module>`), main code only, in `quartz/<module>/src/<sourceSet>/kotlin/com/vitorpamplona/quartz/…`.
-  Packages keep their names across modules (`nip01Core` spans core, client, store and server).
+  Packages keep their names across modules (`nip01Core` spans core, client, store and relay).
   The dependency graph (`tools/modules/modules.py` › `DEPS`, enforced by `tools/modules/check.py`):
   - `core`: events, tags, keys and signers, NIP-19/44, filters, relay commands and messages,
     socket interfaces, the kind registry; depends on nothing in Quartz. It holds a NIP if the signers,
-    the relay protocol or `store`, `client` and `server` use it, plus the two kinds every app
+    the relay protocol or `store`, `client` and `relay` use it (NIP-43's membership kinds and
+    NIP-86's RPC are core's for that), plus the two kinds every app
     reads, kind 0 and NIP-65; other app kinds, follow lists among them, are `nips`':
     `quartz/plans/2026-12-13-core-is-the-machinery.md`.
-  - `nips` (every other standard NIP's kinds and helpers, plus the small `marmot/` and
-    `openagents/` families; no OkHttp and no Android library), `store` (the event stores), `client` (`NostrClient`, relay pool,
-    accessories), `server` (the relay engine), `services` (NIP-85 and other client+server
-    services), `git` (NIP-34's git engine; its event classes stay in `nips`), `namecoin`
-    (NIP-05's ElectrumX and Namecoin Core transports, the only main code with cinterops), `androidsigner`
-    (NIP-55's external-signer client, the only `androidx` dependency; Android-only, left out of
-    the XCFramework), `okhttp` (the OkHttp transports of `nips`' interfaces: NIP-05's
-    fetcher, NIP-03's calendar and explorer, NIP-BC's Esplora), and
-    the protocol families `cashu`, `concord`, `buzz`, `contextvm`, `community`, `experimental`. A protocol's
-    engine (git, a resolver, a verifier) goes in a module of its own above `nips`, so the
-    catalogue stays event classes, tags and codecs:
+  - `nips`, the catalogue: every other NIP's kinds, tags and codecs, plus the protocols that are
+    only kinds (`marmot/`, `openagents/`, Cashu's NIP-60/61/87, the one-app protocols, the
+    `experimental/` drafts); no OkHttp and no Android library. Kinds are never split by use case:
+    a feed meets every kind.
+  - Every other module is named for a user's job and holds that job's engines:
+    `store` (the event stores), `client` (`NostrClient`, relay pool, accessories), `relay` (the
+    relay engine, NIP-43 membership, NIP-86 management), `signer` (NIP-46's bunker and remote
+    signer, NIP-55 in `androidMain`, the only `androidx` dependency; NIP-5F, NIP-49, NIP-06),
+    `wallet` (NIP-47's client, service and URI; the Cashu mint client), `monitor` (NIP-66's
+    prober and reachability), `trust` (NIP-85's trust network, GrapeRank), `git` (NIP-34's git
+    engine), `namecoin` (NIP-05's ElectrumX and Namecoin Core transports, the only main code with
+    cinterops), `okhttp` (the OkHttp transports of `nips`' interfaces: NIP-05's fetcher, NIP-03's
+    calendar and explorer, NIP-BC's Esplora), and the protocols `concord`, `buzz`, `contextvm`.
+    A new engine goes in the module of its job, or a new one named for it, never in `nips`:
+    `quartz/plans/2026-12-13-modules-by-use-case.md`,
     `quartz/plans/2026-12-12-engines-out-of-nips.md`.
-  - Each module with kinds has a `kinds/<Name>KindModule.kt` (`nips` has three: its own,
-    Marmot's and OpenAgents'): what `EventFactory`, `KindNames`, `ContentFormats`, NIP-50 search
+  - Each module with kinds has a `kinds/<Name>KindModule.kt` (`nips` has six: its own,
+    Marmot's, OpenAgents', Cashu's, the one-app protocols' (`Community`) and the drafts'
+    (`Experimental`)): what `EventFactory`, `KindNames`, `ContentFormats`, NIP-50 search
     and `SubjectReferences` know of its kinds, installed through
     `KindRegistry` (ServiceLoader on the JVM, `@EagerInitialization` elsewhere; on Kotlin/JS only
     once code that runs references the module). A module never reaches into another's kinds; core
@@ -70,9 +76,9 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
 - `quartz/testing/`: the fixtures several modules' tests share, as main code every module's tests
   depend on, never published (`quartz.publish=false`): `TestResourceLoader`, the in-process test
   relay (`TestRelay`, `InProcessRelays`, `RelayClientTest`, `SyntheticEvents`, `preload`,
-  `collectUntilEose`), `FakeRelayClient`, the SQLite store's `BaseDBTest`. Relay-client tests run
+  `collectUntilEose`), `FakeRelayClient`. Relay-client tests run
   against the test relay, with no socket and no network; tests that need a real socket relay
-  (Ktor) live in Amethyst's `geode` module. It depends on `core`, `store`, `client` and `server`
+  (Ktor) live in Amethyst's `geode` module. It depends on `core`, `store`, `client` and `relay`
   only, which have no `KindModule`. A resource goes in its module's `src/<x>Test/resources`; one
   several modules read goes in `quartz/testing/resources/` (`TEST_RESOURCES_ROOT` lists both).
   - Source sets (every module has the same tree, from the convention plugin, and its tests
@@ -201,7 +207,7 @@ says which module each import needs. A new test goes in the module of the code i
 
 `testAndroidHostTest` (~6.8k tests: every module's common, nonWeb and `androidHostTest` tests on
 the Android variant) is not run by `test`, the pre-push hook or CI. Run it explicitly when
-touching relay-server or store code (`:quartz:server:testAndroidHostTest`,
+touching relay-server or store code (`:quartz:relay:testAndroidHostTest`,
 `:quartz:store:testAndroidHostTest`).
 
 Before pushing, the pre-push hook runs `spotlessCheck`, `verifyKmpPurity`, the common and Apple

@@ -1,3 +1,6 @@
 com.vitorpamplona.quartz.kinds.NipsKindModule
 com.vitorpamplona.quartz.kinds.MarmotKindModule
 com.vitorpamplona.quartz.kinds.OpenAgentsKindModule
+com.vitorpamplona.quartz.kinds.CashuKindModule
+com.vitorpamplona.quartz.kinds.CommunityKindModule
+com.vitorpamplona.quartz.kinds.ExperimentalKindModule

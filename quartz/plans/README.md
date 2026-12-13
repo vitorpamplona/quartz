@@ -1,6 +1,6 @@
 # quartz plans
 
-_Indexed 2026-12-13: 44 plans, 29 open (queued, in progress, drafts and decisions), 15 archived. A plan whose status says shipped or done goes to `archive/`; add a row here when you add a plan, and move its row when you archive it._
+_Indexed 2026-12-13: 45 plans, 30 open (queued, in progress, drafts and decisions), 15 archived. A plan whose status says shipped or done goes to `archive/`; add a row here when you add a plan, and move its row when you archive it._
 
 ## Queued
 | Plan | Summary |
@@ -18,6 +18,7 @@ _Indexed 2026-12-13: 44 plans, 29 open (queued, in progress, drafts and decision
 ## Designs, reviews and investigations
 | Plan | Summary |
 | ---- | ------- |
+| [2026-12-13-modules-by-use-case.md](2026-12-13-modules-by-use-case.md) | Implemented, awaiting review: modules are named for a user's job. `server` becomes `quartz-relay` (with NIP-43 and NIP-86's servers), new `quartz-signer` (NIP-46, 55, 5F, 49, 06), `quartz-wallet` (NWC's client and service, the Cashu mint client), `quartz-monitor` (NIP-66) and `quartz-trust` (NIP-85, GrapeRank); `services`, `androidsigner`, `cashu`, `experimental` and `community` dissolve, their kinds into the `nips` catalogue, which isn't split by use case: the import graph between use-case groups is a web. |
 | [2026-12-13-core-is-the-machinery.md](2026-12-13-core-is-the-machinery.md) | Implemented, awaiting review: a NIP is in `quartz-core` if the signers, the relay protocol or store, client and server use it, plus kind 0 and NIP-65, which every app reads. NIP-02, 13, 49 and the tag files kind 0 doesn't name move to `quartz-nips` (core 54.5k to 52.0k lines); NIP-73 stays in `nips`. `quartz-server` now enforces NIP-70: a protected event needs AUTH as its author. |
 | [2026-12-13-tests-into-modules.md](2026-12-13-tests-into-modules.md) | Implemented, awaiting review: every test moves from the umbrella into the module it tests (`tools/modules/test_homes.py` decides: the subject's module, with test dependencies that make no cycle; core's tests stay alone), shared fixtures into an unpublished `quartz/testing` module, and only the all-kinds sweeps, goldens and doc samples stay in the umbrella. `check.py` enforces test placement. A one-line change in buzz reruns 1,315 tests in 23 s instead of 8,295 in 389 s. |
 | [2026-12-12-engines-out-of-nips.md](2026-12-12-engines-out-of-nips.md) | Implemented, awaiting review: `quartz-nips` becomes the catalogue alone. NIP-34's git engine goes to `quartz-git`, NIP-05's Namecoin transports and iOS cinterops to `quartz-namecoin`, NIP-55 to `quartz-androidsigner`, the OkHttp adapters to `quartz-okhttp`; `nips` keeps no OkHttp or Android dependency. NIP-47 and NIP-06 leave `core` through a `KindModule.jsonCodecs` hook. The OpenTimestamps verifier and the URL detector stay, since public signatures name them. No FQN or signature changes. |

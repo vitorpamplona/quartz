@@ -1,0 +1,864 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, linuxX64, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <quartz.quartz:relay>
+open annotation class com.vitorpamplona.quartz.nip11RelayInfo/Nip11DslMarker : kotlin/Annotation { // com.vitorpamplona.quartz.nip11RelayInfo/Nip11DslMarker|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip11RelayInfo/Nip11DslMarker.<init>|<init>(){}[0]
+}
+
+abstract fun interface com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveListener { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveListener|null[0]
+    abstract fun onLive(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/String) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveListener.onLive|onLive(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.String){}[0]
+}
+
+abstract fun interface com.vitorpamplona.quartz.nip01Core.relay.server/EventCommandHandler { // com.vitorpamplona.quartz.nip01Core.relay.server/EventCommandHandler|null[0]
+    abstract suspend fun handle(com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/OkMessage? // com.vitorpamplona.quartz.nip01Core.relay.server/EventCommandHandler.handle|handle(com.vitorpamplona.quartz.nip01Core.core.Event;com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventIngest : kotlin/AutoCloseable { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventIngest|null[0]
+    abstract fun hasBacklog(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventIngest.hasBacklog|hasBacklog(){}[0]
+    abstract suspend fun submit(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/IEventStore.InsertOutcome, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventIngest.submit|submit(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.Boolean;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.IEventStore.InsertOutcome,kotlin.Unit>){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSource { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSource|null[0]
+    abstract fun events(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>): kotlinx.coroutines.flow/Flow<com.vitorpamplona.quartz.nip01Core.core/Event> // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSource.events|events(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    open suspend fun count(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSource.count|count(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    open suspend fun countResult(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CountResult // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSource.countResult|countResult(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscription { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscription|null[0]
+    abstract fun cancel() // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscription.cancel|cancel(){}[0]
+    abstract suspend fun replay(kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Unit>, kotlin/Function0<kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscription.replay|replay(kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+    abstract suspend fun replayRaw(kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/RawEvent, kotlin/Unit>, kotlin/Function0<kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscription.replayRaw|replayRaw(kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.RawEvent,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscriptionBackend : com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscriptionBackend|null[0]
+    abstract fun openSubscription(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveListener): com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscription // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscriptionBackend.openSubscription|openSubscription(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;com.vitorpamplona.quartz.nip01Core.relay.server.backend.LiveListener){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext|null[0]
+    abstract val authenticatedUsers // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.authenticatedUsers|{}authenticatedUsers[0]
+        abstract fun <get-authenticatedUsers>(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.authenticatedUsers.<get-authenticatedUsers>|<get-authenticatedUsers>(){}[0]
+    abstract val connectionId // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.connectionId|{}connectionId[0]
+        abstract fun <get-connectionId>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.connectionId.<get-connectionId>|<get-connectionId>(){}[0]
+    abstract val policy // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.policy|{}policy[0]
+        abstract fun <get-policy>(): com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.policy.<get-policy>|<get-policy>(){}[0]
+    open val clientAddress // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.clientAddress|{}clientAddress[0]
+        open fun <get-clientAddress>(): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.clientAddress.<get-clientAddress>|<get-clientAddress>(){}[0]
+    open val liveExecutor // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.liveExecutor|{}liveExecutor[0]
+        open fun <get-liveExecutor>(): com.vitorpamplona.quartz.nip01Core.relay.server/FanoutExecutor? // com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext.liveExecutor.<get-liveExecutor>|<get-liveExecutor>(){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend|null[0]
+    abstract suspend fun count(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend.count|count(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    abstract suspend fun query(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Unit>, kotlin/Function0<kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend.query|query(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+    open suspend fun countResult(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CountResult // com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend.countResult|countResult(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    open suspend fun queryRaw(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/RawEvent, kotlin/Unit>, kotlin/Function2<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/String, kotlin/Unit>, kotlin/Function0<kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend.queryRaw|queryRaw(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.RawEvent,kotlin.Unit>;kotlin.Function2<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.String,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+    open suspend fun sealedNegentropyStorage(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Int): com.vitorpamplona.negentropy.storage/IStorage? // com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend.sealedNegentropyStorage|sealedNegentropyStorage(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Int){}[0]
+    open suspend fun sealedNegentropyStorage(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Int): com.vitorpamplona.negentropy.storage/IStorage? // com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend.sealedNegentropyStorage|sealedNegentropyStorage(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Int){}[0]
+    open suspend fun snapshotIdsForNegentropy(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Int?): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.store/IdAndTime> // com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend.snapshotIdsForNegentropy|snapshotIdsForNegentropy(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Int?){}[0]
+    open suspend fun submit(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/IEventStore.InsertOutcome, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend.submit|submit(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.IEventStore.InsertOutcome,kotlin.Unit>){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy|null[0]
+    open val filtersOutgoingEvents // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.filtersOutgoingEvents|{}filtersOutgoingEvents[0]
+        open fun <get-filtersOutgoingEvents>(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.filtersOutgoingEvents.<get-filtersOutgoingEvents>|<get-filtersOutgoingEvents>(){}[0]
+
+    abstract fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd){}[0]
+    abstract fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
+    abstract fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    abstract fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+    abstract fun onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.onConnect|onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message,kotlin.Unit>){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.accept|accept(com.vitorpamplona.quartz.nip77Negentropy.NegOpenCmd){}[0]
+    open fun acceptMessage(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.acceptMessage|acceptMessage(kotlin.String){}[0]
+    open fun acceptSubscription(kotlin/String, kotlin/Int): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.acceptSubscription|acceptSubscription(kotlin.String;kotlin.Int){}[0]
+    open fun canSendToSession(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.canSendToSession|canSendToSession(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    open fun plus(com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy): com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.plus|plus(com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy){}[0]
+    open suspend fun acceptTransportIdentity(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.acceptTransportIdentity|acceptTransportIdentity(kotlin.String){}[0]
+    open suspend fun onAuthenticated(com.vitorpamplona.quartz.nip42RelayAuth/RelayAuthEvent): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy.onAuthenticated|onAuthenticated(com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server/FanoutExecutor { // com.vitorpamplona.quartz.nip01Core.relay.server/FanoutExecutor|null[0]
+    abstract fun execute(kotlin/Function0<kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server/FanoutExecutor.execute|execute(kotlin.Function0<kotlin.Unit>){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server/LiveFrameSink : com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink { // com.vitorpamplona.quartz.nip01Core.relay.server/LiveFrameSink|null[0]
+    abstract fun liveEvent(kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip01Core.relay.server/LiveFrameSink.liveEvent|liveEvent(kotlin.String;kotlin.String){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener { // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener|null[0]
+    open fun onConnect(kotlin/Long) // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener.onConnect|onConnect(kotlin.Long){}[0]
+    open fun onDisconnect(kotlin/Long) // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener.onDisconnect|onDisconnect(kotlin.Long){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener.Companion|null[0]
+        final val None // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener.Companion.None|{}None[0]
+            final fun <get-None>(): com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink { // com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink|null[0]
+    open val liveExecutor // com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink.liveExecutor|{}liveExecutor[0]
+        open fun <get-liveExecutor>(): com.vitorpamplona.quartz.nip01Core.relay.server/FanoutExecutor? // com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink.liveExecutor.<get-liveExecutor>|<get-liveExecutor>(){}[0]
+
+    abstract fun message(com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message) // com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink.message|message(com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message){}[0]
+    abstract fun raw(kotlin/String) // com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink.raw|raw(kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink.Companion|null[0]
+        final fun of(kotlin/Function1<kotlin/String, kotlin/Unit>): com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink // com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink.Companion.of|of(kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+    }
+}
+
+abstract interface com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayLines { // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayLines|null[0]
+    abstract suspend fun flush() // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayLines.flush|flush(){}[0]
+    abstract suspend fun line(kotlin/String) // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayLines.line|line(kotlin.String){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayResponse { // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayResponse|null[0]
+    abstract suspend fun single(kotlin/Int, kotlin/String) // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayResponse.single|single(kotlin.Int;kotlin.String){}[0]
+    abstract suspend fun stream(kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayLines, kotlin/Unit>) // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayResponse.stream|stream(kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nipFERelayOverHttp.HttpRelayLines,kotlin.Unit>){}[0]
+    open suspend fun single(kotlin/Int, kotlin/String, kotlin/Long?) // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayResponse.single|single(kotlin.Int;kotlin.String;kotlin.Long?){}[0]
+}
+
+sealed interface <#A: com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command> com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult|null[0]
+    final class <#A1: com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command> Accepted : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<#A1> { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Accepted|null[0]
+        constructor <init>(#A1) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Accepted.<init>|<init>(1:0){}[0]
+
+        final val cmd // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Accepted.cmd|{}cmd[0]
+            final fun <get-cmd>(): #A1 // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Accepted.cmd.<get-cmd>|<get-cmd>(){}[0]
+    }
+
+    final class <#A1: com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command> Rejected : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<#A1> { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Rejected|null[0]
+        constructor <init>(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Rejected.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+        final val params // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Rejected.params|{}params[0]
+            final fun <get-params>(): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Rejected.params.<get-params>|<get-params>(){}[0]
+        final val reason // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Rejected.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Rejected.reason.<get-reason>|<get-reason>(){}[0]
+
+        final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Rejected.Companion|null[0]
+            final fun <#A3: com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command> rateLimited(kotlin/String, kotlin/Long? = ...): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Rejected<#A3> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Rejected.Companion.rateLimited|rateLimited(kotlin.String;kotlin.Long?){0§<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command>}[0]
+        }
+    }
+}
+
+abstract class com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase : kotlin/AutoCloseable { // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase|null[0]
+    constructor <init>(kotlin/Function0<com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy>, kotlin.coroutines/CoroutineContext, com.vitorpamplona.quartz.nip77Negentropy/NegentropySettings, com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener, com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits?) // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.<init>|<init>(kotlin.Function0<com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy>;kotlin.coroutines.CoroutineContext;com.vitorpamplona.quartz.nip77Negentropy.NegentropySettings;com.vitorpamplona.quartz.nip01Core.relay.server.RelayServerListener;com.vitorpamplona.quartz.nip01Core.relay.server.policies.RelayLimits?){}[0]
+
+    abstract val backend // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.backend|{}backend[0]
+        abstract fun <get-backend>(): com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.backend.<get-backend>|<get-backend>(){}[0]
+    final val activeConnections // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.activeConnections|{}activeConnections[0]
+        final fun <get-activeConnections>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.activeConnections.<get-activeConnections>|<get-activeConnections>(){}[0]
+    final val limits // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.limits|{}limits[0]
+        final fun <get-limits>(): com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits? // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.limits.<get-limits>|<get-limits>(){}[0]
+    final val scope // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.scope|{}scope[0]
+        final fun <get-scope>(): kotlinx.coroutines/CoroutineScope // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.scope.<get-scope>|<get-scope>(){}[0]
+
+    final var completenessHints // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.completenessHints|{}completenessHints[0]
+        final fun <get-completenessHints>(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.completenessHints.<get-completenessHints>|<get-completenessHints>(){}[0]
+        final fun <set-completenessHints>(kotlin/Boolean) // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.completenessHints.<set-completenessHints>|<set-completenessHints>(kotlin.Boolean){}[0]
+    final var eventCommandHandler // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.eventCommandHandler|{}eventCommandHandler[0]
+        final fun <get-eventCommandHandler>(): com.vitorpamplona.quartz.nip01Core.relay.server/EventCommandHandler? // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.eventCommandHandler.<get-eventCommandHandler>|<get-eventCommandHandler>(){}[0]
+        final fun <set-eventCommandHandler>(com.vitorpamplona.quartz.nip01Core.relay.server/EventCommandHandler?) // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.eventCommandHandler.<set-eventCommandHandler>|<set-eventCommandHandler>(com.vitorpamplona.quartz.nip01Core.relay.server.EventCommandHandler?){}[0]
+
+    final fun closeConnections() // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.closeConnections|closeConnections(){}[0]
+    final fun connect(com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink, kotlin/String? = ...): com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.connect|connect(com.vitorpamplona.quartz.nip01Core.relay.server.SessionSink;kotlin.String?){}[0]
+    final fun connect(kotlin/Function1<kotlin/String, kotlin/Unit>): com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.connect|connect(kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+    final suspend fun serve(com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink, kotlin/String? = ..., kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.serve|serve(com.vitorpamplona.quartz.nip01Core.relay.server.SessionSink;kotlin.String?;kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.server.RelaySession,kotlin.Unit>){}[0]
+    final suspend fun serve(kotlin/Function1<kotlin/String, kotlin/Unit>, kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.serve|serve(kotlin.Function1<kotlin.String,kotlin.Unit>;kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.server.RelaySession,kotlin.Unit>){}[0]
+    open fun close() // com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase.close|close(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSourceBackend : com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSourceBackend|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSource) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSourceBackend.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend.EventSource){}[0]
+
+    final suspend fun count(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSourceBackend.count|count(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    final suspend fun countResult(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CountResult // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSourceBackend.countResult|countResult(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    final suspend fun query(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Unit>, kotlin/Function0<kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSourceBackend.query|query(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue : com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventIngest { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.store/IEventStore, kotlin.coroutines/CoroutineContext, kotlin/Int = ..., kotlin/Int = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean>? = ..., kotlin/String = ..., kotlin/Function0<kotlin/Unit>? = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.<init>|<init>(com.vitorpamplona.quartz.nip01Core.store.IEventStore;kotlin.coroutines.CoroutineContext;kotlin.Int;kotlin.Int;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Boolean>?;kotlin.String;kotlin.Function0<kotlin.Unit>?){}[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.store/IEventStore, kotlin.coroutines/CoroutineContext, kotlin/Int = ..., kotlin/Int = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean>? = ..., kotlin/String = ..., kotlin/Function0<kotlin/Unit>? = ..., kotlinx.coroutines/CoroutineDispatcher = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.<init>|<init>(com.vitorpamplona.quartz.nip01Core.store.IEventStore;kotlin.coroutines.CoroutineContext;kotlin.Int;kotlin.Int;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Boolean>?;kotlin.String;kotlin.Function0<kotlin.Unit>?;kotlinx.coroutines.CoroutineDispatcher){}[0]
+
+    final fun close() // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.close|close(){}[0]
+    final fun hasBacklog(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.hasBacklog|hasBacklog(){}[0]
+    final suspend fun submit(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/IEventStore.InsertOutcome, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.submit|submit(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.Boolean;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.IEventStore.InsertOutcome,kotlin.Unit>){}[0]
+
+    final class Submission { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Submission|null[0]
+        constructor <init>(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/IEventStore.InsertOutcome, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Submission.<init>|<init>(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.Boolean;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.IEventStore.InsertOutcome,kotlin.Unit>){}[0]
+
+        final val event // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Submission.event|{}event[0]
+            final fun <get-event>(): com.vitorpamplona.quartz.nip01Core.core/Event // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Submission.event.<get-event>|<get-event>(){}[0]
+        final val onComplete // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Submission.onComplete|{}onComplete[0]
+            final fun <get-onComplete>(): kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/IEventStore.InsertOutcome, kotlin/Unit> // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Submission.onComplete.<get-onComplete>|<get-onComplete>(){}[0]
+        final val skipVerify // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Submission.skipVerify|{}skipVerify[0]
+            final fun <get-skipVerify>(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Submission.skipVerify.<get-skipVerify>|<get-skipVerify>(){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Companion|null[0]
+        final const val DEFAULT_CAPACITY // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Companion.DEFAULT_CAPACITY|{}DEFAULT_CAPACITY[0]
+            final fun <get-DEFAULT_CAPACITY>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Companion.DEFAULT_CAPACITY.<get-DEFAULT_CAPACITY>|<get-DEFAULT_CAPACITY>(){}[0]
+        final const val DEFAULT_MAX_BATCH // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Companion.DEFAULT_MAX_BATCH|{}DEFAULT_MAX_BATCH[0]
+            final fun <get-DEFAULT_MAX_BATCH>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.backend/IngestQueue.Companion.DEFAULT_MAX_BATCH.<get-DEFAULT_MAX_BATCH>|<get-DEFAULT_MAX_BATCH>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore : com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscriptionBackend { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.store/IEventStore, com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventIngest) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.<init>|<init>(com.vitorpamplona.quartz.nip01Core.store.IEventStore;com.vitorpamplona.quartz.nip01Core.relay.server.backend.EventIngest){}[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.store/IEventStore, com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventIngest, kotlin/Int) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.<init>|<init>(com.vitorpamplona.quartz.nip01Core.store.IEventStore;com.vitorpamplona.quartz.nip01Core.relay.server.backend.EventIngest;kotlin.Int){}[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.store/IEventStore, com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventIngest, kotlin/Int, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean>?) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.<init>|<init>(com.vitorpamplona.quartz.nip01Core.store.IEventStore;com.vitorpamplona.quartz.nip01Core.relay.server.backend.EventIngest;kotlin.Int;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Boolean>?){}[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.store/IEventStore, com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventIngest, kotlin/Int, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean>?, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter, kotlin/Boolean>?) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.<init>|<init>(com.vitorpamplona.quartz.nip01Core.store.IEventStore;com.vitorpamplona.quartz.nip01Core.relay.server.backend.EventIngest;kotlin.Int;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Boolean>?;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter,kotlin.Boolean>?){}[0]
+
+    final val liveSubscriptionCount // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.liveSubscriptionCount|{}liveSubscriptionCount[0]
+        final fun <get-liveSubscriptionCount>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.liveSubscriptionCount.<get-liveSubscriptionCount>|<get-liveSubscriptionCount>(){}[0]
+    final val maxHeldBeforeEose // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.maxHeldBeforeEose|{}maxHeldBeforeEose[0]
+        final fun <get-maxHeldBeforeEose>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.maxHeldBeforeEose.<get-maxHeldBeforeEose>|<get-maxHeldBeforeEose>(){}[0]
+
+    final fun openSubscription(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveListener): com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveSubscription // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.openSubscription|openSubscription(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;com.vitorpamplona.quartz.nip01Core.relay.server.backend.LiveListener){}[0]
+    final suspend fun count(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.count|count(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    final suspend fun insert(com.vitorpamplona.quartz.nip01Core.core/Event) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.insert|insert(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final suspend fun query(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Unit>, kotlin/Function0<kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.query|query(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+    final suspend fun queryRaw(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/RawEvent, kotlin/Unit>, kotlin/Function2<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/String, kotlin/Unit>, kotlin/Function0<kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.queryRaw|queryRaw(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.RawEvent,kotlin.Unit>;kotlin.Function2<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.String,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+    final suspend fun sealedNegentropyStorage(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Int): com.vitorpamplona.negentropy.storage/IStorage? // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.sealedNegentropyStorage|sealedNegentropyStorage(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Int){}[0]
+    final suspend fun sealedNegentropyStorage(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Int): com.vitorpamplona.negentropy.storage/IStorage? // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.sealedNegentropyStorage|sealedNegentropyStorage(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Int){}[0]
+    final suspend fun snapshotIdsForNegentropy(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>, kotlin/Int?): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.store/IdAndTime> // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.snapshotIdsForNegentropy|snapshotIdsForNegentropy(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>;kotlin.Int?){}[0]
+    final suspend fun snapshotQuery(com.vitorpamplona.quartz.nip01Core.relay.filters/Filter): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event> // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.snapshotQuery|snapshotQuery(com.vitorpamplona.quartz.nip01Core.relay.filters.Filter){}[0]
+    final suspend fun snapshotQuery(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter>): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event> // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.snapshotQuery|snapshotQuery(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    final suspend fun submit(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/IEventStore.InsertOutcome, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.submit|submit(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.Boolean;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.IEventStore.InsertOutcome,kotlin.Unit>){}[0]
+    final suspend fun submit(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/IEventStore.InsertOutcome, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.submit|submit(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.IEventStore.InsertOutcome,kotlin.Unit>){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.Companion|null[0]
+        final const val DEFAULT_MAX_HELD_BEFORE_EOSE // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.Companion.DEFAULT_MAX_HELD_BEFORE_EOSE|{}DEFAULT_MAX_HELD_BEFORE_EOSE[0]
+            final fun <get-DEFAULT_MAX_HELD_BEFORE_EOSE>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.backend/LiveEventStore.Companion.DEFAULT_MAX_HELD_BEFORE_EOSE.<get-DEFAULT_MAX_HELD_BEFORE_EOSE>|<get-DEFAULT_MAX_HELD_BEFORE_EOSE>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.inprocess/InProcessWebSocket : com.vitorpamplona.quartz.nip01Core.relay.sockets/WebSocket { // com.vitorpamplona.quartz.nip01Core.relay.server.inprocess/InProcessWebSocket|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server/NostrServer, com.vitorpamplona.quartz.nip01Core.relay.sockets/WebSocketListener) // com.vitorpamplona.quartz.nip01Core.relay.server.inprocess/InProcessWebSocket.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.NostrServer;com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener){}[0]
+
+    final fun connect() // com.vitorpamplona.quartz.nip01Core.relay.server.inprocess/InProcessWebSocket.connect|connect(){}[0]
+    final fun disconnect() // com.vitorpamplona.quartz.nip01Core.relay.server.inprocess/InProcessWebSocket.disconnect|disconnect(){}[0]
+    final fun needsReconnect(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.inprocess/InProcessWebSocket.needsReconnect|needsReconnect(){}[0]
+    final fun send(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.inprocess/InProcessWebSocket.send|send(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/KindAllowDenyPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/KindAllowDenyPolicy|null[0]
+    constructor <init>(kotlin.collections/Set<kotlin/Int> = ..., kotlin.collections/Set<kotlin/Int> = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/KindAllowDenyPolicy.<init>|<init>(kotlin.collections.Set<kotlin.Int>;kotlin.collections.Set<kotlin.Int>){}[0]
+
+    final val allow // com.vitorpamplona.quartz.nip01Core.relay.server.policies/KindAllowDenyPolicy.allow|{}allow[0]
+        final fun <get-allow>(): kotlin.collections/Set<kotlin/Int> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/KindAllowDenyPolicy.allow.<get-allow>|<get-allow>(){}[0]
+    final val deny // com.vitorpamplona.quartz.nip01Core.relay.server.policies/KindAllowDenyPolicy.deny|{}deny[0]
+        final fun <get-deny>(): kotlin.collections/Set<kotlin/Int> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/KindAllowDenyPolicy.deny.<get-deny>|<get-deny>(){}[0]
+
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/KindAllowDenyPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.policies.RelayLimits){}[0]
+
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+    final fun accept(com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.accept|accept(com.vitorpamplona.quartz.nip77Negentropy.NegOpenCmd){}[0]
+    final fun acceptMessage(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.acceptMessage|acceptMessage(kotlin.String){}[0]
+    final fun acceptSubscription(kotlin/String, kotlin/Int): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.acceptSubscription|acceptSubscription(kotlin.String;kotlin.Int){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack : com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack|null[0]
+    constructor <init>(kotlin/Array<out com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy>...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.<init>|<init>(kotlin.Array<out|com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy>...){}[0]
+
+    final val filtersOutgoingEvents // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.filtersOutgoingEvents|{}filtersOutgoingEvents[0]
+        final fun <get-filtersOutgoingEvents>(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.filtersOutgoingEvents.<get-filtersOutgoingEvents>|<get-filtersOutgoingEvents>(){}[0]
+    final val policies // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.policies|{}policies[0]
+        final fun <get-policies>(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.policies.<get-policies>|<get-policies>(){}[0]
+
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd){}[0]
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+    final fun accept(com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.accept|accept(com.vitorpamplona.quartz.nip77Negentropy.NegOpenCmd){}[0]
+    final fun acceptMessage(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.acceptMessage|acceptMessage(kotlin.String){}[0]
+    final fun acceptSubscription(kotlin/String, kotlin/Int): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.acceptSubscription|acceptSubscription(kotlin.String;kotlin.Int){}[0]
+    final fun canSendToSession(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.canSendToSession|canSendToSession(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final fun onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.onConnect|onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message,kotlin.Unit>){}[0]
+    final suspend fun acceptTransportIdentity(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.acceptTransportIdentity|acceptTransportIdentity(kotlin.String){}[0]
+    final suspend fun onAuthenticated(com.vitorpamplona.quartz.nip42RelayAuth/RelayAuthEvent): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack.onAuthenticated|onAuthenticated(com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/PubkeyAllowDenyPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PubkeyAllowDenyPolicy|null[0]
+    constructor <init>(kotlin.collections/Set<kotlin/String> = ..., kotlin.collections/Set<kotlin/String> = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PubkeyAllowDenyPolicy.<init>|<init>(kotlin.collections.Set<kotlin.String>;kotlin.collections.Set<kotlin.String>){}[0]
+
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PubkeyAllowDenyPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter?, com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter?) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.policies.RateLimiter?;com.vitorpamplona.quartz.nip01Core.relay.server.policies.RateLimiter?){}[0]
+
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+    final fun onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.onConnect|onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message,kotlin.Unit>){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.Companion|null[0]
+        final const val EVENTS_REFUSED // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.Companion.EVENTS_REFUSED|{}EVENTS_REFUSED[0]
+            final fun <get-EVENTS_REFUSED>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.Companion.EVENTS_REFUSED.<get-EVENTS_REFUSED>|<get-EVENTS_REFUSED>(){}[0]
+        final const val REQS_REFUSED // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.Companion.REQS_REFUSED|{}REQS_REFUSED[0]
+            final fun <get-REQS_REFUSED>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.Companion.REQS_REFUSED.<get-REQS_REFUSED>|<get-REQS_REFUSED>(){}[0]
+
+        final fun clientKeyOf(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimitPolicy.Companion.clientKeyOf|clientKeyOf(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int = ..., kotlin/Function0<kotlin/Long> = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Function0<kotlin.Long>){}[0]
+
+    final val burst // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.burst|{}burst[0]
+        final fun <get-burst>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.burst.<get-burst>|<get-burst>(){}[0]
+    final val perMinute // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.perMinute|{}perMinute[0]
+        final fun <get-perMinute>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.perMinute.<get-perMinute>|<get-perMinute>(){}[0]
+
+    final fun acquire(kotlin/String): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.acquire|acquire(kotlin.String){}[0]
+    final fun sweep() // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.sweep|sweep(){}[0]
+    final fun trackedClients(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.trackedClients|trackedClients(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.Companion|null[0]
+        final const val MIN_SWEEP_INTERVAL_MS // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.Companion.MIN_SWEEP_INTERVAL_MS|{}MIN_SWEEP_INTERVAL_MS[0]
+            final fun <get-MIN_SWEEP_INTERVAL_MS>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RateLimiter.Companion.MIN_SWEEP_INTERVAL_MS.<get-MIN_SWEEP_INTERVAL_MS>|<get-MIN_SWEEP_INTERVAL_MS>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/RejectFutureEventsPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RejectFutureEventsPolicy|null[0]
+    constructor <init>(kotlin/Int, kotlin/Function0<kotlin/Long> = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RejectFutureEventsPolicy.<init>|<init>(kotlin.Int;kotlin.Function0<kotlin.Long>){}[0]
+
+    final val maxFutureSeconds // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RejectFutureEventsPolicy.maxFutureSeconds|{}maxFutureSeconds[0]
+        final fun <get-maxFutureSeconds>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RejectFutureEventsPolicy.maxFutureSeconds.<get-maxFutureSeconds>|<get-maxFutureSeconds>(){}[0]
+
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RejectFutureEventsPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits|null[0]
+    constructor <init>(kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Long? = ..., kotlin/Long? = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.<init>|<init>(kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Long?;kotlin.Long?){}[0]
+
+    final val authRequired // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.authRequired|{}authRequired[0]
+        final fun <get-authRequired>(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.authRequired.<get-authRequired>|<get-authRequired>(){}[0]
+    final val createdAtLowerLimit // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.createdAtLowerLimit|{}createdAtLowerLimit[0]
+        final fun <get-createdAtLowerLimit>(): kotlin/Long? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.createdAtLowerLimit.<get-createdAtLowerLimit>|<get-createdAtLowerLimit>(){}[0]
+    final val createdAtUpperLimit // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.createdAtUpperLimit|{}createdAtUpperLimit[0]
+        final fun <get-createdAtUpperLimit>(): kotlin/Long? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.createdAtUpperLimit.<get-createdAtUpperLimit>|<get-createdAtUpperLimit>(){}[0]
+    final val defaultLimit // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.defaultLimit|{}defaultLimit[0]
+        final fun <get-defaultLimit>(): kotlin/Int? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.defaultLimit.<get-defaultLimit>|<get-defaultLimit>(){}[0]
+    final val maxContentLength // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxContentLength|{}maxContentLength[0]
+        final fun <get-maxContentLength>(): kotlin/Int? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxContentLength.<get-maxContentLength>|<get-maxContentLength>(){}[0]
+    final val maxEventTags // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxEventTags|{}maxEventTags[0]
+        final fun <get-maxEventTags>(): kotlin/Int? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxEventTags.<get-maxEventTags>|<get-maxEventTags>(){}[0]
+    final val maxFilters // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxFilters|{}maxFilters[0]
+        final fun <get-maxFilters>(): kotlin/Int? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxFilters.<get-maxFilters>|<get-maxFilters>(){}[0]
+    final val maxLimit // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxLimit|{}maxLimit[0]
+        final fun <get-maxLimit>(): kotlin/Int? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxLimit.<get-maxLimit>|<get-maxLimit>(){}[0]
+    final val maxMessageLength // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxMessageLength|{}maxMessageLength[0]
+        final fun <get-maxMessageLength>(): kotlin/Int? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxMessageLength.<get-maxMessageLength>|<get-maxMessageLength>(){}[0]
+    final val maxSubidLength // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxSubidLength|{}maxSubidLength[0]
+        final fun <get-maxSubidLength>(): kotlin/Int? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxSubidLength.<get-maxSubidLength>|<get-maxSubidLength>(){}[0]
+    final val maxSubscriptions // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxSubscriptions|{}maxSubscriptions[0]
+        final fun <get-maxSubscriptions>(): kotlin/Int? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.maxSubscriptions.<get-maxSubscriptions>|<get-maxSubscriptions>(){}[0]
+    final val minPowDifficulty // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.minPowDifficulty|{}minPowDifficulty[0]
+        final fun <get-minPowDifficulty>(): kotlin/Int? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.minPowDifficulty.<get-minPowDifficulty>|<get-minPowDifficulty>(){}[0]
+    final val paymentRequired // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.paymentRequired|{}paymentRequired[0]
+        final fun <get-paymentRequired>(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.paymentRequired.<get-paymentRequired>|<get-paymentRequired>(){}[0]
+    final val restrictedWrites // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.restrictedWrites|{}restrictedWrites[0]
+        final fun <get-restrictedWrites>(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.restrictedWrites.<get-restrictedWrites>|<get-restrictedWrites>(){}[0]
+
+    final fun toNip11Limitation(): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationLimitation // com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits.toNip11Limitation|toNip11Limitation(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server/ConnectionRegistry { // com.vitorpamplona.quartz.nip01Core.relay.server/ConnectionRegistry|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener) // com.vitorpamplona.quartz.nip01Core.relay.server/ConnectionRegistry.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.RelayServerListener){}[0]
+
+    final val active // com.vitorpamplona.quartz.nip01Core.relay.server/ConnectionRegistry.active|{}active[0]
+        final fun <get-active>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.server/ConnectionRegistry.active.<get-active>|<get-active>(){}[0]
+
+    final fun closeAll() // com.vitorpamplona.quartz.nip01Core.relay.server/ConnectionRegistry.closeAll|closeAll(){}[0]
+    final fun register(com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession): com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession // com.vitorpamplona.quartz.nip01Core.relay.server/ConnectionRegistry.register|register(com.vitorpamplona.quartz.nip01Core.relay.server.RelaySession){}[0]
+    final fun unregister(kotlin/Long) // com.vitorpamplona.quartz.nip01Core.relay.server/ConnectionRegistry.unregister|unregister(kotlin.Long){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server/EventSourceServer : com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase { // com.vitorpamplona.quartz.nip01Core.relay.server/EventSourceServer|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend/EventSource, kotlin/Function0<com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy> = ..., kotlin.coroutines/CoroutineContext = ..., com.vitorpamplona.quartz.nip77Negentropy/NegentropySettings = ..., com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener = ..., com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits? = ...) // com.vitorpamplona.quartz.nip01Core.relay.server/EventSourceServer.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend.EventSource;kotlin.Function0<com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy>;kotlin.coroutines.CoroutineContext;com.vitorpamplona.quartz.nip77Negentropy.NegentropySettings;com.vitorpamplona.quartz.nip01Core.relay.server.RelayServerListener;com.vitorpamplona.quartz.nip01Core.relay.server.policies.RelayLimits?){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry { // com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message, kotlin/Unit>, com.vitorpamplona.quartz.nip77Negentropy/NegentropySettings = ...) // com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend.SessionBackend;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message,kotlin.Unit>;com.vitorpamplona.quartz.nip77Negentropy.NegentropySettings){}[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message, kotlin/Unit>, com.vitorpamplona.quartz.nip77Negentropy/NegentropySettings = ..., com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext? = ..., kotlinx.coroutines/CoroutineScope? = ...) // com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend.SessionBackend;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message,kotlin.Unit>;com.vitorpamplona.quartz.nip77Negentropy.NegentropySettings;com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext?;kotlinx.coroutines.CoroutineScope?){}[0]
+
+    final val activeSessionCount // com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry.activeSessionCount|{}activeSessionCount[0]
+        final fun <get-activeSessionCount>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry.activeSessionCount.<get-activeSessionCount>|<get-activeSessionCount>(){}[0]
+
+    final fun clear() // com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry.clear|clear(){}[0]
+    final fun close(com.vitorpamplona.quartz.nip77Negentropy/NegCloseCmd) // com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry.close|close(com.vitorpamplona.quartz.nip77Negentropy.NegCloseCmd){}[0]
+    final fun msg(com.vitorpamplona.quartz.nip77Negentropy/NegMsgCmd) // com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry.msg|msg(com.vitorpamplona.quartz.nip77Negentropy.NegMsgCmd){}[0]
+    final suspend fun open(com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd, com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy) // com.vitorpamplona.quartz.nip01Core.relay.server/NegSessionRegistry.open|open(com.vitorpamplona.quartz.nip77Negentropy.NegOpenCmd;com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server/NostrServer : com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase { // com.vitorpamplona.quartz.nip01Core.relay.server/NostrServer|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.store/IEventStore, kotlin/Function0<com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy> = ..., kotlin.coroutines/CoroutineContext = ..., kotlin/Boolean = ..., com.vitorpamplona.quartz.nip77Negentropy/NegentropySettings = ..., com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerListener = ..., com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits? = ...) // com.vitorpamplona.quartz.nip01Core.relay.server/NostrServer.<init>|<init>(com.vitorpamplona.quartz.nip01Core.store.IEventStore;kotlin.Function0<com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy>;kotlin.coroutines.CoroutineContext;kotlin.Boolean;com.vitorpamplona.quartz.nip77Negentropy.NegentropySettings;com.vitorpamplona.quartz.nip01Core.relay.server.RelayServerListener;com.vitorpamplona.quartz.nip01Core.relay.server.policies.RelayLimits?){}[0]
+
+    final fun close() // com.vitorpamplona.quartz.nip01Core.relay.server/NostrServer.close|close(){}[0]
+    final fun shutdown() // com.vitorpamplona.quartz.nip01Core.relay.server/NostrServer.shutdown|shutdown(){}[0]
+    final suspend fun ingest(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.store/IEventStore.InsertOutcome, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server/NostrServer.ingest|ingest(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.Boolean;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.store.IEventStore.InsertOutcome,kotlin.Unit>){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession : kotlin/AutoCloseable { // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend, com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy, kotlinx.coroutines/CoroutineScope, com.vitorpamplona.quartz.nip01Core.relay.server/SessionSink, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession, kotlin/Unit>, com.vitorpamplona.quartz.nip77Negentropy/NegentropySettings = ..., kotlin/Long = ..., kotlin/Boolean = ..., com.vitorpamplona.quartz.nip01Core.relay.server/EventCommandHandler? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend.SessionBackend;com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy;kotlinx.coroutines.CoroutineScope;com.vitorpamplona.quartz.nip01Core.relay.server.SessionSink;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.server.RelaySession,kotlin.Unit>;com.vitorpamplona.quartz.nip77Negentropy.NegentropySettings;kotlin.Long;kotlin.Boolean;com.vitorpamplona.quartz.nip01Core.relay.server.EventCommandHandler?;kotlin.String?){}[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend/SessionBackend, com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy, kotlinx.coroutines/CoroutineScope, kotlin/Function1<kotlin/String, kotlin/Unit>, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession, kotlin/Unit>, com.vitorpamplona.quartz.nip77Negentropy/NegentropySettings = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.backend.SessionBackend;com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy;kotlinx.coroutines.CoroutineScope;kotlin.Function1<kotlin.String,kotlin.Unit>;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.server.RelaySession,kotlin.Unit>;com.vitorpamplona.quartz.nip77Negentropy.NegentropySettings;kotlin.Long){}[0]
+
+    final val clientAddress // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.clientAddress|{}clientAddress[0]
+        final fun <get-clientAddress>(): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.clientAddress.<get-clientAddress>|<get-clientAddress>(){}[0]
+    final val completenessHints // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.completenessHints|{}completenessHints[0]
+        final fun <get-completenessHints>(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.completenessHints.<get-completenessHints>|<get-completenessHints>(){}[0]
+    final val id // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.id|{}id[0]
+        final fun <get-id>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.id.<get-id>|<get-id>(){}[0]
+    final val policy // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.policy|{}policy[0]
+        final fun <get-policy>(): com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.policy.<get-policy>|<get-policy>(){}[0]
+    final val requestContext // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.requestContext|{}requestContext[0]
+        final fun <get-requestContext>(): com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.requestContext.<get-requestContext>|<get-requestContext>(){}[0]
+
+    final fun cancelAllSubscriptions() // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.cancelAllSubscriptions|cancelAllSubscriptions(){}[0]
+    final fun close() // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.close|close(){}[0]
+    final fun send(com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message) // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.send|send(com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message){}[0]
+    final suspend fun authenticateByTransport(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.authenticateByTransport|authenticateByTransport(kotlin.String){}[0]
+    final suspend fun receive(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command) // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.receive|receive(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command){}[0]
+    final suspend fun receive(kotlin/String) // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.receive|receive(kotlin.String){}[0]
+    final suspend fun receive(kotlin/String, com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command) // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.receive|receive(kotlin.String;com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.Companion|null[0]
+        final fun nextConnectionId(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.server/RelaySession.Companion.nextConnectionId|nextConnectionId(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder { // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.<init>|<init>(){}[0]
+
+    final var banner // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.banner|{}banner[0]
+        final fun <get-banner>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.banner.<get-banner>|<get-banner>(){}[0]
+        final fun <set-banner>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.banner.<set-banner>|<set-banner>(kotlin.String?){}[0]
+    final var contact // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.contact|{}contact[0]
+        final fun <get-contact>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.contact.<get-contact>|<get-contact>(){}[0]
+        final fun <set-contact>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.contact.<set-contact>|<set-contact>(kotlin.String?){}[0]
+    final var description // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.description.<get-description>|<get-description>(){}[0]
+        final fun <set-description>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.description.<set-description>|<set-description>(kotlin.String?){}[0]
+    final var icon // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.icon|{}icon[0]
+        final fun <get-icon>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.icon.<get-icon>|<get-icon>(){}[0]
+        final fun <set-icon>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.icon.<set-icon>|<set-icon>(kotlin.String?){}[0]
+    final var id // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.id|{}id[0]
+        final fun <get-id>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.id.<get-id>|<get-id>(){}[0]
+        final fun <set-id>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.id.<set-id>|<set-id>(kotlin.String?){}[0]
+    final var name // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.name.<get-name>|<get-name>(){}[0]
+        final fun <set-name>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.name.<set-name>|<set-name>(kotlin.String?){}[0]
+    final var paymentsUrl // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.paymentsUrl|{}paymentsUrl[0]
+        final fun <get-paymentsUrl>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.paymentsUrl.<get-paymentsUrl>|<get-paymentsUrl>(){}[0]
+        final fun <set-paymentsUrl>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.paymentsUrl.<set-paymentsUrl>|<set-paymentsUrl>(kotlin.String?){}[0]
+    final var postingPolicy // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.postingPolicy|{}postingPolicy[0]
+        final fun <get-postingPolicy>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.postingPolicy.<get-postingPolicy>|<get-postingPolicy>(){}[0]
+        final fun <set-postingPolicy>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.postingPolicy.<set-postingPolicy>|<set-postingPolicy>(kotlin.String?){}[0]
+    final var privacyPolicy // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.privacyPolicy|{}privacyPolicy[0]
+        final fun <get-privacyPolicy>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.privacyPolicy.<get-privacyPolicy>|<get-privacyPolicy>(){}[0]
+        final fun <set-privacyPolicy>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.privacyPolicy.<set-privacyPolicy>|<set-privacyPolicy>(kotlin.String?){}[0]
+    final var pubkey // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.pubkey|{}pubkey[0]
+        final fun <get-pubkey>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.pubkey.<get-pubkey>|<get-pubkey>(){}[0]
+        final fun <set-pubkey>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.pubkey.<set-pubkey>|<set-pubkey>(kotlin.String?){}[0]
+    final var self // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.self|{}self[0]
+        final fun <get-self>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.self.<get-self>|<get-self>(){}[0]
+        final fun <set-self>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.self.<set-self>|<set-self>(kotlin.String?){}[0]
+    final var software // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.software|{}software[0]
+        final fun <get-software>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.software.<get-software>|<get-software>(){}[0]
+        final fun <set-software>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.software.<set-software>|<set-software>(kotlin.String?){}[0]
+    final var termsOfService // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.termsOfService|{}termsOfService[0]
+        final fun <get-termsOfService>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.termsOfService.<get-termsOfService>|<get-termsOfService>(){}[0]
+        final fun <set-termsOfService>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.termsOfService.<set-termsOfService>|<set-termsOfService>(kotlin.String?){}[0]
+    final var version // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.version|{}version[0]
+        final fun <get-version>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.version.<get-version>|<get-version>(){}[0]
+        final fun <set-version>(kotlin/String?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.version.<set-version>|<set-version>(kotlin.String?){}[0]
+
+    final fun build(): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.build|build(){}[0]
+    final fun countries(kotlin/Array<out kotlin/String>...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.countries|countries(kotlin.Array<out|kotlin.String>...){}[0]
+    final fun fees(kotlin/Function1<com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder, kotlin/Unit>): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.fees|fees(kotlin.Function1<com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformationBuilder.FeesBuilder,kotlin.Unit>){}[0]
+    final fun grasps(kotlin/Array<out kotlin/String>...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.grasps|grasps(kotlin.Array<out|kotlin.String>...){}[0]
+    final fun languages(kotlin/Array<out kotlin/String>...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.languages|languages(kotlin.Array<out|kotlin.String>...){}[0]
+    final fun limitation(com.vitorpamplona.quartz.nip01Core.relay.server.policies/RelayLimits): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.limitation|limitation(com.vitorpamplona.quartz.nip01Core.relay.server.policies.RelayLimits){}[0]
+    final fun limitation(kotlin/Function1<com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder, kotlin/Unit>): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.limitation|limitation(kotlin.Function1<com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformationBuilder.LimitationBuilder,kotlin.Unit>){}[0]
+    final fun nip50Features(kotlin/Array<out kotlin/String>...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.nip50Features|nip50Features(kotlin.Array<out|kotlin.String>...){}[0]
+    final fun retention(kotlin.collections/List<kotlin/Int>? = ..., kotlin/Int? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.retention|retention(kotlin.collections.List<kotlin.Int>?;kotlin.Int?;kotlin.Int?){}[0]
+    final fun subgroups(kotlin/Boolean = ...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.subgroups|subgroups(kotlin.Boolean){}[0]
+    final fun supports(kotlin/Array<out kotlin/String>...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.supports|supports(kotlin.Array<out|kotlin.String>...){}[0]
+    final fun supports(kotlin/IntArray...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.supports|supports(kotlin.IntArray...){}[0]
+    final fun supportsExtensions(kotlin/Array<out kotlin/String>...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.supportsExtensions|supportsExtensions(kotlin.Array<out|kotlin.String>...){}[0]
+    final fun tags(kotlin/Array<out kotlin/String>...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.tags|tags(kotlin.Array<out|kotlin.String>...){}[0]
+
+    final class FeesBuilder { // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder|null[0]
+        constructor <init>() // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder.<init>|<init>(){}[0]
+
+        final fun admission(kotlin/Long? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin.collections/List<kotlin/Int>? = ...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder.admission|admission(kotlin.Long?;kotlin.String?;kotlin.Int?;kotlin.collections.List<kotlin.Int>?){}[0]
+        final fun build(): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationFees // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder.build|build(){}[0]
+        final fun publication(kotlin/Long? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin.collections/List<kotlin/Int>? = ...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder.publication|publication(kotlin.Long?;kotlin.String?;kotlin.Int?;kotlin.collections.List<kotlin.Int>?){}[0]
+        final fun subscription(kotlin/Long? = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin.collections/List<kotlin/Int>? = ...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.FeesBuilder.subscription|subscription(kotlin.Long?;kotlin.String?;kotlin.Int?;kotlin.collections.List<kotlin.Int>?){}[0]
+    }
+
+    final class LimitationBuilder { // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder|null[0]
+        constructor <init>() // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.<init>|<init>(){}[0]
+
+        final var authRequired // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.authRequired|{}authRequired[0]
+            final fun <get-authRequired>(): kotlin/Boolean? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.authRequired.<get-authRequired>|<get-authRequired>(){}[0]
+            final fun <set-authRequired>(kotlin/Boolean?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.authRequired.<set-authRequired>|<set-authRequired>(kotlin.Boolean?){}[0]
+        final var createdAtLowerLimit // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.createdAtLowerLimit|{}createdAtLowerLimit[0]
+            final fun <get-createdAtLowerLimit>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.createdAtLowerLimit.<get-createdAtLowerLimit>|<get-createdAtLowerLimit>(){}[0]
+            final fun <set-createdAtLowerLimit>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.createdAtLowerLimit.<set-createdAtLowerLimit>|<set-createdAtLowerLimit>(kotlin.Int?){}[0]
+        final var createdAtUpperLimit // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.createdAtUpperLimit|{}createdAtUpperLimit[0]
+            final fun <get-createdAtUpperLimit>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.createdAtUpperLimit.<get-createdAtUpperLimit>|<get-createdAtUpperLimit>(){}[0]
+            final fun <set-createdAtUpperLimit>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.createdAtUpperLimit.<set-createdAtUpperLimit>|<set-createdAtUpperLimit>(kotlin.Int?){}[0]
+        final var defaultLimit // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.defaultLimit|{}defaultLimit[0]
+            final fun <get-defaultLimit>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.defaultLimit.<get-defaultLimit>|<get-defaultLimit>(){}[0]
+            final fun <set-defaultLimit>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.defaultLimit.<set-defaultLimit>|<set-defaultLimit>(kotlin.Int?){}[0]
+        final var maxContentLength // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxContentLength|{}maxContentLength[0]
+            final fun <get-maxContentLength>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxContentLength.<get-maxContentLength>|<get-maxContentLength>(){}[0]
+            final fun <set-maxContentLength>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxContentLength.<set-maxContentLength>|<set-maxContentLength>(kotlin.Int?){}[0]
+        final var maxEventTags // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxEventTags|{}maxEventTags[0]
+            final fun <get-maxEventTags>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxEventTags.<get-maxEventTags>|<get-maxEventTags>(){}[0]
+            final fun <set-maxEventTags>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxEventTags.<set-maxEventTags>|<set-maxEventTags>(kotlin.Int?){}[0]
+        final var maxFilters // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxFilters|{}maxFilters[0]
+            final fun <get-maxFilters>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxFilters.<get-maxFilters>|<get-maxFilters>(){}[0]
+            final fun <set-maxFilters>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxFilters.<set-maxFilters>|<set-maxFilters>(kotlin.Int?){}[0]
+        final var maxLimit // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxLimit|{}maxLimit[0]
+            final fun <get-maxLimit>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxLimit.<get-maxLimit>|<get-maxLimit>(){}[0]
+            final fun <set-maxLimit>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxLimit.<set-maxLimit>|<set-maxLimit>(kotlin.Int?){}[0]
+        final var maxMessageLength // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxMessageLength|{}maxMessageLength[0]
+            final fun <get-maxMessageLength>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxMessageLength.<get-maxMessageLength>|<get-maxMessageLength>(){}[0]
+            final fun <set-maxMessageLength>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxMessageLength.<set-maxMessageLength>|<set-maxMessageLength>(kotlin.Int?){}[0]
+        final var maxSubidLength // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxSubidLength|{}maxSubidLength[0]
+            final fun <get-maxSubidLength>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxSubidLength.<get-maxSubidLength>|<get-maxSubidLength>(){}[0]
+            final fun <set-maxSubidLength>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxSubidLength.<set-maxSubidLength>|<set-maxSubidLength>(kotlin.Int?){}[0]
+        final var maxSubscriptions // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxSubscriptions|{}maxSubscriptions[0]
+            final fun <get-maxSubscriptions>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxSubscriptions.<get-maxSubscriptions>|<get-maxSubscriptions>(){}[0]
+            final fun <set-maxSubscriptions>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.maxSubscriptions.<set-maxSubscriptions>|<set-maxSubscriptions>(kotlin.Int?){}[0]
+        final var minPowDifficulty // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.minPowDifficulty|{}minPowDifficulty[0]
+            final fun <get-minPowDifficulty>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.minPowDifficulty.<get-minPowDifficulty>|<get-minPowDifficulty>(){}[0]
+            final fun <set-minPowDifficulty>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.minPowDifficulty.<set-minPowDifficulty>|<set-minPowDifficulty>(kotlin.Int?){}[0]
+        final var minPrefix // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.minPrefix|{}minPrefix[0]
+            final fun <get-minPrefix>(): kotlin/Int? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.minPrefix.<get-minPrefix>|<get-minPrefix>(){}[0]
+            final fun <set-minPrefix>(kotlin/Int?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.minPrefix.<set-minPrefix>|<set-minPrefix>(kotlin.Int?){}[0]
+        final var paymentRequired // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.paymentRequired|{}paymentRequired[0]
+            final fun <get-paymentRequired>(): kotlin/Boolean? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.paymentRequired.<get-paymentRequired>|<get-paymentRequired>(){}[0]
+            final fun <set-paymentRequired>(kotlin/Boolean?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.paymentRequired.<set-paymentRequired>|<set-paymentRequired>(kotlin.Boolean?){}[0]
+        final var restrictedWrites // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.restrictedWrites|{}restrictedWrites[0]
+            final fun <get-restrictedWrites>(): kotlin/Boolean? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.restrictedWrites.<get-restrictedWrites>|<get-restrictedWrites>(){}[0]
+            final fun <set-restrictedWrites>(kotlin/Boolean?) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.restrictedWrites.<set-restrictedWrites>|<set-restrictedWrites>(kotlin.Boolean?){}[0]
+
+        final fun build(): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationLimitation // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder.LimitationBuilder.build|build(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer : com.vitorpamplona.quartz.nip01Core.relay.server/EventCommandHandler { // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSignerSync, com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore, kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Boolean>, kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter, kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event>>, kotlinx.coroutines/CoroutineScope? = ..., kotlin/String? = ..., kotlin/Long = ..., kotlin/Function0<kotlin/Long> = ...) // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync;com.vitorpamplona.quartz.nip86RelayManagement.server.BanStore;kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Boolean>;kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter,kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.core.Event>>;kotlinx.coroutines.CoroutineScope?;kotlin.String?;kotlin.Long;kotlin.Function0<kotlin.Long>){}[0]
+
+    final val banStore // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.banStore|{}banStore[0]
+        final fun <get-banStore>(): com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.banStore.<get-banStore>|<get-banStore>(){}[0]
+    final val requestWindowSeconds // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.requestWindowSeconds|{}requestWindowSeconds[0]
+        final fun <get-requestWindowSeconds>(): kotlin/Long // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.requestWindowSeconds.<get-requestWindowSeconds>|<get-requestWindowSeconds>(){}[0]
+    final val selfPubKey // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.selfPubKey|{}selfPubKey[0]
+        final fun <get-selfPubKey>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.selfPubKey.<get-selfPubKey>|<get-selfPubKey>(){}[0]
+
+    final fun requestSync() // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.requestSync|requestSync(){}[0]
+    final suspend fun handle(com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/OkMessage? // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.handle|handle(com.vitorpamplona.quartz.nip01Core.core.Event;com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext){}[0]
+    final suspend fun join(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/OkMessage // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.join|join(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final suspend fun leave(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/OkMessage // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.leave|leave(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final suspend fun sync() // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.sync|sync(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.Companion|null[0]
+        final const val DEFAULT_REQUEST_WINDOW_SECONDS // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.Companion.DEFAULT_REQUEST_WINDOW_SECONDS|{}DEFAULT_REQUEST_WINDOW_SECONDS[0]
+            final fun <get-DEFAULT_REQUEST_WINDOW_SECONDS>(): kotlin/Long // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.Companion.DEFAULT_REQUEST_WINDOW_SECONDS.<get-DEFAULT_REQUEST_WINDOW_SECONDS>|<get-DEFAULT_REQUEST_WINDOW_SECONDS>(){}[0]
+        final const val JOIN_REASON_PREFIX // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.Companion.JOIN_REASON_PREFIX|{}JOIN_REASON_PREFIX[0]
+            final fun <get-JOIN_REASON_PREFIX>(): kotlin/String // com.vitorpamplona.quartz.nip43RelayMembers.server/RelayMembershipServer.Companion.JOIN_REASON_PREFIX.<get-JOIN_REASON_PREFIX>|<get-JOIN_REASON_PREFIX>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.server/BanListPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip86RelayManagement.server/BanListPolicy|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore, kotlin/Boolean = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanListPolicy.<init>|<init>(com.vitorpamplona.quartz.nip86RelayManagement.server.BanStore;kotlin.Boolean){}[0]
+
+    final val banStore // com.vitorpamplona.quartz.nip86RelayManagement.server/BanListPolicy.banStore|{}banStore[0]
+        final fun <get-banStore>(): com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore // com.vitorpamplona.quartz.nip86RelayManagement.server/BanListPolicy.banStore.<get-banStore>|<get-banStore>(){}[0]
+    final val membersOnly // com.vitorpamplona.quartz.nip86RelayManagement.server/BanListPolicy.membersOnly|{}membersOnly[0]
+        final fun <get-membersOnly>(): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanListPolicy.membersOnly.<get-membersOnly>|<get-membersOnly>(){}[0]
+
+    final fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanListPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore { // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore|null[0]
+    constructor <init>(kotlin/Function0<kotlin/Unit>? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.<init>|<init>(kotlin.Function0<kotlin.Unit>?){}[0]
+
+    final fun allowEvent(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.allowEvent|allowEvent(kotlin.String;kotlin.String?){}[0]
+    final fun allowKind(kotlin/Int) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.allowKind|allowKind(kotlin.Int){}[0]
+    final fun allowPubkey(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.allowPubkey|allowPubkey(kotlin.String;kotlin.String?){}[0]
+    final fun assignRole(kotlin/String, kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.assignRole|assignRole(kotlin.String;kotlin.String){}[0]
+    final fun banEvent(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.banEvent|banEvent(kotlin.String;kotlin.String?){}[0]
+    final fun banPubkey(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.banPubkey|banPubkey(kotlin.String;kotlin.String?){}[0]
+    final fun createClaim(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.createClaim|createClaim(kotlin.String){}[0]
+    final fun createRole(com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.createRole|createRole(com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRole){}[0]
+    final fun deleteClaim(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.deleteClaim|deleteClaim(kotlin.String){}[0]
+    final fun deleteRole(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.deleteRole|deleteRole(kotlin.String){}[0]
+    final fun disallowKind(kotlin/Int) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.disallowKind|disallowKind(kotlin.Int){}[0]
+    final fun editRole(com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.editRole|editRole(com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRole){}[0]
+    final fun getRole(kotlin/String): com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole? // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.getRole|getRole(kotlin.String){}[0]
+    final fun hasAllowList(): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.hasAllowList|hasAllowList(){}[0]
+    final fun isAllowedEvent(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.isAllowedEvent|isAllowedEvent(kotlin.String){}[0]
+    final fun isAllowedPubkey(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.isAllowedPubkey|isAllowedPubkey(kotlin.String){}[0]
+    final fun isBanned(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.isBanned|isBanned(kotlin.String){}[0]
+    final fun isBannedEvent(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.isBannedEvent|isBannedEvent(kotlin.String){}[0]
+    final fun isKindAllowed(kotlin/Int): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.isKindAllowed|isKindAllowed(kotlin.Int){}[0]
+    final fun isValidClaim(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.isValidClaim|isValidClaim(kotlin.String){}[0]
+    final fun listAllowedEvents(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String?>> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.listAllowedEvents|listAllowedEvents(){}[0]
+    final fun listAllowedKinds(): kotlin.collections/List<kotlin/Int> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.listAllowedKinds|listAllowedKinds(){}[0]
+    final fun listAllowedPubkeys(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String?>> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.listAllowedPubkeys|listAllowedPubkeys(){}[0]
+    final fun listBannedEvents(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String?>> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.listBannedEvents|listBannedEvents(){}[0]
+    final fun listBannedPubkeys(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String?>> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.listBannedPubkeys|listBannedPubkeys(){}[0]
+    final fun listClaims(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.listClaims|listClaims(){}[0]
+    final fun listDisallowedKinds(): kotlin.collections/List<kotlin/Int> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.listDisallowedKinds|listDisallowedKinds(){}[0]
+    final fun listRoleAssignments(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin.collections/List<kotlin/String>>> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.listRoleAssignments|listRoleAssignments(){}[0]
+    final fun listRoles(): kotlin.collections/List<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.listRoles|listRoles(){}[0]
+    final fun rolesOf(kotlin/String): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.rolesOf|rolesOf(kotlin.String){}[0]
+    final fun seedFromJson(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.seedFromJson|seedFromJson(kotlin.String){}[0]
+    final fun seedFromSnapshot(kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String?>> = ..., kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String?>> = ..., kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String?>> = ..., kotlin.collections/List<kotlin/Int> = ..., kotlin.collections/List<kotlin/Int> = ..., kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String?>> = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip43RelayMembers.roles/RelayRole> = ..., kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin.collections/List<kotlin/String>>> = ..., kotlin.collections/List<kotlin/String> = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.seedFromSnapshot|seedFromSnapshot(kotlin.collections.List<kotlin.Pair<kotlin.String,kotlin.String?>>;kotlin.collections.List<kotlin.Pair<kotlin.String,kotlin.String?>>;kotlin.collections.List<kotlin.Pair<kotlin.String,kotlin.String?>>;kotlin.collections.List<kotlin.Int>;kotlin.collections.List<kotlin.Int>;kotlin.collections.List<kotlin.Pair<kotlin.String,kotlin.String?>>;kotlin.collections.List<com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRole>;kotlin.collections.List<kotlin.Pair<kotlin.String,kotlin.collections.List<kotlin.String>>>;kotlin.collections.List<kotlin.String>){}[0]
+    final fun toJson(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.toJson|toJson(){}[0]
+    final fun unallowEvent(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.unallowEvent|unallowEvent(kotlin.String){}[0]
+    final fun unallowPubkey(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.unallowPubkey|unallowPubkey(kotlin.String){}[0]
+    final fun unassignRole(kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.unassignRole|unassignRole(kotlin.String;kotlin.String){}[0]
+    final fun unbanEvent(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.unbanEvent|unbanEvent(kotlin.String){}[0]
+    final fun unbanPubkey(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore.unbanPubkey|unbanPubkey(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server, kotlin/String, com.vitorpamplona.quartz.nip98HttpAuth/Nip98AuthVerifier = ..., kotlin/Int = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.<init>|<init>(com.vitorpamplona.quartz.nip86RelayManagement.server.Nip86Server;kotlin.String;com.vitorpamplona.quartz.nip98HttpAuth.Nip98AuthVerifier;kotlin.Int){}[0]
+
+    final val maxBodyBytes // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.maxBodyBytes|{}maxBodyBytes[0]
+        final fun <get-maxBodyBytes>(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.maxBodyBytes.<get-maxBodyBytes>|<get-maxBodyBytes>(){}[0]
+
+    final fun preauthorize(kotlin/String?): com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response? // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.preauthorize|preauthorize(kotlin.String?){}[0]
+    final suspend fun handle(kotlin/String?, kotlin/ByteArray): com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.handle|handle(kotlin.String?;kotlin.ByteArray){}[0]
+
+    sealed interface Response { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response|null[0]
+        final class BadAuth : com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth|null[0]
+            constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth.<init>|<init>(kotlin.String){}[0]
+
+            final val reason // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth.reason|{}reason[0]
+                final fun <get-reason>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth.reason.<get-reason>|<get-reason>(){}[0]
+
+            final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth.component1|component1(){}[0]
+            final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth.copy|copy(kotlin.String){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadAuth.toString|toString(){}[0]
+        }
+
+        final class BadRequest : com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest|null[0]
+            constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest.<init>|<init>(kotlin.String){}[0]
+
+            final val reason // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest.reason|{}reason[0]
+                final fun <get-reason>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest.reason.<get-reason>|<get-reason>(){}[0]
+
+            final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest.component1|component1(){}[0]
+            final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest.copy|copy(kotlin.String){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.BadRequest.toString|toString(){}[0]
+        }
+
+        final class Ok : com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok|null[0]
+            constructor <init>(kotlin/String, com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request, com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response, kotlin/String) // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Request;com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response;kotlin.String){}[0]
+
+            final val json // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.json|{}json[0]
+                final fun <get-json>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.json.<get-json>|<get-json>(){}[0]
+            final val pubkey // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.pubkey|{}pubkey[0]
+                final fun <get-pubkey>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.pubkey.<get-pubkey>|<get-pubkey>(){}[0]
+            final val request // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.request|{}request[0]
+                final fun <get-request>(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.request.<get-request>|<get-request>(){}[0]
+            final val response // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.response|{}response[0]
+                final fun <get-response>(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.response.<get-response>|<get-response>(){}[0]
+
+            final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.component1|component1(){}[0]
+            final fun component2(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.component2|component2(){}[0]
+            final fun component3(): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.component3|component3(){}[0]
+            final fun component4(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.component4|component4(){}[0]
+            final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request = ..., com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.copy|copy(kotlin.String;com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Request;com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Response;kotlin.String){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.Ok.toString|toString(){}[0]
+        }
+
+        final class PayloadTooLarge : com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge|null[0]
+            constructor <init>(kotlin/Int) // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge.<init>|<init>(kotlin.Int){}[0]
+
+            final val cap // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge.cap|{}cap[0]
+                final fun <get-cap>(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge.cap.<get-cap>|<get-cap>(){}[0]
+
+            final fun component1(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge.component1|component1(){}[0]
+            final fun copy(kotlin/Int = ...): com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge.copy|copy(kotlin.Int){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.PayloadTooLarge.toString|toString(){}[0]
+        }
+
+        final object MissingAuth : com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.MissingAuth|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.MissingAuth.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.MissingAuth.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.MissingAuth.toString|toString(){}[0]
+        }
+
+        final object NotAdmin : com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.NotAdmin|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.NotAdmin.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.NotAdmin.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Response.NotAdmin.toString|toString(){}[0]
+        }
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Companion|null[0]
+        final const val CONTENT_TYPE // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Companion.CONTENT_TYPE|{}CONTENT_TYPE[0]
+            final fun <get-CONTENT_TYPE>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Companion.CONTENT_TYPE.<get-CONTENT_TYPE>|<get-CONTENT_TYPE>(){}[0]
+        final const val DEFAULT_MAX_BODY_BYTES // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Companion.DEFAULT_MAX_BODY_BYTES|{}DEFAULT_MAX_BODY_BYTES[0]
+            final fun <get-DEFAULT_MAX_BODY_BYTES>(): kotlin/Int // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Companion.DEFAULT_MAX_BODY_BYTES.<get-DEFAULT_MAX_BODY_BYTES>|<get-DEFAULT_MAX_BODY_BYTES>(){}[0]
+        final const val WWW_AUTHENTICATE // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Companion.WWW_AUTHENTICATE|{}WWW_AUTHENTICATE[0]
+            final fun <get-WWW_AUTHENTICATE>(): kotlin/String // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.Companion.WWW_AUTHENTICATE.<get-WWW_AUTHENTICATE>|<get-WWW_AUTHENTICATE>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore, com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.InfoHolder, kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter, kotlin/Unit> = ..., kotlin.collections/Set<kotlin/String> = ..., kotlin/Boolean = ..., kotlin.coroutines/SuspendFunction0<kotlin/Unit> = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.<init>|<init>(com.vitorpamplona.quartz.nip86RelayManagement.server.BanStore;com.vitorpamplona.quartz.nip86RelayManagement.server.Nip86Server.InfoHolder;kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter,kotlin.Unit>;kotlin.collections.Set<kotlin.String>;kotlin.Boolean;kotlin.coroutines.SuspendFunction0<kotlin.Unit>){}[0]
+
+    final val banStore // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.banStore|{}banStore[0]
+        final fun <get-banStore>(): com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.banStore.<get-banStore>|<get-banStore>(){}[0]
+    final val nip43Methods // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.nip43Methods|{}nip43Methods[0]
+        final fun <get-nip43Methods>(): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.nip43Methods.<get-nip43Methods>|<get-nip43Methods>(){}[0]
+    final val supportedMethods // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.supportedMethods|{}supportedMethods[0]
+        final fun <get-supportedMethods>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.supportedMethods.<get-supportedMethods>|<get-supportedMethods>(){}[0]
+
+    final fun isAuthorized(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.isAuthorized|isAuthorized(kotlin.String){}[0]
+    final suspend fun dispatch(kotlin/String, com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Request): com.vitorpamplona.quartz.nip86RelayManagement.rpc/Nip86Response // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.dispatch|dispatch(kotlin.String;com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Request){}[0]
+
+    abstract interface InfoHolder { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.InfoHolder|null[0]
+        abstract fun get(): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.InfoHolder.get|get(){}[0]
+        abstract fun set(com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation) // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server.InfoHolder.set|set(com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler { // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.server/RelayServerBase, kotlin/Function0<kotlin.collections/List<kotlin/String>>, kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ...) // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.server.RelayServerBase;kotlin.Function0<kotlin.collections.List<kotlin.String>>;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration){}[0]
+
+    final val maxBodyBytes // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.maxBodyBytes|{}maxBodyBytes[0]
+        final fun <get-maxBodyBytes>(): kotlin/Long? // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.maxBodyBytes.<get-maxBodyBytes>|<get-maxBodyBytes>(){}[0]
+
+    final suspend fun handle(com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest, com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayResponse) // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.handle|handle(com.vitorpamplona.quartz.nipFERelayOverHttp.HttpRelayRequest;com.vitorpamplona.quartz.nipFERelayOverHttp.HttpRelayResponse){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion|null[0]
+        final const val DEFAULT_MAX_QUEUED_FRAMES // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion.DEFAULT_MAX_QUEUED_FRAMES|{}DEFAULT_MAX_QUEUED_FRAMES[0]
+            final fun <get-DEFAULT_MAX_QUEUED_FRAMES>(): kotlin/Int // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion.DEFAULT_MAX_QUEUED_FRAMES.<get-DEFAULT_MAX_QUEUED_FRAMES>|<get-DEFAULT_MAX_QUEUED_FRAMES>(){}[0]
+        final const val TOKEN_WINDOW_SECONDS // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion.TOKEN_WINDOW_SECONDS|{}TOKEN_WINDOW_SECONDS[0]
+            final fun <get-TOKEN_WINDOW_SECONDS>(): kotlin/Long // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion.TOKEN_WINDOW_SECONDS.<get-TOKEN_WINDOW_SECONDS>|<get-TOKEN_WINDOW_SECONDS>(){}[0]
+
+        final val DEFAULT_DEADLINE // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion.DEFAULT_DEADLINE|{}DEFAULT_DEADLINE[0]
+            final fun <get-DEFAULT_DEADLINE>(): kotlin.time/Duration // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion.DEFAULT_DEADLINE.<get-DEFAULT_DEADLINE>|<get-DEFAULT_DEADLINE>(){}[0]
+        final val DEFAULT_TAIL_GRACE // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion.DEFAULT_TAIL_GRACE|{}DEFAULT_TAIL_GRACE[0]
+            final fun <get-DEFAULT_TAIL_GRACE>(): kotlin.time/Duration // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion.DEFAULT_TAIL_GRACE.<get-DEFAULT_TAIL_GRACE>|<get-DEFAULT_TAIL_GRACE>(){}[0]
+
+        final fun notice(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayHandler.Companion.notice|notice(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayReaderStalled : kotlin/Exception { // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayReaderStalled|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayReaderStalled.<init>|<init>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest { // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest|null[0]
+    constructor <init>(kotlin/String?, kotlin/ByteArray, kotlin/String? = ...) // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest.<init>|<init>(kotlin.String?;kotlin.ByteArray;kotlin.String?){}[0]
+
+    final val authorization // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest.authorization|{}authorization[0]
+        final fun <get-authorization>(): kotlin/String? // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest.authorization.<get-authorization>|<get-authorization>(){}[0]
+    final val body // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest.body|{}body[0]
+        final fun <get-body>(): kotlin/ByteArray // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest.body.<get-body>|<get-body>(){}[0]
+    final val clientAddress // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest.clientAddress|{}clientAddress[0]
+        final fun <get-clientAddress>(): kotlin/String? // com.vitorpamplona.quartz.nipFERelayOverHttp/HttpRelayRequest.clientAddress.<get-clientAddress>|<get-clientAddress>(){}[0]
+}
+
+open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+    constructor <init>(kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.<init>|<init>(kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+
+    final val authenticatedUsers // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.authenticatedUsers|{}authenticatedUsers[0]
+        final fun <get-authenticatedUsers>(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.authenticatedUsers.<get-authenticatedUsers>|<get-authenticatedUsers>(){}[0]
+    final val challenge // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.challenge|{}challenge[0]
+        final fun <get-challenge>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.challenge.<get-challenge>|<get-challenge>(){}[0]
+    final val connectionScope // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.connectionScope|{}connectionScope[0]
+        final fun <get-connectionScope>(): com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.connectionScope.<get-connectionScope>|<get-connectionScope>(){}[0]
+    final val relay // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.relay|{}relay[0]
+        final fun <get-relay>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.relay.<get-relay>|<get-relay>(){}[0]
+    final val relays // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.relays|{}relays[0]
+        final fun <get-relays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.relays.<get-relays>|<get-relays>(){}[0]
+
+    final fun isAuthenticated(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.isAuthenticated|isAuthenticated(){}[0]
+    final fun sendToClient(com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.sendToClient|sendToClient(com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message){}[0]
+    final suspend fun acceptTransportIdentity(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.acceptTransportIdentity|acceptTransportIdentity(kotlin.String){}[0]
+    final suspend fun onAuthenticated(com.vitorpamplona.quartz.nip42RelayAuth/RelayAuthEvent): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.onAuthenticated|onAuthenticated(com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+    open fun canSendToSession(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.canSendToSession|canSendToSession(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    open fun onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.onConnect|onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message,kotlin.Unit>){}[0]
+    open suspend fun authorize(com.vitorpamplona.quartz.nip42RelayAuth/RelayAuthEvent) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.authorize|authorize(com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent){}[0]
+    open suspend fun authorizeTransport(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy.authorizeTransport|authorizeTransport(kotlin.String){}[0]
+}
+
+open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/FullAuthPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+    constructor <init>(kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy.<init>|<init>(kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+}
+
+open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy.<init>|<init>(){}[0]
+
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+    open fun canSendToSession(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy.canSendToSession|canSendToSession(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    open fun onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy.onConnect|onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message,kotlin.Unit>){}[0]
+    open suspend fun acceptTransportIdentity(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy.acceptTransportIdentity|acceptTransportIdentity(kotlin.String){}[0]
+}
+
+open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy|null[0]
+    constructor <init>(kotlin/Boolean) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy.<init>|<init>(kotlin.Boolean){}[0]
+
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/AuthCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.AuthCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Accepted<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult.Accepted<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+    open fun canSendToSession(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy.canSendToSession|canSendToSession(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    open fun onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy.onConnect|onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message,kotlin.Unit>){}[0]
+    open suspend fun acceptTransportIdentity(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy.acceptTransportIdentity|acceptTransportIdentity(kotlin.String){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip01Core.relay.server.policies/EmptyPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy // com.vitorpamplona.quartz.nip01Core.relay.server.policies/EmptyPolicy|null[0]
+
+final object com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyAuthOnlyPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyAuthOnlyPolicy|null[0]
+
+final object com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyEventsAndAuthPolicy // com.vitorpamplona.quartz.nip01Core.relay.server.policies/VerifyPolicy|null[0]
+
+final const val com.vitorpamplona.quartz.nip01Core.relay.server.policies/TRANSPORT_IDENTITY_REFUSED // com.vitorpamplona.quartz.nip01Core.relay.server.policies/TRANSPORT_IDENTITY_REFUSED|{}TRANSPORT_IDENTITY_REFUSED[0]
+    final fun <get-TRANSPORT_IDENTITY_REFUSED>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/TRANSPORT_IDENTITY_REFUSED.<get-TRANSPORT_IDENTITY_REFUSED>|<get-TRANSPORT_IDENTITY_REFUSED>(){}[0]
+
+final inline fun com.vitorpamplona.quartz.nip11RelayInfo/relayInformation(kotlin/Function1<com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformationBuilder, kotlin/Unit>): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation // com.vitorpamplona.quartz.nip11RelayInfo/relayInformation|relayInformation(kotlin.Function1<com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformationBuilder,kotlin.Unit>){}[0]

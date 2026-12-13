@@ -111,13 +111,6 @@ import com.vitorpamplona.quartz.nip35Torrents.TorrentEvent
 import com.vitorpamplona.quartz.nip37Drafts.DraftWrapEvent
 import com.vitorpamplona.quartz.nip37Drafts.privateOutbox.PrivateOutboxRelayListEvent
 import com.vitorpamplona.quartz.nip38UserStatus.UserStatusEvent
-import com.vitorpamplona.quartz.nip43RelayMembers.addMember.RelayAddMemberEvent
-import com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest.RelayInviteRequestEvent
-import com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.RelayJoinRequestEvent
-import com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest.RelayLeaveRequestEvent
-import com.vitorpamplona.quartz.nip43RelayMembers.list.RelayMembershipListEvent
-import com.vitorpamplona.quartz.nip43RelayMembers.removeMember.RelayRemoveMemberEvent
-import com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRoleEvent
 import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcInfoEvent
 import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcNotificationEvent
 import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent
@@ -559,13 +552,6 @@ class NipsKindModule : KindModule {
             EventAssertionEvent.KIND,
             AddressableAssertionEvent.KIND,
             ExternalIdAssertionEvent.KIND,
-            RelayAddMemberEvent.KIND,
-            RelayRemoveMemberEvent.KIND,
-            RelayMembershipListEvent.KIND,
-            RelayRoleEvent.KIND,
-            RelayJoinRequestEvent.KIND,
-            RelayInviteRequestEvent.KIND,
-            RelayLeaveRequestEvent.KIND,
             RelayDiscoveryEvent.KIND,
             RelayMonitorEvent.KIND,
             ReleaseArtifactSetEvent.KIND,
@@ -1605,34 +1591,6 @@ class NipsKindModule : KindModule {
                 ExternalIdAssertionEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
-            RelayAddMemberEvent.KIND -> {
-                RelayAddMemberEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            RelayRemoveMemberEvent.KIND -> {
-                RelayRemoveMemberEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            RelayMembershipListEvent.KIND -> {
-                RelayMembershipListEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            RelayRoleEvent.KIND -> {
-                RelayRoleEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            RelayJoinRequestEvent.KIND -> {
-                RelayJoinRequestEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            RelayInviteRequestEvent.KIND -> {
-                RelayInviteRequestEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
-            RelayLeaveRequestEvent.KIND -> {
-                RelayLeaveRequestEvent(id, pubKey, createdAt, tags, content, sig)
-            }
-
             RelayDiscoveryEvent.KIND -> {
                 RelayDiscoveryEvent(id, pubKey, createdAt, tags, content, sig)
             }
@@ -2129,11 +2087,6 @@ class NipsKindModule : KindModule {
                     tiers(event, event.title(), event.description(), null)
                 }
 
-                // kind 33534 -- a relay role's label is its name; the description explains it.
-                is RelayRoleEvent -> {
-                    tiers(event, event.label(), event.description(), null)
-                }
-
                 is OldBookmarkListEvent -> {
                     tiers(event, event.title(), null, null)
                 }
@@ -2489,8 +2442,6 @@ class NipsKindModule : KindModule {
                 DvmOpReturnResponseEvent.KIND to KindName("DVM OpReturn Resp", "90"),
                 DvmEventPublishScheduleResponseEvent.KIND to KindName("DVM Publish Schedule Resp", "90"),
                 DvmEventPowDelegationResponseEvent.KIND to KindName("DVM PoW Delegation Resp", "90"),
-                RelayAddMemberEvent.KIND to KindName("Relay Add Member", "43"),
-                RelayRemoveMemberEvent.KIND to KindName("Relay Remove Member", "43"),
                 OnchainZapEvent.KIND to KindName("Onchain Zap", "BC"),
                 Bolt12ZapEvent.KIND to KindName("Bolt12 Zap", "B1"),
                 Bolt12OfferListEvent.KIND to KindName("Bolt12 Offers", "B1"),
@@ -2513,8 +2464,6 @@ class NipsKindModule : KindModule {
                 GoodWikiAuthorListEvent.KIND to KindName("Wiki Authors", "51"),
                 GoodWikiRelayListEvent.KIND to KindName("Wiki Relays", "51"),
                 UserGraspListEvent.KIND to KindName("GRASP Servers", "34"),
-                RelayMembershipListEvent.KIND to KindName("Relay Memberships", "43"),
-                RelayRoleEvent.KIND to KindName("Relay Role", "43"),
                 RootSiteEvent.KIND to KindName("Website Root", "5A"),
                 RootNappletEvent.KIND to KindName("Napplet Root", "5D"),
                 CallOfferEvent.KIND to KindName("Call Offer", "AC"),
@@ -2523,9 +2472,6 @@ class NipsKindModule : KindModule {
                 CallHangupEvent.KIND to KindName("Call Hangup", "AC"),
                 CallRejectEvent.KIND to KindName("Call Reject", "AC"),
                 CallRenegotiateEvent.KIND to KindName("Call Renegotiate", "AC"),
-                RelayJoinRequestEvent.KIND to KindName("Relay Join Request", "43"),
-                RelayInviteRequestEvent.KIND to KindName("Relay Invite Request", "43"),
-                RelayLeaveRequestEvent.KIND to KindName("Relay Leave Request", "43"),
                 ArticleCurationSetEvent.KIND to KindName("Article Sets", "51"),
                 VideoCurationSetEvent.KIND to KindName("Video Sets", "51"),
                 PictureCurationSetEvent.KIND to KindName("Picture Sets", "51"),

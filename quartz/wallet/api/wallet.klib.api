@@ -1,0 +1,771 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, linuxX64, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <quartz.quartz:wallet>
+abstract interface com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpTransport { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpTransport|null[0]
+    abstract suspend fun get(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpTransport.get|get(kotlin.String){}[0]
+    abstract suspend fun postJson(kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpTransport.postJson|postJson(kotlin.String;kotlin.String){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory { // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory|null[0]
+    abstract fun derive(com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation, kotlin/Int): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret> // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory.derive|derive(com.vitorpamplona.quartz.nip60Cashu.mintApi.SecretReservation;kotlin.Int){}[0]
+    abstract suspend fun reserve(kotlin/String, kotlin/Int): com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory.reserve|reserve(kotlin.String;kotlin.Int){}[0]
+    open suspend fun nextSecret(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory.nextSecret|nextSecret(kotlin.String){}[0]
+    open suspend fun nextSecrets(kotlin/String, kotlin/Int): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret> // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory.nextSecrets|nextSecrets(kotlin.String;kotlin.Int){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip47WalletConnect.cache/NWCRequestDecryptCache : com.vitorpamplona.quartz.nip01Core.signers.caches/DecryptCache<com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, com.vitorpamplona.quartz.nip47WalletConnect.rpc/Request> { // com.vitorpamplona.quartz.nip47WalletConnect.cache/NWCRequestDecryptCache|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner) // com.vitorpamplona.quartz.nip47WalletConnect.cache/NWCRequestDecryptCache.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
+
+    final suspend fun decryptAndParse(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner): com.vitorpamplona.quartz.nip47WalletConnect.rpc/Request // com.vitorpamplona.quartz.nip47WalletConnect.cache/NWCRequestDecryptCache.decryptAndParse|decryptAndParse(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip47WalletConnect.cache/NWCResponseDecryptCache : com.vitorpamplona.quartz.nip01Core.signers.caches/DecryptCache<com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent, com.vitorpamplona.quartz.nip47WalletConnect.rpc/Response> { // com.vitorpamplona.quartz.nip47WalletConnect.cache/NWCResponseDecryptCache|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner) // com.vitorpamplona.quartz.nip47WalletConnect.cache/NWCResponseDecryptCache.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
+
+    final suspend fun decryptAndParse(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner): com.vitorpamplona.quartz.nip47WalletConnect.rpc/Response // com.vitorpamplona.quartz.nip47WalletConnect.cache/NWCResponseDecryptCache.decryptAndParse|decryptAndParse(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcResponseEvent;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectRequestCache { // com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectRequestCache|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner) // com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectRequestCache.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
+
+    final fun cachedRequest(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent): com.vitorpamplona.quartz.nip47WalletConnect.rpc/Request? // com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectRequestCache.cachedRequest|cachedRequest(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent){}[0]
+    final suspend fun decryptRequest(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent): com.vitorpamplona.quartz.nip47WalletConnect.rpc/Request? // com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectRequestCache.decryptRequest|decryptRequest(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectResponseCache { // com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectResponseCache|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner) // com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectResponseCache.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
+
+    final fun cachedResponse(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent): com.vitorpamplona.quartz.nip47WalletConnect.rpc/Response? // com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectResponseCache.cachedResponse|cachedResponse(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcResponseEvent){}[0]
+    final suspend fun decryptResponse(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent): com.vitorpamplona.quartz.nip47WalletConnect.rpc/Response? // com.vitorpamplona.quartz.nip47WalletConnect.cache/NostrWalletConnectResponseCache.decryptResponse|decryptResponse(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcResponseEvent){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client|null[0]
+    constructor <init>(kotlin/String, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Boolean = ...) // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Boolean){}[0]
+
+    final val relayUrl // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.relayUrl|{}relayUrl[0]
+        final fun <get-relayUrl>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.relayUrl.<get-relayUrl>|<get-relayUrl>(){}[0]
+    final val signer // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.signer|{}signer[0]
+        final fun <get-signer>(): com.vitorpamplona.quartz.nip01Core.signers/NostrSigner // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.signer.<get-signer>|<get-signer>(){}[0]
+    final val useNip44 // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.useNip44|{}useNip44[0]
+        final fun <get-useNip44>(): kotlin/Boolean // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.useNip44.<get-useNip44>|<get-useNip44>(){}[0]
+    final val walletPubKeyHex // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.walletPubKeyHex|{}walletPubKeyHex[0]
+        final fun <get-walletPubKeyHex>(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.walletPubKeyHex.<get-walletPubKeyHex>|<get-walletPubKeyHex>(){}[0]
+
+    final fun allResponsesFilter(kotlin/Long? = ...): com.vitorpamplona.quartz.nip01Core.relay.filters/Filter // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.allResponsesFilter|allResponsesFilter(kotlin.Long?){}[0]
+    final fun infoFilter(): com.vitorpamplona.quartz.nip01Core.relay.filters/Filter // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.infoFilter|infoFilter(){}[0]
+    final fun notificationsFilter(kotlin/Long? = ...): com.vitorpamplona.quartz.nip01Core.relay.filters/Filter // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.notificationsFilter|notificationsFilter(kotlin.Long?){}[0]
+    final fun responseFilter(kotlin/String): com.vitorpamplona.quartz.nip01Core.relay.filters/Filter // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.responseFilter|responseFilter(kotlin.String){}[0]
+    final suspend fun buildRequest(com.vitorpamplona.quartz.nip47WalletConnect.rpc/Request): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.buildRequest|buildRequest(com.vitorpamplona.quartz.nip47WalletConnect.rpc.Request){}[0]
+    final suspend fun cancelHoldInvoice(kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.cancelHoldInvoice|cancelHoldInvoice(kotlin.String){}[0]
+    final suspend fun getBalance(): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.getBalance|getBalance(){}[0]
+    final suspend fun getBudget(): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.getBudget|getBudget(){}[0]
+    final suspend fun getInfo(): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.getInfo|getInfo(){}[0]
+    final suspend fun listTransactions(kotlin/Long? = ..., kotlin/Long? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Boolean? = ..., kotlin/String? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.listTransactions|listTransactions(kotlin.Long?;kotlin.Long?;kotlin.Int?;kotlin.Int?;kotlin.Boolean?;kotlin.String?){}[0]
+    final suspend fun lookupInvoiceByHash(kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.lookupInvoiceByHash|lookupInvoiceByHash(kotlin.String){}[0]
+    final suspend fun lookupInvoiceByInvoice(kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.lookupInvoiceByInvoice|lookupInvoiceByInvoice(kotlin.String){}[0]
+    final suspend fun makeHoldInvoice(kotlin/Long, kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/Long? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.makeHoldInvoice|makeHoldInvoice(kotlin.Long;kotlin.String;kotlin.String?;kotlin.String?;kotlin.Long?;kotlin.Int?){}[0]
+    final suspend fun makeInvoice(kotlin/Long, kotlin/String? = ..., kotlin/String? = ..., kotlin/Long? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.makeInvoice|makeInvoice(kotlin.Long;kotlin.String?;kotlin.String?;kotlin.Long?){}[0]
+    final suspend fun parseNotification(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcNotificationEvent): com.vitorpamplona.quartz.nip47WalletConnect.rpc/Notification // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.parseNotification|parseNotification(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcNotificationEvent){}[0]
+    final suspend fun parseResponse(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent): com.vitorpamplona.quartz.nip47WalletConnect.rpc/Response // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.parseResponse|parseResponse(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcResponseEvent){}[0]
+    final suspend fun payInvoice(kotlin/String, kotlin/Long? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.payInvoice|payInvoice(kotlin.String;kotlin.Long?){}[0]
+    final suspend fun payKeysend(kotlin/Long, kotlin/String, kotlin/String? = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip47WalletConnect.rpc/TlvRecord>? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.payKeysend|payKeysend(kotlin.Long;kotlin.String;kotlin.String?;kotlin.collections.List<com.vitorpamplona.quartz.nip47WalletConnect.rpc.TlvRecord>?){}[0]
+    final suspend fun settleHoldInvoice(kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.settleHoldInvoice|settleHoldInvoice(kotlin.String){}[0]
+    final suspend fun signMessage(kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.signMessage|signMessage(kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.Companion|null[0]
+        final fun fromNip47URI(com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm): com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.Companion.fromNip47URI|fromNip47URI(com.vitorpamplona.quartz.nip47WalletConnect.Nip47WalletConnect.Nip47URINorm){}[0]
+        final fun fromUri(kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Client.Companion.fromUri|fromUri(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin.collections/List<kotlin/String> = ..., kotlin/Boolean = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ...) // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.collections.List<kotlin.String>;kotlin.Boolean;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?){}[0]
+
+    final val capabilities // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val encryptionSchemes // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.encryptionSchemes|{}encryptionSchemes[0]
+        final fun <get-encryptionSchemes>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.encryptionSchemes.<get-encryptionSchemes>|<get-encryptionSchemes>(){}[0]
+    final val extensions // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.extensions|{}extensions[0]
+        final fun <get-extensions>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.extensions.<get-extensions>|<get-extensions>(){}[0]
+    final val notificationTypes // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.notificationTypes|{}notificationTypes[0]
+        final fun <get-notificationTypes>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.notificationTypes.<get-notificationTypes>|<get-notificationTypes>(){}[0]
+    final val signer // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.signer|{}signer[0]
+        final fun <get-signer>(): com.vitorpamplona.quartz.nip01Core.signers/NostrSigner // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.signer.<get-signer>|<get-signer>(){}[0]
+    final val useNip44 // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.useNip44|{}useNip44[0]
+        final fun <get-useNip44>(): kotlin/Boolean // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.useNip44.<get-useNip44>|<get-useNip44>(){}[0]
+
+    final fun buildInfoEvent(): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip47WalletConnect.events/NwcInfoEvent> // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.buildInfoEvent|buildInfoEvent(){}[0]
+    final fun requestsFilter(kotlin/Long? = ...): com.vitorpamplona.quartz.nip01Core.relay.filters/Filter // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.requestsFilter|requestsFilter(kotlin.Long?){}[0]
+    final suspend fun buildNotification(com.vitorpamplona.quartz.nip47WalletConnect.rpc/Notification, kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcNotificationEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.buildNotification|buildNotification(com.vitorpamplona.quartz.nip47WalletConnect.rpc.Notification;kotlin.String){}[0]
+    final suspend fun buildResponse(com.vitorpamplona.quartz.nip47WalletConnect.rpc/Response, com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.buildResponse|buildResponse(com.vitorpamplona.quartz.nip47WalletConnect.rpc.Response;com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent){}[0]
+    final suspend fun notifyPaymentReceived(kotlin/String, com.vitorpamplona.quartz.nip47WalletConnect.rpc/NwcTransaction): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcNotificationEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.notifyPaymentReceived|notifyPaymentReceived(kotlin.String;com.vitorpamplona.quartz.nip47WalletConnect.rpc.NwcTransaction){}[0]
+    final suspend fun notifyPaymentSent(kotlin/String, com.vitorpamplona.quartz.nip47WalletConnect.rpc/NwcTransaction): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcNotificationEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.notifyPaymentSent|notifyPaymentSent(kotlin.String;com.vitorpamplona.quartz.nip47WalletConnect.rpc.NwcTransaction){}[0]
+    final suspend fun parseRequest(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent): com.vitorpamplona.quartz.nip47WalletConnect.rpc/Request // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.parseRequest|parseRequest(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent){}[0]
+    final suspend fun respondError(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, com.vitorpamplona.quartz.nip47WalletConnect.rpc/NwcErrorCode, kotlin/String, kotlin/String? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondError|respondError(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;com.vitorpamplona.quartz.nip47WalletConnect.rpc.NwcErrorCode;kotlin.String;kotlin.String?){}[0]
+    final suspend fun respondGetBalance(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, kotlin/Long): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondGetBalance|respondGetBalance(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;kotlin.Long){}[0]
+    final suspend fun respondGetBudget(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, kotlin/Long? = ..., kotlin/Long? = ..., kotlin/Long? = ..., kotlin/String? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondGetBudget|respondGetBudget(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;kotlin.Long?;kotlin.Long?;kotlin.Long?;kotlin.String?){}[0]
+    final suspend fun respondGetInfo(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Long? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondGetInfo|respondGetInfo(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Long?;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.collections.List<kotlin.String>?){}[0]
+    final suspend fun respondListTransactions(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, kotlin.collections/List<com.vitorpamplona.quartz.nip47WalletConnect.rpc/NwcTransaction>, kotlin/Long? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondListTransactions|respondListTransactions(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;kotlin.collections.List<com.vitorpamplona.quartz.nip47WalletConnect.rpc.NwcTransaction>;kotlin.Long?){}[0]
+    final suspend fun respondLookupInvoice(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, com.vitorpamplona.quartz.nip47WalletConnect.rpc/NwcTransaction): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondLookupInvoice|respondLookupInvoice(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;com.vitorpamplona.quartz.nip47WalletConnect.rpc.NwcTransaction){}[0]
+    final suspend fun respondMakeInvoice(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, com.vitorpamplona.quartz.nip47WalletConnect.rpc/NwcTransaction): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondMakeInvoice|respondMakeInvoice(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;com.vitorpamplona.quartz.nip47WalletConnect.rpc.NwcTransaction){}[0]
+    final suspend fun respondPayInvoice(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, kotlin/String? = ..., kotlin/Long? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondPayInvoice|respondPayInvoice(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;kotlin.String?;kotlin.Long?){}[0]
+    final suspend fun respondPayKeysend(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, kotlin/String? = ..., kotlin/Long? = ...): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondPayKeysend|respondPayKeysend(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;kotlin.String?;kotlin.Long?){}[0]
+    final suspend fun respondSignMessage(com.vitorpamplona.quartz.nip47WalletConnect.events/NwcRequestEvent, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect.events/NwcResponseEvent // com.vitorpamplona.quartz.nip47WalletConnect/Nip47Server.respondSignMessage|respondSignMessage(com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent;kotlin.String;kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.<init>|<init>(){}[0]
+
+    final class Nip47URI { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI|null[0]
+        constructor <init>(kotlin/String, kotlin/String, kotlin/String?, kotlin/String? = ...) // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?;kotlin.String?){}[0]
+
+        final val lud16 // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.lud16|{}lud16[0]
+            final fun <get-lud16>(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.lud16.<get-lud16>|<get-lud16>(){}[0]
+        final val pubKeyHex // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.pubKeyHex|{}pubKeyHex[0]
+            final fun <get-pubKeyHex>(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.pubKeyHex.<get-pubKeyHex>|<get-pubKeyHex>(){}[0]
+        final val relayUri // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.relayUri|{}relayUri[0]
+            final fun <get-relayUri>(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.relayUri.<get-relayUri>|<get-relayUri>(){}[0]
+        final val secret // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.secret|{}secret[0]
+            final fun <get-secret>(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.secret.<get-secret>|<get-secret>(){}[0]
+
+        final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.component3|component3(){}[0]
+        final fun component4(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.component4|component4(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ...): com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.copy|copy(kotlin.String;kotlin.String;kotlin.String?;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.hashCode|hashCode(){}[0]
+        final fun normalize(): com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.normalize|normalize(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI> { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.$serializer|null[0]
+            final val descriptor // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI) // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip47WalletConnect.Nip47WalletConnect.Nip47URI){}[0]
+        }
+
+        final object Companion { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.Companion|null[0]
+            final fun parser(kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.Companion.parser|parser(kotlin.String){}[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI> // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.Companion.serializer|serializer(){}[0]
+            final fun serializer(com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI.Companion.serializer|serializer(com.vitorpamplona.quartz.nip47WalletConnect.Nip47WalletConnect.Nip47URI){}[0]
+        }
+    }
+
+    final class Nip47URINorm { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm|null[0]
+        constructor <init>(kotlin/String, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/String?, kotlin/String? = ...) // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.String?;kotlin.String?){}[0]
+
+        final val lud16 // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.lud16|{}lud16[0]
+            final fun <get-lud16>(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.lud16.<get-lud16>|<get-lud16>(){}[0]
+        final val pubKeyHex // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.pubKeyHex|{}pubKeyHex[0]
+            final fun <get-pubKeyHex>(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.pubKeyHex.<get-pubKeyHex>|<get-pubKeyHex>(){}[0]
+        final val relayUri // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.relayUri|{}relayUri[0]
+            final fun <get-relayUri>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.relayUri.<get-relayUri>|<get-relayUri>(){}[0]
+        final val secret // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.secret|{}secret[0]
+            final fun <get-secret>(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.secret.<get-secret>|<get-secret>(){}[0]
+
+        final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.component1|component1(){}[0]
+        final fun component2(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.component3|component3(){}[0]
+        final fun component4(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.component4|component4(){}[0]
+        final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl = ..., kotlin/String? = ..., kotlin/String? = ...): com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.copy|copy(kotlin.String;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.String?;kotlin.String?){}[0]
+        final fun denormalize(): com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URI? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.denormalize|denormalize(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Companion|null[0]
+        final fun fix(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Companion.fix|fix(kotlin.String){}[0]
+        final fun parse(kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Nip47URINorm // com.vitorpamplona.quartz.nip47WalletConnect/Nip47WalletConnect.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?){}[0]
+
+    final val state // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.state|{}state[0]
+        final fun <get-state>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.state.<get-state>|<get-state>(){}[0]
+    final val witness // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.witness|{}witness[0]
+        final fun <get-witness>(): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.witness.<get-witness>|<get-witness>(){}[0]
+    final val y // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.y|{}y[0]
+        final fun <get-y>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.y.<get-y>|<get-y>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String? = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.copy|copy(kotlin.String;kotlin.String;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto> { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.ProofStateNotificationDto){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/ProofStateNotificationDto.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError|null[0]
+    constructor <init>(kotlin/Int, kotlin/String, kotlinx.serialization.json/JsonElement? = ...) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.<init>|<init>(kotlin.Int;kotlin.String;kotlinx.serialization.json.JsonElement?){}[0]
+
+    final val code // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.code|{}code[0]
+        final fun <get-code>(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.code.<get-code>|<get-code>(){}[0]
+    final val data // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.data|{}data[0]
+        final fun <get-data>(): kotlinx.serialization.json/JsonElement? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.data.<get-data>|<get-data>(){}[0]
+    final val message // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.message.<get-message>|<get-message>(){}[0]
+
+    final fun component1(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.component2|component2(){}[0]
+    final fun component3(): kotlinx.serialization.json/JsonElement? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.component3|component3(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/String = ..., kotlinx.serialization.json/JsonElement? = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.copy|copy(kotlin.Int;kotlin.String;kotlinx.serialization.json.JsonElement?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError> { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsError){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification|null[0]
+    constructor <init>(kotlin/String = ..., kotlin/String, com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.<init>|<init>(kotlin.String;kotlin.String;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsNotificationParams){}[0]
+
+    final val jsonrpc // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.jsonrpc|{}jsonrpc[0]
+        final fun <get-jsonrpc>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.jsonrpc.<get-jsonrpc>|<get-jsonrpc>(){}[0]
+    final val method // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.method|{}method[0]
+        final fun <get-method>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.method.<get-method>|<get-method>(){}[0]
+    final val params // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.params|{}params[0]
+        final fun <get-params>(): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.params.<get-params>|<get-params>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.component2|component2(){}[0]
+    final fun component3(): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.copy|copy(kotlin.String;kotlin.String;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsNotificationParams){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification> { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsNotification){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotification.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams|null[0]
+    constructor <init>(kotlin/String, kotlinx.serialization.json/JsonElement) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonElement){}[0]
+
+    final val payload // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.payload|{}payload[0]
+        final fun <get-payload>(): kotlinx.serialization.json/JsonElement // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.payload.<get-payload>|<get-payload>(){}[0]
+    final val subId // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.subId|{}subId[0]
+        final fun <get-subId>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.subId.<get-subId>|<get-subId>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.component1|component1(){}[0]
+    final fun component2(): kotlinx.serialization.json/JsonElement // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlinx.serialization.json/JsonElement = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.copy|copy(kotlin.String;kotlinx.serialization.json.JsonElement){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams> { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsNotificationParams){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsNotificationParams.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest|null[0]
+    constructor <init>(kotlin/String = ..., kotlin/String, com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams, kotlin/Long) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.<init>|<init>(kotlin.String;kotlin.String;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsRequestParams;kotlin.Long){}[0]
+
+    final val id // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.id|{}id[0]
+        final fun <get-id>(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.id.<get-id>|<get-id>(){}[0]
+    final val jsonrpc // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.jsonrpc|{}jsonrpc[0]
+        final fun <get-jsonrpc>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.jsonrpc.<get-jsonrpc>|<get-jsonrpc>(){}[0]
+    final val method // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.method|{}method[0]
+        final fun <get-method>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.method.<get-method>|<get-method>(){}[0]
+    final val params // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.params|{}params[0]
+        final fun <get-params>(): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.params.<get-params>|<get-params>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.component2|component2(){}[0]
+    final fun component3(): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.component3|component3(){}[0]
+    final fun component4(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams = ..., kotlin/Long = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.copy|copy(kotlin.String;kotlin.String;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsRequestParams;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest> { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsRequest){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequest.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.<init>|<init>(kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.String){}[0]
+
+    final val filters // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.filters|{}filters[0]
+        final fun <get-filters>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.filters.<get-filters>|<get-filters>(){}[0]
+    final val kind // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.kind|{}kind[0]
+        final fun <get-kind>(): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.kind.<get-kind>|<get-kind>(){}[0]
+    final val subId // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.subId|{}subId[0]
+        final fun <get-subId>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.subId.<get-subId>|<get-subId>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.component3|component3(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.copy|copy(kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams> { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsRequestParams){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.Companion|null[0]
+        final val $childSerializers // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsRequestParams.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse|null[0]
+    constructor <init>(kotlin/String = ..., kotlinx.serialization.json/JsonElement? = ..., com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError? = ..., kotlin/Long) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonElement?;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsError?;kotlin.Long){}[0]
+
+    final val error // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.error|{}error[0]
+        final fun <get-error>(): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.error.<get-error>|<get-error>(){}[0]
+    final val id // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.id|{}id[0]
+        final fun <get-id>(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.id.<get-id>|<get-id>(){}[0]
+    final val jsonrpc // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.jsonrpc|{}jsonrpc[0]
+        final fun <get-jsonrpc>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.jsonrpc.<get-jsonrpc>|<get-jsonrpc>(){}[0]
+    final val result // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.result|{}result[0]
+        final fun <get-result>(): kotlinx.serialization.json/JsonElement? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.result.<get-result>|<get-result>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.component1|component1(){}[0]
+    final fun component2(): kotlinx.serialization.json/JsonElement? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.component2|component2(){}[0]
+    final fun component3(): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError? // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.component3|component3(){}[0]
+    final fun component4(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlinx.serialization.json/JsonElement? = ..., com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsError? = ..., kotlin/Long = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.copy|copy(kotlin.String;kotlinx.serialization.json.JsonElement?;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsError?;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse> { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse) // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip60Cashu.mintApi.ws.WsResponse){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse> // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/WsResponse.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/AmbiguousKeysetIdException : kotlin/IllegalArgumentException { // com.vitorpamplona.quartz.nip60Cashu.mintApi/AmbiguousKeysetIdException|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<kotlin/String>) // com.vitorpamplona.quartz.nip60Cashu.mintApi/AmbiguousKeysetIdException.<init>|<init>(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+
+    final val candidates // com.vitorpamplona.quartz.nip60Cashu.mintApi/AmbiguousKeysetIdException.candidates|{}candidates[0]
+        final fun <get-candidates>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip60Cashu.mintApi/AmbiguousKeysetIdException.candidates.<get-candidates>|<get-candidates>(){}[0]
+    final val keysetId // com.vitorpamplona.quartz.nip60Cashu.mintApi/AmbiguousKeysetIdException.keysetId|{}keysetId[0]
+        final fun <get-keysetId>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/AmbiguousKeysetIdException.keysetId.<get-keysetId>|<get-keysetId>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations { // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient, com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory = ...) // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.<init>|<init>(com.vitorpamplona.quartz.nip60Cashu.mintApi.MintHttpClient;com.vitorpamplona.quartz.nip60Cashu.mintApi.SecretFactory){}[0]
+
+    final suspend fun activeKeyset(): com.vitorpamplona.quartz.nip60Cashu.mintApi/KeysetDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.activeKeyset|activeKeyset(){}[0]
+    final suspend fun activeKeysetInputFeeFor(kotlin/Long): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.activeKeysetInputFeeFor|activeKeysetInputFeeFor(kotlin.Long){}[0]
+    final suspend fun checkStates(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>): kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.nip60Cashu.mintApi/ProofState> // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.checkStates|checkStates(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>){}[0]
+    final suspend fun dleqFailures(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.dleqFailures|dleqFailures(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>){}[0]
+    final suspend fun inputFeeFor(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.inputFeeFor|inputFeeFor(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>){}[0]
+    final suspend fun meltProofs(com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltQuoteBolt11ResponseDto, kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/Boolean = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.meltProofs|meltProofs(com.vitorpamplona.quartz.nip60Cashu.mintApi.MeltQuoteBolt11ResponseDto;kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.Boolean){}[0]
+    final suspend fun meltQuoteStatus(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltQuoteBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.meltQuoteStatus|meltQuoteStatus(kotlin.String){}[0]
+    final suspend fun mintProofs(kotlin/String, kotlin/Long, kotlin/String? = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.mintProofs|mintProofs(kotlin.String;kotlin.Long;kotlin.String?){}[0]
+    final suspend fun mintQuoteStatus(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.mintQuoteStatus|mintQuoteStatus(kotlin.String){}[0]
+    final suspend fun redeemNutzap(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.redeemNutzap|redeemNutzap(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.String){}[0]
+    final suspend fun redeemToken(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/Function1<kotlin/String, kotlin/String?>): com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.redeemToken|redeemToken(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.Function1<kotlin.String,kotlin.String?>){}[0]
+    final suspend fun requestMeltQuote(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltQuoteBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.requestMeltQuote|requestMeltQuote(kotlin.String){}[0]
+    final suspend fun requestMintQuote(kotlin/Long, kotlin/String? = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.requestMintQuote|requestMintQuote(kotlin.Long;kotlin.String?){}[0]
+    final suspend fun restorableKeysetIds(kotlin/String = ...): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.restorableKeysetIds|restorableKeysetIds(kotlin.String){}[0]
+    final suspend fun restore(kotlin/ByteArray, kotlin/String, kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin.collections/List<kotlin/Long>? = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.restore|restore(kotlin.ByteArray;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.collections.List<kotlin.Long>?){}[0]
+    final suspend fun swap(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/Long? = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.swap|swap(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.Long?){}[0]
+    final suspend fun swapToLocked(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/String, kotlin/Long): com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.swapToLocked|swapToLocked(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.String;kotlin.Long){}[0]
+    final suspend fun verifyTokenDleq(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.verifyTokenDleq|verifyTokenDleq(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.Companion|null[0]
+        final const val MAX_CHECKSTATE_REQUEST_ITEMS // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.Companion.MAX_CHECKSTATE_REQUEST_ITEMS|{}MAX_CHECKSTATE_REQUEST_ITEMS[0]
+            final fun <get-MAX_CHECKSTATE_REQUEST_ITEMS>(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.Companion.MAX_CHECKSTATE_REQUEST_ITEMS.<get-MAX_CHECKSTATE_REQUEST_ITEMS>|<get-MAX_CHECKSTATE_REQUEST_ITEMS>(){}[0]
+        final const val MAX_RESTORE_REQUEST_ITEMS // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.Companion.MAX_RESTORE_REQUEST_ITEMS|{}MAX_RESTORE_REQUEST_ITEMS[0]
+            final fun <get-MAX_RESTORE_REQUEST_ITEMS>(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.Companion.MAX_RESTORE_REQUEST_ITEMS.<get-MAX_RESTORE_REQUEST_ITEMS>|<get-MAX_RESTORE_REQUEST_ITEMS>(){}[0]
+
+        final fun computeInputFee(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin.collections/Map<kotlin/String, kotlin/Long>): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.Companion.computeInputFee|computeInputFee(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.collections.Map<kotlin.String,kotlin.Long>){}[0]
+        final fun computeInputFee(kotlin/Int, kotlin/Long?): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.Companion.computeInputFee|computeInputFee(kotlin.Int;kotlin.Long?){}[0]
+        final fun splitAmounts(kotlin/Long): kotlin.collections/List<kotlin/Long> // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintOperations.Companion.splitAmounts|splitAmounts(kotlin.Long){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret { // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret|null[0]
+    constructor <init>(kotlin/String, kotlin/ByteArray) // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.<init>|<init>(kotlin.String;kotlin.ByteArray){}[0]
+
+    final val blindingFactor // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.blindingFactor|{}blindingFactor[0]
+        final fun <get-blindingFactor>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.blindingFactor.<get-blindingFactor>|<get-blindingFactor>(){}[0]
+    final val secretHex // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.secretHex|{}secretHex[0]
+        final fun <get-secretHex>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.secretHex.<get-secretHex>|<get-secretHex>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.component1|component1(){}[0]
+    final fun component2(): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/ByteArray = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.copy|copy(kotlin.String;kotlin.ByteArray){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/DeterministicSecretFactory : com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory { // com.vitorpamplona.quartz.nip60Cashu.mintApi/DeterministicSecretFactory|null[0]
+    constructor <init>(kotlin/Function0<kotlin/ByteArray?>, kotlin.coroutines/SuspendFunction2<kotlin/String, kotlin/Int, kotlin/Long>, com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory = ...) // com.vitorpamplona.quartz.nip60Cashu.mintApi/DeterministicSecretFactory.<init>|<init>(kotlin.Function0<kotlin.ByteArray?>;kotlin.coroutines.SuspendFunction2<kotlin.String,kotlin.Int,kotlin.Long>;com.vitorpamplona.quartz.nip60Cashu.mintApi.SecretFactory){}[0]
+
+    final fun derive(com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation, kotlin/Int): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret> // com.vitorpamplona.quartz.nip60Cashu.mintApi/DeterministicSecretFactory.derive|derive(com.vitorpamplona.quartz.nip60Cashu.mintApi.SecretReservation;kotlin.Int){}[0]
+    final suspend fun reserve(kotlin/String, kotlin/Int): com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation // com.vitorpamplona.quartz.nip60Cashu.mintApi/DeterministicSecretFactory.reserve|reserve(kotlin.String;kotlin.Int){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult|null[0]
+    constructor <init>(kotlin/String?, kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.<init>|<init>(kotlin.String?;kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.String){}[0]
+
+    final val changeProofs // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.changeProofs|{}changeProofs[0]
+        final fun <get-changeProofs>(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.changeProofs.<get-changeProofs>|<get-changeProofs>(){}[0]
+    final val keysetId // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.keysetId|{}keysetId[0]
+        final fun <get-keysetId>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.keysetId.<get-keysetId>|<get-keysetId>(){}[0]
+    final val preimage // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.preimage|{}preimage[0]
+        final fun <get-preimage>(): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.preimage.<get-preimage>|<get-preimage>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.component3|component3(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.copy|copy(kotlin.String?;kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltResult.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient|null[0]
+    constructor <init>(kotlin/String, kotlin/Boolean = ..., com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpTransport) // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.<init>|<init>(kotlin.String;kotlin.Boolean;com.vitorpamplona.quartz.nip60Cashu.mintApi.MintHttpTransport){}[0]
+
+    final suspend fun activeKeysets(): com.vitorpamplona.quartz.nip60Cashu.mintApi/KeysResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.activeKeysets|activeKeysets(){}[0]
+    final suspend fun checkState(com.vitorpamplona.quartz.nip60Cashu.mintApi/CheckStateRequestDto): com.vitorpamplona.quartz.nip60Cashu.mintApi/CheckStateResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.checkState|checkState(com.vitorpamplona.quartz.nip60Cashu.mintApi.CheckStateRequestDto){}[0]
+    final suspend fun info(kotlin/Boolean = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintInfoDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.info|info(kotlin.Boolean){}[0]
+    final suspend fun keysetById(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/KeysResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.keysetById|keysetById(kotlin.String){}[0]
+    final suspend fun keysets(): com.vitorpamplona.quartz.nip60Cashu.mintApi/KeysetListResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.keysets|keysets(){}[0]
+    final suspend fun meltBolt11(com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltBolt11RequestDto): com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.meltBolt11|meltBolt11(com.vitorpamplona.quartz.nip60Cashu.mintApi.MeltBolt11RequestDto){}[0]
+    final suspend fun meltQuoteBolt11(com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltQuoteBolt11RequestDto): com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltQuoteBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.meltQuoteBolt11|meltQuoteBolt11(com.vitorpamplona.quartz.nip60Cashu.mintApi.MeltQuoteBolt11RequestDto){}[0]
+    final suspend fun meltQuoteBolt11Status(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/MeltQuoteBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.meltQuoteBolt11Status|meltQuoteBolt11Status(kotlin.String){}[0]
+    final suspend fun mintBolt11(com.vitorpamplona.quartz.nip60Cashu.mintApi/MintBolt11RequestDto): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.mintBolt11|mintBolt11(com.vitorpamplona.quartz.nip60Cashu.mintApi.MintBolt11RequestDto){}[0]
+    final suspend fun mintQuoteBolt11(com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteBolt11RequestDto): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.mintQuoteBolt11|mintQuoteBolt11(com.vitorpamplona.quartz.nip60Cashu.mintApi.MintQuoteBolt11RequestDto){}[0]
+    final suspend fun mintQuoteBolt11Status(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteBolt11ResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.mintQuoteBolt11Status|mintQuoteBolt11Status(kotlin.String){}[0]
+    final suspend fun restore(com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreRequestDto): com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.restore|restore(com.vitorpamplona.quartz.nip60Cashu.mintApi.RestoreRequestDto){}[0]
+    final suspend fun swap(com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapRequestDto): com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResponseDto // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.swap|swap(com.vitorpamplona.quartz.nip60Cashu.mintApi.SwapRequestDto){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpClient.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpException : kotlin/RuntimeException { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpException|null[0]
+    constructor <init>(kotlin/Int, kotlin/String?, kotlin/Int?, kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpException.<init>|<init>(kotlin.Int;kotlin.String?;kotlin.Int?;kotlin.String){}[0]
+
+    final val code // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpException.code|{}code[0]
+        final fun <get-code>(): kotlin/Int? // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpException.code.<get-code>|<get-code>(){}[0]
+    final val detail // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpException.detail|{}detail[0]
+        final fun <get-detail>(): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpException.detail.<get-detail>|<get-detail>(){}[0]
+    final val httpStatus // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpException.httpStatus|{}httpStatus[0]
+        final fun <get-httpStatus>(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpException.httpStatus.<get-httpStatus>|<get-httpStatus>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse|null[0]
+    constructor <init>(kotlin/Int, kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse.<init>|<init>(kotlin.Int;kotlin.String){}[0]
+
+    final val body // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse.body|{}body[0]
+        final fun <get-body>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse.body.<get-body>|<get-body>(){}[0]
+    final val isSuccessful // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse.isSuccessful|{}isSuccessful[0]
+        final fun <get-isSuccessful>(): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse.isSuccessful.<get-isSuccessful>|<get-isSuccessful>(){}[0]
+    final val status // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse.status|{}status[0]
+        final fun <get-status>(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintHttpResponse.status.<get-status>|<get-status>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/MintProtocolException : kotlin/RuntimeException { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintProtocolException|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintProtocolException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/MintUrlException : kotlin/RuntimeException { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintUrlException|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintUrlException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs|null[0]
+    constructor <init>(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.<init>|<init>(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.String){}[0]
+
+    final val keysetId // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.keysetId|{}keysetId[0]
+        final fun <get-keysetId>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.keysetId.<get-keysetId>|<get-keysetId>(){}[0]
+    final val proofs // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.proofs|{}proofs[0]
+        final fun <get-proofs>(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.proofs.<get-proofs>|<get-proofs>(){}[0]
+
+    final fun component1(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.component2|component2(){}[0]
+    final fun copy(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.copy|copy(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.toString|toString(){}[0]
+    final fun toTokenContent(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.token/TokenContent // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintedProofs.toTokenContent|toTokenContent(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof { // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip60Cashu.token/CashuProof, kotlin/Long) // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.<init>|<init>(com.vitorpamplona.quartz.nip60Cashu.token.CashuProof;kotlin.Long){}[0]
+
+    final val counter // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.counter|{}counter[0]
+        final fun <get-counter>(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.counter.<get-counter>|<get-counter>(){}[0]
+    final val proof // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.proof|{}proof[0]
+        final fun <get-proof>(): com.vitorpamplona.quartz.nip60Cashu.token/CashuProof // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.proof.<get-proof>|<get-proof>(){}[0]
+
+    final fun component1(): com.vitorpamplona.quartz.nip60Cashu.token/CashuProof // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.component2|component2(){}[0]
+    final fun copy(com.vitorpamplona.quartz.nip60Cashu.token/CashuProof = ..., kotlin/Long = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.copy|copy(com.vitorpamplona.quartz.nip60Cashu.token.CashuProof;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult { // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof>, kotlin/Long) // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.<init>|<init>(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.mintApi.RecoveredProof>;kotlin.Long){}[0]
+
+    final val keysetId // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.keysetId|{}keysetId[0]
+        final fun <get-keysetId>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.keysetId.<get-keysetId>|<get-keysetId>(){}[0]
+    final val nextCounterAfterScan // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.nextCounterAfterScan|{}nextCounterAfterScan[0]
+        final fun <get-nextCounterAfterScan>(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.nextCounterAfterScan.<get-nextCounterAfterScan>|<get-nextCounterAfterScan>(){}[0]
+    final val proofs // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.proofs|{}proofs[0]
+        final fun <get-proofs>(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.proofs.<get-proofs>|<get-proofs>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.component2|component2(){}[0]
+    final fun component3(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.mintApi/RecoveredProof> = ..., kotlin/Long = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.copy|copy(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.mintApi.RecoveredProof>;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/RestoreResult.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation { // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation|null[0]
+    constructor <init>(kotlin/String, kotlin/Long?) // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.<init>|<init>(kotlin.String;kotlin.Long?){}[0]
+
+    final val firstCounter // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.firstCounter|{}firstCounter[0]
+        final fun <get-firstCounter>(): kotlin/Long? // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.firstCounter.<get-firstCounter>|<get-firstCounter>(){}[0]
+    final val keysetId // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.keysetId|{}keysetId[0]
+        final fun <get-keysetId>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.keysetId.<get-keysetId>|<get-keysetId>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.component1|component1(){}[0]
+    final fun component2(): kotlin/Long? // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Long? = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.copy|copy(kotlin.String;kotlin.Long?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapFeeExceedsInputsException : kotlin/IllegalArgumentException { // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapFeeExceedsInputsException|null[0]
+    constructor <init>(kotlin/Long, kotlin/Long) // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapFeeExceedsInputsException.<init>|<init>(kotlin.Long;kotlin.Long){}[0]
+
+    final val fee // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapFeeExceedsInputsException.fee|{}fee[0]
+        final fun <get-fee>(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapFeeExceedsInputsException.fee.<get-fee>|<get-fee>(){}[0]
+    final val inputTotal // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapFeeExceedsInputsException.inputTotal|{}inputTotal[0]
+        final fun <get-inputTotal>(): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapFeeExceedsInputsException.inputTotal.<get-inputTotal>|<get-inputTotal>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult { // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult|null[0]
+    constructor <init>(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.<init>|<init>(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.String){}[0]
+
+    final val keep // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.keep|{}keep[0]
+        final fun <get-keep>(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.keep.<get-keep>|<get-keep>(){}[0]
+    final val keysetId // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.keysetId|{}keysetId[0]
+        final fun <get-keysetId>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.keysetId.<get-keysetId>|<get-keysetId>(){}[0]
+    final val send // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.send|{}send[0]
+        final fun <get-send>(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.send.<get-send>|<get-send>(){}[0]
+
+    final fun component1(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.component3|component3(){}[0]
+    final fun copy(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.copy|copy(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/SwapResult.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PKUnredeemableException : kotlin/RuntimeException { // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PKUnredeemableException|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PKUnredeemableException.<init>|<init>(kotlin.String){}[0]
+
+    final val lockPubKeyHex // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PKUnredeemableException.lockPubKeyHex|{}lockPubKeyHex[0]
+        final fun <get-lockPubKeyHex>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PKUnredeemableException.lockPubKeyHex.<get-lockPubKeyHex>|<get-lockPubKeyHex>(){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink|null[0]
+    final const val HOST // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.HOST|{}HOST[0]
+        final fun <get-HOST>(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.HOST.<get-HOST>|<get-HOST>(){}[0]
+    final const val SCHEME // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.SCHEME|{}SCHEME[0]
+        final fun <get-SCHEME>(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.SCHEME.<get-SCHEME>|<get-SCHEME>(){}[0]
+
+    final fun buildCallbackUri(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.buildCallbackUri|buildCallbackUri(kotlin.String;kotlin.String){}[0]
+    final fun buildConnectUri(kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.buildConnectUri|buildConnectUri(kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+    final fun parseCallbackValue(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.parseCallbackValue|parseCallbackValue(kotlin.String){}[0]
+    final fun parseConnectUri(kotlin/String): com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.ConnectRequest? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.parseConnectUri|parseConnectUri(kotlin.String){}[0]
+
+    final class ConnectRequest { // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.ConnectRequest|null[0]
+        constructor <init>(kotlin/String, kotlin/String? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.ConnectRequest.<init>|<init>(kotlin.String;kotlin.String?;kotlin.String?){}[0]
+
+        final val appIcon // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.ConnectRequest.appIcon|{}appIcon[0]
+            final fun <get-appIcon>(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.ConnectRequest.appIcon.<get-appIcon>|<get-appIcon>(){}[0]
+        final val appName // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.ConnectRequest.appName|{}appName[0]
+            final fun <get-appName>(): kotlin/String? // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.ConnectRequest.appName.<get-appName>|<get-appName>(){}[0]
+        final val callback // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.ConnectRequest.callback|{}callback[0]
+            final fun <get-callback>(): kotlin/String // com.vitorpamplona.quartz.nip47WalletConnect/Nip47DeepLink.ConnectRequest.callback.<get-callback>|<get-callback>(){}[0]
+    }
+}
+
+final object com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke { // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke|null[0]
+    final fun blind(kotlin/ByteArray, kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.blind|blind(kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun hashToCurveCompressed(kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.hashToCurveCompressed|hashToCurveCompressed(kotlin.ByteArray){}[0]
+    final fun randomScalar(): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.randomScalar|randomScalar(){}[0]
+    final fun randomSecret(): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.randomSecret|randomSecret(){}[0]
+    final fun sign(kotlin/ByteArray, kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.sign|sign(kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun signFull(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray = ...): kotlin/Triple<kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray> // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.signFull|signFull(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun unblind(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.unblind|unblind(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun verify(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.verify|verify(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun verifyDleq(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.verifyDleq|verifyDleq(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
+    final fun verifyDleqCarol(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.bdhke/Bdhke.verifyDleqCarol|verifyDleqCarol(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds { // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds|null[0]
+    final const val BOLT11_MELT_QUOTE // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.BOLT11_MELT_QUOTE|{}BOLT11_MELT_QUOTE[0]
+        final fun <get-BOLT11_MELT_QUOTE>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.BOLT11_MELT_QUOTE.<get-BOLT11_MELT_QUOTE>|<get-BOLT11_MELT_QUOTE>(){}[0]
+    final const val BOLT11_MINT_QUOTE // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.BOLT11_MINT_QUOTE|{}BOLT11_MINT_QUOTE[0]
+        final fun <get-BOLT11_MINT_QUOTE>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.BOLT11_MINT_QUOTE.<get-BOLT11_MINT_QUOTE>|<get-BOLT11_MINT_QUOTE>(){}[0]
+    final const val BOLT12_MELT_QUOTE // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.BOLT12_MELT_QUOTE|{}BOLT12_MELT_QUOTE[0]
+        final fun <get-BOLT12_MELT_QUOTE>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.BOLT12_MELT_QUOTE.<get-BOLT12_MELT_QUOTE>|<get-BOLT12_MELT_QUOTE>(){}[0]
+    final const val BOLT12_MINT_QUOTE // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.BOLT12_MINT_QUOTE|{}BOLT12_MINT_QUOTE[0]
+        final fun <get-BOLT12_MINT_QUOTE>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.BOLT12_MINT_QUOTE.<get-BOLT12_MINT_QUOTE>|<get-BOLT12_MINT_QUOTE>(){}[0]
+    final const val PROOF_STATE // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.PROOF_STATE|{}PROOF_STATE[0]
+        final fun <get-PROOF_STATE>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi.ws/NutSeventeenKinds.PROOF_STATE.<get-PROOF_STATE>|<get-PROOF_STATE>(){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintUrlValidator { // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintUrlValidator|null[0]
+    final fun isPrivateHost(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintUrlValidator.isPrivateHost|isPrivateHost(kotlin.String){}[0]
+    final fun parseIpv4(kotlin/String): kotlin/Long? // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintUrlValidator.parseIpv4|parseIpv4(kotlin.String){}[0]
+    final fun parseIpv6(kotlin/String): kotlin/ByteArray? // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintUrlValidator.parseIpv6|parseIpv6(kotlin.String){}[0]
+    final fun validatedBaseUrl(kotlin/String, kotlin/Boolean = ...): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/CashuMintUrlValidator.validatedBaseUrl|validatedBaseUrl(kotlin.String;kotlin.Boolean){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteSignature { // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteSignature|null[0]
+    final fun buildSigningPayload(kotlin/String, kotlin.collections/List<kotlin/String>): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteSignature.buildSigningPayload|buildSigningPayload(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+    final fun sign(com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteBolt11ResponseDto, kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.mintApi/BlindedMessageDto>, kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteSignature.sign|sign(com.vitorpamplona.quartz.nip60Cashu.mintApi.MintQuoteBolt11ResponseDto;kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.mintApi.BlindedMessageDto>;kotlin.ByteArray){}[0]
+    final fun sign(kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.mintApi/MintQuoteSignature.sign|sign(kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.ByteArray){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip60Cashu.mintApi/RandomSecretFactory : com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretFactory { // com.vitorpamplona.quartz.nip60Cashu.mintApi/RandomSecretFactory|null[0]
+    final fun derive(com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation, kotlin/Int): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.mintApi/DerivedSecret> // com.vitorpamplona.quartz.nip60Cashu.mintApi/RandomSecretFactory.derive|derive(com.vitorpamplona.quartz.nip60Cashu.mintApi.SecretReservation;kotlin.Int){}[0]
+    final suspend fun reserve(kotlin/String, kotlin/Int): com.vitorpamplona.quartz.nip60Cashu.mintApi/SecretReservation // com.vitorpamplona.quartz.nip60Cashu.mintApi/RandomSecretFactory.reserve|reserve(kotlin.String;kotlin.Int){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK { // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK|null[0]
+    final fun lockedSecret(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.lockedSecret|lockedSecret(kotlin.String){}[0]
+    final fun parseSecret(kotlin/String): com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk? // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.parseSecret|parseSecret(kotlin.String){}[0]
+    final fun signWitness(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.signWitness|signWitness(kotlin.String;kotlin.String){}[0]
+
+    final class ParsedP2pk { // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk|null[0]
+        constructor <init>(kotlin/String, kotlin/String? = ...) // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+        final val nonceHex // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.nonceHex|{}nonceHex[0]
+            final fun <get-nonceHex>(): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.nonceHex.<get-nonceHex>|<get-nonceHex>(){}[0]
+        final val pubKeyHex // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.pubKeyHex|{}pubKeyHex[0]
+            final fun <get-pubKeyHex>(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.pubKeyHex.<get-pubKeyHex>|<get-pubKeyHex>(){}[0]
+
+        final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String? = ...): com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.copy|copy(kotlin.String;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk> { // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.$serializer|null[0]
+            final val descriptor // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk) // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip60Cashu.p2pk.P2PK.ParsedP2pk){}[0]
+        }
+
+        final object Companion { // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk> // com.vitorpamplona.quartz.nip60Cashu.p2pk/P2PK.ParsedP2pk.Companion.serializer|serializer(){}[0]
+        }
+    }
+}
+
+final object com.vitorpamplona.quartz.nip60Cashu.seed/CashuDeterministic { // com.vitorpamplona.quartz.nip60Cashu.seed/CashuDeterministic|null[0]
+    final fun blindingFactor(kotlin/ByteArray, kotlin/String, kotlin/Long): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.seed/CashuDeterministic.blindingFactor|blindingFactor(kotlin.ByteArray;kotlin.String;kotlin.Long){}[0]
+    final fun deriveWalletSeed(kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.seed/CashuDeterministic.deriveWalletSeed|deriveWalletSeed(kotlin.ByteArray){}[0]
+    final fun keysetIdToInt(kotlin/String): kotlin/Long // com.vitorpamplona.quartz.nip60Cashu.seed/CashuDeterministic.keysetIdToInt|keysetIdToInt(kotlin.String){}[0]
+    final fun secretAsAscii(kotlin/ByteArray, kotlin/String, kotlin/Long): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.seed/CashuDeterministic.secretAsAscii|secretAsAscii(kotlin.ByteArray;kotlin.String;kotlin.Long){}[0]
+    final fun secretBytes(kotlin/ByteArray, kotlin/String, kotlin/Long): kotlin/ByteArray // com.vitorpamplona.quartz.nip60Cashu.seed/CashuDeterministic.secretBytes|secretBytes(kotlin.ByteArray;kotlin.String;kotlin.Long){}[0]
+}
+
+final fun (kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>).com.vitorpamplona.quartz.nip60Cashu.p2pk/anyP2pkLocked(): kotlin/Boolean // com.vitorpamplona.quartz.nip60Cashu.p2pk/anyP2pkLocked|anyP2pkLocked@kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>(){}[0]
+final fun com.vitorpamplona.quartz.nip60Cashu.mintApi/splitAmountIntoDenominations(kotlin/Long): kotlin.collections/List<kotlin/Long> // com.vitorpamplona.quartz.nip60Cashu.mintApi/splitAmountIntoDenominations|splitAmountIntoDenominations(kotlin.Long){}[0]
+final fun com.vitorpamplona.quartz.nip60Cashu.p2pk/firstUnsignableP2pkLock(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/Function1<kotlin/String, kotlin/String?>): kotlin/String? // com.vitorpamplona.quartz.nip60Cashu.p2pk/firstUnsignableP2pkLock|firstUnsignableP2pkLock(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.Function1<kotlin.String,kotlin.String?>){}[0]
+final fun com.vitorpamplona.quartz.nip60Cashu.p2pk/signP2pkWitnesses(kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof>, kotlin/Function1<kotlin/String, kotlin/String?>): kotlin.collections/List<com.vitorpamplona.quartz.nip60Cashu.token/CashuProof> // com.vitorpamplona.quartz.nip60Cashu.p2pk/signP2pkWitnesses|signP2pkWitnesses(kotlin.collections.List<com.vitorpamplona.quartz.nip60Cashu.token.CashuProof>;kotlin.Function1<kotlin.String,kotlin.String?>){}[0]

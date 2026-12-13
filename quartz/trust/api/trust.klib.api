@@ -1,0 +1,665 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, linuxX64, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <quartz.quartz:trust>
+final enum class com.vitorpamplona.quartz.experimental.graperank/TrustRelation : kotlin/Enum<com.vitorpamplona.quartz.experimental.graperank/TrustRelation> { // com.vitorpamplona.quartz.experimental.graperank/TrustRelation|null[0]
+    enum entry FOLLOW // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.FOLLOW|null[0]
+    enum entry MUTE // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.MUTE|null[0]
+    enum entry REPORT // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.REPORT|null[0]
+
+    final val code // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.code|{}code[0]
+        final fun <get-code>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.code.<get-code>|<get-code>(){}[0]
+    final val entries // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.experimental.graperank/TrustRelation> // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val rating // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.rating|{}rating[0]
+        final fun <get-rating>(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.rating.<get-rating>|<get-rating>(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.experimental.graperank/TrustRelation // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.experimental.graperank/TrustRelation> // com.vitorpamplona.quartz.experimental.graperank/TrustRelation.values|values#static(){}[0]
+}
+
+abstract fun interface com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCheckpoint { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCheckpoint|null[0]
+    abstract fun save(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCheckpoint.save|save(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkPartial){}[0]
+}
+
+abstract fun interface com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkProgress { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkProgress|null[0]
+    abstract fun onProgress(kotlin/Int, kotlin/Int?) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkProgress.onProgress|onProgress(kotlin.Int;kotlin.Int?){}[0]
+}
+
+final class com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler { // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient, com.vitorpamplona.quartz.nip01Core.store/IEventStore, com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config, kotlin/Function1<kotlin/String, kotlin/Unit> = ...) // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient;com.vitorpamplona.quartz.nip01Core.store.IEventStore;com.vitorpamplona.quartz.experimental.graperank.FollowerCrawler.Config;kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+
+    final suspend fun crawl(kotlin/String): com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.crawl|crawl(kotlin.String){}[0]
+
+    final class Config { // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config|null[0]
+        constructor <init>(kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Int? = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ...) // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.<init>|<init>(kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Int?;kotlin.Long;kotlin.Int;kotlin.Int){}[0]
+
+        final val idleTimeoutMs // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.idleTimeoutMs|{}idleTimeoutMs[0]
+            final fun <get-idleTimeoutMs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.idleTimeoutMs.<get-idleTimeoutMs>|<get-idleTimeoutMs>(){}[0]
+        final val insertBatchSize // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.insertBatchSize|{}insertBatchSize[0]
+            final fun <get-insertBatchSize>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.insertBatchSize.<get-insertBatchSize>|<get-insertBatchSize>(){}[0]
+        final val maxConcurrentRelays // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.maxConcurrentRelays|{}maxConcurrentRelays[0]
+            final fun <get-maxConcurrentRelays>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.maxConcurrentRelays.<get-maxConcurrentRelays>|<get-maxConcurrentRelays>(){}[0]
+        final val maxPerRelay // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.maxPerRelay|{}maxPerRelay[0]
+            final fun <get-maxPerRelay>(): kotlin/Int? // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.maxPerRelay.<get-maxPerRelay>|<get-maxPerRelay>(){}[0]
+        final val relays // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.relays|{}relays[0]
+            final fun <get-relays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Config.relays.<get-relays>|<get-relays>(){}[0]
+    }
+
+    final class Stats { // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats|null[0]
+        constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Long, kotlin/Long) // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long){}[0]
+
+        final val downloadMs // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.downloadMs|{}downloadMs[0]
+            final fun <get-downloadMs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.downloadMs.<get-downloadMs>|<get-downloadMs>(){}[0]
+        final val eventsStored // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.eventsStored|{}eventsStored[0]
+            final fun <get-eventsStored>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.eventsStored.<get-eventsStored>|<get-eventsStored>(){}[0]
+        final val followersFound // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.followersFound|{}followersFound[0]
+            final fun <get-followersFound>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.followersFound.<get-followersFound>|<get-followersFound>(){}[0]
+        final val relaysAnswered // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.relaysAnswered|{}relaysAnswered[0]
+            final fun <get-relaysAnswered>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.relaysAnswered.<get-relaysAnswered>|<get-relaysAnswered>(){}[0]
+        final val relaysQueried // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.relaysQueried|{}relaysQueried[0]
+            final fun <get-relaysQueried>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Stats.relaysQueried.<get-relaysQueried>|<get-relaysQueried>(){}[0]
+    }
+
+    final object Companion // com.vitorpamplona.quartz.experimental.graperank/FollowerCrawler.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.experimental.graperank/GrapeRank { // com.vitorpamplona.quartz.experimental.graperank/GrapeRank|null[0]
+    constructor <init>(com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRank.<init>|<init>(com.vitorpamplona.quartz.experimental.graperank.GrapeRankParams){}[0]
+
+    final val params // com.vitorpamplona.quartz.experimental.graperank/GrapeRank.params|{}params[0]
+        final fun <get-params>(): com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams // com.vitorpamplona.quartz.experimental.graperank/GrapeRank.params.<get-params>|<get-params>(){}[0]
+
+    final fun compute(com.vitorpamplona.quartz.experimental.graperank/TrustGraph, kotlin/String, kotlin/Function2<kotlin/Long, kotlin/Int, kotlin/Unit>? = ...): kotlin/DoubleArray // com.vitorpamplona.quartz.experimental.graperank/GrapeRank.compute|compute(com.vitorpamplona.quartz.experimental.graperank.TrustGraph;kotlin.String;kotlin.Function2<kotlin.Long,kotlin.Int,kotlin.Unit>?){}[0]
+}
+
+final class com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.client/NostrClient, com.vitorpamplona.quartz.nip01Core.store/IEventStore, com.vitorpamplona.quartz.nip01Core.relay.client.accessories/AdaptiveRelayLimiter, com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config, kotlin/Function1<kotlin/String, kotlin/Unit> = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient;com.vitorpamplona.quartz.nip01Core.store.IEventStore;com.vitorpamplona.quartz.nip01Core.relay.client.accessories.AdaptiveRelayLimiter;com.vitorpamplona.quartz.experimental.graperank.GrapeRankCrawler.Config;kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+
+    final suspend fun crawl(kotlin/String, com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder?): com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.crawl|crawl(kotlin.String;com.vitorpamplona.quartz.experimental.graperank.TrustGraphBuilder?){}[0]
+
+    final class Config { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config|null[0]
+        constructor <init>(kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Boolean = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Boolean = ..., kotlin/Int = ..., kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Boolean>? = ..., kotlin/Boolean = ..., kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> = ..., kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> = ..., kotlin/Int = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.<init>|<init>(kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;kotlin.Boolean;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Boolean;kotlin.Int;kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl,kotlin.Boolean>?;kotlin.Boolean;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Int){}[0]
+        constructor <init>(kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Boolean = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Boolean = ..., kotlin/Int = ..., kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Boolean>? = ..., kotlin/Boolean = ..., kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> = ..., kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> = ..., kotlin/Int = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Boolean> = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.<init>|<init>(kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;kotlin.Boolean;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Boolean;kotlin.Int;kotlin.coroutines.SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl,kotlin.Boolean>?;kotlin.Boolean;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Int;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl,kotlin.Boolean>){}[0]
+
+        final val acceptOthersRelay // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.acceptOthersRelay|{}acceptOthersRelay[0]
+            final fun <get-acceptOthersRelay>(): kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Boolean> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.acceptOthersRelay.<get-acceptOthersRelay>|<get-acceptOthersRelay>(){}[0]
+        final val contentAggregatorRelays // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.contentAggregatorRelays|{}contentAggregatorRelays[0]
+            final fun <get-contentAggregatorRelays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.contentAggregatorRelays.<get-contentAggregatorRelays>|<get-contentAggregatorRelays>(){}[0]
+        final val contentFallbackRelays // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.contentFallbackRelays|{}contentFallbackRelays[0]
+            final fun <get-contentFallbackRelays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.contentFallbackRelays.<get-contentFallbackRelays>|<get-contentFallbackRelays>(){}[0]
+        final val diagnose // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.diagnose|{}diagnose[0]
+            final fun <get-diagnose>(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.diagnose.<get-diagnose>|<get-diagnose>(){}[0]
+        final val drainConcurrency // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.drainConcurrency|{}drainConcurrency[0]
+            final fun <get-drainConcurrency>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.drainConcurrency.<get-drainConcurrency>|<get-drainConcurrency>(){}[0]
+        final val insertBatchSize // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.insertBatchSize|{}insertBatchSize[0]
+            final fun <get-insertBatchSize>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.insertBatchSize.<get-insertBatchSize>|<get-insertBatchSize>(){}[0]
+        final val knownDeadRelays // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.knownDeadRelays|{}knownDeadRelays[0]
+            final fun <get-knownDeadRelays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.knownDeadRelays.<get-knownDeadRelays>|<get-knownDeadRelays>(){}[0]
+        final val knownLiveRelays // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.knownLiveRelays|{}knownLiveRelays[0]
+            final fun <get-knownLiveRelays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.knownLiveRelays.<get-knownLiveRelays>|<get-knownLiveRelays>(){}[0]
+        final val maxHops // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.maxHops|{}maxHops[0]
+            final fun <get-maxHops>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.maxHops.<get-maxHops>|<get-maxHops>(){}[0]
+        final val maxRounds // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.maxRounds|{}maxRounds[0]
+            final fun <get-maxRounds>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.maxRounds.<get-maxRounds>|<get-maxRounds>(){}[0]
+        final val parkTimeoutMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.parkTimeoutMs|{}parkTimeoutMs[0]
+            final fun <get-parkTimeoutMs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.parkTimeoutMs.<get-parkTimeoutMs>|<get-parkTimeoutMs>(){}[0]
+        final val preconnectCap // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.preconnectCap|{}preconnectCap[0]
+            final fun <get-preconnectCap>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.preconnectCap.<get-preconnectCap>|<get-preconnectCap>(){}[0]
+        final val reachabilityProbe // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.reachabilityProbe|{}reachabilityProbe[0]
+            final fun <get-reachabilityProbe>(): kotlin.coroutines/SuspendFunction1<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Boolean>? // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.reachabilityProbe.<get-reachabilityProbe>|<get-reachabilityProbe>(){}[0]
+        final val relayListDiscoveryRelays // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.relayListDiscoveryRelays|{}relayListDiscoveryRelays[0]
+            final fun <get-relayListDiscoveryRelays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.relayListDiscoveryRelays.<get-relayListDiscoveryRelays>|<get-relayListDiscoveryRelays>(){}[0]
+        final val shardRotations // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.shardRotations|{}shardRotations[0]
+            final fun <get-shardRotations>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.shardRotations.<get-shardRotations>|<get-shardRotations>(){}[0]
+        final val shedDeadDiscovery // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.shedDeadDiscovery|{}shedDeadDiscovery[0]
+            final fun <get-shedDeadDiscovery>(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.shedDeadDiscovery.<get-shedDeadDiscovery>|<get-shedDeadDiscovery>(){}[0]
+        final val timeoutEvictStrikes // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.timeoutEvictStrikes|{}timeoutEvictStrikes[0]
+            final fun <get-timeoutEvictStrikes>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.timeoutEvictStrikes.<get-timeoutEvictStrikes>|<get-timeoutEvictStrikes>(){}[0]
+        final val timeoutMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.timeoutMs|{}timeoutMs[0]
+            final fun <get-timeoutMs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.timeoutMs.<get-timeoutMs>|<get-timeoutMs>(){}[0]
+        final val torEnabled // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.torEnabled|{}torEnabled[0]
+            final fun <get-torEnabled>(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Config.torEnabled.<get-torEnabled>|<get-torEnabled>(){}[0]
+    }
+
+    final class RelayTelemetry { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry|null[0]
+        constructor <init>() // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.<init>|<init>(){}[0]
+
+        final val rows // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.rows|{}rows[0]
+            final fun <get-rows>(): com.vitorpamplona.quartz.utils.concurrent/ConcurrentMap<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.rows.<get-rows>|<get-rows>(){}[0]
+
+        final fun dump(kotlin/Function1<kotlin/String, kotlin/Unit>, kotlin/Boolean) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.dump|dump(kotlin.Function1<kotlin.String,kotlin.Unit>;kotlin.Boolean){}[0]
+        final fun record(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome, kotlin/Long, kotlin/Int, kotlin/Int) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.record|record(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;com.vitorpamplona.quartz.experimental.graperank.GrapeRankCrawler.RelayTelemetry.Outcome;kotlin.Long;kotlin.Int;kotlin.Int){}[0]
+        final fun recordPermitWait(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Long) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.recordPermitWait|recordPermitWait(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Long){}[0]
+
+        final enum class Outcome : kotlin/Enum<com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome> { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome|null[0]
+            enum entry CANNOT // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.CANNOT|null[0]
+            enum entry CLOSED_AUTH // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.CLOSED_AUTH|null[0]
+            enum entry CLOSED_BLOCKED // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.CLOSED_BLOCKED|null[0]
+            enum entry CLOSED_OTHER // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.CLOSED_OTHER|null[0]
+            enum entry CLOSED_RATE // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.CLOSED_RATE|null[0]
+            enum entry FAST_EOSE // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.FAST_EOSE|null[0]
+            enum entry FAST_TIMEOUT // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.FAST_TIMEOUT|null[0]
+            enum entry PARK_TIMEOUT // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.PARK_TIMEOUT|null[0]
+            enum entry SLOW_EOSE // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.SLOW_EOSE|null[0]
+
+            final val entries // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.entries|#static{}entries[0]
+                final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.entries.<get-entries>|<get-entries>#static(){}[0]
+
+            final fun valueOf(kotlin/String): com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.valueOf|valueOf#static(kotlin.String){}[0]
+            final fun values(): kotlin/Array<com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome.values|values#static(){}[0]
+        }
+
+        final class Row { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row|null[0]
+            constructor <init>() // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.<init>|<init>(){}[0]
+
+            final val attempts // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.attempts|{}attempts[0]
+                final fun <get-attempts>(): kotlin.concurrent.atomics/AtomicLong // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.attempts.<get-attempts>|<get-attempts>(){}[0]
+            final val authorsAsked // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.authorsAsked|{}authorsAsked[0]
+                final fun <get-authorsAsked>(): kotlin.concurrent.atomics/AtomicLong // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.authorsAsked.<get-authorsAsked>|<get-authorsAsked>(){}[0]
+            final val byOutcome // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.byOutcome|{}byOutcome[0]
+                final fun <get-byOutcome>(): com.vitorpamplona.quartz.utils.concurrent/ConcurrentMap<com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome, kotlin.concurrent.atomics/AtomicLong> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.byOutcome.<get-byOutcome>|<get-byOutcome>(){}[0]
+            final val eventsReturned // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.eventsReturned|{}eventsReturned[0]
+                final fun <get-eventsReturned>(): kotlin.concurrent.atomics/AtomicLong // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.eventsReturned.<get-eventsReturned>|<get-eventsReturned>(){}[0]
+            final val latMaxMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.latMaxMs|{}latMaxMs[0]
+                final fun <get-latMaxMs>(): kotlin.concurrent.atomics/AtomicLong // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.latMaxMs.<get-latMaxMs>|<get-latMaxMs>(){}[0]
+            final val latSumMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.latSumMs|{}latSumMs[0]
+                final fun <get-latSumMs>(): kotlin.concurrent.atomics/AtomicLong // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.latSumMs.<get-latSumMs>|<get-latSumMs>(){}[0]
+            final val permitWaitMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.permitWaitMs|{}permitWaitMs[0]
+                final fun <get-permitWaitMs>(): kotlin.concurrent.atomics/AtomicLong // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.permitWaitMs.<get-permitWaitMs>|<get-permitWaitMs>(){}[0]
+
+            final fun bump(com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.bump|bump(com.vitorpamplona.quartz.experimental.graperank.GrapeRankCrawler.RelayTelemetry.Outcome){}[0]
+            final fun count(com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Row.count|count(com.vitorpamplona.quartz.experimental.graperank.GrapeRankCrawler.RelayTelemetry.Outcome){}[0]
+        }
+
+        final object Companion { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Companion|null[0]
+            final fun outcomeOf(kotlin/String, kotlin/Boolean): com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Outcome // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.RelayTelemetry.Companion.outcomeOf|outcomeOf(kotlin.String;kotlin.Boolean){}[0]
+        }
+    }
+
+    final class SlowestUnit { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.SlowestUnit|null[0]
+        constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Long, kotlin/String) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.SlowestUnit.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Long;kotlin.String){}[0]
+
+        final val elapsedMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.SlowestUnit.elapsedMs|{}elapsedMs[0]
+            final fun <get-elapsedMs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.SlowestUnit.elapsedMs.<get-elapsedMs>|<get-elapsedMs>(){}[0]
+        final val reason // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.SlowestUnit.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.SlowestUnit.reason.<get-reason>|<get-reason>(){}[0]
+        final val relay // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.SlowestUnit.relay|{}relay[0]
+            final fun <get-relay>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.SlowestUnit.relay.<get-relay>|<get-relay>(){}[0]
+    }
+
+    final class Stats { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats|null[0]
+        constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int, kotlin.collections/Map<kotlin/Int, kotlin/Int>, kotlin.collections/Map<kotlin/Int, kotlin/Int>, kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Long, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.collections.Map<kotlin.Int,kotlin.Int>;kotlin.collections.Map<kotlin.Int,kotlin.Int>;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+
+        final val contactListsFed // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.contactListsFed|{}contactListsFed[0]
+            final fun <get-contactListsFed>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.contactListsFed.<get-contactListsFed>|<get-contactListsFed>(){}[0]
+        final val contactsFedByHop // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.contactsFedByHop|{}contactsFedByHop[0]
+            final fun <get-contactsFedByHop>(): kotlin.collections/Map<kotlin/Int, kotlin/Int> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.contactsFedByHop.<get-contactsFedByHop>|<get-contactsFedByHop>(){}[0]
+        final val deadRelays // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.deadRelays|{}deadRelays[0]
+            final fun <get-deadRelays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.deadRelays.<get-deadRelays>|<get-deadRelays>(){}[0]
+        final val downloadMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.downloadMs|{}downloadMs[0]
+            final fun <get-downloadMs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.downloadMs.<get-downloadMs>|<get-downloadMs>(){}[0]
+        final val eventsStored // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.eventsStored|{}eventsStored[0]
+            final fun <get-eventsStored>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.eventsStored.<get-eventsStored>|<get-eventsStored>(){}[0]
+        final val hopHistogram // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.hopHistogram|{}hopHistogram[0]
+            final fun <get-hopHistogram>(): kotlin.collections/Map<kotlin/Int, kotlin/Int> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.hopHistogram.<get-hopHistogram>|<get-hopHistogram>(){}[0]
+        final val insertMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.insertMs|{}insertMs[0]
+            final fun <get-insertMs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.insertMs.<get-insertMs>|<get-insertMs>(){}[0]
+        final val liveRelays // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.liveRelays|{}liveRelays[0]
+            final fun <get-liveRelays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.liveRelays.<get-liveRelays>|<get-liveRelays>(){}[0]
+        final val relaysContacted // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.relaysContacted|{}relaysContacted[0]
+            final fun <get-relaysContacted>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.relaysContacted.<get-relaysContacted>|<get-relaysContacted>(){}[0]
+        final val rounds // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.rounds|{}rounds[0]
+            final fun <get-rounds>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.rounds.<get-rounds>|<get-rounds>(){}[0]
+        final val verifyMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.verifyMs|{}verifyMs[0]
+            final fun <get-verifyMs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Stats.verifyMs.<get-verifyMs>|<get-verifyMs>(){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Companion|null[0]
+        final fun authorityOf(kotlin/String): kotlin/String // com.vitorpamplona.quartz.experimental.graperank/GrapeRankCrawler.Companion.authorityOf|authorityOf(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams|null[0]
+    constructor <init>(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val attenuation // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.attenuation|{}attenuation[0]
+        final fun <get-attenuation>(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.attenuation.<get-attenuation>|<get-attenuation>(){}[0]
+    final val convergence // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.convergence|{}convergence[0]
+        final fun <get-convergence>(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.convergence.<get-convergence>|<get-convergence>(){}[0]
+    final val directFollowConfidence // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.directFollowConfidence|{}directFollowConfidence[0]
+        final fun <get-directFollowConfidence>(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.directFollowConfidence.<get-directFollowConfidence>|<get-directFollowConfidence>(){}[0]
+    final val indirectFollowConfidence // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.indirectFollowConfidence|{}indirectFollowConfidence[0]
+        final fun <get-indirectFollowConfidence>(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.indirectFollowConfidence.<get-indirectFollowConfidence>|<get-indirectFollowConfidence>(){}[0]
+    final val muteConfidence // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.muteConfidence|{}muteConfidence[0]
+        final fun <get-muteConfidence>(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.muteConfidence.<get-muteConfidence>|<get-muteConfidence>(){}[0]
+    final val reportConfidence // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.reportConfidence|{}reportConfidence[0]
+        final fun <get-reportConfidence>(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.reportConfidence.<get-reportConfidence>|<get-reportConfidence>(){}[0]
+    final val rigor // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.rigor|{}rigor[0]
+        final fun <get-rigor>(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.rigor.<get-rigor>|<get-rigor>(){}[0]
+
+    final fun component1(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.component1|component1(){}[0]
+    final fun component2(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.component2|component2(){}[0]
+    final fun component3(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.component3|component3(){}[0]
+    final fun component4(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.component4|component4(){}[0]
+    final fun component5(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.component5|component5(){}[0]
+    final fun component6(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.component6|component6(){}[0]
+    final fun component7(): kotlin/Double // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.component7|component7(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ...): com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.copy|copy(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.experimental.graperank/GrapeRankParams.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.store/IEventStore, kotlin/Function1<kotlin/String, kotlin/Unit> = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.<init>|<init>(com.vitorpamplona.quartz.nip01Core.store.IEventStore;kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+
+    final suspend fun reconcileLocal(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard>, kotlin/Long = ...): com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.LocalResult // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.reconcileLocal|reconcileLocal(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.experimental.graperank.GrapeRankPublisher.ScoredCard>;kotlin.Long){}[0]
+    final suspend fun syncToRelays(com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient, kotlin/String, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ...): com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.SyncResult // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.syncToRelays|syncToRelays(com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient;kotlin.String;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Int;kotlin.Long;kotlin.Long){}[0]
+
+    final class LocalResult { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.LocalResult|null[0]
+        constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.LocalResult.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+        final val retracted // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.LocalResult.retracted|{}retracted[0]
+            final fun <get-retracted>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.LocalResult.retracted.<get-retracted>|<get-retracted>(){}[0]
+        final val signed // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.LocalResult.signed|{}signed[0]
+            final fun <get-signed>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.LocalResult.signed.<get-signed>|<get-signed>(){}[0]
+        final val unchanged // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.LocalResult.unchanged|{}unchanged[0]
+            final fun <get-unchanged>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.LocalResult.unchanged.<get-unchanged>|<get-unchanged>(){}[0]
+    }
+
+    final class RelaySyncResult { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult|null[0]
+        constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/String?) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.String?){}[0]
+
+        final val error // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.error|{}error[0]
+            final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.error.<get-error>|<get-error>(){}[0]
+        final val fallbackPublished // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.fallbackPublished|{}fallbackPublished[0]
+            final fun <get-fallbackPublished>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.fallbackPublished.<get-fallbackPublished>|<get-fallbackPublished>(){}[0]
+        final val fallbackRejected // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.fallbackRejected|{}fallbackRejected[0]
+            final fun <get-fallbackRejected>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.fallbackRejected.<get-fallbackRejected>|<get-fallbackRejected>(){}[0]
+        final val ok // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.ok|{}ok[0]
+            final fun <get-ok>(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.ok.<get-ok>|<get-ok>(){}[0]
+        final val relay // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.relay|{}relay[0]
+            final fun <get-relay>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.relay.<get-relay>|<get-relay>(){}[0]
+        final val uploaded // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.uploaded|{}uploaded[0]
+            final fun <get-uploaded>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult.uploaded.<get-uploaded>|<get-uploaded>(){}[0]
+    }
+
+    final class ScoredCard { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard|null[0]
+        constructor <init>(kotlin/String, kotlin/Int, kotlin/Int? = ..., kotlin/Int? = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard.<init>|<init>(kotlin.String;kotlin.Int;kotlin.Int?;kotlin.Int?){}[0]
+
+        final val followers // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard.followers|{}followers[0]
+            final fun <get-followers>(): kotlin/Int? // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard.followers.<get-followers>|<get-followers>(){}[0]
+        final val hops // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard.hops|{}hops[0]
+            final fun <get-hops>(): kotlin/Int? // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard.hops.<get-hops>|<get-hops>(){}[0]
+        final val rank // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard.rank|{}rank[0]
+            final fun <get-rank>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard.rank.<get-rank>|<get-rank>(){}[0]
+        final val target // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard.target|{}target[0]
+            final fun <get-target>(): kotlin/String // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.ScoredCard.target.<get-target>|<get-target>(){}[0]
+    }
+
+    final class SyncResult { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.SyncResult|null[0]
+        constructor <init>(kotlin/Int, kotlin/Int, kotlin.collections/List<com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult>) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.SyncResult.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.collections.List<com.vitorpamplona.quartz.experimental.graperank.GrapeRankPublisher.RelaySyncResult>){}[0]
+
+        final val cards // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.SyncResult.cards|{}cards[0]
+            final fun <get-cards>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.SyncResult.cards.<get-cards>|<get-cards>(){}[0]
+        final val deletions // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.SyncResult.deletions|{}deletions[0]
+            final fun <get-deletions>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.SyncResult.deletions.<get-deletions>|<get-deletions>(){}[0]
+        final val perRelay // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.SyncResult.perRelay|{}perRelay[0]
+            final fun <get-perRelay>(): kotlin.collections/List<com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.RelaySyncResult> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.SyncResult.perRelay.<get-perRelay>|<get-perRelay>(){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.Companion|null[0]
+        final const val DELETE_PER_EVENT // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.Companion.DELETE_PER_EVENT|{}DELETE_PER_EVENT[0]
+            final fun <get-DELETE_PER_EVENT>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.Companion.DELETE_PER_EVENT.<get-DELETE_PER_EVENT>|<get-DELETE_PER_EVENT>(){}[0]
+        final const val PUBLISH_CONCURRENCY // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.Companion.PUBLISH_CONCURRENCY|{}PUBLISH_CONCURRENCY[0]
+            final fun <get-PUBLISH_CONCURRENCY>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.Companion.PUBLISH_CONCURRENCY.<get-PUBLISH_CONCURRENCY>|<get-PUBLISH_CONCURRENCY>(){}[0]
+        final const val SIGN_BATCH // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.Companion.SIGN_BATCH|{}SIGN_BATCH[0]
+            final fun <get-SIGN_BATCH>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankPublisher.Companion.SIGN_BATCH.<get-SIGN_BATCH>|<get-SIGN_BATCH>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient, com.vitorpamplona.quartz.nip01Core.store/IEventStore, com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config = ..., kotlin/Function1<kotlin/String, kotlin/Unit> = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient;com.vitorpamplona.quartz.nip01Core.store.IEventStore;com.vitorpamplona.quartz.experimental.graperank.GrapeRankUpdater.Config;kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+
+    final suspend fun update(): com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.update|update(){}[0]
+    final suspend fun writeRelayGroups(): kotlin.collections/Map<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin.collections/Set<kotlin/String>> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.writeRelayGroups|writeRelayGroups(){}[0]
+
+    final class Config { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config|null[0]
+        constructor <init>(kotlin.collections/List<kotlin/Int> = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.<init>|<init>(kotlin.collections.List<kotlin.Int>;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+        constructor <init>(kotlin.collections/List<kotlin/Int> = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Boolean> = ...) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.<init>|<init>(kotlin.collections.List<kotlin.Int>;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl,kotlin.Boolean>){}[0]
+
+        final val acceptOthersRelay // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.acceptOthersRelay|{}acceptOthersRelay[0]
+            final fun <get-acceptOthersRelay>(): kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Boolean> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.acceptOthersRelay.<get-acceptOthersRelay>|<get-acceptOthersRelay>(){}[0]
+        final val authorChunk // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.authorChunk|{}authorChunk[0]
+            final fun <get-authorChunk>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.authorChunk.<get-authorChunk>|<get-authorChunk>(){}[0]
+        final val down // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.down|{}down[0]
+            final fun <get-down>(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.down.<get-down>|<get-down>(){}[0]
+        final val downloadWorkers // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.downloadWorkers|{}downloadWorkers[0]
+            final fun <get-downloadWorkers>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.downloadWorkers.<get-downloadWorkers>|<get-downloadWorkers>(){}[0]
+        final val idChunk // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.idChunk|{}idChunk[0]
+            final fun <get-idChunk>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.idChunk.<get-idChunk>|<get-idChunk>(){}[0]
+        final val idleTimeoutMs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.idleTimeoutMs|{}idleTimeoutMs[0]
+            final fun <get-idleTimeoutMs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.idleTimeoutMs.<get-idleTimeoutMs>|<get-idleTimeoutMs>(){}[0]
+        final val kinds // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.kinds|{}kinds[0]
+            final fun <get-kinds>(): kotlin.collections/List<kotlin/Int> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.kinds.<get-kinds>|<get-kinds>(){}[0]
+        final val knownDead // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.knownDead|{}knownDead[0]
+            final fun <get-knownDead>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.knownDead.<get-knownDead>|<get-knownDead>(){}[0]
+        final val maxDeletionRounds // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.maxDeletionRounds|{}maxDeletionRounds[0]
+            final fun <get-maxDeletionRounds>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.maxDeletionRounds.<get-maxDeletionRounds>|<get-maxDeletionRounds>(){}[0]
+        final val minAuthors // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.minAuthors|{}minAuthors[0]
+            final fun <get-minAuthors>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.minAuthors.<get-minAuthors>|<get-minAuthors>(){}[0]
+        final val pageFallback // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.pageFallback|{}pageFallback[0]
+            final fun <get-pageFallback>(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.pageFallback.<get-pageFallback>|<get-pageFallback>(){}[0]
+        final val publishTimeoutSecs // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.publishTimeoutSecs|{}publishTimeoutSecs[0]
+            final fun <get-publishTimeoutSecs>(): kotlin/Long // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.publishTimeoutSecs.<get-publishTimeoutSecs>|<get-publishTimeoutSecs>(){}[0]
+        final val reconcileConcurrency // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.reconcileConcurrency|{}reconcileConcurrency[0]
+            final fun <get-reconcileConcurrency>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.reconcileConcurrency.<get-reconcileConcurrency>|<get-reconcileConcurrency>(){}[0]
+        final val relayConcurrency // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.relayConcurrency|{}relayConcurrency[0]
+            final fun <get-relayConcurrency>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.relayConcurrency.<get-relayConcurrency>|<get-relayConcurrency>(){}[0]
+        final val syncDeletions // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.syncDeletions|{}syncDeletions[0]
+            final fun <get-syncDeletions>(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.syncDeletions.<get-syncDeletions>|<get-syncDeletions>(){}[0]
+        final val up // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.up|{}up[0]
+            final fun <get-up>(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Config.up.<get-up>|<get-up>(){}[0]
+    }
+
+    final class RelayResult { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult|null[0]
+        constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Boolean, kotlin/String?) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Boolean;kotlin.String?){}[0]
+
+        final val authors // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.authors|{}authors[0]
+            final fun <get-authors>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.authors.<get-authors>|<get-authors>(){}[0]
+        final val deletionsAppliedDown // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.deletionsAppliedDown|{}deletionsAppliedDown[0]
+            final fun <get-deletionsAppliedDown>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.deletionsAppliedDown.<get-deletionsAppliedDown>|<get-deletionsAppliedDown>(){}[0]
+        final val deletionsSentUp // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.deletionsSentUp|{}deletionsSentUp[0]
+            final fun <get-deletionsSentUp>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.deletionsSentUp.<get-deletionsSentUp>|<get-deletionsSentUp>(){}[0]
+        final val downloaded // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.downloaded|{}downloaded[0]
+            final fun <get-downloaded>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.downloaded.<get-downloaded>|<get-downloaded>(){}[0]
+        final val error // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.error|{}error[0]
+            final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.error.<get-error>|<get-error>(){}[0]
+        final val have // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.have|{}have[0]
+            final fun <get-have>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.have.<get-have>|<get-have>(){}[0]
+        final val need // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.need|{}need[0]
+            final fun <get-need>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.need.<get-need>|<get-need>(){}[0]
+        final val pagedFallback // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.pagedFallback|{}pagedFallback[0]
+            final fun <get-pagedFallback>(): kotlin/Boolean // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.pagedFallback.<get-pagedFallback>|<get-pagedFallback>(){}[0]
+        final val relay // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.relay|{}relay[0]
+            final fun <get-relay>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.relay.<get-relay>|<get-relay>(){}[0]
+        final val uploaded // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.uploaded|{}uploaded[0]
+            final fun <get-uploaded>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult.uploaded.<get-uploaded>|<get-uploaded>(){}[0]
+    }
+
+    final class Result { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result|null[0]
+        constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin.collections/List<com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult>) // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.collections.List<com.vitorpamplona.quartz.experimental.graperank.GrapeRankUpdater.RelayResult>){}[0]
+
+        final val authorsWithOutbox // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.authorsWithOutbox|{}authorsWithOutbox[0]
+            final fun <get-authorsWithOutbox>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.authorsWithOutbox.<get-authorsWithOutbox>|<get-authorsWithOutbox>(){}[0]
+        final val deletionsAppliedDown // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.deletionsAppliedDown|{}deletionsAppliedDown[0]
+            final fun <get-deletionsAppliedDown>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.deletionsAppliedDown.<get-deletionsAppliedDown>|<get-deletionsAppliedDown>(){}[0]
+        final val deletionsSentUp // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.deletionsSentUp|{}deletionsSentUp[0]
+            final fun <get-deletionsSentUp>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.deletionsSentUp.<get-deletionsSentUp>|<get-deletionsSentUp>(){}[0]
+        final val downloaded // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.downloaded|{}downloaded[0]
+            final fun <get-downloaded>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.downloaded.<get-downloaded>|<get-downloaded>(){}[0]
+        final val perRelay // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.perRelay|{}perRelay[0]
+            final fun <get-perRelay>(): kotlin.collections/List<com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.RelayResult> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.perRelay.<get-perRelay>|<get-perRelay>(){}[0]
+        final val relayListsInStore // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relayListsInStore|{}relayListsInStore[0]
+            final fun <get-relayListsInStore>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relayListsInStore.<get-relayListsInStore>|<get-relayListsInStore>(){}[0]
+        final val relays // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relays|{}relays[0]
+            final fun <get-relays>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relays.<get-relays>|<get-relays>(){}[0]
+        final val relaysFailed // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relaysFailed|{}relaysFailed[0]
+            final fun <get-relaysFailed>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relaysFailed.<get-relaysFailed>|<get-relaysFailed>(){}[0]
+        final val relaysOk // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relaysOk|{}relaysOk[0]
+            final fun <get-relaysOk>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relaysOk.<get-relaysOk>|<get-relaysOk>(){}[0]
+        final val relaysPagedFallback // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relaysPagedFallback|{}relaysPagedFallback[0]
+            final fun <get-relaysPagedFallback>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.relaysPagedFallback.<get-relaysPagedFallback>|<get-relaysPagedFallback>(){}[0]
+        final val uploaded // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.uploaded|{}uploaded[0]
+            final fun <get-uploaded>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Result.uploaded.<get-uploaded>|<get-uploaded>(){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Companion|null[0]
+        final val DEFAULT_KINDS // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Companion.DEFAULT_KINDS|{}DEFAULT_KINDS[0]
+            final fun <get-DEFAULT_KINDS>(): kotlin.collections/List<kotlin/Int> // com.vitorpamplona.quartz.experimental.graperank/GrapeRankUpdater.Companion.DEFAULT_KINDS.<get-DEFAULT_KINDS>|<get-DEFAULT_KINDS>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.experimental.graperank/TrustGraph { // com.vitorpamplona.quartz.experimental.graperank/TrustGraph|null[0]
+    final val nodeCount // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.nodeCount|{}nodeCount[0]
+        final fun <get-nodeCount>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.nodeCount.<get-nodeCount>|<get-nodeCount>(){}[0]
+
+    final fun edgeCount(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.edgeCount|edgeCount(){}[0]
+    final fun hopsFrom(kotlin/String): kotlin/IntArray // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.hopsFrom|hopsFrom(kotlin.String){}[0]
+    final fun idOf(kotlin/String): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.idOf|idOf(kotlin.String){}[0]
+    final fun pubkeyOf(kotlin/Int): kotlin/String // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.pubkeyOf|pubkeyOf(kotlin.Int){}[0]
+    final fun trustedFollowerCounts(kotlin/DoubleArray, kotlin/Double): kotlin/IntArray // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.trustedFollowerCounts|trustedFollowerCounts(kotlin.DoubleArray;kotlin.Double){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.Companion|null[0]
+        final const val MAX_NODES // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.Companion.MAX_NODES|{}MAX_NODES[0]
+            final fun <get-MAX_NODES>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.Companion.MAX_NODES.<get-MAX_NODES>|<get-MAX_NODES>(){}[0]
+        final const val SOURCE_BITS // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.Companion.SOURCE_BITS|{}SOURCE_BITS[0]
+            final fun <get-SOURCE_BITS>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.Companion.SOURCE_BITS.<get-SOURCE_BITS>|<get-SOURCE_BITS>(){}[0]
+        final const val SOURCE_MASK // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.Companion.SOURCE_MASK|{}SOURCE_MASK[0]
+            final fun <get-SOURCE_MASK>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.Companion.SOURCE_MASK.<get-SOURCE_MASK>|<get-SOURCE_MASK>(){}[0]
+        final const val UNREACHABLE // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.Companion.UNREACHABLE|{}UNREACHABLE[0]
+            final fun <get-UNREACHABLE>(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustGraph.Companion.UNREACHABLE.<get-UNREACHABLE>|<get-UNREACHABLE>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder { // com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder.<init>|<init>(){}[0]
+
+    final fun addFollows(kotlin/String, kotlin.collections/Iterable<kotlin/String>) // com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder.addFollows|addFollows(kotlin.String;kotlin.collections.Iterable<kotlin.String>){}[0]
+    final fun addMutes(kotlin/String, kotlin.collections/Iterable<kotlin/String>) // com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder.addMutes|addMutes(kotlin.String;kotlin.collections.Iterable<kotlin.String>){}[0]
+    final fun addReports(kotlin/String, kotlin.collections/Iterable<kotlin/String>) // com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder.addReports|addReports(kotlin.String;kotlin.collections.Iterable<kotlin.String>){}[0]
+    final fun build(): com.vitorpamplona.quartz.experimental.graperank/TrustGraph // com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder.build|build(){}[0]
+    final fun edgeCount(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder.edgeCount|edgeCount(){}[0]
+    final fun nodeCount(): kotlin/Int // com.vitorpamplona.quartz.experimental.graperank/TrustGraphBuilder.nodeCount|nodeCount(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder|null[0]
+    constructor <init>(kotlin/String, kotlin/Int = ...) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.<init>|<init>(kotlin.String;kotlin.Int){}[0]
+
+    final val cardCount // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.cardCount|{}cardCount[0]
+        final fun <get-cardCount>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.cardCount.<get-cardCount>|<get-cardCount>(){}[0]
+    final val hasRemovals // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.hasRemovals|{}hasRemovals[0]
+        final fun <get-hasRemovals>(): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.hasRemovals.<get-hasRemovals>|<get-hasRemovals>(){}[0]
+    final val provider // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.provider|{}provider[0]
+        final fun <get-provider>(): kotlin/String // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.provider.<get-provider>|<get-provider>(){}[0]
+
+    final var newestCreatedAt // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.newestCreatedAt|{}newestCreatedAt[0]
+        final fun <get-newestCreatedAt>(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.newestCreatedAt.<get-newestCreatedAt>|<get-newestCreatedAt>(){}[0]
+
+    final fun add(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.add|add(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final fun addAll(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.addAll|addAll(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIndex;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIds){}[0]
+    final fun build(): kotlin/Pair<com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds> // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.build|build(){}[0]
+    final fun idsAndTimes(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.store/IdAndTime> // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.idsAndTimes|idsAndTimes(){}[0]
+    final fun removeEventIds(kotlin.collections/Collection<kotlin/String>) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.removeEventIds|removeEventIds(kotlin.collections.Collection<kotlin.String>){}[0]
+    final fun removeSubject(kotlin/String, kotlin/Long) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.removeSubject|removeSubject(kotlin.String;kotlin.Long){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkBuilder.Companion|null[0]
+}
+
+final class com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCatchUpException : kotlin/Exception { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCatchUpException|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCatchUpException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Long){}[0]
+
+    final val generation // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.generation|{}generation[0]
+        final fun <get-generation>(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.generation.<get-generation>|<get-generation>(){}[0]
+    final val heldAfterCursor // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.heldAfterCursor|{}heldAfterCursor[0]
+        final fun <get-heldAfterCursor>(): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.heldAfterCursor.<get-heldAfterCursor>|<get-heldAfterCursor>(){}[0]
+    final val heldAtCursor // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.heldAtCursor|{}heldAtCursor[0]
+        final fun <get-heldAtCursor>(): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.heldAtCursor.<get-heldAtCursor>|<get-heldAtCursor>(){}[0]
+    final val heldTotal // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.heldTotal|{}heldTotal[0]
+        final fun <get-heldTotal>(): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.heldTotal.<get-heldTotal>|<get-heldTotal>(){}[0]
+    final val lastFullCheck // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.lastFullCheck|{}lastFullCheck[0]
+        final fun <get-lastFullCheck>(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.lastFullCheck.<get-lastFullCheck>|<get-lastFullCheck>(){}[0]
+    final val lastUpdate // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.lastUpdate|{}lastUpdate[0]
+        final fun <get-lastUpdate>(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.lastUpdate.<get-lastUpdate>|<get-lastUpdate>(){}[0]
+    final val provider // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.provider|{}provider[0]
+        final fun <get-provider>(): kotlin/String // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.provider.<get-provider>|<get-provider>(){}[0]
+    final val relay // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.relay|{}relay[0]
+        final fun <get-relay>(): kotlin/String // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.relay.<get-relay>|<get-relay>(){}[0]
+    final val syncCursor // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.syncCursor|{}syncCursor[0]
+        final fun <get-syncCursor>(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.syncCursor.<get-syncCursor>|<get-syncCursor>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.component2|component2(){}[0]
+    final fun component3(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.component3|component3(){}[0]
+    final fun component4(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.component4|component4(){}[0]
+    final fun component5(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.component5|component5(){}[0]
+    final fun component6(): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.component6|component6(){}[0]
+    final fun component7(): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.component7|component7(){}[0]
+    final fun component8(): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.component8|component8(){}[0]
+    final fun component9(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.component9|component9(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Long = ...): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.copy|copy(kotlin.String;kotlin.String;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds|null[0]
+    constructor <init>(kotlin/ByteArray, kotlin/LongArray, kotlin/LongArray = ..., kotlin/ByteArray = ..., kotlin/LongArray = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.<init>|<init>(kotlin.ByteArray;kotlin.LongArray;kotlin.LongArray;kotlin.ByteArray;kotlin.LongArray;kotlin.Long){}[0]
+
+    final val createdAt // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.createdAt|{}createdAt[0]
+        final fun <get-createdAt>(): kotlin/LongArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.createdAt.<get-createdAt>|<get-createdAt>(){}[0]
+    final val generation // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.generation|{}generation[0]
+        final fun <get-generation>(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.generation.<get-generation>|<get-generation>(){}[0]
+    final val ids // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.ids|{}ids[0]
+        final fun <get-ids>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.ids.<get-ids>|<get-ids>(){}[0]
+    final val size // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.size.<get-size>|<get-size>(){}[0]
+    final val tombstoneCreatedAt // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstoneCreatedAt|{}tombstoneCreatedAt[0]
+        final fun <get-tombstoneCreatedAt>(): kotlin/LongArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstoneCreatedAt.<get-tombstoneCreatedAt>|<get-tombstoneCreatedAt>(){}[0]
+    final val tombstoneIds // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstoneIds|{}tombstoneIds[0]
+        final fun <get-tombstoneIds>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstoneIds.<get-tombstoneIds>|<get-tombstoneIds>(){}[0]
+    final val tombstoneKeys // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstoneKeys|{}tombstoneKeys[0]
+        final fun <get-tombstoneKeys>(): kotlin/LongArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstoneKeys.<get-tombstoneKeys>|<get-tombstoneKeys>(){}[0]
+    final val tombstones // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstones|{}tombstones[0]
+        final fun <get-tombstones>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstones.<get-tombstones>|<get-tombstones>(){}[0]
+    final val total // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.total|{}total[0]
+        final fun <get-total>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.total.<get-total>|<get-total>(){}[0]
+
+    final fun countSince(kotlin/Long): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.countSince|countSince(kotlin.Long){}[0]
+    final fun entriesSince(kotlin/Long = ...): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.store/IdAndTime> // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.entriesSince|entriesSince(kotlin.Long){}[0]
+    final fun idHex(kotlin/Int): kotlin/String // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.idHex|idHex(kotlin.Int){}[0]
+    final fun negentropyIndex(): com.vitorpamplona.quartz.nip01Core.relay.client.accessories/NegentropyLocalIndex // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.negentropyIndex|negentropyIndex(){}[0]
+    final fun tombstoneIdHex(kotlin/Int): kotlin/String // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstoneIdHex|tombstoneIdHex(kotlin.Int){}[0]
+    final fun tombstoneIdSet(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.tombstoneIdSet|tombstoneIdSet(){}[0]
+    final fun withGeneration(kotlin/Long): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.withGeneration|withGeneration(kotlin.Long){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.Companion|null[0]
+        final val EMPTY // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.Companion.EMPTY|{}EMPTY[0]
+            final fun <get-EMPTY>(): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds.Companion.EMPTY.<get-EMPTY>|<get-EMPTY>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex|null[0]
+    constructor <init>(kotlin/LongArray, kotlin/ByteArray, kotlin/ByteArray, kotlin/IntArray) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.<init>|<init>(kotlin.LongArray;kotlin.ByteArray;kotlin.ByteArray;kotlin.IntArray){}[0]
+
+    final val followers // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.followers|{}followers[0]
+        final fun <get-followers>(): kotlin/IntArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.followers.<get-followers>|<get-followers>(){}[0]
+    final val hops // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.hops|{}hops[0]
+        final fun <get-hops>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.hops.<get-hops>|<get-hops>(){}[0]
+    final val keys // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.keys|{}keys[0]
+        final fun <get-keys>(): kotlin/LongArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.keys.<get-keys>|<get-keys>(){}[0]
+    final val rank // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.rank|{}rank[0]
+        final fun <get-rank>(): kotlin/ByteArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.rank.<get-rank>|<get-rank>(){}[0]
+    final val size // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.size.<get-size>|<get-size>(){}[0]
+
+    final fun contains(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.contains|contains(kotlin.String){}[0]
+    final fun countAt(kotlin/Int): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.countAt|countAt(kotlin.Int){}[0]
+    final fun countAtLeast(kotlin/Int): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.countAtLeast|countAtLeast(kotlin.Int){}[0]
+    final fun followersOf(kotlin/String): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.followersOf|followersOf(kotlin.String){}[0]
+    final fun hopsOf(kotlin/String): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.hopsOf|hopsOf(kotlin.String){}[0]
+    final fun indexOf(kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Long): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.indexOf|indexOf(kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long){}[0]
+    final fun indexOf(kotlin/String): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.indexOf|indexOf(kotlin.String){}[0]
+    final fun passes(kotlin/String, kotlin/Int): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.passes|passes(kotlin.String;kotlin.Int){}[0]
+    final fun rankOf(kotlin/String): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.rankOf|rankOf(kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.Companion|null[0]
+        final const val KEY_LONGS // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.Companion.KEY_LONGS|{}KEY_LONGS[0]
+            final fun <get-KEY_LONGS>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.Companion.KEY_LONGS.<get-KEY_LONGS>|<get-KEY_LONGS>(){}[0]
+
+        final val EMPTY // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.Companion.EMPTY|{}EMPTY[0]
+            final fun <get-EMPTY>(): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.Companion.EMPTY.<get-EMPTY>|<get-EMPTY>(){}[0]
+
+        final fun compareKeys(kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Long): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex.Companion.compareKeys|compareKeys(kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews|null[0]
+    constructor <init>(kotlin/Boolean) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val any // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews.any|{}any[0]
+        final fun <get-any>(): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews.any.<get-any>|<get-any>(){}[0]
+    final val cards // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews.cards|{}cards[0]
+        final fun <get-cards>(): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews.cards.<get-cards>|<get-cards>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial.<init>|<init>(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkHeader;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIndex;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIds){}[0]
+
+    final val cards // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial.cards|{}cards[0]
+        final fun <get-cards>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial.cards.<get-cards>|<get-cards>(){}[0]
+    final val header // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial.header|{}header[0]
+        final fun <get-header>(): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial.header.<get-header>|<get-header>(){}[0]
+    final val ids // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial.ids|{}ids[0]
+        final fun <get-ids>(): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial.ids.<get-ids>|<get-ids>(){}[0]
+    final val index // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial.index|{}index[0]
+        final fun <get-index>(): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial.index.<get-index>|<get-index>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds, kotlin/Boolean, kotlin/Int, kotlin/Int, kotlin/String?, kotlin/Boolean = ...) // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.<init>|<init>(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkHeader;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIndex;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIds;kotlin.Boolean;kotlin.Int;kotlin.Int;kotlin.String?;kotlin.Boolean){}[0]
+
+    final val complete // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.complete|{}complete[0]
+        final fun <get-complete>(): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.complete.<get-complete>|<get-complete>(){}[0]
+    final val detail // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.detail|{}detail[0]
+        final fun <get-detail>(): kotlin/String? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.detail.<get-detail>|<get-detail>(){}[0]
+    final val header // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.header|{}header[0]
+        final fun <get-header>(): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.header.<get-header>|<get-header>(){}[0]
+    final val ids // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.ids|{}ids[0]
+        final fun <get-ids>(): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.ids.<get-ids>|<get-ids>(){}[0]
+    final val index // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.index|{}index[0]
+        final fun <get-index>(): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.index.<get-index>|<get-index>(){}[0]
+    final val invalid // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.invalid|{}invalid[0]
+        final fun <get-invalid>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.invalid.<get-invalid>|<get-invalid>(){}[0]
+    final val received // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.received|{}received[0]
+        final fun <get-received>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.received.<get-received>|<get-received>(){}[0]
+    final val unchanged // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.unchanged|{}unchanged[0]
+        final fun <get-unchanged>(): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult.unchanged.<get-unchanged>|<get-unchanged>(){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec { // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec|null[0]
+    final const val IDS_VERSION // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec.IDS_VERSION|{}IDS_VERSION[0]
+        final fun <get-IDS_VERSION>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec.IDS_VERSION.<get-IDS_VERSION>|<get-IDS_VERSION>(){}[0]
+    final const val VERSION // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec.VERSION|{}VERSION[0]
+        final fun <get-VERSION>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+
+    final fun decodeHeader(kotlin/ByteArray): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec.decodeHeader|decodeHeader(kotlin.ByteArray){}[0]
+    final fun decodeIds(kotlin/ByteArray): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec.decodeIds|decodeIds(kotlin.ByteArray){}[0]
+    final fun decodeIndex(kotlin/ByteArray): kotlin/Pair<com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex>? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec.decodeIndex|decodeIndex(kotlin.ByteArray){}[0]
+    final fun encodeIds(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds): kotlin/ByteArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec.encodeIds|encodeIds(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIds){}[0]
+    final fun encodeIndex(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex): kotlin/ByteArray // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCodec.encodeIndex|encodeIndex(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkHeader;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIndex){}[0]
+}
+
+final const val com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TRUST_NETWORK_CHECKPOINT_EVERY // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TRUST_NETWORK_CHECKPOINT_EVERY|{}TRUST_NETWORK_CHECKPOINT_EVERY[0]
+    final fun <get-TRUST_NETWORK_CHECKPOINT_EVERY>(): kotlin/Int // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TRUST_NETWORK_CHECKPOINT_EVERY.<get-TRUST_NETWORK_CHECKPOINT_EVERY>|<get-TRUST_NETWORK_CHECKPOINT_EVERY>(){}[0]
+final const val com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TRUST_NETWORK_UPDATE_OVERLAP_SECS // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TRUST_NETWORK_UPDATE_OVERLAP_SECS|{}TRUST_NETWORK_UPDATE_OVERLAP_SECS[0]
+    final fun <get-TRUST_NETWORK_UPDATE_OVERLAP_SECS>(): kotlin/Long // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TRUST_NETWORK_UPDATE_OVERLAP_SECS.<get-TRUST_NETWORK_UPDATE_OVERLAP_SECS>|<get-TRUST_NETWORK_UPDATE_OVERLAP_SECS>(){}[0]
+
+final fun com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/memberRank(kotlin/Int?): kotlin/Int? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/memberRank|memberRank(kotlin.Int?){}[0]
+final fun com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/passesMinRank(kotlin/Int?, kotlin/Int): kotlin/Boolean // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/passesMinRank|passesMinRank(kotlin.Int?;kotlin.Int){}[0]
+final fun com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/trustNetworkDeletionFilter(kotlin/String, kotlin/Long): com.vitorpamplona.quartz.nip01Core.relay.filters/Filter // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/trustNetworkDeletionFilter|trustNetworkDeletionFilter(kotlin.String;kotlin.Long){}[0]
+final fun com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/trustNetworkFilter(kotlin/String, kotlin/Long? = ...): com.vitorpamplona.quartz.nip01Core.relay.filters/Filter // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/trustNetworkFilter|trustNetworkFilter(kotlin.String;kotlin.Long?){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient).com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/catchUpTrustNetwork(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkProgress? = ..., kotlin.coroutines/SuspendFunction0<com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds>): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/catchUpTrustNetwork|catchUpTrustNetwork@com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkHeader;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIndex;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkProgress?;kotlin.coroutines.SuspendFunction0<com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIds>){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient).com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/downloadTrustNetwork(kotlin/String, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkPartial? = ..., com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkCheckpoint? = ..., kotlin/Int = ..., com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkProgress? = ...): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/downloadTrustNetwork|downloadTrustNetwork@com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient(kotlin.String;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkPartial?;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkCheckpoint?;kotlin.Int;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkProgress?){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient).com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/reconcileTrustNetwork(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkProgress? = ...): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult? // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/reconcileTrustNetwork|reconcileTrustNetwork@com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkHeader;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIndex;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIds;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkProgress?){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient).com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/trustNetworkNews(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/trustNetworkNews|trustNetworkNews@com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkHeader;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Int?;kotlin.Int?;kotlin.Int?){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient).com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/updateTrustNetwork(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkProgress? = ..., com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews? = ...): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/updateTrustNetwork|updateTrustNetwork@com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkHeader;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIndex;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIds;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkProgress?;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkNews?){}[0]

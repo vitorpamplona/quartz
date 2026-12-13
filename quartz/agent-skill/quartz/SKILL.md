@@ -60,13 +60,15 @@ exist for non-KMP builds). Ktor is not a dependency: on JVM and Android, Quartz 
 relays through OkHttp. JSON is Quartz's own code on every target (Kite plus kotlinx.serialization); there is no Jackson.
 
 `quartz` is the umbrella over every module; depend on it unless the project asks for a smaller
-build. The parts, at the same version: `quartz-core` (events, tags, keys, signers, NIP-19/44,
-filters, the kind registry, profiles and relay lists), `quartz-nips` (every other kind, follow
-lists included, no OkHttp or Android library), `quartz-store`, `quartz-client`, `quartz-server`, `quartz-services`, the engines and
-transports above `nips` (`quartz-okhttp` for NIP-05, NIP-03 and Esplora over OkHttp,
-`quartz-androidsigner` for NIP-55, `quartz-namecoin`, `quartz-git`), and the protocol families
-(`quartz-cashu`, `quartz-concord`, `quartz-buzz`, `quartz-contextvm`, `quartz-community`,
-`quartz-experimental`). Packages and class names are the same whichever artifact holds them. A
+build. The parts, at the same version, are named for the job: `quartz-client` (talk to relays),
+`quartz-store` (keep events), `quartz-relay` (run a relay, with NIP-43 and NIP-86),
+`quartz-signer` (NIP-46 bunkers and remote signers, NIP-55, NIP-5F, NIP-49, NIP-06),
+`quartz-wallet` (NIP-47 wallet connect, the Cashu mint client), `quartz-monitor` (NIP-66),
+`quartz-trust` (NIP-85, GrapeRank), `quartz-git` (NIP-34), the protocols `quartz-concord`,
+`quartz-buzz`, `quartz-contextvm`, and the transports `quartz-okhttp` (NIP-05, NIP-03 and Esplora
+over OkHttp) and `quartz-namecoin`. Under them all are `quartz-core` (events, tags, keys,
+signers, NIP-19/44, filters, the kind registry, profiles and relay lists) and `quartz-nips`, the
+catalogue of every other kind (follow lists, Cashu's, the drafts; no OkHttp or Android library). Packages and class names are the same whichever artifact holds them. A
 kind whose module isn't on the classpath parses as a plain `Event`, so a missing module shows up
 as `Event` where a typed class was expected, not as a compile error. An app's own kinds, and the
 JSON codecs of its own non-event messages (`jsonCodecs`), go in a `KindModule` installed with

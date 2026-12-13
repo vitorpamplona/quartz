@@ -1,0 +1,226 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, linuxX64, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <quartz.quartz:monitor>
+final class com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> = ...) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.<init>|<init>(kotlin.Int;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+
+    final val reachable // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.reachable|{}reachable[0]
+        final fun <get-reachable>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.reachable.<get-reachable>|<get-reachable>(){}[0]
+    final val unreachable // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.unreachable|{}unreachable[0]
+        final fun <get-unreachable>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.unreachable.<get-unreachable>|<get-unreachable>(){}[0]
+
+    final fun evictedHosts(): kotlin/Int // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.evictedHosts|evictedHosts(){}[0]
+    final fun isDead(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): kotlin/Boolean // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.isDead|isDead(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+    final fun produced(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.produced|produced(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+    final fun strike(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Evicted? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.strike|strike(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+    final fun summary(kotlin/Int): kotlin/String // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.summary|summary(kotlin.Int){}[0]
+
+    final class Evicted { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Evicted|null[0]
+        constructor <init>(kotlin/String, kotlin/Int) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Evicted.<init>|<init>(kotlin.String;kotlin.Int){}[0]
+
+        final val authority // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Evicted.authority|{}authority[0]
+            final fun <get-authority>(): kotlin/String // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Evicted.authority.<get-authority>|<get-authority>(){}[0]
+        final val strikes // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Evicted.strikes|{}strikes[0]
+            final fun <get-strikes>(): kotlin/Int // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Evicted.strikes.<get-strikes>|<get-strikes>(){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Companion|null[0]
+        final const val DEFAULT_STRIKE_LIMIT // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Companion.DEFAULT_STRIKE_LIMIT|{}DEFAULT_STRIKE_LIMIT[0]
+            final fun <get-DEFAULT_STRIKE_LIMIT>(): kotlin/Int // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Companion.DEFAULT_STRIKE_LIMIT.<get-DEFAULT_STRIKE_LIMIT>|<get-DEFAULT_STRIKE_LIMIT>(){}[0]
+
+        final fun authorityOf(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/HostStrikes.Companion.authorityOf|authorityOf(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor : kotlin/AutoCloseable { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient, com.vitorpamplona.quartz.nip01Core.store/IEventStore, kotlinx.coroutines/CoroutineScope, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Function1<kotlin/String, kotlin/Unit> = ...) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient;com.vitorpamplona.quartz.nip01Core.store.IEventStore;kotlinx.coroutines.CoroutineScope;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+
+    final val observer // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.observer|{}observer[0]
+        final fun <get-observer>(): com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.observer.<get-observer>|<get-observer>(){}[0]
+
+    final fun close() // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.close|close(){}[0]
+    final fun deadSet(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.deadSet|deadSet(){}[0]
+    final fun isKnownDead(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): kotlin/Boolean // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.isKnownDead|isKnownDead(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+    final fun liveSet(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.liveSet|liveSet(){}[0]
+    final suspend fun flush(): kotlin/Int // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.flush|flush(){}[0]
+    final suspend fun refresh() // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.refresh|refresh(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.Companion|null[0]
+        final const val DEFAULT_FLUSH_INTERVAL_MS // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.Companion.DEFAULT_FLUSH_INTERVAL_MS|{}DEFAULT_FLUSH_INTERVAL_MS[0]
+            final fun <get-DEFAULT_FLUSH_INTERVAL_MS>(): kotlin/Long // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.Companion.DEFAULT_FLUSH_INTERVAL_MS.<get-DEFAULT_FLUSH_INTERVAL_MS>|<get-DEFAULT_FLUSH_INTERVAL_MS>(){}[0]
+        final const val DEFAULT_REFRESH_INTERVAL_MS // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.Companion.DEFAULT_REFRESH_INTERVAL_MS|{}DEFAULT_REFRESH_INTERVAL_MS[0]
+            final fun <get-DEFAULT_REFRESH_INTERVAL_MS>(): kotlin/Long // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayMonitor.Companion.DEFAULT_REFRESH_INTERVAL_MS.<get-DEFAULT_REFRESH_INTERVAL_MS>|<get-DEFAULT_REFRESH_INTERVAL_MS>(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver : com.vitorpamplona.quartz.nip01Core.relay.client.listeners/RelayConnectionListener { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.<init>|<init>(){}[0]
+
+    final fun all(): kotlin.collections/Collection<com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.all|all(){}[0]
+    final fun collectUnreported(): kotlin.collections/List<com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.collectUnreported|collectUnreported(){}[0]
+    final fun hadFeedback(): kotlin/Boolean // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.hadFeedback|hadFeedback(){}[0]
+    final fun observationOf(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.observationOf|observationOf(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+    final fun onCannotConnect(com.vitorpamplona.quartz.nip01Core.relay.client.single/IRelayClient, kotlin/String) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.onCannotConnect|onCannotConnect(com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient;kotlin.String){}[0]
+    final fun onConnected(com.vitorpamplona.quartz.nip01Core.relay.client.single/IRelayClient, kotlin/Int, kotlin/Boolean) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.onConnected|onConnected(com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient;kotlin.Int;kotlin.Boolean){}[0]
+    final fun onConnecting(com.vitorpamplona.quartz.nip01Core.relay.client.single/IRelayClient) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.onConnecting|onConnecting(com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient){}[0]
+    final fun onSent(com.vitorpamplona.quartz.nip01Core.relay.client.single/IRelayClient, kotlin/String, com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command, kotlin/Boolean) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.onSent|onSent(com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient;kotlin.String;com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command;kotlin.Boolean){}[0]
+    final fun record(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Boolean, kotlin/Long? = ..., kotlin/String? = ...) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.record|record(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Boolean;kotlin.Long?;kotlin.String?){}[0]
+    final fun summary(): kotlin.collections/Map<kotlin/String, kotlin/Any?> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.summary|summary(){}[0]
+    final suspend fun onIncomingMessage(com.vitorpamplona.quartz.nip01Core.relay.client.single/IRelayClient, kotlin/String, com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.onIncomingMessage|onIncomingMessage(com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient;kotlin.String;com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message){}[0]
+
+    final class Observation { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation|null[0]
+        constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+
+        final val url // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.url|{}url[0]
+            final fun <get-url>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.url.<get-url>|<get-url>(){}[0]
+
+        final var authRequired // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.authRequired|{}authRequired[0]
+            final fun <get-authRequired>(): kotlin/Boolean // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.authRequired.<get-authRequired>|<get-authRequired>(){}[0]
+            final fun <set-authRequired>(kotlin/Boolean) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.authRequired.<set-authRequired>|<set-authRequired>(kotlin.Boolean){}[0]
+        final var closedReason // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.closedReason|{}closedReason[0]
+            final fun <get-closedReason>(): kotlin/String? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.closedReason.<get-closedReason>|<get-closedReason>(){}[0]
+            final fun <set-closedReason>(kotlin/String?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.closedReason.<set-closedReason>|<set-closedReason>(kotlin.String?){}[0]
+        final var error // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.error|{}error[0]
+            final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.error.<get-error>|<get-error>(){}[0]
+            final fun <set-error>(kotlin/String?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.error.<set-error>|<set-error>(kotlin.String?){}[0]
+        final var firstEventAt // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.firstEventAt|{}firstEventAt[0]
+            final fun <get-firstEventAt>(): kotlin.time/TimeSource.Monotonic.ValueTimeMark? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.firstEventAt.<get-firstEventAt>|<get-firstEventAt>(){}[0]
+            final fun <set-firstEventAt>(kotlin.time/TimeSource.Monotonic.ValueTimeMark?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.firstEventAt.<set-firstEventAt>|<set-firstEventAt>(kotlin.time.TimeSource.Monotonic.ValueTimeMark?){}[0]
+        final var firstReqAt // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.firstReqAt|{}firstReqAt[0]
+            final fun <get-firstReqAt>(): kotlin.time/TimeSource.Monotonic.ValueTimeMark? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.firstReqAt.<get-firstReqAt>|<get-firstReqAt>(){}[0]
+            final fun <set-firstReqAt>(kotlin.time/TimeSource.Monotonic.ValueTimeMark?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.firstReqAt.<set-firstReqAt>|<set-firstReqAt>(kotlin.time.TimeSource.Monotonic.ValueTimeMark?){}[0]
+        final var notice // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.notice|{}notice[0]
+            final fun <get-notice>(): kotlin/String? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.notice.<get-notice>|<get-notice>(){}[0]
+            final fun <set-notice>(kotlin/String?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.notice.<set-notice>|<set-notice>(kotlin.String?){}[0]
+        final var reachable // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.reachable|{}reachable[0]
+            final fun <get-reachable>(): kotlin/Boolean // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.reachable.<get-reachable>|<get-reachable>(){}[0]
+            final fun <set-reachable>(kotlin/Boolean) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.reachable.<set-reachable>|<set-reachable>(kotlin.Boolean){}[0]
+        final var rttOpenMs // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.rttOpenMs|{}rttOpenMs[0]
+            final fun <get-rttOpenMs>(): kotlin/Long? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.rttOpenMs.<get-rttOpenMs>|<get-rttOpenMs>(){}[0]
+            final fun <set-rttOpenMs>(kotlin/Long?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.rttOpenMs.<set-rttOpenMs>|<set-rttOpenMs>(kotlin.Long?){}[0]
+        final var rttReadMs // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.rttReadMs|{}rttReadMs[0]
+            final fun <get-rttReadMs>(): kotlin/Long? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.rttReadMs.<get-rttReadMs>|<get-rttReadMs>(){}[0]
+            final fun <set-rttReadMs>(kotlin/Long?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.rttReadMs.<set-rttReadMs>|<set-rttReadMs>(kotlin.Long?){}[0]
+        final var rttWriteMs // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.rttWriteMs|{}rttWriteMs[0]
+            final fun <get-rttWriteMs>(): kotlin/Long? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.rttWriteMs.<get-rttWriteMs>|<get-rttWriteMs>(){}[0]
+            final fun <set-rttWriteMs>(kotlin/Long?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.rttWriteMs.<set-rttWriteMs>|<set-rttWriteMs>(kotlin.Long?){}[0]
+        final var unreported // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.unreported|{}unreported[0]
+            final fun <get-unreported>(): kotlin/Boolean // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.unreported.<get-unreported>|<get-unreported>(){}[0]
+            final fun <set-unreported>(kotlin/Boolean) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation.unreported.<set-unreported>|<set-unreported>(kotlin.Boolean){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Companion|null[0]
+        final fun prefixOf(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Companion.prefixOf|prefixOf(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient, kotlin/Function1<kotlin/String, kotlin/Unit> = ...) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient;kotlin.Function1<kotlin.String,kotlin.Unit>){}[0]
+
+    final fun probeFlow(kotlin.collections/Collection<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Long = ..., kotlin/Int = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter> = ...): kotlinx.coroutines.flow/Flow<com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.probeFlow|probeFlow(kotlin.collections.Collection<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Long;kotlin.Int;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    final suspend fun probe(kotlin.collections/Collection<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Long = ..., kotlin/Int = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter> = ...): com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.probe|probe(kotlin.collections.Collection<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Long;kotlin.Int;kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.relay.filters.Filter>){}[0]
+    final suspend fun readWriteCheck(kotlin.collections/Collection<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin.collections/List<kotlin/Int>? = ...): kotlin.collections/Map<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.readWriteCheck|readWriteCheck(kotlin.collections.Collection<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.collections.List<kotlin.Int>?){}[0]
+
+    final class ReadWriteVerdict { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict|null[0]
+        constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Long, kotlin/Long, kotlin/Boolean?, kotlin/String?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Long;kotlin.Long;kotlin.Boolean?;kotlin.String?){}[0]
+
+        final val relay // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.relay|{}relay[0]
+            final fun <get-relay>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.relay.<get-relay>|<get-relay>(){}[0]
+        final val rttReadMs // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.rttReadMs|{}rttReadMs[0]
+            final fun <get-rttReadMs>(): kotlin/Long // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.rttReadMs.<get-rttReadMs>|<get-rttReadMs>(){}[0]
+        final val rttWriteMs // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.rttWriteMs|{}rttWriteMs[0]
+            final fun <get-rttWriteMs>(): kotlin/Long // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.rttWriteMs.<get-rttWriteMs>|<get-rttWriteMs>(){}[0]
+        final val writeAccepted // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.writeAccepted|{}writeAccepted[0]
+            final fun <get-writeAccepted>(): kotlin/Boolean? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.writeAccepted.<get-writeAccepted>|<get-writeAccepted>(){}[0]
+        final val writeMessage // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.writeMessage|{}writeMessage[0]
+            final fun <get-writeMessage>(): kotlin/String? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict.writeMessage.<get-writeMessage>|<get-writeMessage>(){}[0]
+    }
+
+    final class Result { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result|null[0]
+        constructor <init>(kotlin.collections/List<com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict>, kotlin/Long) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.<init>|<init>(kotlin.collections.List<com.vitorpamplona.quartz.nip66RelayMonitor.reachability.RelayProber.Verdict>;kotlin.Long){}[0]
+
+        final val dead // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.dead|{}dead[0]
+            final fun <get-dead>(): kotlin.collections/List<com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.dead.<get-dead>|<get-dead>(){}[0]
+        final val elapsedMs // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.elapsedMs|{}elapsedMs[0]
+            final fun <get-elapsedMs>(): kotlin/Long // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.elapsedMs.<get-elapsedMs>|<get-elapsedMs>(){}[0]
+        final val reachable // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.reachable|{}reachable[0]
+            final fun <get-reachable>(): kotlin.collections/List<com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.reachable.<get-reachable>|<get-reachable>(){}[0]
+        final val verdicts // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.verdicts|{}verdicts[0]
+            final fun <get-verdicts>(): kotlin.collections/List<com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.verdicts.<get-verdicts>|<get-verdicts>(){}[0]
+
+        final fun deadRelays(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.deadRelays|deadRelays(){}[0]
+        final fun reachableRttMs(): kotlin.collections/Map<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Long> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Result.reachableRttMs|reachableRttMs(){}[0]
+    }
+
+    final class Verdict { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict|null[0]
+        constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Boolean, kotlin/Long, kotlin/Long, kotlin/String?) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Boolean;kotlin.Long;kotlin.Long;kotlin.String?){}[0]
+
+        final val error // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.error|{}error[0]
+            final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.error.<get-error>|<get-error>(){}[0]
+        final val reachable // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.reachable|{}reachable[0]
+            final fun <get-reachable>(): kotlin/Boolean // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.reachable.<get-reachable>|<get-reachable>(){}[0]
+        final val relay // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.relay|{}relay[0]
+            final fun <get-relay>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.relay.<get-relay>|<get-relay>(){}[0]
+        final val rttEoseMs // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.rttEoseMs|{}rttEoseMs[0]
+            final fun <get-rttEoseMs>(): kotlin/Long // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.rttEoseMs.<get-rttEoseMs>|<get-rttEoseMs>(){}[0]
+        final val rttOpenMs // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.rttOpenMs|{}rttOpenMs[0]
+            final fun <get-rttOpenMs>(): kotlin/Long // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict.rttOpenMs.<get-rttOpenMs>|<get-rttOpenMs>(){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Companion|null[0]
+        final val LIVENESS_FILTERS // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Companion.LIVENESS_FILTERS|{}LIVENESS_FILTERS[0]
+            final fun <get-LIVENESS_FILTERS>(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Companion.LIVENESS_FILTERS.<get-LIVENESS_FILTERS>|<get-LIVENESS_FILTERS>(){}[0]
+
+        final fun readTestFilter(kotlin/Int = ..., kotlin.collections/List<kotlin/Int>? = ...): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Companion.readTestFilter|readTestFilter(kotlin.Int;kotlin.collections.List<kotlin.Int>?){}[0]
+        final suspend fun knownRelayUniverse(com.vitorpamplona.quartz.nip01Core.store/IEventStore, kotlin/Boolean = ..., kotlin/Int = ...): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Companion.knownRelayUniverse|knownRelayUniverse(com.vitorpamplona.quartz.nip01Core.store.IEventStore;kotlin.Boolean;kotlin.Int){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.store/IEventStore, com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, kotlin/Long = ...) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.<init>|<init>(com.vitorpamplona.quartz.nip01Core.store.IEventStore;com.vitorpamplona.quartz.nip01Core.signers.NostrSigner;kotlin.Long){}[0]
+
+    final suspend fun record(kotlin.collections/Collection<com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayObserver.Observation>, kotlin/Long = ...): kotlin/Int // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.record|record(kotlin.collections.Collection<com.vitorpamplona.quartz.nip66RelayMonitor.reachability.RelayObserver.Observation>;kotlin.Long){}[0]
+    final suspend fun record(kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Long = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.record|record(kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Long;kotlin.Long){}[0]
+    final suspend fun recordProbed(kotlin.collections/Map<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Long>, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Long = ...) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.recordProbed|recordProbed(kotlin.collections.Map<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl,kotlin.Long>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Long){}[0]
+    final suspend fun snapshot(kotlin/Long = ...): com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.snapshot|snapshot(kotlin.Long){}[0]
+
+    final class Snapshot { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot|null[0]
+        constructor <init>(kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>) // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot.<init>|<init>(kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>){}[0]
+
+        final val dead // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot.dead|{}dead[0]
+            final fun <get-dead>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot.dead.<get-dead>|<get-dead>(){}[0]
+        final val live // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot.live|{}live[0]
+            final fun <get-live>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot.live.<get-live>|<get-live>(){}[0]
+        final val size // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot.size|{}size[0]
+            final fun <get-size>(): kotlin/Int // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot.size.<get-size>|<get-size>(){}[0]
+
+        final fun isKnownDead(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): kotlin/Boolean // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Snapshot.isKnownDead|isKnownDead(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Companion|null[0]
+        final const val AUTH_REQUIREMENT // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Companion.AUTH_REQUIREMENT|{}AUTH_REQUIREMENT[0]
+            final fun <get-AUTH_REQUIREMENT>(): kotlin/String // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Companion.AUTH_REQUIREMENT.<get-AUTH_REQUIREMENT>|<get-AUTH_REQUIREMENT>(){}[0]
+        final const val DEFAULT_TTL_SECONDS // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Companion.DEFAULT_TTL_SECONDS|{}DEFAULT_TTL_SECONDS[0]
+            final fun <get-DEFAULT_TTL_SECONDS>(): kotlin/Long // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Companion.DEFAULT_TTL_SECONDS.<get-DEFAULT_TTL_SECONDS>|<get-DEFAULT_TTL_SECONDS>(){}[0]
+        final const val RELAYS_PER_QUERY // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Companion.RELAYS_PER_QUERY|{}RELAYS_PER_QUERY[0]
+            final fun <get-RELAYS_PER_QUERY>(): kotlin/Int // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Companion.RELAYS_PER_QUERY.<get-RELAYS_PER_QUERY>|<get-RELAYS_PER_QUERY>(){}[0]
+
+        final fun networkTypeOf(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): com.vitorpamplona.quartz.nip66RelayMonitor.discovery.tags/NetworkType // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayReachabilityStore.Companion.networkTypeOf|networkTypeOf(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
+    }
+}
+
+final object com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProbeWriteTest { // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProbeWriteTest|null[0]
+    final const val EXPIRATION_SECONDS // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProbeWriteTest.EXPIRATION_SECONDS|{}EXPIRATION_SECONDS[0]
+        final fun <get-EXPIRATION_SECONDS>(): kotlin/Long // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProbeWriteTest.EXPIRATION_SECONDS.<get-EXPIRATION_SECONDS>|<get-EXPIRATION_SECONDS>(){}[0]
+    final const val KIND // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProbeWriteTest.KIND|{}KIND[0]
+        final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProbeWriteTest.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+    final fun build(kotlin/String = ..., kotlin/Long = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip01Core.core/Event> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProbeWriteTest.build|build(kotlin.String;kotlin.Long){}[0]
+}
+
+final fun (com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.Verdict).com.vitorpamplona.quartz.nip66RelayMonitor.reachability/toDiscoveryEventTemplate(kotlin/Long = ..., com.vitorpamplona.quartz.nip66RelayMonitor.reachability/RelayProber.ReadWriteVerdict? = ..., com.vitorpamplona.quartz.nip66RelayMonitor.discovery/RelayDiscoveryEvent? = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip66RelayMonitor.discovery/RelayDiscoveryEvent> // com.vitorpamplona.quartz.nip66RelayMonitor.reachability/toDiscoveryEventTemplate|toDiscoveryEventTemplate@com.vitorpamplona.quartz.nip66RelayMonitor.reachability.RelayProber.Verdict(kotlin.Long;com.vitorpamplona.quartz.nip66RelayMonitor.reachability.RelayProber.ReadWriteVerdict?;com.vitorpamplona.quartz.nip66RelayMonitor.discovery.RelayDiscoveryEvent?){}[0]

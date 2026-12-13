@@ -18,6 +18,8 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+@file:Suppress("DEPRECATION") // still builds NIP-43's deprecated invite request, as EventFactory did
+
 package com.vitorpamplona.quartz.kinds
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
@@ -27,6 +29,13 @@ import com.vitorpamplona.quartz.nip01Core.metadata.MetadataEvent
 import com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent
 import com.vitorpamplona.quartz.nip39ExtIdentities.ExternalIdentitiesEvent
 import com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent
+import com.vitorpamplona.quartz.nip43RelayMembers.addMember.RelayAddMemberEvent
+import com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest.RelayInviteRequestEvent
+import com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.RelayJoinRequestEvent
+import com.vitorpamplona.quartz.nip43RelayMembers.leaveRequest.RelayLeaveRequestEvent
+import com.vitorpamplona.quartz.nip43RelayMembers.list.RelayMembershipListEvent
+import com.vitorpamplona.quartz.nip43RelayMembers.removeMember.RelayRemoveMemberEvent
+import com.vitorpamplona.quartz.nip43RelayMembers.roles.RelayRoleEvent
 import com.vitorpamplona.quartz.nip46RemoteSigner.NostrConnectEvent
 import com.vitorpamplona.quartz.nip50Search.IndexableFields
 import com.vitorpamplona.quartz.nip50Search.SearchFieldExtractor
@@ -41,7 +50,7 @@ import com.vitorpamplona.quartz.nip65RelayList.AdvertisedRelayListEvent
 import com.vitorpamplona.quartz.nip98HttpAuth.HTTPAuthorizationEvent
 
 /**
- * The kinds the protocol's machinery needs (deletions, gift wraps and seals, relay lists, auth, remote signing, vanish requests, the zap kinds `NostrSigner` names) and kind 0, the profile every app reads. Other app kinds, follow lists among them, are `quartz-nips`'. Generated from `EventFactory`'s table when the kinds became a
+ * The kinds the protocol's machinery needs (deletions, gift wraps and seals, relay lists, auth, remote signing, vanish requests, the zap kinds `NostrSigner` names, NIP-43's membership kinds `quartz-relay` serves) and kind 0, the profile every app reads. Other app kinds, follow lists among them, are `quartz-nips`'. Generated from `EventFactory`'s table when the kinds became a
  * registry; add a kind here, next to its peers, when you add its class.
  */
 class CoreKindModule : KindModule {
@@ -61,6 +70,13 @@ class CoreKindModule : KindModule {
             RelayAuthEvent.KIND,
             RequestToVanishEvent.KIND,
             SealEvent.KIND,
+            RelayAddMemberEvent.KIND,
+            RelayRemoveMemberEvent.KIND,
+            RelayMembershipListEvent.KIND,
+            RelayRoleEvent.KIND,
+            RelayJoinRequestEvent.KIND,
+            RelayInviteRequestEvent.KIND,
+            RelayLeaveRequestEvent.KIND,
         )
 
     override fun create(
@@ -129,6 +145,34 @@ class CoreKindModule : KindModule {
                 SealEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
+            RelayAddMemberEvent.KIND -> {
+                RelayAddMemberEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            RelayRemoveMemberEvent.KIND -> {
+                RelayRemoveMemberEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            RelayMembershipListEvent.KIND -> {
+                RelayMembershipListEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            RelayRoleEvent.KIND -> {
+                RelayRoleEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            RelayJoinRequestEvent.KIND -> {
+                RelayJoinRequestEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            RelayInviteRequestEvent.KIND -> {
+                RelayInviteRequestEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            RelayLeaveRequestEvent.KIND -> {
+                RelayLeaveRequestEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
             else -> {
                 null
             }
@@ -156,6 +200,11 @@ class CoreKindModule : KindModule {
                     }
                 }
 
+                // kind 33534 -- a relay role's label is its name; the description explains it.
+                is RelayRoleEvent -> {
+                    tiers(event, event.label(), event.description(), null)
+                }
+
                 else -> {
                     null
                 }
@@ -181,6 +230,13 @@ class CoreKindModule : KindModule {
                 RequestToVanishEvent.KIND to KindName("User Delete", "62"),
                 SealEvent.KIND to KindName("Seals", "59"),
                 ExternalIdentitiesEvent.KIND to KindName("External Identities", "39"),
+                RelayAddMemberEvent.KIND to KindName("Relay Add Member", "43"),
+                RelayRemoveMemberEvent.KIND to KindName("Relay Remove Member", "43"),
+                RelayMembershipListEvent.KIND to KindName("Relay Memberships", "43"),
+                RelayRoleEvent.KIND to KindName("Relay Role", "43"),
+                RelayJoinRequestEvent.KIND to KindName("Relay Join Request", "43"),
+                RelayInviteRequestEvent.KIND to KindName("Relay Invite Request", "43"),
+                RelayLeaveRequestEvent.KIND to KindName("Relay Leave Request", "43"),
             )
         }
     }

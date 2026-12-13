@@ -1,0 +1,194 @@
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/HostStrikes {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/HostStrikes$Companion;
+	public static final field DEFAULT_STRIKE_LIMIT I
+	public fun <init> ()V
+	public fun <init> (ILjava/util/Set;)V
+	public synthetic fun <init> (ILjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun evictedHosts ()I
+	public final fun getReachable ()Ljava/util/Set;
+	public final fun getUnreachable ()Ljava/util/Set;
+	public final fun isDead (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Z
+	public final fun produced (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
+	public final fun strike (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/HostStrikes$Evicted;
+	public final fun summary (I)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/HostStrikes$Companion {
+	public final fun authorityOf (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/HostStrikes$Evicted {
+	public fun <init> (Ljava/lang/String;I)V
+	public final fun getAuthority ()Ljava/lang/String;
+	public final fun getStrikes ()I
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayMonitor : java/lang/AutoCloseable {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayMonitor$Companion;
+	public static final field DEFAULT_FLUSH_INTERVAL_MS J
+	public static final field DEFAULT_REFRESH_INTERVAL_MS J
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlinx/coroutines/CoroutineScope;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JJJLkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlinx/coroutines/CoroutineScope;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JJJLkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun deadSet ()Ljava/util/Set;
+	public final fun flush (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getObserver ()Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayObserver;
+	public final fun isKnownDead (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Z
+	public final fun liveSet ()Ljava/util/Set;
+	public final fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayMonitor$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayObserver : com/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayObserver$Companion;
+	public fun <init> ()V
+	public final fun all ()Ljava/util/Collection;
+	public final fun collectUnreported ()Ljava/util/List;
+	public final fun hadFeedback ()Z
+	public final fun observationOf (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayObserver$Observation;
+	public fun onCannotConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;)V
+	public fun onConnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;IZ)V
+	public fun onConnecting (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
+	public fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
+	public fun onEventGaveUp (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
+	public fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;Z)V
+	public final fun record (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ZLjava/lang/Long;Ljava/lang/String;)V
+	public static synthetic fun record$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayObserver;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ZLjava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun summary ()Ljava/util/Map;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayObserver$Companion {
+	public final fun prefixOf (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayObserver$Observation {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
+	public final fun getAuthRequired ()Z
+	public final fun getClosedReason ()Ljava/lang/String;
+	public final fun getError ()Ljava/lang/String;
+	public final fun getFirstEventAt-LFT3Okc ()Lkotlin/time/TimeSource$Monotonic$ValueTimeMark;
+	public final fun getFirstReqAt-LFT3Okc ()Lkotlin/time/TimeSource$Monotonic$ValueTimeMark;
+	public final fun getNotice ()Ljava/lang/String;
+	public final fun getReachable ()Z
+	public final fun getRttOpenMs ()Ljava/lang/Long;
+	public final fun getRttReadMs ()Ljava/lang/Long;
+	public final fun getRttWriteMs ()Ljava/lang/Long;
+	public final fun getUnreported ()Z
+	public final fun getUrl ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun setAuthRequired (Z)V
+	public final fun setClosedReason (Ljava/lang/String;)V
+	public final fun setError (Ljava/lang/String;)V
+	public final fun setFirstEventAt-rEXM0dE (Lkotlin/time/TimeSource$Monotonic$ValueTimeMark;)V
+	public final fun setFirstReqAt-rEXM0dE (Lkotlin/time/TimeSource$Monotonic$ValueTimeMark;)V
+	public final fun setNotice (Ljava/lang/String;)V
+	public final fun setReachable (Z)V
+	public final fun setRttOpenMs (Ljava/lang/Long;)V
+	public final fun setRttReadMs (Ljava/lang/Long;)V
+	public final fun setRttWriteMs (Ljava/lang/Long;)V
+	public final fun setUnreported (Z)V
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProbeWriteTest {
+	public static final field EXPIRATION_SECONDS J
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProbeWriteTest;
+	public static final field KIND I
+	public final fun build (Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProbeWriteTest;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Companion;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun probe (Ljava/util/Collection;JILjava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun probe$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber;Ljava/util/Collection;JILjava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun probeFlow (Ljava/util/Collection;JILjava/util/List;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun probeFlow$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber;Ljava/util/Collection;JILjava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public final fun readWriteCheck (Ljava/util/Collection;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JIILjava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun readWriteCheck$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber;Ljava/util/Collection;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JIILjava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Companion {
+	public final fun getLIVENESS_FILTERS ()Ljava/util/List;
+	public final fun knownRelayUniverse (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;ZILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun knownRelayUniverse$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Companion;Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;ZILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun readTestFilter (ILjava/util/List;)Ljava/util/List;
+	public static synthetic fun readTestFilter$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Companion;ILjava/util/List;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$ReadWriteVerdict {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;JJLjava/lang/Boolean;Ljava/lang/String;)V
+	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun getRttReadMs ()J
+	public final fun getRttWriteMs ()J
+	public final fun getWriteAccepted ()Ljava/lang/Boolean;
+	public final fun getWriteMessage ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Result {
+	public fun <init> (Ljava/util/List;J)V
+	public final fun deadRelays ()Ljava/util/Set;
+	public final fun getDead ()Ljava/util/List;
+	public final fun getElapsedMs ()J
+	public final fun getReachable ()Ljava/util/List;
+	public final fun getVerdicts ()Ljava/util/List;
+	public final fun reachableRttMs ()Ljava/util/Map;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Verdict {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ZJJLjava/lang/String;)V
+	public final fun getError ()Ljava/lang/String;
+	public final fun getReachable ()Z
+	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun getRttEoseMs ()J
+	public final fun getRttOpenMs ()J
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProberKt {
+	public static final fun toDiscoveryEventTemplate (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Verdict;JLcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$ReadWriteVerdict;Lcom/vitorpamplona/quartz/nip66RelayMonitor/discovery/RelayDiscoveryEvent;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun toDiscoveryEventTemplate$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Verdict;JLcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$ReadWriteVerdict;Lcom/vitorpamplona/quartz/nip66RelayMonitor/discovery/RelayDiscoveryEvent;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayReachabilityStore {
+	public static final field AUTH_REQUIREMENT Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayReachabilityStore$Companion;
+	public static final field DEFAULT_TTL_SECONDS J
+	public static final field RELAYS_PER_QUERY I
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;J)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun record (Ljava/util/Collection;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun record (Ljava/util/Set;Ljava/util/Set;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun record$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayReachabilityStore;Ljava/util/Collection;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun record$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayReachabilityStore;Ljava/util/Set;Ljava/util/Set;JJLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun recordProbed (Ljava/util/Map;Ljava/util/Set;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun recordProbed$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayReachabilityStore;Ljava/util/Map;Ljava/util/Set;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun snapshot (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun snapshot$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayReachabilityStore;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayReachabilityStore$Companion {
+	public final fun networkTypeOf (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Lcom/vitorpamplona/quartz/nip66RelayMonitor/discovery/tags/NetworkType;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayReachabilityStore$Snapshot {
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;)V
+	public final fun getDead ()Ljava/util/Set;
+	public final fun getLive ()Ljava/util/Set;
+	public final fun getSize ()I
+	public final fun isKnownDead (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/TcpProber {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/TcpProber;
+	public final fun tcpReachable (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/Unreachability {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/Unreachability;
+	public final fun ourSide (Ljava/lang/Throwable;)Z
+	public final fun proves (Ljava/lang/Exception;)Z
+}
+

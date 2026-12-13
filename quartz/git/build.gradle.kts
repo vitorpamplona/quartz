@@ -28,8 +28,8 @@ kotlin {
 
         commonTest {
             dependencies {
-                // Tests only: the GRASP push tests run against the in-process server.
-                implementation(project(":quartz:server"))
+                // Tests only: the GRASP push tests run against the in-process relay.
+                implementation(project(":quartz:relay"))
             }
         }
     }

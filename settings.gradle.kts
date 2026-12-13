@@ -33,24 +33,23 @@ rootProject.name = "quartz"
 include(":quartz")
 
 // Quartz's modules, each published as quartz-<module>; `:quartz` is the umbrella over all of them.
-// See quartz/plans/2026-12-12-modular-artifacts.md for what goes where and why.
+// Each is named for what a user does with it; see quartz/plans/2026-12-13-modules-by-use-case.md.
 listOf(
     "core",
     "nips",
     "store",
     "client",
-    "server",
-    "services",
+    "relay",
+    "signer",
+    "wallet",
+    "monitor",
+    "trust",
     "git",
     "namecoin",
-    "androidsigner",
     "okhttp",
-    "cashu",
     "concord",
     "buzz",
     "contextvm",
-    "community",
-    "experimental",
 ).forEach { include(":quartz:$it") }
 
 // The tests' shared fixtures: every module's tests depend on it; never published.

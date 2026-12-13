@@ -1,0 +1,487 @@
+public final class com/vitorpamplona/quartz/experimental/graperank/FollowerCrawler {
+	public static final field Companion Lcom/vitorpamplona/quartz/experimental/graperank/FollowerCrawler$Companion;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/experimental/graperank/FollowerCrawler$Config;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/experimental/graperank/FollowerCrawler$Config;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun crawl (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/FollowerCrawler$Companion {
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/FollowerCrawler$Config {
+	public fun <init> (Ljava/util/Set;Ljava/lang/Integer;JII)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/lang/Integer;JIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getIdleTimeoutMs ()J
+	public final fun getInsertBatchSize ()I
+	public final fun getMaxConcurrentRelays ()I
+	public final fun getMaxPerRelay ()Ljava/lang/Integer;
+	public final fun getRelays ()Ljava/util/Set;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/FollowerCrawler$Stats {
+	public fun <init> (IIIJJ)V
+	public final fun getDownloadMs ()J
+	public final fun getEventsStored ()J
+	public final fun getFollowersFound ()I
+	public final fun getRelaysAnswered ()I
+	public final fun getRelaysQueried ()I
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRank {
+	public fun <init> ()V
+	public fun <init> (Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankParams;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankParams;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun compute (Lcom/vitorpamplona/quartz/experimental/graperank/TrustGraph;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)[D
+	public static synthetic fun compute$default (Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRank;Lcom/vitorpamplona/quartz/experimental/graperank/TrustGraph;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)[D
+	public final fun getParams ()Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankParams;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler {
+	public static final field Companion Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$Companion;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/NostrClient;Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/AdaptiveRelayLimiter;Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$Config;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/NostrClient;Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/AdaptiveRelayLimiter;Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$Config;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun crawl (Ljava/lang/String;Lcom/vitorpamplona/quartz/experimental/graperank/TrustGraphBuilder;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$Companion {
+	public final fun authorityOf (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$Config {
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;IIJJZIIIZILkotlin/jvm/functions/Function2;ZLjava/util/Set;Ljava/util/Set;I)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;IIJJZIIIZILkotlin/jvm/functions/Function2;ZLjava/util/Set;Ljava/util/Set;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;IIJJZIIIZILkotlin/jvm/functions/Function2;ZLjava/util/Set;Ljava/util/Set;ILkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;IIJJZIIIZILkotlin/jvm/functions/Function2;ZLjava/util/Set;Ljava/util/Set;ILkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAcceptOthersRelay ()Lkotlin/jvm/functions/Function1;
+	public final fun getContentAggregatorRelays ()Ljava/util/Set;
+	public final fun getContentFallbackRelays ()Ljava/util/Set;
+	public final fun getDiagnose ()Z
+	public final fun getDrainConcurrency ()I
+	public final fun getInsertBatchSize ()I
+	public final fun getKnownDeadRelays ()Ljava/util/Set;
+	public final fun getKnownLiveRelays ()Ljava/util/Set;
+	public final fun getMaxHops ()I
+	public final fun getMaxRounds ()I
+	public final fun getParkTimeoutMs ()J
+	public final fun getPreconnectCap ()I
+	public final fun getReachabilityProbe ()Lkotlin/jvm/functions/Function2;
+	public final fun getRelayListDiscoveryRelays ()Ljava/util/Set;
+	public final fun getShardRotations ()I
+	public final fun getShedDeadDiscovery ()Z
+	public final fun getTimeoutEvictStrikes ()I
+	public final fun getTimeoutMs ()J
+	public final fun getTorEnabled ()Z
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry {
+	public static final field Companion Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Companion;
+	public fun <init> ()V
+	public final fun dump (Lkotlin/jvm/functions/Function1;Z)V
+	public final fun getRows ()Lcom/vitorpamplona/quartz/utils/concurrent/ConcurrentMap;
+	public final fun record (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;JII)V
+	public final fun recordPermitWait (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;J)V
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Companion {
+	public final fun outcomeOf (Ljava/lang/String;Z)Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome : java/lang/Enum {
+	public static final field CANNOT Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static final field CLOSED_AUTH Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static final field CLOSED_BLOCKED Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static final field CLOSED_OTHER Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static final field CLOSED_RATE Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static final field FAST_EOSE Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static final field FAST_TIMEOUT Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static final field PARK_TIMEOUT Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static final field SLOW_EOSE Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+	public static fun values ()[Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Row {
+	public fun <init> ()V
+	public final fun bump (Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;)J
+	public final fun count (Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$RelayTelemetry$Outcome;)J
+	public final fun getAttempts ()Ljava/util/concurrent/atomic/AtomicLong;
+	public final fun getAuthorsAsked ()Ljava/util/concurrent/atomic/AtomicLong;
+	public final fun getByOutcome ()Lcom/vitorpamplona/quartz/utils/concurrent/ConcurrentMap;
+	public final fun getEventsReturned ()Ljava/util/concurrent/atomic/AtomicLong;
+	public final fun getLatMaxMs ()Ljava/util/concurrent/atomic/AtomicLong;
+	public final fun getLatSumMs ()Ljava/util/concurrent/atomic/AtomicLong;
+	public final fun getPermitWaitMs ()Ljava/util/concurrent/atomic/AtomicLong;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$SlowestUnit {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;JLjava/lang/String;)V
+	public final fun getElapsedMs ()J
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankCrawler$Stats {
+	public fun <init> (IIILjava/util/Map;Ljava/util/Map;JJJJLjava/util/Set;Ljava/util/Set;)V
+	public final fun getContactListsFed ()I
+	public final fun getContactsFedByHop ()Ljava/util/Map;
+	public final fun getDeadRelays ()Ljava/util/Set;
+	public final fun getDownloadMs ()J
+	public final fun getEventsStored ()J
+	public final fun getHopHistogram ()Ljava/util/Map;
+	public final fun getInsertMs ()J
+	public final fun getLiveRelays ()Ljava/util/Set;
+	public final fun getRelaysContacted ()I
+	public final fun getRounds ()I
+	public final fun getVerifyMs ()J
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankParams {
+	public fun <init> ()V
+	public fun <init> (DDDDDDD)V
+	public synthetic fun <init> (DDDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()D
+	public final fun component7 ()D
+	public final fun copy (DDDDDDD)Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankParams;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankParams;DDDDDDDILjava/lang/Object;)Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankParams;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttenuation ()D
+	public final fun getConvergence ()D
+	public final fun getDirectFollowConfidence ()D
+	public final fun getIndirectFollowConfidence ()D
+	public final fun getMuteConfidence ()D
+	public final fun getReportConfidence ()D
+	public final fun getRigor ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankPublisher {
+	public static final field Companion Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankPublisher$Companion;
+	public static final field DELETE_PER_EVENT I
+	public static final field PUBLISH_CONCURRENCY I
+	public static final field SIGN_BATCH I
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun reconcileLocal (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;Ljava/util/List;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun reconcileLocal$default (Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankPublisher;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;Ljava/util/List;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun syncToRelays (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/lang/String;Ljava/util/Set;IJJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun syncToRelays$default (Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankPublisher;Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/lang/String;Ljava/util/Set;IJJLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankPublisher$Companion {
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankPublisher$LocalResult {
+	public fun <init> (III)V
+	public final fun getRetracted ()I
+	public final fun getSigned ()I
+	public final fun getUnchanged ()I
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankPublisher$RelaySyncResult {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;IIILjava/lang/String;)V
+	public final fun getError ()Ljava/lang/String;
+	public final fun getFallbackPublished ()I
+	public final fun getFallbackRejected ()I
+	public final fun getOk ()Z
+	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun getUploaded ()I
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankPublisher$ScoredCard {
+	public fun <init> (Ljava/lang/String;ILjava/lang/Integer;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/Integer;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFollowers ()Ljava/lang/Integer;
+	public final fun getHops ()Ljava/lang/Integer;
+	public final fun getRank ()I
+	public final fun getTarget ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankPublisher$SyncResult {
+	public fun <init> (IILjava/util/List;)V
+	public final fun getCards ()I
+	public final fun getDeletions ()I
+	public final fun getPerRelay ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankUpdater {
+	public static final field Companion Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankUpdater$Companion;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankUpdater$Config;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/experimental/graperank/GrapeRankUpdater$Config;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun update (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun writeRelayGroups (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankUpdater$Companion {
+	public final fun getDEFAULT_KINDS ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankUpdater$Config {
+	public fun <init> ()V
+	public synthetic fun <init> (Ljava/util/List;ZZZZIIIIIIIJJLjava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/List;ZZZZIIIIIIIJJLjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;ZZZZIIIIIIIJJLjava/util/Set;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/util/List;ZZZZIIIIIIIJJLjava/util/Set;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAcceptOthersRelay ()Lkotlin/jvm/functions/Function1;
+	public final fun getAuthorChunk ()I
+	public final fun getDown ()Z
+	public final fun getDownloadWorkers ()I
+	public final fun getIdChunk ()I
+	public final fun getIdleTimeoutMs ()J
+	public final fun getKinds ()Ljava/util/List;
+	public final fun getKnownDead ()Ljava/util/Set;
+	public final fun getMaxDeletionRounds ()I
+	public final fun getMinAuthors ()I
+	public final fun getPageFallback ()Z
+	public final fun getPublishTimeoutSecs ()J
+	public final fun getReconcileConcurrency ()I
+	public final fun getRelayConcurrency ()I
+	public final fun getSyncDeletions ()Z
+	public final fun getUp ()Z
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankUpdater$RelayResult {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;IIIIIIIZLjava/lang/String;)V
+	public final fun getAuthors ()I
+	public final fun getDeletionsAppliedDown ()I
+	public final fun getDeletionsSentUp ()I
+	public final fun getDownloaded ()I
+	public final fun getError ()Ljava/lang/String;
+	public final fun getHave ()I
+	public final fun getNeed ()I
+	public final fun getPagedFallback ()Z
+	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun getUploaded ()I
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/GrapeRankUpdater$Result {
+	public fun <init> (IIIIIIIIIILjava/util/List;)V
+	public final fun getAuthorsWithOutbox ()I
+	public final fun getDeletionsAppliedDown ()I
+	public final fun getDeletionsSentUp ()I
+	public final fun getDownloaded ()I
+	public final fun getPerRelay ()Ljava/util/List;
+	public final fun getRelayListsInStore ()I
+	public final fun getRelays ()I
+	public final fun getRelaysFailed ()I
+	public final fun getRelaysOk ()I
+	public final fun getRelaysPagedFallback ()I
+	public final fun getUploaded ()I
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/TrustGraph {
+	public static final field Companion Lcom/vitorpamplona/quartz/experimental/graperank/TrustGraph$Companion;
+	public static final field MAX_NODES I
+	public static final field SOURCE_BITS I
+	public static final field SOURCE_MASK I
+	public static final field UNREACHABLE I
+	public final fun edgeCount ()I
+	public final fun getNodeCount ()I
+	public final fun hopsFrom (Ljava/lang/String;)[I
+	public final fun idOf (Ljava/lang/String;)I
+	public final fun pubkeyOf (I)Ljava/lang/String;
+	public final fun trustedFollowerCounts ([DD)[I
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/TrustGraph$Companion {
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/TrustGraphBuilder {
+	public fun <init> ()V
+	public final fun addFollows (Ljava/lang/String;Ljava/lang/Iterable;)V
+	public final fun addMutes (Ljava/lang/String;Ljava/lang/Iterable;)V
+	public final fun addReports (Ljava/lang/String;Ljava/lang/Iterable;)V
+	public final fun build ()Lcom/vitorpamplona/quartz/experimental/graperank/TrustGraph;
+	public final fun edgeCount ()I
+	public final fun nodeCount ()I
+}
+
+public final class com/vitorpamplona/quartz/experimental/graperank/TrustRelation : java/lang/Enum {
+	public static final field FOLLOW Lcom/vitorpamplona/quartz/experimental/graperank/TrustRelation;
+	public static final field MUTE Lcom/vitorpamplona/quartz/experimental/graperank/TrustRelation;
+	public static final field REPORT Lcom/vitorpamplona/quartz/experimental/graperank/TrustRelation;
+	public final fun getCode ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getRating ()D
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/experimental/graperank/TrustRelation;
+	public static fun values ()[Lcom/vitorpamplona/quartz/experimental/graperank/TrustRelation;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkBuilder {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkBuilder$Companion;
+	public fun <init> (Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun add (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	public final fun addAll (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;)V
+	public final fun build ()Lkotlin/Pair;
+	public final fun getCardCount ()I
+	public final fun getHasRemovals ()Z
+	public final fun getNewestCreatedAt ()J
+	public final fun getProvider ()Ljava/lang/String;
+	public final fun idsAndTimes ()Ljava/util/List;
+	public final fun removeEventIds (Ljava/util/Collection;)V
+	public final fun removeSubject (Ljava/lang/String;J)V
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkBuilder$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkCatchUpException : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkCheckpoint {
+	public abstract fun save (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkPartial;)V
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkCodec {
+	public static final field IDS_VERSION I
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkCodec;
+	public static final field VERSION I
+	public final fun decodeHeader ([B)Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;
+	public final fun decodeIds ([B)Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;
+	public final fun decodeIndex ([B)Lkotlin/Pair;
+	public final fun encodeIds (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;)[B
+	public final fun encodeIndex (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;)[B
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JJJLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;J)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JJJLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()Ljava/lang/Integer;
+	public final fun component7 ()Ljava/lang/Integer;
+	public final fun component8 ()Ljava/lang/Integer;
+	public final fun component9 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JJJLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;J)Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Ljava/lang/String;Ljava/lang/String;JJJLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGeneration ()J
+	public final fun getHeldAfterCursor ()Ljava/lang/Integer;
+	public final fun getHeldAtCursor ()Ljava/lang/Integer;
+	public final fun getHeldTotal ()Ljava/lang/Integer;
+	public final fun getLastFullCheck ()J
+	public final fun getLastUpdate ()J
+	public final fun getProvider ()Ljava/lang/String;
+	public final fun getRelay ()Ljava/lang/String;
+	public final fun getSyncCursor ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds$Companion;
+	public fun <init> ([B[J[J[B[JJ)V
+	public synthetic fun <init> ([B[J[J[B[JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun countSince (J)I
+	public final fun entriesSince (J)Ljava/util/List;
+	public static synthetic fun entriesSince$default (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;JILjava/lang/Object;)Ljava/util/List;
+	public final fun getCreatedAt ()[J
+	public final fun getGeneration ()J
+	public final fun getIds ()[B
+	public final fun getSize ()I
+	public final fun getTombstoneCreatedAt ()[J
+	public final fun getTombstoneIds ()[B
+	public final fun getTombstoneKeys ()[J
+	public final fun getTombstones ()I
+	public final fun getTotal ()I
+	public final fun idHex (I)Ljava/lang/String;
+	public final fun negentropyIndex ()Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/NegentropyLocalIndex;
+	public final fun tombstoneIdHex (I)Ljava/lang/String;
+	public final fun tombstoneIdSet ()Ljava/util/Set;
+	public final fun withGeneration (J)Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds$Companion {
+	public final fun getEMPTY ()Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex$Companion;
+	public static final field KEY_LONGS I
+	public fun <init> ([J[B[B[I)V
+	public final fun contains (Ljava/lang/String;)Z
+	public final fun countAt (I)I
+	public final fun countAtLeast (I)I
+	public final fun followersOf (Ljava/lang/String;)Ljava/lang/Integer;
+	public final fun getFollowers ()[I
+	public final fun getHops ()[B
+	public final fun getKeys ()[J
+	public final fun getRank ()[B
+	public final fun getSize ()I
+	public final fun hopsOf (Ljava/lang/String;)Ljava/lang/Integer;
+	public final fun indexOf (JJJJ)I
+	public final fun indexOf (Ljava/lang/String;)I
+	public final fun passes (Ljava/lang/String;I)Z
+	public final fun rankOf (Ljava/lang/String;)Ljava/lang/Integer;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex$Companion {
+	public final fun compareKeys (JJJJJJJJ)I
+	public final fun getEMPTY ()Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndexKt {
+	public static final fun memberRank (Ljava/lang/Integer;)Ljava/lang/Integer;
+	public static final fun passesMinRank (Ljava/lang/Integer;I)Z
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkNews {
+	public fun <init> (Z)V
+	public final fun getAny ()Z
+	public final fun getCards ()Z
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkPartial {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;)V
+	public final fun getCards ()I
+	public final fun getHeader ()Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;
+	public final fun getIds ()Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;
+	public final fun getIndex ()Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkProgress {
+	public abstract fun onProgress (ILjava/lang/Integer;)V
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkSyncKt {
+	public static final field TRUST_NETWORK_CHECKPOINT_EVERY I
+	public static final field TRUST_NETWORK_UPDATE_OVERLAP_SECS J
+	public static final fun catchUpTrustNetwork (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkProgress;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun catchUpTrustNetwork$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkProgress;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun downloadTrustNetwork (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkPartial;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkCheckpoint;ILcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkProgress;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun downloadTrustNetwork$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkPartial;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkCheckpoint;ILcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkProgress;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun reconcileTrustNetwork (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkProgress;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun reconcileTrustNetwork$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkProgress;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun trustNetworkDeletionFilter (Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;
+	public static final fun trustNetworkFilter (Ljava/lang/String;Ljava/lang/Long;)Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;
+	public static synthetic fun trustNetworkFilter$default (Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;
+	public static final fun trustNetworkNews (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun trustNetworkNews$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun updateTrustNetwork (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkProgress;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkNews;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun updateTrustNetwork$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkProgress;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkNews;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkSyncResult {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;ZIILjava/lang/String;Z)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;ZIILjava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getComplete ()Z
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getHeader ()Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkHeader;
+	public final fun getIds ()Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIds;
+	public final fun getIndex ()Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/index/TrustNetworkIndex;
+	public final fun getInvalid ()I
+	public final fun getReceived ()I
+	public final fun getUnchanged ()Z
+}
+

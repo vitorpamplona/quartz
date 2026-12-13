@@ -40,8 +40,8 @@ interface OptimizedSerializable
  * relay messages, client commands, filters, tags, rumors, event templates and NIP-46 messages.
  * Everything else that implements [OptimizedSerializable] goes through kotlinx.serialization
  * ([KotlinSerializationMapper]), with the codecs the installed modules register
- * ([com.vitorpamplona.quartz.kinds.KindModule.jsonCodecs]: NIP-47's in `quartz-nips`, CLINK's in
- * `quartz-experimental`, an app's own).
+ * ([com.vitorpamplona.quartz.kinds.KindModule.jsonCodecs]: NIP-47's and CLINK's in `quartz-nips`, an
+ * app's own).
  *
  * Malformed input throws [IllegalArgumentException] from either path.
  */
