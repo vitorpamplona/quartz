@@ -21,13 +21,21 @@
 package com.vitorpamplona.quartz.concord.cord04Roles
 
 import com.vitorpamplona.quartz.TestResourceLoader
+import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityList
+import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityState
+import com.vitorpamplona.quartz.concord.cord02Community.ConcordListFragmentSet
+import com.vitorpamplona.quartz.concord.cord03Channels.ChannelChat
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelKeys
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatFold
 import com.vitorpamplona.quartz.concord.cord05Invites.ConcordRootAuthentication
 import com.vitorpamplona.quartz.concord.crypto.ConcordKeyDerivation
 import com.vitorpamplona.quartz.concord.envelope.ConcordStreamEnvelope
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
+import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
+import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -39,6 +47,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -66,7 +76,7 @@ class RankedRosterFixtureTest {
 
     private fun load(name: String) = Fixture(name, Json.parseToJsonElement(TestResourceLoader().loadString("concord/cord25/$name.json")).jsonObject)
 
-    private val fixtures = listOf("guild", "switched", "members", "history", "writers", "refounded").map(::load)
+    private val fixtures = listOf("guild", "switched", "members", "history", "writers", "refounded", "owner_list", "writer_duty").map(::load)
 
     private fun editionsOf(f: Fixture): List<ControlEdition> {
         val read = ConcordKeyDerivation.controlPlaneKey(f.root.hexToByteArray(), f.id.hexToByteArray(), f.rootEpoch)
@@ -209,5 +219,117 @@ class RankedRosterFixtureTest {
         // Another Community's plane carries the wrong `eid`: refused, never waved through.
         assertEquals(ConcordRootAuthentication.Verdict.REFUSED, ConcordRootAuthentication.verify(editionsOf(other), guild.id.hexToByteArray(), guild.owner, 0))
         assertEquals(ConcordRootAuthentication.Verdict.DEFER, ConcordRootAuthentication.verify(emptyList(), guild.id.hexToByteArray(), guild.owner, 0))
+    }
+
+    @Test
+    fun aReactionCountsOnlyWhileItsAuthorMayReactThere() {
+        val f = load("guild")
+        val state = fold(f)
+        val members = f.vector["members"]!!.jsonObject
+        val alice = members["alice"]!!.jsonObject["pubkey"]!!.jsonPrimitive.content
+        val staffChat =
+            f.channels
+                .first { it["name"]!!.jsonPrimitive.content == "staff-chat" }["id"]!!
+                .jsonPrimitive.content
+        val general =
+            f.channels
+                .first { it["name"]!!.jsonPrimitive.content == "general" }["id"]!!
+                .jsonPrimitive.content
+        // Vector resolves Alice to no permissions in staff-chat (no View Channel), so none to react.
+        assertEquals(
+            "0",
+            members["alice"]!!
+                .jsonObject["channels"]!!
+                .jsonObject[staffChat]!!
+                .jsonPrimitive.content,
+        )
+        assertFalse(state.reactionCounts(alice, staffChat))
+        assertTrue(state.reactionCounts(alice, general))
+        assertTrue(state.reactionCounts(f.owner, staffChat))
+
+        val post = ChannelChat.message(f.owner, staffChat, f.rootEpoch, "staff only", 1_800_000_000)
+        val chat = ConcordChatFold(staffChat)
+        chat.add(post)
+        chat.add(ChannelChat.reaction(alice, staffChat, f.rootEpoch, post.id, f.owner, post.kind, "+", 1_800_000_001))
+        chat.add(ChannelChat.reaction(f.owner, staffChat, f.rootEpoch, post.id, f.owner, post.kind, "+", 1_800_000_002))
+        val tally = chat.reactions(post.id, state).single()
+        assertEquals(setOf(f.owner.lowercase()), tally.reactors.keys, "Alice's reaction is ignored, never deleted")
+        assertEquals(
+            setOf(alice.lowercase(), f.owner.lowercase()),
+            chat
+                .reactions(post.id, null)
+                .single()
+                .reactors.keys,
+        )
+        assertFalse(state.everyoneLocked(staffChat))
+        assertTrue(state.everyoneReadsHistory(general))
+    }
+
+    @Test
+    fun theOwnersCommunityListCarriesEveryPrivateChannelKeyVectorHolds() =
+        runTest {
+            // The owner's other device (CORD-02 §8): rebuilt from nothing but the List Vector
+            // published for the owner, it holds every Private Channel key at its epoch.
+            val f = fixtures.first { it.name == "owner_list" }
+            val sk =
+                Json
+                    .parseToJsonElement(TestResourceLoader().loadString("concord/cord25/owner_list.extra.json"))
+                    .jsonObject["owner_sk"]!!
+                    .jsonPrimitive.content
+            val signer = NostrSignerInternal(KeyPair(privKey = sk.hexToByteArray()))
+            val copies =
+                f.events
+                    .filterIsInstance<ConcordCommunityListFragmentEvent>()
+                    .filter { it.pubKey == signer.pubKey }
+                    .mapNotNull { e -> e.index()?.let { ConcordListFragmentSet.Copy(it, e.createdAt, e.id, e.decryptPlaintext(signer)) } }
+            val set = ConcordListFragmentSet.of(copies)
+            assertTrue(set.complete, "the List is whole")
+            val entry = ConcordCommunityList.decodeDocument(set.doc).entries.first { it.id == f.id }
+            val held = entry.privateChannels.associateBy { it.channelId }
+            val private = f.channels.filter { it["private"]!!.jsonPrimitive.content.toBoolean() }
+            assertTrue(private.isNotEmpty())
+            for (ch in private) {
+                val id = ch["id"]!!.jsonPrimitive.content
+                val key = held[id]
+                assertTrue(key != null, "key for #${ch["name"]}")
+                assertEquals(ch["key"]!!.jsonPrimitive.content, key.key, "key for #${ch["name"]}")
+                assertEquals(ch["epoch"]!!.jsonPrimitive.long, key.epoch, "epoch for #${ch["name"]}")
+            }
+        }
+
+    @Test
+    fun foldsTheWritersLedgerVectorsWriterDutyWrote() {
+        // CORD-03 §1, read side of Vector's writer duty: the owner restricts #general (writer epoch
+        // 1), lets a member post there and then not (a stop), then reopens it.
+        val f = fixtures.first { it.name == "writer_duty" }
+        val actors = Json.parseToJsonElement(TestResourceLoader().loadString("concord/cord25/writer_duty.actors.json")).jsonObject
+        val general = actors["general"]!!.jsonPrimitive.content
+        val member = actors["member"]!!.jsonPrimitive.content
+
+        fun at(step: String): ConcordCommunityState {
+            val ids = actors[step]!!.jsonArray.mapTo(HashSet()) { it.jsonPrimitive.content }
+            val read = ConcordKeyDerivation.controlPlaneKey(f.root.hexToByteArray(), f.id.hexToByteArray(), f.rootEpoch)
+            val editions =
+                f.events
+                    .filter { it.id in ids && it.kind == 1059 && it.pubKey == f.controlPk }
+                    .mapNotNull { ConcordStreamEnvelope.openOrNull(it, f.controlPk!!, read.conversationKey) }
+                    .mapNotNull { ControlEdition.fromOpened(it) }
+            return ConcordCommunityState.fold(editions, f.id.hexToByteArray(), f.owner)
+        }
+
+        assertTrue(at("before_restrict").writers[general]?.isRestricted != true, "open before the restriction")
+        val restricted = assertNotNull(at("before_grant").writers[general])
+        assertTrue(restricted.isRestricted)
+        val window = restricted.windows.single()
+        assertEquals(actors["writer_epoch"]!!.jsonPrimitive.long, window.epoch)
+        assertEquals("b367b2bd993c1a622f82685818fae7b8552959bdfda723ec6a9b19a03cc23249", window.writerPubKey)
+        assertTrue(window.toMs == null, "the window is live")
+
+        val lost = assertNotNull(at("after_lose").writers[general])
+        assertTrue(lost.isRestricted)
+        assertEquals(listOf(member), lost.stops.map { it.member }, "the member no longer posts there")
+
+        val reopened = assertNotNull(fold(f).writers[general])
+        assertFalse(reopened.isRestricted, "the Channel reopened")
     }
 }

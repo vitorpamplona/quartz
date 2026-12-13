@@ -110,6 +110,7 @@ import com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPageEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordTimerNoticeEvent
 import com.vitorpamplona.quartz.concord.cord04Roles.control.ControlEditionEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.ConcordInviteListEvent
@@ -659,6 +660,10 @@ class EventFactory {
 
                 ConcordTimerNoticeEvent.KIND -> {
                     ConcordTimerNoticeEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ConcordSealPageEvent.KIND -> {
+                    ConcordSealPageEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
                 AdvertisedRelayListEvent.KIND -> {

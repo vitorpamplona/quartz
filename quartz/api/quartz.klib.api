@@ -8868,7 +8868,8 @@ final class com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/SetWorkspaceProfile
 
 final class com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel { // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel|null[0]
     constructor <init>(kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/ChannelEntity) // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ChannelEntity){}[0]
-    constructor <init>(kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/ChannelEntity, kotlin/String? = ..., kotlin/Long? = ...) // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ChannelEntity;kotlin.String?;kotlin.Long?){}[0]
+    constructor <init>(kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/ChannelEntity, kotlin/String? = ..., kotlin/Long? = ..., kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane> = ...) // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ChannelEntity;kotlin.String?;kotlin.Long?;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.ConcordHistoryPlane>){}[0]
+    constructor <init>(kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/ChannelEntity, kotlin/String?, kotlin/Long?) // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ChannelEntity;kotlin.String?;kotlin.Long?){}[0]
 
     final val armadaOrder // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.armadaOrder|{}armadaOrder[0]
         final fun <get-armadaOrder>(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.armadaOrder.<get-armadaOrder>|<get-armadaOrder>(){}[0]
@@ -8876,6 +8877,8 @@ final class com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel { //
         final fun <get-channelIdHex>(): kotlin/String // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.channelIdHex.<get-channelIdHex>|<get-channelIdHex>(){}[0]
     final val definition // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.definition|{}definition[0]
         final fun <get-definition>(): com.vitorpamplona.quartz.concord.cord04Roles/ChannelEntity // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.definition.<get-definition>|<get-definition>(){}[0]
+    final val history // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.history|{}history[0]
+        final fun <get-history>(): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane> // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.history.<get-history>|<get-history>(){}[0]
     final val position // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.position|{}position[0]
         final fun <get-position>(): kotlin/String? // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.position.<get-position>|<get-position>(){}[0]
 
@@ -8883,8 +8886,10 @@ final class com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel { //
     final fun component2(): com.vitorpamplona.quartz.concord.cord04Roles/ChannelEntity // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.component2|component2(){}[0]
     final fun component3(): kotlin/String? // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.component3|component3(){}[0]
     final fun component4(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane> // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.component5|component5(){}[0]
     final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.concord.cord04Roles/ChannelEntity = ...): com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.copy|copy(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ChannelEntity){}[0]
     final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.concord.cord04Roles/ChannelEntity = ..., kotlin/String? = ..., kotlin/Long? = ...): com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.copy|copy(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ChannelEntity;kotlin.String?;kotlin.Long?){}[0]
+    final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.concord.cord04Roles/ChannelEntity = ..., kotlin/String? = ..., kotlin/Long? = ..., kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane> = ...): com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.copy|copy(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ChannelEntity;kotlin.String?;kotlin.Long?;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.ConcordHistoryPlane>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel.toString|toString(){}[0]
@@ -9056,12 +9061,15 @@ final class com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunitySta
     final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.concord.cord04Roles/MetadataEntity? = ..., kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel> = ..., kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/RoleEntity> = ..., com.vitorpamplona.quartz.concord.cord04Roles/AuthorityResolver = ..., kotlin/Boolean = ..., kotlin.collections/Map<kotlin/String, kotlin.collections/List<kotlin/String>> = ...): com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.copy|copy(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.MetadataEntity?;kotlin.collections.Map<kotlin.String,com.vitorpamplona.quartz.concord.cord02Community.ConcordChannel>;kotlin.collections.Map<kotlin.String,com.vitorpamplona.quartz.concord.cord04Roles.RoleEntity>;com.vitorpamplona.quartz.concord.cord04Roles.AuthorityResolver;kotlin.Boolean;kotlin.collections.Map<kotlin.String,kotlin.collections.List<kotlin.String>>){}[0]
     final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.concord.cord04Roles/MetadataEntity? = ..., kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.concord.cord02Community/ConcordChannel> = ..., kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/RoleEntity> = ..., com.vitorpamplona.quartz.concord.cord04Roles/AuthorityResolver = ..., kotlin/Boolean = ..., kotlin.collections/Map<kotlin/String, kotlin.collections/List<kotlin/String>> = ..., kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.concord.cord03Channels/SealedChannelMeta> = ..., kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.concord.cord03Channels/OpenedChannelSeal> = ..., kotlin.collections/List<com.vitorpamplona.quartz.concord.cord04Roles/ChannelOverwrite> = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ..., kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger> = ...): com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.copy|copy(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.MetadataEntity?;kotlin.collections.Map<kotlin.String,com.vitorpamplona.quartz.concord.cord02Community.ConcordChannel>;kotlin.collections.Map<kotlin.String,com.vitorpamplona.quartz.concord.cord04Roles.RoleEntity>;com.vitorpamplona.quartz.concord.cord04Roles.AuthorityResolver;kotlin.Boolean;kotlin.collections.Map<kotlin.String,kotlin.collections.List<kotlin.String>>;kotlin.collections.Map<kotlin.String,com.vitorpamplona.quartz.concord.cord03Channels.SealedChannelMeta>;kotlin.collections.Map<kotlin.String,com.vitorpamplona.quartz.concord.cord03Channels.OpenedChannelSeal>;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord04Roles.ChannelOverwrite>;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.Map<kotlin.String,com.vitorpamplona.quartz.concord.cord03Channels.ConcordWritersLedger>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.equals|equals(kotlin.Any?){}[0]
+    final fun everyoneLocked(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.everyoneLocked|everyoneLocked(kotlin.String){}[0]
+    final fun everyoneReadsHistory(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.everyoneReadsHistory|everyoneReadsHistory(kotlin.String){}[0]
     final fun everyoneSends(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.everyoneSends|everyoneSends(kotlin.String){}[0]
     final fun hasForeignLiveLinks(kotlin/String, kotlin.collections/Collection<kotlin/String> = ...): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.hasForeignLiveLinks|hasForeignLiveLinks(kotlin.String;kotlin.collections.Collection<kotlin.String>){}[0]
     final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.hashCode|hashCode(){}[0]
     final fun honorsModerationHide(kotlin/String, kotlin/String, kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/AuthorityCitation?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.honorsModerationHide|honorsModerationHide(kotlin.String;kotlin.String;kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.AuthorityCitation?){}[0]
     final fun isPublic(kotlin.collections/Collection<kotlin/String>): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.isPublic|isPublic(kotlin.collections.Collection<kotlin.String>){}[0]
     final fun overwritesIn(kotlin/String): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord04Roles/ChannelOverwrite> // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.overwritesIn|overwritesIn(kotlin.String){}[0]
+    final fun reactionCounts(kotlin/String, kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.reactionCounts|reactionCounts(kotlin.String;kotlin.String){}[0]
     final fun registryOf(kotlin/String): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.registryOf|registryOf(kotlin.String){}[0]
     final fun retiringWouldPrivatize(kotlin.collections/Collection<kotlin/String>): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.retiringWouldPrivatize|retiringWouldPrivatize(kotlin.collections.Collection<kotlin.String>){}[0]
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord02Community/ConcordCommunityState.toString|toString(){}[0]
@@ -9382,6 +9390,7 @@ final class com.vitorpamplona.quartz.concord.cord03Channels.tags/TimerTag { // c
 
 final class com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery { // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/Long, kotlin/String?, kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin/Pair<kotlin/Long, kotlin/Long>?, kotlin.collections/List<com.vitorpamplona.quartz.concord.cord06Rekey/RekeyBlob>) // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.Long;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.Pair<kotlin.Long,kotlin.Long>?;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord06Rekey.RekeyBlob>){}[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/Long, kotlin/String?, kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin/Pair<kotlin/Long, kotlin/Long>?, kotlin.collections/List<com.vitorpamplona.quartz.concord.cord06Rekey/RekeyBlob>, kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate> = ...) // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.Long;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.Pair<kotlin.Long,kotlin.Long>?;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord06Rekey.RekeyBlob>;kotlin.collections.Map<kotlin.String,com.vitorpamplona.quartz.concord.cord03Channels.ScopedCertificate>){}[0]
 
     final val blobs // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.blobs|{}blobs[0]
         final fun <get-blobs>(): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord06Rekey/RekeyBlob> // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.blobs.<get-blobs>|<get-blobs>(){}[0]
@@ -9397,6 +9406,8 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery { //
         final fun <get-newEpoch>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.newEpoch.<get-newEpoch>|<get-newEpoch>(){}[0]
     final val scopeIdHex // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.scopeIdHex|{}scopeIdHex[0]
         final fun <get-scopeIdHex>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.scopeIdHex.<get-scopeIdHex>|<get-scopeIdHex>(){}[0]
+    final val scopedCerts // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.scopedCerts|{}scopedCerts[0]
+        final fun <get-scopedCerts>(): kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate> // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.scopedCerts.<get-scopedCerts>|<get-scopedCerts>(){}[0]
     final val writer // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.writer|{}writer[0]
         final fun <get-writer>(): kotlin/String? // com.vitorpamplona.quartz.concord.cord03Channels/ChannelDelivery.writer.<get-writer>|<get-writer>(){}[0]
 }
@@ -9500,6 +9511,43 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordHeldDelete { 
     }
 }
 
+final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane|null[0]
+    constructor <init>(kotlin/Long, com.vitorpamplona.quartz.concord.crypto/GroupKey) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane.<init>|<init>(kotlin.Long;com.vitorpamplona.quartz.concord.crypto.GroupKey){}[0]
+
+    final val epoch // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane.epoch|{}epoch[0]
+        final fun <get-epoch>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane.epoch.<get-epoch>|<get-epoch>(){}[0]
+    final val key // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane.key|{}key[0]
+        final fun <get-key>(): com.vitorpamplona.quartz.concord.crypto/GroupKey // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane.key.<get-key>|<get-key>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane.hashCode|hashCode(){}[0]
+}
+
+final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal|null[0]
+    constructor <init>(kotlin/String?, kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Long) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.<init>|<init>(kotlin.String?;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long){}[0]
+
+    final val count // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.count|{}count[0]
+        final fun <get-count>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.count.<get-count>|<get-count>(){}[0]
+    final val page // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.page|{}page[0]
+        final fun <get-page>(): kotlin/String? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.page.<get-page>|<get-page>(){}[0]
+    final val readEpoch // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.readEpoch|{}readEpoch[0]
+        final fun <get-readEpoch>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.readEpoch.<get-readEpoch>|<get-readEpoch>(){}[0]
+    final val runMs // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.runMs|{}runMs[0]
+        final fun <get-runMs>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.runMs.<get-runMs>|<get-runMs>(){}[0]
+    final val untilMs // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.untilMs|{}untilMs[0]
+        final fun <get-untilMs>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.untilMs.<get-untilMs>|<get-untilMs>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.component2|component2(){}[0]
+    final fun component3(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.component3|component3(){}[0]
+    final fun component4(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.component4|component4(){}[0]
+    final fun component5(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.component5|component5(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ...): com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.copy|copy(kotlin.String?;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal.toString|toString(){}[0]
+}
+
 final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordImageAttachment { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordImageAttachment|null[0]
     constructor <init>(kotlin/String, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/String, kotlin/ByteArray, kotlin/ByteArray, kotlin/String?) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordImageAttachment.<init>|<init>(kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String;kotlin.ByteArray;kotlin.ByteArray;kotlin.String?){}[0]
 
@@ -9543,6 +9591,23 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordModerationHid
     }
 }
 
+final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan|null[0]
+    constructor <init>(kotlin/Long, kotlin/Long?) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.<init>|<init>(kotlin.Long;kotlin.Long?){}[0]
+
+    final val fromMs // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.fromMs|{}fromMs[0]
+        final fun <get-fromMs>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.fromMs.<get-fromMs>|<get-fromMs>(){}[0]
+    final val toMs // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.toMs|{}toMs[0]
+        final fun <get-toMs>(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.toMs.<get-toMs>|<get-toMs>(){}[0]
+
+    final fun component1(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.component1|component1(){}[0]
+    final fun component2(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.component2|component2(){}[0]
+    final fun copy(kotlin/Long = ..., kotlin/Long? = ...): com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.copy|copy(kotlin.Long;kotlin.Long?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.hashCode|hashCode(){}[0]
+    final fun holds(kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.holds|holds(kotlin.Long){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan.toString|toString(){}[0]
+}
+
 final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordReactionTally { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordReactionTally|null[0]
     constructor <init>(kotlin/String, kotlin/String?, kotlin.collections/Map<kotlin/String, kotlin/String>) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordReactionTally.<init>|<init>(kotlin.String;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
 
@@ -9554,6 +9619,68 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordReactionTally
         final fun <get-reactors>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordReactionTally.reactors.<get-reactors>|<get-reactors>(){}[0]
     final val url // com.vitorpamplona.quartz.concord.cord03Channels/ConcordReactionTally.url|{}url[0]
         final fun <get-url>(): kotlin/String? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordReactionTally.url.<get-url>|<get-url>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage|null[0]
+    constructor <init>(kotlin.collections/List<kotlin/String>, kotlin/Long, kotlin/Long, com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link?) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.<init>|<init>(kotlin.collections.List<kotlin.String>;kotlin.Long;kotlin.Long;com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPage.Link?){}[0]
+
+    final val ids // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.ids|{}ids[0]
+        final fun <get-ids>(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.ids.<get-ids>|<get-ids>(){}[0]
+    final val newestMs // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.newestMs|{}newestMs[0]
+        final fun <get-newestMs>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.newestMs.<get-newestMs>|<get-newestMs>(){}[0]
+    final val next // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.next|{}next[0]
+        final fun <get-next>(): com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.next.<get-next>|<get-next>(){}[0]
+    final val oldestMs // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.oldestMs|{}oldestMs[0]
+        final fun <get-oldestMs>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.oldestMs.<get-oldestMs>|<get-oldestMs>(){}[0]
+
+    final fun component1(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.component2|component2(){}[0]
+    final fun component3(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.component3|component3(){}[0]
+    final fun component4(): com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.component4|component4(){}[0]
+    final fun copy(kotlin.collections/List<kotlin/String> = ..., kotlin/Long = ..., kotlin/Long = ..., com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link? = ...): com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.copy|copy(kotlin.collections.List<kotlin.String>;kotlin.Long;kotlin.Long;com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPage.Link?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.hashCode|hashCode(){}[0]
+    final fun toJson(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.toJson|toJson(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.toString|toString(){}[0]
+
+    final class Link { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link|null[0]
+        constructor <init>(kotlin/String, kotlin/Long) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.<init>|<init>(kotlin.String;kotlin.Long){}[0]
+
+        final val eventId // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.eventId|{}eventId[0]
+            final fun <get-eventId>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.eventId.<get-eventId>|<get-eventId>(){}[0]
+        final val readEpoch // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.readEpoch|{}readEpoch[0]
+            final fun <get-readEpoch>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.readEpoch.<get-readEpoch>|<get-readEpoch>(){}[0]
+
+        final fun component1(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.component1|component1(){}[0]
+        final fun component2(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/Long = ...): com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.copy|copy(kotlin.String;kotlin.Long){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Link.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Companion|null[0]
+        final const val MAX_IDS // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Companion.MAX_IDS|{}MAX_IDS[0]
+            final fun <get-MAX_IDS>(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Companion.MAX_IDS.<get-MAX_IDS>|<get-MAX_IDS>(){}[0]
+
+        final fun <#A2: kotlin/Any?> paginate(kotlin.collections/List<kotlin/Triple<kotlin/String, kotlin/Long, #A2>>): kotlin.collections/List<kotlin/Pair<com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage, #A2>> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Companion.paginate|paginate(kotlin.collections.List<kotlin.Triple<kotlin.String,kotlin.Long,0:0>>){0§<kotlin.Any?>}[0]
+        final fun open(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/String, kotlin/String, kotlin/Long, kotlin/String, kotlin/ByteArray): com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Companion.open|open(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.String;kotlin.String;kotlin.Long;kotlin.String;kotlin.ByteArray){}[0]
+        final fun parse(kotlin/String): com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Companion.parse|parse(kotlin.String){}[0]
+        final suspend fun wrap(com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage, kotlin/String, kotlin/Long, com.vitorpamplona.quartz.concord.crypto/GroupKey, kotlin/Long): com.vitorpamplona.quartz.nip01Core.core/Event // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage.Companion.wrap|wrap(com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPage;kotlin.String;kotlin.Long;com.vitorpamplona.quartz.concord.crypto.GroupKey;kotlin.Long){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun page(): com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent.page|page(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPage, kotlin/String, kotlin/Long, kotlin/Long, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordSealPageEvent.Companion.build|build(com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPage;kotlin.String;kotlin.Long;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPageEvent>,kotlin.Unit>){}[0]
+    }
 }
 
 final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordTimerNoticeEvent : com.vitorpamplona.quartz.nip01Core.core/Event { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordTimerNoticeEvent|null[0]
@@ -9571,13 +9698,22 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordTimerNoticeEv
 
 final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger|null[0]
     constructor <init>(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow>, kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterStop>, kotlin/Boolean) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.<init>|<init>(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.WriterWindow>;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.WriterStop>;kotlin.Boolean){}[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow>, kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterStop>, kotlin/Boolean, com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal? = ..., kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan> = ..., kotlin/Long? = ...) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.<init>|<init>(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.WriterWindow>;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.WriterStop>;kotlin.Boolean;com.vitorpamplona.quartz.concord.cord03Channels.ConcordHistorySeal?;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.ConcordQuietSpan>;kotlin.Long?){}[0]
 
     final val channelIdHex // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.channelIdHex|{}channelIdHex[0]
         final fun <get-channelIdHex>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.channelIdHex.<get-channelIdHex>|<get-channelIdHex>(){}[0]
+    final val isLocked // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.isLocked|{}isLocked[0]
+        final fun <get-isLocked>(): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.isLocked.<get-isLocked>|<get-isLocked>(){}[0]
     final val isRestricted // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.isRestricted|{}isRestricted[0]
         final fun <get-isRestricted>(): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.isRestricted.<get-isRestricted>|<get-isRestricted>(){}[0]
     final val live // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.live|{}live[0]
         final fun <get-live>(): com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.live.<get-live>|<get-live>(){}[0]
+    final val liveRunStartMs // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.liveRunStartMs|{}liveRunStartMs[0]
+        final fun <get-liveRunStartMs>(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.liveRunStartMs.<get-liveRunStartMs>|<get-liveRunStartMs>(){}[0]
+    final val quietSpans // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.quietSpans|{}quietSpans[0]
+        final fun <get-quietSpans>(): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.quietSpans.<get-quietSpans>|<get-quietSpans>(){}[0]
+    final val seal // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.seal|{}seal[0]
+        final fun <get-seal>(): com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.seal.<get-seal>|<get-seal>(){}[0]
     final val stops // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.stops|{}stops[0]
         final fun <get-stops>(): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterStop> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.stops.<get-stops>|<get-stops>(){}[0]
     final val windows // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.windows|{}windows[0]
@@ -9587,18 +9723,55 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger
     final fun component2(): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.component2|component2(){}[0]
     final fun component3(): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterStop> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.component3|component3(){}[0]
     final fun component4(): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.component4|component4(){}[0]
+    final fun component5(): com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.component6|component6(){}[0]
+    final fun component7(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.component7|component7(){}[0]
     final fun copy(kotlin/String = ..., kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow> = ..., kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterStop> = ..., kotlin/Boolean = ...): com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.copy|copy(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.WriterWindow>;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.WriterStop>;kotlin.Boolean){}[0]
+    final fun copy(kotlin/String = ..., kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow> = ..., kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/WriterStop> = ..., kotlin/Boolean = ..., com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistorySeal? = ..., kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordQuietSpan> = ..., kotlin/Long? = ...): com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.copy|copy(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.WriterWindow>;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.WriterStop>;kotlin.Boolean;com.vitorpamplona.quartz.concord.cord03Channels.ConcordHistorySeal?;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.ConcordQuietSpan>;kotlin.Long?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.hashCode|hashCode(){}[0]
     final fun isStopped(com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow, kotlin/String, kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.isStopped|isStopped(com.vitorpamplona.quartz.concord.cord03Channels.WriterWindow;kotlin.String;kotlin.Long){}[0]
+    final fun lockedAt(kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.lockedAt|lockedAt(kotlin.Long){}[0]
     final fun postStands(kotlin/ByteArray, com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow, kotlin/String, kotlin/Long, kotlin/String?, kotlin/Boolean): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.postStands|postStands(kotlin.ByteArray;com.vitorpamplona.quartz.concord.cord03Channels.WriterWindow;kotlin.String;kotlin.Long;kotlin.String?;kotlin.Boolean){}[0]
+    final fun readAddressGated(kotlin/Long, kotlin/Boolean = ...): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.readAddressGated|readAddressGated(kotlin.Long;kotlin.Boolean){}[0]
+    final fun readAddressQuiet(kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.readAddressQuiet|readAddressQuiet(kotlin.Long){}[0]
+    final fun readAddressTakes(kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.readAddressTakes|readAddressTakes(kotlin.Long){}[0]
+    final fun readRange(kotlin/Long): kotlin.ranges/LongRange? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.readRange|readRange(kotlin.Long){}[0]
+    final fun ridesWriterAddress(kotlin/Int, kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.ridesWriterAddress|ridesWriterAddress(kotlin.Int;kotlin.Long){}[0]
+    final fun stands(kotlin/ByteArray, com.vitorpamplona.quartz.nip01Core.core/Event, com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow?, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean = ..., kotlin/Function1<kotlin/Long, kotlin/Boolean> = ..., kotlin/Function1<com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim, kotlin/Boolean> = ...): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.stands|stands(kotlin.ByteArray;com.vitorpamplona.quartz.nip01Core.core.Event;com.vitorpamplona.quartz.concord.cord03Channels.WriterWindow?;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Function1<kotlin.Long,kotlin.Boolean>;kotlin.Function1<com.vitorpamplona.quartz.concord.cord03Channels.ConcordWritersLedger.CertificateClaim,kotlin.Boolean>){}[0]
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.toString|toString(){}[0]
     final fun windowAt(kotlin/String): com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.windowAt|windowAt(kotlin.String){}[0]
+    final fun writeStandsAt(kotlin/ByteArray, com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow, kotlin/String, kotlin/Int, kotlin/Long, kotlin/String?, com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate?, kotlin/Function1<com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim, kotlin/Boolean> = ...): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.writeStandsAt|writeStandsAt(kotlin.ByteArray;com.vitorpamplona.quartz.concord.cord03Channels.WriterWindow;kotlin.String;kotlin.Int;kotlin.Long;kotlin.String?;com.vitorpamplona.quartz.concord.cord03Channels.ScopedCertificate?;kotlin.Function1<com.vitorpamplona.quartz.concord.cord03Channels.ConcordWritersLedger.CertificateClaim,kotlin.Boolean>){}[0]
     final fun writerAddresses(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.writerAddresses|writerAddresses(){}[0]
+
+    final class CertificateClaim { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim|null[0]
+        constructor <init>(kotlin/ByteArray, kotlin/ByteArray, kotlin/Long, kotlin/String, kotlin/String, kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions?) // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.<init>|<init>(kotlin.ByteArray;kotlin.ByteArray;kotlin.Long;kotlin.String;kotlin.String;kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ConcordPermissions?){}[0]
+
+        final val cacheKey // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.cacheKey|{}cacheKey[0]
+            final fun <get-cacheKey>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.cacheKey.<get-cacheKey>|<get-cacheKey>(){}[0]
+        final val certifier // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.certifier|{}certifier[0]
+            final fun <get-certifier>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.certifier.<get-certifier>|<get-certifier>(){}[0]
+        final val channelId // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.channelId|{}channelId[0]
+            final fun <get-channelId>(): kotlin/ByteArray // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.channelId.<get-channelId>|<get-channelId>(){}[0]
+        final val communityId // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.communityId|{}communityId[0]
+            final fun <get-communityId>(): kotlin/ByteArray // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.communityId.<get-communityId>|<get-communityId>(){}[0]
+        final val epoch // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.epoch|{}epoch[0]
+            final fun <get-epoch>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.epoch.<get-epoch>|<get-epoch>(){}[0]
+        final val rights // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.rights|{}rights[0]
+            final fun <get-rights>(): com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.rights.<get-rights>|<get-rights>(){}[0]
+        final val signature // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.signature|{}signature[0]
+            final fun <get-signature>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.signature.<get-signature>|<get-signature>(){}[0]
+        final val writer // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.writer|{}writer[0]
+            final fun <get-writer>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.writer.<get-writer>|<get-writer>(){}[0]
+
+        final fun verify(): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.CertificateClaim.verify|verify(){}[0]
+    }
 
     final object Companion { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion|null[0]
         final const val KIND_CERTIFICATE_PREIMAGE // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.KIND_CERTIFICATE_PREIMAGE|{}KIND_CERTIFICATE_PREIMAGE[0]
             final fun <get-KIND_CERTIFICATE_PREIMAGE>(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.KIND_CERTIFICATE_PREIMAGE.<get-KIND_CERTIFICATE_PREIMAGE>|<get-KIND_CERTIFICATE_PREIMAGE>(){}[0]
+        final const val LEDGER_SKEW_MS // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.LEDGER_SKEW_MS|{}LEDGER_SKEW_MS[0]
+            final fun <get-LEDGER_SKEW_MS>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.LEDGER_SKEW_MS.<get-LEDGER_SKEW_MS>|<get-LEDGER_SKEW_MS>(){}[0]
         final const val MALFORMED // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.MALFORMED|{}MALFORMED[0]
             final fun <get-MALFORMED>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.MALFORMED.<get-MALFORMED>|<get-MALFORMED>(){}[0]
         final const val MAX_ENTRIES // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.MAX_ENTRIES|{}MAX_ENTRIES[0]
@@ -9607,18 +9780,30 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger
             final fun <get-MAX_RETIRED>(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.MAX_RETIRED.<get-MAX_RETIRED>|<get-MAX_RETIRED>(){}[0]
         final const val NOT_PRESENT // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.NOT_PRESENT|{}NOT_PRESENT[0]
             final fun <get-NOT_PRESENT>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.NOT_PRESENT.<get-NOT_PRESENT>|<get-NOT_PRESENT>(){}[0]
+        final const val RCERT // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.RCERT|{}RCERT[0]
+            final fun <get-RCERT>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.RCERT.<get-RCERT>|<get-RCERT>(){}[0]
         final const val WCERT // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.WCERT|{}WCERT[0]
             final fun <get-WCERT>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.WCERT.<get-WCERT>|<get-WCERT>(){}[0]
         final const val WEPOCH // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.WEPOCH|{}WEPOCH[0]
             final fun <get-WEPOCH>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.WEPOCH.<get-WEPOCH>|<get-WEPOCH>(){}[0]
 
+        final val SCOPED_BITS // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.SCOPED_BITS|{}SCOPED_BITS[0]
+            final fun <get-SCOPED_BITS>(): com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.SCOPED_BITS.<get-SCOPED_BITS>|<get-SCOPED_BITS>(){}[0]
+
         final fun certificateDigest(kotlin/ByteArray, kotlin/ByteArray, kotlin/Long, kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.certificateDigest|certificateDigest(kotlin.ByteArray;kotlin.ByteArray;kotlin.Long;kotlin.ByteArray){}[0]
         final fun certificateEventId(kotlin/String, kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.certificateEventId|certificateEventId(kotlin.String;kotlin.ByteArray){}[0]
         final fun parse(kotlin/String, kotlin/ByteArray, kotlin/String): com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.parse|parse(kotlin.String;kotlin.ByteArray;kotlin.String){}[0]
+        final fun rcertOf(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.rcertOf|rcertOf(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+        final fun rcertTag(com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.rcertTag|rcertTag(com.vitorpamplona.quartz.concord.cord03Channels.ScopedCertificate){}[0]
+        final fun ridesWriterAddress(kotlin/Int, kotlin/Boolean): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.ridesWriterAddress|ridesWriterAddress(kotlin.Int;kotlin.Boolean){}[0]
+        final fun scopedCertificateDigest(kotlin/ByteArray, kotlin/ByteArray, kotlin/Long, kotlin/ByteArray, com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions): kotlin/ByteArray // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.scopedCertificateDigest|scopedCertificateDigest(kotlin.ByteArray;kotlin.ByteArray;kotlin.Long;kotlin.ByteArray;com.vitorpamplona.quartz.concord.cord04Roles.ConcordPermissions){}[0]
         final fun signCertificate(kotlin/ByteArray, kotlin/ByteArray, kotlin/Long, kotlin/String, kotlin/ByteArray, kotlin/String): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.signCertificate|signCertificate(kotlin.ByteArray;kotlin.ByteArray;kotlin.Long;kotlin.String;kotlin.ByteArray;kotlin.String){}[0]
+        final fun signScopedCertificate(kotlin/ByteArray, kotlin/ByteArray, kotlin/Long, kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions, kotlin/ByteArray, kotlin/String): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.signScopedCertificate|signScopedCertificate(kotlin.ByteArray;kotlin.ByteArray;kotlin.Long;kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ConcordPermissions;kotlin.ByteArray;kotlin.String){}[0]
         final fun verifyCertificate(kotlin/ByteArray, kotlin/ByteArray, kotlin/Long, kotlin/String, kotlin/String, kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.verifyCertificate|verifyCertificate(kotlin.ByteArray;kotlin.ByteArray;kotlin.Long;kotlin.String;kotlin.String;kotlin.String){}[0]
+        final fun verifyScopedCertificate(kotlin/ByteArray, kotlin/ByteArray, kotlin/Long, kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions, kotlin/String, kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.verifyScopedCertificate|verifyScopedCertificate(kotlin.ByteArray;kotlin.ByteArray;kotlin.Long;kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ConcordPermissions;kotlin.String;kotlin.String){}[0]
         final fun wcertOf(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/String? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.wcertOf|wcertOf(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
         final fun wepochOf(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.wepochOf|wepochOf(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+        final fun writerBit(kotlin/Int): kotlin/Int? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordWritersLedger.Companion.writerBit|writerBit(kotlin.Int){}[0]
     }
 }
 
@@ -9651,6 +9836,23 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/OpenedChannelSeal { 
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/OpenedChannelSeal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/OpenedChannelSeal.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/OpenedChannelSeal.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate { // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate|null[0]
+    constructor <init>(kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions) // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ConcordPermissions){}[0]
+
+    final val rights // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.rights|{}rights[0]
+        final fun <get-rights>(): com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.rights.<get-rights>|<get-rights>(){}[0]
+    final val signature // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.signature|{}signature[0]
+        final fun <get-signature>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.signature.<get-signature>|<get-signature>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.component1|component1(){}[0]
+    final fun component2(): com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.concord.cord04Roles/ConcordPermissions = ...): com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.copy|copy(kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.ConcordPermissions){}[0]
+    final fun covers(kotlin/Int): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.covers|covers(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ScopedCertificate.toString|toString(){}[0]
 }
 
 final class com.vitorpamplona.quartz.concord.cord03Channels/SealedChannelMeta { // com.vitorpamplona.quartz.concord.cord03Channels/SealedChannelMeta|null[0]
@@ -9710,6 +9912,7 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/WriterStop { // com.
 
 final class com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow { // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow|null[0]
     constructor <init>(kotlin/Long, kotlin/String, kotlin/Long, kotlin/Long?, kotlin/String?, kotlin/Long?) // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.<init>|<init>(kotlin.Long;kotlin.String;kotlin.Long;kotlin.Long?;kotlin.String?;kotlin.Long?){}[0]
+    constructor <init>(kotlin/Long, kotlin/String, kotlin/Long, kotlin/Long?, kotlin/String?, kotlin/Long?, kotlin/Boolean = ...) // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.<init>|<init>(kotlin.Long;kotlin.String;kotlin.Long;kotlin.Long?;kotlin.String?;kotlin.Long?;kotlin.Boolean){}[0]
 
     final val certifier // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.certifier|{}certifier[0]
         final fun <get-certifier>(): kotlin/String? // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.certifier.<get-certifier>|<get-certifier>(){}[0]
@@ -9717,6 +9920,8 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow { // co
         final fun <get-epoch>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.epoch.<get-epoch>|<get-epoch>(){}[0]
     final val fromMs // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.fromMs|{}fromMs[0]
         final fun <get-fromMs>(): kotlin/Long // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.fromMs.<get-fromMs>|<get-fromMs>(){}[0]
+    final val locked // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.locked|{}locked[0]
+        final fun <get-locked>(): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.locked.<get-locked>|<get-locked>(){}[0]
     final val root // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.root|{}root[0]
         final fun <get-root>(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.root.<get-root>|<get-root>(){}[0]
     final val toMs // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.toMs|{}toMs[0]
@@ -9730,9 +9935,12 @@ final class com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow { // co
     final fun component4(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.component4|component4(){}[0]
     final fun component5(): kotlin/String? // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.component5|component5(){}[0]
     final fun component6(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.component6|component6(){}[0]
+    final fun component7(): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.component7|component7(){}[0]
     final fun copy(kotlin/Long = ..., kotlin/String = ..., kotlin/Long = ..., kotlin/Long? = ..., kotlin/String? = ..., kotlin/Long? = ...): com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.copy|copy(kotlin.Long;kotlin.String;kotlin.Long;kotlin.Long?;kotlin.String?;kotlin.Long?){}[0]
+    final fun copy(kotlin/Long = ..., kotlin/String = ..., kotlin/Long = ..., kotlin/Long? = ..., kotlin/String? = ..., kotlin/Long? = ..., kotlin/Boolean = ...): com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.copy|copy(kotlin.Long;kotlin.String;kotlin.Long;kotlin.Long?;kotlin.String?;kotlin.Long?;kotlin.Boolean){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.hashCode|hashCode(){}[0]
+    final fun holds(kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.holds|holds(kotlin.Long){}[0]
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/WriterWindow.toString|toString(){}[0]
 }
 
@@ -54837,6 +55045,20 @@ final object com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelAcces
     }
 }
 
+final object com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory|null[0]
+    final const val FIELD // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.FIELD|{}FIELD[0]
+        final fun <get-FIELD>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.FIELD.<get-FIELD>|<get-FIELD>(){}[0]
+    final const val MAX // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.MAX|{}MAX[0]
+        final fun <get-MAX>(): kotlin/Int // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.MAX.<get-MAX>|<get-MAX>(){}[0]
+
+    final fun merged(kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane>, kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane>): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane>? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.merged|merged(kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.ConcordHistoryPlane>;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.ConcordHistoryPlane>){}[0]
+    final fun parse(kotlin/String): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.parse|parse(kotlin.String){}[0]
+    final fun parse(kotlinx.serialization.json/JsonObject): kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane> // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.parse|parse(kotlinx.serialization.json.JsonObject){}[0]
+    final fun planeOf(kotlin/ByteArray): com.vitorpamplona.quartz.concord.crypto/GroupKey? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.planeOf|planeOf(kotlin.ByteArray){}[0]
+    final fun toJson(kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane>): kotlinx.serialization.json/JsonArray // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.toJson|toJson(kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.ConcordHistoryPlane>){}[0]
+    final fun withHistory(kotlinx.serialization.json/JsonObject, kotlin.collections/List<com.vitorpamplona.quartz.concord.cord03Channels/ConcordHistoryPlane>): kotlinx.serialization.json/JsonObject? // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelHistory.withHistory|withHistory(kotlinx.serialization.json.JsonObject;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord03Channels.ConcordHistoryPlane>){}[0]
+}
+
 final object com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelKeyring { // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelKeyring|null[0]
     final const val CHANNEL_CUTS // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelKeyring.CHANNEL_CUTS|{}CHANNEL_CUTS[0]
         final fun <get-CHANNEL_CUTS>(): kotlin/String // com.vitorpamplona.quartz.concord.cord03Channels/ConcordChannelKeyring.CHANNEL_CUTS.<get-CHANNEL_CUTS>|<get-CHANNEL_CUTS>(){}[0]
@@ -55056,6 +55278,11 @@ final object com.vitorpamplona.quartz.concord.cord04Roles/AuthorityCitations { /
     final fun isSatisfied(com.vitorpamplona.quartz.concord.cord04Roles/AuthorityResolver, kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/AuthorityCitation?): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord04Roles/AuthorityCitations.isSatisfied|isSatisfied(com.vitorpamplona.quartz.concord.cord04Roles.AuthorityResolver;kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.AuthorityCitation?){}[0]
 }
 
+final object com.vitorpamplona.quartz.concord.cord04Roles/ConcordBanLift { // com.vitorpamplona.quartz.concord.cord04Roles/ConcordBanLift|null[0]
+    final fun bannedAt(kotlin.collections/Collection<com.vitorpamplona.quartz.concord.cord04Roles/ControlEdition>, kotlin/ByteArray, kotlin/String, kotlin/String): kotlin/Long? // com.vitorpamplona.quartz.concord.cord04Roles/ConcordBanLift.bannedAt|bannedAt(kotlin.collections.Collection<com.vitorpamplona.quartz.concord.cord04Roles.ControlEdition>;kotlin.ByteArray;kotlin.String;kotlin.String){}[0]
+    final fun departureOwed(kotlin/Long, com.vitorpamplona.quartz.concord.cord02Community/GuestbookEntry?, kotlin/Boolean = ...): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord04Roles/ConcordBanLift.departureOwed|departureOwed(kotlin.Long;com.vitorpamplona.quartz.concord.cord02Community.GuestbookEntry?;kotlin.Boolean){}[0]
+}
+
 final object com.vitorpamplona.quartz.concord.cord04Roles/ConcordJson { // com.vitorpamplona.quartz.concord.cord04Roles/ConcordJson|null[0]
     final val instance // com.vitorpamplona.quartz.concord.cord04Roles/ConcordJson.instance|{}instance[0]
         final fun <get-instance>(): kotlinx.serialization.json/Json // com.vitorpamplona.quartz.concord.cord04Roles/ConcordJson.instance.<get-instance>|<get-instance>(){}[0]
@@ -55079,6 +55306,11 @@ final object com.vitorpamplona.quartz.concord.cord04Roles/ConcordLimits { // com
     final fun metadataFits(com.vitorpamplona.quartz.concord.cord04Roles/MetadataEntity): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord04Roles/ConcordLimits.metadataFits|metadataFits(com.vitorpamplona.quartz.concord.cord04Roles.MetadataEntity){}[0]
     final fun nameFits(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord04Roles/ConcordLimits.nameFits|nameFits(kotlin.String){}[0]
     final fun utf8Size(kotlin/String): kotlin/Int // com.vitorpamplona.quartz.concord.cord04Roles/ConcordLimits.utf8Size|utf8Size(kotlin.String){}[0]
+}
+
+final object com.vitorpamplona.quartz.concord.cord04Roles/ConcordTenure { // com.vitorpamplona.quartz.concord.cord04Roles/ConcordTenure|null[0]
+    final fun content(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.concord.cord04Roles/RankedRosterContent.TenureEntry>): kotlin/String // com.vitorpamplona.quartz.concord.cord04Roles/ConcordTenure.content|content(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.concord.cord04Roles.RankedRosterContent.TenureEntry>){}[0]
+    final fun next(com.vitorpamplona.quartz.concord.cord04Roles/RankedRosterFold, kotlin.collections/Collection<com.vitorpamplona.quartz.concord.cord04Roles/ControlEdition>, kotlin/String, kotlin/String, kotlin/String, com.vitorpamplona.quartz.concord.cord04Roles/RankedRosterContent.Tenure?): kotlin/String? // com.vitorpamplona.quartz.concord.cord04Roles/ConcordTenure.next|next(com.vitorpamplona.quartz.concord.cord04Roles.RankedRosterFold;kotlin.collections.Collection<com.vitorpamplona.quartz.concord.cord04Roles.ControlEdition>;kotlin.String;kotlin.String;kotlin.String;com.vitorpamplona.quartz.concord.cord04Roles.RankedRosterContent.Tenure?){}[0]
 }
 
 final object com.vitorpamplona.quartz.concord.cord04Roles/ControlEditionBuilder { // com.vitorpamplona.quartz.concord.cord04Roles/ControlEditionBuilder|null[0]
@@ -55532,6 +55764,7 @@ final object com.vitorpamplona.quartz.concord.crypto/ConcordKeyDerivation { // c
     final fun voiceMediaKey(kotlin/ByteArray, kotlin/ByteArray, kotlin/Long): kotlin/ByteArray // com.vitorpamplona.quartz.concord.crypto/ConcordKeyDerivation.voiceMediaKey|voiceMediaKey(kotlin.ByteArray;kotlin.ByteArray;kotlin.Long){}[0]
     final fun voiceSenderKey(kotlin/ByteArray, kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.concord.crypto/ConcordKeyDerivation.voiceSenderKey|voiceSenderKey(kotlin.ByteArray;kotlin.String){}[0]
     final fun voiceSignerKey(kotlin/ByteArray, kotlin/ByteArray, kotlin/Long): com.vitorpamplona.quartz.concord.crypto/GroupKey // com.vitorpamplona.quartz.concord.crypto/ConcordKeyDerivation.voiceSignerKey|voiceSignerKey(kotlin.ByteArray;kotlin.ByteArray;kotlin.Long){}[0]
+    final fun wrapOwnerKey(kotlin/ByteArray, kotlin/ByteArray, kotlin/ByteArray): com.vitorpamplona.quartz.concord.crypto/GroupKey // com.vitorpamplona.quartz.concord.crypto/ConcordKeyDerivation.wrapOwnerKey|wrapOwnerKey(kotlin.ByteArray;kotlin.ByteArray;kotlin.ByteArray){}[0]
     final fun writerScope(kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.concord.crypto/ConcordKeyDerivation.writerScope|writerScope(kotlin.ByteArray){}[0]
     final fun writersCoordinate(kotlin/ByteArray, kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.concord.crypto/ConcordKeyDerivation.writersCoordinate|writersCoordinate(kotlin.ByteArray;kotlin.ByteArray){}[0]
 }
@@ -55593,10 +55826,14 @@ final object com.vitorpamplona.quartz.concord.crypto/ConcordLabels { // com.vito
         final fun <get-VOICE_SENDER>(): kotlin/String // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.VOICE_SENDER.<get-VOICE_SENDER>|<get-VOICE_SENDER>(){}[0]
     final const val VOICE_SIGNER // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.VOICE_SIGNER|{}VOICE_SIGNER[0]
         final fun <get-VOICE_SIGNER>(): kotlin/String // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.VOICE_SIGNER.<get-VOICE_SIGNER>|<get-VOICE_SIGNER>(){}[0]
+    final const val WRAP_OWNER // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRAP_OWNER|{}WRAP_OWNER[0]
+        final fun <get-WRAP_OWNER>(): kotlin/String // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRAP_OWNER.<get-WRAP_OWNER>|<get-WRAP_OWNER>(){}[0]
     final const val WRITERS // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRITERS|{}WRITERS[0]
         final fun <get-WRITERS>(): kotlin/String // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRITERS.<get-WRITERS>|<get-WRITERS>(){}[0]
     final const val WRITER_CERT // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRITER_CERT|{}WRITER_CERT[0]
         final fun <get-WRITER_CERT>(): kotlin/String // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRITER_CERT.<get-WRITER_CERT>|<get-WRITER_CERT>(){}[0]
+    final const val WRITER_CERT_SCOPED // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRITER_CERT_SCOPED|{}WRITER_CERT_SCOPED[0]
+        final fun <get-WRITER_CERT_SCOPED>(): kotlin/String // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRITER_CERT_SCOPED.<get-WRITER_CERT_SCOPED>|<get-WRITER_CERT_SCOPED>(){}[0]
     final const val WRITER_SCOPE // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRITER_SCOPE|{}WRITER_SCOPE[0]
         final fun <get-WRITER_SCOPE>(): kotlin/String // com.vitorpamplona.quartz.concord.crypto/ConcordLabels.WRITER_SCOPE.<get-WRITER_SCOPE>|<get-WRITER_SCOPE>(){}[0]
 }

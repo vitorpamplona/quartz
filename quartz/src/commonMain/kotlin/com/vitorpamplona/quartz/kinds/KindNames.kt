@@ -107,6 +107,7 @@ import com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPageEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordTimerNoticeEvent
 import com.vitorpamplona.quartz.concord.cord04Roles.control.ControlEditionEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.ConcordInviteListEvent
@@ -946,6 +947,7 @@ object KindNames {
             GitStatusDraftEvent.KIND to KindName("Git Status Draft", "34"),
             ConcordTimerNoticeEvent.KIND to KindName("Concord Timer Notice", null),
             ConcordChatEditEvent.KIND to KindName("Concord Chat Edit", null),
+            ConcordSealPageEvent.KIND to KindName("Concord Seal Page", null),
             ControlEditionEvent.KIND to KindName("Control Edition", null),
             SnoShardEvent.KIND to KindName("SNO Shard", null),
             ArchivedIdentityEvent.KIND to KindName("Archived Identity", null),
