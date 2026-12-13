@@ -1663,6 +1663,20 @@ final enum class com.vitorpamplona.quartz.nipACWebRtcCalls.tags/CallType : kotli
     }
 }
 
+final enum class com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType : kotlin/Enum<com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType> { // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType|null[0]
+    enum entry P2PKH // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType.P2PKH|null[0]
+    enum entry P2SH // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType.P2SH|null[0]
+    enum entry P2TR // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType.P2TR|null[0]
+    enum entry P2WPKH // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType.P2WPKH|null[0]
+    enum entry P2WSH // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType.P2WSH|null[0]
+
+    final val entries // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType> // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType> // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType.values|values#static(){}[0]
+}
+
 final enum class com.vitorpamplona.quartz.nipBEBle/BleRole : kotlin/Enum<com.vitorpamplona.quartz.nipBEBle/BleRole> { // com.vitorpamplona.quartz.nipBEBle/BleRole|null[0]
     enum entry CLIENT // com.vitorpamplona.quartz.nipBEBle/BleRole.CLIENT|null[0]
     enum entry SERVER // com.vitorpamplona.quartz.nipBEBle/BleRole.SERVER|null[0]
@@ -48125,6 +48139,72 @@ final class com.vitorpamplona.quartz.nipB7Blossom/BlossomUri { // com.vitorpampl
     }
 }
 
+final class com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress { // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress|null[0]
+    final val address // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.address|{}address[0]
+        final fun <get-address>(): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.address.<get-address>|<get-address>(){}[0]
+    final val dustThresholdSats // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.dustThresholdSats|{}dustThresholdSats[0]
+        final fun <get-dustThresholdSats>(): kotlin/Long // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.dustThresholdSats.<get-dustThresholdSats>|<get-dustThresholdSats>(){}[0]
+    final val scriptPubKey // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.scriptPubKey|{}scriptPubKey[0]
+        final fun <get-scriptPubKey>(): kotlin/ByteArray // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.scriptPubKey.<get-scriptPubKey>|<get-scriptPubKey>(){}[0]
+    final val type // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.type|{}type[0]
+        final fun <get-type>(): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddressType // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.Companion|null[0]
+        final fun dustThresholdFor(kotlin/ByteArray): kotlin/Long // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.Companion.dustThresholdFor|dustThresholdFor(kotlin.ByteArray){}[0]
+        final fun isPayableMainnetAddress(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.Companion.isPayableMainnetAddress|isPayableMainnetAddress(kotlin.String){}[0]
+        final fun parse(kotlin/String): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.Companion.parse|parse(kotlin.String){}[0]
+        final fun parseOrNull(kotlin/String): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
+        final fun scriptPubKeyFor(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress.Companion.scriptPubKeyFor|scriptPubKeyFor(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri { // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress?, kotlin/Long? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.<init>|<init>(com.vitorpamplona.quartz.nipBCOnchainZaps.address.BitcoinAddress?;kotlin.Long?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+    final val address // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.address|{}address[0]
+        final fun <get-address>(): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.address.<get-address>|<get-address>(){}[0]
+    final val amountSats // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.amountSats|{}amountSats[0]
+        final fun <get-amountSats>(): kotlin/Long? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.amountSats.<get-amountSats>|<get-amountSats>(){}[0]
+    final val label // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.label|{}label[0]
+        final fun <get-label>(): kotlin/String? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.label.<get-label>|<get-label>(){}[0]
+    final val lightning // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.lightning|{}lightning[0]
+        final fun <get-lightning>(): kotlin/String? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.lightning.<get-lightning>|<get-lightning>(){}[0]
+    final val message // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.message|{}message[0]
+        final fun <get-message>(): kotlin/String? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.message.<get-message>|<get-message>(){}[0]
+    final val otherParams // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.otherParams|{}otherParams[0]
+        final fun <get-otherParams>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.otherParams.<get-otherParams>|<get-otherParams>(){}[0]
+
+    final fun component1(): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.component1|component1(){}[0]
+    final fun component2(): kotlin/Long? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.component6|component6(){}[0]
+    final fun copy(com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinAddress? = ..., kotlin/Long? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.copy|copy(com.vitorpamplona.quartz.nipBCOnchainZaps.address.BitcoinAddress?;kotlin.Long?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.toString|toString(){}[0]
+    final fun toUri(): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.toUri|toUri(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion|null[0]
+        final const val MAX_SATS // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.MAX_SATS|{}MAX_SATS[0]
+            final fun <get-MAX_SATS>(): kotlin/Long // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.MAX_SATS.<get-MAX_SATS>|<get-MAX_SATS>(){}[0]
+        final const val SCHEME // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.SCHEME|{}SCHEME[0]
+            final fun <get-SCHEME>(): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.SCHEME.<get-SCHEME>|<get-SCHEME>(){}[0]
+
+        final fun build(kotlin/String, kotlin/Long? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.build|build(kotlin.String;kotlin.Long?;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+        final fun formatBtcAmount(kotlin/Long): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.formatBtcAmount|formatBtcAmount(kotlin.Long){}[0]
+        final fun parse(kotlin/String): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.parse|parse(kotlin.String){}[0]
+        final fun parseAddressOrUri(kotlin/String): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.parseAddressOrUri|parseAddressOrUri(kotlin.String){}[0]
+        final fun parseBtcAmount(kotlin/String): kotlin/Long // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.parseBtcAmount|parseBtcAmount(kotlin.String){}[0]
+        final fun parseOrNull(kotlin/String): com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri? // com.vitorpamplona.quartz.nipBCOnchainZaps.address/BitcoinUri.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
+    }
+}
+
 final class com.vitorpamplona.quartz.nipBCOnchainZaps.builder/InsufficientFundsException : kotlin/RuntimeException { // com.vitorpamplona.quartz.nipBCOnchainZaps.builder/InsufficientFundsException|null[0]
     constructor <init>(kotlin/Long, kotlin/Long) // com.vitorpamplona.quartz.nipBCOnchainZaps.builder/InsufficientFundsException.<init>|<init>(kotlin.Long;kotlin.Long){}[0]
 
@@ -58043,6 +58123,16 @@ final object com.vitorpamplona.quartz.nipB7Blossom/BlossomServerUrl { // com.vit
     final fun mirror(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom/BlossomServerUrl.mirror|mirror(kotlin.String){}[0]
     final fun report(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom/BlossomServerUrl.report|report(kotlin.String){}[0]
     final fun upload(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom/BlossomServerUrl.upload|upload(kotlin.String){}[0]
+}
+
+final object com.vitorpamplona.quartz.nipBCOnchainZaps.address/Base58 { // com.vitorpamplona.quartz.nipBCOnchainZaps.address/Base58|null[0]
+    final const val MAX_DECODE_LENGTH // com.vitorpamplona.quartz.nipBCOnchainZaps.address/Base58.MAX_DECODE_LENGTH|{}MAX_DECODE_LENGTH[0]
+        final fun <get-MAX_DECODE_LENGTH>(): kotlin/Int // com.vitorpamplona.quartz.nipBCOnchainZaps.address/Base58.MAX_DECODE_LENGTH.<get-MAX_DECODE_LENGTH>|<get-MAX_DECODE_LENGTH>(){}[0]
+
+    final fun decode(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.nipBCOnchainZaps.address/Base58.decode|decode(kotlin.String){}[0]
+    final fun decodeCheck(kotlin/String): kotlin/ByteArray // com.vitorpamplona.quartz.nipBCOnchainZaps.address/Base58.decodeCheck|decodeCheck(kotlin.String){}[0]
+    final fun encode(kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.address/Base58.encode|encode(kotlin.ByteArray){}[0]
+    final fun encodeCheck(kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.address/Base58.encodeCheck|encodeCheck(kotlin.ByteArray){}[0]
 }
 
 final object com.vitorpamplona.quartz.nipBCOnchainZaps.builder/OnchainZapBuilder { // com.vitorpamplona.quartz.nipBCOnchainZaps.builder/OnchainZapBuilder|null[0]

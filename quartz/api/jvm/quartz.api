@@ -53428,6 +53428,81 @@ public final class com/vitorpamplona/quartz/nipB7Blossom/tags/BlossomVerbTag$Com
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/Base58 {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/Base58;
+	public static final field MAX_DECODE_LENGTH I
+	public final fun decode (Ljava/lang/String;)[B
+	public final fun decodeCheck (Ljava/lang/String;)[B
+	public final fun encode ([B)Ljava/lang/String;
+	public final fun encodeCheck ([B)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getDustThresholdSats ()J
+	public final fun getScriptPubKey ()[B
+	public final fun getType ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress$Companion {
+	public final fun dustThresholdFor ([B)J
+	public final fun isPayableMainnetAddress (Ljava/lang/String;)Z
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun scriptPubKeyFor (Ljava/lang/String;)[B
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType : java/lang/Enum {
+	public static final field P2PKH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2SH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2TR Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2WPKH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2WSH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri$Companion;
+	public static final field MAX_SATS J
+	public static final field SCHEME Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/Map;
+	public final fun copy (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun getAmountSats ()Ljava/lang/Long;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLightning ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getOtherParams ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun toUri ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri$Companion;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun formatBtcAmount (J)Ljava/lang/String;
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public final fun parseAddressOrUri (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public final fun parseBtcAmount (Ljava/lang/String;)J
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+}
+
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/builder/InsufficientFundsException : java/lang/RuntimeException {
 	public fun <init> (JJ)V
 	public final fun getAvailable ()J

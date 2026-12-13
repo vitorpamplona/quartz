@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nipBCOnchainZaps.builder
 
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
+import com.vitorpamplona.quartz.nipBCOnchainZaps.address.BitcoinAddress
 import com.vitorpamplona.quartz.nipBCOnchainZaps.chain.Utxo
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.BitcoinTransaction
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.OutPoint
@@ -48,7 +49,10 @@ import kotlin.math.ceil
  * every input, ready for `NostrSigner.signPsbt`.
  */
 object OnchainZapBuilder {
-    /** P2TR outputs below this are unspendable dust and must not be created. */
+    /**
+     * P2TR outputs below this are unspendable dust and must not be created. Other output types
+     * have their own limit: see [BitcoinAddress.dustThresholdFor].
+     */
     const val DUST_THRESHOLD_SATS = 330L
 
     /**
@@ -238,7 +242,12 @@ object OnchainZapBuilder {
     ): Result {
         require(recipients.isNotEmpty()) { "must have at least one recipient" }
         require(recipients.all { it.second > 0 }) { "all amounts must be positive" }
-        require(recipients.all { it.second >= DUST_THRESHOLD_SATS }) { "a recipient amount is below the dust threshold" }
+        // Per output type: 330 for the P2TR outputs of a zap, up to 546 for a legacy P2PKH address.
+        // Below it nodes refuse to relay the transaction, so fail here instead of at broadcast.
+        recipients.forEach { (script, sats) ->
+            val dust = BitcoinAddress.dustThresholdFor(script)
+            require(sats >= dust) { "a recipient amount is below the dust threshold of $dust sats" }
+        }
         require(feeRateSatPerVByte > 0) { "fee rate must be positive" }
 
         val senderXOnly = senderPubKey.hexToByteArray()
