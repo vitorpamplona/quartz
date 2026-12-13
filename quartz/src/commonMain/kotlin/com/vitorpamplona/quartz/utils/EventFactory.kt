@@ -79,6 +79,8 @@ import com.vitorpamplona.quartz.buzz.presence.TypingIndicatorEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminAddMemberEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminChangeRoleEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminRemoveMemberEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendStatusEvent
 import com.vitorpamplona.quartz.buzz.stream.CanvasEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageBookmarkedEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageDiffEvent
@@ -748,6 +750,14 @@ class EventFactory {
 
                 EventReminderEvent.KIND -> {
                     EventReminderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ScheduledSendEvent.KIND -> {
+                    ScheduledSendEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ScheduledSendStatusEvent.KIND -> {
+                    ScheduledSendStatusEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
                 ForumCommentEvent.KIND -> {

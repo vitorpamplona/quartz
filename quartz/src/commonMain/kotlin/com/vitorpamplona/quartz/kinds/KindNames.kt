@@ -76,6 +76,8 @@ import com.vitorpamplona.quartz.buzz.presence.TypingIndicatorEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminAddMemberEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminChangeRoleEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminRemoveMemberEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendStatusEvent
 import com.vitorpamplona.quartz.buzz.stream.CanvasEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageBookmarkedEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageDiffEvent
@@ -926,6 +928,8 @@ object KindNames {
             PairingEvent.KIND to KindName("Device Pairing", null),
             PushLeaseEvent.KIND to KindName("Push Lease", null),
             EventReminderEvent.KIND to KindName("Event Reminder", null),
+            ScheduledSendEvent.KIND to KindName("Scheduled Send", null),
+            ScheduledSendStatusEvent.KIND to KindName("Scheduled Send Status", null),
             ManagedAgentEvent.KIND to KindName("Managed Agent", null),
             ThreadWindowBoundsEvent.KIND to KindName("Thread Window Bounds", null),
             WindowBoundsEvent.KIND to KindName("Channel Window Bounds", null),

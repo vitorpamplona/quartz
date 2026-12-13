@@ -98,6 +98,8 @@ conflicts below).
 | `pmPinnedMessages` | NIP-PM pinned messages: member pin/unpin commands, relay-signed list read by `#h` | 40010, 40011 / 30623 |
 | `presence` / `huddles` / `pairing` / `audit` / `media` | presence + misc | 20001, 20002 / 24810, 48100-48106 (48104 = relay-synthesized liveness) / 24134 / 48001 / 49001 |
 | `rsReadState` | NIP-RS | (helpers on `AppSpecificDataEvent`, kind 30078) |
+| `slSendLater` | NIP-SL send later: author's instruction, relay-signed status, NIP-11 `send_later` descriptor | 30360 / 30361 |
+| `lmLiveMentions` | NIP-LM live mentions: the NIP-11 `live_mentions` descriptor and the `#t: ["buzz:mentions"]` marked filter | (no kind) |
 
 Not modelled on purpose: **NIP-PMA `kind:30179`** (private managed agent) is only reserved upstream
 — its spec says relays MUST reject it for now — and **NIP-FI** federated identity is an HTTP-upgrade
@@ -123,6 +125,10 @@ by Amethyst's `cli/tests/buzz/buzz-relay-interop.sh`. Picked up in that pass (Am
 - **Edits (40003)** need exactly one `e` tag.
 - **Archived identities (13535)**: a `p` tag's third value is now the replacement identity
   (`ArchivedIdentitiesListEvent.replacements()`), no longer a relay hint.
+- **Unlisted channels** (`nip29RelayGroups/tags/BuzzUnlistedTag`, NIP-11 `buzz-unlisted-channels`):
+  `["unlisted","true"|"false"]` on 9007/9002, a bare `["unlisted"]` on the 39000.
+- **NIP-SL send later** (`slSendLater`) and **NIP-LM live mentions** (`lmLiveMentions`), both read
+  from NIP-11 (`Nip11RelayInformation.supported_extensions`, `send_later`, `live_mentions`).
 
 The pass before that was against `4ef23609b` (2026-09-29); the full sync before it,
 `03fe19d6` (2026-07-21). Behaviour picked up in the `4ef23609b` pass, beyond the new kinds above:

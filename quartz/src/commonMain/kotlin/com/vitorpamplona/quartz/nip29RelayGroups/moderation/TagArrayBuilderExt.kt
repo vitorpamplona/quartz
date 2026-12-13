@@ -24,6 +24,7 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzAdminAddsTag
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzUnlistedTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.ChildTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.CodeTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.GroupIdTag
@@ -69,3 +70,10 @@ fun <T : Event> TagArrayBuilder<T>.inviteCode(code: String) = addUnique(CodeTag.
  * [BuzzAdminAddsTag.NIP11_EXTENSION] first, since an older relay ignores it.
  */
 fun <T : Event> TagArrayBuilder<T>.buzzAdminAdds(on: Boolean) = addUnique(BuzzAdminAddsTag.assemble(on))
+
+/**
+ * Buzz only: makes a channel **unlisted** (or listed again) on a create (9007) or edit (9002),
+ * `["unlisted", "true"|"false"]` ([BuzzUnlistedTag]). Owners and admins only; check the relay's NIP-11
+ * for [BuzzUnlistedTag.NIP11_EXTENSION] first, since an older relay ignores it and lists the channel.
+ */
+fun <T : Event> TagArrayBuilder<T>.buzzUnlisted(on: Boolean) = addUnique(BuzzUnlistedTag.assemble(on))

@@ -7002,6 +7002,49 @@ final class com.vitorpamplona.quartz.buzz.links/BuzzOpenLink { // com.vitorpampl
     }
 }
 
+final class com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor { // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor|null[0]
+    constructor <init>(kotlin/Int, kotlin.collections/List<kotlin/Int>, kotlin/Int, kotlin/Int, kotlin/Int) // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.<init>|<init>(kotlin.Int;kotlin.collections.List<kotlin.Int>;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final val kinds // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin.collections/List<kotlin/Int> // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val maxHistoryLimit // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.maxHistoryLimit|{}maxHistoryLimit[0]
+        final fun <get-maxHistoryLimit>(): kotlin/Int // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.maxHistoryLimit.<get-maxHistoryLimit>|<get-maxHistoryLimit>(){}[0]
+    final val maxPValues // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.maxPValues|{}maxPValues[0]
+        final fun <get-maxPValues>(): kotlin/Int // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.maxPValues.<get-maxPValues>|<get-maxPValues>(){}[0]
+    final val maxSubscriptionsPerConnection // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.maxSubscriptionsPerConnection|{}maxSubscriptionsPerConnection[0]
+        final fun <get-maxSubscriptionsPerConnection>(): kotlin/Int // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.maxSubscriptionsPerConnection.<get-maxSubscriptionsPerConnection>|<get-maxSubscriptionsPerConnection>(){}[0]
+    final val version // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.version|{}version[0]
+        final fun <get-version>(): kotlin/Int // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.version.<get-version>|<get-version>(){}[0]
+
+    final fun component1(): kotlin/Int // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/Int> // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.component4|component4(){}[0]
+    final fun component5(): kotlin/Int // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.component5|component5(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin.collections/List<kotlin/Int> = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.copy|copy(kotlin.Int;kotlin.collections.List<kotlin.Int>;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.equals|equals(kotlin.Any?){}[0]
+    final fun filter(kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin/Int> = ..., kotlin/Long? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip01Core.relay.filters/Filter // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.filter|filter(kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.Int>;kotlin.Long?;kotlin.Int?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.hashCode|hashCode(){}[0]
+    final fun historyFilter(kotlin.collections/List<kotlin/String>, kotlin/Long? = ..., kotlin/Int? = ...): com.vitorpamplona.quartz.nip01Core.relay.filters/Filter // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.historyFilter|historyFilter(kotlin.collections.List<kotlin.String>;kotlin.Long?;kotlin.Int?){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion|null[0]
+        final const val EXTENSION // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.EXTENSION|{}EXTENSION[0]
+            final fun <get-EXTENSION>(): kotlin/String // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.EXTENSION.<get-EXTENSION>|<get-EXTENSION>(){}[0]
+        final const val INTERRUPTED // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.INTERRUPTED|{}INTERRUPTED[0]
+            final fun <get-INTERRUPTED>(): kotlin/String // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.INTERRUPTED.<get-INTERRUPTED>|<get-INTERRUPTED>(){}[0]
+        final const val MARKER_TAG // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.MARKER_TAG|{}MARKER_TAG[0]
+            final fun <get-MARKER_TAG>(): kotlin/String // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.MARKER_TAG.<get-MARKER_TAG>|<get-MARKER_TAG>(){}[0]
+        final const val MARKER_VALUE // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.MARKER_VALUE|{}MARKER_VALUE[0]
+            final fun <get-MARKER_VALUE>(): kotlin/String // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.MARKER_VALUE.<get-MARKER_VALUE>|<get-MARKER_VALUE>(){}[0]
+        final const val UNAVAILABLE // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.UNAVAILABLE|{}UNAVAILABLE[0]
+            final fun <get-UNAVAILABLE>(): kotlin/String // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.UNAVAILABLE.<get-UNAVAILABLE>|<get-UNAVAILABLE>(){}[0]
+
+        final fun from(com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation?): com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor? // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.from|from(com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation?){}[0]
+        final fun isMarked(com.vitorpamplona.quartz.nip01Core.relay.filters/Filter): kotlin/Boolean // com.vitorpamplona.quartz.buzz.lmLiveMentions/LiveMentionsDescriptor.Companion.isMarked|isMarked(com.vitorpamplona.quartz.nip01Core.relay.filters.Filter){}[0]
+    }
+}
+
 final class com.vitorpamplona.quartz.buzz.managedAgents/ManagedAgentContent { // com.vitorpamplona.quartz.buzz.managedAgents/ManagedAgentContent|null[0]
     constructor <init>(kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Int, com.vitorpamplona.quartz.buzz.managedAgents/RespondTo, kotlin.collections/List<kotlin/String> = ...) // com.vitorpamplona.quartz.buzz.managedAgents/ManagedAgentContent.<init>|<init>(kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Int;com.vitorpamplona.quartz.buzz.managedAgents.RespondTo;kotlin.collections.List<kotlin.String>){}[0]
 
@@ -7827,6 +7870,106 @@ final class com.vitorpamplona.quartz.buzz.rsReadState/ReadStateContent { // com.
         final fun build(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/Long>, kotlin.collections/Map<kotlin/String, com.vitorpamplona.quartz.buzz.rsReadState/OverrideRegister> = ...): com.vitorpamplona.quartz.buzz.rsReadState/ReadStateContent // com.vitorpamplona.quartz.buzz.rsReadState/ReadStateContent.Companion.build|build(kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.Long>;kotlin.collections.Map<kotlin.String,com.vitorpamplona.quartz.buzz.rsReadState.OverrideRegister>){}[0]
         final fun decodeFromJson(kotlin/String): com.vitorpamplona.quartz.buzz.rsReadState/ReadStateContent // com.vitorpamplona.quartz.buzz.rsReadState/ReadStateContent.Companion.decodeFromJson|decodeFromJson(kotlin.String){}[0]
         final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.buzz.rsReadState/ReadStateContent> // com.vitorpamplona.quartz.buzz.rsReadState/ReadStateContent.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent : com.vitorpamplona.quartz.nip01Core.core/BaseAddressableEvent { // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun generation(): kotlin/Long? // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.generation|generation(){}[0]
+    final fun isCancel(): kotlin/Boolean // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.isCancel|isCancel(){}[0]
+    final fun isContentEncoded(): kotlin/Boolean // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.isContentEncoded|isContentEncoded(){}[0]
+    final fun message(): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.message|message(){}[0]
+    final fun notBefore(): kotlin/Long? // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.notBefore|notBefore(){}[0]
+    final fun sendId(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.sendId|sendId(){}[0]
+    final fun statusAddressD(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.statusAddressD|statusAddressD(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion|null[0]
+        final const val ALT_DESCRIPTION // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion.ALT_DESCRIPTION|{}ALT_DESCRIPTION[0]
+            final fun <get-ALT_DESCRIPTION>(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion.ALT_DESCRIPTION.<get-ALT_DESCRIPTION>|<get-ALT_DESCRIPTION>(){}[0]
+        final const val GENERATION_TAG // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion.GENERATION_TAG|{}GENERATION_TAG[0]
+            final fun <get-GENERATION_TAG>(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion.GENERATION_TAG.<get-GENERATION_TAG>|<get-GENERATION_TAG>(){}[0]
+        final const val KIND // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/String = ..., kotlin/Long = ..., kotlin/Long = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent> // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion.build|build(com.vitorpamplona.quartz.nip01Core.core.Event;kotlin.String;kotlin.Long;kotlin.Long){}[0]
+        final fun buildCancel(kotlin/String, kotlin/Long, kotlin/Long = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent> // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion.buildCancel|buildCancel(kotlin.String;kotlin.Long;kotlin.Long){}[0]
+        final fun newSendId(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendEvent.Companion.newSendId|newSendId(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent : com.vitorpamplona.quartz.nip01Core.core/BaseAddressableEvent { // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun author(): kotlin/String? // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.author|author(){}[0]
+    final fun generation(): kotlin/Long? // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.generation|generation(){}[0]
+    final fun isSent(): kotlin/Boolean // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.isSent|isSent(){}[0]
+    final fun messageId(): kotlin/String? // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.messageId|messageId(){}[0]
+    final fun reason(): kotlin/String? // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.reason|reason(){}[0]
+    final fun sendId(): kotlin/String? // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.sendId|sendId(){}[0]
+    final fun status(): kotlin/String? // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.status|status(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion|null[0]
+        final const val KIND // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+        final const val STATUS_CANCELLED // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_CANCELLED|{}STATUS_CANCELLED[0]
+            final fun <get-STATUS_CANCELLED>(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_CANCELLED.<get-STATUS_CANCELLED>|<get-STATUS_CANCELLED>(){}[0]
+        final const val STATUS_FAILED // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_FAILED|{}STATUS_FAILED[0]
+            final fun <get-STATUS_FAILED>(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_FAILED.<get-STATUS_FAILED>|<get-STATUS_FAILED>(){}[0]
+        final const val STATUS_MISSED // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_MISSED|{}STATUS_MISSED[0]
+            final fun <get-STATUS_MISSED>(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_MISSED.<get-STATUS_MISSED>|<get-STATUS_MISSED>(){}[0]
+        final const val STATUS_SENT // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_SENT|{}STATUS_SENT[0]
+            final fun <get-STATUS_SENT>(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_SENT.<get-STATUS_SENT>|<get-STATUS_SENT>(){}[0]
+
+        final fun dFor(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.dFor|dFor(kotlin.String;kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor { // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor|null[0]
+    constructor <init>(kotlin/String, kotlin/Boolean, kotlin.collections/List<kotlin/Int>, kotlin/Long, kotlin/Int, kotlin/Long, kotlin/Long, kotlin/Long, kotlin/Long) // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.<init>|<init>(kotlin.String;kotlin.Boolean;kotlin.collections.List<kotlin.Int>;kotlin.Long;kotlin.Int;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long){}[0]
+
+    final val accepting // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.accepting|{}accepting[0]
+        final fun <get-accepting>(): kotlin/Boolean // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.accepting.<get-accepting>|<get-accepting>(){}[0]
+    final val kinds // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin.collections/List<kotlin/Int> // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val maxContentLen // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.maxContentLen|{}maxContentLen[0]
+        final fun <get-maxContentLen>(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.maxContentLen.<get-maxContentLen>|<get-maxContentLen>(){}[0]
+    final val maxNotBeforeDelta // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.maxNotBeforeDelta|{}maxNotBeforeDelta[0]
+        final fun <get-maxNotBeforeDelta>(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.maxNotBeforeDelta.<get-maxNotBeforeDelta>|<get-maxNotBeforeDelta>(){}[0]
+    final val maxPending // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.maxPending|{}maxPending[0]
+        final fun <get-maxPending>(): kotlin/Int // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.maxPending.<get-maxPending>|<get-maxPending>(){}[0]
+    final val relayKey // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.relayKey|{}relayKey[0]
+        final fun <get-relayKey>(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.relayKey.<get-relayKey>|<get-relayKey>(){}[0]
+    final val releaseWindow // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.releaseWindow|{}releaseWindow[0]
+        final fun <get-releaseWindow>(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.releaseWindow.<get-releaseWindow>|<get-releaseWindow>(){}[0]
+    final val statusRetention // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.statusRetention|{}statusRetention[0]
+        final fun <get-statusRetention>(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.statusRetention.<get-statusRetention>|<get-statusRetention>(){}[0]
+    final val textRetention // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.textRetention|{}textRetention[0]
+        final fun <get-textRetention>(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.textRetention.<get-textRetention>|<get-textRetention>(){}[0]
+
+    final fun accepts(kotlin/Long, kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.accepts|accepts(kotlin.Long;kotlin.Long){}[0]
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/Int> // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.component3|component3(){}[0]
+    final fun component4(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.component4|component4(){}[0]
+    final fun component5(): kotlin/Int // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.component5|component5(){}[0]
+    final fun component6(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.component6|component6(){}[0]
+    final fun component7(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.component7|component7(){}[0]
+    final fun component8(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.component8|component8(){}[0]
+    final fun component9(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.component9|component9(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Boolean = ..., kotlin.collections/List<kotlin/Int> = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ...): com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.copy|copy(kotlin.String;kotlin.Boolean;kotlin.collections.List<kotlin.Int>;kotlin.Long;kotlin.Int;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.Companion|null[0]
+        final const val EXTENSION // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.Companion.EXTENSION|{}EXTENSION[0]
+            final fun <get-EXTENSION>(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.Companion.EXTENSION.<get-EXTENSION>|<get-EXTENSION>(){}[0]
+        final const val PAST_TOLERANCE_SECS // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.Companion.PAST_TOLERANCE_SECS|{}PAST_TOLERANCE_SECS[0]
+            final fun <get-PAST_TOLERANCE_SECS>(): kotlin/Long // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.Companion.PAST_TOLERANCE_SECS.<get-PAST_TOLERANCE_SECS>|<get-PAST_TOLERANCE_SECS>(){}[0]
+
+        final fun followFilters(kotlin/String, kotlin/Int? = ...): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.relay.filters/Filter> // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.Companion.followFilters|followFilters(kotlin.String;kotlin.Int?){}[0]
+        final fun from(com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation?): com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor? // com.vitorpamplona.quartz.buzz.slSendLater/SendLaterDescriptor.Companion.from|from(com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation?){}[0]
     }
 }
 
@@ -25412,7 +25555,7 @@ final class com.vitorpamplona.quartz.nip11RelayInfo/Nip11FetchException : kotlin
 }
 
 final class com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation { // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation|null[0]
-    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationLimitation? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationRetentionData>? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationFees? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.Nip29Support? = ...) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationLimitation?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationRetentionData>?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationFees?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.Nip29Support?){}[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationLimitation? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationRetentionData>? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationFees? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.Nip29Support? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlinx.serialization.json/JsonElement? = ..., kotlinx.serialization.json/JsonElement? = ...) // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationLimitation?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationRetentionData>?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationFees?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.Nip29Support?;kotlin.collections.List<kotlin.String>?;kotlinx.serialization.json.JsonElement?;kotlinx.serialization.json.JsonElement?){}[0]
 
     final val banner // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.banner|{}banner[0]
         final fun <get-banner>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.banner.<get-banner>|<get-banner>(){}[0]
@@ -25430,6 +25573,8 @@ final class com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation { // c
         final fun <get-language_tags>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.language_tags.<get-language_tags>|<get-language_tags>(){}[0]
     final val limitation // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.limitation|{}limitation[0]
         final fun <get-limitation>(): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationLimitation? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.limitation.<get-limitation>|<get-limitation>(){}[0]
+    final val live_mentions // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.live_mentions|{}live_mentions[0]
+        final fun <get-live_mentions>(): kotlinx.serialization.json/JsonElement? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.live_mentions.<get-live_mentions>|<get-live_mentions>(){}[0]
     final val name // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.name|{}name[0]
         final fun <get-name>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.name.<get-name>|<get-name>(){}[0]
     final val nip29 // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.nip29|{}nip29[0]
@@ -25450,8 +25595,12 @@ final class com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation { // c
         final fun <get-retention>(): kotlin.collections/List<com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationRetentionData>? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.retention.<get-retention>|<get-retention>(){}[0]
     final val self // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.self|{}self[0]
         final fun <get-self>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.self.<get-self>|<get-self>(){}[0]
+    final val send_later // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.send_later|{}send_later[0]
+        final fun <get-send_later>(): kotlinx.serialization.json/JsonElement? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.send_later.<get-send_later>|<get-send_later>(){}[0]
     final val software // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.software|{}software[0]
         final fun <get-software>(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.software.<get-software>|<get-software>(){}[0]
+    final val supported_extensions // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.supported_extensions|{}supported_extensions[0]
+        final fun <get-supported_extensions>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.supported_extensions.<get-supported_extensions>|<get-supported_extensions>(){}[0]
     final val supported_grasps // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.supported_grasps|{}supported_grasps[0]
         final fun <get-supported_grasps>(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.supported_grasps.<get-supported_grasps>|<get-supported_grasps>(){}[0]
     final val supported_nip_extensions // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.supported_nip_extensions|{}supported_nip_extensions[0]
@@ -25483,6 +25632,9 @@ final class com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation { // c
     final fun component23(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component23|component23(){}[0]
     final fun component24(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component24|component24(){}[0]
     final fun component25(): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.Nip29Support? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component25|component25(){}[0]
+    final fun component26(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component26|component26(){}[0]
+    final fun component27(): kotlinx.serialization.json/JsonElement? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component27|component27(){}[0]
+    final fun component28(): kotlinx.serialization.json/JsonElement? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component28|component28(){}[0]
     final fun component3(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component3|component3(){}[0]
     final fun component4(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component4|component4(){}[0]
     final fun component5(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component5|component5(){}[0]
@@ -25490,9 +25642,10 @@ final class com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation { // c
     final fun component7(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component7|component7(){}[0]
     final fun component8(): kotlin/String? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component8|component8(){}[0]
     final fun component9(): kotlin.collections/List<kotlin/String>? // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.component9|component9(){}[0]
-    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationLimitation? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationRetentionData>? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationFees? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.Nip29Support? = ...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.copy|copy(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationLimitation?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationRetentionData>?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationFees?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.Nip29Support?){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationLimitation? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationRetentionData>? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.RelayInformationFees? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlin.collections/List<kotlin/String>? = ..., com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.Nip29Support? = ..., kotlin.collections/List<kotlin/String>? = ..., kotlinx.serialization.json/JsonElement? = ..., kotlinx.serialization.json/JsonElement? = ...): com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.copy|copy(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationLimitation?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationRetentionData>?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.RelayInformationFees?;kotlin.collections.List<kotlin.String>?;kotlin.collections.List<kotlin.String>?;com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation.Nip29Support?;kotlin.collections.List<kotlin.String>?;kotlinx.serialization.json.JsonElement?;kotlinx.serialization.json.JsonElement?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.hashCode|hashCode(){}[0]
+    final fun supportsExtension(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.supportsExtension|supportsExtension(kotlin.String){}[0]
     final fun toJson(): kotlin/String // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.toJson|toJson(){}[0]
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip11RelayInfo/Nip11RelayInformation.toString|toString(){}[0]
 
@@ -27764,6 +27917,7 @@ final class com.vitorpamplona.quartz.nip29RelayGroups.metadata/GroupMetadataEven
     final fun buzzChannelLabels(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip29RelayGroups.metadata/GroupMetadataEvent.buzzChannelLabels|buzzChannelLabels(){}[0]
     final fun buzzChannelType(): kotlin/String? // com.vitorpamplona.quartz.nip29RelayGroups.metadata/GroupMetadataEvent.buzzChannelType|buzzChannelType(){}[0]
     final fun buzzJoinRole(): kotlin/String // com.vitorpamplona.quartz.nip29RelayGroups.metadata/GroupMetadataEvent.buzzJoinRole|buzzJoinRole(){}[0]
+    final fun buzzUnlisted(): kotlin/Boolean // com.vitorpamplona.quartz.nip29RelayGroups.metadata/GroupMetadataEvent.buzzUnlisted|buzzUnlisted(){}[0]
     final fun children(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip29RelayGroups.metadata/GroupMetadataEvent.children|children(){}[0]
     final fun forEachIndexableField(com.vitorpamplona.quartz.nip50Search/IndexableFieldVisitor) // com.vitorpamplona.quartz.nip29RelayGroups.metadata/GroupMetadataEvent.forEachIndexableField|forEachIndexableField(com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor){}[0]
     final fun geohashes(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip29RelayGroups.metadata/GroupMetadataEvent.geohashes|geohashes(){}[0]
@@ -28117,6 +28271,21 @@ final class com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzJoinRoleTag { // 
 
         final fun assemble(kotlin/String): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzJoinRoleTag.Companion.assemble|assemble(kotlin.String){}[0]
         final fun parse(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzJoinRoleTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag { // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag.Companion|null[0]
+        final const val NIP11_EXTENSION // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag.Companion.NIP11_EXTENSION|{}NIP11_EXTENSION[0]
+            final fun <get-NIP11_EXTENSION>(): kotlin/String // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag.Companion.NIP11_EXTENSION.<get-NIP11_EXTENSION>|<get-NIP11_EXTENSION>(){}[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(kotlin/Boolean): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag.Companion.assemble|assemble(kotlin.Boolean){}[0]
+        final fun isFlag(kotlin/Array<kotlin/String>): kotlin/Boolean // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag.Companion.isFlag|isFlag(kotlin.Array<kotlin.String>){}[0]
+        final fun parseValue(kotlin/Array<kotlin/String>): kotlin/Boolean? // com.vitorpamplona.quartz.nip29RelayGroups.tags/BuzzUnlistedTag.Companion.parseValue|parseValue(kotlin.Array<kotlin.String>){}[0]
     }
 }
 
@@ -61422,6 +61591,7 @@ final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.n
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzGuests(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzGuests|buzzGuests@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzJoinRole(): kotlin/String // com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzJoinRole|buzzJoinRole@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzMembersWithRole(kotlin/String): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzMembersWithRole|buzzMembersWithRole@kotlin.Array<kotlin.Array<kotlin.String>>(kotlin.String){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzUnlisted(): kotlin/Boolean // com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzUnlisted|buzzUnlisted@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzWriters(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip29RelayGroups.metadata/buzzWriters|buzzWriters@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip29RelayGroups.metadata/supportedKinds(): kotlin.collections/List<kotlin/Int>? // com.vitorpamplona.quartz.nip29RelayGroups.metadata/supportedKinds|supportedKinds@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.nip29RelayGroups.moderation/childGroupIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.nip29RelayGroups.moderation/childGroupIds|childGroupIds@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
@@ -62230,6 +62400,7 @@ final fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona
 final fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.nip18Reposts.quotes/quotes(kotlin.collections/List<com.vitorpamplona.quartz.nip18Reposts.quotes/QTag>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.nip18Reposts.quotes/quotes|quotes@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.collections.List<com.vitorpamplona.quartz.nip18Reposts.quotes.QTag>){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
 final fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.nip18Reposts.quotes/quotes(kotlin.collections/List<com.vitorpamplona.quartz.nip19Bech32.entities/Entity>) // com.vitorpamplona.quartz.nip18Reposts.quotes/quotes|quotes@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.collections.List<com.vitorpamplona.quartz.nip19Bech32.entities.Entity>){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
 final fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.nip29RelayGroups.moderation/buzzAdminAdds(kotlin/Boolean): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.nip29RelayGroups.moderation/buzzAdminAdds|buzzAdminAdds@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.Boolean){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
+final fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.nip29RelayGroups.moderation/buzzUnlisted(kotlin/Boolean): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.nip29RelayGroups.moderation/buzzUnlisted|buzzUnlisted@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.Boolean){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
 final fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.nip29RelayGroups.moderation/childGroups(kotlin.collections/List<kotlin/String>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.nip29RelayGroups.moderation/childGroups|childGroups@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.collections.List<kotlin.String>){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
 final fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.nip29RelayGroups.moderation/groupId(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.nip29RelayGroups.moderation/groupId|groupId@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.String){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
 final fun <#A: com.vitorpamplona.quartz.nip01Core.core/Event> (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A>).com.vitorpamplona.quartz.nip29RelayGroups.moderation/groupPins(kotlin.collections/List<com.vitorpamplona.quartz.nip29RelayGroups.tags/GroupPin>): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<#A> // com.vitorpamplona.quartz.nip29RelayGroups.moderation/groupPins|groupPins@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<0:0>(kotlin.collections.List<com.vitorpamplona.quartz.nip29RelayGroups.tags.GroupPin>){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]

@@ -139,6 +139,12 @@ class GroupMetadataEvent(
      */
     fun buzzAdminAdds(): Boolean = tags.buzzAdminAdds()
 
+    /**
+     * Buzz only: an **unlisted** channel ([com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzUnlistedTag]):
+     * left out of non-members' channel lists, but read and joined by anyone who names it.
+     */
+    fun buzzUnlisted(): Boolean = tags.buzzUnlisted()
+
     /** Buzz only: a **group**, a named list of people that takes no posts (`t` = `group`). */
     fun isBuzzGroup(): Boolean = buzzChannelType() == BuzzChannelTypeTag.GROUP
 
