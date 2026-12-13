@@ -21,10 +21,8 @@
 package com.vitorpamplona.quartz.utils.urldetector.detection
 
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
-import com.vitorpamplona.quartz.nip36SensitiveContent.ContentWarningTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.measureTime
 
@@ -72,10 +70,5 @@ class UrlDetectorAdversarialTest {
             UrlDetector(it).detect()
             RelayUrlNormalizer.normalizeOrNull(it)
         }
-    }
-
-    @Test
-    fun anEmptyTagIsNotAContentWarning() {
-        assertNull(ContentWarningTag.parse(arrayOf()))
     }
 }

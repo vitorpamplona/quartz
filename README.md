@@ -21,10 +21,11 @@ dependencies {
 ```
 
 `quartz` is everything. A project that needs only part of it can depend on that part instead,
-at the same version: `quartz-core` (events, tags, keys, signers, NIP-19, NIP-44, filters),
+at the same version: `quartz-core` (events, tags, keys, signers, NIP-19, NIP-44, filters and relay
+messages: what the signers and the relay protocol need),
 `quartz-client` (`NostrClient` and the relay accessories), `quartz-store` (the event stores),
-`quartz-server` (the relay engine), `quartz-nips` (the other standard NIPs' kinds, with
-Marmot's and OpenAgents'), `quartz-git` (NIP-34's git engine: fetch, push, merge),
+`quartz-server` (the relay engine), `quartz-nips` (the standard NIPs' app kinds, profiles and
+follow lists among them, with Marmot's and OpenAgents'), `quartz-git` (NIP-34's git engine: fetch, push, merge),
 `quartz-namecoin` (the ElectrumX and Namecoin Core transports for NIP-05's `.bit` names),
 `quartz-androidsigner` (NIP-55's client for an external signer app such as Amber), `quartz-okhttp`
 (OkHttp transports for NIP-05, NIP-03's timestamps and NIP-BC's Esplora), and

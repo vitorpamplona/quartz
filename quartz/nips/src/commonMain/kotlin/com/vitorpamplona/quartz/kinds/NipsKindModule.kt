@@ -31,10 +31,12 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.crypto.EventHasher
 import com.vitorpamplona.quartz.nip01Core.hints.SubjectReferences
+import com.vitorpamplona.quartz.nip01Core.metadata.MetadataEvent
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip01Core.tags.events.ETag
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
+import com.vitorpamplona.quartz.nip02FollowList.ContactListEvent
 import com.vitorpamplona.quartz.nip03Timestamp.OtsEvent
 import com.vitorpamplona.quartz.nip04Dm.messages.EncryptedDmEvent
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
@@ -110,6 +112,7 @@ import com.vitorpamplona.quartz.nip35Torrents.TorrentEvent
 import com.vitorpamplona.quartz.nip37Drafts.DraftWrapEvent
 import com.vitorpamplona.quartz.nip37Drafts.privateOutbox.PrivateOutboxRelayListEvent
 import com.vitorpamplona.quartz.nip38UserStatus.UserStatusEvent
+import com.vitorpamplona.quartz.nip39ExtIdentities.ExternalIdentitiesEvent
 import com.vitorpamplona.quartz.nip43RelayMembers.addMember.RelayAddMemberEvent
 import com.vitorpamplona.quartz.nip43RelayMembers.inviteRequest.RelayInviteRequestEvent
 import com.vitorpamplona.quartz.nip43RelayMembers.joinRequest.RelayJoinRequestEvent
@@ -329,6 +332,9 @@ class NipsKindModule : KindModule {
     override val kinds: IntArray =
         intArrayOf(
             AcceptedBadgeSetEvent.KIND,
+            ContactListEvent.KIND,
+            ExternalIdentitiesEvent.KIND,
+            MetadataEvent.KIND,
             AgentKeyEvent.KIND,
             AppCurationSetEvent.KIND,
             AppDefinitionEvent.KIND,
@@ -1583,6 +1589,18 @@ class NipsKindModule : KindModule {
         sig: HexKey,
     ): Event? =
         when (kind) {
+            ContactListEvent.KIND -> {
+                ContactListEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            ExternalIdentitiesEvent.KIND -> {
+                ExternalIdentitiesEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            MetadataEvent.KIND -> {
+                MetadataEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
             UserAssertionEvent.KIND -> {
                 UserAssertionEvent(id, pubKey, createdAt, tags, content, sig)
             }
@@ -1796,6 +1814,23 @@ class NipsKindModule : KindModule {
     override fun indexableFields(event: Event): IndexableFields? =
         with(SearchFieldExtractor) {
             when (event) {
+                // kind 0 -> the profile fields, each in its own role.
+                is MetadataEvent -> {
+                    val md = event.contactMetaData()
+                    if (md == null) {
+                        IndexableFields.Profile()
+                    } else {
+                        IndexableFields.Profile(
+                            name = clean(md.name),
+                            displayName = clean(md.displayName),
+                            about = clean(md.about),
+                            nip05 = clean(md.nip05),
+                            lud16 = clean(md.lud16),
+                            website = clean(md.website),
+                        )
+                    }
+                }
+
                 is LongFormContentEvent -> {
                     tiers(event, event.title(), event.summary(), event.content)
                 }
@@ -2288,6 +2323,9 @@ class NipsKindModule : KindModule {
         private val NAMES: Map<Int, KindName> by lazy {
             mapOf(
                 AcceptedBadgeSetEvent.KIND to KindName("Accepted Badge Set", "58"),
+                ContactListEvent.KIND to KindName("Follow List", "02"),
+                ExternalIdentitiesEvent.KIND to KindName("External Identities", "39"),
+                MetadataEvent.KIND to KindName("Profile", "01"),
                 AppDefinitionEvent.KIND to KindName("Apps", "89"),
                 AppRecommendationEvent.KIND to KindName("App Recommendations", "89"),
                 AppSpecificDataEvent.KIND to KindName("User Settings", "78"),

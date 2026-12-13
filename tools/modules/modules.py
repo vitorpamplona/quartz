@@ -33,11 +33,13 @@ TEST_DEPS = {
   'server': ['nips'],
   'store':  ['nips'],
 }
+# Core is the machinery: what the signers, the relay protocol and the store, client and server on
+# top of it use. App kinds (profiles, follow lists, notes, lists) are nips', even NIP-01's kind 0.
 CORE_PKGS = """nip01Core/core nip01Core/crypto nip01Core/diff nip01Core/hints nip01Core/kite nip01Core/kotlinSerialization
-nip01Core/metadata nip01Core/signers nip01Core/tags nip01Core/relay/commands nip01Core/relay/filters nip01Core/relay/normalizer
-utils kinds nip02FollowList nip04Dm nip09Deletions nip11RelayInfo nip13Pow nip19Bech32 nip21UriScheme
-nip31Alts nip36SensitiveContent nip39ExtIdentities nip40Expiration nip42RelayAuth nip44Encryption nip45Count nip49PrivKeyEnc
-nip50Search nip59Giftwrap nip62RequestToVanish nip65RelayList nip70ProtectedEvts nip77Negentropy nip92IMeta nip98HttpAuth lightning
+nip01Core/signers nip01Core/tags nip01Core/relay/commands nip01Core/relay/filters nip01Core/relay/normalizer
+utils kinds nip04Dm nip09Deletions nip11RelayInfo nip19Bech32 nip21UriScheme
+nip40Expiration nip42RelayAuth nip44Encryption nip45Count
+nip50Search nip59Giftwrap nip62RequestToVanish nip65RelayList nip70ProtectedEvts nip77Negentropy nip98HttpAuth lightning
 nip46RemoteSigner""".split()
 RULES = []  # (prefix, module) — most specific wins
 for p in CORE_PKGS: RULES.append((p+'/','core'))
@@ -71,13 +73,11 @@ RULES += [
   # graduated: experimental pieces standard NIPs already use
   ('experimental/forks/','nips'), ('experimental/nipsOnNostr/','nips'), ('experimental/audio/header/tags/WaveformTag.kt','nips'),
   ('experimental/nip82SoftwareApps/','nips'), ('experimental/zapPolls/tags/','core'), ('experimental/ratings/tags/','nips'),
-  # core needs these until 3.0 (NostrSigner's zap API, metadata's picture meta)
+  # core needs these until 3.0: NostrSigner's zap API names them
   ('nip57Zaps/','core'), ('nip57Zaps/splits/','nips'), ('nip57Zaps/validate/','nips'), ('nip57Zaps/zapraiser/','nips'),
-  ('nip94FileMetadata/tags/','core'),
   ('nip57Zaps/tags/','core'), ('nipBCOnchainZaps/psbt/','core'), ('nipBCOnchainZaps/taproot/','core'),
   ('experimental/decoupling/EncryptionKeyDerivation.kt','core'),
   ('nip29RelayGroups/tags/GroupIdTag.kt','core'),
-  ('nip68Picture/IMetaTagExt.kt','core'), ('nip68Picture/IMetaTagBuilderExt.kt','core'), ('nip68Picture/tags/','core'),
   ('nipFERelayOverHttp/HttpRelayStatus.kt','core'), ('nipFERelayOverHttp/HttpRelayCommand.kt','core'),
   ('nip01Core/store/RejectionReason.kt','core'), ('nip77Negentropy/NegentropySettings.kt','store'), ('experimental/inlineMetadata/','nips'),
   # kinds and extensions core would otherwise reach up for
@@ -92,7 +92,6 @@ RULES += [
   ('kinds/NipsKindModuleHook','nips'), ('kinds/CashuKindModuleHook','cashu'), ('kinds/CommunityKindModuleHook','community'),
   ('kinds/BuzzKindModuleHook','buzz'), ('kinds/ConcordKindModuleHook','concord'), ('kinds/MarmotKindModuleHook','nips'),
   ('kinds/ContextVmKindModuleHook','contextvm'), ('kinds/OpenAgentsKindModuleHook','nips'), ('kinds/ExperimentalKindModuleHook','experimental'),
-  ('nip68Picture/PictureMeta.kt','core'),
   # OkHttp stays out of core: its guard and NIP-11 fetcher are the client's
   ('utils/okhttp/','client'), ('utils/okhttp/NonPublicAddressException.kt','core'), ('nip11RelayInfo/OkHttpNip11Fetcher.kt','client'),
   ('','nips'),

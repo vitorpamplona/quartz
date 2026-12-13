@@ -20,15 +20,17 @@
  */
 package com.vitorpamplona.quartz.nip01Core.core
 
-import com.vitorpamplona.quartz.nip01Core.metadata.MetadataEvent
-import com.vitorpamplona.quartz.nip02FollowList.ContactListEvent
-
 typealias Kind = Int
 
-fun Kind.isRegular() = this > 0 && this < 10_000 && this != ContactListEvent.KIND
+// NIP-01 makes these two replaceable below 10,000. Their classes, MetadataEvent and
+// ContactListEvent, are app kinds and live in quartz-nips; the rule only needs the numbers.
+private const val PROFILE_KIND = 0
+private const val FOLLOW_LIST_KIND = 3
+
+fun Kind.isRegular() = this > 0 && this < 10_000 && this != FOLLOW_LIST_KIND
 
 fun Kind.isEphemeral() = this >= 20_000 && this < 30_000
 
-fun Kind.isReplaceable() = this == MetadataEvent.KIND || this == ContactListEvent.KIND || (this >= 10_000 && this < 20_000)
+fun Kind.isReplaceable() = this == PROFILE_KIND || this == FOLLOW_LIST_KIND || (this >= 10_000 && this < 20_000)
 
 fun Kind.isAddressable() = this >= 30_000 && this < 40_000

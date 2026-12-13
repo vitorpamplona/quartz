@@ -61,8 +61,8 @@ relays through OkHttp. JSON is Quartz's own code on every target (Kite plus kotl
 
 `quartz` is the umbrella over every module; depend on it unless the project asks for a smaller
 build. The parts, at the same version: `quartz-core` (events, tags, keys, signers, NIP-19/44,
-filters, the kind registry), `quartz-nips` (every other standard NIP's kinds, no OkHttp or Android
-library), `quartz-store`, `quartz-client`, `quartz-server`, `quartz-services`, the engines and
+filters, the kind registry: what the signers and the relay protocol need), `quartz-nips` (every
+app kind, profiles and follow lists included, no OkHttp or Android library), `quartz-store`, `quartz-client`, `quartz-server`, `quartz-services`, the engines and
 transports above `nips` (`quartz-okhttp` for NIP-05, NIP-03 and Esplora over OkHttp,
 `quartz-androidsigner` for NIP-55, `quartz-namecoin`, `quartz-git`), and the protocol families
 (`quartz-cashu`, `quartz-concord`, `quartz-buzz`, `quartz-contextvm`, `quartz-community`,

@@ -20,7 +20,6 @@
  */
 package com.vitorpamplona.quartz.nip19Bech32
 
-import com.vitorpamplona.quartz.nip02FollowList.tags.ContactTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -42,10 +41,5 @@ class Nip19KeyDecodeValidationTest {
         assertNull(decodeEventIdAsHexOrNull("g".repeat(64)))
         assertEquals(hex, decodeEventIdAsHexOrNull(hex))
         assertFailsWith<IllegalArgumentException> { decodePublicKey("z".repeat(64)) }
-    }
-
-    @Test
-    fun aFollowOfANonHexKeyIsDropped() {
-        assertNull(ContactTag.parseValid(arrayOf("p", "z".repeat(64))))
     }
 }

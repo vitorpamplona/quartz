@@ -79,4 +79,10 @@ class ContactTagParseValidTest {
         assertEquals("vitor", tag.petname)
         assertNull(ContactTag.parseValid(arrayOf("p", pk.drop(1))))
     }
+
+    @Test
+    fun aFollowOfANonHexKeyIsDropped() {
+        // The hex fallbacks decoded non-hex chars as 0xF.., following a key nobody has.
+        assertNull(ContactTag.parseValid(arrayOf("p", "z".repeat(64))))
+    }
 }
