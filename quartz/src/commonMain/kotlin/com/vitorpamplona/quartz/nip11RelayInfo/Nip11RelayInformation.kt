@@ -24,6 +24,7 @@ import androidx.compose.runtime.Stable
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.JsonMapper
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 @Stable
 @Serializable
@@ -54,7 +55,19 @@ data class Nip11RelayInformation(
     val nip50: List<String>? = null,
     val supported_grasps: List<String>? = null,
     val nip29: Nip29Support? = null,
+    /**
+     * Non-NIP capabilities a relay names (block/buzz's `buzz-admin-adds`, `buzz-live-mentions`,
+     * `nip-sl`, …). Unlike [supported_nips] these are free-form strings.
+     */
+    val supported_extensions: List<String>? = null,
+    /** block/buzz NIP-LM descriptor, kept raw: `buzz.lmLiveMentions.LiveMentionsDescriptor` reads it. */
+    val live_mentions: JsonElement? = null,
+    /** block/buzz NIP-SL descriptor, kept raw: `buzz.slSendLater.SendLaterDescriptor` reads it. */
+    val send_later: JsonElement? = null,
 ) {
+    /** Whether the relay lists [extension] in [supported_extensions]. */
+    fun supportsExtension(extension: String): Boolean = supported_extensions?.contains(extension) == true
+
     /**
      * Serializes this document to JSON for serving at the relay's root over the
      * NIP-11 [CONTENT_TYPE]. Null fields are omitted.

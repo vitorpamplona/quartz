@@ -27,8 +27,10 @@ import com.vitorpamplona.quartz.nip29RelayGroups.metadata.GroupMetadataEvent
 import com.vitorpamplona.quartz.nip29RelayGroups.metadata.buzzMembersWithRole
 import com.vitorpamplona.quartz.nip29RelayGroups.moderation.CreateGroupEvent
 import com.vitorpamplona.quartz.nip29RelayGroups.moderation.buzzAdminAdds
+import com.vitorpamplona.quartz.nip29RelayGroups.moderation.buzzUnlisted
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzAdminAddsTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzChannelTypeTag
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzUnlistedTag
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -96,6 +98,20 @@ class BuzzChannelFeaturesTest {
         assertEquals(false, BuzzAdminAddsTag.parseValue(arrayOf("admin_adds", "false")))
         assertNull(BuzzAdminAddsTag.parseValue(arrayOf("admin_adds", "yes")))
         assertEquals("buzz-admin-adds", BuzzAdminAddsTag.NIP11_EXTENSION)
+    }
+
+    @Test
+    fun unlistedIsABareFlagOnThe39000AndAValueOnACreate() {
+        assertTrue(metadata(arrayOf("t", "stream"), arrayOf("public"), arrayOf("unlisted")).buzzUnlisted())
+        assertFalse(metadata(arrayOf("t", "stream"), arrayOf("public")).buzzUnlisted())
+        assertFalse(metadata(arrayOf("unlisted", "false")).buzzUnlisted())
+        val create: EventTemplate<CreateGroupEvent> =
+            CreateGroupEvent.build(gid, name = "notes", visibility = "open", channelType = "stream") { buzzUnlisted(true) }
+        assertTrue(create.tags.any { it.contentEquals(arrayOf("unlisted", "true")) })
+        assertEquals(true, BuzzUnlistedTag.parseValue(arrayOf("unlisted", "true")))
+        assertEquals(false, BuzzUnlistedTag.parseValue(arrayOf("unlisted", "false")))
+        assertNull(BuzzUnlistedTag.parseValue(arrayOf("unlisted", "1")))
+        assertEquals("buzz-unlisted-channels", BuzzUnlistedTag.NIP11_EXTENSION)
     }
 
     @Test

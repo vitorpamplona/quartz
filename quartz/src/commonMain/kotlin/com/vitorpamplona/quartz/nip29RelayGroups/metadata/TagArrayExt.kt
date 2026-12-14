@@ -32,6 +32,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzAdminAddsTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzChannelTypeTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzJoinRoleTag
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzUnlistedTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.SupportedKindsTag
 
 fun TagArray.buzzChannelType() = fastFirstNotNullOfOrNull(BuzzChannelTypeTag::parse)
@@ -69,6 +70,9 @@ fun TagArray.buzzMembersWithRole(role: String): Set<HexKey> {
 
 /** Buzz only: whether a 39000 carries the bare `admin_adds` flag ([BuzzAdminAddsTag]). */
 fun TagArray.buzzAdminAdds(): Boolean = fastAny(BuzzAdminAddsTag::isFlag)
+
+/** Buzz only: whether a 39000 carries the bare `unlisted` flag ([BuzzUnlistedTag]). */
+fun TagArray.buzzUnlisted(): Boolean = fastAny(BuzzUnlistedTag::isFlag)
 
 /** The first `supported_kinds` tag's kinds; null when there is none. */
 fun TagArray.supportedKinds() = fastFirstNotNullOfOrNull(SupportedKindsTag::parse)
