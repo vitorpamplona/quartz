@@ -89,11 +89,18 @@ object OnchainZapBuilder {
         outputCount: Int,
     ): Double = OVERHEAD_VBYTES + inputCount * P2TR_INPUT_VBYTES + outputCount * P2TR_OUTPUT_VBYTES
 
+    /**
+     * The fee for a transaction of [inputCount] inputs and [outputCount] outputs at
+     * [feeRateSatPerVByte]. Nodes measure a transaction as its weight over 4 rounded up
+     * (BIP-141), so the estimate is rounded up to a whole vbyte before the rate is applied: with an
+     * even number of inputs it ends in half a vbyte, and charging for that half alone paid just
+     * under the chosen rate.
+     */
     fun estimateFee(
         inputCount: Int,
         outputCount: Int,
         feeRateSatPerVByte: Double,
-    ): Long = ceil(estimateVsize(inputCount, outputCount) * feeRateSatPerVByte).toLong()
+    ): Long = ceil(ceil(estimateVsize(inputCount, outputCount)) * feeRateSatPerVByte).toLong()
 
     /**
      * The largest total-to-recipients amount [buildToScripts] can actually pay
