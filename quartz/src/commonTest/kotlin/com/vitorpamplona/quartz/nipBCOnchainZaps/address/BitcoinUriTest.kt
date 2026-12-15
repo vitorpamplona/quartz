@@ -127,4 +127,46 @@ class BitcoinUriTest {
         assertEquals("20.3", BitcoinUri.formatBtcAmount(2_030_000_000L))
         assertEquals("21000000", BitcoinUri.formatBtcAmount(BitcoinUri.MAX_SATS))
     }
+
+    private val silent = "sp1qqgste7k9hx0qftg6qmwlkqtwuy6cycyavzmzj85c6qdfhjdpdjtdgqjuexzk6murw56suy3e0rd2cgqvycxttddwsvgxe2usfpxumr70xc9pkqwv"
+
+    @Test
+    fun readsASilentPaymentBesideAFallbackAddress() {
+        val uri = BitcoinUri.parse("bitcoin:$segwit?sp=$silent&amount=0.0001")
+        assertEquals(segwit, uri.address?.address)
+        assertEquals(silent, uri.silentPayment?.address)
+        assertEquals(10_000L, uri.amountSats)
+        assertEquals(uri, BitcoinUri.parse(uri.toUri()))
+    }
+
+    @Test
+    fun readsASilentPaymentWithoutAFallback() {
+        val uri = BitcoinUri.parse("bitcoin:?sp=$silent")
+        assertNull(uri.address)
+        assertEquals(silent, uri.silentPayment?.address)
+        assertEquals(true, uri.hasOnchainDestination)
+
+        val inPath = BitcoinUri.parse("BITCOIN:" + silent.uppercase())
+        assertEquals(silent, inPath.silentPayment?.address)
+        assertNull(inPath.address)
+    }
+
+    @Test
+    fun takesABareSilentPaymentAddress() {
+        val pasted = BitcoinUri.parseAddressOrUri("  $silent ")
+        assertEquals(silent, pasted?.silentPayment?.address)
+        assertNull(pasted?.address)
+    }
+
+    @Test
+    fun refusesABrokenOrDoubledSilentPayment() {
+        assertFailsWith<IllegalArgumentException> { BitcoinUri.parse("bitcoin:?sp=${silent.dropLast(1)}x") }
+        assertFailsWith<IllegalArgumentException> { BitcoinUri.parse("bitcoin:$silent?sp=$silent") }
+        assertNull(BitcoinUri.parseAddressOrUri("bitcoin:?sp=nope"))
+    }
+
+    @Test
+    fun buildsALinkWithASilentPayment() {
+        assertEquals("bitcoin:?sp=$silent", BitcoinUri.build(address = "", silentPayment = silent))
+    }
 }

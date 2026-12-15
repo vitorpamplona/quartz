@@ -346,24 +346,56 @@ object OnchainZapBuilder {
 
         val tx = BitcoinTransaction(version = 2L, inputs = inputs, outputs = outputs, lockTime = 0L)
 
-        // Wrap into a PSBT and populate the signing metadata.
-        val psbt = Psbt.fromUnsignedTx(tx)
-        selected.forEachIndexed { i, utxo ->
-            psbt.setInputWitnessUtxo(i, TxOut(utxo.valueSats, senderScript))
-            psbt.setInputTapInternalKey(i, senderXOnly)
-        }
-        if (changeSats > 0) {
-            // Change output is always the last output in the tx.
-            psbt.setOutputTapInternalKey(recipientOutputCount, senderXOnly)
-        }
-
         return Result(
-            psbt = psbt,
+            psbt = wrap(tx, selected, senderXOnly, senderScript, changeSats > 0),
             selectedUtxos = selected,
             recipientSats = totalRecipientSats,
             changeSats = changeSats,
             feeSats = feeSats,
         )
+    }
+
+    /**
+     * [result] with its first recipient outputs paying [scripts] instead, everything else kept:
+     * inputs, amounts, change and fee. For an output that can only be derived once the inputs are
+     * chosen (a silent payment), built with a placeholder of the same size.
+     */
+    internal fun withRecipientScripts(
+        result: Result,
+        senderPubKey: HexKey,
+        scripts: List<ByteArray>,
+    ): Result {
+        val senderXOnly = senderPubKey.hexToByteArray()
+        val senderScript = TaprootAddress.scriptPubKeyForRecipient(senderPubKey)
+        val tx = result.psbt.unsignedTx
+        require(scripts.size <= tx.outputs.size) { "more scripts than outputs" }
+        scripts.forEachIndexed { i, script ->
+            require(script.size == tx.outputs[i].scriptPubKey.size) { "a replacement script must keep the output's size" }
+            require(!script.contentEquals(senderScript)) { "cannot pay yourself" }
+        }
+        val outputs = tx.outputs.mapIndexed { i, out -> if (i < scripts.size) TxOut(out.valueSats, scripts[i]) else out }
+        val rebuilt = tx.copy(outputs = outputs)
+        return result.copy(psbt = wrap(rebuilt, result.selectedUtxos, senderXOnly, senderScript, result.changeSats > 0))
+    }
+
+    /** [tx] as a PSBT with the signing metadata of its key-path inputs and change output. */
+    private fun wrap(
+        tx: BitcoinTransaction,
+        selected: List<Utxo>,
+        senderXOnly: ByteArray,
+        senderScript: ByteArray,
+        hasChange: Boolean,
+    ): Psbt {
+        val psbt = Psbt.fromUnsignedTx(tx)
+        selected.forEachIndexed { i, utxo ->
+            psbt.setInputWitnessUtxo(i, TxOut(utxo.valueSats, senderScript))
+            psbt.setInputTapInternalKey(i, senderXOnly)
+        }
+        if (hasChange) {
+            // Change output is always the last output in the tx.
+            psbt.setOutputTapInternalKey(tx.outputs.size - 1, senderXOnly)
+        }
+        return psbt
     }
 }
 

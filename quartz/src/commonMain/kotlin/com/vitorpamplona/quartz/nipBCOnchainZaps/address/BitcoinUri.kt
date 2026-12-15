@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.nipBCOnchainZaps.address
 
 import androidx.compose.runtime.Immutable
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.SilentPaymentAddress
 
 /**
  * A BIP-21 payment URI: `bitcoin:<address>?amount=<btc>&label=<l>&message=<m>`,
@@ -30,14 +31,17 @@ import androidx.compose.runtime.Immutable
  * a payer scans. [parseAddressOrUri] also takes a bare address, since many
  * wallets put just that in the QR.
  *
- * @property address Where to pay. Null only for a lightning-only URI
- *           (`bitcoin:?lightning=lnbc…`), which has no on-chain destination.
+ * @property address Where to pay. Null for a silent-payment-only or lightning-only URI
+ *           (`bitcoin:?sp=sp1q…`, `bitcoin:?lightning=lnbc…`).
  * @property amountSats The requested amount, or null when the payer chooses.
  * @property label The payee's name for the request, percent-decoded.
  * @property message A note describing the payment, percent-decoded.
  * @property lightning A BOLT-11 invoice offered as an alternative, if any.
  * @property otherParams Parameters this codec does not interpret, decoded.
  *           Never one starting with `req-`: those make the URI invalid.
+ * @property silentPayment A BIP-352 silent payment address offered instead of, or beside,
+ *           [address]: the `sp=` parameter, or an `sp1…` address where the address goes. A payer
+ *           that supports silent payments pays it and leaves [address] as the fallback.
  */
 @Immutable
 data class BitcoinUri(
@@ -47,9 +51,13 @@ data class BitcoinUri(
     val message: String? = null,
     val lightning: String? = null,
     val otherParams: Map<String, String> = emptyMap(),
+    val silentPayment: SilentPaymentAddress? = null,
 ) {
+    /** Whether a wallet can pay this on-chain: it has an address or a silent payment address. */
+    val hasOnchainDestination: Boolean get() = address != null || silentPayment != null
+
     /** This request as a `bitcoin:` URI, with [otherParams] left out. */
-    fun toUri(): String = build(address?.address.orEmpty(), amountSats, label, message, lightning)
+    fun toUri(): String = build(address?.address.orEmpty(), amountSats, label, message, lightning, silentPayment?.address)
 
     companion object {
         const val SCHEME = "bitcoin"
@@ -66,7 +74,7 @@ data class BitcoinUri(
          * followed by `//`, which some wallets write.
          *
          * @throws IllegalArgumentException when it is not a `bitcoin:` URI, the
-         *         address is not a payable mainnet address, the amount is
+         *         address (or `sp=` silent payment address) is not a payable mainnet one, the amount is
          *         malformed, a parameter repeats, or the URI carries a `req-`
          *         parameter this codec does not understand (BIP-21 requires
          *         refusing those).
@@ -87,6 +95,7 @@ data class BitcoinUri(
             var label: String? = null
             var message: String? = null
             var lightning: String? = null
+            var silentPayment: SilentPaymentAddress? = null
             val other = LinkedHashMap<String, String>()
             val seen = HashSet<String>()
 
@@ -115,6 +124,10 @@ data class BitcoinUri(
                         lightning = value.takeIf { it.isNotBlank() }
                     }
 
+                    "sp" -> {
+                        silentPayment = SilentPaymentAddress.parse(value)
+                    }
+
                     else -> {
                         require(!normalizedKey.startsWith("req-")) { "unsupported required parameter '$key'" }
                         other[key] = value
@@ -122,15 +135,27 @@ data class BitcoinUri(
                 }
             }
 
+            val decodedAddress = percentDecode(addressPart).trim()
             val address =
-                if (addressPart.isEmpty()) {
-                    require(lightning != null) { "bitcoin: URI has no address" }
-                    null
-                } else {
-                    BitcoinAddress.parse(percentDecode(addressPart))
+                when {
+                    decodedAddress.isEmpty() -> {
+                        require(lightning != null || silentPayment != null) { "bitcoin: URI has no address" }
+                        null
+                    }
+
+                    isSilentPaymentAddress(decodedAddress) -> {
+                        // `bitcoin:sp1q…`: the silent payment address where the address goes.
+                        require(silentPayment == null) { "two silent payment addresses" }
+                        silentPayment = SilentPaymentAddress.parse(decodedAddress)
+                        null
+                    }
+
+                    else -> {
+                        BitcoinAddress.parse(decodedAddress)
+                    }
                 }
 
-            return BitcoinUri(address, amountSats, label, message, lightning, other)
+            return BitcoinUri(address, amountSats, label, message, lightning, other, silentPayment)
         }
 
         /** [parse], or null when [input] is not a valid `bitcoin:` URI. */
@@ -143,24 +168,39 @@ data class BitcoinUri(
 
         /**
          * What a scanned QR code or a pasted string asks to be paid on-chain:
-         * a `bitcoin:` URI, or a bare payable mainnet address. Null when it is
-         * neither, or a URI with no on-chain address.
+         * a `bitcoin:` URI, a bare payable mainnet address, or a bare silent
+         * payment address. Null when it is none of these, or a URI with no
+         * on-chain destination ([hasOnchainDestination]).
          */
         fun parseAddressOrUri(input: String): BitcoinUri? {
             val trimmed = input.trim()
             if (trimmed.isEmpty()) return null
             val uri =
-                if (trimmed.startsWith("$SCHEME:", ignoreCase = true)) {
-                    parseOrNull(trimmed)
-                } else {
-                    BitcoinAddress.parseOrNull(trimmed)?.let { BitcoinUri(it) }
+                when {
+                    trimmed.startsWith("$SCHEME:", ignoreCase = true) -> {
+                        parseOrNull(trimmed)
+                    }
+
+                    isSilentPaymentAddress(trimmed) -> {
+                        SilentPaymentAddress.parseOrNull(trimmed)?.let { BitcoinUri(address = null, silentPayment = it) }
+                    }
+
+                    else -> {
+                        BitcoinAddress.parseOrNull(trimmed)?.let { BitcoinUri(it) }
+                    }
                 }
-            return uri?.takeIf { it.address != null }
+            return uri?.takeIf { it.hasOnchainDestination }
         }
+
+        private fun isSilentPaymentAddress(value: String): Boolean =
+            value.startsWith(SilentPaymentAddress.HRP_MAINNET + "1", ignoreCase = true) ||
+                value.startsWith(SilentPaymentAddress.HRP_TESTNET + "1", ignoreCase = true)
 
         /**
          * Build a `bitcoin:` URI for [address]. Null or blank optional fields
-         * are left out, so `build(address)` is `bitcoin:<address>`.
+         * are left out, so `build(address)` is `bitcoin:<address>`. A
+         * [silentPayment] address goes in `sp=`; with an empty [address] the
+         * URI offers only the silent payment (`bitcoin:?sp=…`).
          */
         fun build(
             address: String,
@@ -168,6 +208,7 @@ data class BitcoinUri(
             label: String? = null,
             message: String? = null,
             lightning: String? = null,
+            silentPayment: String? = null,
         ): String {
             val params =
                 buildList {
@@ -175,6 +216,7 @@ data class BitcoinUri(
                     if (!label.isNullOrBlank()) add("label=" + percentEncode(label))
                     if (!message.isNullOrBlank()) add("message=" + percentEncode(message))
                     if (!lightning.isNullOrBlank()) add("lightning=" + percentEncode(lightning))
+                    if (!silentPayment.isNullOrBlank()) add("sp=" + percentEncode(silentPayment))
                 }
             return if (params.isEmpty()) "$SCHEME:$address" else "$SCHEME:$address?" + params.joinToString("&")
         }
