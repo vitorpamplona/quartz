@@ -23292,6 +23292,8 @@ public abstract class com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
 	public abstract fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun sign (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun silentPaymentEcdhShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun supportsSilentPayments ()Z
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerInternal : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
@@ -23310,6 +23312,8 @@ public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerInterna
 	public final fun runWrapErrors (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 	public fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun silentPaymentEcdhShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun supportsSilentPayments ()Z
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync {
@@ -23331,6 +23335,7 @@ public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync {
 	public final fun sign (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 	public final fun signNormal (JI[[Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 	public final fun signPsbt (Ljava/lang/String;)Ljava/lang/String;
+	public final fun silentPaymentEcdhShare ([B)[B
 }
 
 public abstract class com/vitorpamplona/quartz/nip01Core/signers/SignerExceptions : java/lang/Exception {
@@ -27208,6 +27213,8 @@ public final class com/vitorpamplona/quartz/nip13Pow/signer/PoWNostrSigner : com
 	public fun nip44Encrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun silentPaymentEcdhShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun supportsSilentPayments ()Z
 }
 
 public final class com/vitorpamplona/quartz/nip13Pow/tags/PoWTag {
@@ -50512,6 +50519,8 @@ public final class com/vitorpamplona/quartz/nip89AppHandlers/clientTag/NostrSign
 	public final fun prepareTags ([[Ljava/lang/String;)[[Ljava/lang/String;
 	public fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun silentPaymentEcdhShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun supportsSilentPayments ()Z
 }
 
 public final class com/vitorpamplona/quartz/nip89AppHandlers/clientTag/NostrSignerWithClientTagKt {
@@ -54038,6 +54047,84 @@ public final class com/vitorpamplona/quartz/nipB7Blossom/tags/BlossomVerbTag$Com
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/Base58 {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/Base58;
+	public static final field MAX_DECODE_LENGTH I
+	public final fun decode (Ljava/lang/String;)[B
+	public final fun decodeCheck (Ljava/lang/String;)[B
+	public final fun encode ([B)Ljava/lang/String;
+	public final fun encodeCheck ([B)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getDustThresholdSats ()J
+	public final fun getScriptPubKey ()[B
+	public final fun getType ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress$Companion {
+	public final fun dustThresholdFor ([B)J
+	public final fun isPayableMainnetAddress (Ljava/lang/String;)Z
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun scriptPubKeyFor (Ljava/lang/String;)[B
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType : java/lang/Enum {
+	public static final field P2PKH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2SH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2TR Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2WPKH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2WSH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri$Companion;
+	public static final field MAX_SATS J
+	public static final field SCHEME Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/Map;
+	public final fun component7 ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;
+	public final fun copy (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun getAmountSats ()Ljava/lang/Long;
+	public final fun getHasOnchainDestination ()Z
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLightning ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getOtherParams ()Ljava/util/Map;
+	public final fun getSilentPayment ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun toUri ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri$Companion;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun formatBtcAmount (J)Ljava/lang/String;
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public final fun parseAddressOrUri (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public final fun parseBtcAmount (Ljava/lang/String;)J
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+}
+
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/builder/InsufficientFundsException : java/lang/RuntimeException {
 	public fun <init> (JJ)V
 	public final fun getAvailable ()J
@@ -54466,6 +54553,49 @@ public final class com/vitorpamplona/quartz/nipBCOnchainZaps/psbt/TxOut {
 
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/psbt/TxOut$Companion {
 	public final fun read (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/psbt/BitcoinReader;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/psbt/TxOut;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress$Companion;
+	public static final field HRP_MAINNET Ljava/lang/String;
+	public static final field HRP_TESTNET Ljava/lang/String;
+	public static final field MAX_LENGTH I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getScanKey ()[B
+	public final fun getSpendKey ()[B
+	public final fun getVersion ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress$Companion {
+	public final fun encode ([B[B)Ljava/lang/String;
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentBuilder {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentBuilder;
+	public final fun build (Ljava/lang/String;Ljava/util/List;DLjava/util/List;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentBuilder;Ljava/lang/String;Ljava/util/List;DLjava/util/List;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPayments {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPayments;
+	public static final field K_MAX I
+	public final fun outputKeys (Ljava/util/List;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+	public static synthetic fun outputKeys$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPayments;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Ljava/util/List;
+	public final fun outputKeysForWallet (Ljava/util/List;Ljava/util/List;[BLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun walletEcdhShare ([B[B)[B
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPayments$Input {
+	public fun <init> (Ljava/lang/String;J[BZ)V
+	public final fun getPrivateKey ()[B
+	public final fun getTxid ()Ljava/lang/String;
+	public final fun getVout ()J
+	public final fun isTaproot ()Z
 }
 
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/taproot/SegwitAddress {

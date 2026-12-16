@@ -114,4 +114,11 @@ class NostrSignerInternal(
         runWrapErrors {
             signerSync.signPsbt(psbtHex)
         }
+
+    override fun supportsSilentPayments(): Boolean = keyPair.privKey != null
+
+    override suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray =
+        runWrapErrors {
+            signerSync.silentPaymentEcdhShare(scanKey)
+        }
 }

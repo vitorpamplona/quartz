@@ -149,7 +149,10 @@ object SegwitAddress {
         return script
     }
 
-    /** True when [address] is a native segwit mainnet address this codec can pay. */
+    /**
+     * True when [address] is a native segwit mainnet address this codec can pay. For any address a
+     * wallet can pay, legacy `1…` and `3…` included, use `BitcoinAddress.isPayableMainnetAddress`.
+     */
     fun isPayableMainnetAddress(address: String): Boolean =
         try {
             decode(address).hrp == HRP_MAINNET
