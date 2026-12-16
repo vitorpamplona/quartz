@@ -142,6 +142,18 @@ jobs:
       - name: Test JVM (gradle)
         run: ./gradlew :quartz:jvmTest
 
+      # BitcoindRegtestTest skips itself in the step above (no node). Here it runs against a real
+      # Bitcoin Core on regtest: the NIP-BC wallet's transactions must relay, mine and reach a
+      # wallet that spends them. The test classes are already built, so this takes about a minute.
+      - name: Cache Bitcoin Core
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/quartz-bitcoind
+          key: bitcoind-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/bitcoind-regtest/run.sh') }}
+
+      - name: Test against Bitcoin Core on regtest
+        run: tools/bitcoind-regtest/run.sh
+
       # The console names the failing test and stops there; the annotations carry the
       # exception message (NegentropySyncException's `detail`, for one) past the runner.
       - name: JVM Test Report

@@ -145,6 +145,9 @@ kotlin {
         (project.findProperty("prodRelayBench") as? String)?.let {
             environment("PROD_RELAY_BENCH", it)
         }
+        // Opt-in gate for BitcoindRegtestTest: a regtest node's RPC URL,
+        // `http://user:password@host:port` (tools/bitcoind-regtest/run.sh passes it).
+        (project.findProperty("bitcoindRpc") as? String)?.let { systemProperty("bitcoindRpc", it) }
         // Opt-in gate for StageThroughputBenchmark: `-PstageBench=1` runs every stage, any
         // other value only the stages whose label contains it.
         (project.findProperty("stageBench") as? String)?.let { systemProperty("stageBench", it) }
