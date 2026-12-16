@@ -29,7 +29,7 @@ mavenPublish = "0.37.0"
 negentropyKmp = "v1.3.0"
 okhttp = "5.5.1"
 runner = "1.7.0"
-secp256k1Kmp = "0.25.0"
+secp256k1Kmp = "0.26.0"
 spotless = "8.12.0"
 sqlite = "2.7.1"
 
