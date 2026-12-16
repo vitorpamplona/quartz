@@ -89,7 +89,8 @@ conflicts below).
 | `teamCatalog` | NIP-AP team catalog (shared projection with embedded members) | 30178 |
 | `erReminders` / `plPushLease` / `dvDmVisibility` / `wpWorkspaceProfile` | NIP-ER/PL/DV/WP | 30300 / 30350 / 30622 / 9033 |
 | `iaIdentityArchival` / `cwChannelWindow` | NIP-IA / NIP-CW | 9035/9036/8002/8003/13535 / 39005/39006/39007 |
-| `relayAdmin` / `moderation` | admin + moderation | 9030-9032 / 9040-9044, 42000 |
+| `relayAdmin` / `moderation` | admin (members, roles, grants) + moderation | 9030-9032, 9034 / 9040-9044, 42000 |
+| `oaAgentRoleGrants` / `audience` | NIP-OA Delegation, attention | 30181 / `audience` tag (no kind) |
 | `stream` / `stream.sidecars` | stream messaging | 40002-40008, 40099, 40100 / 40901, 40902 |
 | `dm` / `jobs` | DMs / agent jobs | 41001, 41010-41012 / 43001-43006 |
 | `workflow` / `forum` / `notifications` | workflow + social | 30620, 46001-46031 / 45001-45003 / 44100, 44101 |

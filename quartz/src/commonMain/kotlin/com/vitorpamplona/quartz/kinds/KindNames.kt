@@ -66,6 +66,7 @@ import com.vitorpamplona.quartz.buzz.moderation.ProductFeedbackEvent
 import com.vitorpamplona.quartz.buzz.mpProjects.ProjectEvent
 import com.vitorpamplona.quartz.buzz.notifications.MemberAddedNotificationEvent
 import com.vitorpamplona.quartz.buzz.notifications.MemberRemovedNotificationEvent
+import com.vitorpamplona.quartz.buzz.oaAgentRoleGrants.AgentRoleGrantEvent
 import com.vitorpamplona.quartz.buzz.pairing.PairingEvent
 import com.vitorpamplona.quartz.buzz.plPushLease.PushLeaseEvent
 import com.vitorpamplona.quartz.buzz.pmPinnedMessages.ChannelPinsEvent
@@ -76,6 +77,7 @@ import com.vitorpamplona.quartz.buzz.presence.TypingIndicatorEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminAddMemberEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminChangeRoleEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminRemoveMemberEvent
+import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminSetGrantEvent
 import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendEvent
 import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendStatusEvent
 import com.vitorpamplona.quartz.buzz.stream.CanvasEvent
@@ -960,6 +962,8 @@ object KindNames {
             RelayAdminAddMemberEvent.KIND to KindName("Relay Admin Add Member", null),
             RelayAdminRemoveMemberEvent.KIND to KindName("Relay Admin Remove Member", null),
             RelayAdminChangeRoleEvent.KIND to KindName("Relay Admin Change Role", null),
+            RelayAdminSetGrantEvent.KIND to KindName("Relay Admin Set Grant", null),
+            AgentRoleGrantEvent.KIND to KindName("Agent Role Grant", null),
             SetWorkspaceProfileEvent.KIND to KindName("Set Workspace Profile", null),
             ArchiveRequestEvent.KIND to KindName("Archive Request", null),
             UnarchiveRequestEvent.KIND to KindName("Unarchive Request", null),
