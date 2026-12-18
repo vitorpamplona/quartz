@@ -181,6 +181,18 @@ class NamecoinImportTest {
         }
 
     @Test
+    fun `empty record value is no nostr field`() =
+        runTest {
+            listOf("", " \n\t").forEach { emptyValue ->
+                val client = RecordingElectrumXClient().register("d/hola", emptyValue)
+
+                val outcome = resolver(client).resolveDetailed("d/hola")
+
+                assertEquals(NamecoinResolveOutcome.NoNostrField("d/hola"), outcome)
+            }
+        }
+
+    @Test
     fun `delegate exclusively replaces local nostr record`() =
         runTest {
             val client =
