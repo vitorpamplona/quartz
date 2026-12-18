@@ -62,14 +62,17 @@ object BuzzChannelLabels {
     fun isValidSet(labels: List<String>): Boolean = labels.all(::isValid) && labels.distinct().size <= MAX
 
     /**
-     * The labels of a Buzz channel from its relay-signed group state: every `t` value except the
-     * channel type. The type comes first and is a reserved name, so dropping reserved names drops it
+     * The labels of a Buzz channel from its relay-signed group state: every `t` value before the
+     * creator's `P` except the channel type. The type comes first and is a reserved name, so dropping reserved names drops it
      * whatever its position; a pre-NIP-CL relay's single `t` (the type alone) gives no labels.
      */
     fun of(event: Event?): List<String> {
         if (event == null) return emptyList()
         val result = mutableListOf<String>()
-        event.tags.fastForEach { tag ->
+        // The labels are the `t` tags before the creator's `P`: a mentionable group's 39000 has a
+        // `["t", "mentionable"]` after `P` (buzz #10472) for `#t` discovery, which is no label.
+        for (tag in event.tags) {
+            if (tag.isNotEmpty() && tag[0] == "P") break
             if (tag.size > 1 && tag[0] == TAG_NAME) {
                 val value = tag[1]
                 if (value.isNotEmpty() && value !in RESERVED && value !in result) result.add(value)

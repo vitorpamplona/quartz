@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.nip29RelayGroups.metadata
 
 import androidx.compose.runtime.Immutable
+import com.vitorpamplona.quartz.buzz.membershipAuthority.MembershipAuthority
 import com.vitorpamplona.quartz.buzz.workspace.BuzzChannelLabels
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
@@ -135,9 +136,33 @@ class GroupMetadataEvent(
 
     /**
      * Buzz only: **admin-only adds** ([com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzAdminAddsTag]):
-     * only owners and admins add people, and nobody joins on their own. Always on for a group.
+     * only owners and admins add people, and nobody joins on their own. On by default for a group,
+     * which can turn it off since buzz #10464.
      */
     fun buzzAdminAdds(): Boolean = tags.buzzAdminAdds()
+
+    /**
+     * Buzz only: a group's **handle** ([com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzGroupHandleTag]),
+     * what people type after `@` to mention it. Null for a group made before handles and never edited.
+     */
+    fun buzzGroupHandle(): String? = if (isBuzzGroup()) tags.buzzGroupHandle() else null
+
+    /**
+     * Buzz only: a **mentionable** group ([com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzMentionableTag]):
+     * its type is `group` and it carries the bare flag (a stream's `mentionable` label doesn't count).
+     */
+    fun isBuzzMentionableGroup(): Boolean = isBuzzGroup() && tags.buzzMentionableFlag()
+
+    /**
+     * Buzz only (NIP-MA): the channel's **membership authority** ([MembershipAuthority]), the key that
+     * signs its member list in place of the relay. The relay signs this event, so it says who manages
+     * membership but grants nothing; read it only on a relay that advertises
+     * [MembershipAuthority.NIP11_EXTENSION].
+     */
+    fun membershipAuthority(): HexKey? = MembershipAuthority.authorityOf(tags)
+
+    /** Buzz only (NIP-MA, NIP-GG): the UUID of the community the channel belongs to. */
+    fun buzzCommunity(): String? = MembershipAuthority.communityOf(tags)
 
     /**
      * Buzz only: an **unlisted** channel ([com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzUnlistedTag]):
