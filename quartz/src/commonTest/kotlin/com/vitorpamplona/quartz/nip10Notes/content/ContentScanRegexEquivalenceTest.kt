@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip10Notes.content
 
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -29,20 +30,32 @@ import kotlin.test.assertEquals
  * [findHashtags] and the `#[n]` walker used to anchor a fresh `Regex.matchAt` at every candidate.
  * On Android that goes through ICU, where `Matcher.region()` copies the whole input into native
  * memory per call — over 2588 real notes that was 43,626 Matchers copying 9.6GB, worst single note
- * 279MB. The scanners now match the grammars directly, so [hashtagSearch] and [tagSearch] survive
- * only as the specification, and this asserts the two agree.
+ * 279MB. The scanners now match the grammars directly, so a regex of the
+ * same rule is only the specification, and this asserts the two agree.
  *
  * The corpus targets where a hand-rolled matcher is most likely to drift: the exact punctuation
  * set that ends a tag, ASCII-vs-Unicode whitespace before the `#`, non-ASCII inside the tag, and
  * the `+`/`[0-9]+` minimum-one-character rules.
  */
 class ContentScanRegexEquivalenceTest {
+    private val space = " \\t\\n\\x0B\\f\\r"
+    private val quotes = "\u00AB\u00BB\u2039\u203A\u2018\u2019\u201A\u201C\u201D\u201E"
+    private val opener = "[(\\[{<>\\}\\]),.;:/|!?'\"$quotes]*"
+    private val hashtag = "#([^$space!@#\$%^&*()=+./,\\[\\{\\]\\};:'\"?><$quotes]+)"
+
+    /** A word's opening punctuation and the hashtags that follow it, each after punctuation alone. */
+    private val hashtagWord = Regex("(?:[$space]|^)$opener((?:$hashtag$opener)+)")
+    private val eachHashtag = Regex(hashtag)
+
+    /** Without the hashtags that follow a link, which no regex here can tell. */
     private fun referenceHashtags(content: String): List<String> {
         if (content.isBlank()) return emptyList()
         val out = mutableSetOf<String>()
-        hashtagSearch.findAll(content).forEach { m ->
-            val tag = m.groups[1]?.value
-            if (tag != null && tag.isNotBlank()) out.add(tag)
+        hashtagWord.findAll(content).forEach { word ->
+            eachHashtag.findAll(word.groups[1]!!.value).forEach { m ->
+                val tag = m.groups[1]?.value
+                if (tag != null && tag.isNotBlank()) out.add(tag)
+            }
         }
         return out.toList()
     }
@@ -136,6 +149,17 @@ class ContentScanRegexEquivalenceTest {
                 findHashtags(c).sorted(),
                 "findHashtags diverged on: ${c.take(80)}",
             )
+        }
+    }
+
+    @Test
+    fun hashtagsMatchRegexUnderFuzz() {
+        val random = Random(20261218)
+        // No dot, colon or slash: those can make a link.
+        val alphabet = " \n\t##abX,|!@&%(\"'\u00a0\u2019\u00e9-_01"
+        repeat(5_000) {
+            val c = (0 until random.nextInt(40)).map { alphabet[random.nextInt(alphabet.length)] }.joinToString("")
+            assertEquals(referenceHashtags(c).sorted(), findHashtags(c).sorted(), "fuzz: $c")
         }
     }
 
