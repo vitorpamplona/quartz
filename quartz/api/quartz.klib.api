@@ -8192,6 +8192,7 @@ final class com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent :
         final const val STATUS_SENT // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_SENT|{}STATUS_SENT[0]
             final fun <get-STATUS_SENT>(): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.STATUS_SENT.<get-STATUS_SENT>|<get-STATUS_SENT>(){}[0]
 
+        final fun build(kotlin/String, kotlin/String, kotlin/String, kotlin/Long, kotlin/String? = ..., kotlin/String? = ..., kotlin/Long? = ..., kotlin/Long = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent> // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.build|build(kotlin.String;kotlin.String;kotlin.String;kotlin.Long;kotlin.String?;kotlin.String?;kotlin.Long?;kotlin.Long){}[0]
         final fun dFor(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.buzz.slSendLater/ScheduledSendStatusEvent.Companion.dFor|dFor(kotlin.String;kotlin.String){}[0]
     }
 }

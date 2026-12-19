@@ -3822,6 +3822,8 @@ public final class com/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendStatus
 }
 
 public final class com/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendStatusEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendStatusEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun dFor (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 }
 

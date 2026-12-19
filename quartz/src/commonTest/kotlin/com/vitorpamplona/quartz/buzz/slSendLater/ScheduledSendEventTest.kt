@@ -27,12 +27,14 @@ import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation
 import com.vitorpamplona.quartz.nipC7Chats.ChatEvent
+import com.vitorpamplona.quartz.utils.EventFactory
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -107,6 +109,33 @@ class ScheduledSendEventTest {
         assertEquals("e".repeat(64), status.messageId())
         assertNull(status.reason())
     }
+
+    @Test
+    fun builtStatusParsesBackWithEveryField() =
+        runTest {
+            val relay = NostrSignerInternal(KeyPair())
+            val sendId = "a".repeat(32)
+            val sent = ScheduledSendStatusEvent.build(author.pubKey, sendId, ScheduledSendStatusEvent.STATUS_SENT, 2, messageId = "e".repeat(64), expiresAt = 9)
+            val signed: Event = relay.sign(sent.createdAt, sent.kind, sent.tags, sent.content)
+            val status = assertIs<ScheduledSendStatusEvent>(EventFactory.create<Event>(signed.id, signed.pubKey, signed.createdAt, signed.kind, signed.tags, signed.content, signed.sig))
+            assertTrue(status.verify())
+            assertEquals("${author.pubKey}:$sendId", status.dTag())
+            assertEquals(author.pubKey, status.author())
+            assertEquals(sendId, status.sendId())
+            assertTrue(status.isSent())
+            assertEquals(2L, status.generation())
+            assertEquals("e".repeat(64), status.messageId())
+            assertNull(status.reason())
+            assertEquals(listOf("d", "e", "expiration", "generation", "p", "status"), status.tags.map { it[0] }.sorted())
+
+            val failed = ScheduledSendStatusEvent.build(author.pubKey, sendId, ScheduledSendStatusEvent.STATUS_FAILED, 3, reason = "rejected")
+            val signedFailed: Event = relay.sign(failed.createdAt, failed.kind, failed.tags, failed.content)
+            val failedStatus = assertIs<ScheduledSendStatusEvent>(EventFactory.create<Event>(signedFailed.id, signedFailed.pubKey, signedFailed.createdAt, signedFailed.kind, signedFailed.tags, signedFailed.content, signedFailed.sig))
+            assertFalse(failedStatus.isSent())
+            assertEquals(ScheduledSendStatusEvent.STATUS_FAILED, failedStatus.status())
+            assertEquals("rejected", failedStatus.reason())
+            assertNull(failedStatus.messageId())
+        }
 
     private val buzzNip11 =
         """

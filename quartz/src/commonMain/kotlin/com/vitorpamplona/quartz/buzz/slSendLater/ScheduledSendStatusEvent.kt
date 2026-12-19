@@ -24,6 +24,10 @@ import androidx.compose.runtime.Immutable
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.firstTagValue
+import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
+import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
+import com.vitorpamplona.quartz.nip40Expiration.expiration
+import com.vitorpamplona.quartz.utils.TimeUtils
 
 /**
  * The relay's report of how a **send later** ended (NIP-SL, `kind:30361`), signed with its NIP-11
@@ -73,5 +77,30 @@ class ScheduledSendStatusEvent(
             author: HexKey,
             sendId: String,
         ) = "${author.lowercase()}:$sendId"
+
+        /**
+         * The status the relay signs when [author]'s send [sendId] ends at [generation], in the shape
+         * block/buzz's NIP-SL writes: [messageId] only for [STATUS_SENT], [reason] only for a failed
+         * or cancelled send, and the NIP-40 [expiresAt] the relay keeps it until. Quartz reads this
+         * kind; the builder is for tests, relays and tools.
+         */
+        fun build(
+            author: HexKey,
+            sendId: String,
+            status: String,
+            generation: Long,
+            messageId: HexKey? = null,
+            reason: String? = null,
+            expiresAt: Long? = null,
+            createdAt: Long = TimeUtils.now(),
+        ) = eventTemplate<ScheduledSendStatusEvent>(KIND, "", createdAt) {
+            dTag(dFor(author, sendId))
+            add(arrayOf("p", author.lowercase()))
+            add(arrayOf("status", status))
+            reason?.let { add(arrayOf("reason", it)) }
+            add(arrayOf(ScheduledSendEvent.GENERATION_TAG, generation.toString()))
+            messageId?.let { add(arrayOf("e", it)) }
+            expiresAt?.let { expiration(it) }
+        }
     }
 }
