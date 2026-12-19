@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -41,8 +42,10 @@ internal class WritersLedgerDoc(
     val channel: String,
     val entries: List<Entry>,
     val retired: List<Retired>,
-    /** Unknown top-level fields, carried but never compared. */
+    /** Unknown top-level fields, carried but never compared (a `seal` this reader can't read among them). */
     val extra: JsonObject,
+    /** The Channel's newest seal (CORD-03 §1, top-level `seal`), when it reads whole; the cap never reaches it. */
+    val seal: ConcordHistorySeal? = null,
 ) {
     /** What an entry says (CORD-03 §1): a writer address, back to the read address, a stop, or a kind a reader doesn't know. */
     sealed class Spell {
@@ -72,6 +75,13 @@ internal class WritersLedgerDoc(
         val spell: Spell,
         val extra: JsonObject,
     ) {
+        /**
+         * Whether this is a writer entry whose window is **Locked** (CORD-03 §1): only `"locked":
+         * true` is; any other value, or none, gates posting alone and rides on verbatim in [extra].
+         */
+        val locked: Boolean
+            get() = spell is Spell.Writer && (extra["locked"] as? JsonPrimitive)?.let { !it.isString && it.content == "true" } == true
+
         /** When it takes effect: its own date, or for a stop the departure it records, if earlier. */
         val effectiveAt: Long
             get() {
@@ -96,6 +106,7 @@ internal class WritersLedgerDoc(
         val to: Long?,
         val certifier: String?,
         val root: Long?,
+        val locked: Boolean = false,
     )
 
     /** Whether this ledger sits at its Channel's coordinate [entityIdHex] in [communityId] (CORD-03 §1). */
@@ -117,9 +128,49 @@ internal class WritersLedgerDoc(
                     break
                 }
             }
-            out.add(Window(s.epoch, s.pk, e.at, to, s.certifier, s.root))
+            out.add(Window(s.epoch, s.pk, e.at, to, s.certifier, s.root, e.locked))
         }
         return out
+    }
+
+    /**
+     * The dates the read address holds nothing a reader needs (CORD-03 §1 "Quiet spans", Vector
+     * `quiet_spans`): each run of Locked windows from ten minutes past its start until the first
+     * moving entry after it that isn't Locked, and the [seal]'s run likewise, which holds even once
+     * the run's early entries retire. Sorted and disjoint; the last one's end is null while it runs.
+     */
+    fun quietSpans(): List<ConcordQuietSpan> {
+        val moving = entries.filter { it.spell.moves }
+
+        fun endAfter(at: Long): Long? = moving.firstOrNull { it.at > at && !it.locked }?.at
+
+        val spans = ArrayList<ConcordQuietSpan>()
+        for ((i, e) in moving.withIndex()) {
+            if (e.locked && (i == 0 || !moving[i - 1].locked)) spans.add(ConcordQuietSpan(e.at + ConcordWritersLedger.LEDGER_SKEW_MS, endAfter(e.at)))
+        }
+        seal?.let { spans.add(ConcordQuietSpan(it.runMs + ConcordWritersLedger.LEDGER_SKEW_MS, endAfter(it.runMs))) }
+        val kept = spans.filter { it.toMs == null || it.toMs > it.fromMs }.sortedBy { it.fromMs }
+        val out = ArrayList<ConcordQuietSpan>(kept.size)
+        for (s in kept) {
+            val last = out.lastOrNull()
+            if (last != null && (last.toMs == null || last.toMs >= s.fromMs)) {
+                out[out.size - 1] = ConcordQuietSpan(last.fromMs, if (last.toMs == null || s.toMs == null) null else maxOf(last.toMs, s.toMs))
+            } else {
+                out.add(s)
+            }
+        }
+        return out
+    }
+
+    /** When the live run of Locked windows began, while the live window is Locked (Vector `run_start`). */
+    fun liveRunStart(): Long? {
+        val moving = entries.filter { it.spell.moves }
+        var start: Long? = null
+        for (i in moving.indices.reversed()) {
+            if (!moving[i].locked) break
+            start = moving[i].at
+        }
+        return start
     }
 
     private fun wellFormed(): Boolean {
@@ -153,7 +204,7 @@ internal class WritersLedgerDoc(
                 if (gone.size > ConcordWritersLedger.MAX_RETIRED) gone.removeAt(0)
             }
         }
-        val out = WritersLedgerDoc(channel, grown, gone, extra)
+        val out = WritersLedgerDoc(channel, grown, gone, extra, seal)
         return out.takeIf { it.wellFormed() && grown.size <= ConcordWritersLedger.MAX_ENTRIES && gone.size <= ConcordWritersLedger.MAX_RETIRED }
     }
 
@@ -172,7 +223,7 @@ internal class WritersLedgerDoc(
 
     /** The reader's view: windows, stops (each tied to the epochs it applies to) and whether posts go to a writer address. */
     fun toLedger(): ConcordWritersLedger {
-        val windows = writerWindows().map { WriterWindow(it.epoch, it.pk, it.from, it.to, it.certifier, it.root) }
+        val windows = writerWindows().map { WriterWindow(it.epoch, it.pk, it.from, it.to, it.certifier, it.root, it.locked) }
         val stops = ArrayList<WriterStop>()
         var current: Long? = null
         var seenMoving = false
@@ -205,7 +256,7 @@ internal class WritersLedgerDoc(
             }
         }
         val restricted = entries.lastOrNull { it.spell.moves }?.spell is Spell.Writer
-        return ConcordWritersLedger(channel, windows, stops, restricted)
+        return ConcordWritersLedger(channel, windows, stops, restricted, seal, quietSpans(), liveRunStart())
     }
 
     companion object {
@@ -303,9 +354,30 @@ internal class WritersLedgerDoc(
                 }
                 entries.add(Entry(at, spell, JsonObject(o.filterKeys { it !in known })))
             }
-            val extra = JsonObject(top.filterKeys { it != "channel" && it != "ledger" && it != "retired" })
-            val doc = WritersLedgerDoc(channel.lowercase(), entries, retired, extra)
+            // A seal this reader can't read rides on as it came, among the unknown fields.
+            val seal = (top["seal"] as? JsonObject)?.let(::parseSeal)
+            val extra = JsonObject(top.filterKeys { it != "channel" && it != "ledger" && it != "retired" && !(it == "seal" && seal != null) })
+            val doc = WritersLedgerDoc(channel.lowercase(), entries, retired, extra, seal)
             return doc.takeIf { it.wellFormed() }
+        }
+
+        /**
+         * A top-level `seal` (CORD-03 §1), or null when it lacks a field, names a page that isn't 64
+         * hex digits or `null`, or reaches more than ten minutes past its run: a reader reads it as none.
+         */
+        fun parseSeal(o: JsonObject): ConcordHistorySeal? {
+            val page =
+                when (val p = o["page"]) {
+                    is JsonNull -> null
+                    is JsonPrimitive -> p.takeIf { it.isString && RankedRosterContent.isHex64(it.content) }?.content?.lowercase() ?: return null
+                    else -> return null
+                }
+            val read = u64(o["read"]) ?: return null
+            val until = u64(o["until"]) ?: return null
+            val run = u64(o["run"]) ?: return null
+            val count = u64(o["count"]) ?: return null
+            if (until > run + ConcordWritersLedger.LEDGER_SKEW_MS) return null
+            return ConcordHistorySeal(page, read, until, run, count)
         }
 
         private val AT_FIELD = setOf("at")

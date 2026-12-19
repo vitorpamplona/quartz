@@ -28,11 +28,22 @@ class GeoHashTag {
     companion object {
         const val TAG_NAME = "g"
 
-        fun isTagged(tag: Array<String>) = tag.has(1) && tag[0] == TAG_NAME && tag[1].isNotEmpty()
+        /** The geohash alphabet: base32 without `a`, `i`, `l` and `o`. */
+        private const val ALPHABET = "0123456789bcdefghjkmnpqrstuvwxyz"
+
+        /**
+         * Whether [value] can be a geohash: only characters of its base32 alphabet, in either case.
+         * Other specs use `g` too (a Buzz group mention is `["g", <channel UUID>]`), and their values,
+         * with an `a` or a `-`, are no location.
+         */
+        fun isGeohash(value: String) = value.isNotEmpty() && value.all { ALPHABET.indexOf(it.lowercaseChar()) >= 0 }
+
+        fun isTagged(tag: Array<String>) = tag.has(1) && tag[0] == TAG_NAME && isGeohash(tag[1])
 
         fun parse(tags: Array<String>): String? {
             ensure(tags.has(1)) { return null }
             ensure(tags[0] == TAG_NAME) { return null }
+            ensure(isGeohash(tags[1])) { return null }
             return tags[1]
         }
 

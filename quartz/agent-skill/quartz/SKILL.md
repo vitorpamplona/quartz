@@ -65,6 +65,8 @@ Packages are named after the NIP they implement: `nip01Core` (events, filters, r
 client, crypto, signers), `nip19Bech32`, `nip05DnsIdentifiers`, `nip17Dm`, `nip44Encryption`,
 `nip57Zaps`, and so on, under `com.vitorpamplona.quartz`. To find a NIP, look for its
 `nipNN…` package first; event classes expose `const val KIND` and a `build(...)` template.
+Protocol families that are not NIPs have their own packages: `buzz` (block/buzz's relay
+extensions), `concord` (CORD communities), `marmot` (Marmot's event classes), `contextvm` and others.
 
 ## Connect and read
 

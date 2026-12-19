@@ -51,6 +51,18 @@ const val BUZZ_CHANNEL_TYPE_FORUM = "forum"
 const val BUZZ_CHANNEL_TYPE_STREAM = "stream"
 
 /**
+ * A Buzz **group** (buzz `59af4a0e8`, created since `0e10182fd`): a named list of people, not a
+ * conversation. Always open, only owners and admins add people (`admin_adds` is always on), never
+ * agents, and it takes no posts (`invalid: a group is a list of people and takes no posts`). Like a
+ * system channel it is named-only: reads that do not name it by id or by `#t:["group"]` leave it out.
+ * Relays that create groups advertise `buzz-groups` in NIP-11.
+ */
+const val BUZZ_CHANNEL_TYPE_GROUP = "group"
+
+/** A Buzz access-control channel (NIP-CL), left out of reads that do not ask for `#t:["system"]`. */
+const val BUZZ_CHANNEL_TYPE_SYSTEM = "system"
+
+/**
  * Buzz's two channel visibilities, from `crates/buzz-db/src/channel.rs`: [BUZZ_VISIBILITY_OPEN] is
  * searchable and anyone may join, [BUZZ_VISIBILITY_PRIVATE] is hidden and invite-only. They ride a
  * `visibility` tag on the create (9007) and metadata (9002) events — NIP-29's own `private` status
@@ -105,5 +117,15 @@ const val BUZZ_ROLE_MEMBER = "member"
 const val BUZZ_ROLE_GUEST = "guest"
 const val BUZZ_ROLE_BOT = "bot"
 
+/**
+ * Buzz's write-only role (buzz `199778f42`, NOSTR.md "Writer role"), for an integration that posts
+ * into a private channel: it may post chat messages (9, 40002), reply, react, and edit or delete its
+ * own chat messages and reactions, and it may leave, but it reads nothing of a private channel (no
+ * events, member list or metadata; its REQs are refused like a non-member's). Only an owner or admin
+ * grants or changes it, nobody joins as one (`join_role` is never `writer`), and it is never in a DM
+ * or a group. The 39002 lists it with role `writer`; the 39001 never does.
+ */
+const val BUZZ_ROLE_WRITER = "writer"
+
 /** Every role string Buzz's put-user handler parses. */
-val BUZZ_ROLES = setOf(BUZZ_ROLE_OWNER, BUZZ_ROLE_ADMIN, BUZZ_ROLE_MEMBER, BUZZ_ROLE_GUEST, BUZZ_ROLE_BOT)
+val BUZZ_ROLES = setOf(BUZZ_ROLE_OWNER, BUZZ_ROLE_ADMIN, BUZZ_ROLE_MEMBER, BUZZ_ROLE_GUEST, BUZZ_ROLE_BOT, BUZZ_ROLE_WRITER)

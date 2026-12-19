@@ -24,6 +24,7 @@ import androidx.compose.runtime.Stable
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.JsonMapper
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 @Stable
 @Serializable
@@ -54,7 +55,79 @@ data class Nip11RelayInformation(
     val nip50: List<String>? = null,
     val supported_grasps: List<String>? = null,
     val nip29: Nip29Support? = null,
+    /**
+     * Non-NIP capabilities a relay names (block/buzz's `buzz-admin-adds`, `buzz-live-mentions`,
+     * `nip-sl`, …). Unlike [supported_nips] these are free-form strings.
+     */
+    val supported_extensions: List<String>? = null,
+    /** block/buzz NIP-LM descriptor, kept raw: `buzz.lmLiveMentions.LiveMentionsDescriptor` reads it. */
+    val live_mentions: JsonElement? = null,
+    /** block/buzz NIP-SL descriptor, kept raw: `buzz.slSendLater.SendLaterDescriptor` reads it. */
+    val send_later: JsonElement? = null,
 ) {
+    /** The constructor this data class had before [supported_extensions], [live_mentions] and [send_later], kept so a caller compiled against it still links. */
+    @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        id: String? = null,
+        name: String? = null,
+        description: String? = null,
+        banner: String? = null,
+        icon: String? = null,
+        pubkey: HexKey? = null,
+        self: HexKey? = null,
+        contact: String? = null,
+        supported_nips: List<String>? = null,
+        supported_nip_extensions: List<String>? = null,
+        software: String? = null,
+        version: String? = null,
+        limitation: RelayInformationLimitation? = null,
+        relay_countries: List<String>? = null,
+        language_tags: List<String>? = null,
+        tags: List<String>? = null,
+        posting_policy: String? = null,
+        privacy_policy: String? = null,
+        terms_of_service: String? = null,
+        payments_url: String? = null,
+        retention: List<RelayInformationRetentionData>? = null,
+        fees: RelayInformationFees? = null,
+        nip50: List<String>? = null,
+        supported_grasps: List<String>? = null,
+        nip29: Nip29Support? = null,
+    ) : this(id, name, description, banner, icon, pubkey, self, contact, supported_nips, supported_nip_extensions, software, version, limitation, relay_countries, language_tags, tags, posting_policy, privacy_policy, terms_of_service, payments_url, retention, fees, nip50, supported_grasps, nip29, null, null, null)
+
+    /** The `copy` this data class had before [supported_extensions], [live_mentions] and [send_later], kept so a caller compiled against it still links. */
+    @Deprecated("Use copy with the extension fields. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        id: String? = this.id,
+        name: String? = this.name,
+        description: String? = this.description,
+        banner: String? = this.banner,
+        icon: String? = this.icon,
+        pubkey: HexKey? = this.pubkey,
+        self: HexKey? = this.self,
+        contact: String? = this.contact,
+        supported_nips: List<String>? = this.supported_nips,
+        supported_nip_extensions: List<String>? = this.supported_nip_extensions,
+        software: String? = this.software,
+        version: String? = this.version,
+        limitation: RelayInformationLimitation? = this.limitation,
+        relay_countries: List<String>? = this.relay_countries,
+        language_tags: List<String>? = this.language_tags,
+        tags: List<String>? = this.tags,
+        posting_policy: String? = this.posting_policy,
+        privacy_policy: String? = this.privacy_policy,
+        terms_of_service: String? = this.terms_of_service,
+        payments_url: String? = this.payments_url,
+        retention: List<RelayInformationRetentionData>? = this.retention,
+        fees: RelayInformationFees? = this.fees,
+        nip50: List<String>? = this.nip50,
+        supported_grasps: List<String>? = this.supported_grasps,
+        nip29: Nip29Support? = this.nip29,
+    ): Nip11RelayInformation = Nip11RelayInformation(id, name, description, banner, icon, pubkey, self, contact, supported_nips, supported_nip_extensions, software, version, limitation, relay_countries, language_tags, tags, posting_policy, privacy_policy, terms_of_service, payments_url, retention, fees, nip50, supported_grasps, nip29, supported_extensions, live_mentions, send_later)
+
+    /** Whether the relay lists [extension] in [supported_extensions]. */
+    fun supportsExtension(extension: String): Boolean = supported_extensions?.contains(extension) == true
+
     /**
      * Serializes this document to JSON for serving at the relay's root over the
      * NIP-11 [CONTENT_TYPE]. Null fields are omitted.

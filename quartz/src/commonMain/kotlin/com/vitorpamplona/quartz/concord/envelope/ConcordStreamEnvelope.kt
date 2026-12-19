@@ -124,12 +124,27 @@ object ConcordStreamEnvelope {
         ephemeral: Boolean = false,
         createdAt: Long = TimeUtils.now(),
         outerTags: Array<Array<String>> = EMPTY_TAGS,
+    ): Event = wrapSealWithP(seal, signerKey, readConversationKey, KeyPair().pubKey.toHexKey(), ephemeral, createdAt, outerTags)
+
+    /**
+     * [wrapSeal] with the wrap's `p` given: [ownerP], the public key of whoever may later delete this
+     * giftwrap by `p` (NIP-59). A client holding the author's secret passes the derived
+     * [ConcordWrapOwner.key] (CORD-01 "Deletions"), so any of the author's clients can delete it
+     * without saving anything; anyone else passes a fresh key.
+     */
+    fun wrapSealWithP(
+        seal: Event,
+        signerKey: GroupKey,
+        readConversationKey: ByteArray,
+        ownerP: HexKey,
+        ephemeral: Boolean = false,
+        createdAt: Long = TimeUtils.now(),
+        outerTags: Array<Array<String>> = EMPTY_TAGS,
     ): Event {
         val streamSigner = NostrSignerSync(KeyPair(privKey = signerKey.secretKey))
         val content = encryptChecked(seal.toJson(), readConversationKey)
-        val ephemeralP = KeyPair().pubKey.toHexKey()
         val kind = if (ephemeral) KIND_WRAP_EPHEMERAL else KIND_WRAP
-        return streamSigner.signNormal(createdAt, kind, arrayOf(arrayOf("p", ephemeralP)) + outerTags, content)
+        return streamSigner.signNormal(createdAt, kind, arrayOf(arrayOf("p", ownerP)) + outerTags, content)
     }
 
     /**
@@ -158,6 +173,27 @@ object ConcordStreamEnvelope {
         createdAt: Long = TimeUtils.now(),
         outerTags: Array<Array<String>> = EMPTY_TAGS,
     ): Event = wrapSeal(seal(rumor, stream, authorSigner, encrypted), stream, ephemeral, createdAt, outerTags)
+
+    /**
+     * [wrap] for an author whose secret is held ([authorSecretKey], null for a remote or external
+     * signer): the wrap's `p` is then the author's derived wrap-owner key for this rumor at this
+     * stream (CORD-01 "Deletions", CORD-02 A.6 `concord/wrap-owner`), so any of the author's
+     * clients can delete the giftwrap by `p` later ([ConcordWrapOwner]). Without the secret it is a
+     * fresh key, as [wrap] writes it.
+     */
+    suspend fun wrapOwned(
+        rumor: Event,
+        stream: GroupKey,
+        authorSigner: NostrSigner,
+        authorSecretKey: ByteArray?,
+        encrypted: Boolean,
+        ephemeral: Boolean = false,
+        createdAt: Long = TimeUtils.now(),
+        outerTags: Array<Array<String>> = EMPTY_TAGS,
+    ): Event {
+        val p = ConcordWrapOwner.ownerP(authorSecretKey, stream.publicKey, rumor.id)
+        return wrapSealWithP(seal(rumor, stream, authorSigner, encrypted), stream, stream.conversationKey, p, ephemeral, createdAt, outerTags)
+    }
 
     /**
      * Convenience for the Control Plane: seals under [keys]' read key (an encrypted

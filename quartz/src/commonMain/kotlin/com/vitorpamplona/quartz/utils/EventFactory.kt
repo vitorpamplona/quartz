@@ -69,6 +69,7 @@ import com.vitorpamplona.quartz.buzz.moderation.ProductFeedbackEvent
 import com.vitorpamplona.quartz.buzz.mpProjects.ProjectEvent
 import com.vitorpamplona.quartz.buzz.notifications.MemberAddedNotificationEvent
 import com.vitorpamplona.quartz.buzz.notifications.MemberRemovedNotificationEvent
+import com.vitorpamplona.quartz.buzz.oaAgentRoleGrants.AgentRoleGrantEvent
 import com.vitorpamplona.quartz.buzz.pairing.PairingEvent
 import com.vitorpamplona.quartz.buzz.plPushLease.PushLeaseEvent
 import com.vitorpamplona.quartz.buzz.pmPinnedMessages.ChannelPinsEvent
@@ -79,6 +80,9 @@ import com.vitorpamplona.quartz.buzz.presence.TypingIndicatorEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminAddMemberEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminChangeRoleEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminRemoveMemberEvent
+import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminSetGrantEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendStatusEvent
 import com.vitorpamplona.quartz.buzz.stream.CanvasEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageBookmarkedEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageDiffEvent
@@ -110,6 +114,7 @@ import com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPageEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordTimerNoticeEvent
 import com.vitorpamplona.quartz.concord.cord04Roles.control.ControlEditionEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.ConcordInviteListEvent
@@ -661,6 +666,10 @@ class EventFactory {
                     ConcordTimerNoticeEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
+                ConcordSealPageEvent.KIND -> {
+                    ConcordSealPageEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 AdvertisedRelayListEvent.KIND -> {
                     AdvertisedRelayListEvent(id, pubKey, createdAt, tags, content, sig)
                 }
@@ -743,6 +752,14 @@ class EventFactory {
 
                 EventReminderEvent.KIND -> {
                     EventReminderEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ScheduledSendEvent.KIND -> {
+                    ScheduledSendEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ScheduledSendStatusEvent.KIND -> {
+                    ScheduledSendStatusEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
                 ForumCommentEvent.KIND -> {
@@ -887,6 +904,14 @@ class EventFactory {
 
                 RelayAdminRemoveMemberEvent.KIND -> {
                     RelayAdminRemoveMemberEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                RelayAdminSetGrantEvent.KIND -> {
+                    RelayAdminSetGrantEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AgentRoleGrantEvent.KIND -> {
+                    AgentRoleGrantEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
                 CanvasEvent.KIND -> {

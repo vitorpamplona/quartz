@@ -89,7 +89,8 @@ conflicts below).
 | `teamCatalog` | NIP-AP team catalog (shared projection with embedded members) | 30178 |
 | `erReminders` / `plPushLease` / `dvDmVisibility` / `wpWorkspaceProfile` | NIP-ER/PL/DV/WP | 30300 / 30350 / 30622 / 9033 |
 | `iaIdentityArchival` / `cwChannelWindow` | NIP-IA / NIP-CW | 9035/9036/8002/8003/13535 / 39005/39006/39007 |
-| `relayAdmin` / `moderation` | admin + moderation | 9030-9032 / 9040-9044, 42000 |
+| `relayAdmin` / `moderation` | admin (members, roles, grants) + moderation | 9030-9032, 9034 / 9040-9044, 42000 |
+| `oaAgentRoleGrants` / `audience` | NIP-OA Delegation, attention | 30181 / `audience` tag (no kind) |
 | `stream` / `stream.sidecars` | stream messaging | 40002-40008, 40099, 40100 / 40901, 40902 |
 | `dm` / `jobs` | DMs / agent jobs | 41001, 41010-41012 / 43001-43006 |
 | `workflow` / `forum` / `notifications` | workflow + social | 30620, 46001-46031 / 45001-45003 / 44100, 44101 |
@@ -98,6 +99,8 @@ conflicts below).
 | `pmPinnedMessages` | NIP-PM pinned messages: member pin/unpin commands, relay-signed list read by `#h` | 40010, 40011 / 30623 |
 | `presence` / `huddles` / `pairing` / `audit` / `media` | presence + misc | 20001, 20002 / 24810, 48100-48106 (48104 = relay-synthesized liveness) / 24134 / 48001 / 49001 |
 | `rsReadState` | NIP-RS | (helpers on `AppSpecificDataEvent`, kind 30078) |
+| `slSendLater` | NIP-SL send later: author's instruction, relay-signed status, NIP-11 `send_later` descriptor | 30360 / 30361 |
+| `lmLiveMentions` | NIP-LM live mentions: the NIP-11 `live_mentions` descriptor and the `#t: ["buzz:mentions"]` marked filter | (no kind) |
 
 Not modelled on purpose: **NIP-PMA `kind:30179`** (private managed agent) is only reserved upstream
 — its spec says relays MUST reject it for now — and **NIP-FI** federated identity is an HTTP-upgrade
@@ -105,8 +108,31 @@ header, not an event.
 
 ### Upstream sync
 
-Last reconciled against `block/buzz` `4ef23609b` (2026-09-29); the previous full sync was
-`03fe19d6` (2026-07-21). Behaviour picked up in that pass, beyond the new kinds above:
+Last reconciled against `block/buzz` `5414efb66` (2026-12-11), checked against a running relay
+by Amethyst's `cli/tests/buzz/buzz-relay-interop.sh`. Picked up in that pass (Amethyst's
+`commons/plans/2026-12-13-buzz-upstream-resync.md` has the survey):
+
+- **Writer role** (`BUZZ_ROLE_WRITER`, 39002 `p[3]`, `GroupMembersEvent.buzzWriters()`): posts and
+  reads, but cannot add people or pin, and is never granted on join.
+- **Admin-only adds** (`nip29RelayGroups/tags/BuzzAdminAddsTag`, NIP-11 `buzz-admin-adds`): a 9007
+  or 9002 carries `["admin_adds","true"|"false"]`; the relay-signed 39000 carries a bare
+  `["admin_adds"]` with `restricted` and `closed`. Then only owners and admins add people (9000),
+  and nobody joins (9021) by themselves. Only stream, forum and group channels take it.
+- **Groups** (`BuzzChannelTypeTag.GROUP`, NIP-11 `buzz-groups`): channel type `group`, a list of
+  people with unique names. Always admin-only adds, no posts, no writer role, no agents; read only
+  by id or with `#t:["group"]`. `group` is a reserved label.
+- **DMs**: `["history","agents"]` (`DmHistoryTag.AGENTS`, NIP-11 `buzz-dm-agents`) adds an agent
+  in place without forking the DM; anyone in a DM can remove an agent from it.
+- **Edits (40003)** need exactly one `e` tag.
+- **Archived identities (13535)**: a `p` tag's third value is now the replacement identity
+  (`ArchivedIdentitiesListEvent.replacements()`), no longer a relay hint.
+- **Unlisted channels** (`nip29RelayGroups/tags/BuzzUnlistedTag`, NIP-11 `buzz-unlisted-channels`):
+  `["unlisted","true"|"false"]` on 9007/9002, a bare `["unlisted"]` on the 39000.
+- **NIP-SL send later** (`slSendLater`) and **NIP-LM live mentions** (`lmLiveMentions`), both read
+  from NIP-11 (`Nip11RelayInformation.supported_extensions`, `send_later`, `live_mentions`).
+
+The pass before that was against `4ef23609b` (2026-09-29); the full sync before it,
+`03fe19d6` (2026-07-21). Behaviour picked up in the `4ef23609b` pass, beyond the new kinds above:
 
 - **Read gates.** Personas (30175) and the team catalog (30178) are author-only unless the event
   carries exactly `["shared","true"]` (`apPersonas/tags/SharedTag`); a malformed `shared` tag is
