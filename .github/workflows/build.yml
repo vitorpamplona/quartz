@@ -160,6 +160,30 @@ jobs:
           name: Quartz JVM Test Reports
           path: quartz/build/reports/tests
 
+      # BitcoindRegtestTest skips itself in the full suite above (no node). Here it runs against a real
+      # Bitcoin Core on regtest: the NIP-BC wallet's transactions must relay, mine and reach a
+      # wallet that spends them. The test classes are already built, so this takes about a minute.
+      # It runs after the suite's report because a `--tests` run replaces jvmTest's results.
+      - name: Cache Bitcoin Core
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/quartz-bitcoind
+          key: bitcoind-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/bitcoind-regtest/run.sh') }}
+
+      - name: Test against Bitcoin Core on regtest
+        id: regtest
+        run: tools/bitcoind-regtest/run.sh
+
+      - name: Regtest Report
+        uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
+        if: always() && steps.regtest.conclusion != 'skipped'
+        with:
+          check_name: Regtest Report
+          report_paths: 'quartz/build/test-results/jvmTest/TEST-*.xml'
+          annotate_only: true
+          detailed_summary: true
+          fail_on_failure: true
+
   # Runs the whole suite on a Linux Native frontend, which also catches a commonMain or
   # commonTest source reaching for a JVM-only API on a target that, unlike Apple, has no
   # Foundation to fall back on. Before this job existed in Amethyst nothing ran linuxX64:
