@@ -17,7 +17,7 @@ checks signatures, not that a card's signer is someone's provider.
 | Kind | Class | `d` tag = subject | Content |
 |---|---|---|---|
 | 10040 | `list/TrustProviderListEvent` | none (`FIXED_D_TAG = ""`) | NIP-44 private provider entries (optional) |
-| 30382 | `users/UserAssertionEvent` | a pubkey (64 lowercase hex) | NIP-44 private tags (petname, summary, emoji) |
+| 30382 | `users/UserAssertionEvent` | a pubkey (64 lowercase hex) | NIP-44 private tags (petname, summary, emoji, not_spam) |
 | 30383 | `events/EventAssertionEvent` | an event id | `""` |
 | 30384 | `addressables/AddressableAssertionEvent` | a coordinate `kind:pubkey:d` | `""` |
 | 30385 | `externalIds/ExternalIdAssertionEvent` | a NIP-73 id (`isbn:…`) | `""` |
@@ -68,6 +68,11 @@ The same kind has two uses, told apart by AUTHOR: a provider's public metric car
 points at), and a user's own contact cards, whose petname, summary and their emoji always live
 in the NIP-44 content (`UserAssertionEvent.build` / `updatePetNameAndSummary` strip public
 copies).
+
+A contact card can also carry the private tag `["not_spam", "true"]` (`NotSpamTag`, a Quartz
+extension, not in NIP-85): the account cleared this user, so automatic spam filters should skip
+them. Set or clear it with `UserAssertionEvent.updateNotSpam`, and read it with `isNotSpam()` on the
+decrypted private tags only; a public copy means nothing.
 
 ## What a pointer names
 
