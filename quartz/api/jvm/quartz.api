@@ -48526,6 +48526,7 @@ public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/TagArra
 	public static final fun firstCreatedAt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun followers (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun hops (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun notSpam (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun petName (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun postCount (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun rank (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -48550,6 +48551,7 @@ public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/TagArra
 	public static final fun firstCreatedAt ([[Ljava/lang/String;)Ljava/lang/Long;
 	public static final fun followerCount ([[Ljava/lang/String;)Ljava/lang/Integer;
 	public static final fun hops ([[Ljava/lang/String;)Ljava/lang/Integer;
+	public static final fun isNotSpam ([[Ljava/lang/String;)Z
 	public static final fun petName ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun postCount ([[Ljava/lang/String;)Ljava/lang/Integer;
 	public static final fun rank ([[Ljava/lang/String;)Ljava/lang/Integer;
@@ -48608,6 +48610,8 @@ public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAss
 	public final fun createAddress (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 	public final fun createAddressTag (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;
 	public final fun isSubjectPubKey (Ljava/lang/String;)Z
+	public final fun updateNotSpam (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun updateNotSpam$default (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent$Companion;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun updatePetNameAndSummary (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun updatePetNameAndSummary$default (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent$Companion;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
@@ -48837,6 +48841,17 @@ public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/Ho
 public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/HopsTag$Companion {
 	public final fun assemble (I)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/Integer;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/NotSpamTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/NotSpamTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/NotSpamTag$Companion {
+	public final fun assemble ()[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/Boolean;
 }
 
 public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/PetNameTag {

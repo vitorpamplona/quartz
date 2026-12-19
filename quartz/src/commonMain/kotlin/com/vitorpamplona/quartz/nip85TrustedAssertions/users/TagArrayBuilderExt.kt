@@ -26,6 +26,7 @@ import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.ActiveHoursSta
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.FirstCreatedAtTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.FollowerCountTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.HopsTag
+import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.NotSpamTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.PetNameTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.PostCountTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.RankTag
@@ -81,3 +82,6 @@ fun TagArrayBuilder<UserAssertionEvent>.activeHoursEnd(hour: Int) = addUnique(Ac
 fun TagArrayBuilder<UserAssertionEvent>.petName(name: String) = addUnique(PetNameTag.assemble(name))
 
 fun TagArrayBuilder<UserAssertionEvent>.summary(summary: String) = addUnique(SummaryTag.assemble(summary))
+
+/** Marks the user as cleared of spam. Use it in the private initializer only: see [NotSpamTag]. */
+fun TagArrayBuilder<UserAssertionEvent>.notSpam() = addUnique(NotSpamTag.assemble())

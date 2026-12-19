@@ -29,6 +29,7 @@ import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.ActiveHoursSta
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.FirstCreatedAtTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.FollowerCountTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.HopsTag
+import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.NotSpamTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.PetNameTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.PostCountTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.RankTag
@@ -93,3 +94,6 @@ fun TagArray.activeHoursEnd() = fastFirstNotNullOfOrNull(ActiveHoursEndTag::pars
 fun TagArray.petName() = fastFirstNotNullOfOrNull(PetNameTag::parse)
 
 fun TagArray.summary() = fastFirstNotNullOfOrNull(SummaryTag::parse)
+
+/** Whether the account cleared this user of spam: see [NotSpamTag]. Read it on decrypted private tags. */
+fun TagArray.isNotSpam() = fastFirstNotNullOfOrNull(NotSpamTag::parse) == true

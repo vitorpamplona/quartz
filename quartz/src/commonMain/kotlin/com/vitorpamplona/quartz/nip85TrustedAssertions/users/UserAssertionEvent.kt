@@ -38,6 +38,7 @@ import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip51Lists.PrivateTagArrayEvent
 import com.vitorpamplona.quartz.nip51Lists.encryption.PrivateTagsInContent
 import com.vitorpamplona.quartz.nip51Lists.remove
+import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.NotSpamTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.PetNameTag
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.tags.SummaryTag
 import com.vitorpamplona.quartz.utils.Hex
@@ -230,6 +231,35 @@ class UserAssertionEvent(
                 kind = KIND,
                 tags = newPublicTags,
                 content = PrivateTagsInContent.encryptNip44(newPrivateTags, signer),
+            )
+        }
+
+        /**
+         * Unsigned template that sets or clears the [NotSpamTag] mark on an existing card, keeping
+         * every other public and private tag. The mark always lives in the NIP-44 encrypted content.
+         * [signer] only decrypts/encrypts here; the caller signs the template.
+         */
+        suspend fun updateNotSpam(
+            earlierVersion: UserAssertionEvent,
+            notSpam: Boolean,
+            signer: NostrSigner,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): EventTemplate<UserAssertionEvent> {
+            val privateTags =
+                earlierVersion.privateTags(signer)
+                    ?: throw SignerExceptions.UnauthorizedDecryptionException()
+
+            val others = privateTags.remove(arrayOf(NotSpamTag.TAG_NAME))
+
+            return EventTemplate(
+                createdAt = createdAt,
+                kind = KIND,
+                tags = earlierVersion.tags.remove(arrayOf(NotSpamTag.TAG_NAME)),
+                content =
+                    PrivateTagsInContent.encryptNip44(
+                        if (notSpam) others.plusElement(NotSpamTag.assemble()) else others,
+                        signer,
+                    ),
             )
         }
     }
