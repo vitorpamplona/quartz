@@ -85,12 +85,13 @@ data class ConcordChannel(
         history: List<ConcordHistoryPlane> = this.history,
     ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category)
 
+    /** The constructor this data class had before [history] and [category]; its defaults keep the old default-argument bridge. */
     @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         channelIdHex: String,
         definition: ChannelEntity,
-        position: String?,
-        armadaOrder: Long?,
+        position: String? = null,
+        armadaOrder: Long? = null,
     ) : this(channelIdHex, definition, position, armadaOrder, emptyList(), null)
 
     @Deprecated("Use copy with history. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
@@ -159,12 +160,12 @@ data class ConcordCommunityState(
         roles: Map<String, RoleEntity>,
         authority: AuthorityResolver,
         dissolved: Boolean,
-        inviteRegistries: Map<HexKey, List<HexKey>>,
-        sealedChannels: Map<HexKey, SealedChannelMeta>,
-        openedChannels: Map<HexKey, OpenedChannelSeal>,
-        overwrites: List<ChannelOverwrite>,
-        syncs: Map<HexKey, HexKey>,
-        writers: Map<HexKey, ConcordWritersLedger>,
+        inviteRegistries: Map<HexKey, List<HexKey>> = emptyMap(),
+        sealedChannels: Map<HexKey, SealedChannelMeta> = emptyMap(),
+        openedChannels: Map<HexKey, OpenedChannelSeal> = emptyMap(),
+        overwrites: List<ChannelOverwrite> = emptyList(),
+        syncs: Map<HexKey, HexKey> = emptyMap(),
+        writers: Map<HexKey, ConcordWritersLedger> = emptyMap(),
     ) : this(ownerPubKey, metadata, channels, roles, authority, dissolved, inviteRegistries, sealedChannels, openedChannels, overwrites, syncs, writers, emptyMap())
 
     /** The `copy` this data class had before [categories], kept so a caller compiled against it still links. */
