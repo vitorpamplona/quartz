@@ -23749,6 +23749,32 @@ public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OptionalAu
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
 }
 
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerDmPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerOnlyPolicy {
+	public fun <init> (Ljava/lang/String;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+}
+
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerInboxPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public final fun getAcceptDeletion ()Lkotlin/jvm/functions/Function1;
+	public final fun getOwner ()Ljava/lang/String;
+	public final fun isTrusted ()Lkotlin/jvm/functions/Function1;
+	protected fun sender (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/String;
+}
+
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerOnlyPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public fun <init> (Ljava/lang/String;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public final fun getOwner ()Ljava/lang/String;
+	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
+	protected final fun ownerRequired ()Ljava/lang/String;
+	protected final fun ownerSignedIn ()Z
+}
+
 public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy {
 	public fun <init> ()V
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/AuthCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
@@ -27289,6 +27315,8 @@ public final class com/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun buildAddressOnly (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun buildAddressOnly$default (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildForReceivedGiftWraps (Ljava/util/Collection;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildForReceivedGiftWraps$default (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$Companion;Ljava/util/Collection;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun buildForVersionOnly (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun buildForVersionOnly$default (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
@@ -41736,11 +41764,19 @@ public abstract interface class com/vitorpamplona/quartz/nip59Giftwrap/HasInnerE
 }
 
 public final class com/vitorpamplona/quartz/nip59Giftwrap/HostStub {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;IJ)V
+	public static final field Companion Lcom/vitorpamplona/quartz/nip59Giftwrap/HostStub$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;IJ)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;IJLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;IJLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getCreatedAt ()J
 	public final fun getId ()Ljava/lang/String;
 	public final fun getKind ()I
+	public final fun getOwner ()Ljava/lang/String;
 	public final fun getPubKey ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip59Giftwrap/HostStub$Companion {
+	public final fun of (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip59Giftwrap/HostStub;
 }
 
 public final class com/vitorpamplona/quartz/nip59Giftwrap/rumors/Rumor : com/vitorpamplona/quartz/nip01Core/core/OptimizedSerializable {

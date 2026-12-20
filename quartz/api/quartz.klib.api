@@ -25757,6 +25757,7 @@ final class com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent : com.v
 
         final fun build(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent> // com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent.Companion.build|build(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.core.Event>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent>,kotlin.Unit>){}[0]
         final fun buildAddressOnly(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent> // com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent.Companion.buildAddressOnly|buildAddressOnly(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.core.Event>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent>,kotlin.Unit>){}[0]
+        final fun buildForReceivedGiftWraps(kotlin.collections/Collection<kotlin/String>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent> // com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent.Companion.buildForReceivedGiftWraps|buildForReceivedGiftWraps(kotlin.collections.Collection<kotlin.String>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent>,kotlin.Unit>){}[0]
         final fun buildForVersionOnly(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event>, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent> // com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent.Companion.buildForVersionOnly|buildForVersionOnly(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.core.Event>;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent>,kotlin.Unit>){}[0]
     }
 }
@@ -37485,6 +37486,7 @@ final class com.vitorpamplona.quartz.nip59Giftwrap.wraps/EphemeralGiftWrapEvent 
 
 final class com.vitorpamplona.quartz.nip59Giftwrap/HostStub { // com.vitorpamplona.quartz.nip59Giftwrap/HostStub|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Int, kotlin/Long) // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.<init>|<init>(kotlin.String;kotlin.String;kotlin.Int;kotlin.Long){}[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Int, kotlin/Long, kotlin/String = ...) // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.<init>|<init>(kotlin.String;kotlin.String;kotlin.Int;kotlin.Long;kotlin.String){}[0]
 
     final val createdAt // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.createdAt|{}createdAt[0]
         final fun <get-createdAt>(): kotlin/Long // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.createdAt.<get-createdAt>|<get-createdAt>(){}[0]
@@ -37492,8 +37494,14 @@ final class com.vitorpamplona.quartz.nip59Giftwrap/HostStub { // com.vitorpamplo
         final fun <get-id>(): kotlin/String // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.id.<get-id>|<get-id>(){}[0]
     final val kind // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.kind|{}kind[0]
         final fun <get-kind>(): kotlin/Int // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.kind.<get-kind>|<get-kind>(){}[0]
+    final val owner // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.owner|{}owner[0]
+        final fun <get-owner>(): kotlin/String // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.owner.<get-owner>|<get-owner>(){}[0]
     final val pubKey // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.pubKey|{}pubKey[0]
         final fun <get-pubKey>(): kotlin/String // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.pubKey.<get-pubKey>|<get-pubKey>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.Companion|null[0]
+        final fun of(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip59Giftwrap/HostStub // com.vitorpamplona.quartz.nip59Giftwrap/HostStub.Companion.of|of(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    }
 }
 
 final class com.vitorpamplona.quartz.nip5aStaticWebsites.observer/ObserverEdition { // com.vitorpamplona.quartz.nip5aStaticWebsites.observer/ObserverEdition|null[0]
@@ -54134,6 +54142,40 @@ open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuth
     open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
     open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
     open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OptionalAuthPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+}
+
+open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerDmPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerDmPolicy|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerDmPolicy.<init>|<init>(kotlin.String){}[0]
+
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerDmPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+}
+
+open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy|null[0]
+    constructor <init>(kotlin/String, kotlin/Function1<kotlin/String, kotlin/Boolean>, kotlin/Function1<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent, kotlin/Boolean> = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.<init>|<init>(kotlin.String;kotlin.Function1<kotlin.String,kotlin.Boolean>;kotlin.Function1<com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent,kotlin.Boolean>){}[0]
+
+    final val acceptDeletion // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.acceptDeletion|{}acceptDeletion[0]
+        final fun <get-acceptDeletion>(): kotlin/Function1<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent, kotlin/Boolean> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.acceptDeletion.<get-acceptDeletion>|<get-acceptDeletion>(){}[0]
+    final val isTrusted // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.isTrusted|{}isTrusted[0]
+        final fun <get-isTrusted>(): kotlin/Function1<kotlin/String, kotlin/Boolean> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.isTrusted.<get-isTrusted>|<get-isTrusted>(){}[0]
+    final val owner // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.owner|{}owner[0]
+        final fun <get-owner>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.owner.<get-owner>|<get-owner>(){}[0]
+
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    open fun sender(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.sender|sender(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+}
+
+open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy.<init>|<init>(kotlin.String){}[0]
+
+    final val owner // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy.owner|{}owner[0]
+        final fun <get-owner>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy.owner.<get-owner>|<get-owner>(){}[0]
+
+    final fun ownerRequired(): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy.ownerRequired|ownerRequired(){}[0]
+    final fun ownerSignedIn(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy.ownerSignedIn|ownerSignedIn(){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/CountCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
+    open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd){}[0]
+    open fun onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend/RequestContext, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerOnlyPolicy.onConnect|onConnect(com.vitorpamplona.quartz.nip01Core.relay.server.backend.RequestContext;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message,kotlin.Unit>){}[0]
 }
 
 open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy|null[0]
