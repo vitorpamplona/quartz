@@ -20,7 +20,9 @@
  */
 package com.vitorpamplona.quartz.nip59Giftwrap
 
+import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.store.owner
 
 /**
  * A lightweight reference to the envelope event a rumor was extracted from — kept by the caller's
@@ -31,10 +33,22 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
  * NIP-59). The history pager cursors page gift wraps by that outer time, so the prune path uses it
  * to realign the per-relay download window when a wrapped message is pruned (the chatroom only keeps
  * the inner rumor, whose `created_at` is the real message time, not the wrap time).
+ *
+ * [owner] is the envelope's [Event.owner]: for a gift wrap its recipient, whose kind 5 is the only
+ * one that may delete it ([pubKey] is a throwaway key); for a seal, its author.
  */
 class HostStub(
     val id: HexKey,
     val pubKey: HexKey,
     val kind: Int,
     val createdAt: Long,
-)
+    val owner: HexKey = pubKey,
+) {
+    @Deprecated("Pass the envelope's owner(), or use HostStub.of.", level = DeprecationLevel.HIDDEN)
+    constructor(id: HexKey, pubKey: HexKey, kind: Int, createdAt: Long) : this(id, pubKey, kind, createdAt, pubKey)
+
+    companion object {
+        /** The stub of [envelope]. */
+        fun of(envelope: Event) = HostStub(envelope.id, envelope.pubKey, envelope.kind, envelope.createdAt, envelope.owner())
+    }
+}

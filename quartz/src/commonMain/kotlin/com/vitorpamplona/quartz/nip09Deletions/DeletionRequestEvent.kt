@@ -43,6 +43,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip01Core.tags.people.pTag
 import com.vitorpamplona.quartz.nip01Core.tags.people.pTagIds
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip59Giftwrap.wraps.GiftWrapEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
 
 @Immutable
@@ -123,6 +124,22 @@ class DeletionRequestEvent(
             pTagIds(deleteEvents.mapTo(HashSet()) { it.pubKey })
             kinds(deleteEvents.mapTo(HashSet()) { it.kind })
 
+            initializer()
+        }
+
+        /**
+         * The recipient's deletion of gift wraps addressed to them (NIP-59), by the wraps' ids
+         * alone. The stores accept it from the recipient (`Event.owner()`). It names only the
+         * wraps: never the seal or rumor ids inside, which would tie the public kind 5 to the
+         * private message, and no `p` tags, which would only name the throwaway keys.
+         */
+        fun buildForReceivedGiftWraps(
+            wrapIds: Collection<HexKey>,
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<DeletionRequestEvent>.() -> Unit = {},
+        ) = eventTemplate(KIND, "", createdAt) {
+            wrapIds.forEach { eTag(ETag(it)) }
+            kinds(setOf(GiftWrapEvent.KIND))
             initializer()
         }
 
