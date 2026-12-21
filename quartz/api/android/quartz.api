@@ -23755,11 +23755,10 @@ public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerDmPol
 }
 
 public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerInboxPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
-	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
 	public final fun getAcceptDeletion ()Lkotlin/jvm/functions/Function1;
-	public final fun getOnPending ()Lkotlin/jvm/functions/Function1;
 	public final fun getOwner ()Ljava/lang/String;
 	public final fun getPayments ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;
 	public final fun isTrusted ()Lkotlin/jvm/functions/Function1;
@@ -23836,13 +23835,6 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/Paym
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Paid : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Paid;
-	public fun equals (Ljava/lang/Object;)Z
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Pending : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
-	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Pending;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

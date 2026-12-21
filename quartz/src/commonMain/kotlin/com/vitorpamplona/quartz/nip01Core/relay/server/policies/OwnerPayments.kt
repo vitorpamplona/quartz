@@ -62,14 +62,11 @@ sealed interface PaymentVerdict {
     /** A payment kind whose proof doesn't check out here: judge it by its sender instead. */
     data object Unproven : PaymentVerdict
 
-    /** Proven paid to the owner. */
+    /** Paid to the owner: proven, or for an on-chain zap, claimed (clients verify those). */
     data object Paid : PaymentVerdict
 
     /** A payment already counted, in another event. */
     data object Duplicate : PaymentVerdict
-
-    /** Needs a lookup that can't run inside a policy (an on-chain transaction): verify it later. */
-    data object Pending : PaymentVerdict
 }
 
 /**
@@ -84,8 +81,10 @@ sealed interface PaymentVerdict {
  *  - **NIP-61 nutzap (9321)**: from one of the owner's mints, every proof locked to the owner's
  *    P2PK key and carrying a NUT-12 DLEQ that checks against that mint's keys. That proves the
  *    mint signed them, not that they are unspent. Counted once per proof secret.
- *  - **NIP-BC on-chain zap (8333)**: [PaymentVerdict.Pending]; the chain lookup is the caller's.
- *    Counted once per transaction.
+ *  - **NIP-BC on-chain zap (8333)**: taken as it comes, once per transaction. Proving it needs a
+ *    chain lookup, which is the reading client's job (NIP-BC asks clients to verify before they
+ *    count one), not the relay's: a relay that looked up every claimed txid would query a chain
+ *    backend for anyone who asks.
  *
  * The counted-once sets are in memory, bounded by [maxRemembered]; after a restart the caller
  * replays what it stored through [remember].
@@ -110,7 +109,7 @@ class OwnerPayments(
             else -> PaymentVerdict.NotAPayment
         }
 
-    /** Counts a stored payment (on restart, or once a [PaymentVerdict.Pending] one is verified). */
+    /** Counts a payment already stored (on restart). */
     fun remember(event: Event) {
         val ids = paymentIds(event) ?: return
         lock.withLock { ids.forEach { addLocked(it) } }
@@ -170,18 +169,15 @@ class OwnerPayments(
     private fun checkOnchain(event: OnchainZapEvent): PaymentVerdict {
         if (event.recipient() != owner) return PaymentVerdict.NotAPayment
         val txid = event.txid() ?: return PaymentVerdict.Unproven
-        return claim(listOf(ONCHAIN + txid.lowercase()), pending = true)
+        return claim(listOf(ONCHAIN + txid.lowercase()))
     }
 
     /** Records [ids] unless one is already counted. */
-    private fun claim(
-        ids: List<String>,
-        pending: Boolean = false,
-    ): PaymentVerdict =
+    private fun claim(ids: List<String>): PaymentVerdict =
         lock.withLock {
             if (ids.any { it in seen }) return PaymentVerdict.Duplicate
             ids.forEach { addLocked(it) }
-            if (pending) PaymentVerdict.Pending else PaymentVerdict.Paid
+            PaymentVerdict.Paid
         }
 
     private fun addLocked(id: String) {

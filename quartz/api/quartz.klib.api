@@ -4025,12 +4025,6 @@ sealed interface com.vitorpamplona.quartz.nip01Core.relay.server.policies/Paymen
         final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Paid.toString|toString(){}[0]
     }
 
-    final object Pending : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Pending|null[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Pending.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Pending.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Pending.toString|toString(){}[0]
-    }
-
     final object Unproven : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Unproven|null[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Unproven.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Unproven.hashCode|hashCode(){}[0]
@@ -54263,14 +54257,12 @@ open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerDmPolic
 }
 
 open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy|null[0]
-    constructor <init>(kotlin/String, kotlin/Function1<kotlin/String, kotlin/Boolean>, kotlin/Function1<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent, kotlin/Boolean> = ..., com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments? = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Unit> = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.<init>|<init>(kotlin.String;kotlin.Function1<kotlin.String,kotlin.Boolean>;kotlin.Function1<com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent,kotlin.Boolean>;com.vitorpamplona.quartz.nip01Core.relay.server.policies.OwnerPayments?;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Unit>){}[0]
+    constructor <init>(kotlin/String, kotlin/Function1<kotlin/String, kotlin/Boolean>, kotlin/Function1<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent, kotlin/Boolean> = ..., com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments? = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.<init>|<init>(kotlin.String;kotlin.Function1<kotlin.String,kotlin.Boolean>;kotlin.Function1<com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent,kotlin.Boolean>;com.vitorpamplona.quartz.nip01Core.relay.server.policies.OwnerPayments?){}[0]
 
     final val acceptDeletion // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.acceptDeletion|{}acceptDeletion[0]
         final fun <get-acceptDeletion>(): kotlin/Function1<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent, kotlin/Boolean> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.acceptDeletion.<get-acceptDeletion>|<get-acceptDeletion>(){}[0]
     final val isTrusted // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.isTrusted|{}isTrusted[0]
         final fun <get-isTrusted>(): kotlin/Function1<kotlin/String, kotlin/Boolean> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.isTrusted.<get-isTrusted>|<get-isTrusted>(){}[0]
-    final val onPending // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.onPending|{}onPending[0]
-        final fun <get-onPending>(): kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Unit> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.onPending.<get-onPending>|<get-onPending>(){}[0]
     final val owner // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.owner|{}owner[0]
         final fun <get-owner>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.owner.<get-owner>|<get-owner>(){}[0]
     final val payments // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.payments|{}payments[0]

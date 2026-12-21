@@ -40,6 +40,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class OwnerPaymentsTest {
     // The zap receipt fixtures of ZapReceiptValidatorTest: a 100,000 sat invoice and its request.
@@ -125,12 +126,12 @@ class OwnerPaymentsTest {
         }
 
     @Test
-    fun anOnchainZapWaitsForItsLookupAndCountsOncePerTransaction() =
+    fun anOnchainZapIsTakenUnverifiedOncePerTransaction() =
         runTest {
             val txid = "c".repeat(64)
             val payments = OwnerPayments(owner)
             val zap = stranger.sign(OnchainZapEvent.buildProfileZap(txid, owner, 1_000))
-            assertEquals(PaymentVerdict.Pending, payments.check(zap))
+            assertEquals(PaymentVerdict.Paid, payments.check(zap))
             assertEquals(PaymentVerdict.Duplicate, payments.check(stranger.sign(OnchainZapEvent.buildProfileZap(txid, owner, 1_000, createdAt = zap.createdAt + 1))))
 
             // After a restart, what the relay stored is counted again.
@@ -140,23 +141,19 @@ class OwnerPaymentsTest {
         }
 
     @Test
-    fun theInboxTakesPaymentsFromStrangersAndHoldsOnchainOnes() =
+    fun theInboxTakesPaymentsFromStrangers() =
         runTest {
             val payments = OwnerPayments(owner).apply { settings = OwnerPaymentSettings(zapProviders = setOf(provider)) }
-            val held = mutableListOf<String>()
-            val policy = OwnerInboxPolicy(owner, isTrusted = { false }, payments = payments, onPending = { held += it.id })
+            val policy = OwnerInboxPolicy(owner, isTrusted = { false }, payments = payments)
 
             assertIs<PolicyResult.Accepted<EventCmd>>(policy.accept(EventCmd(receipt())))
             val note = stranger.sign(TextNoteEvent.build("hi") { add(arrayOf("p", owner)) })
             assertIs<PolicyResult.Rejected<EventCmd>>(policy.accept(EventCmd(note)), "an unpaid note from a stranger")
 
             val zap = stranger.sign(OnchainZapEvent.buildProfileZap("c".repeat(64), owner, 1_000))
-            val result = assertIs<PolicyResult.Rejected<EventCmd>>(policy.accept(EventCmd(zap)))
-            assertEquals("restricted: held until its on-chain payment is verified", result.reason)
-            assertEquals(listOf(zap.id), held)
-
-            val trusting = OwnerInboxPolicy(owner, isTrusted = { true }, payments = OwnerPayments(owner), onPending = { held += it.id })
-            assertIs<PolicyResult.Accepted<EventCmd>>(trusting.accept(EventCmd(zap)), "a friend's on-chain zap isn't held")
-            assertEquals(1, held.size)
+            assertIs<PolicyResult.Accepted<EventCmd>>(policy.accept(EventCmd(zap)), "an on-chain zap, as it comes")
+            val again = stranger.sign(OnchainZapEvent.buildProfileZap("c".repeat(64), owner, 1_000, createdAt = zap.createdAt + 1))
+            val result = assertIs<PolicyResult.Rejected<EventCmd>>(policy.accept(EventCmd(again)))
+            assertTrue(result.reason.startsWith("duplicate:"))
         }
 }
