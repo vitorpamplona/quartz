@@ -54296,6 +54296,54 @@ public final class com/vitorpamplona/quartz/nipB7Blossom/TagArrayExtKt {
 	public static final fun blossomVerb ([[Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Companion;
+	public static final field VERB_DELETE Ljava/lang/String;
+	public static final field VERB_GET Ljava/lang/String;
+	public static final field VERB_LIST Ljava/lang/String;
+	public static final field VERB_UPLOAD Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function0;J)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function0;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun verify (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result;
+}
+
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Companion {
+}
+
+public abstract interface class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result {
+}
+
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Malformed : com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Malformed;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Malformed;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Malformed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Missing : com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Missing;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Verified : com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result {
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;
+	public final fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Verified;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Verified;Ljava/lang/String;Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Verified;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;
+	public final fun getPubkey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/nipB7Blossom/tags/BlossomHashTag {
 	public static final field Companion Lcom/vitorpamplona/quartz/nipB7Blossom/tags/BlossomHashTag$Companion;
 	public static final field TAG_NAME Ljava/lang/String;

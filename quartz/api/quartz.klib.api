@@ -48725,6 +48725,60 @@ final class com.vitorpamplona.quartz.nipB1Bolt12Zaps.zap/Bolt12ZapEvent : com.vi
     }
 }
 
+final class com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier { // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier|null[0]
+    constructor <init>(kotlin/String?, kotlin/Function0<kotlin/Long> = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.<init>|<init>(kotlin.String?;kotlin.Function0<kotlin.Long>;kotlin.Long){}[0]
+
+    final fun verify(kotlin/String?, kotlin/String, kotlin/String?): com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.verify|verify(kotlin.String?;kotlin.String;kotlin.String?){}[0]
+
+    sealed interface Result { // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result|null[0]
+        final class Malformed : com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result { // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed|null[0]
+            constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed.<init>|<init>(kotlin.String){}[0]
+
+            final val reason // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed.reason|{}reason[0]
+                final fun <get-reason>(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed.reason.<get-reason>|<get-reason>(){}[0]
+
+            final fun component1(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed.component1|component1(){}[0]
+            final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed.copy|copy(kotlin.String){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Malformed.toString|toString(){}[0]
+        }
+
+        final class Verified : com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result { // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified|null[0]
+            constructor <init>(kotlin/String, com.vitorpamplona.quartz.nipB7Blossom/BlossomAuthorizationEvent) // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nipB7Blossom.BlossomAuthorizationEvent){}[0]
+
+            final val event // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.event|{}event[0]
+                final fun <get-event>(): com.vitorpamplona.quartz.nipB7Blossom/BlossomAuthorizationEvent // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.event.<get-event>|<get-event>(){}[0]
+            final val pubkey // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.pubkey|{}pubkey[0]
+                final fun <get-pubkey>(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.pubkey.<get-pubkey>|<get-pubkey>(){}[0]
+
+            final fun component1(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.component1|component1(){}[0]
+            final fun component2(): com.vitorpamplona.quartz.nipB7Blossom/BlossomAuthorizationEvent // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.component2|component2(){}[0]
+            final fun copy(kotlin/String = ..., com.vitorpamplona.quartz.nipB7Blossom/BlossomAuthorizationEvent = ...): com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.copy|copy(kotlin.String;com.vitorpamplona.quartz.nipB7Blossom.BlossomAuthorizationEvent){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Verified.toString|toString(){}[0]
+        }
+
+        final object Missing : com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result { // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Missing|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Missing.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Missing.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result.Missing.toString|toString(){}[0]
+        }
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Companion|null[0]
+        final const val VERB_DELETE // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Companion.VERB_DELETE|{}VERB_DELETE[0]
+            final fun <get-VERB_DELETE>(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Companion.VERB_DELETE.<get-VERB_DELETE>|<get-VERB_DELETE>(){}[0]
+        final const val VERB_GET // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Companion.VERB_GET|{}VERB_GET[0]
+            final fun <get-VERB_GET>(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Companion.VERB_GET.<get-VERB_GET>|<get-VERB_GET>(){}[0]
+        final const val VERB_LIST // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Companion.VERB_LIST|{}VERB_LIST[0]
+            final fun <get-VERB_LIST>(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Companion.VERB_LIST.<get-VERB_LIST>|<get-VERB_LIST>(){}[0]
+        final const val VERB_UPLOAD // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Companion.VERB_UPLOAD|{}VERB_UPLOAD[0]
+            final fun <get-VERB_UPLOAD>(): kotlin/String // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Companion.VERB_UPLOAD.<get-VERB_UPLOAD>|<get-VERB_UPLOAD>(){}[0]
+    }
+}
+
 final class com.vitorpamplona.quartz.nipB7Blossom.tags/BlossomHashTag { // com.vitorpamplona.quartz.nipB7Blossom.tags/BlossomHashTag|null[0]
     constructor <init>() // com.vitorpamplona.quartz.nipB7Blossom.tags/BlossomHashTag.<init>|<init>(){}[0]
 
