@@ -20,13 +20,22 @@
  */
 package com.vitorpamplona.quartz.nip10Notes.content
 
-// `\s` spelled out: on Kotlin/JS it also matches Unicode spaces, which the JVM's does not.
-val hashtagSearch = Regex("(?:[ \\t\\n\\x0B\\f\\r]|^)#([^ \\t\\n\\x0B\\f\\r!@#\$%^&*()=+./,\\[\\{\\]\\};:'\"?><]+)")
+import com.vitorpamplona.quartz.utils.urldetector.detection.UrlDetector
+
+/** Curly quotes and guillemets: they wrap a hashtag or follow it (`#nostr\u2019s`), and are never part of it. */
+private const val CURLY_QUOTES = "\u00AB\u00BB\u2039\u203A\u2018\u2019\u201A\u201C\u201D\u201E"
+
+/**
+ * A hashtag that opens a word. [findHashtags] also reads the ones behind punctuation, another
+ * hashtag or a link. `\s` is spelled out because on Kotlin/JS it also matches Unicode spaces, which
+ * the JVM's does not.
+ */
+val hashtagSearch = Regex("(?:[ \\t\\n\\x0B\\f\\r]|^)#([^ \\t\\n\\x0B\\f\\r!@#\$%^&*()=+./,\\[\\{\\]\\};:'\"?><$CURLY_QUOTES]+)")
 
 /**
  * Characters that end a hashtag: the punctuation class spelled out in [hashtagSearch], plus ASCII
- * whitespace. Everything else continues the tag — including every non-ASCII character, since the
- * regex's class is ASCII-only, so accented letters, CJK and emoji are all valid tag content.
+ * whitespace. Besides [CURLY_QUOTES], every non-ASCII character continues the tag, so accented
+ * letters, CJK and emoji are all valid tag content.
  */
 private val HASHTAG_TERMINATORS =
     BooleanArray(128).apply {
@@ -35,16 +44,65 @@ private val HASHTAG_TERMINATORS =
         for (c in "!@#\u0024%^&*()=+./,[{]};:'\"?><") this[c.code] = true
     }
 
+/** True while [c] can still be part of a hashtag. */
+private fun isHashtagChar(c: Char): Boolean = if (c.code < 128) !HASHTAG_TERMINATORS[c.code] else c !in CURLY_QUOTES
+
 /**
- * True while [c] can still be part of a hashtag.
- *
- * Non-ASCII always continues the tag: [hashtagSearch]'s excluded set is entirely ASCII and its
- * `\s` is ASCII-only, so nothing above 0x7F was ever excluded.
+ * Punctuation that may stand between a hashtag and what comes before it. `&` is not in it: `&#39;`
+ * is an HTML entity.
  */
-private fun isHashtagChar(c: Char): Boolean = c.code >= 128 || !HASHTAG_TERMINATORS[c.code]
+private fun isHashtagOpener(c: Char): Boolean = c in "([{<>}]),.;:/|!?'\"" || c in CURLY_QUOTES
+
+/**
+ * Where the links of one word end, to tell `nos.lol,#nostr` from `word,#nostr`. A word is searched
+ * once however many `#` it holds, so a long one costs no more than its length.
+ */
+private class LinkEnds(
+    private val content: String,
+) {
+    private var wordEnd = 0
+    private var ends: Set<Int> = emptySet()
+
+    fun contains(index: Int): Boolean {
+        if (index >= wordEnd) readWordAt(index)
+        return index in ends
+    }
+
+    private fun readWordAt(index: Int) {
+        var start = index
+        while (start > wordEnd && !isAsciiRegexSpace(content[start - 1])) start--
+        var end = index
+        while (end < content.length && !isAsciiRegexSpace(content[end])) end++
+        wordEnd = end
+
+        val word = content.substring(start, end)
+        // The detector needs a dot, a scheme's or port's colon, or a path's slash to see a link.
+        ends = if (word.none { it == '.' || it == ':' || it == '/' }) emptySet() else linkEndsIn(word, start)
+    }
+
+    private fun linkEndsIn(
+        word: String,
+        offset: Int,
+    ): Set<Int> {
+        val found = HashSet<Int>()
+        var from = 0
+        UrlDetector(word).detect().forEach { url ->
+            val at = word.indexOf(url.originalUrl, from)
+            if (at >= 0) {
+                from = at + url.originalUrl.length
+                if (url.hasValidTopLevelDomain()) found.add(offset + from)
+            }
+        }
+        return found
+    }
+}
 
 /**
  * Collects the hashtags in [content].
+ *
+ * A hashtag opens a word (`#nostr`), alone or behind punctuation (`(#nostr)`), or follows another
+ * hashtag (`#nostr,#bitcoin`, `#nostr#bitcoin`) or a link (`nos.lol,#nostr`). Glued to anything
+ * else it is not one: `C#sharp`, `word,#nostr`, `&#39;`, or the fragment of a URL.
  *
  * Jumps between `#` occurrences with `indexOf` — an intrinsified char search — and then matches
  * `#<tag>` directly, character by character, rather than anchoring a regex there.
@@ -59,7 +117,7 @@ private fun isHashtagChar(c: Char): Boolean = c.code >= 128 || !HASHTAG_TERMINAT
  * prefix. The Java `Matcher` object is tiny, so Java-heap-driven GC had no reason to reclaim them
  * promptly while each pinned native memory.
  *
- * [hashtagSearch] is kept as the specification the scan is tested against, not used here.
+ * The scan is tested against a regex of the same rule, not used here for that reason.
  */
 fun findHashtags(
     content: String,
@@ -67,23 +125,34 @@ fun findHashtags(
 ): List<String> {
     if (content.isBlank()) return emptyList()
 
+    // Where the last hashtag read ends: the next one may follow it with no space.
+    var lastEnd = 0
+    var links: LinkEnds? = null
+
     var h = content.indexOf('#')
     while (h >= 0) {
-        // `(?:\s|\A)` — the `#` must open the string or follow one ASCII space character.
-        if (h == 0 || isAsciiRegexSpace(content[h - 1])) {
-            var end = h + 1
-            while (end < content.length && isHashtagChar(content[end])) end++
-            // The tag group is `+`, so it needs at least one character.
-            if (end > h + 1) {
+        var end = h + 1
+        while (end < content.length && isHashtagChar(content[end])) end++
+
+        // A hashtag needs at least one character.
+        if (end > h + 1) {
+            var before = h
+            // Stops at the last hashtag, whose own last character can be a `|`.
+            while (before > lastEnd && isHashtagOpener(content[before - 1])) before--
+
+            val opens =
+                before == lastEnd || isAsciiRegexSpace(content[before - 1]) ||
+                    (before < h && (links ?: LinkEnds(content).also { links = it }).contains(before))
+
+            if (opens) {
+                lastEnd = end
                 val tag = content.substring(h + 1, end)
                 // Non-ASCII whitespace (U+00A0 and friends) is valid tag content to the regex but
                 // still blank to Kotlin, and the old code dropped those too.
                 if (tag.isNotBlank()) output.add(tag)
-                h = content.indexOf('#', end)
-                continue
             }
         }
-        h = content.indexOf('#', h + 1)
+        h = content.indexOf('#', end)
     }
     return output.toList()
 }

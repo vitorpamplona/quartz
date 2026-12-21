@@ -17,8 +17,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "QuartzKit",
-            url: "https://github.com/vitorpamplona/quartz/releases/download/v2.36.0/QuartzKit.xcframework.zip",
-            checksum: "17ac3202d04a5f194f4b0e3c8ea7c46efc3c9d4d90d011734dddcc7e02624c73"
+            url: "https://github.com/vitorpamplona/quartz/releases/download/v2.38.0/QuartzKit.xcframework.zip",
+            checksum: "5e12f9bac83140aae401839e702faf6fac7962d1801bfeffa7f74bce82461593"
         ),
     ]
 )

@@ -105,6 +105,10 @@ class NostrSignerWithClientTag(
 
     override suspend fun signPsbt(psbtHex: String): String = inner.signPsbt(psbtHex)
 
+    override fun supportsSilentPayments(): Boolean = inner.supportsSilentPayments()
+
+    override suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray = inner.silentPaymentEcdhShare(scanKey)
+
     override fun hasForegroundSupport(): Boolean = inner.hasForegroundSupport()
 
     /**

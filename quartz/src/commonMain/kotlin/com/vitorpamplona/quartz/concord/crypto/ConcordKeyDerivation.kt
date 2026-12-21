@@ -335,6 +335,24 @@ object ConcordKeyDerivation {
      */
     fun inviteBundleKey(token: ByteArray): ByteArray = hkdf32(token, buildInfo(ConcordLabels.INVITE_KEY, ByteArray(32)))
 
+    /**
+     * The `p` key of an author's own wrap (CORD-01 "Deletions", CORD-02 A.6): `concord/wrap-owner`
+     * over the author's secret key, its id `SHA-256(stream_address ‖ rumor_id)`. Any client of the
+     * author derives it again to delete that giftwrap without saving anything; without the author's
+     * secret it links the wrap to nobody. A client checks it against the wrap's `p` before deleting,
+     * since one that picked a random key put that one there.
+     */
+    fun wrapOwnerKey(
+        authorSecretKey: ByteArray,
+        streamAddress: ByteArray,
+        rumorId: ByteArray,
+    ): GroupKey {
+        val preimage = ByteArray(streamAddress.size + rumorId.size)
+        streamAddress.copyInto(preimage, 0)
+        rumorId.copyInto(preimage, streamAddress.size)
+        return groupKey(ConcordLabels.WRAP_OWNER, authorSecretKey, sha256(preimage))
+    }
+
     // ---- CORD-06 rekey addresses & commitment ---------------------------------
 
     /**

@@ -69,6 +69,57 @@ class ContentScanTest {
     }
 
     @Test
+    fun hashtagAfterOpeningPunctuation() {
+        assertEquals(listOf("a"), findHashtags("by (#a), ok"))
+        assertEquals(listOf("a", "b", "c"), findHashtags("\"#a\" '#b' [#c]"))
+        assertEquals(listOf("a", "b"), findHashtags("\u201C#a\u201D \u00AB#b\u00BB"))
+        assertEquals(emptyList(), findHashtags("(#) (##a) (#[0])"))
+    }
+
+    @Test
+    fun hashtagAfterAnotherHashtag() {
+        assertEquals(listOf("a", "b"), findHashtags("#a,#b"))
+        assertEquals(listOf("a", "b"), findHashtags("#a#b"))
+        assertEquals(listOf("a", "b"), findHashtags("#a/#b"))
+        assertEquals(listOf("a", "b", "c"), findHashtags("(#a,#b,#c)"))
+        // `|` is a hashtag character
+        assertEquals(listOf("a|", "b"), findHashtags("#a|#b"))
+        // `%` and letters are not punctuation between two hashtags
+        assertEquals(listOf("a"), findHashtags("#a%#b"))
+        assertEquals(listOf("a"), findHashtags("#a,x#b"))
+    }
+
+    @Test
+    fun hashtagAfterALink() {
+        assertEquals(listOf("a"), findHashtags("nos.lol,#a"))
+        assertEquals(listOf("a", "b"), findHashtags("see (nos.lol),#a,#b ok"))
+        assertEquals(listOf("a", "b"), findHashtags("nos.lol,#a,nostr.mom,#b"))
+        assertEquals(listOf("a"), findHashtags("me@example.com,#a"))
+        // part of the address
+        assertEquals(emptyList(), findHashtags("https://example.com/a,#b"))
+        assertEquals(emptyList(), findHashtags("https://example.com/#a nos.lol/#b nos.lol#c"))
+    }
+
+    @Test
+    fun hashAfterAWordOrEntityIsNotAHashtag() {
+        assertEquals(emptyList(), findHashtags("C#sharp word,#a tag:#b it&#39;s &#39; a/#b 3.5,#c"))
+    }
+
+    @Test
+    fun curlyQuotesEndTheTag() {
+        assertEquals(listOf("nostr"), findHashtags("#nostr\u2019s"))
+        assertEquals(listOf("a", "b"), findHashtags("\u201Cmy #a\u201D #b\u00BB"))
+    }
+
+    /** One word of many `#`: reading it must not start over at each one. */
+    @Test
+    fun longWordsStayLinear() {
+        assertEquals(listOf("a"), findHashtags("#a,".repeat(100_000)))
+        assertEquals(emptyList(), findHashtags("x" + ",#a,x".repeat(100_000)))
+        assertEquals(listOf("a"), findHashtags("nos.lol,#a,".repeat(5_000)))
+    }
+
+    @Test
     fun punctuationTerminatesTheTag() {
         assertEquals(listOf("tag"), findHashtags("#tag,"))
         assertEquals(listOf("tag"), findHashtags("#tag."))

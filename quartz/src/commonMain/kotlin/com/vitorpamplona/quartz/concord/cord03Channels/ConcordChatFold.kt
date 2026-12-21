@@ -487,7 +487,11 @@ class ConcordChatFold(
         return ConcordChatRules.latestEdit(target.pubKey, edits.filter { selfDeleters[it.id.lowercase()]?.contains(it.pubKey.lowercase()) != true })
     }
 
-    /** The reaction tallies on [targetId], by first appearance of each key: one per reactor and key, withdrawn ones out. */
+    /**
+     * The reaction tallies on [targetId], by first appearance of each key: one per reactor and key,
+     * withdrawn ones out, and on Roles v2 none whose author lacks ADD_REACTIONS in the Channel by
+     * [state] ([ConcordCommunityState.reactionCounts]), so a Roster that gives the bit back counts it again.
+     */
     fun reactions(
         targetId: HexKey,
         state: ConcordCommunityState?,
@@ -497,6 +501,8 @@ class ConcordChatFold(
         for (r in reactions.sortedWith(compareBy({ ChannelChat.orderingMs(it) ?: (it.createdAt * 1000) }, { it.id }))) {
             if (!ConcordChatRules.isRenderableReaction(r.content)) continue
             if (isBanned(r.pubKey, state) || isRemoved(r, state)) continue
+            // CORD-04 §8: ignored, never deleted, while its author lacks ADD_REACTIONS here.
+            if (state != null && !state.reactionCounts(r.pubKey, channelIdHex)) continue
             keys.getOrPut(ConcordChatRules.reactionKey(r.content)) { LinkedHashMap() }[r.pubKey.lowercase()] = r
         }
         return keys.map { (key, reactors) ->

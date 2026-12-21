@@ -44,7 +44,7 @@ val webSchemes =
  * accept them directly. Mirrors `UrlParser.isValidTopLevelDomain` on the
  * rich-text side.
  */
-private fun Url.hasValidTopLevelDomain(): Boolean {
+internal fun Url.hasValidTopLevelDomain(): Boolean {
     if (host.startsWith('[')) return true
     val startOfTld = host.lastIndexOf('.') + 1
     if (startOfTld >= host.length) return false

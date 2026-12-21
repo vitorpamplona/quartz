@@ -21,6 +21,8 @@
 package com.vitorpamplona.quartz.buzz.relayAdmin
 
 import com.vitorpamplona.quartz.buzz.relayAdmin.tags.RoleTag
+import com.vitorpamplona.quartz.buzz.relayAdmin.tags.RosterGrant
+import com.vitorpamplona.quartz.buzz.relayAdmin.tags.SetGrantTag
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
@@ -30,3 +32,31 @@ fun TagArray.relayAdminTarget(): HexKey? = firstNotNullOfOrNull(PTag::parseKey)
 
 /** The `role` tag value, if present. */
 fun TagArray.relayAdminRole(): String? = firstNotNullOfOrNull(RoleTag::parse)
+
+/** The single well-formed kind:9034 `grant` tag, or null when there is none or more than one. */
+fun TagArray.relayAdminGrantChange(): SetGrantTag? {
+    var found: SetGrantTag? = null
+    var count = 0
+    forEach { tag ->
+        if (tag.isNotEmpty() && tag[0] == SetGrantTag.TAG_NAME) {
+            count++
+            found = SetGrantTag.parse(tag)
+        }
+    }
+    return if (count == 1) found else null
+}
+
+/**
+ * The community grants a Buzz kind:13534 roster lists, per member: `["grant", <pubkey>, <grant>]`
+ * tags folded into pubkey → grants (tag order, no repeats). A roster from a relay without grants,
+ * or a plain NIP-43 list, gives an empty map.
+ */
+fun TagArray.buzzRosterGrants(): Map<HexKey, List<String>> {
+    val out = LinkedHashMap<HexKey, MutableList<String>>()
+    forEach { tag ->
+        val grant = RosterGrant.parse(tag) ?: return@forEach
+        val list = out.getOrPut(grant.pubKey) { ArrayList(1) }
+        if (grant.grant !in list) list.add(grant.grant)
+    }
+    return out
+}

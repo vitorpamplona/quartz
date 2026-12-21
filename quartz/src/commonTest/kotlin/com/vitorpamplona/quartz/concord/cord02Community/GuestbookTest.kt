@@ -243,4 +243,75 @@ class GuestbookTest {
         assertEquals(lower.rumorId, Guestbook.coalesce(listOf(a, b), now, authority = null)[plain]?.rumorId)
         assertEquals(lower.rumorId, Guestbook.coalesce(listOf(b, a), now, authority = null)[plain]?.rumorId)
     }
+
+    // ---- Snapshots (CORD-02 §5) ----------------------------------------------
+
+    private fun snap(
+        by: String,
+        members: List<String>,
+        at: Long,
+        id: String = "5a".repeat(32),
+    ) = Guestbook.snapshot(by, members, id, at, subMs = 0).flatMap { Guestbook.parseAll(it) }
+
+    @Test
+    fun aSnapshotChunksAt400SharingOneIdAndTime() {
+        val members = (0 until 401).map { i -> i.toString(16).padStart(64, '0') }
+        val chunks = Guestbook.snapshot(owner, members, "ab".repeat(32), 1_000L)
+        assertEquals(2, chunks.size)
+        assertTrue(chunks.all { it.kind == Guestbook.KIND_SNAPSHOT && it.createdAt == 1_000L })
+        assertEquals(listOf(1, 2), chunks.map { Guestbook.snapTagOf(it)!!.second })
+        assertTrue(chunks.all { Guestbook.snapTagOf(it)!!.third == 2 && Guestbook.snapTagOf(it)!!.first == "ab".repeat(32) })
+        val parsed = chunks.flatMap { Guestbook.parseAll(it) }
+        assertEquals(401, parsed.size)
+        assertTrue(parsed.all { it.action == GuestbookAction.JOIN && it.fromSnapshot && it.author == owner })
+        // An empty snapshot still writes one (empty) chunk.
+        assertEquals(1, Guestbook.snapshot(owner, emptyList(), "cd".repeat(32), 1L).size)
+    }
+
+    @Test
+    fun aMalformedSnapshotYieldsNothing() {
+        val bad = Event("00".repeat(32), owner, 1L, Guestbook.KIND_SNAPSHOT, arrayOf(arrayOf("snap", "x", "3", "2")), "[\"$plain\"]", "")
+        assertTrue(Guestbook.parseAll(bad).isEmpty())
+        val notArray = Event("00".repeat(32), owner, 1L, Guestbook.KIND_SNAPSHOT, arrayOf(arrayOf("snap", "x", "1", "1")), "{}", "")
+        assertTrue(Guestbook.parseAll(notArray).isEmpty())
+    }
+
+    @Test
+    fun theOwnersSnapshotSeedsMembersAndTheirOwnWordSupersedesIt() {
+        val authority = roster()
+        val now = 1_000_000L * 1000
+        val seeded = snap(owner, listOf(plain, other), at = 500L)
+        val leave = Guestbook.parse(Guestbook.leave(other, 600L, subMs = 0))!!
+        val coalesced = Guestbook.coalesce(seeded + leave, now, authority)
+        assertEquals(GuestbookAction.JOIN, coalesced[plain]?.action)
+        assertTrue(coalesced[plain]!!.fromSnapshot)
+        assertEquals(GuestbookAction.LEAVE, coalesced[other]?.action)
+        // At the same instant a member's own entry beats the snapshot seed.
+        val sameTime = Guestbook.parse(Guestbook.leave(plain, 500L, subMs = 0))!!
+        assertEquals(GuestbookAction.LEAVE, Guestbook.coalesce(seeded + sameTime, now, authority)[plain]?.action)
+    }
+
+    @Test
+    fun aSnapshotFromSomeoneWhoCannotRotateIsIgnored() {
+        val authority = roster()
+        val now = 1_000_000L * 1000
+        // Mod holds KICK only, no BAN: it cannot have minted the epoch.
+        assertTrue(Guestbook.coalesce(snap(mod, listOf(plain), at = 500L), now, authority).isEmpty())
+        // The legacy helper without authority honors none.
+        assertTrue(Guestbook.coalesce(snap(owner, listOf(plain), at = 500L), now, authority = null).isEmpty())
+        // Admin (BAN) may.
+        assertEquals(GuestbookAction.JOIN, Guestbook.coalesce(snap(admin, listOf(plain), at = 500L), now, authority)[plain]?.action)
+    }
+
+    @Test
+    fun onlyTheEarliestQualifyingSnapshotCounts() {
+        val authority = roster()
+        val now = 1_000_000L * 1000
+        val first = snap(admin, listOf(plain), at = 500L, id = "01".repeat(32))
+        val later = snap(owner, listOf(other), at = 700L, id = "02".repeat(32))
+        val coalesced = Guestbook.coalesce(first + later, now, authority)
+        assertEquals(GuestbookAction.JOIN, coalesced[plain]?.action)
+        assertNull(coalesced[other], "a later snapshot seeds nobody")
+        assertEquals(admin to "01".repeat(32), Guestbook.honoredSnapshot(first + later, now, { Guestbook.mayRotate(authority, it) }))
+    }
 }

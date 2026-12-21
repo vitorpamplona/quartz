@@ -109,5 +109,9 @@ class PoWNostrSigner(
 
     override suspend fun signPsbt(psbtHex: String): String = signer.signPsbt(psbtHex)
 
+    override fun supportsSilentPayments(): Boolean = signer.supportsSilentPayments()
+
+    override suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray = signer.silentPaymentEcdhShare(scanKey)
+
     override fun hasForegroundSupport(): Boolean = signer.hasForegroundSupport()
 }

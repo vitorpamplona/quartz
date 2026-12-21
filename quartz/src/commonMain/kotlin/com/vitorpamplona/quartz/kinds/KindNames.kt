@@ -66,6 +66,7 @@ import com.vitorpamplona.quartz.buzz.moderation.ProductFeedbackEvent
 import com.vitorpamplona.quartz.buzz.mpProjects.ProjectEvent
 import com.vitorpamplona.quartz.buzz.notifications.MemberAddedNotificationEvent
 import com.vitorpamplona.quartz.buzz.notifications.MemberRemovedNotificationEvent
+import com.vitorpamplona.quartz.buzz.oaAgentRoleGrants.AgentRoleGrantEvent
 import com.vitorpamplona.quartz.buzz.pairing.PairingEvent
 import com.vitorpamplona.quartz.buzz.plPushLease.PushLeaseEvent
 import com.vitorpamplona.quartz.buzz.pmPinnedMessages.ChannelPinsEvent
@@ -76,6 +77,9 @@ import com.vitorpamplona.quartz.buzz.presence.TypingIndicatorEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminAddMemberEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminChangeRoleEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminRemoveMemberEvent
+import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminSetGrantEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendStatusEvent
 import com.vitorpamplona.quartz.buzz.stream.CanvasEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageBookmarkedEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageDiffEvent
@@ -107,6 +111,7 @@ import com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPageEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordTimerNoticeEvent
 import com.vitorpamplona.quartz.concord.cord04Roles.control.ControlEditionEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.ConcordInviteListEvent
@@ -925,6 +930,8 @@ object KindNames {
             PairingEvent.KIND to KindName("Device Pairing", null),
             PushLeaseEvent.KIND to KindName("Push Lease", null),
             EventReminderEvent.KIND to KindName("Event Reminder", null),
+            ScheduledSendEvent.KIND to KindName("Scheduled Send", null),
+            ScheduledSendStatusEvent.KIND to KindName("Scheduled Send Status", null),
             ManagedAgentEvent.KIND to KindName("Managed Agent", null),
             ThreadWindowBoundsEvent.KIND to KindName("Thread Window Bounds", null),
             WindowBoundsEvent.KIND to KindName("Channel Window Bounds", null),
@@ -946,6 +953,7 @@ object KindNames {
             GitStatusDraftEvent.KIND to KindName("Git Status Draft", "34"),
             ConcordTimerNoticeEvent.KIND to KindName("Concord Timer Notice", null),
             ConcordChatEditEvent.KIND to KindName("Concord Chat Edit", null),
+            ConcordSealPageEvent.KIND to KindName("Concord Seal Page", null),
             ControlEditionEvent.KIND to KindName("Control Edition", null),
             SnoShardEvent.KIND to KindName("SNO Shard", null),
             ArchivedIdentityEvent.KIND to KindName("Archived Identity", null),
@@ -954,6 +962,8 @@ object KindNames {
             RelayAdminAddMemberEvent.KIND to KindName("Relay Admin Add Member", null),
             RelayAdminRemoveMemberEvent.KIND to KindName("Relay Admin Remove Member", null),
             RelayAdminChangeRoleEvent.KIND to KindName("Relay Admin Change Role", null),
+            RelayAdminSetGrantEvent.KIND to KindName("Relay Admin Set Grant", null),
+            AgentRoleGrantEvent.KIND to KindName("Agent Role Grant", null),
             SetWorkspaceProfileEvent.KIND to KindName("Set Workspace Profile", null),
             ArchiveRequestEvent.KIND to KindName("Archive Request", null),
             UnarchiveRequestEvent.KIND to KindName("Unarchive Request", null),

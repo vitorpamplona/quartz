@@ -22,10 +22,10 @@ package com.vitorpamplona.quartz.nip01Core.tags.geohash
 
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.anyTagWithValueStartingWith
-import com.vitorpamplona.quartz.nip01Core.core.hasTagWithContent
+import com.vitorpamplona.quartz.nip01Core.core.fastAny
 import com.vitorpamplona.quartz.nip01Core.core.isAnyTagged
 
-fun TagArray.hasGeohashes() = this.hasTagWithContent(GeoHashTag.TAG_NAME)
+fun TagArray.hasGeohashes() = this.fastAny(GeoHashTag::isTagged)
 
 fun TagArray.isTaggedGeoHashes(hashtags: Set<String>) = this.isAnyTagged(GeoHashTag.TAG_NAME, hashtags)
 
