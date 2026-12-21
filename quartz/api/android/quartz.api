@@ -23755,11 +23755,13 @@ public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerDmPol
 }
 
 public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerInboxPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
-	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
 	public final fun getAcceptDeletion ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnPending ()Lkotlin/jvm/functions/Function1;
 	public final fun getOwner ()Ljava/lang/String;
+	public final fun getPayments ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;
 	public final fun isTrusted ()Lkotlin/jvm/functions/Function1;
 	protected fun sender (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/String;
 }
@@ -23773,6 +23775,29 @@ public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerOnlyP
 	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
 	protected final fun ownerRequired ()Ljava/lang/String;
 	protected final fun ownerSignedIn ()Z
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPaymentSettings {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBolt12Offers ()Ljava/util/Set;
+	public final fun getNutzapKey ()Ljava/lang/String;
+	public final fun getNutzapMints ()Ljava/util/Map;
+	public final fun getZapProviders ()Ljava/util/Set;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments$Companion;
+	public fun <init> (Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun check (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict;
+	public final fun getSettings ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPaymentSettings;
+	public final fun remember (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
+	public final fun setSettings (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPaymentSettings;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments$Companion {
 }
 
 public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy {
@@ -23790,6 +23815,44 @@ public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroug
 	public fun onAuthenticated (Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
 	public fun plus (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Duplicate : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Duplicate;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$NotAPayment : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$NotAPayment;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Paid : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Paid;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Pending : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Pending;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Unproven : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Unproven;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult {

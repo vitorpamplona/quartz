@@ -42,10 +42,16 @@ import com.vitorpamplona.quartz.nip59Giftwrap.wraps.GiftWrapEvent
  *    someone who left the web of trust can still take back a reply): accepted. Stores only apply
  *    a deletion to its signer's own events, so this can't remove anyone else's.
  * 4. Doesn't tag [owner] in a `p` (or NIP-22's root `P`): refused.
- * 5. Its sender [isTrusted]: accepted. A zap receipt's sender is the author of the zap request
+ * 5. A payment to [owner] that [payments] proves (a zap receipt from the owner's Lightning
+ *    service, a BOLT12 zap to the owner's offer, a nutzap locked to the owner's key): accepted
+ *    whoever paid, since paying is the spam filter. A payment already counted is refused,
+ *    `duplicate:`. An on-chain zap needs a chain lookup no policy can wait for: from a trusted
+ *    sender it is accepted, from anyone else it goes to [onPending], to be verified and stored
+ *    by the caller, and is refused here for now.
+ * 6. Its sender [isTrusted]: accepted. A zap receipt's sender is the author of the zap request
  *    inside it, whose signature is checked here; the receipt's own signer is the payee's
- *    Lightning service. Nothing here proves the invoice was paid: clients check that.
- * 6. Otherwise refused, `restricted:`.
+ *    Lightning service.
+ * 7. Otherwise refused, `restricted:`.
  *
  * It never limits size, rate or storage; stack other policies for that. [isTrusted] runs on every
  * write from someone else, so keep it a lookup.
@@ -54,17 +60,35 @@ open class OwnerInboxPolicy(
     val owner: HexKey,
     val isTrusted: (HexKey) -> Boolean,
     val acceptDeletion: (DeletionRequestEvent) -> Boolean = { false },
+    val payments: OwnerPayments? = null,
+    val onPending: (Event) -> Unit = {},
 ) : PassThroughPolicy() {
     override fun accept(cmd: EventCmd): PolicyResult<EventCmd> {
         val event = cmd.event
-        return when {
-            event.pubKey == owner -> PolicyResult.Accepted(cmd)
-            event is GiftWrapEvent -> PolicyResult.Rejected("restricted: send gift wraps to the owner's DM relay")
-            event is DeletionRequestEvent && acceptDeletion(event) -> PolicyResult.Accepted(cmd)
-            !mentionsOwner(event) -> PolicyResult.Rejected("restricted: this relay only takes events that tag its owner")
-            sender(event)?.let(isTrusted) == true -> PolicyResult.Accepted(cmd)
-            else -> PolicyResult.Rejected("restricted: not in the owner's web of trust")
+        if (event.pubKey == owner) return PolicyResult.Accepted(cmd)
+        if (event is GiftWrapEvent) return PolicyResult.Rejected("restricted: send gift wraps to the owner's DM relay")
+        if (event is DeletionRequestEvent && acceptDeletion(event)) return PolicyResult.Accepted(cmd)
+        if (!mentionsOwner(event)) return PolicyResult.Rejected("restricted: this relay only takes events that tag its owner")
+
+        val trusted = sender(event)?.let(isTrusted) == true
+        when (payments?.check(event)) {
+            PaymentVerdict.Paid -> {
+                return PolicyResult.Accepted(cmd)
+            }
+
+            PaymentVerdict.Duplicate -> {
+                return PolicyResult.Rejected("duplicate: this payment is already here")
+            }
+
+            PaymentVerdict.Pending -> {
+                if (trusted) return PolicyResult.Accepted(cmd)
+                onPending(event)
+                return PolicyResult.Rejected("restricted: held until its on-chain payment is verified")
+            }
+
+            else -> {}
         }
+        return if (trusted) PolicyResult.Accepted(cmd) else PolicyResult.Rejected("restricted: not in the owner's web of trust")
     }
 
     private fun mentionsOwner(event: Event) = event.tags.isTagged("p", owner) || event.tags.isTagged("P", owner)

@@ -4006,6 +4006,38 @@ sealed interface com.vitorpamplona.quartz.nip01Core.relay.client.stats/IRelayDeb
         abstract fun <get-message>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.client.stats/IRelayDebugMessageText.message.<get-message>|<get-message>(){}[0]
 }
 
+sealed interface com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict|null[0]
+    final object Duplicate : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Duplicate|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Duplicate.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Duplicate.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Duplicate.toString|toString(){}[0]
+    }
+
+    final object NotAPayment : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.NotAPayment|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.NotAPayment.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.NotAPayment.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.NotAPayment.toString|toString(){}[0]
+    }
+
+    final object Paid : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Paid|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Paid.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Paid.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Paid.toString|toString(){}[0]
+    }
+
+    final object Pending : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Pending|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Pending.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Pending.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Pending.toString|toString(){}[0]
+    }
+
+    final object Unproven : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Unproven|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Unproven.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Unproven.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict.Unproven.toString|toString(){}[0]
+    }
+}
+
 sealed interface com.vitorpamplona.quartz.nip02FollowList.petnames/PetnameRoot { // com.vitorpamplona.quartz.nip02FollowList.petnames/PetnameRoot|null[0]
     final class Nip05 : com.vitorpamplona.quartz.nip02FollowList.petnames/PetnameRoot { // com.vitorpamplona.quartz.nip02FollowList.petnames/PetnameRoot.Nip05|null[0]
         constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip02FollowList.petnames/PetnameRoot.Nip05.<init>|<init>(kotlin.String){}[0]
@@ -23905,6 +23937,32 @@ final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolic
     final fun accept(com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip77Negentropy/NegOpenCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.accept|accept(com.vitorpamplona.quartz.nip77Negentropy.NegOpenCmd){}[0]
     final fun acceptMessage(kotlin/String): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.acceptMessage|acceptMessage(kotlin.String){}[0]
     final fun acceptSubscription(kotlin/String, kotlin/Int): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/LimitsPolicy.acceptSubscription|acceptSubscription(kotlin.String;kotlin.Int){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings|null[0]
+    constructor <init>(kotlin.collections/Set<kotlin/String> = ..., kotlin.collections/Set<kotlin/String> = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin.collections/Map<kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>>> = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings.<init>|<init>(kotlin.collections.Set<kotlin.String>;kotlin.collections.Set<kotlin.String>;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.collections.Map<kotlin.String,kotlin.collections.Map<kotlin.String,kotlin.String>>>){}[0]
+
+    final val bolt12Offers // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings.bolt12Offers|{}bolt12Offers[0]
+        final fun <get-bolt12Offers>(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings.bolt12Offers.<get-bolt12Offers>|<get-bolt12Offers>(){}[0]
+    final val nutzapKey // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings.nutzapKey|{}nutzapKey[0]
+        final fun <get-nutzapKey>(): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings.nutzapKey.<get-nutzapKey>|<get-nutzapKey>(){}[0]
+    final val nutzapMints // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings.nutzapMints|{}nutzapMints[0]
+        final fun <get-nutzapMints>(): kotlin.collections/Map<kotlin/String, kotlin.collections/Map<kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>>> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings.nutzapMints.<get-nutzapMints>|<get-nutzapMints>(){}[0]
+    final val zapProviders // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings.zapProviders|{}zapProviders[0]
+        final fun <get-zapProviders>(): kotlin.collections/Set<kotlin/String> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings.zapProviders.<get-zapProviders>|<get-zapProviders>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments|null[0]
+    constructor <init>(kotlin/String, kotlin/Int = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments.<init>|<init>(kotlin.String;kotlin.Int){}[0]
+
+    final var settings // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments.settings|{}settings[0]
+        final fun <get-settings>(): com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments.settings.<get-settings>|<get-settings>(){}[0]
+        final fun <set-settings>(com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPaymentSettings) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments.settings.<set-settings>|<set-settings>(com.vitorpamplona.quartz.nip01Core.relay.server.policies.OwnerPaymentSettings){}[0]
+
+    final fun check(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PaymentVerdict // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments.check|check(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final fun remember(com.vitorpamplona.quartz.nip01Core.core/Event) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments.remember|remember(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments.Companion|null[0]
 }
 
 final class com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack : com.vitorpamplona.quartz.nip01Core.relay.server.policies/IRelayPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyStack|null[0]
@@ -54205,14 +54263,18 @@ open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerDmPolic
 }
 
 open class com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy : com.vitorpamplona.quartz.nip01Core.relay.server.policies/PassThroughPolicy { // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy|null[0]
-    constructor <init>(kotlin/String, kotlin/Function1<kotlin/String, kotlin/Boolean>, kotlin/Function1<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent, kotlin/Boolean> = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.<init>|<init>(kotlin.String;kotlin.Function1<kotlin.String,kotlin.Boolean>;kotlin.Function1<com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent,kotlin.Boolean>){}[0]
+    constructor <init>(kotlin/String, kotlin/Function1<kotlin/String, kotlin/Boolean>, kotlin/Function1<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent, kotlin/Boolean> = ..., com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments? = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Unit> = ...) // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.<init>|<init>(kotlin.String;kotlin.Function1<kotlin.String,kotlin.Boolean>;kotlin.Function1<com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent,kotlin.Boolean>;com.vitorpamplona.quartz.nip01Core.relay.server.policies.OwnerPayments?;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.Event,kotlin.Unit>){}[0]
 
     final val acceptDeletion // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.acceptDeletion|{}acceptDeletion[0]
         final fun <get-acceptDeletion>(): kotlin/Function1<com.vitorpamplona.quartz.nip09Deletions/DeletionRequestEvent, kotlin/Boolean> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.acceptDeletion.<get-acceptDeletion>|<get-acceptDeletion>(){}[0]
     final val isTrusted // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.isTrusted|{}isTrusted[0]
         final fun <get-isTrusted>(): kotlin/Function1<kotlin/String, kotlin/Boolean> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.isTrusted.<get-isTrusted>|<get-isTrusted>(){}[0]
+    final val onPending // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.onPending|{}onPending[0]
+        final fun <get-onPending>(): kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/Event, kotlin/Unit> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.onPending.<get-onPending>|<get-onPending>(){}[0]
     final val owner // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.owner|{}owner[0]
         final fun <get-owner>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.owner.<get-owner>|<get-owner>(){}[0]
+    final val payments // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.payments|{}payments[0]
+        final fun <get-payments>(): com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerPayments? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.payments.<get-payments>|<get-payments>(){}[0]
 
     open fun accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd): com.vitorpamplona.quartz.nip01Core.relay.server.policies/PolicyResult<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/EventCmd> // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.accept|accept(com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd){}[0]
     open fun sender(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/String? // com.vitorpamplona.quartz.nip01Core.relay.server.policies/OwnerInboxPolicy.sender|sender(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
