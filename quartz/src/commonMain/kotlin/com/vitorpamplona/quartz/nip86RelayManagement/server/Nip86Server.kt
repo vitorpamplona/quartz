@@ -125,8 +125,28 @@ class Nip86Server(
      * the [BanStore] mutation itself stays applied.
      */
     private val afterMutation: suspend () -> Unit = {},
+    /**
+     * The relay's own methods beyond the spec's (NIP-86 lets a relay support methods it names in
+     * `supportedmethods`), by name: each gets the request's params and returns its result. Like
+     * every method they are for the [allowList] only. They are listed after the spec's, can't
+     * replace a spec method, and don't count as mutations ([afterMutation] doesn't run): they
+     * change no [BanStore] state, whatever else they do. A throw becomes an `internal:` error.
+     */
+    private val extraMethods: Map<String, suspend (JsonArray) -> JsonElement> = emptyMap(),
 ) {
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        banStore: BanStore,
+        infoHolder: InfoHolder,
+        onBan: suspend (Filter) -> Unit = {},
+        allowList: Set<HexKey> = emptySet(),
+        nip43Methods: Boolean = true,
+        afterMutation: suspend () -> Unit = {},
+    ) : this(banStore, infoHolder, onBan, allowList, nip43Methods, afterMutation, emptyMap())
+
     private val allowList: Set<HexKey> = allowList.mapTo(HashSet()) { it.lowercase() }
+
+    private val extras: Map<String, suspend (JsonArray) -> JsonElement> = extraMethods.filterKeys { it !in SPEC_METHODS }
 
     /** True when [pubkey] is on the admin allow-list. Case-insensitive. */
     fun isAuthorized(pubkey: HexKey): Boolean = pubkey.lowercase() in allowList
@@ -168,11 +188,11 @@ class Nip86Server(
             Nip86Method.CHANGE_RELAY_NAME,
             Nip86Method.CHANGE_RELAY_DESCRIPTION,
             Nip86Method.CHANGE_RELAY_ICON,
-        )
+        ) + extras.keys
 
     /** The [supportedMethods] that change state (everything but the queries). */
     private val mutatingMethods: Set<String> =
-        supportedMethods.filterTo(HashSet()) { it != Nip86Method.SUPPORTED_METHODS && !it.startsWith("list") }
+        supportedMethods.filterTo(HashSet()) { it != Nip86Method.SUPPORTED_METHODS && !it.startsWith("list") && it !in extras }
 
     /**
      * Dispatches a single RPC request from [pubkey] (the caller, as
@@ -332,7 +352,7 @@ class Nip86Server(
                 }
 
                 else -> {
-                    Nip86Response(error = "method not supported: ${req.method}")
+                    extras[req.method]?.let { ok(it(req.params)) } ?: Nip86Response(error = "method not supported: ${req.method}")
                 }
             }.also { response ->
                 if (response.error == null && req.method in mutatingMethods) afterMutation()
@@ -429,6 +449,45 @@ class Nip86Server(
 
     private fun rewriteInfo(transform: (Nip11RelayInformation) -> Nip11RelayInformation) {
         infoHolder.set(transform(infoHolder.get()))
+    }
+
+    private companion object {
+        /** Every name NIP-86 defines, offered here or not: an extra method can't take one. */
+        val SPEC_METHODS: Set<String> =
+            setOf(
+                Nip86Method.SUPPORTED_METHODS,
+                Nip86Method.BAN_PUBKEY,
+                Nip86Method.UNBAN_PUBKEY,
+                Nip86Method.LIST_BANNED_PUBKEYS,
+                Nip86Method.ALLOW_PUBKEY,
+                Nip86Method.UNALLOW_PUBKEY,
+                Nip86Method.LIST_ALLOWED_PUBKEYS,
+                Nip86Method.CREATE_ROLE,
+                Nip86Method.EDIT_ROLE,
+                Nip86Method.DELETE_ROLE,
+                Nip86Method.ASSIGN_ROLE,
+                Nip86Method.UNASSIGN_ROLE,
+                Nip86Method.LIST_CLAIMS,
+                Nip86Method.CREATE_CLAIM,
+                Nip86Method.DELETE_CLAIM,
+                Nip86Method.LIST_EVENTS_NEEDING_MODERATION,
+                Nip86Method.ALLOW_EVENT,
+                Nip86Method.UNALLOW_EVENT,
+                Nip86Method.BAN_EVENT,
+                Nip86Method.UNBAN_EVENT,
+                Nip86Method.LIST_BANNED_EVENTS,
+                Nip86Method.LIST_ALLOWED_EVENTS,
+                Nip86Method.CHANGE_RELAY_NAME,
+                Nip86Method.CHANGE_RELAY_DESCRIPTION,
+                Nip86Method.CHANGE_RELAY_ICON,
+                Nip86Method.ALLOW_KIND,
+                Nip86Method.DISALLOW_KIND,
+                Nip86Method.LIST_ALLOWED_KINDS,
+                Nip86Method.LIST_DISALLOWED_KINDS,
+                Nip86Method.BLOCK_IP,
+                Nip86Method.UNBLOCK_IP,
+                Nip86Method.LIST_BLOCKED_IPS,
+            )
     }
 }
 

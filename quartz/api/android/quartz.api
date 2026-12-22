@@ -51047,8 +51047,10 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Htt
 }
 
 public final class com/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server {
-	public fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;Ljava/util/Map;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun dispatch (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getBanStore ()Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;
 	public final fun getNip43Methods ()Z
