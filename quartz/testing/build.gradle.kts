@@ -14,6 +14,8 @@ kotlin {
             dependencies {
                 api(project(":quartz:core"))
                 api(project(":quartz:store"))
+                // TestRelay serves from the SQLite store.
+                api(project(":quartz:store-sqlite"))
                 api(project(":quartz:client"))
                 api(project(":quartz:relay"))
 

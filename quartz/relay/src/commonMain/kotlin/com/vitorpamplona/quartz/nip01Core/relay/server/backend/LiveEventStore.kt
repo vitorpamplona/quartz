@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.filters.FilterIndex
 import com.vitorpamplona.quartz.nip01Core.relay.server.FanoutExecutor
+import com.vitorpamplona.quartz.nip01Core.store.FilterLocalEventStore
 import com.vitorpamplona.quartz.nip01Core.store.IEventStore
 import com.vitorpamplona.quartz.nip01Core.store.IdAndTime
 import com.vitorpamplona.quartz.nip01Core.store.RawEvent
@@ -97,8 +98,8 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  *  cached across it. A store whose answers also follow something a write feeds (an observer's
  *  trust built from follow lists or provider lists, a spam score built from reports) answers
  *  false for those events, and each of them drops every cached snapshot. `null`: true for every
- *  event on Quartz's SQLite `EventStore`, false for every event on any other store, a wrapper of
- *  it included, since it may gate (STORE-O01). Called once per accepted write, before its `OK`,
+ *  event on a [FilterLocalEventStore] (Quartz's SQLite `EventStore` is one), false for every event
+ *  on any other store, a wrapper of one included, since it may gate (STORE-O01). Called once per accepted write, before its `OK`,
  *  on the ingest's callback thread: keep it cheap. A throw counts as false.
  * @param searchIsFilterLocal Whether a NEG-OPEN filter's NIP-50 `search` only narrows the set its
  *  other fields select, by facts in each event itself (its content, its tags, a label the store
@@ -109,12 +110,12 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  *  filter is judged by its other fields exactly as a filter without `search` is (what a write may
  *  match, supersede or delete). False: any accepted write may change its set, and drops it, as
  *  for every search before this hook. Decided per filter; one filter of a snapshot that is not
- *  local is enough for every write to drop it. `null`: true for every filter on Quartz's SQLite
- *  `EventStore`, whose snapshot of a search is each event's own FTS match cut to `limit` by
- *  `created_at` (its REQs rank by bm25, its NEG-OPEN sets do not), and false for every filter on
- *  any other store, a wrapper of it included. Called when a NEG-OPEN of the filter arrives, once
- *  per search filter, on the opener's coroutine, never per write: keep it cheap. A throw counts
- *  as false.
+ *  local is enough for every write to drop it. `null`: true for every filter on a
+ *  [FilterLocalEventStore] such as Quartz's SQLite `EventStore`, whose snapshot of a search is
+ *  each event's own FTS match cut to `limit` by `created_at` (its REQs rank by bm25, its
+ *  NEG-OPEN sets do not), and false for every filter on any other store, a wrapper of it included.
+ *  Called when a NEG-OPEN of the filter arrives, once per search filter, on the opener's
+ *  coroutine, never per write: keep it cheap. A throw counts as false.
  */
 @OptIn(ExperimentalAtomicApi::class)
 class LiveEventStore(
@@ -139,9 +140,9 @@ class LiveEventStore(
         require(maxHeldBeforeEose >= 0) { "maxHeldBeforeEose must not be negative: $maxHeldBeforeEose" }
     }
 
-    private val writeIsFilterLocal: (Event) -> Boolean = writeIsFilterLocal ?: if (isQuartzSqliteStore(store)) EVERY_WRITE else NO_WRITE
+    private val writeIsFilterLocal: (Event) -> Boolean = writeIsFilterLocal ?: if (store is FilterLocalEventStore) EVERY_WRITE else NO_WRITE
 
-    private val searchIsFilterLocal: (Filter) -> Boolean = searchIsFilterLocal ?: if (isQuartzSqliteStore(store)) EVERY_SEARCH else NO_SEARCH
+    private val searchIsFilterLocal: (Filter) -> Boolean = searchIsFilterLocal ?: if (store is FilterLocalEventStore) EVERY_SEARCH else NO_SEARCH
 
     /**
      * Subscriptions whose connection declares no [FanoutExecutor]: matched and delivered on
@@ -997,13 +998,14 @@ class LiveEventStore(
     private val snapshots = NegentropySnapshotCache(MAX_SNAPSHOT_SLOTS, MAX_SNAPSHOT_IDS, SNAPSHOT_TTL_SECONDS, ::isSearchLocal)
 
     /**
-     * Quartz's SQLite store answers every caller the same set: it never reads [StoreQueryContext].
+     * A [FilterLocalEventStore] (Quartz's SQLite store) answers every caller the same set: it never
+     * reads [StoreQueryContext].
      * Its snapshots are cached for everyone, so authenticated mirror peers reconciling one filter
      * share one slot, and its always-current full-set index serves every caller. Any other store,
      * a wrapper of it included, may be observer-relative (STORE-O01): it keeps a snapshot per
      * caller, and an authenticated caller's full set is walked under its lens.
      */
-    private val answersEveryCallerAlike = isQuartzSqliteStore(store)
+    private val answersEveryCallerAlike = store is FilterLocalEventStore
 
     /**
      * Serves repeated NEG-OPENs of the same filter from one sealed storage while no write

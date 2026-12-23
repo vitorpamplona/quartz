@@ -19,6 +19,8 @@ kotlin {
             dependencies {
                 // Tests only: the relay engine's tests store and serve NIPs' kinds.
                 implementation(project(":quartz:nips"))
+                // Tests only: the in-process relay and the tests that store events use the SQLite store.
+                implementation(project(":quartz:store-sqlite"))
             }
         }
     }

@@ -37,7 +37,8 @@ dependencies {
 ```
 
 `quartz` is every module. A client that wants less can depend on parts at the same version, such as
-`quartz-client` (the relay client, with `quartz-core` and `quartz-store`) and `quartz-nips` (the
+`quartz-client` (the relay client, with `quartz-core` and `quartz-store`, the store contract; add
+`quartz-store-sqlite` for a local store) and `quartz-nips` (the
 catalogue of kinds). Each job has its own module above those: `quartz-signer` (NIP-46 remote
 signers and NIP-55 Android signers), `quartz-wallet` (NIP-47 wallet connect, Cashu), `quartz-relay`,
 `quartz-monitor` (NIP-66), `quartz-trust` (NIP-85), `quartz-git` (NIP-34), and the transports

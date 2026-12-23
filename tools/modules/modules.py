@@ -5,6 +5,8 @@ DEPS = {
   'core':   [],
   'nips':   ['core'],
   'store':  ['core'],
+  'store-sqlite': ['core','store'],
+  'store-fs': ['core','store'],
   'client': ['core','store'],
   'relay':  ['core','store'],
   'signer': ['core','store','client'],
@@ -21,17 +23,21 @@ DEPS = {
 # The tests' shared fixtures (quartz/testing): main code, not published; every module's tests may use
 # it. Its dependencies must have no KindModule, so it installs no kinds in a module's tests.
 FIXTURES = 'testing'
-FIXTURE_DEPS = ['core','store','client','relay']
+FIXTURE_DEPS = ['core','store','store-sqlite','client','relay']
 # What a module's tests reach beyond its own closure (its build.gradle.kts's commonTest block),
 # besides the fixtures. Core takes none: its tests run with only CoreKindModule installed.
 TEST_DEPS = {
-  'client': ['nips','relay'],
-  'git':    ['relay'],
-  'nips':   ['store','client','relay'],
+  'client': ['nips','relay','store-sqlite'],
+   'git':    ['relay','store-sqlite'],
+  'monitor':['store-sqlite'],
+  'nips':   ['store','store-sqlite','client','relay'],
   'okhttp': ['client'],
-  'relay':  ['nips'],
-  'signer': ['nips','relay'],
+  'relay':  ['nips','store-sqlite'],
+  'signer': ['nips','relay','store-sqlite'],
   'store':  ['nips'],
+  'store-fs': ['nips','store-sqlite'],
+  'store-sqlite': ['nips'],
+  'trust':  ['store-sqlite'],
 }
 # Core is the machinery (what the signers, the relay protocol and the store, client and relay on
 # top of it use) plus the two kinds every app reads: kind 0 profiles and NIP-65 relay lists. Other
@@ -49,6 +55,9 @@ RULES += [
   ('nip01Core/relay/server/','relay'),
   ('nip01Core/relay/','core'),
   ('nip01Core/store/','store'), ('nip01Core/cache/','store'),
+  ('nip01Core/store/sqlite/','store-sqlite'), ('nip01Core/store/fs/','store-fs'),
+  # The tag indexing both stores share, in the SQLite package since before the split.
+  ('nip01Core/store/sqlite/IndexingStrategy.kt','store'), ('nip01Core/store/sqlite/TagNameValueHasher.kt','store'),
   # Cashu's mint client is the wallet's; NIP-60/61/87's kinds and codecs are the catalogue's
   ('nip60Cashu/mintApi/','wallet'), ('nip60Cashu/mintApi/MintApiDtos.kt','nips'), ('nip60Cashu/bdhke/','wallet'),
   ('nip60Cashu/p2pk/','wallet'), ('nip60Cashu/seed/','wallet'),

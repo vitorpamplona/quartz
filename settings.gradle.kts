@@ -38,6 +38,8 @@ listOf(
     "core",
     "nips",
     "store",
+    "store-sqlite",
+    "store-fs",
     "client",
     "relay",
     "signer",

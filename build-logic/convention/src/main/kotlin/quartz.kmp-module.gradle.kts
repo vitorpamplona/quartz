@@ -61,9 +61,12 @@ val hasDeviceTests = file("src/androidDeviceTest").isDirectory
 // main code that had it would stop cross-compiling its iOS klibs there.
 val appleTestFixtures = file("src/nativeInterop/cinterop/appleTestFixtures.def")
 
-/** `com.vitorpamplona.quartz` for the umbrella, `com.vitorpamplona.quartz.<module>` for the rest. */
+/**
+ * `com.vitorpamplona.quartz` for the umbrella, `com.vitorpamplona.quartz.<module>` for the rest, with
+ * a hyphen read as a dot (`store-sqlite` is `…quartz.store.sqlite`): a namespace is a Java package.
+ */
 val androidNamespace =
-    if (project.path == ":quartz") "com.vitorpamplona.quartz" else "com.vitorpamplona.quartz.${project.name}"
+    if (project.path == ":quartz") "com.vitorpamplona.quartz" else "com.vitorpamplona.quartz.${project.name.replace('-', '.')}"
 
 kotlin {
     compilerOptions {

@@ -1,0 +1,33 @@
+public class com/vitorpamplona/quartz/nip01Core/store/fs/FsEventStore : com/vitorpamplona/quartz/nip01Core/store/IEventStore {
+	public fun <init> (Ljava/nio/file/Path;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/nio/file/Path;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun authorsMissingOutbox (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun batchInsert (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun close ()V
+	public final fun compact ()V
+	public fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun count (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun delete (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun delete (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun delete (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deleteExpiredEvents (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun ftsCatchUp (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getNeedsFtsCatchUp ()Z
+	public fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun getRoot ()Ljava/nio/file/Path;
+	public fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun liveNegentropySnapshot (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	protected fun now ()J
+	public fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun query (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun query (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun rawQuery (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reindexFullTextSearch (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reindexFullTextSearch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun scrub ()V
+	public fun sealedNegentropyStorage (Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun snapshotIdsForNegentropy (Ljava/util/List;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun transaction (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

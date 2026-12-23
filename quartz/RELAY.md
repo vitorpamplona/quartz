@@ -418,11 +418,11 @@ in the relay policy. `observer` is the first key that authenticated on the
 connection, so the lens is deterministic when a connection carries several.
 
 `LiveEventStore` caches a few NEG-OPEN snapshots (least recently used out, bounded by count
-and by the ids they hold, 30 s at most each), keyed by filters and, for any store but
-Quartz's SQLite one, by caller; concurrent opens of one key share one walk. An accepted write
-drops only the snapshots it can change under the store rules (what it matches, the version it
-supersedes, what a kind 5 or kind 62 deletes) on the SQLite store, and every snapshot on any
-other store, which may gate by something the write feeds. A gated store that knows which writes
+and by the ids they hold, 30 s at most each), keyed by filters and, for any store but a
+`FilterLocalEventStore` such as Quartz's SQLite one, by caller; concurrent opens of one key share
+one walk. An accepted write drops only the snapshots it can change under the store rules (what it
+matches, the version it supersedes, what a kind 5 or kind 62 deletes) on a `FilterLocalEventStore`,
+and every snapshot on any other store, which may gate by something the write feeds. A gated store that knows which writes
 feed its gate passes `writeIsFilterLocal` (false for those events) to keep the rest cached.
 
 A `search` filter's snapshot is judged the same way only where `searchIsFilterLocal` says its
@@ -721,10 +721,11 @@ coroutine — keep them cheap and non-blocking.
 
 ## Key Source Files
 
-The relay server is the `quartz-relay` module; it builds on `quartz-store` (the event store) and
+The relay server is the `quartz-relay` module; it builds on `quartz-store` (the `IEventStore` contract) and
 `quartz-core` (commands, filters, search parsing). Each path below is under
 `quartz/<module>/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/`: `relay/server/` in
-`relay`, `store/` in `store`, `relay/commands/`, `relay/filters/` and `nip50Search/` in `core`.
+`relay`, `store/` in `store` (`store/sqlite/` in `store-sqlite`, but for `IndexingStrategy.kt`, which
+the stores share), `relay/commands/`, `relay/filters/` and `nip50Search/` in `core`.
 NIP-43's membership policy and NIP-86's management server are `relay`'s too, under
 `nip43RelayMembers/server/` and `nip86RelayManagement/server/`.
 
@@ -764,6 +765,7 @@ nip01Core/
 │       └── MachineReadablePrefix.kt # Typed OK/CLOSED reason prefixes
 ├── store/
 │   ├── IEventStore.kt          # Storage interface
+│   ├── FilterLocalEventStore.kt # What lets the relay share snapshots
 │   └── sqlite/
 │       ├── EventStore.kt       # Public SQLite store wrapper
 │       ├── SQLiteEventStore.kt # Full implementation

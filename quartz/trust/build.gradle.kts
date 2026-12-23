@@ -15,5 +15,12 @@ kotlin {
                 implementation(libs.androidx.compose.runtime.annotation)
             }
         }
+
+        commonTest {
+            dependencies {
+                // Tests only: the tests that store events use the SQLite store.
+                implementation(project(":quartz:store-sqlite"))
+            }
+        }
     }
 }

@@ -13,5 +13,12 @@ kotlin {
                 api(project(":quartz:client"))
             }
         }
+
+        commonTest {
+            dependencies {
+                // Tests only: the tests that store events use the SQLite store.
+                implementation(project(":quartz:store-sqlite"))
+            }
+        }
     }
 }

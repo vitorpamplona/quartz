@@ -31,7 +31,7 @@ UMBRELLA = 'umbrella'
 PINNED = [
     'docs/',
     'kinds/KindRegistryTest.kt', 'kinds/KindRegistryGoldenTest.kt', 'kinds/KindNamesCoverageTest.kt',
-    'kinds/ContentFormatsTest.kt', 'kinds/KindDispatchBenchmark.kt',
+    'kinds/ContentFormatsTest.kt', 'kinds/KindDispatchBenchmark.kt', 'kinds/FirstParseBenchmark.kt',
     'nip50Search/SearchableKindsTest.kt', 'nip50Search/IndexableContentGoldenTest.kt',
     'utils/EventFactoryJitSizeTest.kt',
     'kinds/LoadEveryKindModule.',  # the web's sweeps load every module first (KindRegistry's KDoc)
@@ -102,7 +102,7 @@ def lowest(mods):
 # Core's tests run with no other module installed (CoreAloneTest), so they take no test
 # dependencies; any other module's tests may depend on modules that don't depend on it.
 ALONE = {'core'}
-TEST_DEP_ORDER = ['client', 'relay', 'store', 'nips']  # who hosts a mixed test whose package can't
+TEST_DEP_ORDER = ['client', 'relay', 'store', 'store-sqlite', 'nips']  # who hosts a mixed test whose package can't
 
 
 def can_host(m, mods):

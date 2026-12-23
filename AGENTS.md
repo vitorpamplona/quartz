@@ -40,9 +40,11 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     `experimental/` drafts); no OkHttp and no Android library. Kinds are never split by use case:
     a feed meets every kind.
   - Every other module is named for a user's job and holds that job's engines:
-    `store` (the event stores), `client` (`NostrClient`, relay pool, accessories), `relay` (the
-    relay engine, NIP-43 membership, NIP-86 management), `signer` (NIP-46's bunker and remote
-    signer, NIP-55 in `androidMain`, the only `androidx` dependency; NIP-5F, NIP-49, NIP-06),
+    `store` (the `IEventStore` contract, its conformance suite, NIP-77 sync), `store-sqlite` and
+    `store-fs` (the SQLite and file system stores), `client` (`NostrClient`, relay pool,
+    accessories), `relay` (the relay engine, NIP-43 membership, NIP-86 management), `signer`
+    (NIP-46's bunker and remote signer, NIP-55 in `androidMain`, the only `androidx` dependency;
+    NIP-5F, NIP-49, NIP-06),
     `wallet` (NIP-47's client, service and URI; the Cashu mint client), `monitor` (NIP-66's
     prober and reachability), `trust` (NIP-85's trust network, GrapeRank), `git` (NIP-34's git
     engine), `namecoin` (NIP-05's ElectrumX and Namecoin Core transports, the only main code with
@@ -78,13 +80,13 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
   relay (`TestRelay`, `InProcessRelays`, `RelayClientTest`, `SyntheticEvents`, `preload`,
   `collectUntilEose`), `FakeRelayClient`. Relay-client tests run
   against the test relay, with no socket and no network; tests that need a real socket relay
-  (Ktor) live in Amethyst's `geode` module. It depends on `core`, `store`, `client` and `relay`
-  only, which have no `KindModule`. A resource goes in its module's `src/<x>Test/resources`; one
+  (Ktor) live in Amethyst's `geode` module. It depends on `core`, `store`, `store-sqlite`, `client`
+  and `relay` only, which have no `KindModule`. A resource goes in its module's `src/<x>Test/resources`; one
   several modules read goes in `quartz/testing/resources/` (`TEST_RESOURCES_ROOT` lists both).
   - Source sets (every module has the same tree, from the convention plugin, and its tests
     mirror it): `commonMain`, with two branches that meet in `nativeMain`:
     - `nonWebMain` (every target but `js` and `wasmJs`: secp256k1-kmp and the SQLite store,
-      `nip01Core/store/sqlite/`, which have no web build) above `jvmAndroid` (OkHttp; shared by
+      `store-sqlite`'s `nip01Core/store/sqlite/`, which have no web build) above `jvmAndroid` (OkHttp; shared by
       `jvmMain` and `androidMain`) and `nativeMain`;
     - `nonJvmMain` (the pure-Kotlin actuals of every target without a JVM) above `nativeMain` and
       `linuxAndWebMain`, which is above `linuxMain` and `webMain` (`jsMain`, `wasmJsMain`: no
@@ -208,7 +210,7 @@ says which module each import needs. A new test goes in the module of the code i
 `testAndroidHostTest` (~6.8k tests: every module's common, nonWeb and `androidHostTest` tests on
 the Android variant) is not run by `test`, the pre-push hook or CI. Run it explicitly when
 touching relay-server or store code (`:quartz:relay:testAndroidHostTest`,
-`:quartz:store:testAndroidHostTest`).
+`:quartz:store-sqlite:testAndroidHostTest`).
 
 Before pushing, the pre-push hook runs `spotlessCheck`, `verifyKmpPurity`, the common and Apple
 metadata compiles, `compileAndroidHostTest` (it holds the Android README samples), `checkKotlinAbi`

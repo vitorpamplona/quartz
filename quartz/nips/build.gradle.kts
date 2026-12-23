@@ -26,6 +26,8 @@ kotlin {
                 implementation(project(":quartz:store"))
                 implementation(project(":quartz:client"))
                 implementation(project(":quartz:relay"))
+                // Tests only: the in-process relay and the tests that store events use the SQLite store.
+                implementation(project(":quartz:store-sqlite"))
             }
         }
     }

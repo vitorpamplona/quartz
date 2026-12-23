@@ -11,7 +11,7 @@
 ## Tests
 
 <!-- What you ran and what it showed. The pre-push hook (`git-hooks/pre-push`) is CI's build and
-     test-jvm list; relay-server or store changes also need `:quartz:relay:testAndroidHostTest :quartz:store:testAndroidHostTest`. -->
+     test-jvm list; relay-server or store changes also need `:quartz:relay:testAndroidHostTest :quartz:store-sqlite:testAndroidHostTest`. -->
 
 ## Checklist
 

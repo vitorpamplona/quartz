@@ -30,6 +30,8 @@ kotlin {
             dependencies {
                 // Tests only: the GRASP push tests run against the in-process relay.
                 implementation(project(":quartz:relay"))
+                // Tests only: the in-process relay and the tests that store events use the SQLite store.
+                implementation(project(":quartz:store-sqlite"))
             }
         }
     }

@@ -5,15 +5,19 @@ description: Quartz IEventStore/SQLite store contract (STORE-* rules) and NIP-50
 
 # Event store semantics and NIP-50 search
 
-The SQLite `EventStore` (`quartz/store/src/nonWebMain/kotlin/com/vitorpamplona/quartz/nip01Core/store/sqlite/`)
-is the reference implementation of a Quartz event store (on every target but js and wasmJs). The filesystem store
-(`quartz/store/src/jvmMain/.../nip01Core/store/fs/`, held to parity by
-`quartz/store/src/jvmTest/.../store/fs/FsParityTest.kt`), geode and external engines (e.g. a
+The SQLite `EventStore` (`quartz/store-sqlite/src/nonWebMain/kotlin/com/vitorpamplona/quartz/nip01Core/store/sqlite/`,
+the `quartz-store-sqlite` module) is the reference implementation of a Quartz event store (on every target but js and wasmJs). The filesystem store
+(`quartz-store-fs`: `quartz/store-fs/src/jvmMain/.../nip01Core/store/fs/`, held to parity by
+`quartz/store-fs/src/jvmTest/.../store/fs/FsParityTest.kt`), geode and external engines (e.g. a
 Vespa-backed store) reimplement its observable behavior. Every behavior is a numbered rule
 in **`references/store-rules.md`** so a divergence is a lookup. When you change store
 behavior, update that rule and its changelog in the same PR.
 
 ## Key files (under `nip01Core/store/`)
+
+The contract (`IEventStore.kt`, `FilterLocalEventStore.kt`, `conformance/`) and the tag indexing
+both stores share (`sqlite/IndexingStrategy.kt`, `sqlite/TagNameValueHasher.kt`) are in
+`quartz-store` (`quartz/store/src/commonMain/`); the rest of `sqlite/` is in `quartz-store-sqlite`.
 
 | Concern | File |
 |---|---|
@@ -28,7 +32,7 @@ behavior, update that rule and its changelog in the same PR.
 | Index / feature toggles | `sqlite/IndexingStrategy.kt` (client default); geode's [`RelayIndexingStrategy.kt`](https://github.com/vitorpamplona/amethyst/blob/main/geode/src/main/kotlin/com/vitorpamplona/geode/RelayIndexingStrategy.kt) (relay preset) |
 | Operations (concurrency, pragmas, maintenance) | `sqlite/README.md` |
 
-Executable spec: `quartz/store/src/nonWebTest/.../nip01Core/store/sqlite/` (`BasicTest`,
+Executable spec: `quartz/store-sqlite/src/nonWebTest/.../nip01Core/store/sqlite/` (`BasicTest`,
 `ReplaceableTest`, `AddressableTest`, `DeletionTest`, `ExpirationTest`, `RightToVanishTest`,
 `SearchTest`, `SearchRelevanceOrderTest`, `NoFullTextSearchTest`, `MergeQueryCorrectnessTest`,
 `TagMergeCorrectnessTest`, `QueryAssemblerTest`, `SnapshotIdsForNegentropyTest`,

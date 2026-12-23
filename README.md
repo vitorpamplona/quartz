@@ -27,7 +27,8 @@ job instead, at the same version; each brings what it needs with it:
 | ---------- | --------- | ------------- |
 | build a Nostr app | `quartz` | every module below |
 | connect a bot, CLI or library to relays | `quartz-client` | `NostrClient`, the relay pool and its accessories |
-| keep events | `quartz-store` | the SQLite, file and in-memory event stores |
+| keep events | `quartz-store-sqlite` or `quartz-store-fs` | an SQLite event store with full-text search (every target but the web), or one on the file system (JVM) |
+| write your own event store | `quartz-store` | the `IEventStore` contract both stores implement, its conformance suite and NIP-77 sync |
 | run a relay | `quartz-relay` | the relay engine, NIP-43 membership and NIP-86 management |
 | sign, or be a signer | `quartz-signer` | NIP-46 bunkers and remote signers, NIP-55 Android signers such as Amber, NIP-5F socket signers, NIP-49 encrypted keys, NIP-06 seed words |
 | pay and get paid | `quartz-wallet` | NIP-47 Nostr Wallet Connect (client and wallet service) and a Cashu mint client for NIP-60 wallets |

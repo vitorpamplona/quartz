@@ -1,6 +1,7 @@
 # Modules by use case
 
-Status: implemented, awaiting review (2026-12-13), on `claude/ecstatic-johnson-dmufuh`. Follows
+Status: implemented, awaiting review (2026-12-13; the store split 2026-12-23), on
+`claude/ecstatic-johnson-dmufuh`. Follows
 [2026-12-13-core-is-the-machinery.md](2026-12-13-core-is-the-machinery.md) and
 [2026-12-12-engines-out-of-nips.md](2026-12-12-engines-out-of-nips.md).
 
@@ -55,7 +56,8 @@ it.
 | ---------- | --- | ----- | ---------- |
 | build a Nostr app | `quartz` | everything (the umbrella) | every module |
 | connect a bot, CLI or library to relays | `quartz-client` | `NostrClient`, the relay pool, accessories | core, store |
-| store events | `quartz-store` | SQLite, file and in-memory stores | core |
+| store events | `quartz-store-sqlite` or `quartz-store-fs` (both 2026-12-23) | the SQLite store (every target but the web), the file system store (JVM) | core, store |
+| write an event store | `quartz-store` | the `IEventStore` contract, its conformance suite, NIP-77 sync | core |
 | run a relay | `quartz-relay` (was `server`) | the relay engine, NIP-43 membership, NIP-86 management | core, store |
 | sign, or be a signer | `quartz-signer` (new) | NIP-46 bunker and remote signer, NIP-55 Android signer, NIP-5F socket signer, NIP-49 encrypted keys, NIP-06 seed words | core, client |
 | pay and get paid | `quartz-wallet` (new) | NIP-47 wallet connect (client, service, URI), the Cashu mint client (mint API, blind signatures, P2PK, deterministic secrets) | core, nips, signer |
@@ -124,6 +126,41 @@ Checked: the pre-push gate (spotless, `verifyKmpPurity`, the metadata and Androi
 store (226) and signer (126), 0 failures; every module's JS test compile; `check.py` (0
 violations, 1,367 test files); `abi-union-check.py HEAD`: 6,394 JVM classes, 6,479 Android
 classes and 47,112 klib declarations before and after, 0 missing or changed.
+
+## The store split (2026-12-23)
+
+`quartz-store` held the contract and both stores, so every `quartz-client` user shipped
+SQLite's bundled driver: 3.7 MB of native libraries on the JVM (four desktop platforms) and
+2.5 MB on Android. The client uses only the store's interfaces. The store is now three modules,
+each a job:
+
+- `store` (3,380 lines, 7 test files): `IEventStore`, the conformance suite,
+  `ObservableEventStore`, the caches, NIP-77 sync, and the tag indexing both stores share
+  (`IndexingStrategy`, `TagNameValueHasher`). Those two stay in the `nip01Core.store.sqlite`
+  package, so their FQNs and binaries don't change, and they move from `nonWebMain` to
+  `commonMain`.
+- `store-sqlite` (5,508 lines, 46 test files): `EventStore`, `SQLiteEventStore` and the bundled
+  driver, in `nonWebMain`.
+- `store-fs` (2,406 lines, 13 test files): `FsEventStore`, in `jvmMain`.
+
+The relay was the only main code that named the SQLite store, in an `is EventStore` check. Three
+of its decisions depend on it: whether a write keeps NEG-OPEN snapshots it can't touch, whether a
+search filter does too, and whether every caller shares one snapshot. The check is now a public
+marker in `store`, `FilterLocalEventStore`, which `EventStore` implements (a minor: `EventStore`
+gains a supertype, and the JVM dump gains the interface and its `DefaultImpls`). A wrapper still
+doesn't inherit it, so the relay behaves as before. A third-party store that keeps the same
+promises can now implement it too.
+
+Tests that store events through SQLite take `store-sqlite` as a test dependency (`TEST_DEPS`:
+client, git, monitor, nips, relay, signer, trust), and so does the fixtures module, whose
+`TestRelay` serves from it. Three tests of `store`'s own code that run against SQLite
+(`NdjsonImportExportTest`, `EventStoreProjectionTest`, `StoreWrapperForwardingTest`), and the
+SQLite conformance run, live in `store-sqlite`: `store`'s tests can't depend on a module that
+depends on `store`. The Android namespace turns a hyphen into a dot
+(`com.vitorpamplona.quartz.store.sqlite`).
+
+JVM runtime classpath: `quartz-client` 18.2 MB, with no SQLite driver; `quartz-store-sqlite`
+20.6 MB against `quartz-store-fs`'s 16.8 MB.
 
 ## Steps
 

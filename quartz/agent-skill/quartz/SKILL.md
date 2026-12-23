@@ -61,7 +61,8 @@ relays through OkHttp. JSON is Quartz's own code on every target (Kite plus kotl
 
 `quartz` is the umbrella over every module; depend on it unless the project asks for a smaller
 build. The parts, at the same version, are named for the job: `quartz-client` (talk to relays),
-`quartz-store` (keep events), `quartz-relay` (run a relay, with NIP-43 and NIP-86),
+`quartz-store-sqlite` and `quartz-store-fs` (keep events in SQLite or in files), `quartz-store`
+(the `IEventStore` contract they implement), `quartz-relay` (run a relay, with NIP-43 and NIP-86),
 `quartz-signer` (NIP-46 bunkers and remote signers, NIP-55, NIP-5F, NIP-49, NIP-06),
 `quartz-wallet` (NIP-47 wallet connect, the Cashu mint client), `quartz-monitor` (NIP-66),
 `quartz-trust` (NIP-85, GrapeRank), `quartz-git` (NIP-34), the protocols `quartz-concord`,

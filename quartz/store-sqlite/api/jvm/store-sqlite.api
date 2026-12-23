@@ -1,0 +1,591 @@
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/AddressableModule : com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public fun <init> ()V
+	public fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public fun drop (Landroidx/sqlite/SQLiteConnection;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/DeletionRequestModule : com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/DeletionRequestModule$Companion;
+	public fun <init> (Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun deleteSQL (Ljava/lang/String;JLjava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;)Ljava/util/List;
+	public fun drop (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun getHasher ()Lkotlin/jvm/functions/Function1;
+	public final fun getIndexStrategy ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;
+	public final fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Landroidx/sqlite/SQLiteConnection;)I
+	public final fun migrateV5ExemptDeletionAndVanishRequests (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun rejectDeletedEventsSQLTemplate ()Ljava/lang/String;
+	public final fun rowsDeletedBy (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Landroidx/sqlite/SQLiteConnection;I)Ljava/util/Set;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/DeletionRequestModule$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/DeletionRequestModule$SqlArgs {
+	public fun <init> (Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun getArgs ()[Ljava/lang/Object;
+	public final fun getSql ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/EphemeralModule : com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public fun <init> ()V
+	public fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public fun drop (Landroidx/sqlite/SQLiteConnection;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/EventIndexesModule : com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public fun <init> (Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public fun drop (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun ensureOptionalIndexes (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun getHasher ()Lkotlin/jvm/functions/Function1;
+	public final fun getIndexStrategy ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;
+	public final fun getSqlInsertHeader ()Ljava/lang/String;
+	public final fun getSqlInsertTags ()Ljava/lang/String;
+	public final fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Landroidx/sqlite/SQLiteConnection;)J
+	public final fun migrateV2AddPubkeyIndex (Landroidx/sqlite/SQLiteConnection;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/EventStore : com/vitorpamplona/quartz/nip01Core/store/FilterLocalEventStore {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;ILjava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;ILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun authorsMissingOutbox (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun batchInsert (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun close ()V
+	public fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun count (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun delete (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun delete (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deleteExpiredEvents (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun ftsCatchUp (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getIndexStrategy ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;
+	public fun getNeedsFtsCatchUp ()Z
+	public fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun getStore ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteEventStore;
+	public fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun liveNegentropySnapshot (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun optimize (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun query (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun query (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun rawQuery (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reindexFullTextSearch (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reindexFullTextSearch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun sealedNegentropyStorage (Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun snapshotIdsForNegentropy (Ljava/util/List;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun transaction (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/ExpirationModule : com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public fun <init> ()V
+	public fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun deleteExpiredEvents (Landroidx/sqlite/SQLiteConnection;)V
+	public fun drop (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun getDeleteExpiredEventsSQL ()Ljava/lang/String;
+	public final fun getInsertExpiration ()Ljava/lang/String;
+	public final fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;JLandroidx/sqlite/SQLiteConnection;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/FullTextSearchModule : com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/FullTextSearchModule$Companion;
+	public fun <init> ()V
+	public fun <init> (ZZ)V
+	public synthetic fun <init> (ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun catchUpBatch (Landroidx/sqlite/SQLiteConnection;I)Z
+	public fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun createStateTable (Landroidx/sqlite/SQLiteConnection;)V
+	public fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public fun drop (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun dropTrigger (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun getContentName ()Ljava/lang/String;
+	public final fun getDeferIndexing ()Z
+	public final fun getDeleteFTSByRowId ()Ljava/lang/String;
+	public final fun getEnabled ()Z
+	public final fun getInsertFTS ()Ljava/lang/String;
+	public final fun getRowIdColumn ()Ljava/lang/String;
+	public final fun getStateTableName ()Ljava/lang/String;
+	public final fun getTableName ()Ljava/lang/String;
+	public final fun getTriggerName ()Ljava/lang/String;
+	public final fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;JLandroidx/sqlite/SQLiteConnection;)V
+	public final fun mergeSegments (Landroidx/sqlite/SQLiteConnection;I)V
+	public static synthetic fun mergeSegments$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/FullTextSearchModule;Landroidx/sqlite/SQLiteConnection;IILjava/lang/Object;)V
+	public final fun migrateV4ToContentless (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun optimize (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun reindexAll (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun reindexBatch (Landroidx/sqlite/SQLiteConnection;JI)Lcom/vitorpamplona/quartz/nip01Core/store/FtsReindexProgress;
+	public final fun versionFinder (Landroidx/sqlite/SQLiteConnection;)I
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/FullTextSearchModule$Companion {
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public abstract fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public abstract fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public abstract fun drop (Landroidx/sqlite/SQLiteConnection;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/PlanNode {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/PlanNode;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/PlanNode;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/PlanNode;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public final fun getDetail ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/FullTextSearchModule;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;)V
+	public final fun authorsMissingKind (ILandroidx/sqlite/SQLiteConnection;)Ljava/util/List;
+	public final fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Landroidx/sqlite/SQLiteConnection;)I
+	public final fun count (Ljava/util/List;Landroidx/sqlite/SQLiteConnection;)I
+	public final fun dTagValues (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;)Ljava/util/List;
+	public final fun delete (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Landroidx/sqlite/SQLiteConnection;)I
+	public final fun delete (Ljava/util/List;Landroidx/sqlite/SQLiteConnection;)I
+	public final fun getFts ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/FullTextSearchModule;
+	public final fun getHasher ()Lkotlin/jvm/functions/Function1;
+	public final fun getIndexStrategy ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;
+	public final fun planQuery (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;Landroidx/sqlite/SQLiteConnection;)Ljava/lang/String;
+	public final fun planQuery (Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;Landroidx/sqlite/SQLiteConnection;)Ljava/lang/String;
+	public final fun prepareRowIDSubQueries (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;Z)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec;
+	public static synthetic fun prepareRowIDSubQueries$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder;Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;ZILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec;
+	public final fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Landroidx/sqlite/SQLiteConnection;)Ljava/util/List;
+	public final fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Landroidx/sqlite/SQLiteConnection;Lkotlin/jvm/functions/Function1;)V
+	public final fun query (Ljava/util/List;Landroidx/sqlite/SQLiteConnection;)Ljava/util/List;
+	public final fun query (Ljava/util/List;Landroidx/sqlite/SQLiteConnection;Lkotlin/jvm/functions/Function1;)V
+	public final fun rawQuery (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Landroidx/sqlite/SQLiteConnection;)Ljava/util/List;
+	public final fun rawQuery (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Landroidx/sqlite/SQLiteConnection;Lkotlin/jvm/functions/Function1;)V
+	public final fun rawQuery (Ljava/util/List;Landroidx/sqlite/SQLiteConnection;)Ljava/util/List;
+	public final fun rawQuery (Ljava/util/List;Landroidx/sqlite/SQLiteConnection;Lkotlin/jvm/functions/Function1;)V
+	public final fun snapshotIdsForNegentropy (Ljava/util/List;Landroidx/sqlite/SQLiteConnection;ILkotlin/jvm/functions/Function2;)I
+	public final fun snapshotIdsForNegentropy (Ljava/util/List;Landroidx/sqlite/SQLiteConnection;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public static synthetic fun snapshotIdsForNegentropy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder;Ljava/util/List;Landroidx/sqlite/SQLiteConnection;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/util/List;
+	public final fun toFilterWithDTags (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$FilterWithDTags;
+	public final fun toSql (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec;
+	public final fun toSql (Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec;
+	public final fun unionSubqueriesIfNeeded (Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;Z)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec;
+	public static synthetic fun unionSubqueriesIfNeeded$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;ZILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$FilterWithDTags {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAuthors ()Ljava/util/List;
+	public final fun getDTags ()Ljava/util/List;
+	public final fun getIds ()Ljava/util/List;
+	public final fun getKinds ()Ljava/util/List;
+	public final fun getLimit ()Ljava/lang/Integer;
+	public final fun getNonDTagsAll ()Ljava/util/Map;
+	public final fun getNonDTagsIn ()Ljava/util/Map;
+	public final fun getSearch ()Ljava/lang/String;
+	public final fun getSince ()Ljava/lang/Long;
+	public final fun getUntil ()Ljava/lang/Long;
+	public final fun isSimpleQuery ()Z
+	public final fun isSimpleSearch ()Z
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$QuerySpec;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArgs ()Ljava/util/List;
+	public final fun getSql ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$TagNameForQuery {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$TagNameForQuery$AllTags : com/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$TagNameForQuery {
+	public fun <init> (Ljava/lang/String;I)V
+	public final fun getTagName ()Ljava/lang/String;
+	public final fun getTagValueIndex ()I
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$TagNameForQuery$InTags : com/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder$TagNameForQuery {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getTagName ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/QueryExplainerKt {
+	public static final fun explainQuery (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun explainQuery (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteEventStore;Ljava/lang/String;[Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun explainQuery$default (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;[Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun explainQuery$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteEventStore;Ljava/lang/String;[Ljava/lang/Object;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun printNode (Ljava/lang/StringBuilder;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/PlanNode;Ljava/lang/String;ZZ)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/ReplaceableModule : com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public fun <init> ()V
+	public fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public fun drop (Landroidx/sqlite/SQLiteConnection;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/RightToVanishModule : com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/RightToVanishModule$Companion;
+	public static final field OWNER_INDEX Ljava/lang/String;
+	public fun <init> (Lkotlin/jvm/functions/Function1;)V
+	public fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun createOwnerIndex (Landroidx/sqlite/SQLiteConnection;)V
+	public fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public fun drop (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun getHasher ()Lkotlin/jvm/functions/Function1;
+	public final fun getInsertRTV ()Ljava/lang/String;
+	public final fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;JLandroidx/sqlite/SQLiteConnection;)V
+	public final fun migrateV6AddOwnerIndex (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun rowsVanishedBy (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Landroidx/sqlite/SQLiteConnection;I)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/RightToVanishModule$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteConnectionExtKt {
+	public static final fun bindAny (Landroidx/sqlite/SQLiteStatement;ILjava/lang/Object;)V
+	public static final fun changes (Landroidx/sqlite/SQLiteConnection;)I
+	public static final fun deleteRows (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I
+	public static final fun execSQL (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;)V
+	public static final fun execSQL (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;[Ljava/lang/Object;)V
+	public static final fun lastInsertRowId (Landroidx/sqlite/SQLiteConnection;)J
+	public static final fun rawQuery (Landroidx/sqlite/SQLiteConnection;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun transaction (Landroidx/sqlite/SQLiteConnection;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun use (Landroidx/sqlite/SQLiteStatement;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteConnectionPool : java/lang/AutoCloseable {
+	public fun <init> (Landroidx/sqlite/SQLiteDriver;Ljava/lang/String;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Landroidx/sqlite/SQLiteDriver;Ljava/lang/String;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun getDbName ()Ljava/lang/String;
+	public final fun getDriver ()Landroidx/sqlite/SQLiteDriver;
+	public final fun getNumReaders ()I
+	public final fun getOnConfigure ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnMigrate ()Lkotlin/jvm/functions/Function1;
+	public final fun getWriter ()Landroidx/sqlite/SQLiteConnection;
+	public final fun useReader (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun useWriter (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteEventStore {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteEventStore$Companion;
+	public static final field DATABASE_VERSION I
+	public fun <init> ()V
+	public fun <init> (Landroidx/sqlite/SQLiteDriver;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;ILjava/util/List;)V
+	public synthetic fun <init> (Landroidx/sqlite/SQLiteDriver;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;ILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun analyse (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun authorsMissingOutbox (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun batchInsertEvents (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun clearDB (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun close ()V
+	public final fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun count (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun delete (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun delete (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun delete (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun deleteExpiredEvents (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun ftsCatchUp (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ftsCatchUp$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteEventStore;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getAddressableModule ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/AddressableModule;
+	public final fun getDbName ()Ljava/lang/String;
+	public final fun getDeletionModule ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/DeletionRequestModule;
+	public final fun getDriver ()Landroidx/sqlite/SQLiteDriver;
+	public final fun getEphemeralModule ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/EphemeralModule;
+	public final fun getEventIndexModule ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/EventIndexesModule;
+	public final fun getExpirationModule ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/ExpirationModule;
+	public final fun getExtraPragmas ()Ljava/util/List;
+	public final fun getFullTextSearchModule ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/FullTextSearchModule;
+	public final fun getIndexStrategy ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/IndexingStrategy;
+	public final fun getLiveNegentropyIndex ()Lcom/vitorpamplona/quartz/nip77Negentropy/LiveNegentropyIndex;
+	public final fun getModules ()Ljava/util/List;
+	public final fun getNeedsFtsCatchUp ()Z
+	public final fun getNumReaders ()I
+	public final fun getPool ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteConnectionPool;
+	public final fun getQueryBuilder ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/QueryBuilder;
+	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun getReplaceableModule ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/ReplaceableModule;
+	public final fun getRightToVanishModule ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/RightToVanishModule;
+	public final fun getSeedModule ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/SeedModule;
+	public final fun insertEvent (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun liveNegentropySnapshot (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun onCreate (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun onUpgrade (Landroidx/sqlite/SQLiteConnection;II)V
+	public final fun optimize (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun planQuery (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun planQuery (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun query (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun query (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun rawQuery (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun rawQuery (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun rawQuery (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun rawQuery (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun reindexFullTextSearch (Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun reindexFullTextSearch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun sealedNegentropyStorage (Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun snapshotIdsForNegentropy (Ljava/util/List;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun snapshotIdsForNegentropy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteEventStore;Ljava/util/List;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun transaction (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun vacuum (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteEventStore$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/SQLiteEventStore$Transaction : com/vitorpamplona/quartz/nip01Core/store/IEventStore$ITransaction {
+	public final fun getDb ()Landroidx/sqlite/SQLiteConnection;
+	public fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/SeedModule : com/vitorpamplona/quartz/nip01Core/store/sqlite/IModule {
+	public fun <init> ()V
+	public fun create (Landroidx/sqlite/SQLiteConnection;)V
+	public fun deleteAll (Landroidx/sqlite/SQLiteConnection;)V
+	public fun drop (Landroidx/sqlite/SQLiteConnection;)V
+	public final fun getSeed (Landroidx/sqlite/SQLiteConnection;)J
+	public final fun hasher (Landroidx/sqlite/SQLiteConnection;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/TagNameValueHasher;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/StatementCachingConnection : androidx/sqlite/SQLiteConnection {
+	public fun <init> (Landroidx/sqlite/SQLiteConnection;I)V
+	public synthetic fun <init> (Landroidx/sqlite/SQLiteConnection;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public fun inTransaction ()Z
+	public fun prepare (Ljava/lang/String;)Landroidx/sqlite/SQLiteStatement;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$And : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$And;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$And;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$And;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConditions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Empty : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Equals : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Equals;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Equals;Ljava/lang/String;Ljava/lang/Object;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Equals;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$GreaterThan : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$GreaterThan;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$GreaterThan;Ljava/lang/String;Ljava/lang/Object;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$GreaterThan;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$GreaterThanOrEquals : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$GreaterThanOrEquals;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$GreaterThanOrEquals;Ljava/lang/String;Ljava/lang/Object;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$GreaterThanOrEquals;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$In : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$In;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$In;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$In;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public final fun getValues ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$IsNotNull : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$IsNotNull;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$IsNotNull;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$IsNotNull;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$IsNull : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$IsNull;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$IsNull;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$IsNull;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$LessThan : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$LessThan;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$LessThan;Ljava/lang/String;Ljava/lang/Object;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$LessThan;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$LessThanOrEquals : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$LessThanOrEquals;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$LessThanOrEquals;Ljava/lang/String;Ljava/lang/Object;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$LessThanOrEquals;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Like : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Like;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Like;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Like;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Match : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Match;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Match;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Match;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTable ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$NotEquals : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$NotEquals;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$NotEquals;Ljava/lang/String;Ljava/lang/Object;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$NotEquals;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Or : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Or;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Or;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Or;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConditions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Raw : com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Raw;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Raw;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition$Raw;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCondition ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/SqlSelectionBuilder {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition;)V
+	public final fun build ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClause;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClause {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun getArgs ()Ljava/util/List;
+	public final fun getConditions ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder {
+	public fun <init> ()V
+	public final fun and (Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun buildAnd ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition;
+	public final fun buildOr ()Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/Condition;
+	public final fun equals (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun equalsOrIn (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun greaterThan (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun greaterThanOrEquals (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun isIn (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun isNotNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun isNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun lessThan (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun lessThanOrEquals (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun like (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun match (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun notEquals (Ljava/lang/String;Ljava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun or (Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+	public final fun raw (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClauseBuilderKt {
+	public static final fun where (Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/store/sqlite/sql/WhereClause;
+}
+

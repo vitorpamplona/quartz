@@ -2,7 +2,8 @@
 
 The full behavioral contract of the SQLite `EventStore`, as numbered rules. Paths are under
 `quartz/store/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/store/` (the `quartz-store`
-module; `RejectionReason.kt` is in `quartz-core`). When you change
+module; `RejectionReason.kt` is in `quartz-core`, and `sqlite/` but for `IndexingStrategy.kt` and
+`TagNameValueHasher.kt` is in `quartz-store-sqlite`, under `quartz/store-sqlite/src/nonWebMain/`). When you change
 store behavior, update the rule here in the same PR and add a line to the
 [Semantics changelog](#semantics-changelog) — downstream implementations pin Quartz by
 commit and review pin bumps against this file. If a rule contradicts a test, the test wins
