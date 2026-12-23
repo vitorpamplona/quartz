@@ -282,6 +282,17 @@ call through `KindModule` that can't be inlined, now that consecutive events lan
 modules. A two-level array in place of the registry's `IntObjectMap` didn't change it (88 KB for
 nothing) and was not kept. End to end, parsing JSON into typed events is no slower.
 
+**Startup**, `FirstParseBenchmark` (`-PkindBench=1`, alone in a fresh test JVM), re-measured on
+2026-12-23 after the use-case modules: v2.36.0's first parse took 8–10 ms. The registry's first
+use took about 100 ms more, for two reasons. `NipsKindModule` built NIP-47's serializers when it
+was constructed (about 50 ms). And `module::class`, with kotlin-reflect on the classpath (Ktor
+brings it), started reflection's descriptors (about 60 ms). Both were fixed: the codecs are built
+lazily, and the JVM keys modules by their Java class. What remains is 39–51 ms once per process,
+most of it ServiceLoader opening each jar on the classpath, so it grows with the classpath. Once
+the registry is set up, the first parse takes 7–11 ms, as it did in v2.36.0. On the corpus,
+measured against v2.36.0 alternately, three runs each: `create` 80–89 ns before, 196–326 ns
+after; JSON → Event 962–1,146 ns before, 1,007–1,027 ns after.
+
 Not measured here: the Wasm tests. `kotlinWasmToolingSetup` fetches from `codeload.github.com`,
 which this container's proxy refuses; JS (6,417 tests), Linux Native (6,836) and JVM (8,291) ran.
 

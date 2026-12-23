@@ -786,18 +786,22 @@ class ExperimentalKindModule : KindModule {
 
     override val names: Map<Int, KindName> get() = NAMES
 
-    override val jsonCodecs: List<JsonCodec<*>> =
-        listOf(
-            JsonCodec(OfferRequest::class, OfferRequestKSerializer),
-            JsonCodec(OfferResponse::class, OfferResponseKSerializer),
-            JsonCodec(OfferReceipt::class, OfferReceiptKSerializer),
-            JsonCodec(DebitRequest::class, DebitRequestKSerializer),
-            JsonCodec(DebitResponse::class, DebitResponseKSerializer),
-            JsonCodec(ManageRequest::class, ManageRequestKSerializer),
-            JsonCodec(ManageResponse::class, ManageResponseKSerializer),
-        )
+    override val jsonCodecs: List<JsonCodec<*>> get() = CODECS
 
     companion object {
+        // Lazy: building the serializers loads kotlinx.serialization, which only a user of these
+        // messages pays for, not every app that constructs the module.
+        private val CODECS: List<JsonCodec<*>> by lazy {
+            listOf(
+                JsonCodec(OfferRequest::class, OfferRequestKSerializer),
+                JsonCodec(OfferResponse::class, OfferResponseKSerializer),
+                JsonCodec(OfferReceipt::class, OfferReceiptKSerializer),
+                JsonCodec(DebitRequest::class, DebitRequestKSerializer),
+                JsonCodec(DebitResponse::class, DebitResponseKSerializer),
+                JsonCodec(ManageRequest::class, ManageRequestKSerializer),
+                JsonCodec(ManageResponse::class, ManageResponseKSerializer),
+            )
+        }
         private const val PROBE_ID = "0"
 
         private val NAMES: Map<Int, KindName> by lazy {

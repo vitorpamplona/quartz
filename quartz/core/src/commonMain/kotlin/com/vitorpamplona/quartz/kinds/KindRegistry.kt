@@ -72,7 +72,7 @@ object KindRegistry {
     private var derived: Derived? = null
 
     @Volatile
-    private var codecs: Array<JsonCodec<*>> = emptyArray()
+    private var codecs: Array<JsonCodec<*>>? = null
 
     // After every field above: install() reads them.
     init {
@@ -91,12 +91,12 @@ object KindRegistry {
 
     private fun install(modules: List<KindModule>) {
         lock.withLock {
-            val known = installed.mapTo(HashSet()) { it::class }
-            val added = modules.filter { known.add(it::class) }.sortedBy { it::class.simpleName }
+            val known = installed.mapTo(HashSet()) { moduleIdentity(it) }
+            val added = modules.filter { known.add(moduleIdentity(it)) }.sortedBy { moduleName(it) }
             if (added.isEmpty()) return
             val all = installed + added
             table = buildTable(all)
-            codecs = all.flatMap { it.jsonCodecs }.toTypedArray()
+            codecs = null
             installed = all
             derived = null
         }
@@ -111,7 +111,7 @@ object KindRegistry {
                 if (existing == null) {
                     owners[kind] = module
                 } else {
-                    Log.w("KindRegistry") { "Kind $kind is owned by ${existing::class.simpleName}; ${module::class.simpleName} is ignored for it" }
+                    Log.w("KindRegistry") { "Kind $kind is owned by ${moduleName(existing)}; ${moduleName(module)} is ignored for it" }
                 }
             }
             module.claims.forEach { kind ->
@@ -120,20 +120,26 @@ object KindRegistry {
         }
         val table = MutableIntObjectMap<Entry>(owners.size + claimants.size)
         owners.forEach { kind, owner ->
-            val claims = claimants[kind]?.sortedWith(compareBy({ it.claimOrder(kind) }, { it::class.simpleName }))
+            val claims = claimants[kind]?.sortedWith(compareBy({ it.claimOrder(kind) }, { moduleName(it) }))
             table[kind] = Entry(owner, claims?.toTypedArray() ?: NO_CLAIMANTS)
         }
         claimants.forEach { kind, claims ->
             if (kind !in owners) {
-                table[kind] = Entry(null, claims.sortedWith(compareBy({ it.claimOrder(kind) }, { it::class.simpleName })).toTypedArray())
+                table[kind] = Entry(null, claims.sortedWith(compareBy({ it.claimOrder(kind) }, { moduleName(it) })).toTypedArray())
             }
         }
         return table
     }
 
+    /** Every installed module's codecs, gathered the first time one is asked for, not at install. */
+    private fun codecs(): Array<JsonCodec<*>> =
+        codecs ?: lock.withLock {
+            codecs ?: installed.flatMap { it.jsonCodecs }.toTypedArray().also { codecs = it }
+        }
+
     /** The installed codec for exactly [type], or null when no installed module has one. */
     fun jsonCodec(type: KClass<*>): JsonCodec<*>? {
-        val all = codecs
+        val all = codecs()
         for (i in all.indices) {
             if (all[i].type == type) return all[i]
         }
@@ -142,7 +148,7 @@ object KindRegistry {
 
     /** The first installed codec whose type [value] is an instance of, or null. */
     fun jsonCodecOf(value: OptimizedSerializable): JsonCodec<*>? {
-        val all = codecs
+        val all = codecs()
         for (i in all.indices) {
             if (all[i].type.isInstance(value)) return all[i]
         }

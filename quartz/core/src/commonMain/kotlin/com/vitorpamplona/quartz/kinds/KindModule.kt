@@ -104,8 +104,9 @@ interface KindModule {
 
     /**
      * The JSON codecs of this module's non-event messages (NIP-47's requests, …), which
-     * `OptimizedJsonMapper.toJson` and `fromJsonTo` use for a type `core` doesn't know. Keep it a
-     * stored list: the registry reads it once per install.
+     * `OptimizedJsonMapper.toJson` and `fromJsonTo` use for a type `core` doesn't know. The registry
+     * reads it once, the first time a codec is asked for; build it lazily, so constructing the module
+     * doesn't load the serializers.
      */
     val jsonCodecs: List<JsonCodec<*>> get() = emptyList()
 
