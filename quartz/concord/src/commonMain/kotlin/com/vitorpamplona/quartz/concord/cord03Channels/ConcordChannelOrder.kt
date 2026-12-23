@@ -41,7 +41,7 @@ import kotlin.math.floor
  * Armada ordered lists the same here, and one never ordered at all reads alphabetically.
  *
  * Ties, and Channels with neither, sort by `name` compared as UTF-8 bytes, then by id. Categories
- * (CORD-03 §4), which group Channels before this order applies, are not folded yet.
+ * (CORD-03 §4) group Channels before this order applies ([ConcordCategories.group]).
  */
 object ConcordChannelOrder {
     /** The `custom` key Armada keeps its legacy Channel order under. */

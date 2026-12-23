@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.nip29RelayGroups.metadata
 
 import androidx.compose.runtime.Immutable
+import com.vitorpamplona.quartz.buzz.membershipAuthority.MembershipAuthority
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
@@ -57,6 +58,15 @@ class GroupMembersEvent(
 
     /** Buzz only: the members here as read-only guests, `p` tags whose role (fourth value) is `guest`. */
     fun buzzGuests(): Set<HexKey> = tags.buzzGuests()
+
+    /** Buzz only: the write-only members ([com.vitorpamplona.quartz.buzz.workspace.BUZZ_ROLE_WRITER]). */
+    fun buzzWriters(): Set<HexKey> = tags.buzzWriters()
+
+    /**
+     * Buzz only (NIP-MA): the Unix second until which a reader outside the relay may rely on an
+     * authority-signed list ([MembershipAuthority]); null when absent or not a number.
+     */
+    fun validUntil(): Long? = tags.firstOrNull { it.size >= 2 && it[0] == MembershipAuthority.VALID_UNTIL_TAG }?.get(1)?.toLongOrNull()
 
     /** How many members [members] would list, without building the list: a roster can be thousands long. */
     fun memberCount(): Int {

@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nipBCOnchainZaps.builder
 
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
+import com.vitorpamplona.quartz.nipBCOnchainZaps.address.BitcoinAddress
 import com.vitorpamplona.quartz.nipBCOnchainZaps.chain.Utxo
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.PsbtFinalizer
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.PsbtSigner
@@ -154,6 +155,46 @@ class OnchainZapBuilderTest {
     fun rejectsDustAmount() {
         assertFailsWith<IllegalArgumentException> {
             OnchainZapBuilder.build(senderPubKey, recipientPubKey, 100L, 5.0, listOf(utxo(100_000L, 1)))
+        }
+    }
+
+    @Test
+    fun appliesEachOutputTypesOwnDustLimit() {
+        // A legacy P2PKH output needs 546 sats to relay, more than the 330 of a P2TR zap output.
+        val p2pkh = BitcoinAddress.scriptPubKeyFor("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")
+        assertFailsWith<IllegalArgumentException> {
+            OnchainZapBuilder.buildToScripts(senderPubKey, listOf(p2pkh to 545L), 5.0, listOf(utxo(100_000L, 1)))
+        }
+        val paid = OnchainZapBuilder.buildToScripts(senderPubKey, listOf(p2pkh to 546L), 5.0, listOf(utxo(100_000L, 1)))
+        assertEquals(546L, paid.recipientSats)
+
+        // A P2WPKH output's limit is lower: 294.
+        val p2wpkh = BitcoinAddress.scriptPubKeyFor("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4")
+        assertEquals(294L, OnchainZapBuilder.buildToScripts(senderPubKey, listOf(p2wpkh to 294L), 5.0, listOf(utxo(100_000L, 1))).recipientSats)
+    }
+
+    @Test
+    fun refusesAmountsAboveTheBitcoinSupply() {
+        // Long.MAX_VALUE plus the fee wraps negative, so without a cap the "funded?" check passes
+        // on one UTXO smaller than the fee, and the change computation wraps back to a huge positive
+        // output: a "transaction" paying out far more than it spends.
+        val p2wpkh = BitcoinAddress.scriptPubKeyFor("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4")
+        assertFailsWith<IllegalArgumentException> {
+            OnchainZapBuilder.buildToScripts(senderPubKey, listOf(p2wpkh to Long.MAX_VALUE), 50.0, listOf(utxo(5_000L, 1)))
+        }
+        // Two halves that each fit a Long but whose sum does not.
+        assertFailsWith<IllegalArgumentException> {
+            OnchainZapBuilder.buildToScripts(
+                senderPubKey,
+                listOf(p2wpkh to Long.MAX_VALUE / 2 + 1, p2wpkh to Long.MAX_VALUE / 2 + 1),
+                50.0,
+                listOf(utxo(5_000L, 1)),
+            )
+        }
+        // Each within the supply, together above it.
+        val fifteenMillionBtc = 15_000_000L * 100_000_000L
+        assertFailsWith<IllegalArgumentException> {
+            OnchainZapBuilder.buildToScripts(senderPubKey, listOf(p2wpkh to fifteenMillionBtc, p2wpkh to fifteenMillionBtc), 5.0, listOf(utxo(5_000L, 1)))
         }
     }
 

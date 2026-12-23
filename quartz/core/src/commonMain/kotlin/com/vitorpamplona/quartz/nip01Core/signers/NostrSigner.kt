@@ -109,6 +109,24 @@ abstract class NostrSigner(
      */
     abstract suspend fun signPsbt(psbtHex: String): String
 
+    /**
+     * Whether [silentPaymentEcdhShare] works with this signer, so a wallet can offer BIP-352
+     * silent payments before it tries one. A decorator forwards both.
+     */
+    open fun supportsSilentPayments(): Boolean = false
+
+    /**
+     * The BIP-352 ECDH share of this account's NIP-BC wallet with a silent payment recipient's
+     * [scanKey] (33-byte compressed point): `d·B_scan`, `d` being the private key of the Taproot
+     * output this account's pubkey derives, with even y. 33 bytes, compressed.
+     *
+     * It is the one step of paying a silent payment address that needs the key, so the key never
+     * leaves the signer (see `SilentPayments.outputKeysForWallet`). Throws
+     * [SignerExceptions.UnsupportedMethodException] from a signer kind without it, and
+     * [SignerExceptions.ReadOnlyException] from one that holds no private key.
+     */
+    open suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray = throw SignerExceptions.UnsupportedMethodException("This signer does not support silent payments")
+
     abstract fun hasForegroundSupport(): Boolean
 
     suspend fun decrypt(

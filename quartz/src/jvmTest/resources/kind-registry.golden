@@ -94,6 +94,7 @@
 3184	openagents.nipExtExtensions.release.ExtensionReleaseEvent	=	Agent Extension Release|		Ss	
 3302	concord.cord03Channels.ConcordChatEditEvent	=	Concord Chat Edit|		Ss	
 3308	concord.cord04Roles.control.ControlEditionEvent	=	Control Edition|			
+3321	concord.cord03Channels.ConcordSealPageEvent	=	Concord Seal Page|			
 3330	cyberspace.deck0003Sno.SnoShardEvent	=	SNO Shard|			
 4312	experimental.nests.admin.AdminCommandEvent	=	Nests Admin Command|			
 4454	experimental.decoupling.transfer.request.EncryptionKeyRequestEvent	=	Encryption Key Request|			
@@ -167,6 +168,7 @@
 9031	buzz.relayAdmin.RelayAdminRemoveMemberEvent	=	Relay Admin Remove Member|			
 9032	buzz.relayAdmin.RelayAdminChangeRoleEvent	=	Relay Admin Change Role|			
 9033	buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent	=	Set Workspace Profile|			
+9034	buzz.relayAdmin.RelayAdminSetGrantEvent	=	Relay Admin Set Grant|			
 9035	buzz.iaIdentityArchival.ArchiveRequestEvent	=	Archive Request|		Ss	
 9036	buzz.iaIdentityArchival.UnarchiveRequestEvent	=	Unarchive Request|		Ss	
 9040	buzz.moderation.ModerationBanEvent	=	Moderation Ban|			
@@ -333,6 +335,7 @@
 30177	buzz.managedAgents.ManagedAgentEvent	=	Managed Agent|		Ss	
 30178	buzz.teamCatalog.TeamCatalogEvent	=	Team Catalog|		Ss	
 30180	openagents.nipCapCapabilities.discovery.CapabilityDiscoveryEvent	=	Agent Capabilities|		Ss	
+30181	buzz.oaAgentRoleGrants.AgentRoleGrantEvent	=	Agent Role Grant|			
 30184	openagents.nipExtExtensions.listing.ExtensionListingEvent	=	Agent Extension Listing|		Ss	
 30267	nip51Lists.appCurationSet.AppCurationSetEvent	=	App Sets|51		Ss	
 30296	experimental.interactiveStories.InteractiveStoryPrologueEvent	=	Adventure Prologue|		Ss	
@@ -346,6 +349,8 @@
 30313	nip53LiveActivities.meetingSpaces.MeetingRoomEvent	=	Meeting Room|53		Ss	
 30315	nip38UserStatus.UserStatusEvent	=	User Status|38		Ss	
 30350	buzz.plPushLease.PushLeaseEvent	=	Push Lease|			
+30360	buzz.slSendLater.ScheduledSendEvent	=	Scheduled Send|			
+30361	buzz.slSendLater.ScheduledSendStatusEvent	=	Scheduled Send Status|			
 30382	nip85TrustedAssertions.users.UserAssertionEvent	=	Contact Card|85		Ss	R
 30383	nip85TrustedAssertions.events.EventAssertionEvent	=	Event Assertion|85			R
 30384	nip85TrustedAssertions.addressables.AddressableAssertionEvent	=	Addressable Assertion|85			R

@@ -95,6 +95,8 @@ RULES += [
   # core needs these until 3.0: NostrSigner's zap API names them
   ('nip57Zaps/','core'), ('nip57Zaps/splits/','nips'), ('nip57Zaps/validate/','nips'), ('nip57Zaps/zapraiser/','nips'),
   ('nip57Zaps/tags/','core'), ('nipBCOnchainZaps/psbt/','core'), ('nipBCOnchainZaps/taproot/','core'),
+  # NostrSigner's BIP-352 ECDH share, as for PSBT signing: the key never leaves the signer.
+  ('nipBCOnchainZaps/silentpayments/SilentPayments.kt','core'), ('nipBCOnchainZaps/silentpayments/SilentPaymentAddress.kt','core'),
   ('experimental/decoupling/EncryptionKeyDerivation.kt','core'),
   ('nip29RelayGroups/tags/GroupIdTag.kt','core'),
   ('nipFERelayOverHttp/HttpRelayStatus.kt','core'), ('nipFERelayOverHttp/HttpRelayCommand.kt','core'),
@@ -104,6 +106,7 @@ RULES += [
   ('nip50Search/SearchRelayListEvent.kt','nips'),
   # the Buzz dialect NIP-29's own parsing reads
   ('buzz/workspace/BuzzChannelLabels.kt','nips'), ('buzz/workspace/BuzzChannelMetadata.kt','nips'),
+  ('buzz/membershipAuthority/MembershipAuthority.kt','nips'),  # NIP-29's events read its tags (NIP-MA)
   # one KindModule per Gradle module
   ('kinds/NipsKindModule.kt','nips'), ('kinds/CashuKindModule.kt','nips'), ('kinds/CommunityKindModule.kt','nips'),
   ('kinds/BuzzKindModule.kt','buzz'), ('kinds/ConcordKindModule.kt','concord'), ('kinds/MarmotKindModule.kt','nips'),

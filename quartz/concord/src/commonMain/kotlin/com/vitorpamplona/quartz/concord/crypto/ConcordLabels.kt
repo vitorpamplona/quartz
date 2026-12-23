@@ -126,6 +126,12 @@ object ConcordLabels {
     /** A writer certificate's digest domain (CORD-03 §1, A.7). Not an HKDF label. */
     const val WRITER_CERT = "concord/writer-cert"
 
+    /** A Locked Channel's scoped writer certificate digest domain (CORD-03 §1). Not an HKDF label. */
+    const val WRITER_CERT_SCOPED = "concord/writer-cert-scoped"
+
     /** Epoch-key commitment prefix for a rekey's `prevcommit` (CORD-02 §A.5). Not an HKDF label. */
     const val EPOCH_KEY_COMMITMENT = "concord/epoch-key-commitment"
+
+    /** The `p` key of an author's own wrap, whose holder may delete it (CORD-01 "Deletions", CORD-02 A.6). */
+    const val WRAP_OWNER = "concord/wrap-owner"
 }

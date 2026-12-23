@@ -1,3 +1,105 @@
+public final class com/vitorpamplona/quartz/buzz/membershipAuthority/AuthorityList {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/membershipAuthority/AuthorityList$Companion;
+	public fun <init> (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lcom/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority;Ljava/util/Map;)V
+	public final fun getChannelType ()Ljava/lang/String;
+	public final fun getCreatedAt ()J
+	public final fun getCreator ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getMembers ()Ljava/util/Map;
+	public final fun getNextAuthority ()Lcom/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority;
+	public final fun getValidUntil ()Ljava/lang/Long;
+	public final fun grants (J)Ljava/util/Map;
+	public final fun isNewerThan (Lcom/vitorpamplona/quartz/buzz/membershipAuthority/AuthorityList;)Z
+}
+
+public final class com/vitorpamplona/quartz/buzz/membershipAuthority/AuthorityList$Companion {
+	public final fun isNewer (JLjava/lang/String;JLjava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList : java/lang/Enum {
+	public static final field CHANNEL Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field CHANNEL_TYPE Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field COMMUNITY Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field CREATOR Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field DUPLICATE_MEMBER Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field MEMBER_TAG Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field NEXT_AUTHORITY Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field NO_OWNER Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field VALID_UNTIL Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field WRONG_KIND Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static final field WRONG_SIGNER Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public static fun values ()[Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+}
+
+public final class com/vitorpamplona/quartz/buzz/membershipAuthority/MembershipAuthority {
+	public static final field COMMUNITY_TAG Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MembershipAuthority;
+	public static final field MAX_FUTURE_SKEW_SECS J
+	public static final field NIP11_EXTENSION Ljava/lang/String;
+	public static final field NONE Ljava/lang/String;
+	public static final field PENDING_PREFIX Ljava/lang/String;
+	public static final field TAG_NAME Ljava/lang/String;
+	public static final field VALID_UNTIL_TAG Ljava/lang/String;
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun authorityOf ([[Ljava/lang/String;)Ljava/lang/String;
+	public final fun communityOf ([[Ljava/lang/String;)Ljava/lang/String;
+	public final fun getROLES ()Ljava/util/Set;
+	public final fun isFromFuture (JJ)Z
+	public final fun isLowerHexKey (Ljava/lang/String;)Z
+	public final fun isPendingReply (Ljava/lang/String;)Z
+	public final fun parseAuthority ([Ljava/lang/String;)Ljava/lang/String;
+	public final fun parseList (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList;
+	public static synthetic fun parseList$default (Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MembershipAuthority;Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList;
+}
+
+public abstract interface class com/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority {
+}
+
+public final class com/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority$Key : com/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority$Key;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority$Key;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority$Key;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority$Relay : com/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/membershipAuthority/NextAuthority$Relay;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList {
+}
+
+public final class com/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList$Malformed : com/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList {
+	public fun <init> (Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public final fun copy (Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;)Lcom/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList$Malformed;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList$Malformed;Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList$Malformed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/vitorpamplona/quartz/buzz/membershipAuthority/MalformedList;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList$Ok : com/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList {
+	public fun <init> (Lcom/vitorpamplona/quartz/buzz/membershipAuthority/AuthorityList;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/buzz/membershipAuthority/AuthorityList;
+	public final fun copy (Lcom/vitorpamplona/quartz/buzz/membershipAuthority/AuthorityList;)Lcom/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList$Ok;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList$Ok;Lcom/vitorpamplona/quartz/buzz/membershipAuthority/AuthorityList;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList$Ok;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getList ()Lcom/vitorpamplona/quartz/buzz/membershipAuthority/AuthorityList;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/buzz/workspace/BuzzChannelLabels {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/workspace/BuzzChannelLabels;
 	public static final field MAX I
@@ -17,12 +119,15 @@ public final class com/vitorpamplona/quartz/buzz/workspace/BuzzChannelLabels {
 public final class com/vitorpamplona/quartz/buzz/workspace/BuzzChannelMetadataKt {
 	public static final field BUZZ_CHANNEL_TYPE_DM Ljava/lang/String;
 	public static final field BUZZ_CHANNEL_TYPE_FORUM Ljava/lang/String;
+	public static final field BUZZ_CHANNEL_TYPE_GROUP Ljava/lang/String;
 	public static final field BUZZ_CHANNEL_TYPE_STREAM Ljava/lang/String;
+	public static final field BUZZ_CHANNEL_TYPE_SYSTEM Ljava/lang/String;
 	public static final field BUZZ_ROLE_ADMIN Ljava/lang/String;
 	public static final field BUZZ_ROLE_BOT Ljava/lang/String;
 	public static final field BUZZ_ROLE_GUEST Ljava/lang/String;
 	public static final field BUZZ_ROLE_MEMBER Ljava/lang/String;
 	public static final field BUZZ_ROLE_OWNER Ljava/lang/String;
+	public static final field BUZZ_ROLE_WRITER Ljava/lang/String;
 	public static final field BUZZ_VISIBILITY_OPEN Ljava/lang/String;
 	public static final field BUZZ_VISIBILITY_PRIVATE Ljava/lang/String;
 	public static final fun buzzParticipants (Lcom/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetadataEvent;)Ljava/util/List;
@@ -12149,6 +12254,8 @@ public final class com/vitorpamplona/quartz/nip13Pow/signer/PoWNostrSigner : com
 	public fun nip44Encrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun silentPaymentEcdhShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun supportsSilentPayments ()Z
 }
 
 public final class com/vitorpamplona/quartz/nip13Pow/tags/PoWTag {
@@ -14001,11 +14108,13 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMembe
 	public static final field KIND I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun buzzGuests ()Ljava/util/Set;
+	public final fun buzzWriters ()Ljava/util/Set;
 	public final fun groupId ()Ljava/lang/String;
 	public fun linkedPubKeys ()Ljava/util/List;
 	public final fun memberCount ()I
 	public final fun members ()Ljava/util/List;
 	public fun pubKeyHints ()Ljava/util/List;
+	public final fun validUntil ()Ljava/lang/Long;
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMembersEvent$Companion {
@@ -14020,9 +14129,13 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetad
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun about ()Ljava/lang/String;
 	public final fun banner ()Ljava/lang/String;
+	public final fun buzzAdminAdds ()Z
 	public final fun buzzChannelLabels ()Ljava/util/List;
 	public final fun buzzChannelType ()Ljava/lang/String;
+	public final fun buzzCommunity ()Ljava/lang/String;
+	public final fun buzzGroupHandle ()Ljava/lang/String;
 	public final fun buzzJoinRole ()Ljava/lang/String;
+	public final fun buzzUnlisted ()Z
 	public final fun children ()Ljava/util/List;
 	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
 	public final fun geohashes ()Ljava/util/List;
@@ -14033,11 +14146,14 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetad
 	public fun indexableSeparator ()Ljava/lang/String;
 	public final fun isArchived ()Z
 	public final fun isBuzzDmChannel ()Z
+	public final fun isBuzzGroup ()Z
+	public final fun isBuzzMentionableGroup ()Z
 	public final fun isClosed ()Z
 	public final fun isHidden ()Z
 	public final fun isPrivate ()Z
 	public final fun isRestricted ()Z
 	public final fun isRoot ()Z
+	public final fun membershipAuthority ()Ljava/lang/String;
 	public final fun name ()Ljava/lang/String;
 	public final fun parent ()Ljava/lang/String;
 	public final fun picture ()Ljava/lang/String;
@@ -14119,9 +14235,15 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupRoles
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/TagArrayExtKt {
+	public static final fun buzzAdminAdds ([[Ljava/lang/String;)Z
 	public static final fun buzzChannelType ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun buzzGroupHandle ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun buzzGuests ([[Ljava/lang/String;)Ljava/util/Set;
 	public static final fun buzzJoinRole ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun buzzMembersWithRole ([[Ljava/lang/String;Ljava/lang/String;)Ljava/util/Set;
+	public static final fun buzzMentionableFlag ([[Ljava/lang/String;)Z
+	public static final fun buzzUnlisted ([[Ljava/lang/String;)Z
+	public static final fun buzzWriters ([[Ljava/lang/String;)Ljava/util/Set;
 	public static final fun supportedKinds ([[Ljava/lang/String;)Ljava/util/List;
 }
 
@@ -14263,6 +14385,10 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/moderation/GroupUpd
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/moderation/TagArrayBuilderExtKt {
+	public static final fun buzzAdminAdds (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Z)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun buzzGroupHandle (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun buzzMentionable (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Z)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun buzzUnlisted (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Z)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun childGroups (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun groupId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun groupPins (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -14338,11 +14464,26 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/AddressPin$Com
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/AddressPin;
 }
 
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzAdminAddsTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzAdminAddsTag$Companion;
+	public static final field NIP11_EXTENSION Ljava/lang/String;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzAdminAddsTag$Companion {
+	public final fun assemble (Z)[Ljava/lang/String;
+	public final fun isFlag ([Ljava/lang/String;)Z
+	public final fun parseValue ([Ljava/lang/String;)Ljava/lang/Boolean;
+}
+
 public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzChannelTypeTag {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzChannelTypeTag$Companion;
 	public static final field DM Ljava/lang/String;
 	public static final field FORUM Ljava/lang/String;
+	public static final field GROUP Ljava/lang/String;
 	public static final field STREAM Ljava/lang/String;
+	public static final field SYSTEM Ljava/lang/String;
 	public static final field TAG_NAME Ljava/lang/String;
 	public static final field WORKFLOW Ljava/lang/String;
 	public fun <init> ()V
@@ -14351,6 +14492,20 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzChannelTyp
 public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzChannelTypeTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun getTYPES ()Ljava/util/Set;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzGroupHandleTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzGroupHandleTag$Companion;
+	public static final field MAX_LENGTH I
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzGroupHandleTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isValid (Ljava/lang/String;)Z
+	public final fun normalize (Ljava/lang/String;)Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
@@ -14363,6 +14518,33 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzJoinRoleTa
 public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzJoinRoleTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzMentionableTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzMentionableTag$Companion;
+	public static final field DISCOVERY_LABEL Ljava/lang/String;
+	public static final field NIP11_EXTENSION Ljava/lang/String;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzMentionableTag$Companion {
+	public final fun assemble (Z)[Ljava/lang/String;
+	public final fun isFlag ([Ljava/lang/String;)Z
+	public final fun parseValue ([Ljava/lang/String;)Ljava/lang/Boolean;
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzUnlistedTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzUnlistedTag$Companion;
+	public static final field NIP11_EXTENSION Ljava/lang/String;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzUnlistedTag$Companion {
+	public final fun assemble (Z)[Ljava/lang/String;
+	public final fun isFlag ([Ljava/lang/String;)Z
+	public final fun parseValue ([Ljava/lang/String;)Ljava/lang/Boolean;
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/ChildTag {
@@ -28558,6 +28740,7 @@ public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/TagArra
 	public static final fun firstCreatedAt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun followers (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun hops (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun notSpam (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun petName (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun postCount (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun rank (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -28582,6 +28765,7 @@ public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/TagArra
 	public static final fun firstCreatedAt ([[Ljava/lang/String;)Ljava/lang/Long;
 	public static final fun followerCount ([[Ljava/lang/String;)Ljava/lang/Integer;
 	public static final fun hops ([[Ljava/lang/String;)Ljava/lang/Integer;
+	public static final fun isNotSpam ([[Ljava/lang/String;)Z
 	public static final fun petName ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun postCount ([[Ljava/lang/String;)Ljava/lang/Integer;
 	public static final fun rank ([[Ljava/lang/String;)Ljava/lang/Integer;
@@ -28640,6 +28824,8 @@ public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAss
 	public final fun createAddress (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 	public final fun createAddressTag (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;
 	public final fun isSubjectPubKey (Ljava/lang/String;)Z
+	public final fun updateNotSpam (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun updateNotSpam$default (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent$Companion;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun updatePetNameAndSummary (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun updatePetNameAndSummary$default (Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent$Companion;Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/UserAssertionEvent;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
@@ -28697,6 +28883,17 @@ public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/Ho
 public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/HopsTag$Companion {
 	public final fun assemble (I)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/Integer;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/NotSpamTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/NotSpamTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/NotSpamTag$Companion {
+	public final fun assemble ()[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/Boolean;
 }
 
 public final class com/vitorpamplona/quartz/nip85TrustedAssertions/users/tags/PetNameTag {
@@ -29283,6 +29480,8 @@ public final class com/vitorpamplona/quartz/nip89AppHandlers/clientTag/NostrSign
 	public final fun prepareTags ([[Ljava/lang/String;)[[Ljava/lang/String;
 	public fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun silentPaymentEcdhShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun supportsSilentPayments ()Z
 }
 
 public final class com/vitorpamplona/quartz/nip89AppHandlers/clientTag/NostrSignerWithClientTagKt {
@@ -32491,6 +32690,84 @@ public final class com/vitorpamplona/quartz/nipB7Blossom/tags/BlossomVerbTag$Com
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/Base58 {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/Base58;
+	public static final field MAX_DECODE_LENGTH I
+	public final fun decode (Ljava/lang/String;)[B
+	public final fun decodeCheck (Ljava/lang/String;)[B
+	public final fun encode ([B)Ljava/lang/String;
+	public final fun encodeCheck ([B)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getDustThresholdSats ()J
+	public final fun getScriptPubKey ()[B
+	public final fun getType ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress$Companion {
+	public final fun dustThresholdFor ([B)J
+	public final fun isPayableMainnetAddress (Ljava/lang/String;)Z
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun scriptPubKeyFor (Ljava/lang/String;)[B
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType : java/lang/Enum {
+	public static final field P2PKH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2SH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2TR Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2WPKH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static final field P2WSH Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressType;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri$Companion;
+	public static final field MAX_SATS J
+	public static final field SCHEME Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/Map;
+	public final fun component7 ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;
+	public final fun copy (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddress;
+	public final fun getAmountSats ()Ljava/lang/Long;
+	public final fun getHasOnchainDestination ()Z
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLightning ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getOtherParams ()Ljava/util/Map;
+	public final fun getSilentPayment ()Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun toUri ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri$Companion;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun formatBtcAmount (J)Ljava/lang/String;
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public final fun parseAddressOrUri (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+	public final fun parseBtcAmount (Ljava/lang/String;)J
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinUri;
+}
+
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/builder/InsufficientFundsException : java/lang/RuntimeException {
 	public fun <init> (JJ)V
 	public final fun getAvailable ()J
@@ -32679,6 +32956,12 @@ public final class com/vitorpamplona/quartz/nipBCOnchainZaps/chain/Utxo {
 	public final fun getVout ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentBuilder {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentBuilder;
+	public final fun build (Ljava/lang/String;Ljava/util/List;DLjava/util/List;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentBuilder;Ljava/lang/String;Ljava/util/List;DLjava/util/List;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/verify/OnchainZapVerifier {

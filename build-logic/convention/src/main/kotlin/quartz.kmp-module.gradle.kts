@@ -327,6 +327,9 @@ tasks.withType<Test>().configureEach {
     (findProperty("stageBench") as? String)?.let { systemProperty("stageBench", it) }
     // Opt-in gate for GcPressureBenchmark: `-PgcBench=1`.
     (findProperty("gcBench") as? String)?.let { systemProperty("gcBench", it) }
+    // Opt-in gate for BitcoindRegtestTest: a regtest node's RPC URL, `http://user:password@host:port`
+    // (tools/bitcoind-regtest/run.sh passes it).
+    (findProperty("bitcoindRpc") as? String)?.let { systemProperty("bitcoindRpc", it) }
     // Opt-in gate for KindDispatchBenchmark: `-PkindBench=1`.
     (findProperty("kindBench") as? String)?.let { systemProperty("kindBench", it) }
     // Re-records KindRegistryGoldenTest's file: `-PkindGoldenWrite=<absolute path>`.

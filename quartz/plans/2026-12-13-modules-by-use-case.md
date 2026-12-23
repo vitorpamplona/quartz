@@ -1,6 +1,6 @@
 # Modules by use case
 
-Status: implemented, awaiting review (2026-12-13; the store split 2026-12-23), on
+Status: implemented, awaiting review (2026-12-13; the store split and main's 2.37–2.38 merged 2026-12-23), on
 `claude/ecstatic-johnson-dmufuh`. Follows
 [2026-12-13-core-is-the-machinery.md](2026-12-13-core-is-the-machinery.md) and
 [2026-12-12-engines-out-of-nips.md](2026-12-12-engines-out-of-nips.md).
@@ -161,6 +161,28 @@ depends on `store`. The Android namespace turns a hyphen into a dot
 
 JVM runtime classpath: `quartz-client` 18.2 MB, with no SQLite driver; `quartz-store-sqlite`
 20.6 MB against `quartz-store-fs`'s 16.8 MB.
+
+## Merging main's 2.37–2.38 (2026-12-23)
+
+Main kept adding to the one-module tree while this branch split it; the merge placed main's new
+files by `modules.py`'s rules and `test_homes.py`, and four of them showed where a rule had to
+move:
+
+- BIP-352's `SilentPayments` and `SilentPaymentAddress` go to `core`, beside PSBT and Taproot:
+  `NostrSigner` gained `silentPaymentEcdhShare`, so the scan key's ECDH stays in the signer.
+  `SilentPaymentBuilder` and the address codecs stay in `nips`. The BIP-352 vectors, read by
+  tests in both, are a `testing` fixture.
+- Buzz's NIP-MA `MembershipAuthority` goes to `nips`: NIP-29's `GroupMetadataEvent` and
+  `GroupMembersEvent` read its tags, as with `BuzzChannelLabels`.
+- Main's five new kinds (Buzz's Scheduled Send and its status, Relay Admin Set Grant, Agent Role
+  Grant; Concord's Seal Page) are registered in their `KindModule`s, since there is no
+  `EventFactory` `when` left to add them to; the registry golden lists them.
+- The regtest check (`tools/bitcoind-regtest/run.sh`, CI's `Regtest Report`) runs and reports
+  `:quartz:nips:jvmTest`, and the `-PbitcoindRpc` forwarder is in the convention plugin.
+
+A module boundary also stops two things that compiled in one module: a smart cast on another
+module's public property (one Concord test needed `!!`) and a test calling another module's
+`internal` helper (`SilentPayments.inputPrivateKey`, `sumPrivateKeys`, now `@InternalQuartzApi`).
 
 ## Steps
 

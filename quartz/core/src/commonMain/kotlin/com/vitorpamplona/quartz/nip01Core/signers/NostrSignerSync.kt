@@ -36,6 +36,7 @@ import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import com.vitorpamplona.quartz.nip57Zaps.tags.AnonTag
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.Psbt
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.PsbtSigner
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.SilentPayments
 
 class NostrSignerSync(
     val keyPair: KeyPair = KeyPair(),
@@ -158,6 +159,12 @@ class NostrSignerSync(
         val psbt = Psbt.parse(psbtHex)
         PsbtSigner.signKeyPathInputs(psbt, privKey)
         return psbt.toHex()
+    }
+
+    /** BIP-352 ECDH share of this key's NIP-BC wallet: see `NostrSigner.silentPaymentEcdhShare`. */
+    fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray {
+        val privKey = keyPair.privKey ?: throw SignerExceptions.ReadOnlyException()
+        return SilentPayments.walletEcdhShare(privKey, scanKey)
     }
 
     fun deriveKey(nonce: HexKey): HexKey {

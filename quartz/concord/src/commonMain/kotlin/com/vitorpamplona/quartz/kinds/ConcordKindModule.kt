@@ -23,6 +23,7 @@ package com.vitorpamplona.quartz.kinds
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPageEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordTimerNoticeEvent
 import com.vitorpamplona.quartz.concord.cord04Roles.control.ControlEditionEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.ConcordInviteListEvent
@@ -43,6 +44,7 @@ class ConcordKindModule : KindModule {
             ConcordCommunityListEvent.KIND,
             ConcordCommunityListFragmentEvent.KIND,
             ControlEditionEvent.KIND,
+            ConcordSealPageEvent.KIND,
             ConcordInviteListEvent.KIND,
             ConcordInviteBundleEvent.KIND,
         )
@@ -77,6 +79,10 @@ class ConcordKindModule : KindModule {
                 ControlEditionEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
+            ConcordSealPageEvent.KIND -> {
+                ConcordSealPageEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
             ConcordInviteListEvent.KIND -> {
                 ConcordInviteListEvent(id, pubKey, createdAt, tags, content, sig)
             }
@@ -102,6 +108,7 @@ class ConcordKindModule : KindModule {
                 ConcordTimerNoticeEvent.KIND to KindName("Concord Timer Notice", null),
                 ConcordChatEditEvent.KIND to KindName("Concord Chat Edit", null),
                 ControlEditionEvent.KIND to KindName("Control Edition", null),
+                ConcordSealPageEvent.KIND to KindName("Concord Seal Page", null),
             )
         }
     }

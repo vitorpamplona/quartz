@@ -8,7 +8,7 @@ composeRuntimeAnnotation = "1.13.1"
 core = "1.7.0"
 coreKtx = "1.19.1"
 # SHA, HMAC, HKDF, AES, ChaCha20, X25519, Ed25519 (vitorpamplona/crypto-kmp).
-cryptoKmp = "2.1.2"
+cryptoKmp = "2.2.0"
 # Pure-Kotlin BIP-340 Schnorr on secp256k1 (vitorpamplona/libschnorr256k1-kotlin), released on
 # Nostr + Blossom through Magpie (settings.gradle.kts). 1.1.0 depends on nothing but kotlin-stdlib
 # and has the js and wasmJs targets Quartz's web targets need;
@@ -29,7 +29,7 @@ mavenPublish = "0.37.0"
 negentropyKmp = "v1.3.0"
 okhttp = "5.5.1"
 runner = "1.7.0"
-secp256k1Kmp = "0.25.0"
+secp256k1Kmp = "0.26.0"
 spotless = "8.12.0"
 sqlite = "2.7.1"
 

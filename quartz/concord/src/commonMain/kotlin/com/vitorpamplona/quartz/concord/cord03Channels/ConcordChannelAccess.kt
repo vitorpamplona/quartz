@@ -56,7 +56,25 @@ class ChannelDelivery(
     /** `[part, parts]` of a writer epoch's minting delivery, counted from 1. */
     val mint: Pair<Long, Long>?,
     val blobs: List<RekeyBlob>,
-)
+    /**
+     * A Locked Channel's scoped certificates riding the delivery (CORD-03 §1, `["rcert", <recipient>,
+     * <signature>, <rights>]`): recipient → the certificate, for members who may react or join calls
+     * but not post. Counted with [certs] toward the 48 an event holds.
+     */
+    val scopedCerts: Map<HexKey, ScopedCertificate> = emptyMap(),
+) {
+    @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        deliverer: HexKey,
+        form: String,
+        scopeIdHex: HexKey,
+        newEpoch: Long,
+        writer: HexKey?,
+        certs: Map<HexKey, String>,
+        mint: Pair<Long, Long>?,
+        blobs: List<RekeyBlob>,
+    ) : this(deliverer, form, scopeIdHex, newEpoch, writer, certs, mint, blobs, emptyMap())
+}
 
 /** An earlier epoch of a Channel, read-only (CORD-03 §5): its Chat Plane [address] and [conversationKey], never its secret. */
 class ChannelHistoryKey(
@@ -144,6 +162,14 @@ object ConcordChannelAccess {
                 val _ = certs.getOrPut(t[1].lowercase()) { t[2].lowercase() }
             }
         }
+        val scoped = LinkedHashMap<HexKey, ScopedCertificate>()
+        for (t in tags) {
+            if (certs.size + scoped.size >= MAX_BLOBS_RECEIVED) break
+            if (t.size != 4 || t[0] != ConcordWritersLedger.RCERT || !RankedRosterContent.isHex64(t[1])) continue
+            if (t[2].length != 128 || !t[2].all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) continue
+            val rights = ConcordWritersLedger.u64Decimal(t[3]) ?: continue
+            val _ = scoped.getOrPut(t[1].lowercase()) { ScopedCertificate(t[2].lowercase(), ConcordPermissions(rights)) }
+        }
         val mint =
             tags.firstOrNull { it.isNotEmpty() && it[0] == TAG_MINT }?.let { t ->
                 val part = t.getOrNull(1)?.toLongOrNull()
@@ -151,7 +177,7 @@ object ConcordChannelAccess {
                 if (part != null && parts != null && part >= 1 && part <= parts && parts <= 0xFFFFFFFFL) part to parts else null
             }
         val blobs = ConcordRekey.decodeContent(rumor.content).take(MAX_BLOBS_RECEIVED)
-        return ChannelDelivery(opened.author.lowercase(), form, scope.lowercase(), epoch, writerTag?.lowercase(), certs, mint, blobs)
+        return ChannelDelivery(opened.author.lowercase(), form, scope.lowercase(), epoch, writerTag?.lowercase(), certs, mint, blobs, scoped)
     }
 
     /**

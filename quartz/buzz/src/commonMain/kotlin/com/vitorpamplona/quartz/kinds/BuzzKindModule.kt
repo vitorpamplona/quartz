@@ -67,6 +67,7 @@ import com.vitorpamplona.quartz.buzz.moderation.ProductFeedbackEvent
 import com.vitorpamplona.quartz.buzz.mpProjects.ProjectEvent
 import com.vitorpamplona.quartz.buzz.notifications.MemberAddedNotificationEvent
 import com.vitorpamplona.quartz.buzz.notifications.MemberRemovedNotificationEvent
+import com.vitorpamplona.quartz.buzz.oaAgentRoleGrants.AgentRoleGrantEvent
 import com.vitorpamplona.quartz.buzz.pairing.PairingEvent
 import com.vitorpamplona.quartz.buzz.plPushLease.PushLeaseEvent
 import com.vitorpamplona.quartz.buzz.pmPinnedMessages.ChannelPinsEvent
@@ -77,6 +78,9 @@ import com.vitorpamplona.quartz.buzz.presence.TypingIndicatorEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminAddMemberEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminChangeRoleEvent
 import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminRemoveMemberEvent
+import com.vitorpamplona.quartz.buzz.relayAdmin.RelayAdminSetGrantEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendEvent
+import com.vitorpamplona.quartz.buzz.slSendLater.ScheduledSendStatusEvent
 import com.vitorpamplona.quartz.buzz.stream.CanvasEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageBookmarkedEvent
 import com.vitorpamplona.quartz.buzz.stream.StreamMessageDiffEvent
@@ -173,6 +177,10 @@ class BuzzKindModule : KindModule {
             RelayAdminAddMemberEvent.KIND,
             RelayAdminChangeRoleEvent.KIND,
             RelayAdminRemoveMemberEvent.KIND,
+            RelayAdminSetGrantEvent.KIND,
+            ScheduledSendEvent.KIND,
+            ScheduledSendStatusEvent.KIND,
+            AgentRoleGrantEvent.KIND,
             CanvasEvent.KIND,
             StreamMessageBookmarkedEvent.KIND,
             StreamMessageDiffEvent.KIND,
@@ -433,6 +441,22 @@ class BuzzKindModule : KindModule {
                 RelayAdminRemoveMemberEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
+            RelayAdminSetGrantEvent.KIND -> {
+                RelayAdminSetGrantEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            ScheduledSendEvent.KIND -> {
+                ScheduledSendEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            ScheduledSendStatusEvent.KIND -> {
+                ScheduledSendStatusEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
+            AgentRoleGrantEvent.KIND -> {
+                AgentRoleGrantEvent(id, pubKey, createdAt, tags, content, sig)
+            }
+
             CanvasEvent.KIND -> {
                 CanvasEvent(id, pubKey, createdAt, tags, content, sig)
             }
@@ -671,6 +695,10 @@ class BuzzKindModule : KindModule {
                 UnarchivedIdentityEvent.KIND to KindName("Unarchived Identity", null),
                 RelayAdminAddMemberEvent.KIND to KindName("Relay Admin Add Member", null),
                 RelayAdminRemoveMemberEvent.KIND to KindName("Relay Admin Remove Member", null),
+                RelayAdminSetGrantEvent.KIND to KindName("Relay Admin Set Grant", null),
+                ScheduledSendEvent.KIND to KindName("Scheduled Send", null),
+                ScheduledSendStatusEvent.KIND to KindName("Scheduled Send Status", null),
+                AgentRoleGrantEvent.KIND to KindName("Agent Role Grant", null),
                 RelayAdminChangeRoleEvent.KIND to KindName("Relay Admin Change Role", null),
                 SetWorkspaceProfileEvent.KIND to KindName("Set Workspace Profile", null),
                 ArchiveRequestEvent.KIND to KindName("Archive Request", null),

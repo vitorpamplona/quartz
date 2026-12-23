@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nipBCOnchainZaps.builder
 
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
+import com.vitorpamplona.quartz.nipBCOnchainZaps.address.BitcoinAddress
 import com.vitorpamplona.quartz.nipBCOnchainZaps.chain.Utxo
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.BitcoinTransaction
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.OutPoint
@@ -48,7 +49,10 @@ import kotlin.math.ceil
  * every input, ready for `NostrSigner.signPsbt`.
  */
 object OnchainZapBuilder {
-    /** P2TR outputs below this are unspendable dust and must not be created. */
+    /**
+     * P2TR outputs below this are unspendable dust and must not be created. Other output types
+     * have their own limit: see [BitcoinAddress.dustThresholdFor].
+     */
     const val DUST_THRESHOLD_SATS = 330L
 
     /**
@@ -56,6 +60,9 @@ object OnchainZapBuilder {
      * zap stuck at a low fee rate can be bumped instead of being stuck forever.
      */
     const val RBF_SEQUENCE = 0xFFFFFFFDL
+
+    /** 21 million BTC: no output, or sum of outputs, can exceed it. */
+    private const val MAX_MONEY_SATS = 21_000_000L * 100_000_000L
 
     // Virtual-size estimates for an all-P2TR-key-path transaction.
     private const val OVERHEAD_VBYTES = 10.5
@@ -82,11 +89,18 @@ object OnchainZapBuilder {
         outputCount: Int,
     ): Double = OVERHEAD_VBYTES + inputCount * P2TR_INPUT_VBYTES + outputCount * P2TR_OUTPUT_VBYTES
 
+    /**
+     * The fee for a transaction of [inputCount] inputs and [outputCount] outputs at
+     * [feeRateSatPerVByte]. Nodes measure a transaction as its weight over 4 rounded up
+     * (BIP-141), so the estimate is rounded up to a whole vbyte before the rate is applied: with an
+     * even number of inputs it ends in half a vbyte, and charging for that half alone paid just
+     * under the chosen rate.
+     */
     fun estimateFee(
         inputCount: Int,
         outputCount: Int,
         feeRateSatPerVByte: Double,
-    ): Long = ceil(estimateVsize(inputCount, outputCount) * feeRateSatPerVByte).toLong()
+    ): Long = ceil(ceil(estimateVsize(inputCount, outputCount)) * feeRateSatPerVByte).toLong()
 
     /**
      * The largest total-to-recipients amount [buildToScripts] can actually pay
@@ -238,7 +252,19 @@ object OnchainZapBuilder {
     ): Result {
         require(recipients.isNotEmpty()) { "must have at least one recipient" }
         require(recipients.all { it.second > 0 }) { "all amounts must be positive" }
-        require(recipients.all { it.second >= DUST_THRESHOLD_SATS }) { "a recipient amount is below the dust threshold" }
+        // Capped at the supply, each and in total, before any arithmetic: an amount near Long.MAX_VALUE
+        // overflows `total + fee` and the change computation into a transaction paying out more than it spends.
+        var cappedTotal = 0L
+        recipients.forEach { (_, sats) ->
+            require(sats <= MAX_MONEY_SATS - cappedTotal) { "amounts exceed the 21 million BTC supply" }
+            cappedTotal += sats
+        }
+        // Per output type: 330 for the P2TR outputs of a zap, up to 546 for a legacy P2PKH address.
+        // Below it nodes refuse to relay the transaction, so fail here instead of at broadcast.
+        recipients.forEach { (script, sats) ->
+            val dust = BitcoinAddress.dustThresholdFor(script)
+            require(sats >= dust) { "a recipient amount is below the dust threshold of $dust sats" }
+        }
         require(feeRateSatPerVByte > 0) { "fee rate must be positive" }
 
         val senderXOnly = senderPubKey.hexToByteArray()
@@ -320,24 +346,56 @@ object OnchainZapBuilder {
 
         val tx = BitcoinTransaction(version = 2L, inputs = inputs, outputs = outputs, lockTime = 0L)
 
-        // Wrap into a PSBT and populate the signing metadata.
-        val psbt = Psbt.fromUnsignedTx(tx)
-        selected.forEachIndexed { i, utxo ->
-            psbt.setInputWitnessUtxo(i, TxOut(utxo.valueSats, senderScript))
-            psbt.setInputTapInternalKey(i, senderXOnly)
-        }
-        if (changeSats > 0) {
-            // Change output is always the last output in the tx.
-            psbt.setOutputTapInternalKey(recipientOutputCount, senderXOnly)
-        }
-
         return Result(
-            psbt = psbt,
+            psbt = wrap(tx, selected, senderXOnly, senderScript, changeSats > 0),
             selectedUtxos = selected,
             recipientSats = totalRecipientSats,
             changeSats = changeSats,
             feeSats = feeSats,
         )
+    }
+
+    /**
+     * [result] with its first recipient outputs paying [scripts] instead, everything else kept:
+     * inputs, amounts, change and fee. For an output that can only be derived once the inputs are
+     * chosen (a silent payment), built with a placeholder of the same size.
+     */
+    internal fun withRecipientScripts(
+        result: Result,
+        senderPubKey: HexKey,
+        scripts: List<ByteArray>,
+    ): Result {
+        val senderXOnly = senderPubKey.hexToByteArray()
+        val senderScript = TaprootAddress.scriptPubKeyForRecipient(senderPubKey)
+        val tx = result.psbt.unsignedTx
+        require(scripts.size <= tx.outputs.size) { "more scripts than outputs" }
+        scripts.forEachIndexed { i, script ->
+            require(script.size == tx.outputs[i].scriptPubKey.size) { "a replacement script must keep the output's size" }
+            require(!script.contentEquals(senderScript)) { "cannot pay yourself" }
+        }
+        val outputs = tx.outputs.mapIndexed { i, out -> if (i < scripts.size) TxOut(out.valueSats, scripts[i]) else out }
+        val rebuilt = tx.copy(outputs = outputs)
+        return result.copy(psbt = wrap(rebuilt, result.selectedUtxos, senderXOnly, senderScript, result.changeSats > 0))
+    }
+
+    /** [tx] as a PSBT with the signing metadata of its key-path inputs and change output. */
+    private fun wrap(
+        tx: BitcoinTransaction,
+        selected: List<Utxo>,
+        senderXOnly: ByteArray,
+        senderScript: ByteArray,
+        hasChange: Boolean,
+    ): Psbt {
+        val psbt = Psbt.fromUnsignedTx(tx)
+        selected.forEachIndexed { i, utxo ->
+            psbt.setInputWitnessUtxo(i, TxOut(utxo.valueSats, senderScript))
+            psbt.setInputTapInternalKey(i, senderXOnly)
+        }
+        if (hasChange) {
+            // Change output is always the last output in the tx.
+            psbt.setOutputTapInternalKey(tx.outputs.size - 1, senderXOnly)
+        }
+        return psbt
     }
 }
 

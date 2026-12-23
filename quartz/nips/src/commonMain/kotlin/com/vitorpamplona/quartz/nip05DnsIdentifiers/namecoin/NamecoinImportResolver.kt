@@ -179,7 +179,8 @@ class NamecoinImportResolver(
                     failure(NamecoinResolveOutcome.NameNotFound(name))
                 } else {
                     try {
-                        val element = json.parseToJsonElement(raw)
+                        // A registered name can have no value. It has no Nostr data, but is not malformed JSON.
+                        val element = if (raw.isBlank()) JsonObject(emptyMap()) else json.parseToJsonElement(raw)
                         val obj = element as? JsonObject
                         if (obj == null) {
                             failure(

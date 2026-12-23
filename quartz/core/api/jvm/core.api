@@ -1790,6 +1790,8 @@ public abstract class com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
 	public abstract fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun sign (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun silentPaymentEcdhShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun supportsSilentPayments ()Z
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerInternal : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
@@ -1808,6 +1810,8 @@ public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerInterna
 	public final fun runWrapErrors (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 	public fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun silentPaymentEcdhShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun supportsSilentPayments ()Z
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync {
@@ -1829,6 +1833,7 @@ public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync {
 	public final fun sign (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 	public final fun signNormal (JI[[Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 	public final fun signPsbt (Ljava/lang/String;)Ljava/lang/String;
+	public final fun silentPaymentEcdhShare ([B)[B
 }
 
 public abstract class com/vitorpamplona/quartz/nip01Core/signers/SignerExceptions : java/lang/Exception {
@@ -2157,6 +2162,7 @@ public final class com/vitorpamplona/quartz/nip01Core/tags/geohash/GeoHashTag$Co
 	public final fun geoMipMap (Ljava/lang/String;)Ljava/util/List;
 	public final fun geoMipMap (Ljava/lang/String;II)Ljava/util/List;
 	public final fun geohashMipMap (Ljava/lang/String;)[[Ljava/lang/String;
+	public final fun isGeohash (Ljava/lang/String;)Z
 	public final fun isTagged ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
@@ -2535,8 +2541,10 @@ public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation
 	public static final field CONTENT_TYPE Ljava/lang/String;
 	public static final field Companion Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/util/List;
 	public final fun component11 ()Ljava/lang/String;
@@ -2555,6 +2563,9 @@ public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation
 	public final fun component23 ()Ljava/util/List;
 	public final fun component24 ()Ljava/util/List;
 	public final fun component25 ()Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;
+	public final fun component26 ()Ljava/util/List;
+	public final fun component27 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component28 ()Lkotlinx/serialization/json/JsonElement;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Ljava/lang/String;
@@ -2562,8 +2573,10 @@ public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation
 	public final fun component7 ()Ljava/lang/String;
 	public final fun component8 ()Ljava/lang/String;
 	public final fun component9 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;
+	public final synthetic fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;
 	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationFees;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;Ljava/util/List;Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBanner ()Ljava/lang/String;
 	public final fun getContact ()Ljava/lang/String;
@@ -2573,6 +2586,7 @@ public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation
 	public final fun getId ()Ljava/lang/String;
 	public final fun getLanguage_tags ()Ljava/util/List;
 	public final fun getLimitation ()Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$RelayInformationLimitation;
+	public final fun getLive_mentions ()Lkotlinx/serialization/json/JsonElement;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getNip29 ()Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation$Nip29Support;
 	public final fun getNip50 ()Ljava/util/List;
@@ -2583,7 +2597,9 @@ public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation
 	public final fun getRelay_countries ()Ljava/util/List;
 	public final fun getRetention ()Ljava/util/List;
 	public final fun getSelf ()Ljava/lang/String;
+	public final fun getSend_later ()Lkotlinx/serialization/json/JsonElement;
 	public final fun getSoftware ()Ljava/lang/String;
+	public final fun getSupported_extensions ()Ljava/util/List;
 	public final fun getSupported_grasps ()Ljava/util/List;
 	public final fun getSupported_nip_extensions ()Ljava/util/List;
 	public final fun getSupported_nips ()Ljava/util/List;
@@ -2591,6 +2607,7 @@ public final class com/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation
 	public final fun getTerms_of_service ()Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;
 	public fun hashCode ()I
+	public final fun supportsExtension (Ljava/lang/String;)Z
 	public final fun toJson ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
@@ -6261,6 +6278,43 @@ public final class com/vitorpamplona/quartz/nipBCOnchainZaps/psbt/TxOut {
 
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/psbt/TxOut$Companion {
 	public final fun read (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/psbt/BitcoinReader;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/psbt/TxOut;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress$Companion;
+	public static final field HRP_MAINNET Ljava/lang/String;
+	public static final field HRP_TESTNET Ljava/lang/String;
+	public static final field MAX_LENGTH I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getScanKey ()[B
+	public final fun getSpendKey ()[B
+	public final fun getVersion ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress$Companion {
+	public final fun encode ([B[B)Ljava/lang/String;
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPayments {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPayments;
+	public static final field K_MAX I
+	public final fun outputKeys (Ljava/util/List;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+	public static synthetic fun outputKeys$default (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPayments;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Ljava/util/List;
+	public final fun outputKeysForWallet (Ljava/util/List;Ljava/util/List;[BLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun walletEcdhShare ([B[B)[B
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPayments$Input {
+	public fun <init> (Ljava/lang/String;J[BZ)V
+	public final fun getPrivateKey ()[B
+	public final fun getTxid ()Ljava/lang/String;
+	public final fun getVout ()J
+	public final fun isTaproot ()Z
 }
 
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/taproot/SegwitAddress {

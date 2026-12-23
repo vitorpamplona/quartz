@@ -180,6 +180,33 @@ object ChannelChat {
     }
 
     /**
+     * [delete] carrying an `expiration` (NIP-40) at [expiration]: the in-plane delete of a message
+     * whose giftwraps already left the relays may leave too (CORD-01 "Deletions"); none when null.
+     */
+    fun delete(
+        authorPubKey: HexKey,
+        channelId: HexKey,
+        epoch: Long,
+        targets: List<Event>,
+        createdAt: Long,
+        expiration: Long?,
+        reason: String = "",
+        ms: Int = MsTag.remainderFor(createdAt),
+    ): Event {
+        require(targets.isNotEmpty()) { "A delete must name at least one target" }
+        val eTags = targets.map { arrayOf("e", it.id) }
+        val kTags = targets.map { it.kind }.distinct().map { arrayOf("k", it.toString()) }
+        val expTags = listOfNotNull(expiration?.let { arrayOf("expiration", it.toString()) })
+        return RumorAssembler.assembleRumor<DeletionRequestEvent>(
+            pubKey = authorPubKey,
+            createdAt = createdAt,
+            kind = DeletionRequestEvent.KIND,
+            tags = bindingTags(channelId, epoch, ms) + eTags.toTypedArray() + kTags.toTypedArray() + expTags.toTypedArray(),
+            content = reason,
+        )
+    }
+
+    /**
      * Builds an unsigned **moderation hide** (CORD-03 §3): the kind-5 [delete] of other members'
      * [targets], plus the `vac` [citation] of the Grant the hider holds MANAGE_MESSAGES under
      * (null only for the owner, who cites nothing; CORD-04 §5). Readers honor it as they would the
@@ -394,9 +421,16 @@ object ChannelChat {
             algo = algo,
             key = keyBytes,
             nonce = nonceBytes,
-            originalHash = prop(OriginalHashTag.TAG_NAME),
+            originalHash = lastProp(OriginalHashTag.TAG_NAME),
         )
     }
+
+    /**
+     * The last value of [key]. An `ox` can appear twice: Armada copies the Blossom descriptor's
+     * fields (whose `ox` hashes the uploaded ciphertext) and then appends the plaintext's `ox`, and
+     * it reads the last one, as a flat map does.
+     */
+    private fun IMetaTag.lastProp(key: String): String? = properties[key]?.lastOrNull { it.isNotEmpty() }
 
     /** Chat Plane typing indicator (CORD-03): a transient "user is composing" heartbeat. */
     const val KIND_TYPING = 23311

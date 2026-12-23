@@ -860,6 +860,19 @@ public final class com/vitorpamplona/quartz/buzz/arArtifacts/tags/VersionTag {
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/buzz/audience/AudienceTag {
+	public static final field AGENTS Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/audience/AudienceTag;
+	public static final field TAG_NAME Ljava/lang/String;
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isAgentsOnly ([Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/buzz/audience/AudienceTagKt {
+	public static final fun earnsAttention (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	public static final fun isForAgentsOnly ([[Ljava/lang/String;)Z
+}
+
 public final class com/vitorpamplona/quartz/buzz/audit/AuditAction : java/lang/Enum {
 	public static final field AUTH_FAILURE Lcom/vitorpamplona/quartz/buzz/audit/AuditAction;
 	public static final field AUTH_SUCCESS Lcom/vitorpamplona/quartz/buzz/audit/AuditAction;
@@ -1249,6 +1262,7 @@ public final class com/vitorpamplona/quartz/buzz/dm/TagArrayExtKt {
 }
 
 public final class com/vitorpamplona/quartz/buzz/dm/tags/DmHistoryTag {
+	public static final field AGENTS Ljava/lang/String;
 	public static final field ASK Ljava/lang/String;
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/dm/tags/DmHistoryTag$Companion;
 	public static final field INCLUDE Ljava/lang/String;
@@ -1493,6 +1507,20 @@ public final class com/vitorpamplona/quartz/buzz/forum/tags/VoteDirection : java
 
 public final class com/vitorpamplona/quartz/buzz/forum/tags/VoteDirection$Companion {
 	public final fun fromContent (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/forum/tags/VoteDirection;
+}
+
+public final class com/vitorpamplona/quartz/buzz/groupMentions/BuzzGroupMentionTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/groupMentions/BuzzGroupMentionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/buzz/groupMentions/BuzzGroupMentionTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun groupIds ([[Ljava/lang/String;)Ljava/util/List;
+	public final fun mentions (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+	public final fun withHandles (Ljava/lang/String;Ljava/util/List;)Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/buzz/huddles/HuddleEndedEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip29RelayGroups/GroupChatTimelineContent {
@@ -1746,6 +1774,7 @@ public final class com/vitorpamplona/quartz/buzz/iaIdentityArchival/ArchivedIden
 	public final fun isProtected ()Z
 	public fun linkedPubKeys ()Ljava/util/List;
 	public fun pubKeyHints ()Ljava/util/List;
+	public final fun replacements ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/iaIdentityArchival/ArchivedIdentitiesListEvent$Companion {
@@ -1786,6 +1815,7 @@ public final class com/vitorpamplona/quartz/buzz/iaIdentityArchival/TagArrayExtK
 	public static final fun archivalRequestId ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun archivalTarget ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun archivedIdentities ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun archivedReplacements ([[Ljava/lang/String;)Ljava/util/Map;
 	public static final fun isProtected ([[Ljava/lang/String;)Z
 }
 
@@ -2102,6 +2132,67 @@ public final class com/vitorpamplona/quartz/buzz/jobs/tags/StatusTag {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/links/BuzzOpenLink {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink$Companion;
+	public static final field MARKER Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannelId ()Ljava/lang/String;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getMessageId ()Ljava/lang/String;
+	public final fun getSecure ()Z
+	public final fun getThreadId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun relayUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/links/BuzzOpenLink$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;
+}
+
+public final class com/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor$Companion;
+	public static final field EXTENSION Ljava/lang/String;
+	public static final field INTERRUPTED Ljava/lang/String;
+	public static final field MARKER_TAG Ljava/lang/String;
+	public static final field MARKER_VALUE Ljava/lang/String;
+	public static final field UNAVAILABLE Ljava/lang/String;
+	public fun <init> (ILjava/util/List;III)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun copy (ILjava/util/List;III)Lcom/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor;ILjava/util/List;IIIILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun filter (Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;
+	public static synthetic fun filter$default (Lcom/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;
+	public final fun getKinds ()Ljava/util/List;
+	public final fun getMaxHistoryLimit ()I
+	public final fun getMaxPValues ()I
+	public final fun getMaxSubscriptionsPerConnection ()I
+	public final fun getVersion ()I
+	public fun hashCode ()I
+	public final fun historyFilter (Ljava/util/List;Ljava/lang/Long;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;
+	public static synthetic fun historyFilter$default (Lcom/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor$Companion {
+	public final fun from (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;)Lcom/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor;
+	public final fun isMarked (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;)Z
 }
 
 public final class com/vitorpamplona/quartz/buzz/managedAgents/ManagedAgentContent {
@@ -2625,6 +2716,117 @@ public final class com/vitorpamplona/quartz/buzz/notifications/TagArrayBuilderEx
 public final class com/vitorpamplona/quartz/buzz/notifications/TagArrayExtKt {
 	public static final fun notificationChannel ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun notificationTarget ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantState : java/lang/Enum {
+	public static final field ACTIVE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantState;
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantState$Companion;
+	public static final field RETIRED Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantState;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantState;
+	public static fun values ()[Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantState;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantState$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantState;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantStateTag {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantStateTag;
+	public static final field TAG_NAME Ljava/lang/String;
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole : java/lang/Enum {
+	public static final field ADMIN Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole;
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole$Companion;
+	public static final field USE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole;
+	public static fun values ()[Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantAddress {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantAddress;
+	public final fun groupOf (Ljava/lang/String;)Ljava/lang/String;
+	public final fun relayOf (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun agent ()Ljava/lang/String;
+	public final fun groupAddressId ()Ljava/lang/String;
+	public final fun groupId ()Ljava/lang/String;
+	public final fun isActive ()Z
+	public final fun isRetired ()Z
+	public final fun isWellFormed ()Z
+	public final fun relayPubKey ()Ljava/lang/String;
+	public final fun retires ()Ljava/lang/String;
+	public final fun role ()Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole;
+	public final fun roleName ()Ljava/lang/String;
+	public final fun state ()Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentGrantState;
+	public final fun stateName ()Ljava/lang/String;
+	public final fun validate ()Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantEvent$Companion {
+	public final fun build (Ljava/lang/String;Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildRetire (Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantEvent;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildRetire$default (Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantEvent$Companion;Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantEvent;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun dTagFor (Ljava/lang/String;Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRole;Ljava/lang/String;)Ljava/lang/String;
+	public final fun groupAddressFor (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection : java/lang/Enum {
+	public static final field ACTIVE_WITH_E Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static final field AGENT_NOT_HEX Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static final field CONTENT_NOT_EMPTY Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static final field D_MISMATCH Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static final field E_NOT_HEX Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static final field GROUP_ADDRESS Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static final field RETIRED_WITHOUT_E Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static final field TAG_COUNT Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static final field UNKNOWN_ROLE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static final field UNKNOWN_STATE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+	public static fun values ()[Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantValidator {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantValidator;
+	public final fun validate ([[Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrantRejection;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrants {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleGrants;
+	public final fun activeFor (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Iterable;)Ljava/util/List;
+	public final fun current (Ljava/lang/Iterable;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleTag {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleTag;
+	public static final field TAG_NAME Ljava/lang/String;
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/TagArrayExtKt {
+	public static final fun agentGrantAgent ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun agentGrantGroupAddressId ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun agentGrantRetires ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun agentGrantRole ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun agentGrantState ([[Ljava/lang/String;)Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/buzz/oaOwnerAttestation/AttestationConditions {
@@ -3269,9 +3471,33 @@ public final class com/vitorpamplona/quartz/buzz/relayAdmin/RelayAdminRemoveMemb
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/relayAdmin/RelayAdminRemoveMemberEvent$Companion;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/buzz/relayAdmin/RelayAdminSetGrantEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/relayAdmin/RelayAdminSetGrantEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun grantChange ()Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/SetGrantTag;
+	public fun linkedPubKeys ()Ljava/util/List;
+	public fun pubKeyHints ()Ljava/util/List;
+	public final fun target ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/relayAdmin/RelayAdminSetGrantEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;ZJLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/relayAdmin/RelayAdminSetGrantEvent$Companion;Ljava/lang/String;Ljava/lang/String;ZJLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
 public final class com/vitorpamplona/quartz/buzz/relayAdmin/TagArrayExtKt {
+	public static final fun buzzRosterGrants ([[Ljava/lang/String;)Ljava/util/Map;
+	public static final fun relayAdminGrantChange ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/SetGrantTag;
 	public static final fun relayAdminRole ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun relayAdminTarget ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/relayAdmin/tags/CommunityGrant {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/CommunityGrant;
+	public static final field MAINTAINER Ljava/lang/String;
+	public static final field NIP11_EXTENSION Ljava/lang/String;
+	public final fun getALL ()Ljava/util/List;
 }
 
 public final class com/vitorpamplona/quartz/buzz/relayAdmin/tags/RoleTag {
@@ -3283,6 +3509,46 @@ public final class com/vitorpamplona/quartz/buzz/relayAdmin/tags/RoleTag {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/relayAdmin/tags/RosterGrant {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/RosterGrant$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/RosterGrant;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/RosterGrant;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/RosterGrant;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGrant ()Ljava/lang/String;
+	public final fun getPubKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/relayAdmin/tags/RosterGrant$Companion {
+	public final fun assemble (Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/RosterGrant;
+}
+
+public final class com/vitorpamplona/quartz/buzz/relayAdmin/tags/SetGrantTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/SetGrantTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/SetGrantTag;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/SetGrantTag;Ljava/lang/String;ZILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/SetGrantTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnabled ()Z
+	public final fun getGrant ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/relayAdmin/tags/SetGrantTag$Companion {
+	public final fun assemble (Ljava/lang/String;Z)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/relayAdmin/tags/SetGrantTag;
 }
 
 public final class com/vitorpamplona/quartz/buzz/rsReadState/MergedReadState {
@@ -3401,6 +3667,89 @@ public final class com/vitorpamplona/quartz/buzz/rsReadState/ReadStateKeys {
 
 public final class com/vitorpamplona/quartz/buzz/rsReadState/ReadStateKt {
 	public static final fun readStateSlotId (Lcom/vitorpamplona/quartz/nip78AppData/AppSpecificDataEvent;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
+	public static final field ALT_DESCRIPTION Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendEvent$Companion;
+	public static final field GENERATION_TAG Ljava/lang/String;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun generation ()Ljava/lang/Long;
+	public final fun isCancel ()Z
+	public fun isContentEncoded ()Z
+	public final fun message ()Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun notBefore ()Ljava/lang/Long;
+	public final fun sendId ()Ljava/lang/String;
+	public final fun statusAddressD ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/lang/String;JJ)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/lang/String;JJILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildCancel (Ljava/lang/String;JJ)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildCancel$default (Lcom/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendEvent$Companion;Ljava/lang/String;JJILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun newSendId ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendStatusEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendStatusEvent$Companion;
+	public static final field KIND I
+	public static final field STATUS_CANCELLED Ljava/lang/String;
+	public static final field STATUS_FAILED Ljava/lang/String;
+	public static final field STATUS_MISSED Ljava/lang/String;
+	public static final field STATUS_SENT Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun author ()Ljava/lang/String;
+	public final fun generation ()Ljava/lang/Long;
+	public final fun isSent ()Z
+	public final fun messageId ()Ljava/lang/String;
+	public final fun reason ()Ljava/lang/String;
+	public final fun sendId ()Ljava/lang/String;
+	public final fun status ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendStatusEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendStatusEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun dFor (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/slSendLater/SendLaterDescriptor {
+	public static final field Companion Lcom/vitorpamplona/quartz/buzz/slSendLater/SendLaterDescriptor$Companion;
+	public static final field EXTENSION Ljava/lang/String;
+	public static final field PAST_TOLERANCE_SECS J
+	public fun <init> (Ljava/lang/String;ZLjava/util/List;JIJJJJ)V
+	public final fun accepts (JJ)Z
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()J
+	public final fun component5 ()I
+	public final fun component6 ()J
+	public final fun component7 ()J
+	public final fun component8 ()J
+	public final fun component9 ()J
+	public final fun copy (Ljava/lang/String;ZLjava/util/List;JIJJJJ)Lcom/vitorpamplona/quartz/buzz/slSendLater/SendLaterDescriptor;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/buzz/slSendLater/SendLaterDescriptor;Ljava/lang/String;ZLjava/util/List;JIJJJJILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/slSendLater/SendLaterDescriptor;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccepting ()Z
+	public final fun getKinds ()Ljava/util/List;
+	public final fun getMaxContentLen ()J
+	public final fun getMaxNotBeforeDelta ()J
+	public final fun getMaxPending ()I
+	public final fun getRelayKey ()Ljava/lang/String;
+	public final fun getReleaseWindow ()J
+	public final fun getStatusRetention ()J
+	public final fun getTextRetention ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/slSendLater/SendLaterDescriptor$Companion {
+	public final fun followFilters (Ljava/lang/String;Ljava/lang/Integer;)Ljava/util/List;
+	public static synthetic fun followFilters$default (Lcom/vitorpamplona/quartz/buzz/slSendLater/SendLaterDescriptor$Companion;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Ljava/util/List;
+	public final fun from (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;)Lcom/vitorpamplona/quartz/buzz/slSendLater/SendLaterDescriptor;
 }
 
 public final class com/vitorpamplona/quartz/buzz/stream/BuzzChatMessage {
@@ -4263,6 +4612,12 @@ public final class com/vitorpamplona/quartz/buzz/workflow/ApprovalGrantEvent : c
 public final class com/vitorpamplona/quartz/buzz/workflow/ApprovalGrantEvent$Companion {
 	public final fun build (Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/workflow/ApprovalGrantEvent$Companion;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/buzz/workflow/BuzzApprovalToken {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/workflow/BuzzApprovalToken;
+	public final fun hash (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isToken (Ljava/lang/String;)Z
 }
 
 public final class com/vitorpamplona/quartz/buzz/workflow/TagArrayBuilderExtKt {

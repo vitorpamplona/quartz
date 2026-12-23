@@ -203,6 +203,30 @@ class ChannelChatEndToEndTest {
     }
 
     @Test
+    fun encryptedImageTakesTheLastOxAsArmadaWritesIt() {
+        // Armada's composer copies the Blossom descriptor's tags (url, x, ox of the uploaded
+        // ciphertext, size) into the imeta, then appends the decryption fields and the plaintext ox.
+        val author = KeyPair().pubKey.toHexKey()
+        val cipherHash = "aa".repeat(32)
+        val plainHash = "bb".repeat(32)
+        val url = "https://blossom.example/$cipherHash.png"
+        val imeta =
+            arrayOf(
+                "imeta",
+                "url $url",
+                "x $cipherHash",
+                "ox $cipherHash",
+                "size 2516",
+                "encryption-algorithm aes-gcm",
+                "decryption-key ${"11".repeat(32)}",
+                "decryption-nonce ${"22".repeat(16)}",
+                "ox $plainHash",
+            )
+        val msg = ChannelChat.message(author, channelIdHex, 0L, url, 1L, extraTags = arrayOf(imeta))
+        assertEquals(plainHash, ChannelChat.encryptedImagesOf(msg).single().originalHash)
+    }
+
+    @Test
     fun encryptedImageReplyIsAKind1111CommentCarryingTheEncryptedAttachment() {
         val author = KeyPair().pubKey.toHexKey()
         val parent = ChannelChat.message(author, channelIdHex, 0L, "root", createdAt = 1L)

@@ -200,6 +200,7 @@ python3 tools/modules/test_homes.py --files     # the module each test belongs i
 ./gradlew linuxX64Test                          # the whole suite on Linux Native (slow)
 ./gradlew jsNodeTest wasmJsNodeTest             # the suite on Node, minus the SQLite store's tests
 ./gradlew iosSimulatorArm64Test                 # macOS only
+tools/bitcoind-regtest/run.sh                   # NIP-BC wallet transactions against Bitcoin Core on regtest
 ```
 
 A new file goes in the lowest module whose dependencies cover what it imports; `check.py`
@@ -214,7 +215,8 @@ touching relay-server or store code (`:quartz:relay:testAndroidHostTest`,
 
 Before pushing, the pre-push hook runs `spotlessCheck`, `verifyKmpPurity`, the common and Apple
 metadata compiles, `compileAndroidHostTest` (it holds the Android README samples), `checkKotlinAbi`
-and `jvmTest`, in every module, the same list as CI's `build` and `test-jvm` jobs. It runs only once
+and `jvmTest`, in every module, the same list as CI's `build` and `test-jvm` jobs (CI also runs the
+regtest check). It runs only once
 `installGitHook` has pointed git at `git-hooks/` (cloud setups do it for you); without it, run
 `bash git-hooks/pre-push` yourself before pushing. It takes about 9 minutes in a 4-core cloud
 container (most of it `jvmTest`), near or past a foreground tool call's time limit, so run the

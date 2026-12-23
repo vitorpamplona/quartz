@@ -23,6 +23,10 @@ package com.vitorpamplona.quartz.nip29RelayGroups.moderation
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzAdminAddsTag
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzGroupHandleTag
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzMentionableTag
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzUnlistedTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.ChildTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.CodeTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.GroupIdTag
@@ -61,3 +65,29 @@ fun <T : Event> TagArrayBuilder<T>.userPubKeyWithRoles(
 ) = add(arrayOf("p", pubKey, *roles.toTypedArray()))
 
 fun <T : Event> TagArrayBuilder<T>.inviteCode(code: String) = addUnique(CodeTag.assemble(code))
+
+/**
+ * Buzz only: sets **admin-only adds** on a create (9007) or edit (9002), `["admin_adds", "true"|"false"]`
+ * ([BuzzAdminAddsTag]). Owners and admins only; check the relay's NIP-11 for
+ * [BuzzAdminAddsTag.NIP11_EXTENSION] first, since an older relay ignores it.
+ */
+fun <T : Event> TagArrayBuilder<T>.buzzAdminAdds(on: Boolean) = addUnique(BuzzAdminAddsTag.assemble(on))
+
+/**
+ * Buzz only: makes a channel **unlisted** (or listed again) on a create (9007) or edit (9002),
+ * `["unlisted", "true"|"false"]` ([BuzzUnlistedTag]). Owners and admins only; check the relay's NIP-11
+ * for [BuzzUnlistedTag.NIP11_EXTENSION] first, since an older relay ignores it and lists the channel.
+ */
+fun <T : Event> TagArrayBuilder<T>.buzzUnlisted(on: Boolean) = addUnique(BuzzUnlistedTag.assemble(on))
+
+/**
+ * Buzz only: sets a group's **handle** on a create (9007) or edit (9002), `["handle", <handle>]`
+ * ([BuzzGroupHandleTag]). Owners and admins only, groups only.
+ */
+fun <T : Event> TagArrayBuilder<T>.buzzGroupHandle(handle: String) = addUnique(BuzzGroupHandleTag.assemble(handle))
+
+/**
+ * Buzz only: turns a group's **mentionable** setting on or off on a create (9007) or edit (9002),
+ * `["mentionable", "true"|"false"]` ([BuzzMentionableTag]). Owners and admins only, groups only.
+ */
+fun <T : Event> TagArrayBuilder<T>.buzzMentionable(on: Boolean) = addUnique(BuzzMentionableTag.assemble(on))

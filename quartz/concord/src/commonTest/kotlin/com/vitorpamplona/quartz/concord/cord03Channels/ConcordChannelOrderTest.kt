@@ -23,6 +23,7 @@ package com.vitorpamplona.quartz.concord.cord03Channels
 import com.vitorpamplona.quartz.concord.cord04Roles.ControlEdition
 import com.vitorpamplona.quartz.concord.cord04Roles.ControlEntityKind
 import com.vitorpamplona.quartz.concord.cord04Roles.ControlFixtures
+import com.vitorpamplona.quartz.concord.crypto.ConcordKeyDerivation
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -123,5 +124,78 @@ class ConcordChannelOrderTest {
                 .getValue("d1".repeat(32))
         assertEquals("k", folded.position)
         assertEquals(4L, folded.armadaOrder)
+    }
+
+    private fun category(
+        id: String,
+        content: String,
+        prev: ControlEdition? = null,
+    ) = ControlEdition(
+        ControlEntityKind.CATEGORY,
+        id.hexToByteArray(),
+        (prev?.version ?: 0) + 1,
+        prev?.hash,
+        null,
+        content,
+        owner,
+        "k-$id-${(prev?.version ?: 0) + 1}",
+        0,
+        // vsk 15 is marked in every Community (CORD-04 §1): an unmarked one is refused.
+        binding = ConcordKeyDerivation.editionBinding(ControlFixtures.communityId),
+    )
+
+    @Test
+    fun categoriesGroupTheSidebarUncategorizedFirst() {
+        val staff = "d1".repeat(32)
+        val games = "d2".repeat(32)
+        val empty = "d3".repeat(32)
+        val state =
+            ControlFixtures.fold(
+                listOf(
+                    category(staff, """{"name":"Staff","position":"B"}"""),
+                    category(games, """{"name":"Games","position":"A"}"""),
+                    category(empty, """{"name":"Empty"}"""),
+                    channel("e1".repeat(32), """{"name":"general","private":false}"""),
+                    channel("e2".repeat(32), """{"name":"mods","private":false,"category":"$staff"}"""),
+                    channel("e3".repeat(32), """{"name":"chess","private":false,"category":"$games","position":"M"}"""),
+                    channel("e4".repeat(32), """{"name":"go","private":false,"category":"$games","position":"C"}"""),
+                    channel("e5".repeat(32), """{"name":"lost","private":false,"category":"${"ff".repeat(32)}"}"""),
+                ),
+                owner,
+            )
+        assertEquals(setOf(staff, games, empty), state.categories.keys)
+        assertEquals(games, state.channels["e3".repeat(32)]!!.category)
+        val sidebar = state.sidebar()
+        assertEquals(listOf(null, "Games", "Staff"), sidebar.map { it.category?.name }, "an empty Category shows nothing")
+        assertEquals(listOf("general", "lost"), sidebar[0].channels.map { it.definition.name }, "a Channel naming no folded Category is uncategorized")
+        assertEquals(listOf("go", "chess"), sidebar[1].channels.map { it.definition.name })
+    }
+
+    @Test
+    fun aDeletedCategoryUnfilesItsChannelsForGood() {
+        val staff = "d4".repeat(32)
+        val state =
+            ControlFixtures.fold(
+                run {
+                    val v1 = category(staff, """{"name":"Staff"}""")
+                    val v2 = category(staff, """{"deleted":true}""", v1)
+                    listOf(v1, v2, category(staff, """{"name":"Back"}""", v2))
+                } +
+                    listOf(
+                        channel("e6".repeat(32), """{"name":"mods","private":false,"category":"$staff"}"""),
+                    ),
+                owner,
+            )
+        assertEquals(emptyMap(), state.categories)
+        assertEquals(listOf(null), state.sidebar().map { it.category })
+    }
+
+    @Test
+    fun aCategoryEditKeepsFieldsItDoesNotModel() {
+        val content = ConcordCategories.encode("Renamed", "C", """{"name":"Old","custom":{"x":1}}""")
+        assertEquals("""{"name":"Renamed","custom":{"x":1},"position":"C"}""", content)
+        assertEquals("""{"name":"a","private":false,"category":"${"aa".repeat(32)}"}""", ConcordCategories.withCategory("""{"name":"a","private":false}""", "AA".repeat(32)))
+        assertEquals("""{"name":"a"}""", ConcordCategories.withCategory("""{"name":"a","category":"x"}""", null))
+        assertNull(ConcordCategories.categoryOf("""{"category":"abc"}"""))
     }
 }
