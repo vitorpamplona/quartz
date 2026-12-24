@@ -31,6 +31,7 @@ import com.vitorpamplona.quartz.nip01Core.hints.types.PubKeyHint
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * A Buzz relay-signed notification that a pubkey was added to a channel (`kind:44100`).
@@ -78,6 +79,7 @@ class MemberAddedNotificationEvent(
     // (ParseFailed). Events are immutable; a race only parses twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var notificationCache: Any? = null // MembershipNotificationContent, or ParseFailed
 
     /** The pubkey that performed the add/remove, or null when the body is missing or malformed. */

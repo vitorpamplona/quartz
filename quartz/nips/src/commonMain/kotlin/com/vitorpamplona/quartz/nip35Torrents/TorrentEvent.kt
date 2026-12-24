@@ -61,6 +61,7 @@ import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
 import com.vitorpamplona.quartz.utils.UrlEncoder
+import kotlin.concurrent.Volatile
 
 @Immutable
 class TorrentEvent(
@@ -89,6 +90,7 @@ class TorrentEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedNIP19Cache: List<Entity>? = null
 
     /** NIP-19 entities cited as `nostr:` URIs in the description, parsed once. */

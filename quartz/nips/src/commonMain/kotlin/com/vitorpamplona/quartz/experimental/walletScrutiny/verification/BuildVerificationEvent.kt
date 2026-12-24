@@ -44,6 +44,8 @@ import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 /**
  * A WalletScrutiny reproducible-build verification (kind 30301): a verifier built a product's
@@ -87,7 +89,19 @@ class BuildVerificationEvent(
     EventHintProvider,
     PubKeyHintProvider,
     SearchableEvent {
-    private val parsedContent by lazy { BuildVerificationContent.parse(content) }
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    @Volatile
+    private var parsedContentCache: Any? = null // BuildVerificationContent, or CachedNull
+
+    private val parsedContent: BuildVerificationContent?
+        get() {
+            val cached = parsedContentCache
+            if (cached != null) return cached as? BuildVerificationContent
+            val parsed = BuildVerificationContent.parse(content)
+            parsedContentCache = parsed ?: CachedNull
+            return parsed
+        }
 
     fun productId() = tags.productId()
 

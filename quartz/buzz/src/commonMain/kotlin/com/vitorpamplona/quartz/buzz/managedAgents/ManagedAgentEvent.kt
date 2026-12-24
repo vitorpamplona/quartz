@@ -38,6 +38,7 @@ import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.CancellationException
+import kotlin.concurrent.Volatile
 
 /**
  * A Buzz Managed Agent (NIP-AP, `kind:30177`): an addressable, world-readable managed-agent
@@ -97,6 +98,7 @@ class ManagedAgentEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var agentCache: Any? = null // ManagedAgentContent, or ParseFailed
 
     /** Parses the managed-agent projection (once), or throws if the JSON is malformed. */

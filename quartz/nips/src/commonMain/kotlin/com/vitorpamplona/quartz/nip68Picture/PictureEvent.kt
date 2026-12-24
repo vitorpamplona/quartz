@@ -56,6 +56,7 @@ import com.vitorpamplona.quartz.nip92IMeta.imetas
 import com.vitorpamplona.quartz.nip94FileMetadata.tags.HashSha256Tag
 import com.vitorpamplona.quartz.nip94FileMetadata.tags.MimeTypeTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class PictureEvent(
@@ -95,6 +96,7 @@ class PictureEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedNIP19Cache: List<Entity>? = null
 
     /** NIP-19 entities cited as `nostr:` URIs in the description, parsed once. */
@@ -115,14 +117,17 @@ class PictureEvent(
     // concatenations; the event is immutable, so they are built once per instance.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedPubKeysCache: List<HexKey>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedEventIdsCache: List<HexKey>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedAddressIdsCache: List<String>? = null
 
     override fun linkedPubKeys(): List<HexKey> =
@@ -172,6 +177,7 @@ class PictureEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     var iMetas: List<PictureMeta>? = null
 
     fun title() = tags.firstNotNullOfOrNull(TitleTag::parse)

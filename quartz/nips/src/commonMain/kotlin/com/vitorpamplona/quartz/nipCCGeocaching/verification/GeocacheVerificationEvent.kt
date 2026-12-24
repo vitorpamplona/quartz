@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip19Bech32.entities.NPub
 import com.vitorpamplona.quartz.nipCCGeocaching.verification.tags.FinderCacheTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * A geocache verification event (kind 7517): cryptographic proof that someone stood at a cache.
@@ -68,16 +69,19 @@ class GeocacheVerificationEvent(
     // once per instance. Events are immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedPubKeysCache: List<HexKey>? = null
 
     override fun linkedPubKeys(): List<HexKey> = linkedPubKeysCache ?: tags.mapNotNull(FinderCacheTag::parseFinder).also { linkedPubKeysCache = it }
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var addressHintsCache: List<AddressHint>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedAddressIdsCache: List<String>? = null
 
     override fun addressHints(): List<AddressHint> = addressHintsCache ?: tags.flatMap(FinderCacheTag::parseCacheAsHints).also { addressHintsCache = it }

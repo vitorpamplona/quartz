@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip15Marketplace.stall.StallEvent
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class ProductEvent(
@@ -52,6 +53,7 @@ class ProductEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var productDataCache: Any? = null // ProductData, or Nip15ParseFailed
 
     /** The product's JSON body, read leniently: null only when [content] is not a JSON object. */

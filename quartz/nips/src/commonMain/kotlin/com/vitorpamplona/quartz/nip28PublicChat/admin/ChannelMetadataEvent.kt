@@ -39,6 +39,7 @@ import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.CancellationException
+import kotlin.concurrent.Volatile
 
 @Immutable
 class ChannelMetadataEvent(
@@ -66,6 +67,7 @@ class ChannelMetadataEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     var cache: ChannelDataNorm? = null
 
     // The channel's root `e` tag carries its own relay hint; the content JSON may

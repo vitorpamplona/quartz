@@ -30,6 +30,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * A relay-signed channel-summary sidecar, `kind:40901`.
@@ -66,6 +67,7 @@ class ChannelSummaryEvent(
     // instance — a failure included. Events are immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var summaryCache: Any? = null // ChannelSummaryPayload, or ParseFailed
 
     fun summary(): ChannelSummaryPayload? {

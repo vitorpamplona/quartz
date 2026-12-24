@@ -35,6 +35,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import kotlinx.coroutines.CancellationException
+import kotlin.concurrent.Volatile
 
 /**
  * A Buzz team catalog entry (`kind:30178`): the shareable projection of a team — its name,
@@ -126,6 +127,7 @@ class TeamCatalogEvent(
     // once per instance — a failure included. Events are immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var catalogCache: Any? = null // TeamCatalogContent, or ParseFailed
 
     private fun decodeCatalog(): TeamCatalogContent {

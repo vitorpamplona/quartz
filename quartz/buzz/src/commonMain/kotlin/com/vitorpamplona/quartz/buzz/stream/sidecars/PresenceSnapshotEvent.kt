@@ -30,6 +30,7 @@ import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.types.PubKeyHint
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * A relay-signed bulk-presence sidecar, `kind:40902`.
@@ -59,6 +60,7 @@ class PresenceSnapshotEvent(
     // per instance — a failure included. Events are immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var snapshotCache: Any? = null // PresenceSnapshotPayload, or ParseFailed
 
     fun snapshot(): PresenceSnapshotPayload? {

@@ -45,6 +45,7 @@ import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
+import kotlin.concurrent.Volatile
 
 /**
  * OpenAgents NIP-EXT release, kind 3184: an immutable declaration of one package version.
@@ -76,6 +77,7 @@ class ExtensionReleaseEvent(
     SearchableEvent {
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var cachedRelease: ExtensionRelease? = null
 
     /** The parsed body, or null when the content is not a JSON release. */
