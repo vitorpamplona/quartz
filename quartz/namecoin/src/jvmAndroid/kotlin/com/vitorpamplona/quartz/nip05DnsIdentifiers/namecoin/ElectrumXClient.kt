@@ -168,10 +168,7 @@ class ElectrumXClient(
     ) = Log.w("ElectrumXClient", "Failed to look up $identifier on ${server.host}:${server.port}", e)
 
     @Suppress("DEPRECATION")
-    @Deprecated(
-        "Quartz no longer picks ElectrumX servers: pass one. Removed in 3.0.0.",
-        ReplaceWith("nameShow(identifier, server)"),
-    )
+    @Deprecated("Quartz no longer picks ElectrumX servers: pass one. Removed in 3.0.0.")
     suspend fun nameShow(identifier: String): NameShowResult? = nameShow(identifier, DEFAULT_ELECTRUMX_SERVERS.first())
 
     /**

@@ -37,10 +37,7 @@ import com.vitorpamplona.quartz.utils.TimeUtils
 typealias TokenEvent = CashuTokenEvent
 
 /** The old `TokenEvent.build` took content that was already encrypted. */
-@Deprecated(
-    "Use CashuTokenEvent.build(tokenContent, signer), which encrypts the token content. Removed in 3.0.0.",
-    ReplaceWith("CashuTokenEvent.build(tokenContent, signer)", "com.vitorpamplona.quartz.nip60Cashu.token.CashuTokenEvent"),
-)
+@Deprecated("Use CashuTokenEvent.build(tokenContent, signer), which encrypts the token content. Removed in 3.0.0.")
 fun CashuTokenEvent.Companion.build(
     encryptedContent: String,
     createdAt: Long = TimeUtils.now(),

@@ -49,7 +49,7 @@ private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.followSe
 )
 typealias PeopleListEvent = FollowSetEvent
 
-@Deprecated(MOVED, ReplaceWith("name(name)", "com.vitorpamplona.quartz.nip51Lists.followSet.name"))
+@Deprecated(MOVED, ReplaceWith("title(name)", "com.vitorpamplona.quartz.nip51Lists.followSet.title"))
 fun TagArrayBuilder<FollowSetEvent>.name(name: String) = movedName(name)
 
 @Deprecated(MOVED, ReplaceWith("title(name)", "com.vitorpamplona.quartz.nip51Lists.followSet.title"))
