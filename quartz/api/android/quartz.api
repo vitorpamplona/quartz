@@ -24933,8 +24933,15 @@ public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync {
 	public final fun sign (JI[[Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 	public final fun sign (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 	public final fun signNormal (JI[[Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun signPrivateZapRequest (JI[[Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun signPrivateZapRequest (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 	public final fun signPsbt (Ljava/lang/String;)Ljava/lang/String;
 	public final fun silentPaymentEcdhShare ([B)[B
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/signers/PrivateZapAutoSign {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/signers/PrivateZapAutoSign;
+	public static final fun signsPrivateZaps ()Z
 }
 
 public abstract class com/vitorpamplona/quartz/nip01Core/signers/SignerExceptions : java/lang/Exception {
