@@ -18,8 +18,6 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-@file:Suppress("DEPRECATION") // still builds the deprecated kinds, as EventFactory did
-
 package com.vitorpamplona.quartz.kinds
 
 import com.vitorpamplona.quartz.experimental.nipsOnNostr.NipTextEvent
@@ -315,6 +313,15 @@ import com.vitorpamplona.quartz.nipXXPushNotifications.deregistration.PushDeregi
 import com.vitorpamplona.quartz.nipXXPushNotifications.preferences.PushPreferencesEvent
 import com.vitorpamplona.quartz.nipXXPushNotifications.registration.PushRegistrationEvent
 
+// Kinds whose classes are deprecated (replaced by NIP-22 comments) and still build, as
+// EventFactory did. The suppressions stay on these lines and the constructor calls, so any other
+// deprecated call in this file fails the build.
+@Suppress("DEPRECATION")
+private const val GIT_REPLY_KIND = GitReplyEvent.KIND
+
+@Suppress("DEPRECATION")
+private const val TORRENT_COMMENT_KIND = TorrentCommentEvent.KIND
+
 /**
  * The kinds of every standard NIP kind outside core. Generated from `EventFactory`'s table when the kinds became a
  * registry; add a kind here, next to its peers, when you add its class.
@@ -414,7 +421,7 @@ class NipsKindModule : KindModule {
             GitAuthorListEvent.KIND,
             GitRepositoryListEvent.KIND,
             GitIssueEvent.KIND,
-            GitReplyEvent.KIND,
+            GIT_REPLY_KIND,
             GitPatchEvent.KIND,
             GitPullRequestEvent.KIND,
             GitPullRequestUpdateEvent.KIND,
@@ -569,7 +576,7 @@ class NipsKindModule : KindModule {
             TextNoteEvent.KIND,
             ThreadEvent.KIND,
             TorrentEvent.KIND,
-            TorrentCommentEvent.KIND,
+            TORRENT_COMMENT_KIND,
             TrustedRelayListEvent.KIND,
             TrustProviderListEvent.KIND,
             VideoCurationSetEvent.KIND,
@@ -989,7 +996,8 @@ class NipsKindModule : KindModule {
                 GitIssueEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
-            GitReplyEvent.KIND -> {
+            GIT_REPLY_KIND -> {
+                @Suppress("DEPRECATION")
                 GitReplyEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
@@ -1659,7 +1667,8 @@ class NipsKindModule : KindModule {
                 TorrentEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
-            TorrentCommentEvent.KIND -> {
+            TORRENT_COMMENT_KIND -> {
+                @Suppress("DEPRECATION")
                 TorrentCommentEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
@@ -2320,7 +2329,7 @@ class NipsKindModule : KindModule {
                     GitIssueEvent.KIND to KindName("Git Issue", "34"),
                     GitPatchEvent.KIND to KindName("Git Patch", "34"),
                     GitRepositoryEvent.KIND to KindName("Git Repo", "34"),
-                    GitReplyEvent.KIND to KindName("Git Reply", "34"),
+                    GIT_REPLY_KIND to KindName("Git Reply", "34"),
                     GitCoverNoteEvent.KIND to KindName("Git Cover Note", null),
                     CiManualTriggerEvent.KIND to KindName("CI Manual Trigger", null),
                     CiJobResultEvent.KIND to KindName("CI Job Result", null),
@@ -2380,7 +2389,7 @@ class NipsKindModule : KindModule {
                     UserStatusEvent.KIND to KindName("User Status", "38"),
                     TextNoteEvent.KIND to KindName("Notes", "10"),
                     TorrentEvent.KIND to KindName("Torrents", "35"),
-                    TorrentCommentEvent.KIND to KindName("Torrent Comments", "35"),
+                    TORRENT_COMMENT_KIND to KindName("Torrent Comments", "35"),
                     TrustedRelayListEvent.KIND to KindName("Trusted Relays", "51"),
                     TrustProviderListEvent.KIND to KindName("Trusted Providers", "85"),
                     AddressableNormalVideoEvent.KIND to KindName("Video (Repl)", "71"),
