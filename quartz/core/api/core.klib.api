@@ -382,6 +382,19 @@ abstract interface com.vitorpamplona.quartz.nip01Core.relay.sockets/WebsocketBui
     abstract fun build(kotlin/String, kotlin/Boolean): com.vitorpamplona.quartz.nip01Core.relay.sockets/WebsocketBuilder // com.vitorpamplona.quartz.nip01Core.relay.sockets/WebsocketBuilderFactory.build|build(kotlin.String;kotlin.Boolean){}[0]
 }
 
+abstract interface com.vitorpamplona.quartz.nip01Core.signers/KeyDerivingSigner { // com.vitorpamplona.quartz.nip01Core.signers/KeyDerivingSigner|null[0]
+    abstract suspend fun deriveEncryptionKey(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/KeyDerivingSigner.deriveEncryptionKey|deriveEncryptionKey(kotlin.String){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.signers/OnchainPsbtSigner { // com.vitorpamplona.quartz.nip01Core.signers/OnchainPsbtSigner|null[0]
+    abstract suspend fun signOnchainPsbt(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/OnchainPsbtSigner.signOnchainPsbt|signOnchainPsbt(kotlin.String){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip01Core.signers/SilentPaymentSigner { // com.vitorpamplona.quartz.nip01Core.signers/SilentPaymentSigner|null[0]
+    abstract suspend fun silentPaymentShare(kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nip01Core.signers/SilentPaymentSigner.silentPaymentShare|silentPaymentShare(kotlin.ByteArray){}[0]
+    open fun supportsSilentPaymentShare(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.signers/SilentPaymentSigner.supportsSilentPaymentShare|supportsSilentPaymentShare(){}[0]
+}
+
 abstract interface com.vitorpamplona.quartz.nip01Core.tags.events/GenericETag { // com.vitorpamplona.quartz.nip01Core.tags.events/GenericETag|null[0]
     abstract val author // com.vitorpamplona.quartz.nip01Core.tags.events/GenericETag.author|{}author[0]
         abstract fun <get-author>(): kotlin/String? // com.vitorpamplona.quartz.nip01Core.tags.events/GenericETag.author.<get-author>|<get-author>(){}[0]
@@ -426,6 +439,10 @@ abstract interface com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com
 abstract interface com.vitorpamplona.quartz.nip57Zaps/IPrivateZapsDecryptionCache { // com.vitorpamplona.quartz.nip57Zaps/IPrivateZapsDecryptionCache|null[0]
     abstract fun cachedPrivateZap(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent? // com.vitorpamplona.quartz.nip57Zaps/IPrivateZapsDecryptionCache.cachedPrivateZap|cachedPrivateZap(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
     abstract suspend fun decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent? // com.vitorpamplona.quartz.nip57Zaps/IPrivateZapsDecryptionCache.decryptPrivateZap|decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip57Zaps/ZapDecryptingSigner { // com.vitorpamplona.quartz.nip57Zaps/ZapDecryptingSigner|null[0]
+    abstract suspend fun decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip57Zaps/ZapDecryptingSigner.decryptPrivateZap|decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
 }
 
 abstract interface com.vitorpamplona.quartz.nip57Zaps/ZapReceiptEventInterface { // com.vitorpamplona.quartz.nip57Zaps/ZapReceiptEventInterface|null[0]
@@ -762,19 +779,22 @@ abstract class com.vitorpamplona.quartz.nip01Core.signers/NostrSigner { // com.v
     abstract fun hasForegroundSupport(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.hasForegroundSupport|hasForegroundSupport(){}[0]
     abstract fun isWriteable(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.isWriteable|isWriteable(){}[0]
     abstract suspend fun <#A1: com.vitorpamplona.quartz.nip01Core.core/Event> sign(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): #A1 // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.sign|sign(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
-    abstract suspend fun decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.decryptZapEvent|decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
-    abstract suspend fun deriveKey(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.deriveKey|deriveKey(kotlin.String){}[0]
     abstract suspend fun nip04Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.nip04Decrypt|nip04Decrypt(kotlin.String;kotlin.String){}[0]
     abstract suspend fun nip04Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.nip04Encrypt|nip04Encrypt(kotlin.String;kotlin.String){}[0]
     abstract suspend fun nip44Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.nip44Decrypt|nip44Decrypt(kotlin.String;kotlin.String){}[0]
     abstract suspend fun nip44Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.nip44Encrypt|nip44Encrypt(kotlin.String;kotlin.String){}[0]
-    abstract suspend fun signPsbt(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.signPsbt|signPsbt(kotlin.String){}[0]
+    final inline fun <#A1: reified kotlin/Any> capability(): #A1? // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.capability|capability(){0§<kotlin.Any>}[0]
     final suspend fun <#A1: com.vitorpamplona.quartz.nip01Core.core/Event> sign(com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<#A1>): #A1 // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.sign|sign(com.vitorpamplona.quartz.nip01Core.signers.EventTemplate<0:0>){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
     final suspend fun decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.decrypt|decrypt(kotlin.String;kotlin.String){}[0]
+    open fun <#A1: kotlin/Any> capability(kotlin.reflect/KClass<#A1>): #A1? // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.capability|capability(kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
+    open fun decoratedSigner(): com.vitorpamplona.quartz.nip01Core.signers/NostrSigner? // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.decoratedSigner|decoratedSigner(){}[0]
     open fun finalTags(kotlin/Array<kotlin/Array<kotlin/String>>): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.finalTags|finalTags(kotlin.Array<kotlin.Array<kotlin.String>>){}[0]
     open fun isRemote(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.isRemote|isRemote(){}[0]
     open fun supportsSilentPayments(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.supportsSilentPayments|supportsSilentPayments(){}[0]
+    open suspend fun decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.decryptZapEvent|decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
+    open suspend fun deriveKey(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.deriveKey|deriveKey(kotlin.String){}[0]
     open suspend fun nip44DecryptOnce(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.nip44DecryptOnce|nip44DecryptOnce(kotlin.String;kotlin.String){}[0]
+    open suspend fun signPsbt(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.signPsbt|signPsbt(kotlin.String){}[0]
     open suspend fun silentPaymentEcdhShare(kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nip01Core.signers/NostrSigner.silentPaymentEcdhShare|silentPaymentEcdhShare(kotlin.ByteArray){}[0]
 }
 
@@ -7389,6 +7409,11 @@ final fun (com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUr
 final fun (com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl).com.vitorpamplona.quartz.nip01Core.relay.normalizer/isOnion(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.normalizer/isOnion|isOnion@com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl(){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl).com.vitorpamplona.quartz.nip01Core.relay.normalizer/isOverlayNetwork(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.normalizer/isOverlayNetwork|isOverlayNetwork@com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl(){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl).com.vitorpamplona.quartz.nip01Core.relay.normalizer/toHttp(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.normalizer/toHttp|toHttp@com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl(){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.signers/NostrSigner).com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/supportsSilentPaymentShare(): kotlin/Boolean // com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/supportsSilentPaymentShare|supportsSilentPaymentShare@com.vitorpamplona.quartz.nip01Core.signers.NostrSigner(){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.signers/NostrSignerSync).com.vitorpamplona.quartz.experimental.decoupling/deriveEncryptionKey(kotlin/String): kotlin/String // com.vitorpamplona.quartz.experimental.decoupling/deriveEncryptionKey|deriveEncryptionKey@com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync(kotlin.String){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.signers/NostrSignerSync).com.vitorpamplona.quartz.nip57Zaps/decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip57Zaps/decryptPrivateZap|decryptPrivateZap@com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.signers/NostrSignerSync).com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/signOnchainPsbt(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/signOnchainPsbt|signOnchainPsbt@com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync(kotlin.String){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.signers/NostrSignerSync).com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/silentPaymentShare(kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/silentPaymentShare|silentPaymentShare@com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync(kotlin.ByteArray){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag).com.vitorpamplona.quartz.nip19Bech32/toNAddr(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl? = ...): kotlin/String // com.vitorpamplona.quartz.nip19Bech32/toNAddr|toNAddr@com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl?){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag.Companion).com.vitorpamplona.quartz.nip19Bech32/isATag(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip19Bech32/isATag|isATag@com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag.Companion(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag.Companion).com.vitorpamplona.quartz.nip19Bech32/parseAny(kotlin/String, kotlin/String?): com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag? // com.vitorpamplona.quartz.nip19Bech32/parseAny|parseAny@com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag.Companion(kotlin.String;kotlin.String?){}[0]
@@ -7747,6 +7772,10 @@ final inline fun <#A: kotlin/Any?> (kotlin/Array<out #A>).com.vitorpamplona.quar
 final inline fun <#A: kotlin/Any?> (kotlin/Array<out #A>).com.vitorpamplona.quartz.nip01Core.core/fastFirstOrNull(kotlin/Function1<#A, kotlin/Boolean>): #A? // com.vitorpamplona.quartz.nip01Core.core/fastFirstOrNull|fastFirstOrNull@kotlin.Array<out|0:0>(kotlin.Function1<0:0,kotlin.Boolean>){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (kotlin/Array<out #A>).com.vitorpamplona.quartz.nip01Core.core/fastForEach(kotlin/Function1<#A, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.core/fastForEach|fastForEach@kotlin.Array<out|0:0>(kotlin.Function1<0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final inline fun com.vitorpamplona.quartz.utils/ensure(kotlin/Boolean, kotlin/Function0<kotlin/Nothing>) // com.vitorpamplona.quartz.utils/ensure|ensure(kotlin.Boolean;kotlin.Function0<kotlin.Nothing>){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip01Core.signers/NostrSigner).com.vitorpamplona.quartz.experimental.decoupling/deriveEncryptionKey(kotlin/String): kotlin/String // com.vitorpamplona.quartz.experimental.decoupling/deriveEncryptionKey|deriveEncryptionKey@com.vitorpamplona.quartz.nip01Core.signers.NostrSigner(kotlin.String){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip01Core.signers/NostrSigner).com.vitorpamplona.quartz.nip57Zaps/decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip57Zaps/decryptPrivateZap|decryptPrivateZap@com.vitorpamplona.quartz.nip01Core.signers.NostrSigner(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip01Core.signers/NostrSigner).com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/signOnchainPsbt(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.psbt/signOnchainPsbt|signOnchainPsbt@com.vitorpamplona.quartz.nip01Core.signers.NostrSigner(kotlin.String){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip01Core.signers/NostrSigner).com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/silentPaymentShare(kotlin/ByteArray): kotlin/ByteArray // com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/silentPaymentShare|silentPaymentShare@com.vitorpamplona.quartz.nip01Core.signers.NostrSigner(kotlin.ByteArray){}[0]
 final suspend fun <#A: kotlin/Any?, #B: kotlin/Any?> com.vitorpamplona.quartz.utils/collectSuccessfulOperationsReturning(kotlin.collections/List<#A>, kotlin/Function2<#A, kotlin/Function1<#B, kotlin/Unit>, kotlin/Unit>): kotlin.collections/List<#B> // com.vitorpamplona.quartz.utils/collectSuccessfulOperationsReturning|collectSuccessfulOperationsReturning(kotlin.collections.List<0:0>;kotlin.Function2<0:0,kotlin.Function1<0:1,kotlin.Unit>,kotlin.Unit>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
 final suspend fun <#A: kotlin/Any?, #B: kotlin/Any?> com.vitorpamplona.quartz.utils/firstNotNullOrNullAsync(kotlin.collections/List<#A>, kotlin/Long = ..., kotlin.coroutines/SuspendFunction1<#A, #B?>): #B? // com.vitorpamplona.quartz.utils/firstNotNullOrNullAsync|firstNotNullOrNullAsync(kotlin.collections.List<0:0>;kotlin.Long;kotlin.coroutines.SuspendFunction1<0:0,0:1?>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
 final suspend fun <#A: kotlin/Any?, #B: kotlin/Any?> com.vitorpamplona.quartz.utils/mapNotNullAsync(kotlin.collections/List<#A>, kotlin/Long = ..., kotlin.coroutines/SuspendFunction1<#A, #B?>): kotlin.collections/List<#B> // com.vitorpamplona.quartz.utils/mapNotNullAsync|mapNotNullAsync(kotlin.collections.List<0:0>;kotlin.Long;kotlin.coroutines.SuspendFunction1<0:0,0:1?>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]

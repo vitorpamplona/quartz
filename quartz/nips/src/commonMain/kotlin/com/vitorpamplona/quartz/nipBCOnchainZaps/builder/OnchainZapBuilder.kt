@@ -46,7 +46,7 @@ import kotlin.math.ceil
  * Coin selection is a simple largest-first greedy fill: correct and
  * predictable, not privacy- or fee-optimal. The result is an unsigned PSBT
  * with `PSBT_IN_WITNESS_UTXO` and `PSBT_IN_TAP_INTERNAL_KEY` populated on
- * every input, ready for `NostrSigner.signPsbt`.
+ * every input, ready for `NostrSigner.signOnchainPsbt`.
  */
 object OnchainZapBuilder {
     /**

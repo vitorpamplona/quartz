@@ -20,12 +20,17 @@
  */
 package com.vitorpamplona.quartz.nip89AppHandlers.clientTag
 
+import com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
 import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
+import com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap
+import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.silentPaymentShare
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.supportsSilentPaymentShare
 
 /**
  * A [NostrSigner] decorator that automatically appends a NIP-89 client tag
@@ -61,6 +66,9 @@ class NostrSignerWithClientTag(
     ) : this(inner, ClientTag.assemble(clientName, addressId, relayHint))
 
     override fun isWriteable(): Boolean = inner.isWriteable()
+
+    /** The wrapped signer, so its capabilities (zap decryption, PSBT signing, …) are this one's. */
+    override fun decoratedSigner(): NostrSigner = inner
 
     override suspend fun <T : Event> sign(
         createdAt: Long,
@@ -99,15 +107,35 @@ class NostrSignerWithClientTag(
         fromPublicKey: HexKey,
     ): String = inner.nip44DecryptOnce(ciphertext, fromPublicKey)
 
-    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = inner.decryptZapEvent(event)
+    @Deprecated(
+        "Use the decryptPrivateZap extension. Removed in 3.0.0.",
+        ReplaceWith("decryptPrivateZap(event)", "com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap"),
+    )
+    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = inner.decryptPrivateZap(event)
 
-    override suspend fun deriveKey(nonce: HexKey): HexKey = inner.deriveKey(nonce)
+    @Deprecated(
+        "Use the deriveEncryptionKey extension. Removed in 3.0.0.",
+        ReplaceWith("deriveEncryptionKey(nonce)", "com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey"),
+    )
+    override suspend fun deriveKey(nonce: HexKey): HexKey = inner.deriveEncryptionKey(nonce)
 
-    override suspend fun signPsbt(psbtHex: String): String = inner.signPsbt(psbtHex)
+    @Deprecated(
+        "Use the signOnchainPsbt extension. Removed in 3.0.0.",
+        ReplaceWith("signOnchainPsbt(psbtHex)", "com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt"),
+    )
+    override suspend fun signPsbt(psbtHex: String): String = inner.signOnchainPsbt(psbtHex)
 
-    override fun supportsSilentPayments(): Boolean = inner.supportsSilentPayments()
+    @Deprecated(
+        "Use the supportsSilentPaymentShare extension. Removed in 3.0.0.",
+        ReplaceWith("supportsSilentPaymentShare()", "com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.supportsSilentPaymentShare"),
+    )
+    override fun supportsSilentPayments(): Boolean = inner.supportsSilentPaymentShare()
 
-    override suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray = inner.silentPaymentEcdhShare(scanKey)
+    @Deprecated(
+        "Use the silentPaymentShare extension. Removed in 3.0.0.",
+        ReplaceWith("silentPaymentShare(scanKey)", "com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.silentPaymentShare"),
+    )
+    override suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray = inner.silentPaymentShare(scanKey)
 
     override fun hasForegroundSupport(): Boolean = inner.hasForegroundSupport()
 

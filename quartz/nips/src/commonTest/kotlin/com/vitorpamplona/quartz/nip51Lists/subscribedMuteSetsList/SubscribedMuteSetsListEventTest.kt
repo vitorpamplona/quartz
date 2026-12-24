@@ -33,7 +33,6 @@ import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags.AddressBookmark
 import com.vitorpamplona.quartz.nip51Lists.encryption.PrivateTagsInContent
 import com.vitorpamplona.quartz.nip51Lists.muteSet.MuteSetEvent
-import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import com.vitorpamplona.quartz.utils.EventFactory
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.test.runTest
@@ -327,11 +326,7 @@ class SubscribedMuteSetsListEventTest {
             fromPublicKey: String,
         ): String = throw SignerExceptions.ManuallyUnauthorizedException("refused")
 
-        override suspend fun decryptZapEvent(event: ZapRequestEvent) = inner.decryptZapEvent(event)
-
-        override suspend fun deriveKey(nonce: String) = inner.deriveKey(nonce)
-
-        override suspend fun signPsbt(psbtHex: String) = inner.signPsbt(psbtHex)
+        override fun decoratedSigner() = inner
 
         override fun hasForegroundSupport() = false
     }

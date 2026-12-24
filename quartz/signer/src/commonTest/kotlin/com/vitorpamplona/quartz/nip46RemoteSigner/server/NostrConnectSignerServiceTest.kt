@@ -48,8 +48,6 @@ import com.vitorpamplona.quartz.nip46RemoteSigner.NostrConnectEvent
 import com.vitorpamplona.quartz.nip46RemoteSigner.signer.SignerResult
 import com.vitorpamplona.quartz.nip46RemoteSigner.signer.SwitchRelaysResponse
 import com.vitorpamplona.quartz.nip46RemoteSigner.signer.SwitchRelaysResult
-import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
-import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.LogLevel
 import com.vitorpamplona.quartz.utils.LogSink
@@ -123,12 +121,6 @@ class NostrConnectSignerServiceTest {
             ciphertext: String,
             fromPublicKey: HexKey,
         ) = ciphertext
-
-        override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = throw NotImplementedError()
-
-        override suspend fun deriveKey(nonce: HexKey): HexKey = throw NotImplementedError()
-
-        override suspend fun signPsbt(psbtHex: String): String = throw NotImplementedError()
 
         override fun hasForegroundSupport() = false
     }

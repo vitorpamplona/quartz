@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class NostrSignerWithClientTagTest {
@@ -113,5 +114,13 @@ class NostrSignerWithClientTagTest {
     fun delegatesIsWriteable() {
         val signer = NostrSignerWithClientTag(innerSigner, "Amethyst")
         assertEquals(innerSigner.isWriteable(), signer.isWriteable())
+    }
+
+    @Test
+    fun carriesTheInnerSignersCapabilities() {
+        val signer = NostrSignerWithClientTag(innerSigner, "Amethyst")
+        assertSame(innerSigner, signer.decoratedSigner())
+        assertSame(innerSigner, signer.capability<NostrSignerInternal>())
+        assertSame(innerSigner, NostrSignerWithClientTag(signer, "Other").capability<NostrSignerInternal>())
     }
 }

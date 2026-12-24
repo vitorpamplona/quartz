@@ -54,5 +54,5 @@ class PrivateZapDecryptCache(
     override suspend fun decryptAndParse(
         event: ZapRequestEvent,
         signer: NostrSigner,
-    ): PrivateZapEvent = signer.decryptZapEvent(event)
+    ): PrivateZapEvent = signer.decryptPrivateZap(event)
 }

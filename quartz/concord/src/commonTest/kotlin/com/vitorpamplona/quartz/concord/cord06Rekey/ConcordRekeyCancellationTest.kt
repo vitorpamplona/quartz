@@ -27,8 +27,6 @@ import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
-import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
-import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -67,12 +65,6 @@ class ConcordRekeyCancellationTest {
             ciphertext: String,
             fromPublicKey: HexKey,
         ): String = throw CancellationException("the caller went away")
-
-        override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = throw NotImplementedError()
-
-        override suspend fun deriveKey(nonce: HexKey): HexKey = throw NotImplementedError()
-
-        override suspend fun signPsbt(psbtHex: String): String = throw NotImplementedError()
 
         override fun hasForegroundSupport() = false
     }

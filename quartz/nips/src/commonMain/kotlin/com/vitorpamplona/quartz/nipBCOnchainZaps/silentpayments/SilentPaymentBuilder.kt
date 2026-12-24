@@ -42,7 +42,7 @@ object SilentPaymentBuilder {
      * @param senderPubKey The wallet's x-only Nostr pubkey (hex).
      * @param recipients Each silent payment address and the amount it receives.
      * @param ecdhShare The wallet key's ECDH share with a scan key ([SilentPayments.walletEcdhShare]),
-     *        usually `NostrSigner.silentPaymentEcdhShare`, which keeps the key in the signer.
+     *        usually `NostrSigner.silentPaymentShare`, which keeps the key in the signer.
      * @throws com.vitorpamplona.quartz.nipBCOnchainZaps.builder.InsufficientFundsException as
      *         [OnchainZapBuilder.buildToScripts] does.
      * @throws IllegalArgumentException for the same reasons, or when a scan key is paid more than

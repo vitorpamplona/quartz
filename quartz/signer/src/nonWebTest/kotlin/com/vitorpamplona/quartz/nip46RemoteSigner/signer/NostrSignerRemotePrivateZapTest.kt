@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip46RemoteSigner.signer
 
+import com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.relay.client.EmptyNostrClient
@@ -40,6 +41,7 @@ import com.vitorpamplona.quartz.nip46RemoteSigner.server.Nip46RequestAuthorizer
 import com.vitorpamplona.quartz.nip46RemoteSigner.server.NostrConnectSignerService
 import com.vitorpamplona.quartz.nip57Zaps.ZapReceiptEvent
 import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
+import com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -135,11 +137,11 @@ class NostrSignerRemotePrivateZapTest {
                 remote.openSubscription()
 
                 try {
-                    val decrypted = withTimeout(20_000) { remote.decryptZapEvent(zap) }
+                    val decrypted = withTimeout(20_000) { remote.decryptPrivateZap(zap) }
 
                     assertEquals("for your eyes only", decrypted.content)
                     assertEquals(sender.pubKey, decrypted.pubKey, "the private zap reveals the real sender")
-                    assertEquals(user.decryptZapEvent(zap).id, decrypted.id)
+                    assertEquals(user.decryptPrivateZap(zap).id, decrypted.id)
                 } finally {
                     remote.closeSubscription()
                     scope.cancel()
@@ -155,7 +157,7 @@ class NostrSignerRemotePrivateZapTest {
             val zap = privateZap(user, NostrSignerInternal(KeyPair()).pubKey)
 
             assertFailsWith<SignerExceptions.CouldNotPerformException> {
-                remoteWithoutBunker(user.pubKey).decryptZapEvent(zap)
+                remoteWithoutBunker(user.pubKey).decryptPrivateZap(zap)
             }
         }
 
@@ -163,7 +165,7 @@ class NostrSignerRemotePrivateZapTest {
     fun deriveKeyIsUnsupported() =
         runTest {
             assertFailsWith<SignerExceptions.UnsupportedMethodException> {
-                remoteWithoutBunker(NostrSignerInternal(KeyPair()).pubKey).deriveKey("00".repeat(32))
+                remoteWithoutBunker(NostrSignerInternal(KeyPair()).pubKey).deriveEncryptionKey("00".repeat(32))
             }
         }
 }

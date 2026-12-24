@@ -38,7 +38,7 @@ import com.vitorpamplona.quartz.nip44Encryption.Nip44
  * one of *our* 10044 keys comes from one of two places:
  * - the [keyStore], for the draft form `["n", key]` — a random key this device generated or
  *   received through a 4454/4455 transfer;
- * - derivation by the signer (`NostrSigner.deriveKey`), for Quartz's legacy `["n", key, nonce]`
+ * - derivation by the signer (`deriveEncryptionKey`), for Quartz's legacy `["n", key, nonce]`
  *   form. Remote signers cannot derive, so for them that form simply yields no key.
  *
  * Without a [keyStore] only the legacy form and the identity key work.
@@ -78,7 +78,7 @@ class DecoupledCipher(
             nonce = nonce,
             load = {
                 try {
-                    signer.deriveKey(nonce).hexToByteArray()
+                    signer.deriveEncryptionKey(nonce).hexToByteArray()
                 } catch (e: SignerExceptions.UnsupportedMethodException) {
                     null
                 }

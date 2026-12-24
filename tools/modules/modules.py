@@ -97,7 +97,8 @@ RULES += [
   ('nip57Zaps/tags/','core'), ('nipBCOnchainZaps/psbt/','core'), ('nipBCOnchainZaps/taproot/','core'),
   # NostrSigner's BIP-352 ECDH share, as for PSBT signing: the key never leaves the signer.
   ('nipBCOnchainZaps/silentpayments/SilentPayments.kt','core'), ('nipBCOnchainZaps/silentpayments/SilentPaymentAddress.kt','core'),
-  ('experimental/decoupling/EncryptionKeyDerivation.kt','core'),
+  ('nipBCOnchainZaps/silentpayments/NostrSignerSilentPaymentExt.kt','core'),
+  ('experimental/decoupling/EncryptionKeyDerivation.kt','core'), ('experimental/decoupling/NostrSignerKeyDerivationExt.kt','core'),
   ('nip29RelayGroups/tags/GroupIdTag.kt','core'),
   ('nipFERelayOverHttp/HttpRelayStatus.kt','core'), ('nipFERelayOverHttp/HttpRelayCommand.kt','core'),
   ('nip01Core/store/RejectionReason.kt','core'), ('nip77Negentropy/NegentropySettings.kt','store'),

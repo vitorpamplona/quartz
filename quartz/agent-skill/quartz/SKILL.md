@@ -189,6 +189,13 @@ suspend fun post(client: NostrClient) {
   - **Gift wraps** (NIP-59) and NIP-17 DMs: use `GiftWrapEvent.create(...)`, which signs each
     wrap with a fresh key, or `NIP17Factory` for whole messages. A wrap signed by the user's
     key puts the sender's identity on the outside.
+- **Signer features beyond signing** are `NostrSigner` extensions, not members:
+  `decryptPrivateZap`, `signOnchainPsbt`, `silentPaymentShare`/`supportsSilentPaymentShare`,
+  `deriveEncryptionKey`. Don't call the deprecated members they replace (`decryptZapEvent`,
+  `signPsbt`, `silentPaymentEcdhShare`, `supportsSilentPayments`, `deriveKey`). A signer
+  decorator overrides `decoratedSigner()` so those calls, and `signer.capability<T>()`, reach the
+  signer it wraps; to find the local key through decorators, use
+  `signer.capability<NostrSignerInternal>()`.
 - **Re-publishing a replaceable or addressable event** (a profile, a relay list, your own
   NIP-66 record): stamp it `TimeUtils.nextCreatedAt(previous?.createdAt)`, i.e. now, or one
   second past the version it replaces. A replacement stamped at or before the stored one is

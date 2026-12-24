@@ -144,16 +144,16 @@ class SilentPaymentBuilderTest {
     fun aLocalKeySignerGivesTheSharesAndAReadOnlyOneRefuses() =
         runTest {
             val signer = NostrSignerInternal(KeyPair(senderPrivKey))
-            assertTrue(signer.supportsSilentPayments())
+            assertTrue(signer.supportsSilentPaymentShare())
             assertEquals(
                 SilentPayments.walletEcdhShare(senderPrivKey, first.scanKey).toHexKey(),
-                signer.silentPaymentEcdhShare(first.scanKey).toHexKey(),
+                signer.silentPaymentShare(first.scanKey).toHexKey(),
             )
-            val built = SilentPaymentBuilder.build(senderPubKey, listOf(first to 10_000L), 2.0, utxos, ecdhShare = signer::silentPaymentEcdhShare)
+            val built = SilentPaymentBuilder.build(senderPubKey, listOf(first to 10_000L), 2.0, utxos, ecdhShare = { signer.silentPaymentShare(it) })
             assertEquals(10_000L, built.recipientSats)
 
             val readOnly = NostrSignerInternal(KeyPair(pubKey = senderPubKey.hexToByteArray()))
-            assertFalse(readOnly.supportsSilentPayments())
-            assertFailsWith<SignerExceptions.ReadOnlyException> { readOnly.silentPaymentEcdhShare(first.scanKey) }
+            assertFalse(readOnly.supportsSilentPaymentShare())
+            assertFailsWith<SignerExceptions.ReadOnlyException> { readOnly.silentPaymentShare(first.scanKey) }
         }
 }
