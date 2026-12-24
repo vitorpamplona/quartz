@@ -209,10 +209,6 @@ abstract fun interface <#A: kotlin/Any?, #B: kotlin/Any?> com.vitorpamplona.quar
     abstract fun accept(#A, #B) // com.vitorpamplona.quartz.utils.cache/ICacheBiConsumer.accept|accept(1:0;1:1){}[0]
 }
 
-abstract fun interface com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/KnownEventLookup { // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/KnownEventLookup|null[0]
-    abstract fun find(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/KnownEventLookup.find|find(kotlin.String){}[0]
-}
-
 abstract fun interface com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/MessageDecoder { // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/MessageDecoder|null[0]
     abstract fun decode(kotlin/String): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/MessageDecoder.decode|decode(kotlin.String){}[0]
     open fun ageOutCache() // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/MessageDecoder.ageOutCache|ageOutCache(){}[0]
@@ -1717,76 +1713,6 @@ final class com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/AuthMessa
     final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/AuthMessage.Companion|null[0]
         final const val LABEL // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/AuthMessage.Companion.LABEL|{}LABEL[0]
             final fun <get-LABEL>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/AuthMessage.Companion.LABEL.<get-LABEL>|<get-LABEL>(){}[0]
-    }
-}
-
-final class com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder : com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/MessageDecoder { // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder|null[0]
-    constructor <init>(kotlin/Int = ..., com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/MessageDecoder = ...) // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.<init>|<init>(kotlin.Int;com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MessageDecoder){}[0]
-
-    final val cachedCount // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.cachedCount|{}cachedCount[0]
-        final fun <get-cachedCount>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.cachedCount.<get-cachedCount>|<get-cachedCount>(){}[0]
-    final val parsedCount // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.parsedCount|{}parsedCount[0]
-        final fun <get-parsedCount>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.parsedCount.<get-parsedCount>|<get-parsedCount>(){}[0]
-    final val reusedCount // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.reusedCount|{}reusedCount[0]
-        final fun <get-reusedCount>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.reusedCount.<get-reusedCount>|<get-reusedCount>(){}[0]
-    final val reusedKnownCount // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.reusedKnownCount|{}reusedKnownCount[0]
-        final fun <get-reusedKnownCount>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.reusedKnownCount.<get-reusedKnownCount>|<get-reusedKnownCount>(){}[0]
-    final val skippedCount // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.skippedCount|{}skippedCount[0]
-        final fun <get-skippedCount>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.skippedCount.<get-skippedCount>|<get-skippedCount>(){}[0]
-    final val verifiedCount // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.verifiedCount|{}verifiedCount[0]
-        final fun <get-verifiedCount>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.verifiedCount.<get-verifiedCount>|<get-verifiedCount>(){}[0]
-
-    final var knownEvents // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.knownEvents|{}knownEvents[0]
-        final fun <get-knownEvents>(): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/KnownEventLookup? // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.knownEvents.<get-knownEvents>|<get-knownEvents>(){}[0]
-        final fun <set-knownEvents>(com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/KnownEventLookup?) // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.knownEvents.<set-knownEvents>|<set-knownEvents>(com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.KnownEventLookup?){}[0]
-    final var onForgery // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.onForgery|{}onForgery[0]
-        final fun <get-onForgery>(): kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery, kotlin/Unit>? // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.onForgery.<get-onForgery>|<get-onForgery>(){}[0]
-        final fun <set-onForgery>(kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery, kotlin/Unit>?) // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.onForgery.<set-onForgery>|<set-onForgery>(kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CachingEventDecoder.Forgery,kotlin.Unit>?){}[0]
-    final var verifyOnArrival // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.verifyOnArrival|{}verifyOnArrival[0]
-        final fun <get-verifyOnArrival>(): kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord, kotlin/Boolean> // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.verifyOnArrival.<get-verifyOnArrival>|<get-verifyOnArrival>(){}[0]
-        final fun <set-verifyOnArrival>(kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord, kotlin/Boolean>) // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.verifyOnArrival.<set-verifyOnArrival>|<set-verifyOnArrival>(kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CachingEventDecoder.RelayRecord,kotlin.Boolean>){}[0]
-
-    final fun ageOutCache() // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.ageOutCache|ageOutCache(){}[0]
-    final fun clearCache() // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.clearCache|clearCache(){}[0]
-    final fun decode(kotlin/String): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.decode|decode(kotlin.String){}[0]
-    final fun forgive(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl) // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.forgive|forgive(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
-    final fun record(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.record|record(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
-    final fun reportForged(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl? // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.reportForged|reportForged(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
-    final fun suspectRelays(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl> // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.suspectRelays|suspectRelays(){}[0]
-
-    final class Forgery { // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery|null[0]
-        constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/String, kotlin/Boolean, com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord) // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.String;kotlin.Boolean;com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CachingEventDecoder.RelayRecord){}[0]
-
-        final val badId // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery.badId|{}badId[0]
-            final fun <get-badId>(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery.badId.<get-badId>|<get-badId>(){}[0]
-        final val eventId // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery.eventId|{}eventId[0]
-            final fun <get-eventId>(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery.eventId.<get-eventId>|<get-eventId>(){}[0]
-        final val record // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery.record|{}record[0]
-            final fun <get-record>(): com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery.record.<get-record>|<get-record>(){}[0]
-        final val relay // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery.relay|{}relay[0]
-            final fun <get-relay>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Forgery.relay.<get-relay>|<get-relay>(){}[0]
-    }
-
-    final class RelayRecord { // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord|null[0]
-        constructor <init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Int, kotlin/Int) // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord.<init>|<init>(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Int;kotlin.Int){}[0]
-
-        final val badIds // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord.badIds|{}badIds[0]
-            final fun <get-badIds>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord.badIds.<get-badIds>|<get-badIds>(){}[0]
-        final val badSigs // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord.badSigs|{}badSigs[0]
-            final fun <get-badSigs>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord.badSigs.<get-badSigs>|<get-badSigs>(){}[0]
-        final val relay // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord.relay|{}relay[0]
-            final fun <get-relay>(): com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.RelayRecord.relay.<get-relay>|<get-relay>(){}[0]
-    }
-
-    final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Companion|null[0]
-        final const val CHARGES_WINDOW_SECONDS // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Companion.CHARGES_WINDOW_SECONDS|{}CHARGES_WINDOW_SECONDS[0]
-            final fun <get-CHARGES_WINDOW_SECONDS>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Companion.CHARGES_WINDOW_SECONDS.<get-CHARGES_WINDOW_SECONDS>|<get-CHARGES_WINDOW_SECONDS>(){}[0]
-        final const val MAX_FORGED_COPIES // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Companion.MAX_FORGED_COPIES|{}MAX_FORGED_COPIES[0]
-            final fun <get-MAX_FORGED_COPIES>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Companion.MAX_FORGED_COPIES.<get-MAX_FORGED_COPIES>|<get-MAX_FORGED_COPIES>(){}[0]
-        final const val MAX_SCRUTINIZED_IDS // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Companion.MAX_SCRUTINIZED_IDS|{}MAX_SCRUTINIZED_IDS[0]
-            final fun <get-MAX_SCRUTINIZED_IDS>(): kotlin/Int // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Companion.MAX_SCRUTINIZED_IDS.<get-MAX_SCRUTINIZED_IDS>|<get-MAX_SCRUTINIZED_IDS>(){}[0]
-        final const val SCRUTINY_SECONDS // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Companion.SCRUTINY_SECONDS|{}SCRUTINY_SECONDS[0]
-            final fun <get-SCRUTINY_SECONDS>(): kotlin/Long // com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/CachingEventDecoder.Companion.SCRUTINY_SECONDS.<get-SCRUTINY_SECONDS>|<get-SCRUTINY_SECONDS>(){}[0]
     }
 }
 
@@ -5511,32 +5437,6 @@ final class com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/SilentPayme
         final fun encode(kotlin/ByteArray, kotlin/ByteArray): kotlin/String // com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/SilentPaymentAddress.Companion.encode|encode(kotlin.ByteArray;kotlin.ByteArray){}[0]
         final fun parse(kotlin/String): com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/SilentPaymentAddress // com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/SilentPaymentAddress.Companion.parse|parse(kotlin.String){}[0]
         final fun parseOrNull(kotlin/String): com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/SilentPaymentAddress? // com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments/SilentPaymentAddress.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
-    }
-}
-
-final class com.vitorpamplona.quartz.utils.bigint/UBigInt : kotlin/Comparable<com.vitorpamplona.quartz.utils.bigint/UBigInt> { // com.vitorpamplona.quartz.utils.bigint/UBigInt|null[0]
-    final val bitLength // com.vitorpamplona.quartz.utils.bigint/UBigInt.bitLength|{}bitLength[0]
-        final fun <get-bitLength>(): kotlin/Int // com.vitorpamplona.quartz.utils.bigint/UBigInt.bitLength.<get-bitLength>|<get-bitLength>(){}[0]
-    final val isZero // com.vitorpamplona.quartz.utils.bigint/UBigInt.isZero|{}isZero[0]
-        final fun <get-isZero>(): kotlin/Boolean // com.vitorpamplona.quartz.utils.bigint/UBigInt.isZero.<get-isZero>|<get-isZero>(){}[0]
-
-    final fun compareTo(com.vitorpamplona.quartz.utils.bigint/UBigInt): kotlin/Int // com.vitorpamplona.quartz.utils.bigint/UBigInt.compareTo|compareTo(com.vitorpamplona.quartz.utils.bigint.UBigInt){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.utils.bigint/UBigInt.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.utils.bigint/UBigInt.hashCode|hashCode(){}[0]
-    final fun plus(com.vitorpamplona.quartz.utils.bigint/UBigInt): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.plus|plus(com.vitorpamplona.quartz.utils.bigint.UBigInt){}[0]
-    final fun shiftRight(kotlin/Int): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.shiftRight|shiftRight(kotlin.Int){}[0]
-    final fun times(com.vitorpamplona.quartz.utils.bigint/UBigInt): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.times|times(com.vitorpamplona.quartz.utils.bigint.UBigInt){}[0]
-    final fun toMinimalBytes(): kotlin/ByteArray // com.vitorpamplona.quartz.utils.bigint/UBigInt.toMinimalBytes|toMinimalBytes(){}[0]
-    final fun toString(): kotlin/String // com.vitorpamplona.quartz.utils.bigint/UBigInt.toString|toString(){}[0]
-
-    final object Companion { // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion|null[0]
-        final val ONE // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ONE|{}ONE[0]
-            final fun <get-ONE>(): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ONE.<get-ONE>|<get-ONE>(){}[0]
-        final val ZERO // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ZERO|{}ZERO[0]
-            final fun <get-ZERO>(): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ZERO.<get-ZERO>|<get-ZERO>(){}[0]
-
-        final fun of(kotlin/Long): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.of|of(kotlin.Long){}[0]
-        final fun ofBytes(kotlin/ByteArray): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ofBytes|ofBytes(kotlin.ByteArray){}[0]
     }
 }
 

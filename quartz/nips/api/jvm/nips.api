@@ -37497,3 +37497,25 @@ public final class com/vitorpamplona/quartz/routstr/node/tags/ModelsTag$Companio
 	public final fun parse ([Ljava/lang/String;)Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/utils/bigint/UBigInt : java/lang/Comparable {
+	public static final field Companion Lcom/vitorpamplona/quartz/utils/bigint/UBigInt$Companion;
+	public fun compareTo (Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBitLength ()I
+	public fun hashCode ()I
+	public final fun isZero ()Z
+	public final fun plus (Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
+	public final fun shiftRight (I)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
+	public final fun times (Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
+	public final fun toMinimalBytes ()[B
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/utils/bigint/UBigInt$Companion {
+	public final fun getONE ()Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
+	public final fun getZERO ()Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
+	public final fun of (J)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
+	public final fun ofBytes ([B)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
+}
+

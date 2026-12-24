@@ -27,8 +27,7 @@ package com.vitorpamplona.quartz.utils.cache
  * and [LargeCache]'s JVM actual is a `ConcurrentSkipListMap` (ordered,
  * O(log n) lookups). This one is unordered and tuned for read-heavy caches
  * where lookups must be lock-free on JVM/Android — e.g. the per-frame
- * duplicate check in
- * [com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CachingEventDecoder].
+ * duplicate check in `quartz-client`'s `CachingEventDecoder`.
  *
  * Actuals: JVM/Android → `ConcurrentHashMap`; Apple and Linux → a striped-lock
  * chained hash table (`StripedHashMap`, same backing as [LargeCache]).

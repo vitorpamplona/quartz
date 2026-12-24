@@ -104,6 +104,11 @@ RULES += [
   ('nip29RelayGroups/tags/GroupIdTag.kt','core'),
   ('nipFERelayOverHttp/HttpRelayStatus.kt','core'), ('nipFERelayOverHttp/HttpRelayCommand.kt','core'),
   ('nip01Core/store/RejectionReason.kt','core'), ('nip77Negentropy/NegentropySettings.kt','store'),
+  # core files only one module's job uses: the Cantor pairing's big integers (cyberspace) and the
+  # pool's dedup decoder, with the lookup it takes
+  ('utils/bigint/','nips'),
+  ('nip01Core/relay/commands/toClient/CachingEventDecoder.kt','client'),
+  ('nip01Core/relay/commands/toClient/KnownEventLookup.kt','client'),
   # kinds and extensions core would otherwise reach up for
   ('nip04Dm/messages/','nips'), ('nip04Dm/PrivateDMCache.kt','nips'), ('nip01Core/tags/geohash/EventExt.kt','nips'),
   ('nip50Search/SearchRelayListEvent.kt','nips'),

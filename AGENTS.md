@@ -43,7 +43,8 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
   - Every other module is named for a user's job and holds that job's engines:
     `store` (the `IEventStore` contract, its conformance suite, NIP-77 sync), `store-sqlite` and
     `store-fs` (the SQLite and file system stores), `client` (`NostrClient`, relay pool,
-    accessories), `relay` (the relay engine, NIP-43 membership, NIP-86 management), `signer`
+    accessories, `CachingEventDecoder`'s dedup), `relay` (the relay engine, NIP-43 membership,
+    NIP-86 management), `signer`
     (NIP-46's bunker, remote signer, its results and the messages' kotlinx codecs; NIP-55 in
     `androidMain`, the only `androidx` dependency; NIP-5F, NIP-49, NIP-06),
     `wallet` (NIP-47's client, service and URI; the Cashu mint client), `monitor` (NIP-66's

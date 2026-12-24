@@ -26,7 +26,7 @@ job instead, at the same version; each brings what it needs with it:
 | I want to… | Depend on | What it holds |
 | ---------- | --------- | ------------- |
 | build a Nostr app | `quartz` | every module below |
-| connect a bot, CLI or library to relays | `quartz-client` | `NostrClient`, the relay pool and its accessories |
+| connect a bot, CLI or library to relays | `quartz-client` | `NostrClient`, the relay pool, its dedup decoder and its accessories |
 | keep events | `quartz-store-sqlite` or `quartz-store-fs` | an SQLite event store with full-text search (every target but the web), or one on the file system (JVM) |
 | write your own event store | `quartz-store` | the `IEventStore` contract both stores implement, its conformance suite and NIP-77 sync |
 | run a relay | `quartz-relay` | the relay engine, NIP-43 membership and NIP-86 management |

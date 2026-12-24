@@ -34325,6 +34325,32 @@ final class com.vitorpamplona.quartz.routstr.node/RoutstrNodeEvent : com.vitorpa
     }
 }
 
+final class com.vitorpamplona.quartz.utils.bigint/UBigInt : kotlin/Comparable<com.vitorpamplona.quartz.utils.bigint/UBigInt> { // com.vitorpamplona.quartz.utils.bigint/UBigInt|null[0]
+    final val bitLength // com.vitorpamplona.quartz.utils.bigint/UBigInt.bitLength|{}bitLength[0]
+        final fun <get-bitLength>(): kotlin/Int // com.vitorpamplona.quartz.utils.bigint/UBigInt.bitLength.<get-bitLength>|<get-bitLength>(){}[0]
+    final val isZero // com.vitorpamplona.quartz.utils.bigint/UBigInt.isZero|{}isZero[0]
+        final fun <get-isZero>(): kotlin/Boolean // com.vitorpamplona.quartz.utils.bigint/UBigInt.isZero.<get-isZero>|<get-isZero>(){}[0]
+
+    final fun compareTo(com.vitorpamplona.quartz.utils.bigint/UBigInt): kotlin/Int // com.vitorpamplona.quartz.utils.bigint/UBigInt.compareTo|compareTo(com.vitorpamplona.quartz.utils.bigint.UBigInt){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.utils.bigint/UBigInt.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.utils.bigint/UBigInt.hashCode|hashCode(){}[0]
+    final fun plus(com.vitorpamplona.quartz.utils.bigint/UBigInt): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.plus|plus(com.vitorpamplona.quartz.utils.bigint.UBigInt){}[0]
+    final fun shiftRight(kotlin/Int): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.shiftRight|shiftRight(kotlin.Int){}[0]
+    final fun times(com.vitorpamplona.quartz.utils.bigint/UBigInt): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.times|times(com.vitorpamplona.quartz.utils.bigint.UBigInt){}[0]
+    final fun toMinimalBytes(): kotlin/ByteArray // com.vitorpamplona.quartz.utils.bigint/UBigInt.toMinimalBytes|toMinimalBytes(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.utils.bigint/UBigInt.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion|null[0]
+        final val ONE // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ONE|{}ONE[0]
+            final fun <get-ONE>(): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ONE.<get-ONE>|<get-ONE>(){}[0]
+        final val ZERO // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ZERO|{}ZERO[0]
+            final fun <get-ZERO>(): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ZERO.<get-ZERO>|<get-ZERO>(){}[0]
+
+        final fun of(kotlin/Long): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.of|of(kotlin.Long){}[0]
+        final fun ofBytes(kotlin/ByteArray): com.vitorpamplona.quartz.utils.bigint/UBigInt // com.vitorpamplona.quartz.utils.bigint/UBigInt.Companion.ofBytes|ofBytes(kotlin.ByteArray){}[0]
+    }
+}
+
 final value class com.vitorpamplona.quartz.experimental.profileTheme.tags/RgbColor { // com.vitorpamplona.quartz.experimental.profileTheme.tags/RgbColor|null[0]
     constructor <init>(kotlin/Int) // com.vitorpamplona.quartz.experimental.profileTheme.tags/RgbColor.<init>|<init>(kotlin.Int){}[0]
 
