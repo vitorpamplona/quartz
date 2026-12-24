@@ -143,9 +143,9 @@ class MetadataEvent(
 
     /**
      * The fields [forEachIndexableField] hands over, parsed from [content] on the first search and
-     * kept: a cache-wide search walks every profile on every keystroke, and each walk was a full
-     * kotlinx parse of the JSON (~2.3 KB of garbage per profile). Holds only those nine strings,
-     * which the parse made anyway; empty when the content does not parse.
+     * kept: a cache-wide search walks every profile on every keystroke, and each walk would be a
+     * full parse of the JSON. Holds only those nine strings, which the parse made anyway; empty
+     * when the content does not parse.
      */
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
