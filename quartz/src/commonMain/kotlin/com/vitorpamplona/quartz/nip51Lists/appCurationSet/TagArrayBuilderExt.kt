@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip51Lists.appCurationSet
 
+import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.shared.PlatformTag
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags.AddressBookmark
 import com.vitorpamplona.quartz.nip51Lists.tags.DescriptionTag
@@ -33,3 +34,6 @@ fun TagArrayBuilder<AppCurationSetEvent>.description(desc: String) = addUnique(D
 fun TagArrayBuilder<AppCurationSetEvent>.image(imageUrl: String) = addUnique(ImageTag.assemble(imageUrl))
 
 fun TagArrayBuilder<AppCurationSetEvent>.apps(apps: List<AddressBookmark>) = addAll(apps.map { it.toTagArray() })
+
+/** NIP-82 `f` tags: the platforms the set was made for. */
+fun TagArrayBuilder<AppCurationSetEvent>.platforms(platforms: List<String>) = addAllUniqueValueIfNew(PlatformTag.assemble(platforms))

@@ -221,6 +221,7 @@ object SearchableKinds {
             31985, // DrssProvenanceEvent
             31987, // RelayReviewEvent
             31990, // AppDefinitionEvent
+            31992, // SlashCommandEvent
             32176, // BlossomPieceIndexEvent
             32267, // SoftwareApplicationEvent
             33331, // SnoObjectEvent

@@ -21,10 +21,12 @@
 package com.vitorpamplona.quartz.nip01Core.relay.client.single.basic
 
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
+import com.vitorpamplona.quartz.nip01Core.relay.client.pool.AuthChallengeWait
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.RelayDisconnect
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.SentFrames
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.basic.BasicRelayClient.Companion.DELAY_TO_RECONNECT_IN_SECS
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.AuthMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CachingEventDecoder
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MessageDecoder
@@ -40,6 +42,9 @@ import com.vitorpamplona.quartz.utils.TimeUtils
 import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
 import com.vitorpamplona.quartz.utils.concurrent.withLock
 import com.vitorpamplona.quartz.utils.utf8Length
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -159,6 +164,16 @@ open class BasicRelayClient(
     @Volatile private var replaying = false
     private val heldDuringReplay = ArrayList<Command>()
 
+    // NIP-42: a relay whose NIP-11 document says `auth_required` sends its challenge as soon as the
+    // connection opens, and a client waits for it before a REQ or an EVENT. On those the hold above
+    // lasts until the challenge arrives (or its time runs out), and the replay itself is queued too,
+    // apart, to still go out first.
+    internal var challengeWait: AuthChallengeWait? = null
+
+    @Volatile private var awaitingChallenge = false
+    private val heldReplay = ArrayList<Command>()
+    private var challengeTimeout: Job? = null
+
     fun isConnectionStarted(): Boolean = socket != null
 
     override fun isConnected(): Boolean = socket != null && isReady
@@ -268,12 +283,16 @@ open class BasicRelayClient(
         ) {
             if (!isCurrent()) return
             sessionOpenedAtMillis = TimeUtils.nowMillis()
-            replayGate.withLock { replaying = true }
+            val wait = challengeWait?.takeIf { it.expects(url) }
+            replayGate.withLock {
+                replaying = true
+                awaitingChallenge = wait != null
+            }
             try {
                 markConnectionAsReady(compression)
                 listener.onConnected(this@BasicRelayClient, pingMillis, compression)
             } finally {
-                releaseHeldDuringReplay()
+                if (wait == null) releaseHeldDuringReplay() else limitChallengeWait(wait, owner)
             }
         }
 
@@ -302,6 +321,7 @@ open class BasicRelayClient(
             val msg = decodeOrNull(text) ?: return
             // Before the listener: a refusal's back-off must hold what the listener re-sends.
             rateLimits?.onIncoming(msg)
+            if (awaitingChallenge && msg is AuthMessage) endChallengeWait()
             return listener.onIncomingMessage(this@BasicRelayClient, text, msg)
         }
 
@@ -439,6 +459,7 @@ open class BasicRelayClient(
         this.socket = null
         this.isReady = false
         this.usingCompression = false
+        dropChallengeWait()
         rateLimits?.onDisconnected()
     }
 
@@ -464,6 +485,7 @@ open class BasicRelayClient(
         socket = null
         isReady = false
         usingCompression = false
+        dropChallengeWait()
         rateLimits?.onDisconnected()
     }
 
@@ -533,10 +555,14 @@ open class BasicRelayClient(
         sendNow(cmd)
     }
 
-    /** [sendOrConnectAndSync] for the connection's replay: never held behind it (see [replayGate]). */
+    /**
+     * [sendOrConnectAndSync] for the connection's replay: never held behind it (see [replayGate]),
+     * only with it, for the challenge it waits for.
+     */
     override fun sendFromSync(cmd: Command) {
         if (isConnectionStarted()) {
             if (isReady && cmd.isValid()) {
+                if (awaitingChallenge && holdReplay(cmd)) return
                 sendNow(cmd)
             }
         } else {
@@ -567,15 +593,69 @@ open class BasicRelayClient(
         while (true) {
             val batch =
                 replayGate.withLock {
-                    if (heldDuringReplay.isEmpty()) {
+                    if (heldReplay.isEmpty() && heldDuringReplay.isEmpty()) {
                         replaying = false
                         null
                     } else {
-                        ArrayList(heldDuringReplay).also { heldDuringReplay.clear() }
+                        ArrayList(heldReplay + heldDuringReplay).also {
+                            heldReplay.clear()
+                            heldDuringReplay.clear()
+                        }
                     }
                 } ?: return
             batch.forEach(::sendNow)
         }
+    }
+
+    /** Queues [cmd] of the replay until the challenge; false once nothing waits and [cmd] may go now. */
+    private fun holdReplay(cmd: Command): Boolean =
+        replayGate.withLock {
+            if (awaitingChallenge) heldReplay.add(cmd)
+            awaitingChallenge
+        }
+
+    /** Ends the wait for the challenge of [session] when its time runs out, if it is still on. */
+    private fun limitChallengeWait(
+        wait: AuthChallengeWait,
+        session: WebSocket?,
+    ) {
+        val timeout =
+            wait.scope.launch {
+                delay(wait.timeoutMs)
+                if (socket === session) endChallengeWait()
+            }
+        val ended =
+            replayGate.withLock {
+                challengeTimeout = if (awaitingChallenge) timeout else null
+                !awaitingChallenge
+            }
+        if (ended) timeout.cancel()
+    }
+
+    /** The challenge arrived, or won't: sends the replay, then what was held behind it. */
+    private fun endChallengeWait() {
+        val timeout =
+            replayGate.withLock {
+                if (!awaitingChallenge) return
+                awaitingChallenge = false
+                challengeTimeout.also { challengeTimeout = null }
+            }
+        timeout?.cancel()
+        releaseHeldDuringReplay()
+    }
+
+    /** The connection ended while waiting: what it held is replayed by the next one. */
+    private fun dropChallengeWait() {
+        val timeout =
+            replayGate.withLock {
+                if (!awaitingChallenge) return
+                awaitingChallenge = false
+                replaying = false
+                heldReplay.clear()
+                heldDuringReplay.clear()
+                challengeTimeout.also { challengeTimeout = null }
+            }
+        timeout?.cancel()
     }
 
     /** Puts [cmd] on the socket. False when there is no socket to put it on. */

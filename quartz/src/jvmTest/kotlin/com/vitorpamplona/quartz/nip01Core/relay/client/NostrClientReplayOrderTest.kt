@@ -24,14 +24,10 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
-import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocket
-import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
-import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.StandardTestDispatcher
-import java.util.Collections
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -49,39 +45,6 @@ import kotlin.test.assertTrue
 class NostrClientReplayOrderTest {
     private val url = NormalizedRelayUrl("wss://order.example.com/")
     private val note: Event = NostrSignerSync(KeyPair()).sign(TextNoteEvent.build("request"))
-
-    /** Records every frame; opens at once on connect unless [openOnConnect] is false. */
-    private class RecordingSockets(
-        val openOnConnect: Boolean,
-    ) : WebsocketBuilder {
-        val sent: MutableList<String> = Collections.synchronizedList(mutableListOf())
-        lateinit var listener: WebSocketListener
-        var onSend: (String) -> Unit = {}
-
-        override fun build(
-            url: NormalizedRelayUrl,
-            out: WebSocketListener,
-        ): WebSocket {
-            listener = out
-            return object : WebSocket {
-                override fun needsReconnect() = false
-
-                override fun connect() {
-                    if (openOnConnect) out.onOpen(0, false)
-                }
-
-                override fun disconnect() {}
-
-                override fun send(msg: String): Boolean {
-                    sent.add(msg)
-                    onSend(msg)
-                    return true
-                }
-            }
-        }
-
-        fun kinds(): List<String> = synchronized(sent) { sent.map { it.substringAfter("[\"").substringBefore('"') + ":" + it.split('"').getOrElse(3) { "" } } }
-    }
 
     @Test
     fun aSubscriptionThatOpensTheConnectionIsSentBeforeWhatFollowsIt() {

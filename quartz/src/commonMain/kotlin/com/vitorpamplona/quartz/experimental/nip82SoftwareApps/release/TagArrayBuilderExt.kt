@@ -41,7 +41,7 @@ fun TagArrayBuilder<ReleaseArtifactSetEvent>.asset(asset: EventHintBundle<Softwa
 
 fun TagArrayBuilder<ReleaseArtifactSetEvent>.assets(assets: List<EventHintBundle<SoftwareAssetEvent>>) = addAll(AssetTag.assemble(assets))
 
-/** NIP-82: the `a` pointer to the kind 32267 application this release belongs to. */
+/** The `a` pointer to the kind 32267 application, which NIP-82 leaves out: for a release signed by another key than the app. */
 fun TagArrayBuilder<ReleaseArtifactSetEvent>.app(app: ATag) = addUniqueValueIfNew(app.toATagArray())
 
 /** NIP-82: one aggregate platform. Duplicates are dropped: the release carries the union of its assets' `f` tags. */

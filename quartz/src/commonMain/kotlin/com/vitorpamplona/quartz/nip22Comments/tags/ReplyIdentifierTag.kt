@@ -25,8 +25,11 @@ import com.vitorpamplona.quartz.nip01Core.core.Tag
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.nip46RemoteSigner.getOrNull
 import com.vitorpamplona.quartz.nip73ExternalIds.ExternalId
+import com.vitorpamplona.quartz.nip73ExternalIds.blockchain.BlockchainId
 import com.vitorpamplona.quartz.nip73ExternalIds.books.BookId
+import com.vitorpamplona.quartz.nip73ExternalIds.location.CountryId
 import com.vitorpamplona.quartz.nip73ExternalIds.location.GeohashId
+import com.vitorpamplona.quartz.nip73ExternalIds.location.OsmId
 import com.vitorpamplona.quartz.nip73ExternalIds.movies.MovieId
 import com.vitorpamplona.quartz.nip73ExternalIds.papers.PaperId
 import com.vitorpamplona.quartz.nip73ExternalIds.podcasts.PodcastEpisodeId
@@ -98,11 +101,14 @@ class ReplyIdentifierTag {
             return BookId.parse(value, hint)
                 ?: HashtagId.parse(value, hint)
                 ?: GeohashId.parse(value, hint)
+                ?: OsmId.parse(value, hint)
+                ?: CountryId.parse(value, hint)
                 ?: MovieId.parse(value, hint)
                 ?: PaperId.parse(value, hint)
                 ?: PodcastEpisodeId.parse(value, hint)
                 ?: PodcastFeedId.parse(value, hint)
                 ?: PodcastPublisherId.parse(value, hint)
+                ?: BlockchainId.parse(value, hint)
                 ?: UrlId.parse(value, hint)
         }
 

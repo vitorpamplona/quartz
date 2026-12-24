@@ -90,10 +90,6 @@ class SubscribedMuteSetsListEvent(
     suspend fun privateSubscribedMuteSets(signer: NostrSigner): List<AddressBookmark>? = privateTags(signer)?.subscribedMuteSetBookmarks()
 
     companion object {
-        /**
-         * Not a row in NIP-51 yet. 10026 was picked because nobody publishes it: it is in no registry,
-         * and public relays held no event of this kind.
-         */
         const val KIND = 10026
         const val FIXED_D_TAG = ""
 

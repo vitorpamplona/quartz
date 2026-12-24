@@ -42,7 +42,11 @@ import com.vitorpamplona.quartz.nip94FileMetadata.tags.UrlTag
 
 fun TagArrayBuilder<SoftwareAssetEvent>.appId(appId: String) = addUnique(AppIdTag.assemble(appId))
 
+/** The only download url. For mirrors, use [urls]. */
 fun TagArrayBuilder<SoftwareAssetEvent>.url(url: String) = addUnique(UrlTag.assemble(url))
+
+/** Download urls, besides the ones already there: an asset can have several. */
+fun TagArrayBuilder<SoftwareAssetEvent>.urls(urls: List<String>) = addAllUniqueValueIfNew(urls.map { UrlTag.assemble(it) })
 
 fun TagArrayBuilder<SoftwareAssetEvent>.filename(filename: String) = addUnique(FilenameTag.assemble(filename))
 

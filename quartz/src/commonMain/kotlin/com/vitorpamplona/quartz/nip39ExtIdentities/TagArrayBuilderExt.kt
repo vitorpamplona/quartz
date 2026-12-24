@@ -36,3 +36,9 @@ fun <T : Event> TagArrayBuilder<T>.twitterClaim(twitterUrl: String) = TwitterIde
 fun <T : Event> TagArrayBuilder<T>.mastodonClaim(mastodonUrl: String) = MastodonIdentity.parseProofUrl(mastodonUrl)?.let { mastodonClaim(it) }
 
 fun <T : Event> TagArrayBuilder<T>.githubClaim(githubUrl: String) = GitHubIdentity.parseProofUrl(githubUrl)?.let { githubClaim(it) }
+
+fun <T : Event> TagArrayBuilder<T>.blueskyClaim(bluesky: BlueskyIdentity) = add(bluesky.toTagArray())
+
+fun <T : Event> TagArrayBuilder<T>.blueskyClaim(blueskyUrl: String) = BlueskyIdentity.parseProofUrl(blueskyUrl)?.let { blueskyClaim(it) }
+
+fun <T : Event> TagArrayBuilder<T>.discordClaim(discord: DiscordIdentity) = add(discord.toTagArray())

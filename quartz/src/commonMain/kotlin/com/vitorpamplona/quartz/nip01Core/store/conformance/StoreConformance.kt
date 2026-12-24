@@ -258,6 +258,16 @@ object StoreConformance {
                 countOnly = true,
             )
 
+        // An empty list matches nothing (NIP-01), alone and in a union.
+        checks += Check("empty kinds", Filter(kinds = emptyList()), listOf("STORE-F11"))
+        checks += Check("count empty #t", Filter(tags = mapOf("t" to emptyList())), listOf("STORE-C01", "STORE-F11"), countOnly = true)
+        checks +=
+            Check(
+                "union kind=1 limit=20 + empty authors",
+                listOf(Filter(kinds = listOf(1), limit = 20), Filter(authors = emptyList())),
+                listOf("STORE-F07", "STORE-F11"),
+            )
+
         // Aggregates: everything a deletion, supersession or rejected re-offer left behind.
         checks += Check("count all", Filter(), listOf("STORE-C01", "STORE-F10", "STORE-W01", "STORE-W02", "STORE-D01", "STORE-D05"), countOnly = true)
         checks += Check("count kind=1 limit=10", Filter(kinds = listOf(1), limit = 10), listOf("STORE-C01"), countOnly = true)

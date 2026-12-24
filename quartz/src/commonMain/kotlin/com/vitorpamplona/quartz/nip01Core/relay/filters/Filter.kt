@@ -91,18 +91,34 @@ open class Filter(
     ) = Filter(ids, authors, kinds, tags, tagsAll, since, until, limit, search)
 
     /**
-     * Returns true if this filter doesn't filter for anything.
+     * Returns true if this filter doesn't filter for anything: `{}`, which matches every event.
+     *
+     * An empty list is not an absent one (NIP-01): `{"kinds":[]}` matches no event, so it is not
+     * empty here; see [matchesNothing].
      */
     fun isEmpty() =
-        (ids == null || ids.isEmpty()) &&
-            (authors == null || authors.isEmpty()) &&
-            (kinds == null || kinds.isEmpty()) &&
-            (tags == null || tags.isEmpty() || tags.values.all { it.isEmpty() }) &&
-            (tagsAll == null || tagsAll.isEmpty() || tagsAll.values.all { it.isEmpty() }) &&
+        ids == null &&
+            authors == null &&
+            kinds == null &&
+            (tags == null || tags.isEmpty()) &&
+            (tagsAll == null || tagsAll.values.all { it.isEmpty() }) &&
             (since == null) &&
             (until == null) &&
             (limit == null) &&
             (search == null || search.isEmpty())
+
+    /**
+     * True when one of the filter's lists is empty, so no event can ever satisfy it. NIP-01: "If any
+     * of these lists is empty, no event can satisfy that condition, so the filter MUST NOT match any
+     * events", and clients should not send one.
+     *
+     * [tagsAll] doesn't count: an event carries every one of zero values.
+     */
+    fun matchesNothing() =
+        (ids != null && ids.isEmpty()) ||
+            (authors != null && authors.isEmpty()) ||
+            (kinds != null && kinds.isEmpty()) ||
+            (tags != null && tags.values.any { it.isEmpty() })
 
     init {
         ids?.forEach {

@@ -44,6 +44,8 @@ fun TagArray.appId() = firstNotNullOfOrNull(AppIdTag::parse)
 
 fun TagArray.url() = firstNotNullOfOrNull(UrlTag::parse)
 
+fun TagArray.urls() = mapNotNull(UrlTag::parse)
+
 fun TagArray.filename() = firstNotNullOfOrNull(FilenameTag::parse)
 
 fun TagArray.mimeType() = firstNotNullOfOrNull(MimeTypeTag::parse)

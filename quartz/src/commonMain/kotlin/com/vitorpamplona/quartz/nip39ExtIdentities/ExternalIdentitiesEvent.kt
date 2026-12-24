@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.builder
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
+import com.vitorpamplona.quartz.nip51Lists.remove
 import com.vitorpamplona.quartz.utils.TimeUtils
 
 @Immutable
@@ -66,7 +67,7 @@ class ExternalIdentitiesEvent(
             twitter: String? = null,
             mastodon: String? = null,
             github: String? = null,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(latest.createdAt),
             initializer: TagArrayBuilder<ExternalIdentitiesEvent>.() -> Unit = {},
         ): EventTemplate<ExternalIdentitiesEvent> {
             val tags =
@@ -77,6 +78,34 @@ class ExternalIdentitiesEvent(
                     initializer()
                 }
             return EventTemplate(createdAt, KIND, tags, "")
+        }
+
+        /** The user's first list, with [claims]. */
+        fun build(
+            claims: List<IdentityClaimTag>,
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<ExternalIdentitiesEvent>.() -> Unit = {},
+        ): EventTemplate<ExternalIdentitiesEvent> =
+            eventTemplate(KIND, "", createdAt) {
+                claims(claims)
+                initializer()
+            }
+
+        /**
+         * [latest] with the claims of [replaced]'s platforms replaced, keyed by platform name; see
+         * [IdentityClaimTag.platform]. A null claim removes the platform's, and every other claim
+         * and tag stays.
+         */
+        fun updateClaims(
+            latest: ExternalIdentitiesEvent,
+            replaced: Map<String, IdentityClaimTag?>,
+            createdAt: Long = TimeUtils.nextCreatedAt(latest.createdAt),
+        ): EventTemplate<ExternalIdentitiesEvent> {
+            // The tags that stay are kept as they are: rebuilt from their parsed claims they would lose
+            // what this version can't read.
+            val kept = latest.tags.remove { tag -> IdentityClaimTag.parse(tag)?.let { it.platform().lowercase() in replaced } == true }
+            val added = replaced.values.mapNotNull { it?.toTagArray() }
+            return EventTemplate(createdAt, KIND, kept + added, latest.content)
         }
     }
 }
