@@ -83,6 +83,12 @@ RULES += [
   ('nip34Git/git/','git'), ('nip34Git/merge/','git'),
   ('nip05DnsIdentifiers/namecoin/ElectrumXClient.kt','namecoin'), ('nip05DnsIdentifiers/namecoin/NamecoinCoreRpcClient.kt','namecoin'),
   ('nip05DnsIdentifiers/namecoin/NetworkElectrumXConnectionFactory.kt','namecoin'), ('nip05DnsIdentifiers/namecoin/AppleCertificateSupport.kt','namecoin'),
+  # NIP-05 over Namecoin: Nip05Client's hook, and what only the transports use. The resolver
+  # (NamecoinNameResolver, its traversal, IElectrumXClient, ElectrumXServer.kt) follows at 3.0.0,
+  # once Nip05Client's deprecated constructor no longer names it.
+  ('nip05DnsIdentifiers/namecoin/NamecoinNip05Resolver.kt','namecoin'), ('nip05DnsIdentifiers/namecoin/ElectrumXProtocol.kt','namecoin'),
+  ('nip05DnsIdentifiers/namecoin/CompositeNamecoinBackend.kt','namecoin'), ('nip05DnsIdentifiers/namecoin/NamecoinBackend.kt','namecoin'),
+  ('nip05DnsIdentifiers/namecoin/NamecoinLookupCache.kt','namecoin'),
   ('nip03Timestamp/okhttp/','okhttp'), ('nip05DnsIdentifiers/OkHttpNip05Fetcher.kt','okhttp'),
   ('nipBCOnchainZaps/chain/EsploraBackend.kt','okhttp'), ('nipBCOnchainZaps/chain/OkHttpEsploraTransport.kt','okhttp'),
   ('nip11RelayInfo/Nip11RelayInformationBuilder.kt','relay'),

@@ -1,9 +1,10 @@
-// quartz-namecoin: the transports NIP-05's Namecoin resolution reads the chain through: ElectrumX
-// over TLS (the JVM and Android, iOS through Network.framework) and Namecoin Core's JSON-RPC.
-// The resolver itself (`NamecoinNameResolver`, the record parsing, the backends' interfaces)
-// stays in quartz-nips, where `Nip05Client` takes it as a hook. The convention (build-logic,
-// `quartz.kmp-module`) sets the targets, the source-set tree, the compiler, the ABI check and
-// publishing.
+// quartz-namecoin: NIP-05 over Namecoin. `NamecoinNip05Resolver`, the `Nip05NameResolver` that
+// `Nip05Client` takes for `.bit` names, and what the resolution reads the chain through: the
+// ElectrumX protocol and backends, ElectrumX over TLS (the JVM and Android, iOS through
+// Network.framework) and Namecoin Core's JSON-RPC. The resolver itself (`NamecoinNameResolver`,
+// the record parsing, `IElectrumXClient`) is in quartz-nips until 3.0.0, while `Nip05Client`'s
+// deprecated constructor names it. The convention (build-logic, `quartz.kmp-module`) sets the
+// targets, the source-set tree, the compiler, the ABI check and publishing.
 plugins {
     id("quartz.kmp-module")
 }

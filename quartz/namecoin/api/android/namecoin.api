@@ -1,3 +1,23 @@
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/CachedResult {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNostrResult;J)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNostrResult;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNostrResult;
+	public final fun component2 ()J
+	public final fun copy (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNostrResult;J)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/CachedResult;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/CachedResult;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNostrResult;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/CachedResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getResult ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNostrResult;
+	public final fun getTimestamp ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/CompositeNamecoinBackend : com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/IElectrumXClient {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy;Z)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun nameShowWithFallback (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumXClient : com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/IElectrumXClient {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumXClient$Companion;
 	public static final field DEFAULT_HEDGE_DELAY_MS J
@@ -19,6 +39,24 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/Electru
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumXClient$Companion {
 }
 
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxNameBackend : com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/IElectrumXClient;Lkotlin/jvm/functions/Function0;)V
+	public fun nameShow (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinBackend : java/lang/Enum {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinBackend$Companion;
+	public static final field ELECTRUMX Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinBackend;
+	public static final field NAMECOIN_CORE_RPC Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinBackend;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinBackend;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinBackend;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinBackend$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcClient : com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend {
 	public fun <init> (Lkotlin/jvm/functions/Function1;)V
 	public final fun addPinnedCert (Ljava/lang/String;)V
@@ -27,5 +65,126 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/Namecoi
 	public final fun probe (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setConfig (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;)V
 	public final fun setDynamicCerts (Ljava/util/List;)V
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JZ)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JZILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPassword ()Ljava/lang/String;
+	public final fun getTimeoutMs ()J
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getUsePinnedTrustStore ()Z
+	public final fun getUsername ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isUsable ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinCoreRpcConfig$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy$Companion;
+	public fun <init> ()V
+	public fun <init> (ZZ)V
+	public synthetic fun <init> (ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun copy (ZZ)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy;ZZILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFallbackToCustomElectrumx ()Z
+	public final fun getFallbackToDefaultElectrumx ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy$Companion {
+	public final fun getNONE ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinFallbackPolicy;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinLookupCache {
+	public fun <init> ()V
+	public fun <init> (IJ)V
+	public synthetic fun <init> (IJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun get (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun invalidate (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun put (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNostrResult;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend {
+	public abstract fun nameShow (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNip05Resolver : com/vitorpamplona/quartz/nip05DnsIdentifiers/Nip05NameResolver {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameResolver;)V
+	public fun <init> (Lkotlin/jvm/functions/Function0;)V
+	public fun handles (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/Nip05Id;)Z
+	public fun resolve (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/Nip05Id;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/RpcProbeResult {
+	public fun <init> (ZJLjava/lang/String;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (ZJLjava/lang/String;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component10 ()Z
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Ljava/lang/Double;
+	public final fun component6 ()Ljava/lang/Boolean;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (ZJLjava/lang/String;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/RpcProbeResult;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/RpcProbeResult;ZJLjava/lang/String;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/RpcProbeResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlocks ()Ljava/lang/Integer;
+	public final fun getCertFingerprint ()Ljava/lang/String;
+	public final fun getChain ()Ljava/lang/String;
+	public final fun getElapsedMs ()J
+	public final fun getError ()Ljava/lang/String;
+	public final fun getInitialBlockDownload ()Ljava/lang/Boolean;
+	public final fun getServerCertPem ()Ljava/lang/String;
+	public final fun getSuccess ()Z
+	public final fun getTlsHandshakeFailed ()Z
+	public final fun getVerificationProgress ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
