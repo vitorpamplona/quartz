@@ -117,6 +117,8 @@ import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPageEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordTimerNoticeEvent
 import com.vitorpamplona.quartz.concord.cord04Roles.control.ControlEditionEvent
+import com.vitorpamplona.quartz.concord.cord04Roles.nicknames.ConcordNicknameEvent
+import com.vitorpamplona.quartz.concord.cord04Roles.timeouts.ConcordTimeoutEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.ConcordInviteListEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.bundle.ConcordInviteBundleEvent
 import com.vitorpamplona.quartz.contextvm.cep06Announcements.CvmServerAnnouncementEvent
@@ -667,6 +669,14 @@ class EventFactory {
 
                 ConcordTimerNoticeEvent.KIND -> {
                     ConcordTimerNoticeEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ConcordTimeoutEvent.KIND -> {
+                    ConcordTimeoutEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                ConcordNicknameEvent.KIND -> {
+                    ConcordNicknameEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
                 ConcordSealPageEvent.KIND -> {
