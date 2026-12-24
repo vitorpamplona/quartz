@@ -32,7 +32,8 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
   - `core`: events, tags, keys and signers, NIP-19/44, filters, relay commands and messages,
     socket interfaces, the kind registry; depends on nothing in Quartz. It holds a NIP if the signers,
     the relay protocol or `store`, `client` and `relay` use it (NIP-43's membership kinds and
-    NIP-86's RPC are core's for that), plus the two kinds every app
+    NIP-86's RPC are core's for that; NIP-46's messages, kind 24133 and URIs, which Kite reads and
+    writes, too), plus the two kinds every app
     reads, kind 0 and NIP-65; other app kinds, follow lists among them, are `nips`':
     `quartz/plans/2026-12-13-core-is-the-machinery.md`.
   - `nips`, the catalogue: every other NIP's kinds, tags and codecs, plus the protocols that are
@@ -43,8 +44,8 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     `store` (the `IEventStore` contract, its conformance suite, NIP-77 sync), `store-sqlite` and
     `store-fs` (the SQLite and file system stores), `client` (`NostrClient`, relay pool,
     accessories), `relay` (the relay engine, NIP-43 membership, NIP-86 management), `signer`
-    (NIP-46's bunker and remote signer, NIP-55 in `androidMain`, the only `androidx` dependency;
-    NIP-5F, NIP-49, NIP-06),
+    (NIP-46's bunker, remote signer, its results and the messages' kotlinx codecs; NIP-55 in
+    `androidMain`, the only `androidx` dependency; NIP-5F, NIP-49, NIP-06),
     `wallet` (NIP-47's client, service and URI; the Cashu mint client), `monitor` (NIP-66's
     prober and reachability), `trust` (NIP-85's trust network, GrapeRank), `git` (NIP-34's git
     engine), `namecoin` (NIP-05's ElectrumX and Namecoin Core transports, the only main code with
@@ -60,7 +61,9 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     `KindRegistry` (by class name on the JVM, from core's `QUARTZ_KIND_MODULES`; ServiceLoader on
     Android; `@EagerInitialization` elsewhere, on Kotlin/JS only once code that runs references
     the module). A module never reaches into another's kinds; core
-    asks the registry.
+    asks the registry. A module with messages that aren't events registers their kotlinx codecs in
+    its `KindModule`'s `jsonCodecs`, as `signer`'s (`SignerKindModule`, NIP-46's, with no kinds) and
+    `nips`' (NIP-47's, CLINK's) do.
   - A declaration another module (or another module's tests) needs but users shouldn't call is
     `public` with `@InternalQuartzApi` (an opt-in error outside Quartz, left out of the ABI
     dumps), never a widened `internal`.

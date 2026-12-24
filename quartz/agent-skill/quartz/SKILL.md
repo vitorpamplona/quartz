@@ -68,7 +68,7 @@ build. The parts, at the same version, are named for the job: `quartz-client` (t
 `quartz-trust` (NIP-85, GrapeRank), `quartz-git` (NIP-34), the protocols `quartz-concord`,
 `quartz-buzz`, `quartz-contextvm`, and the transports `quartz-okhttp` (NIP-05, NIP-03 and Esplora
 over OkHttp) and `quartz-namecoin`. Under them all are `quartz-core` (events, tags, keys,
-signers, NIP-19/44, filters, the kind registry, profiles and relay lists) and `quartz-nips`, the
+signers and NIP-46's messages, NIP-19/44, filters, the kind registry, profiles and relay lists) and `quartz-nips`, the
 catalogue of every other kind (follow lists, Cashu's, the drafts; no OkHttp or Android library). Packages and class names are the same whichever artifact holds them. A
 kind whose module isn't on the classpath parses as a plain `Event`, so a missing module shows up
 as `Event` where a typed class was expected, not as a compile error. An app's own kinds, and the

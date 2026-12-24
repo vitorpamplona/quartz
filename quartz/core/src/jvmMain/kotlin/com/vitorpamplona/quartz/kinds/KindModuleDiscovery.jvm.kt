@@ -38,6 +38,7 @@ internal val QUARTZ_KIND_MODULES =
         "com.vitorpamplona.quartz.kinds.MarmotKindModule",
         "com.vitorpamplona.quartz.kinds.NipsKindModule",
         "com.vitorpamplona.quartz.kinds.OpenAgentsKindModule",
+        "com.vitorpamplona.quartz.kinds.SignerKindModule",
     )
 
 /**

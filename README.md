@@ -38,8 +38,8 @@ job instead, at the same version; each brings what it needs with it:
 | speak Concord, Buzz or ContextVM | `quartz-concord`, `quartz-buzz`, `quartz-contextvm` | one protocol each |
 | use OkHttp, or resolve `.bit` names | `quartz-okhttp`, `quartz-namecoin` | OkHttp transports for NIP-05, NIP-03 and NIP-BC's Esplora; ElectrumX and Namecoin Core for NIP-05 |
 
-Two modules sit under all of them: `quartz-core` (events, tags, keys, signers, NIP-19, NIP-44,
-filters, relay messages, profiles and relay lists) and `quartz-nips`, the catalogue: the kinds of
+Two modules sit under all of them: `quartz-core` (events, tags, keys, signers and NIP-46's
+messages, NIP-19, NIP-44, filters, relay messages, profiles and relay lists) and `quartz-nips`, the catalogue: the kinds of
 every other NIP and of the protocols that are only kinds (Marmot, OpenAgents, Cashu's NIP-60/61/87
 and the drafts). Every module registers its own kinds, so `EventFactory` parses a kind into its
 class only when that kind's module is on the classpath; others parse as a plain `Event`.

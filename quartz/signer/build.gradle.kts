@@ -1,8 +1,9 @@
 // quartz-signer: sign with keys the app doesn't hold, or be the signer: NIP-46's remote signer and
 // bunker, NIP-55's Android external signer (androidMain only: the one androidx dependency), NIP-5F's
-// socket signer, NIP-49's encrypted keys and NIP-06's seed words. NIP-46's messages stay in
-// quartz-core with NostrSigner. The convention (build-logic, `quartz.kmp-module`) sets the
-// targets, the source-set tree, the compiler, the ABI check and publishing.
+// socket signer, NIP-49's encrypted keys and NIP-06's seed words. NIP-46's messages, kind 24133
+// and URIs stay in quartz-core, where Kite reads and writes them; their results and kotlinx codecs
+// (registered by SignerKindModule) are here. The convention (build-logic, `quartz.kmp-module`)
+// sets the targets, the source-set tree, the compiler, the ABI check and publishing.
 plugins {
     id("quartz.kmp-module")
 }

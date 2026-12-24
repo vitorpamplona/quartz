@@ -674,7 +674,8 @@ behind `EventHasher`). Kite (`nip01Core.kite`), Quartz's own reader and writer f
 handles events, relay messages, client commands, filters, tags, rumors, event templates and the
 NIP-46 and NIP-55 signer messages. Every other message (NIP-47's requests and responses, CLINK's,
 …) goes through kotlinx.serialization, with a codec the message's module registers in its
-`KindModule`, next to its kinds. There is nothing to configure, and Quartz no longer depends on
+`KindModule`, next to its kinds. `KotlinSerializationMapper`, the kotlinx path on its own, reads
+and writes NIP-46's messages with the codecs `quartz-signer` registers. There is nothing to configure, and Quartz no longer depends on
 Jackson.
 
 An app's own messages go through the same mapper once its `KindModule` lists their codecs in

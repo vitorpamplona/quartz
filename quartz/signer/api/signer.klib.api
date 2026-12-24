@@ -17,6 +17,8 @@ abstract interface com.vitorpamplona.quartz.nip46RemoteSigner.server/Nip46Reques
     open suspend fun onLogout(kotlin/String) // com.vitorpamplona.quartz.nip46RemoteSigner.server/Nip46RequestAuthorizer.onLogout|onLogout(kotlin.String){}[0]
 }
 
+abstract interface com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult // com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult|null[0]
+
 abstract interface com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost { // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost|null[0]
     abstract val name // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.name|{}name[0]
         abstract fun <get-name>(): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.server/Nip5fSignerHost.name.<get-name>|<get-name>(){}[0]
@@ -43,7 +45,77 @@ abstract interface com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fLis
     abstract suspend fun accept(): com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnection? // com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fListener.accept|accept(){}[0]
 }
 
+sealed interface <#A: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult|null[0]
+    sealed interface <#A1: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> RequestAddressed : com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult<#A1> { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed|null[0]
+        final class <#A2: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> ReceivedButCouldNotParseEventFromResult : com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<#A2> { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotParseEventFromResult|null[0]
+            constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotParseEventFromResult.<init>|<init>(kotlin.String){}[0]
+
+            final val eventJson // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotParseEventFromResult.eventJson|{}eventJson[0]
+                final fun <get-eventJson>(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotParseEventFromResult.eventJson.<get-eventJson>|<get-eventJson>(){}[0]
+        }
+
+        final class <#A2: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> ReceivedButCouldNotPerform : com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<#A2> { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotPerform|null[0]
+            constructor <init>(kotlin/String? = ...) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotPerform.<init>|<init>(kotlin.String?){}[0]
+
+            final val message // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotPerform.message|{}message[0]
+                final fun <get-message>(): kotlin/String? // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotPerform.message.<get-message>|<get-message>(){}[0]
+        }
+
+        final class <#A2: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> ReceivedButCouldNotVerifyResultingEvent : com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<#A2> { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotVerifyResultingEvent|null[0]
+            constructor <init>(com.vitorpamplona.quartz.nip01Core.core/Event) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotVerifyResultingEvent.<init>|<init>(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+            final val invalidEvent // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotVerifyResultingEvent.invalidEvent|{}invalidEvent[0]
+                final fun <get-invalidEvent>(): com.vitorpamplona.quartz.nip01Core.core/Event // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.ReceivedButCouldNotVerifyResultingEvent.invalidEvent.<get-invalidEvent>|<get-invalidEvent>(){}[0]
+        }
+
+        final class <#A2: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> Rejected : com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<#A2> { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.Rejected|null[0]
+            constructor <init>(kotlin/String? = ...) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.Rejected.<init>|<init>(kotlin.String?){}[0]
+
+            final val message // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.Rejected.message|{}message[0]
+                final fun <get-message>(): kotlin/String? // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.Rejected.message.<get-message>|<get-message>(){}[0]
+        }
+
+        final class <#A2: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> Successful : com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<#A2> { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.Successful|null[0]
+            constructor <init>(#A2) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.Successful.<init>|<init>(1:0){}[0]
+
+            final val result // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.Successful.result|{}result[0]
+                final fun <get-result>(): #A2 // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.Successful.result.<get-result>|<get-result>(){}[0]
+        }
+
+        final class <#A2: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> TimedOut : com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<#A2> { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.TimedOut|null[0]
+            constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed.TimedOut.<init>|<init>(){}[0]
+        }
+    }
+}
+
+sealed interface com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult : com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult|null[0]
+    final object Ack : com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult.Ack|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult.Ack.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult.Ack.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult.Ack.toString|toString(){}[0]
+    }
+
+    final object AlreadyConnected : com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult.AlreadyConnected|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult.AlreadyConnected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult.AlreadyConnected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult.AlreadyConnected.toString|toString(){}[0]
+    }
+}
+
 sealed interface com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage // com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fMessage|null[0]
+
+final class com.vitorpamplona.quartz.kinds/SignerKindModule : com.vitorpamplona.quartz.kinds/KindModule { // com.vitorpamplona.quartz.kinds/SignerKindModule|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.kinds/SignerKindModule.<init>|<init>(){}[0]
+
+    final val jsonCodecs // com.vitorpamplona.quartz.kinds/SignerKindModule.jsonCodecs|{}jsonCodecs[0]
+        final fun <get-jsonCodecs>(): kotlin.collections/List<com.vitorpamplona.quartz.kinds/JsonCodec<*>> // com.vitorpamplona.quartz.kinds/SignerKindModule.jsonCodecs.<get-jsonCodecs>|<get-jsonCodecs>(){}[0]
+    final val kinds // com.vitorpamplona.quartz.kinds/SignerKindModule.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin/IntArray // com.vitorpamplona.quartz.kinds/SignerKindModule.kinds.<get-kinds>|<get-kinds>(){}[0]
+
+    final fun create(kotlin/String, kotlin/String, kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/SignerKindModule.create|create(kotlin.String;kotlin.String;kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final object Companion // com.vitorpamplona.quartz.kinds/SignerKindModule.Companion|null[0]
+}
 
 final class com.vitorpamplona.quartz.nip06KeyDerivation/Bip32SeedDerivation { // com.vitorpamplona.quartz.nip06KeyDerivation/Bip32SeedDerivation|null[0]
     constructor <init>() // com.vitorpamplona.quartz.nip06KeyDerivation/Bip32SeedDerivation.<init>|<init>(){}[0]
@@ -183,6 +255,80 @@ final class com.vitorpamplona.quartz.nip46RemoteSigner.server/NostrConnectSigner
     final suspend fun run() // com.vitorpamplona.quartz.nip46RemoteSigner.server/NostrConnectSignerService.run|run(){}[0]
 }
 
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResponse.Companion|null[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/ConnectResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult : com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult.<init>|<init>(kotlin.String){}[0]
+
+    final val plaintext // com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult.plaintext|{}plaintext[0]
+        final fun <get-plaintext>(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult.plaintext.<get-plaintext>|<get-plaintext>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult.component1|component1(){}[0]
+    final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult // com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult.copy|copy(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult : com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult.<init>|<init>(kotlin.String){}[0]
+
+    final val ciphertext // com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult.ciphertext|{}ciphertext[0]
+        final fun <get-ciphertext>(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult.ciphertext.<get-ciphertext>|<get-ciphertext>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult.component1|component1(){}[0]
+    final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult // com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult.copy|copy(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResponse.Companion|null[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04DecryptResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04DecryptResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04DecryptResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04DecryptResponse.Companion|null[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04DecryptResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04EncryptResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04EncryptResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04EncryptResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04EncryptResponse.Companion|null[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip04EncryptResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44DecryptResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44DecryptResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44DecryptResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44DecryptResponse.Companion|null[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/DecryptionResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44DecryptResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44EncryptResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44EncryptResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44EncryptResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44EncryptResponse.Companion|null[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/EncryptionResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44EncryptResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+    }
+}
+
 final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote : com.vitorpamplona.quartz.nip01Core.signers/NostrSigner { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote|null[0]
     constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSignerInternal, kotlin/String, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient, kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.nip46RemoteSigner/BunkerClientMetadata? = ..., kotlin/Function1<kotlin/String, kotlin/Unit>? = ..., kotlin/Function1<kotlin/String, kotlin/Unit>? = ..., kotlin/Function1<kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Unit>? = ...) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal;kotlin.String;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.nip46RemoteSigner.BunkerClientMetadata?;kotlin.Function1<kotlin.String,kotlin.Unit>?;kotlin.Function1<kotlin.String,kotlin.Unit>?;kotlin.Function1<kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>,kotlin.Unit>?){}[0]
 
@@ -238,6 +384,48 @@ final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote 
     }
 }
 
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResponse.Companion|null[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult : com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult.<init>|<init>(kotlin.String){}[0]
+
+    final val pong // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult.pong|{}pong[0]
+        final fun <get-pong>(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult.pong.<get-pong>|<get-pong>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult.component1|component1(){}[0]
+    final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult.copy|copy(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PingResult.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/PubKeyResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PubKeyResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PubKeyResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PubKeyResponse.Companion|null[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PubKeyResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult : com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult|null[0]
+    constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult.<init>|<init>(kotlin.String){}[0]
+
+    final val pubkey // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult.pubkey|{}pubkey[0]
+        final fun <get-pubkey>(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult.pubkey.<get-pubkey>|<get-pubkey>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult.component1|component1(){}[0]
+    final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult.copy|copy(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/PublicKeyResult.toString|toString(){}[0]
+}
+
 final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/RemoteSignerManager { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/RemoteSignerManager|null[0]
     constructor <init>(kotlin/Long = ..., com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient, com.vitorpamplona.quartz.nip01Core.signers/NostrSignerInternal, kotlin/String, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Int = ..., kotlin/Function1<kotlin/String, kotlin/Unit>? = ..., kotlin/Function1<kotlin/String, kotlin/Unit>? = ...) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/RemoteSignerManager.<init>|<init>(kotlin.Long;com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient;com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal;kotlin.String;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;kotlin.Int;kotlin.Function1<kotlin.String,kotlin.Unit>?;kotlin.Function1<kotlin.String,kotlin.Unit>?){}[0]
 
@@ -262,6 +450,52 @@ final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/RemoteSignerManage
 
     final suspend fun <#A1: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> launchWaitAndParse(kotlin/Function0<com.vitorpamplona.quartz.nip46RemoteSigner/BunkerRequest>, kotlin/Function1<com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse, com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<#A1>>): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<#A1> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/RemoteSignerManager.launchWaitAndParse|launchWaitAndParse(kotlin.Function0<com.vitorpamplona.quartz.nip46RemoteSigner.BunkerRequest>;kotlin.Function1<com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse,com.vitorpamplona.quartz.nip46RemoteSigner.signer.SignerResult.RequestAddressed<0:0>>){0§<com.vitorpamplona.quartz.nip46RemoteSigner.signer.IResult>}[0]
     final suspend fun newResponse(com.vitorpamplona.quartz.nip46RemoteSigner/NostrConnectEvent) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/RemoteSignerManager.newResponse|newResponse(com.vitorpamplona.quartz.nip46RemoteSigner.NostrConnectEvent){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResponse.Companion|null[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse, kotlin/String?, com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<*>): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse;kotlin.String?;com.vitorpamplona.quartz.nip01Core.signers.EventTemplate<*>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult : com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip01Core.core/Event) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult.<init>|<init>(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+
+    final val event // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult.event|{}event[0]
+        final fun <get-event>(): com.vitorpamplona.quartz.nip01Core.core/Event // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult.event.<get-event>|<get-event>(){}[0]
+
+    final fun component1(): com.vitorpamplona.quartz.nip01Core.core/Event // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult.component1|component1(){}[0]
+    final fun copy(com.vitorpamplona.quartz.nip01Core.core/Event = ...): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult.copy|copy(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignResult.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResponse { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResponse|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResponse.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResponse.Companion|null[0]
+        final const val MAX_RELAYS // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResponse.Companion.MAX_RELAYS|{}MAX_RELAYS[0]
+            final fun <get-MAX_RELAYS>(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResponse.Companion.MAX_RELAYS.<get-MAX_RELAYS>|<get-MAX_RELAYS>(){}[0]
+
+        final fun parse(com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult.RequestAddressed<com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult> // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResponse.Companion.parse|parse(com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult : com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult|null[0]
+    constructor <init>(kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>?) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult.<init>|<init>(kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>?){}[0]
+
+    final val relays // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult.relays|{}relays[0]
+        final fun <get-relays>(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult.relays.<get-relays>|<get-relays>(){}[0]
+
+    final fun component1(): kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult.component1|component1(){}[0]
+    final fun copy(kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>? = ...): com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult.copy|copy(kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SwitchRelaysResult.toString|toString(){}[0]
 }
 
 final class com.vitorpamplona.quartz.nip49PrivKeyEnc/Nip49 { // com.vitorpamplona.quartz.nip49PrivKeyEnc/Nip49|null[0]
@@ -781,6 +1015,38 @@ final object com.vitorpamplona.quartz.nip06KeyDerivation/Hardener { // com.vitor
     final fun hardened(kotlin/Long): kotlin/Long // com.vitorpamplona.quartz.nip06KeyDerivation/Hardener.hardened|hardened(kotlin.Long){}[0]
     final fun isHardened(kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.nip06KeyDerivation/Hardener.isHardened|isHardened(kotlin.Long){}[0]
     final fun unharden(kotlin/Long): kotlin/Long // com.vitorpamplona.quartz.nip06KeyDerivation/Hardener.unharden|unharden(kotlin.Long){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerMessageKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip46RemoteSigner/BunkerMessage> { // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerMessageKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerMessageKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerMessageKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip46RemoteSigner/BunkerMessage // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerMessageKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip46RemoteSigner/BunkerMessage) // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerMessageKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip46RemoteSigner.BunkerMessage){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerRequestKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip46RemoteSigner/BunkerRequest> { // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerRequestKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerRequestKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerRequestKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip46RemoteSigner/BunkerRequest // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerRequestKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun lenientParams(kotlinx.serialization.json/JsonElement?): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerRequestKSerializer.lenientParams|lenientParams(kotlinx.serialization.json.JsonElement?){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip46RemoteSigner/BunkerRequest) // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerRequestKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip46RemoteSigner.BunkerRequest){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerResponseKSerializer : kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse> { // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerResponseKSerializer|null[0]
+    final val descriptor // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerResponseKSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerResponseKSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerResponseKSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun deserializeFromElement(kotlinx.serialization.json/JsonObject): com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerResponseKSerializer.deserializeFromElement|deserializeFromElement(kotlinx.serialization.json.JsonObject){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip46RemoteSigner/BunkerResponse) // com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization/BunkerResponseKSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse){}[0]
+}
+
+final object com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResult : com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResult|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/LogoutResult.toString|toString(){}[0]
 }
 
 final object com.vitorpamplona.quartz.nip49PrivKeyEnc/PBKDF { // com.vitorpamplona.quartz.nip49PrivKeyEnc/PBKDF|null[0]
