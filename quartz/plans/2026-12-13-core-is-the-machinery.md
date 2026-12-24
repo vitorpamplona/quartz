@@ -95,6 +95,11 @@ event's JSON out of the content, keeping the `e`, `p` and `k` tags that point at
 Not done: `NostrServer.ingest()`, the trusted path for mirrors and imports, checks neither rule;
 its callers own their screening.
 
+Left out on purpose (decided 2026-12-24): NIP-72's post approvals (kind 4550) also carry the
+approved event's JSON, which `CommunityPostApprovalEvent.build` always embeds, but NIP-70 names
+only reposts, so neither the relay nor the builder treats approvals differently. Revisit if
+NIP-70 grows to cover them.
+
 ## Steps
 
 1. Move the packages and their tests (`test_homes.py` decides each test's module); the core tests
