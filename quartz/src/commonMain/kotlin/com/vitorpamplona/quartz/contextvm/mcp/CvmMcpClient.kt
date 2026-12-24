@@ -247,15 +247,18 @@ class CvmMcpClient(
                     })
                 } finally {
                     outbound.close()
-                    // A stream we stop reading without its `close` (the budget ran out, the caller
-                    // cancelled) is still open on the server until we say otherwise: CEP-41's
-                    // `abort`. Left open, each re-subscription stacked one more, until its
-                    // keepalive probe failed and took the session down.
-                    if (stream != null && !streamEnded) {
-                        ourProgress += 1.0
-                        val abort = OpenStreamFrame.abort(token, ourProgress, "client stopped reading").envelope.toNotification()
-                        withContext(NonCancellable) {
-                            sender.join()
+                    withContext(NonCancellable) {
+                        // The frames queued before the end go out first, but a publish that never
+                        // returns must not hold the call (coroutineScope waits for the sender):
+                        // past the budget whatever is left is dropped.
+                        if (withTimeoutOrNull(ABORT_TIMEOUT_MS) { sender.join() } == null) sender.cancel()
+                        // A stream we stop reading without its `close` (the budget ran out, the
+                        // caller cancelled) is still open on the server until we say otherwise:
+                        // CEP-41's `abort`. Left open, each re-subscription stacked one more, until
+                        // its keepalive probe failed and took the session down.
+                        if (stream != null && !streamEnded) {
+                            ourProgress += 1.0
+                            val abort = OpenStreamFrame.abort(token, ourProgress, "client stopped reading").envelope.toNotification()
                             try {
                                 withTimeoutOrNull(ABORT_TIMEOUT_MS) { transport.notify(abort, identity) }
                             } catch (e: Exception) {

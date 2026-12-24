@@ -39,12 +39,16 @@ import com.vitorpamplona.quartz.contextvm.jsonrpc.JsonRpcRequest
 import com.vitorpamplona.quartz.contextvm.jsonrpc.JsonRpcSuccess
 import com.vitorpamplona.quartz.contextvm.transfer.ProgressEnvelope
 import com.vitorpamplona.quartz.contextvm.transfer.ProgressToken
+import com.vitorpamplona.quartz.contextvm.transport.CvmRelayPool
 import com.vitorpamplona.quartz.contextvm.transport.CvmTransport
 import com.vitorpamplona.quartz.contextvm.transport.DualSigner
 import com.vitorpamplona.quartz.contextvm.transport.TimeoutMode
+import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
@@ -57,6 +61,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 /** The MCP client end to end, including both transfer profiles. */
 class CvmMcpClientTest {
@@ -409,6 +414,50 @@ class CvmMcpClientTest {
 
             val sent = framesSentFor(firstCallToken())
             assertTrue(sent.last() is OpenStreamFrame.Abort, "the stream we stopped reading is aborted: $sent")
+        }
+
+    @Test
+    fun `a pong that never publishes does not hold the call past the abort budget`() =
+        runTest(timeout = 30.seconds) {
+            // The sender publishes our CEP-41 answers; the call used to wait for it with no limit
+            // before aborting, so one publish that never returned held the call forever.
+            val fixture = fixture { error("a subscription has no response to give") }
+            fixture.start()
+            var publishes = 0
+            val stuckAfterTheRequest =
+                object : CvmRelayPool {
+                    override fun subscribe(
+                        pubKey: HexKey,
+                        kinds: IntArray,
+                        onEvent: (Event) -> Unit,
+                    ) = relays.subscribe(pubKey, kinds, onEvent)
+
+                    override suspend fun publish(event: Event) {
+                        if (publishes++ == 0) relays.publish(event) else awaitCancellation()
+                    }
+                }
+            val client =
+                CvmMcpClient(
+                    CvmTransport(
+                        relays = stuckAfterTheRequest,
+                        signers = DualSigner(clientSigner, clientSigner),
+                        serverPubKey = serverSigner.pubKey,
+                        crypto = plaintext,
+                    ),
+                )
+
+            val result =
+                coroutineScope {
+                    val pending = async { client.callTool("sub", timeoutMs = 5_000, timeoutMode = TimeoutMode.TOTAL) }
+                    yield()
+                    listOf(
+                        OpenStreamFrame.start(firstCallToken(), 1.0),
+                        OpenStreamFrame.ping(firstCallToken(), 2.0, nonce = "probe-1"),
+                    ).forEach { fixture.reply(it.envelope.toNotification(), clientSigner.pubKey, "0".repeat(64)) }
+                    pending.await()
+                }
+
+            assertNull(result.result, "the budget ended the call")
         }
 
     @Test
