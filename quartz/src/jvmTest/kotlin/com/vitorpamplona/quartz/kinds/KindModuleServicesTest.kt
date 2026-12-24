@@ -20,19 +20,20 @@
  */
 package com.vitorpamplona.quartz.kinds
 
-import com.vitorpamplona.quartz.utils.Log
-import java.util.ServiceConfigurationError
 import java.util.ServiceLoader
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
-/**
- * Every Quartz module lists its [KindModule] in `META-INF/services`. The two-argument `load`
- * with the interface's own class loader is the form R8 rewrites into direct construction, as it
- * does for kotlinx.coroutines' `Dispatchers.Main`.
- */
-internal actual fun discoverKindModules(): List<KindModule> =
-    try {
-        ServiceLoader.load(KindModule::class.java, KindModule::class.java.classLoader).toList()
-    } catch (e: ServiceConfigurationError) {
-        Log.e("KindRegistry", "A KindModule listed in META-INF/services could not be loaded", e)
-        emptyList()
+class KindModuleServicesTest {
+    /**
+     * Android finds Quartz's modules through their `META-INF/services` files and the JVM by the
+     * class names core lists, so a module both lists and names. With every module on the
+     * classpath, the two must find the same set.
+     */
+    @Test
+    fun theJvmInstallsWhatTheServiceFilesList() {
+        val listed = ServiceLoader.load(KindModule::class.java, KindModule::class.java.classLoader).map { it.javaClass.name }.toSet()
+        val installed = KindRegistry.modules.map { it.javaClass.name }.toSet() - CoreKindModule::class.java.name
+        assertEquals(listed, installed)
     }
+}

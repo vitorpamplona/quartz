@@ -79,14 +79,15 @@ class ContextVmKindModule : KindModule {
             }
         }
 
-    override val names: Map<Int, KindName> get() = NAMES
+    override val names: Map<Int, KindName> get() = Names.MAP
 
     companion object {
-        private val NAMES: Map<Int, KindName> by lazy {
-            mapOf(
-                CvmServerAnnouncementEvent.KIND to KindName("CVM Server Announcement", null),
-                CvmToolsListEvent.KIND to KindName("CVM Tools List", null),
-            )
+        private object Names {
+            val MAP: Map<Int, KindName> =
+                mapOf(
+                    CvmServerAnnouncementEvent.KIND to KindName("CVM Server Announcement", null),
+                    CvmToolsListEvent.KIND to KindName("CVM Tools List", null),
+                )
         }
     }
 }

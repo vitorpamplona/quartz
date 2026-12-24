@@ -102,21 +102,22 @@ class MarmotKindModule : KindModule {
             }
         }
 
-    override val names: Map<Int, KindName> get() = NAMES
+    override val names: Map<Int, KindName> get() = Names.MAP
 
     companion object {
-        private val NAMES: Map<Int, KindName> by lazy {
-            mapOf(
-                LegacyKeyPackageEvent.KIND to KindName("MLS KeyPackage (Legacy)", null),
-                WelcomeEvent.KIND to KindName("MLS Welcome", null),
-                GroupEvent.KIND to KindName("MLS Group Message", null),
-                NotificationRequestEvent.KIND to KindName("MLS Notification Request", null),
-                TokenRequestEvent.KIND to KindName("MLS Token Request", null),
-                TokenListEvent.KIND to KindName("MLS Token List", null),
-                TokenRemovalEvent.KIND to KindName("MLS Token Removal", null),
-                KeyPackageRelayListEvent.KIND to KindName("MLS KeyPackage Relays", null),
-                KeyPackageEvent.KIND to KindName("MLS KeyPackage", null),
-            )
+        private object Names {
+            val MAP: Map<Int, KindName> =
+                mapOf(
+                    LegacyKeyPackageEvent.KIND to KindName("MLS KeyPackage (Legacy)", null),
+                    WelcomeEvent.KIND to KindName("MLS Welcome", null),
+                    GroupEvent.KIND to KindName("MLS Group Message", null),
+                    NotificationRequestEvent.KIND to KindName("MLS Notification Request", null),
+                    TokenRequestEvent.KIND to KindName("MLS Token Request", null),
+                    TokenListEvent.KIND to KindName("MLS Token List", null),
+                    TokenRemovalEvent.KIND to KindName("MLS Token Removal", null),
+                    KeyPackageRelayListEvent.KIND to KindName("MLS KeyPackage Relays", null),
+                    KeyPackageEvent.KIND to KindName("MLS KeyPackage", null),
+                )
         }
     }
 }

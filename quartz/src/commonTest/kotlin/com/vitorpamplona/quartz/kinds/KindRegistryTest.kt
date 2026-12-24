@@ -45,9 +45,9 @@ import kotlin.test.assertTrue
 
 class KindRegistryTest {
     /**
-     * Every Quartz module installs itself with no call from the app: ServiceLoader on the JVM and
-     * Android, `@EagerInitialization` on Native, JS and Wasm. If a Kotlin release drops that
-     * annotation, this is the test that says so.
+     * Every Quartz module installs itself with no call from the app: by class name on the JVM,
+     * ServiceLoader on Android, `@EagerInitialization` on Native, JS and Wasm. If a Kotlin release
+     * drops that annotation, this is the test that says so.
      */
     @Test
     fun everyQuartzModuleInstallsItself() {

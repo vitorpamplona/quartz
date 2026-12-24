@@ -99,15 +99,16 @@ class OpenAgentsKindModule : KindModule {
             }
         }
 
-    override val names: Map<Int, KindName> get() = NAMES
+    override val names: Map<Int, KindName> get() = Names.MAP
 
     companion object {
-        private val NAMES: Map<Int, KindName> by lazy {
-            mapOf(
-                CapabilityDiscoveryEvent.KIND to KindName("Agent Capabilities", null),
-                ExtensionListingEvent.KIND to KindName("Agent Extension Listing", null),
-                ExtensionReleaseEvent.KIND to KindName("Agent Extension Release", null),
-            )
+        private object Names {
+            val MAP: Map<Int, KindName> =
+                mapOf(
+                    CapabilityDiscoveryEvent.KIND to KindName("Agent Capabilities", null),
+                    ExtensionListingEvent.KIND to KindName("Agent Extension Listing", null),
+                    ExtensionReleaseEvent.KIND to KindName("Agent Extension Release", null),
+                )
         }
     }
 }

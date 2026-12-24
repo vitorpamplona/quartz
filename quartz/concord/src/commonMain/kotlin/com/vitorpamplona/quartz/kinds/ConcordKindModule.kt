@@ -96,20 +96,21 @@ class ConcordKindModule : KindModule {
             }
         }
 
-    override val names: Map<Int, KindName> get() = NAMES
+    override val names: Map<Int, KindName> get() = Names.MAP
 
     companion object {
-        private val NAMES: Map<Int, KindName> by lazy {
-            mapOf(
-                ConcordCommunityListEvent.KIND to KindName("Concord Community List", null),
-                ConcordCommunityListFragmentEvent.KIND to KindName("Concord Community List Fragment", null),
-                ConcordInviteListEvent.KIND to KindName("Concord Invite List", null),
-                ConcordInviteBundleEvent.KIND to KindName("Concord Invite", null),
-                ConcordTimerNoticeEvent.KIND to KindName("Concord Timer Notice", null),
-                ConcordChatEditEvent.KIND to KindName("Concord Chat Edit", null),
-                ControlEditionEvent.KIND to KindName("Control Edition", null),
-                ConcordSealPageEvent.KIND to KindName("Concord Seal Page", null),
-            )
+        private object Names {
+            val MAP: Map<Int, KindName> =
+                mapOf(
+                    ConcordCommunityListEvent.KIND to KindName("Concord Community List", null),
+                    ConcordCommunityListFragmentEvent.KIND to KindName("Concord Community List Fragment", null),
+                    ConcordInviteListEvent.KIND to KindName("Concord Invite List", null),
+                    ConcordInviteBundleEvent.KIND to KindName("Concord Invite", null),
+                    ConcordTimerNoticeEvent.KIND to KindName("Concord Timer Notice", null),
+                    ConcordChatEditEvent.KIND to KindName("Concord Chat Edit", null),
+                    ControlEditionEvent.KIND to KindName("Control Edition", null),
+                    ConcordSealPageEvent.KIND to KindName("Concord Seal Page", null),
+                )
         }
     }
 }

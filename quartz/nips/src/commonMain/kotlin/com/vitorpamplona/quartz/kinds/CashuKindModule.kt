@@ -136,23 +136,24 @@ class CashuKindModule : KindModule {
             else -> null
         }
 
-    override val names: Map<Int, KindName> get() = NAMES
+    override val names: Map<Int, KindName> get() = Names.MAP
 
     companion object {
         private const val PROBE_ID = "0"
 
-        private val NAMES: Map<Int, KindName> by lazy {
-            mapOf(
-                CashuMintQuoteEvent.KIND to KindName("Cashu Mint Quote", "60"),
-                CashuTokenEvent.KIND to KindName("Cashu Token", "60"),
-                CashuSpendingHistoryEvent.KIND to KindName("Cashu History", "60"),
-                NutzapEvent.KIND to KindName("Nutzap", "61"),
-                NutzapInfoEvent.KIND to KindName("Nutzap Info", "61"),
-                CashuWalletEvent.KIND to KindName("Cashu Wallet", "60"),
-                MintRecommendationEvent.KIND to KindName("Mint Recommendation", "87"),
-                CashuMintEvent.KIND to KindName("Cashu Mint", "87"),
-                FedimintEvent.KIND to KindName("Fedimint", "87"),
-            )
+        private object Names {
+            val MAP: Map<Int, KindName> =
+                mapOf(
+                    CashuMintQuoteEvent.KIND to KindName("Cashu Mint Quote", "60"),
+                    CashuTokenEvent.KIND to KindName("Cashu Token", "60"),
+                    CashuSpendingHistoryEvent.KIND to KindName("Cashu History", "60"),
+                    NutzapEvent.KIND to KindName("Nutzap", "61"),
+                    NutzapInfoEvent.KIND to KindName("Nutzap Info", "61"),
+                    CashuWalletEvent.KIND to KindName("Cashu Wallet", "60"),
+                    MintRecommendationEvent.KIND to KindName("Mint Recommendation", "87"),
+                    CashuMintEvent.KIND to KindName("Cashu Mint", "87"),
+                    FedimintEvent.KIND to KindName("Fedimint", "87"),
+                )
         }
     }
 }

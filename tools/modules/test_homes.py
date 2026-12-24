@@ -32,6 +32,7 @@ PINNED = [
     'docs/',
     'kinds/KindRegistryTest.kt', 'kinds/KindRegistryGoldenTest.kt', 'kinds/KindNamesCoverageTest.kt',
     'kinds/ContentFormatsTest.kt', 'kinds/KindDispatchBenchmark.kt', 'kinds/FirstParseBenchmark.kt',
+    'kinds/KindModuleServicesTest.kt',  # the JVM's module names against every module's services file
     'nip50Search/SearchableKindsTest.kt', 'nip50Search/IndexableContentGoldenTest.kt',
     'utils/EventFactoryJitSizeTest.kt',
     'kinds/LoadEveryKindModule.',  # the web's sweeps load every module first (KindRegistry's KDoc)

@@ -20,9 +20,6 @@
  */
 package com.vitorpamplona.quartz.kinds
 
-import androidx.collection.IntObjectMap
-import androidx.collection.MutableIntObjectMap
-import androidx.collection.mutableIntObjectMapOf
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable
@@ -42,9 +39,9 @@ import kotlin.reflect.KClass
  * holds. `EventFactory`, [KindNames], [ContentFormats] and `SearchableKinds` are views of it.
  *
  * Quartz's modules install themselves: [CoreKindModule] always, the others when they are on the
- * classpath (`ServiceLoader` on the JVM and Android, an eagerly initialized hook on Native and
- * the web). Depending on `quartz` brings every module, so every kind parses typed; depending on
- * `quartz-core` alone parses the core kinds typed and the rest as plain [Event]s.
+ * classpath (by class name on the JVM, `ServiceLoader` on Android, an eagerly initialized hook on
+ * Native and the web). Depending on `quartz` brings every module, so every kind parses typed;
+ * depending on `quartz-core` alone parses the core kinds typed and the rest as plain [Event]s.
  *
  * On Kotlin/JS a module's code, and with it its hook, loads only once code that runs references
  * the module. An app there that parses a module's kinds without using any of its classes installs
@@ -53,30 +50,31 @@ import kotlin.reflect.KClass
  * Reads take no lock: they see an immutable snapshot that [install] replaces.
  */
 object KindRegistry {
-    private class Entry(
-        val owner: KindModule?,
-        val claimants: Array<KindModule>,
-    )
-
     private const val PROBE_ID = "0"
-    private val NO_CLAIMANTS = emptyArray<KindModule>()
+    private val NO_KINDS = IntArray(0)
     private val lock = PlatformLock()
 
     @Volatile
-    private var installed: List<KindModule> = emptyList()
+    private var installed: List<KindModule> = ArrayList(0)
 
     @Volatile
-    private var table: IntObjectMap<Entry> = mutableIntObjectMapOf()
+    private var table: KindTable = KindTable()
 
     @Volatile
     private var derived: Derived? = null
+
+    @Volatile
+    private var probed: Probed? = null
 
     @Volatile
     private var codecs: Array<JsonCodec<*>>? = null
 
     // After every field above: install() reads them.
     init {
-        install(listOf(CoreKindModule()) + discoverKindModules())
+        val modules = ArrayList<KindModule>()
+        modules.add(CoreKindModule())
+        modules.addAll(discoverKindModules())
+        install(modules)
     }
 
     /** The installed modules, in install order. */
@@ -87,48 +85,197 @@ object KindRegistry {
      * another module already owns (the first owner keeps it; Quartz's own modules never collide,
      * which `KindRegistryTest` checks).
      */
-    fun install(module: KindModule) = install(listOf(module))
+    fun install(module: KindModule) = install(ArrayList<KindModule>(1).apply { add(module) })
 
+    // The setup below runs before an app's first parse, so it calls no stdlib collection function
+    // that isn't inlined: `listOf`, `plus` and `sortedWith` load the stdlib's `CollectionsKt` and
+    // `ArraysKt` facades (0.9 MB of classes, about 10 ms in a fresh JVM) that the first parse
+    // doesn't otherwise load, and androidx's `IntObjectMap` another 5 ms of classes.
     private fun install(modules: List<KindModule>) {
         lock.withLock {
-            val known = installed.mapTo(HashSet()) { moduleIdentity(it) }
-            val added = modules.filter { known.add(moduleIdentity(it)) }.sortedBy { moduleName(it) }
+            val known = HashSet<Any>()
+            for (module in installed) known.add(moduleIdentity(module))
+            val added = ArrayList<KindModule>(modules.size)
+            for (module in modules) if (known.add(moduleIdentity(module))) added.add(module)
             if (added.isEmpty()) return
-            val all = installed + added
+            insertionSort(added, ByName)
+            val all = ArrayList<KindModule>(installed.size + added.size)
+            all.addAll(installed)
+            all.addAll(added)
             table = buildTable(all)
             codecs = null
             installed = all
             derived = null
+            probed = null
         }
     }
 
-    private fun buildTable(modules: List<KindModule>): IntObjectMap<Entry> {
-        val owners = mutableIntObjectMapOf<KindModule>()
-        val claimants = mutableIntObjectMapOf<MutableList<KindModule>>()
-        modules.forEach { module ->
-            module.kinds.forEach { kind ->
-                val existing = owners[kind]
+    private fun buildTable(modules: List<KindModule>): KindTable {
+        val table = KindTable()
+        for (module in modules) {
+            for (kind in module.kinds) {
+                val existing = table[kind]
                 if (existing == null) {
-                    owners[kind] = module
+                    table[kind] = module
                 } else {
                     Log.w("KindRegistry") { "Kind $kind is owned by ${moduleName(existing)}; ${moduleName(module)} is ignored for it" }
                 }
             }
-            module.claims.forEach { kind ->
-                claimants.getOrPut(kind) { mutableListOf() }.add(module)
+        }
+        var claims: HashMap<Int, ArrayList<KindModule>>? = null
+        for (module in modules) {
+            for (kind in module.claims) {
+                val all = claims ?: HashMap<Int, ArrayList<KindModule>>().also { claims = it }
+                (all[kind] ?: ArrayList<KindModule>().also { all[kind] = it }).add(module)
             }
         }
-        val table = MutableIntObjectMap<Entry>(owners.size + claimants.size)
-        owners.forEach { kind, owner ->
-            val claims = claimants[kind]?.sortedWith(compareBy({ it.claimOrder(kind) }, { moduleName(it) }))
-            table[kind] = Entry(owner, claims?.toTypedArray() ?: NO_CLAIMANTS)
-        }
-        claimants.forEach { kind, claims ->
-            if (kind !in owners) {
-                table[kind] = Entry(null, claims.sortedWith(compareBy({ it.claimOrder(kind) }, { moduleName(it) })).toTypedArray())
-            }
+        claims?.forEach { (kind, claimants) ->
+            insertionSort(claimants, ClaimOrder(kind))
+            table[kind] = Claimed(table[kind], claimants.toTypedArray())
         }
         return table
+    }
+
+    /**
+     * A kind other modules claim: tries each claimant in order, then the owner, if there is one.
+     * It stands in the table where the owner would, so [build] makes one call for every kind and
+     * has no branch of its own that shared kinds take. (A branch an event stream rarely takes is
+     * one HotSpot compiles out; the first event that takes it throws the compiled parser away.)
+     */
+    private class Claimed(
+        private val owner: KindModule?,
+        private val claimants: Array<KindModule>,
+    ) : KindModule {
+        override val kinds: IntArray get() = NO_KINDS
+
+        override fun create(
+            id: HexKey,
+            pubKey: HexKey,
+            createdAt: Long,
+            kind: Int,
+            tags: TagArray,
+            content: String,
+            sig: HexKey,
+        ): Event? {
+            for (i in claimants.indices) {
+                val claimed = claimants[i].claim(id, pubKey, createdAt, kind, tags, content, sig)
+                if (claimed != null) return claimed
+            }
+            return owner?.create(id, pubKey, createdAt, kind, tags, content, sig)
+        }
+
+        override fun probe(kind: Int): Event? {
+            for (i in claimants.indices) {
+                val probed = claimants[i].probe(kind)
+                if (probed != null) return probed
+            }
+            return owner?.probe(kind)
+        }
+
+        override fun indexableFields(event: Event): IndexableFields? {
+            for (i in claimants.indices) {
+                claimants[i].indexableFields(event)?.let { return it }
+            }
+            return owner?.indexableFields(event)
+        }
+    }
+
+    /** Sorts a handful of modules in place, stably. */
+    private fun insertionSort(
+        list: MutableList<KindModule>,
+        order: Comparator<KindModule>,
+    ) {
+        for (i in 1 until list.size) {
+            val item = list[i]
+            var j = i - 1
+            while (j >= 0 && order.compare(list[j], item) > 0) {
+                list[j + 1] = list[j]
+                j--
+            }
+            list[j + 1] = item
+        }
+    }
+
+    /**
+     * The claimants of one kind, by [KindModule.claimOrder], then class name. A class rather than
+     * `compareBy`'s lambdas, which the JVM would spin up at setup.
+     */
+    private class ClaimOrder(
+        private val kind: Int,
+    ) : Comparator<KindModule> {
+        override fun compare(
+            a: KindModule,
+            b: KindModule,
+        ): Int {
+            val byOrder = a.claimOrder(kind).compareTo(b.claimOrder(kind))
+            return if (byOrder != 0) byOrder else moduleName(a).compareTo(moduleName(b))
+        }
+    }
+
+    /** Orders modules by class name, which is the order they install in. */
+    private object ByName : Comparator<KindModule> {
+        override fun compare(
+            a: KindModule,
+            b: KindModule,
+        ): Int = moduleName(a).compareTo(moduleName(b))
+    }
+
+    /**
+     * Kind to the module that builds it, read for every event [build]s: a page of 16 slots for
+     * each run of 16 kinds that has one, so a lookup is two array reads with no loop and no
+     * branch a known kind can take differently. androidx's `IntObjectMap.get` is past HotSpot's
+     * size limit for inlining a hot method, so each event paid a call into it. The 4,096 page
+     * slots cover kinds 0 to 65535, NIP-01's range; any other kind an app installs is in [outside].
+     * Filled before it is published, never after.
+     */
+    private class KindTable {
+        private val pages = arrayOfNulls<Array<KindModule?>>(PAGES)
+        private var outside: HashMap<Int, KindModule>? = null
+
+        /** How many kinds it holds. */
+        var size = 0
+            private set
+
+        operator fun get(kind: Int): KindModule? {
+            if (kind ushr 16 == 0) {
+                val page = pages[kind ushr 4] ?: return null
+                return page[kind and 15]
+            }
+            return outside?.get(kind)
+        }
+
+        operator fun set(
+            kind: Int,
+            module: KindModule,
+        ) {
+            if (kind ushr 16 == 0) {
+                val page = pages[kind ushr 4] ?: arrayOfNulls<KindModule>(16).also { pages[kind ushr 4] = it }
+                if (page[kind and 15] == null) size++
+                page[kind and 15] = module
+            } else {
+                val map = outside ?: HashMap<Int, KindModule>().also { outside = it }
+                if (map.put(kind, module) == null) size++
+            }
+        }
+
+        /** Every kind it holds, ascending. */
+        fun sortedKinds(): IntArray {
+            val kinds = IntArray(size)
+            var i = 0
+            for (p in pages.indices) {
+                val page = pages[p] ?: continue
+                for (slot in page.indices) {
+                    if (page[slot] != null) kinds[i++] = (p shl 4) or slot
+                }
+            }
+            outside?.keys?.forEach { kinds[i++] = it }
+            kinds.sort()
+            return kinds
+        }
+
+        private companion object {
+            const val PAGES = 65536 / 16
+        }
     }
 
     /** Every installed module's codecs, gathered the first time one is asked for, not at install. */
@@ -156,7 +303,7 @@ object KindRegistry {
     }
 
     /** True when an installed module builds a class for [kind]. */
-    fun builds(kind: Int): Boolean = kind in table
+    fun builds(kind: Int): Boolean = table[kind] != null
 
     /**
      * The typed event for [kind]: the first claimant whose shape [tags] fit, else the owner's
@@ -170,15 +317,7 @@ object KindRegistry {
         tags: TagArray,
         content: String,
         sig: HexKey,
-    ): Event? {
-        val entry = table[kind] ?: return null
-        val claimants = entry.claimants
-        for (i in claimants.indices) {
-            val claimed = claimants[i].claim(id, pubKey, createdAt, kind, tags, content, sig)
-            if (claimed != null) return claimed
-        }
-        return entry.owner?.create(id, pubKey, createdAt, kind, tags, content, sig)
-    }
+    ): Event? = table[kind]?.create(id, pubKey, createdAt, kind, tags, content, sig)
 
     /**
      * The class [kind] answers as when asked about the kind rather than an event: a module's
@@ -186,13 +325,8 @@ object KindRegistry {
      * [kind].
      */
     fun probe(kind: Int): Event? {
-        val entry = table[kind] ?: return null
-        val claimants = entry.claimants
-        for (i in claimants.indices) {
-            val probed = claimants[i].probe(kind)
-            if (probed != null) return probed
-        }
-        return entry.owner?.probe(kind) ?: build(PROBE_ID, PROBE_ID, 0L, kind, emptyArray(), "", "")
+        val module = table[kind] ?: return null
+        return module.probe(kind) ?: build(PROBE_ID, PROBE_ID, 0L, kind, emptyArray(), "", "")
     }
 
     /**
@@ -202,14 +336,7 @@ object KindRegistry {
      * `indexableContent()`.
      */
     fun indexableFields(event: Event): IndexableFields? {
-        val entry = table[event.kind]
-        if (entry != null) {
-            val claimants = entry.claimants
-            for (i in claimants.indices) {
-                claimants[i].indexableFields(event)?.let { return it }
-            }
-            entry.owner?.indexableFields(event)?.let { return it }
-        }
+        table[event.kind]?.indexableFields(event)?.let { return it }
         val all = installed
         for (i in all.indices) {
             all[i].indexableFields(event)?.let { return it }
@@ -230,47 +357,59 @@ object KindRegistry {
     val names: Map<Int, KindName> get() = derived().names
 
     /** The kinds whose [probe] is a [SearchableEvent], ascending. */
-    val searchableKinds: List<Int> get() = derived().searchable
+    val searchableKinds: List<Int> get() = probed().searchable
 
     /** The [ContentFormat] each kind's [probe] declares, for the kinds that declare one, by kind. */
-    val contentFormats: Map<Int, ContentFormat> get() = derived().contentFormats
+    val contentFormats: Map<Int, ContentFormat> get() = probed().contentFormats
 
+    /** What the modules' tables say, gathered the first time one is asked for. */
     private class Derived(
         val kinds: IntArray,
         val names: Map<Int, KindName>,
+        val subjectReaders: Map<Int, KindModule>,
+    )
+
+    /**
+     * What each kind's [probe] says. Kept apart from [Derived]: building one event of every kind
+     * loads every event class (about 500) and runs each module's `create` on kinds a parser
+     * rarely sees, which makes HotSpot recompile it, so an app asking for [names] or
+     * [subjects] shouldn't pay for it.
+     */
+    private class Probed(
         val searchable: List<Int>,
         val contentFormats: Map<Int, ContentFormat>,
-        val subjectReaders: Map<Int, KindModule>,
     )
 
     private fun derived(): Derived {
         derived?.let { return it }
-        val snapshot = table
-        val kinds = IntArray(snapshot.size)
-        var i = 0
-        snapshot.forEachKey { kinds[i++] = it }
-        kinds.sort()
+        // Sorted here, not at setup: `IntArray.sort` loads `ArraysKt` and spins up the JDK's sorting lambdas.
+        val kinds = table.sortedKinds()
         val names = LinkedHashMap<Int, KindName>()
         installed
             .flatMap { it.names.entries }
             .sortedBy { it.key }
             .forEach { if (it.key !in names) names[it.key] = it.value }
-        val searchable = ArrayList<Int>()
-        val formats = LinkedHashMap<Int, ContentFormat>()
-        kinds.forEach { kind ->
-            val probe = probe(kind)
-            if (probe is SearchableEvent) searchable.add(kind)
-            (probe as? FormattedContentEvent)?.contentFormat()?.let { formats[kind] = it }
-        }
         val subjectReaders = HashMap<Int, KindModule>()
         installed.forEach { module ->
             module.subjectKinds.forEach { kind -> if (kind !in subjectReaders) subjectReaders[kind] = module }
         }
         val sortedReaders = LinkedHashMap<Int, KindModule>()
         subjectReaders.keys.sorted().forEach { sortedReaders[it] = subjectReaders.getValue(it) }
-        return Derived(kinds, names, searchable, formats, sortedReaders).also { derived = it }
+        return Derived(kinds, names, sortedReaders).also { derived = it }
+    }
+
+    private fun probed(): Probed {
+        probed?.let { return it }
+        val searchable = ArrayList<Int>()
+        val formats = LinkedHashMap<Int, ContentFormat>()
+        derived().kinds.forEach { kind ->
+            val probe = probe(kind)
+            if (probe is SearchableEvent) searchable.add(kind)
+            (probe as? FormattedContentEvent)?.contentFormat()?.let { formats[kind] = it }
+        }
+        return Probed(searchable, formats).also { probed = it }
     }
 }
 
-/** The [KindModule]s on the classpath that announce themselves: `ServiceLoader` on the JVM and Android, none elsewhere (they install themselves). */
+/** Quartz's [KindModule]s on the classpath: looked up by class name on the JVM, `ServiceLoader` on Android, none elsewhere (they install themselves). */
 internal expect fun discoverKindModules(): List<KindModule>
