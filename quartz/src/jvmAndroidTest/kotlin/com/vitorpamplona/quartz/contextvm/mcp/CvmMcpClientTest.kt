@@ -34,8 +34,10 @@ import com.vitorpamplona.quartz.contextvm.jsonrpc.JsonRpcError
 import com.vitorpamplona.quartz.contextvm.jsonrpc.JsonRpcFailure
 import com.vitorpamplona.quartz.contextvm.jsonrpc.JsonRpcId
 import com.vitorpamplona.quartz.contextvm.jsonrpc.JsonRpcMessage
+import com.vitorpamplona.quartz.contextvm.jsonrpc.JsonRpcNotification
 import com.vitorpamplona.quartz.contextvm.jsonrpc.JsonRpcRequest
 import com.vitorpamplona.quartz.contextvm.jsonrpc.JsonRpcSuccess
+import com.vitorpamplona.quartz.contextvm.transfer.ProgressEnvelope
 import com.vitorpamplona.quartz.contextvm.transfer.ProgressToken
 import com.vitorpamplona.quartz.contextvm.transport.CvmTransport
 import com.vitorpamplona.quartz.contextvm.transport.DualSigner
@@ -353,6 +355,79 @@ class CvmMcpClientTest {
                     .toBoolean(),
                 "the call is completed by its JSON-RPC response, not by close",
             )
+        }
+
+    /** Every CEP-41 frame the client itself published for [token], in order. */
+    private fun framesSentFor(token: ProgressToken): List<OpenStreamFrame> =
+        relays.published
+            .filter { it.kind == CvmKinds.MESSAGE && it.pubKey == clientSigner.pubKey }
+            .mapNotNull { CvmMessageEvent.fromOrNull(it)?.message() as? JsonRpcNotification }
+            .mapNotNull { ProgressEnvelope.parseOrNull(it) }
+            .filter { it.token == token }
+            .mapNotNull { OpenStreamFrame.parseOrNull(it) }
+
+    @Test
+    fun `a ping on an open stream is answered with a pong carrying its nonce`() =
+        runTest {
+            // CEP-41 keepalive: a server probes a quiet stream and fails it when the probe goes
+            // unanswered. The reference coordinator (contextvm sdk: 30 s idle, 20 s probe) also
+            // drops the whole client session then, which took every other call of ours that was
+            // in flight on that key down with it: the lab's cordn coordinator logged a probe
+            // timeout for every subscription Amethyst ever opened.
+            val fixture = fixture { error("a subscription has no response to give") }
+            fixture.start()
+
+            coroutineScope {
+                val pending = async { client().callTool("sub", timeoutMs = 5_000, timeoutMode = TimeoutMode.TOTAL) }
+                yield()
+                listOf(
+                    OpenStreamFrame.start(firstCallToken(), 1.0),
+                    OpenStreamFrame.ping(firstCallToken(), 2.0, nonce = "probe-1"),
+                ).forEach { fixture.reply(it.envelope.toNotification(), clientSigner.pubKey, "0".repeat(64)) }
+                pending.await()
+            }
+
+            val pongs = framesSentFor(firstCallToken()).filterIsInstance<OpenStreamFrame.Pong>()
+            assertEquals(listOf("probe-1"), pongs.map { it.nonce }, "the probe is answered, nonce and all")
+        }
+
+    @Test
+    fun `a stream whose budget ran out is aborted so the server can let it go`() =
+        runTest {
+            // Without it the server kept the stream open after we stopped listening, so every
+            // re-subscription left one more behind it, and that one's probe timeout is what
+            // evicted the session.
+            val fixture = fixture { error("a subscription has no response to give") }
+            fixture.start()
+
+            coroutineScope {
+                val pending = async { client().callTool("sub", timeoutMs = 5_000, timeoutMode = TimeoutMode.TOTAL) }
+                yield()
+                fixture.reply(OpenStreamFrame.start(firstCallToken(), 1.0).envelope.toNotification(), clientSigner.pubKey, "0".repeat(64))
+                pending.await()
+            }
+
+            val sent = framesSentFor(firstCallToken())
+            assertTrue(sent.last() is OpenStreamFrame.Abort, "the stream we stopped reading is aborted: $sent")
+        }
+
+    @Test
+    fun `a stream the server closed is not aborted`() =
+        runTest {
+            val fixture = fixture { error("a subscription has no response to give") }
+            fixture.start()
+
+            coroutineScope {
+                val pending = async { client().callTool("sub", timeoutMs = 5_000, timeoutMode = TimeoutMode.TOTAL) }
+                yield()
+                listOf(
+                    OpenStreamFrame.start(firstCallToken(), 1.0),
+                    OpenStreamFrame.close(firstCallToken(), 2.0),
+                ).forEach { fixture.reply(it.envelope.toNotification(), clientSigner.pubKey, "0".repeat(64)) }
+                pending.await()
+            }
+
+            assertTrue(framesSentFor(firstCallToken()).none { it is OpenStreamFrame.Abort })
         }
 
     @Test

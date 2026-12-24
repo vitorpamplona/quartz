@@ -41,7 +41,15 @@ import com.vitorpamplona.quartz.contextvm.transport.CvmTransport
 import com.vitorpamplona.quartz.contextvm.transport.DualSigner
 import com.vitorpamplona.quartz.contextvm.transport.TimeoutMode
 import com.vitorpamplona.quartz.nip01Core.core.Tag
+import com.vitorpamplona.quartz.utils.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -164,77 +172,98 @@ class CvmMcpClient(
         var reassembled: JsonRpcMessage? = null
         val streamed = mutableListOf<String>()
 
+        // CEP-41 frames we owe the server on this stream, in order. The notification callback
+        // cannot suspend, so a worker publishes them. Our frames ride our own progress sequence.
+        val outbound = Channel<JsonRpcNotification>(Channel.UNLIMITED)
+        var ourProgress = 0.0
+        var streamEnded = false
+
         val response =
-            try {
-                transport.request(
-                    message =
-                        JsonRpcRequest(
-                            id = id,
-                            method = McpMethods.TOOLS_CALL,
-                            params =
-                                buildJsonObject {
-                                    put(McpParams.NAME, JsonPrimitive(name))
-                                    put(McpParams.ARGUMENTS, arguments)
-                                    put(
-                                        McpParams.META,
-                                        buildJsonObject {
-                                            put(McpParams.PROGRESS_TOKEN, JsonPrimitive("call-${id.value}"))
-                                        },
-                                    )
-                                },
-                        ),
-                    identity = identity,
-                    timeoutMs = timeoutMs,
-                    timeoutMode = timeoutMode,
-                ) { notification ->
-                    val envelope = ProgressEnvelope.parseOrNull(notification) ?: return@request null
-                    if (envelope.token != token) return@request null
-
-                    when (envelope.type) {
-                        ProgressEnvelope.TYPE_OVERSIZED -> {
-                            val receiver =
-                                oversized ?: OversizedTransferReceiver(token, oversizedLimits, requireAccept = false)
-                                    .also { oversized = it }
-                            OversizedFrame.parseOrNull(envelope)?.let { frame ->
-                                val result = receiver.accept(frame)
-                                if (result is OversizedProgressResult.Completed) {
-                                    reassembled = result.message
-                                    oversizedTransfersCompleted++
-                                }
+            coroutineScope {
+                val sender =
+                    launch {
+                        for (frame in outbound) {
+                            try {
+                                transport.notify(frame, identity)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                // A lost keepalive answer costs the stream at worst, never the call.
+                                Log.w(TAG, "could not send a CEP-41 frame for $name", e)
                             }
                         }
-
-                        ProgressEnvelope.TYPE_OPEN_STREAM -> {
-                            val receiver =
-                                stream ?: OpenStreamReceiver(token, streamPolicy, requireAccept = false)
-                                    .also { stream = it }
-                            OpenStreamFrame.parseOrNull(envelope)?.let { frame ->
-                                val event = receiver.accept(frame)
-                                if (event is OpenStreamEvent.Delivered) {
-                                    streamed += event.fragments
-                                    event.fragments.forEach(onStreamFragment)
-                                }
-                            }
-                        }
-
-                        else -> {}
                     }
+                try {
+                    callWithStreams(name, arguments, identity, timeoutMs, timeoutMode, id, token, onNotification = { envelope ->
+                        when (envelope.type) {
+                            ProgressEnvelope.TYPE_OVERSIZED -> {
+                                val receiver =
+                                    oversized ?: OversizedTransferReceiver(token, oversizedLimits, requireAccept = false)
+                                        .also { oversized = it }
+                                OversizedFrame.parseOrNull(envelope)?.let { frame ->
+                                    val result = receiver.accept(frame)
+                                    if (result is OversizedProgressResult.Completed) {
+                                        reassembled = result.message
+                                        oversizedTransfersCompleted++
+                                    }
+                                }
+                            }
 
-                    // A completed CEP-22 transfer IS the response, so handing it
-                    // back ends the call. A CEP-41 stream never does: `close` says
-                    // no more frames, not that the request is answered.
-                    reassembled
+                            ProgressEnvelope.TYPE_OPEN_STREAM -> {
+                                val receiver =
+                                    stream ?: OpenStreamReceiver(token, streamPolicy, requireAccept = false)
+                                        .also { stream = it }
+                                OpenStreamFrame.parseOrNull(envelope)?.let { frame ->
+                                    when (val event = receiver.accept(frame)) {
+                                        is OpenStreamEvent.Delivered -> {
+                                            streamed += event.fragments
+                                            event.fragments.forEach(onStreamFragment)
+                                        }
+
+                                        // The server probes a quiet stream and fails it, and the
+                                        // reference one evicts our whole session with it, when
+                                        // the probe goes unanswered.
+                                        is OpenStreamEvent.Pong -> {
+                                            ourProgress += 1.0
+                                            outbound.trySend(OpenStreamFrame.pong(token, ourProgress, event.nonce).envelope.toNotification())
+                                        }
+
+                                        is OpenStreamEvent.Closed, is OpenStreamEvent.Aborted -> {
+                                            streamEnded = true
+                                        }
+
+                                        else -> {}
+                                    }
+                                }
+                            }
+
+                            else -> {}
+                        }
+
+                        // A completed CEP-22 transfer IS the response, so handing it
+                        // back ends the call. A CEP-41 stream never does: `close` says
+                        // no more frames, not that the request is answered.
+                        reassembled
+                    })
+                } finally {
+                    outbound.close()
+                    // A stream we stop reading without its `close` (the budget ran out, the caller
+                    // cancelled) is still open on the server until we say otherwise: CEP-41's
+                    // `abort`. Left open, each re-subscription stacked one more, until its
+                    // keepalive probe failed and took the session down.
+                    if (stream != null && !streamEnded) {
+                        ourProgress += 1.0
+                        val abort = OpenStreamFrame.abort(token, ourProgress, "client stopped reading").envelope.toNotification()
+                        withContext(NonCancellable) {
+                            sender.join()
+                            try {
+                                withTimeoutOrNull(ABORT_TIMEOUT_MS) { transport.notify(abort, identity) }
+                            } catch (e: Exception) {
+                                Log.w(TAG, "could not abort the CEP-41 stream of $name", e)
+                            }
+                        }
+                    }
                 }
-            } catch (e: TimeoutCancellationException) {
-                // Under TOTAL the timeout IS how the call ends. CEP-41 says a
-                // stream's `close` does not complete the JSON-RPC request, so
-                // an open-ended subscription has no other exit - treating the
-                // budget running out as a failure meant every subscription,
-                // however healthy, ended in an exception.
-                //
-                // Fragments were handed to onStreamFragment as they arrived,
-                // so nothing is lost by returning here.
-                if (timeoutMode == TimeoutMode.TOTAL) null else throw e
             }
 
         // A CEP-22 transfer replaces the response that could not be published
@@ -250,6 +279,55 @@ class CvmMcpClient(
         }
     }
 
+    /** The request itself, with every progress envelope for [token] handed to [onNotification]. */
+    private suspend fun callWithStreams(
+        name: String,
+        arguments: JsonObject,
+        identity: DualSigner.Identity,
+        timeoutMs: Long,
+        timeoutMode: TimeoutMode,
+        id: JsonRpcId.Num,
+        token: ProgressToken,
+        onNotification: (ProgressEnvelope) -> JsonRpcMessage?,
+    ): JsonRpcMessage? =
+        try {
+            transport.request(
+                message =
+                    JsonRpcRequest(
+                        id = id,
+                        method = McpMethods.TOOLS_CALL,
+                        params =
+                            buildJsonObject {
+                                put(McpParams.NAME, JsonPrimitive(name))
+                                put(McpParams.ARGUMENTS, arguments)
+                                put(
+                                    McpParams.META,
+                                    buildJsonObject {
+                                        put(McpParams.PROGRESS_TOKEN, JsonPrimitive("call-${id.value}"))
+                                    },
+                                )
+                            },
+                    ),
+                identity = identity,
+                timeoutMs = timeoutMs,
+                timeoutMode = timeoutMode,
+            ) { notification ->
+                val envelope = ProgressEnvelope.parseOrNull(notification) ?: return@request null
+                if (envelope.token != token) return@request null
+                onNotification(envelope)
+            }
+        } catch (e: TimeoutCancellationException) {
+            // Under TOTAL the timeout IS how the call ends. CEP-41 says a
+            // stream's `close` does not complete the JSON-RPC request, so
+            // an open-ended subscription has no other exit - treating the
+            // budget running out as a failure meant every subscription,
+            // however healthy, ended in an exception.
+            //
+            // Fragments were handed to onStreamFragment as they arrived,
+            // so nothing is lost by returning here.
+            if (timeoutMode == TimeoutMode.TOTAL) null else throw e
+        }
+
     @OptIn(ExperimentalAtomicApi::class)
     private fun nextId(): JsonRpcId.Num = JsonRpcId.Num(nextId.fetchAndAdd(1L))
 
@@ -263,6 +341,11 @@ class CvmMcpClient(
         private set
 
     companion object {
+        private const val TAG = "CvmMcpClient"
+
+        /** How long the `abort` of a stream we stopped reading may take before it is given up on. */
+        private const val ABORT_TIMEOUT_MS = 5_000L
+
         /**
          * A random first id in [1, 2^52): below 2^53 so a JavaScript peer (the reference SDK)
          * reads every id it will see exactly, with room to count up from there.
