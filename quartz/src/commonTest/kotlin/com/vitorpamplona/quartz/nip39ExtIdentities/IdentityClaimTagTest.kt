@@ -155,4 +155,43 @@ class IdentityClaimTagTest {
         assertEquals("erin", parsed.identity)
         assertEquals("proof", parsed.proof)
     }
+
+    @Test
+    fun blueskyRoundTripsAndPointsAtThePost() {
+        val claim = BlueskyIdentity.parseProofUrl("https://bsky.app/profile/Alice.bsky.social/post/3kabc?ref=x")
+        assertNotNull(claim)
+        assertEquals(listOf("i", "bluesky:alice.bsky.social", "3kabc"), claim.toTagArray().toList())
+
+        val parsed = IdentityClaimTag.parse(claim.toTagArray())
+        assertIs<BlueskyIdentity>(parsed)
+        assertEquals("https://bsky.app/profile/alice.bsky.social/post/3kabc", parsed.toProofUrl())
+
+        assertNull(BlueskyIdentity.parseProofUrl(""))
+        assertNull(BlueskyIdentity.parseProofUrl("https://bsky.app/profile/alice.bsky.social"))
+        assertNull(BlueskyIdentity.parseProofUrl("https://bsky.app/profile/did:plc:abc/post/3kabc"))
+        assertNull(BlueskyIdentity.parseProofUrl("https://x.com/alice/status/1"))
+    }
+
+    @Test
+    fun discordRoundTripsAndPointsAtTheMessage() {
+        val claim = DiscordIdentity.parseProofUrl("@Bob", "https://discord.com/channels/11/22/33")
+        assertNotNull(claim)
+        assertEquals(listOf("i", "discord:bob", "11/22/33"), claim.toTagArray().toList())
+
+        val parsed = IdentityClaimTag.parse(claim.toTagArray())
+        assertIs<DiscordIdentity>(parsed)
+        assertEquals("https://discord.com/channels/11/22/33", parsed.toProofUrl())
+
+        assertNull(DiscordIdentity.parseProofUrl("", "https://discord.com/channels/11/22/33"))
+        assertNull(DiscordIdentity.parseProofUrl("bob", "https://discord.com/channels/11/22"))
+        assertNull(DiscordIdentity.parseProofUrl("bob", "https://discord.com/channels/@me/22/33"))
+    }
+
+    @Test
+    fun replacingClaimsKeepsThePlatformsNotNamed() {
+        val now = listOf(GitHubIdentity("alice", "gist"), DiscordIdentity("old", "1/2/3"), UnsupportedIdentity("matrix", "erin", "proof"), TwitterIdentity("al", "9"))
+        val next = now.replaceClaims(mapOf("discord" to DiscordIdentity("new", "4/5/6"), "twitter" to null, "bluesky" to BlueskyIdentity("a.b", "k")))
+
+        assertEquals(listOf("github:alice", "matrix:erin", "discord:new", "bluesky:a.b"), next.map { it.platformIdentity() })
+    }
 }

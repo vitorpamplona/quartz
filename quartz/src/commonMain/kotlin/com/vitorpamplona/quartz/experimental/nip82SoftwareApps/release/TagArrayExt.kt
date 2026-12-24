@@ -40,7 +40,7 @@ fun TagArray.assets() = mapNotNull(AssetTag::parse)
 
 private val SOFTWARE_APPLICATION_KIND = SoftwareApplicationEvent.KIND.toString()
 
-/** The `a` tag pointing to the kind 32267 application, with its relay hint. */
+/** The `a` tag pointing to the kind 32267 application, with its relay hint. The merged NIP-82 has none. */
 fun TagArray.app() = firstNotNullOfOrNull { ATag.parseIfOfKind(it, SOFTWARE_APPLICATION_KIND) }
 
 fun TagArray.platforms() = mapNotNull(PlatformTag::parse)

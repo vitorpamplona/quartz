@@ -27,11 +27,17 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.isTagged
+import com.vitorpamplona.quartz.nip01Core.hints.EventHintProvider
+import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip51Lists.muteList.tags.EventTag
+import com.vitorpamplona.quartz.nip51Lists.muteList.tags.HashtagTag
+import com.vitorpamplona.quartz.nip51Lists.muteList.tags.MuteTag
+import com.vitorpamplona.quartz.nip51Lists.muteList.tags.UserTag
 import com.vitorpamplona.quartz.nip51Lists.muteList.tags.WordTag
 import com.vitorpamplona.quartz.nip51Lists.remove
 import com.vitorpamplona.quartz.nip51Lists.tags.DescriptionTag
@@ -43,11 +49,11 @@ import kotlin.uuid.Uuid
 /**
  * A NIP-51 mute set: a named, public list of things to mute that other users can subscribe to.
  *
- * NIP-51 allows `p`, `t`, `word` and `e` entries in a mute set. This class reads and writes only
- * the public `word` entries; the edit builders ([addWord], [removeWord], [updateMetadata]) carry
- * every other tag forward unchanged, in order, including ones this class does not understand, and
- * keep `content` as it was. It writes no private (encrypted) entries: a subscriber could not read
- * them. An edit is stamped after the version it edits by default
+ * Its entries are pubkeys (`p`), hashtags (`t`), words (`word`, lowercase) and threads (`e`), all
+ * public; `description` should say what it mutes and how items get added. The edit builders
+ * ([add], [remove], [updateMetadata]) carry every other tag forward unchanged, in order, including
+ * ones this class does not understand, and keep `content` as it was. It writes no private
+ * (encrypted) entries: a subscriber could not read them. An edit is stamped after the version it edits by default
  * ([TimeUtils.nextCreatedAt]), so two edits within one second, or of a version whose clock ran
  * ahead, do not lose to NIP-01's same-`created_at` tie-break.
  *
@@ -55,7 +61,7 @@ import kotlin.uuid.Uuid
  * which mutes people per kind and is addressed by that kind. This one is a named, shareable set
  * addressed by a random `d`.
  *
- * Searchable by its title and description only. The words are never indexed: a spam list must
+ * Searchable by its title and description only. The entries are never indexed: a spam list must
  * not be found by searching for the spam it lists.
  */
 @Immutable
@@ -67,7 +73,19 @@ class MuteSetEvent(
     content: String,
     sig: HexKey,
 ) : BaseAddressableEvent(id, pubKey, createdAt, KIND, tags, content, sig),
+    PubKeyHintProvider,
+    EventHintProvider,
     SearchableEvent {
+    override fun pubKeyHints() = tags.mapNotNull(UserTag::parseAsHint)
+
+    /** `MUTE`: the muted people (`p`). */
+    override fun linkedPubKeys() = mutedUserIds()
+
+    override fun eventHints() = tags.mapNotNull(EventTag::parseAsHint)
+
+    /** `MUTE`: the muted threads (`e`). */
+    override fun linkedEventIds() = mutedThreadIds()
+
     override fun indexableContent() = listOfNotNull(title(), description()).joinToString("\n")
 
     // The read path: the same fields indexableContent() joins, without the join.
@@ -83,11 +101,23 @@ class MuteSetEvent(
     /** The public words to mute, in order. */
     fun words() = tags.words()
 
+    /** Every entry (`p`, `t`, `word`, `e`), in order. */
+    fun mutes(): List<MuteTag> = tags.mapNotNull(MuteTag::parse)
+
+    /** The muted people (`p`), in order. */
+    fun mutedUsers(): List<UserTag> = tags.mapNotNull(UserTag::parse)
+
+    fun mutedUserIds(): List<HexKey> = tags.mapNotNull(UserTag::parseKey)
+
+    /** The muted threads (`e`), in order. */
+    fun mutedThreads(): List<EventTag> = tags.mapNotNull(EventTag::parse)
+
+    fun mutedThreadIds(): List<HexKey> = tags.mapNotNull(EventTag::parseId)
+
+    /** The muted hashtags (`t`), in order. */
+    fun mutedHashtags(): List<String> = tags.mapNotNull(HashtagTag::parseId)
+
     companion object {
-        /**
-         * Not a row in NIP-51 yet. 30029 was picked because nobody publishes it: it is in no registry,
-         * and public relays held no event of this kind.
-         */
         const val KIND = 30029
 
         fun createAddress(
@@ -137,6 +167,27 @@ class MuteSetEvent(
             word: String,
             createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
         ) = edit(earlierVersion, earlierVersion.tags.remove { WordTag.isTagged(it, word) }, createdAt)
+
+        /**
+         * [earlierVersion] with [mute] appended. Every other tag stays, in order. An entry that is
+         * already there (same person, hashtag, word or thread, whatever its hints) is not repeated.
+         */
+        fun add(
+            earlierVersion: MuteSetEvent,
+            mute: MuteTag,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): EventTemplate<MuteSetEvent> {
+            val id = mute.toTagIdOnly()
+            val repeated = id[1].isEmpty() || earlierVersion.tags.isTagged(id[0], id[1])
+            return edit(earlierVersion, if (repeated) earlierVersion.tags else earlierVersion.tags.plusElement(mute.toTagArray()), createdAt)
+        }
+
+        /** [earlierVersion] without any entry equal to [mute], whatever its hints. Every other tag stays, in order. */
+        fun remove(
+            earlierVersion: MuteSetEvent,
+            mute: MuteTag,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ) = edit(earlierVersion, earlierVersion.tags.remove(mute.toTagIdOnly()), createdAt)
 
         /**
          * [earlierVersion] with its title and description set to [title] and [description]. Each

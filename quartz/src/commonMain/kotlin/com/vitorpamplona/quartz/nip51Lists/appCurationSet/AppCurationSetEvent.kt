@@ -21,9 +21,9 @@
 package com.vitorpamplona.quartz.nip51Lists.appCurationSet
 
 import androidx.compose.runtime.Immutable
+import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.SoftwareApplicationEvent
 import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.shared.PlatformTag
 import com.vitorpamplona.quartz.nip01Core.core.Address
-import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
@@ -33,8 +33,11 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip51Lists.PrivateTagArrayEvent
 import com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags.AddressBookmark
+import com.vitorpamplona.quartz.nip51Lists.encryption.PrivateTagsInContent
 import com.vitorpamplona.quartz.nip51Lists.remove
+import com.vitorpamplona.quartz.nip51Lists.replaceAll
 import com.vitorpamplona.quartz.nip51Lists.tags.DescriptionTag
 import com.vitorpamplona.quartz.nip51Lists.tags.ImageTag
 import com.vitorpamplona.quartz.nip51Lists.tags.NameTag
@@ -43,6 +46,11 @@ import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+/**
+ * NIP-82 app curation set, a NIP-51 set of kind [SoftwareApplicationEvent.KIND] applications made
+ * for one platform. Apps are public `a` tags or NIP-44 private ones; pointers to other kinds aren't
+ * allowed and are skipped.
+ */
 @Immutable
 class AppCurationSetEvent(
     id: HexKey,
@@ -51,7 +59,7 @@ class AppCurationSetEvent(
     tags: Array<Array<String>>,
     content: String,
     sig: HexKey,
-) : BaseAddressableEvent(id, pubKey, createdAt, KIND, tags, content, sig),
+) : PrivateTagArrayEvent(id, pubKey, createdAt, KIND, tags, content, sig),
     AddressHintProvider,
     SearchableEvent {
     override fun indexableContent() = listOfNotNull(titleOrName(), description()).joinToString("\n")
@@ -78,16 +86,24 @@ class AppCurationSetEvent(
 
     fun image() = tags.firstNotNullOfOrNull(ImageTag::parse)
 
-    fun apps() = tags.mapNotNull(AddressBookmark::parse)
+    /** The public apps, in order. */
+    fun apps() = tags.appBookmarks()
+
+    /** The private apps, in order, or null when [signer] cannot decrypt them. */
+    suspend fun privateApps(signer: NostrSigner): List<AddressBookmark>? = privateTags(signer)?.appBookmarks()
 
     /** The address ids of the curated apps, validated, in tag order. */
-    fun appAddressIds(): List<String> = tags.mapNotNull(AddressBookmark::parseValidAddress)
+    fun appAddressIds(): List<String> = tags.mapNotNull(AddressBookmark::parseValidAddress).filter { it.startsWith(APP_ADDRESS_PREFIX) }
 
-    /** NIP-82 `f` tags: the platforms the curated apps were picked for (e.g. `android-arm64-v8a`). */
+    /** NIP-82 `f` tags, required: the platforms the curated apps were picked for (e.g. `android-arm64-v8a`). */
     fun platforms() = tags.mapNotNull(PlatformTag::parse)
 
     companion object {
         const val KIND = 30267
+
+        private const val APP_ADDRESS_PREFIX = "${SoftwareApplicationEvent.KIND}:"
+
+        private fun TagArray.appBookmarks() = mapNotNull(AddressBookmark::parse).filter { it.address.kind == SoftwareApplicationEvent.KIND }
 
         fun createAddress(
             pubKey: HexKey,
@@ -107,6 +123,43 @@ class AppCurationSetEvent(
                 createdAt = createdAt,
             )
 
+        /**
+         * [add], to the private tags when [isPrivate]. These are decrypted first, so it throws what
+         * [PrivateTagArrayEvent.decrypt] throws when [signer] can't, rather than lose them.
+         */
+        suspend fun add(
+            earlierVersion: AppCurationSetEvent,
+            app: AddressBookmark,
+            isPrivate: Boolean,
+            signer: NostrSigner,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): AppCurationSetEvent =
+            if (isPrivate) {
+                resign(
+                    content = PrivateTagsInContent.encryptNip44(earlierVersion.decrypt(signer).replaceAll(app.toTagIdOnly(), app.toTagArray()), signer),
+                    tags = earlierVersion.tags,
+                    signer = signer,
+                    createdAt = createdAt,
+                )
+            } else {
+                add(earlierVersion, app, signer, createdAt)
+            }
+
+        /** Removes [app] from the private tags; [remove] does the public ones. */
+        suspend fun removePrivate(
+            earlierVersion: AppCurationSetEvent,
+            app: AddressBookmark,
+            signer: NostrSigner,
+            createdAt: Long = TimeUtils.nextCreatedAt(earlierVersion.createdAt),
+        ): AppCurationSetEvent =
+            resign(
+                content = PrivateTagsInContent.encryptNip44(earlierVersion.decrypt(signer).remove(app.toTagIdOnly()), signer),
+                tags = earlierVersion.tags,
+                signer = signer,
+                createdAt = createdAt,
+            )
+
+        /** Removes [app] from the public tags; [removePrivate] does the private ones. */
         suspend fun remove(
             earlierVersion: AppCurationSetEvent,
             app: AddressBookmark,
@@ -130,6 +183,34 @@ class AppCurationSetEvent(
 
             return signer.sign(createdAt, KIND, newTags, content)
         }
+
+        /** A set for [platforms], which NIP-82 requires, with public and private apps. */
+        @OptIn(ExperimentalUuidApi::class)
+        suspend fun create(
+            title: String,
+            platforms: List<String>,
+            publicApps: List<AddressBookmark>,
+            privateApps: List<AddressBookmark>,
+            signer: NostrSigner,
+            description: String? = null,
+            image: String? = null,
+            dTag: String = Uuid.random().toString(),
+            createdAt: Long = TimeUtils.now(),
+        ): AppCurationSetEvent =
+            signer.sign(
+                eventTemplate<AppCurationSetEvent>(
+                    kind = KIND,
+                    description = if (privateApps.isEmpty()) "" else PrivateTagsInContent.encryptNip44(privateApps.map { it.toTagArray() }.toTypedArray(), signer),
+                    createdAt = createdAt,
+                ) {
+                    dTag(dTag)
+                    title(title)
+                    if (description != null) description(description)
+                    if (image != null) image(image)
+                    platforms(platforms)
+                    apps(publicApps)
+                },
+            )
 
         @OptIn(ExperimentalUuidApi::class)
         suspend fun create(
@@ -155,6 +236,7 @@ class AppCurationSetEvent(
             apps: List<AddressBookmark> = emptyList(),
             dTag: String = Uuid.random().toString(),
             createdAt: Long = TimeUtils.now(),
+            // NIP-82 requires the set's platforms: write them here, with [platforms].
             initializer: TagArrayBuilder<AppCurationSetEvent>.() -> Unit = {},
         ) = eventTemplate(
             kind = KIND,

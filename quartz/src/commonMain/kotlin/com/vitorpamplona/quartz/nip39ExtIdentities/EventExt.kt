@@ -71,3 +71,10 @@ fun ExternalIdentitiesEvent.replaceClaims(
     mastodon: String?,
     github: String?,
 ): List<IdentityClaimTag> = identityClaims().replaceClaims(twitter, mastodon, github)
+
+/**
+ * This list with the claims of [replaced]'s platforms taken out and [replaced]'s own put in: a null
+ * claim removes its platform's, and a platform not in the map keeps what it has. Other platforms'
+ * claims, unknown ones included, stay.
+ */
+fun List<IdentityClaimTag>.replaceClaims(replaced: Map<String, IdentityClaimTag?>): List<IdentityClaimTag> = filter { it.platform().lowercase() !in replaced } + replaced.values.filterNotNull()

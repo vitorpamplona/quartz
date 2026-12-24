@@ -78,5 +78,34 @@ class ExternalIdentitiesEvent(
                 }
             return EventTemplate(createdAt, KIND, tags, "")
         }
+
+        /** The user's first list, with [claims]. */
+        fun build(
+            claims: List<IdentityClaimTag>,
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<ExternalIdentitiesEvent>.() -> Unit = {},
+        ): EventTemplate<ExternalIdentitiesEvent> =
+            eventTemplate(KIND, "", createdAt) {
+                claims(claims)
+                initializer()
+            }
+
+        /**
+         * [latest] with the claims of [replaced]'s platforms replaced, keyed by platform name; see
+         * [IdentityClaimTag.platform]. A null claim removes the platform's, and every other claim
+         * and tag stays.
+         */
+        fun updateClaims(
+            latest: ExternalIdentitiesEvent,
+            replaced: Map<String, IdentityClaimTag?>,
+            createdAt: Long = TimeUtils.now(),
+        ): EventTemplate<ExternalIdentitiesEvent> {
+            val tags =
+                latest.tags.builder {
+                    remove(IdentityClaimTag.TAG_NAME)
+                    claims(latest.identityClaims().replaceClaims(replaced))
+                }
+            return EventTemplate(createdAt, KIND, tags, latest.content)
+        }
     }
 }

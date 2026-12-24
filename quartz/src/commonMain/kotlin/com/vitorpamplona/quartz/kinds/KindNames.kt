@@ -171,6 +171,7 @@ import com.vitorpamplona.quartz.experimental.music.track.MusicTrackEvent
 import com.vitorpamplona.quartz.experimental.nests.admin.AdminCommandEvent
 import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.SoftwareApplicationEvent
 import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent
+import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.catalogRelays.AppCatalogRelayListEvent
 import com.vitorpamplona.quartz.experimental.nip95.data.FileStorageEvent
 import com.vitorpamplona.quartz.experimental.nip95.header.FileStorageHeaderEvent
 import com.vitorpamplona.quartz.experimental.nipsOnNostr.NipTextEvent
@@ -491,6 +492,8 @@ import com.vitorpamplona.quartz.nipCCGeocaching.curation.GeocacheCurationListEve
 import com.vitorpamplona.quartz.nipCCGeocaching.foundLog.GeocacheFoundLogEvent
 import com.vitorpamplona.quartz.nipCCGeocaching.listing.GeocacheListingEvent
 import com.vitorpamplona.quartz.nipCCGeocaching.verification.GeocacheVerificationEvent
+import com.vitorpamplona.quartz.nipCDSlashCommands.definition.SlashCommandEvent
+import com.vitorpamplona.quartz.nipCDSlashCommands.installed.InstalledSlashCommandsEvent
 import com.vitorpamplona.quartz.nipF4Podcasts.authored.AuthoredPodcastsEvent
 import com.vitorpamplona.quartz.nipF4Podcasts.episode.PodcastEpisodeEvent
 import com.vitorpamplona.quartz.nipF4Podcasts.favorites.FavoritePodcastsListEvent
@@ -893,6 +896,9 @@ object KindNames {
             KeyPackageEvent.KIND to KindName("MLS KeyPackage", null),
             GitRepositoryStateEvent.KIND to KindName("Git Repo State", "34"),
             FeedDefinitionEvent.KIND to KindName("Feed Definition", null),
+            AppCatalogRelayListEvent.KIND to KindName("App Catalog Relays", "82"),
+            SlashCommandEvent.KIND to KindName("Slash Command", "CD"),
+            InstalledSlashCommandsEvent.KIND to KindName("Installed Slash Commands", "CD"),
             SoftwareApplicationEvent.KIND to KindName("Software Application", "82"),
             ExerciseTemplateEvent.KIND to KindName("Exercise Template", null),
             WorkoutTemplateEvent.KIND to KindName("Workout Template", null),

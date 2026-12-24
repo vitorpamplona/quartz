@@ -15592,6 +15592,7 @@ public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset
 	public final fun supportedNips ()Ljava/util/List;
 	public final fun targetPlatformVersion ()Ljava/lang/String;
 	public final fun url ()Ljava/lang/String;
+	public final fun urls ()Ljava/util/List;
 	public final fun variant ()Ljava/lang/String;
 	public final fun version ()Ljava/lang/String;
 	public final fun versionCode ()Ljava/lang/Long;
@@ -15621,6 +15622,7 @@ public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset
 	public static final fun supportedNips (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun targetPlatformVersion (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun url (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun urls (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun variant (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun version (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun versionCode (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -15642,6 +15644,7 @@ public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset
 	public static final fun supportedNips ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun targetPlatformVersion ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun url ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun urls ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun variant ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun version ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun versionCode ([[Ljava/lang/String;)Ljava/lang/Long;
@@ -15771,6 +15774,35 @@ public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/AppCatalogRelayListEvent : com/vitorpamplona/quartz/nip51Lists/PrivateTagArrayEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/AppCatalogRelayListEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun privateRelays (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun publicReadRelays ()Ljava/util/List;
+	public final fun publicRelays ()Ljava/util/List;
+	public final fun readRelays (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun writeRelays (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/AppCatalogRelayListEvent$Companion {
+	public final fun build (Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/AppCatalogRelayListEvent$Companion;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun create (Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/AppCatalogRelayListEvent$Companion;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun createAddress (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun updateRelayList (Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/AppCatalogRelayListEvent;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun updateRelayList$default (Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/AppCatalogRelayListEvent$Companion;Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/AppCatalogRelayListEvent;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/TagArrayBuilderExtKt {
+	public static final fun catalogRelays (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/catalogRelays/TagArrayExtKt {
+	public static final fun catalogRelays ([[Ljava/lang/String;)Ljava/util/List;
+}
+
 public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/release/Nip82ReleaseDetectorKt {
 	public static final fun asSoftwareRelease (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip51Lists/releaseArtifactSet/ReleaseArtifactSetEvent;
 	public static final fun isNip82SoftwareRelease (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
@@ -15872,6 +15904,27 @@ public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/relea
 public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/release/tags/VersionTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/shared/AssetMimeType {
+	public static final field ANDROID_APK Ljava/lang/String;
+	public static final field CHROME_CRX Ljava/lang/String;
+	public static final field FIREFOX_XPI Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/shared/AssetMimeType;
+	public static final field IOS_IPA Ljava/lang/String;
+	public static final field LINUX_APPIMAGE Ljava/lang/String;
+	public static final field LINUX_ELF Ljava/lang/String;
+	public static final field LINUX_FLATPAK Ljava/lang/String;
+	public static final field MACOS_DMG Ljava/lang/String;
+	public static final field MACOS_MACH_O Ljava/lang/String;
+	public static final field MACOS_PKG Ljava/lang/String;
+	public static final field OCI_IMAGE Ljava/lang/String;
+	public static final field VSCODE_VSIX Ljava/lang/String;
+	public static final field WASM Ljava/lang/String;
+	public static final field WEB_BUNDLE Ljava/lang/String;
+	public static final field WINDOWS_MSI Ljava/lang/String;
+	public static final field WINDOWS_PE Ljava/lang/String;
+	public final fun getALL ()Ljava/util/Set;
 }
 
 public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/shared/Nip82VersionComparator : java/util/Comparator {
@@ -21240,6 +21293,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/NostrClient :
 	public fun ensureInPool (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
 	public fun getCountFiltersOrNull (Ljava/lang/String;)Ljava/util/Map;
 	public final fun getDebouncingConnection ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getExpectsAuthChallenge ()Lkotlin/jvm/functions/Function1;
 	public fun getOrCreateRelay (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;
 	public final fun getRefreshConnection ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public fun getReqFiltersOrNull (Ljava/lang/String;)Ljava/util/Map;
@@ -21264,6 +21318,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/NostrClient :
 	public fun removeConnectionListener (Lcom/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener;)V
 	public fun resetBackoff ()V
 	public fun resetBackoff (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
+	public final fun setExpectsAuthChallenge (Lkotlin/jvm/functions/Function1;)V
 	public fun subscribe (Ljava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip01Core/relay/client/reqs/SubscriptionListener;)V
 	public fun syncAfterAuth (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
 	public fun syncFilters (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;)V
@@ -23297,6 +23352,7 @@ public class com/vitorpamplona/quartz/nip01Core/relay/filters/Filter : com/vitor
 	public final fun getUntil ()Ljava/lang/Long;
 	public final fun isEmpty ()Z
 	public final fun match (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	public final fun matchesNothing ()Z
 	public final fun toJson ()Ljava/lang/String;
 }
 
@@ -34284,12 +34340,37 @@ public final class com/vitorpamplona/quartz/nip38UserStatus/tags/StatusUrlTag$Co
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip39ExtIdentities/BlueskyIdentity : com/vitorpamplona/quartz/nip39ExtIdentities/IdentityClaimTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip39ExtIdentities/BlueskyIdentity$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun platform ()Ljava/lang/String;
+	public fun toProofUrl ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip39ExtIdentities/BlueskyIdentity$Companion {
+	public final fun getPlatform ()Ljava/lang/String;
+	public final fun parseProofUrl (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip39ExtIdentities/BlueskyIdentity;
+}
+
+public final class com/vitorpamplona/quartz/nip39ExtIdentities/DiscordIdentity : com/vitorpamplona/quartz/nip39ExtIdentities/IdentityClaimTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip39ExtIdentities/DiscordIdentity$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun platform ()Ljava/lang/String;
+	public fun toProofUrl ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip39ExtIdentities/DiscordIdentity$Companion {
+	public final fun getPlatform ()Ljava/lang/String;
+	public final fun parseProofUrl (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip39ExtIdentities/DiscordIdentity;
+}
+
 public final class com/vitorpamplona/quartz/nip39ExtIdentities/EventExtKt {
 	public static final fun identityClaims (Lcom/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent;)Ljava/util/List;
 	public static final fun identityClaims (Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent;)Ljava/util/List;
 	public static final fun replaceClaims (Lcom/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
 	public static final fun replaceClaims (Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
 	public static final fun replaceClaims (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
+	public static final fun replaceClaims (Ljava/util/List;Ljava/util/Map;)Ljava/util/List;
 }
 
 public final class com/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent {
@@ -34300,10 +34381,14 @@ public final class com/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitie
 }
 
 public final class com/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent$Companion {
+	public final fun build (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun createAddress (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 	public final fun createAddressTag (Ljava/lang/String;)Ljava/lang/String;
 	public final fun createNew (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun createNew$default (Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun updateClaims (Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent;Ljava/util/Map;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun updateClaims$default (Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent$Companion;Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent;Ljava/util/Map;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun updateFromPast (Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun updateFromPast$default (Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent$Companion;Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
@@ -34351,7 +34436,10 @@ public final class com/vitorpamplona/quartz/nip39ExtIdentities/MastodonIdentity$
 }
 
 public final class com/vitorpamplona/quartz/nip39ExtIdentities/TagArrayBuilderExtKt {
+	public static final fun blueskyClaim (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip39ExtIdentities/BlueskyIdentity;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun blueskyClaim (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun claims (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun discordClaim (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip39ExtIdentities/DiscordIdentity;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun githubClaim (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip39ExtIdentities/GitHubIdentity;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun githubClaim (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun mastodonClaim (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip39ExtIdentities/MastodonIdentity;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -37341,7 +37429,7 @@ public final class com/vitorpamplona/quartz/nip51Lists/TagArrayExtKt {
 	public static final fun replaceAll ([[Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;)[[Ljava/lang/String;
 }
 
-public final class com/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+public final class com/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent : com/vitorpamplona/quartz/nip51Lists/PrivateTagArrayEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion;
 	public static final field KIND I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
@@ -37356,20 +37444,27 @@ public final class com/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCuratio
 	public fun linkedAddressIds ()Ljava/util/List;
 	public final fun name ()Ljava/lang/String;
 	public final fun platforms ()Ljava/util/List;
+	public final fun privateApps (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun title ()Ljava/lang/String;
 	public final fun titleOrName ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion {
 	public final fun add (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun add (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun add$default (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun add$default (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun build (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun create (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun create (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun createAddress (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 	public final fun remove (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun remove$default (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun removePrivate (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun removePrivate$default (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun resign (Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun resign$default (Lcom/vitorpamplona/quartz/nip51Lists/appCurationSet/AppCurationSetEvent$Companion;Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
@@ -37378,6 +37473,7 @@ public final class com/vitorpamplona/quartz/nip51Lists/appCurationSet/TagArrayBu
 	public static final fun apps (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun description (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun image (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun platforms (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun title (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
 
@@ -38417,24 +38513,38 @@ public final class com/vitorpamplona/quartz/nip51Lists/muteList/tags/WordTag$Com
 	public final fun parseId ([Ljava/lang/String;)Ljava/lang/String;
 }
 
-public final class com/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+public final class com/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;
 	public static final field KIND I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun description ()Ljava/lang/String;
+	public fun eventHints ()Ljava/util/List;
 	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
 	public fun indexableContent ()Ljava/lang/String;
 	public fun indexableSeparator ()Ljava/lang/String;
+	public fun linkedEventIds ()Ljava/util/List;
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun mutedHashtags ()Ljava/util/List;
+	public final fun mutedThreadIds ()Ljava/util/List;
+	public final fun mutedThreads ()Ljava/util/List;
+	public final fun mutedUserIds ()Ljava/util/List;
+	public final fun mutedUsers ()Ljava/util/List;
+	public final fun mutes ()Ljava/util/List;
+	public fun pubKeyHints ()Ljava/util/List;
 	public final fun title ()Ljava/lang/String;
 	public final fun words ()Ljava/util/List;
 }
 
 public final class com/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion {
+	public final fun add (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/muteList/tags/MuteTag;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun add$default (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/muteList/tags/MuteTag;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun addWord (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun addWord$default (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun createAddress (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun remove (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/muteList/tags/MuteTag;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun remove$default (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/muteList/tags/MuteTag;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun removeWord (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun removeWord$default (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun updateMetadata (Lcom/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent;Ljava/lang/String;Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
@@ -38443,6 +38553,7 @@ public final class com/vitorpamplona/quartz/nip51Lists/muteSet/MuteSetEvent$Comp
 
 public final class com/vitorpamplona/quartz/nip51Lists/muteSet/TagArrayBuilderExtKt {
 	public static final fun description (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun mutes (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun title (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun word (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun words (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -48987,6 +49098,44 @@ public abstract interface class com/vitorpamplona/quartz/nip73ExternalIds/Extern
 	public abstract fun toScope ()Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId : com/vitorpamplona/quartz/nip73ExternalIds/ExternalId {
+	public static final field BITCOIN Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Companion;
+	public static final field ETHEREUM Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBlockchain ()Ljava/lang/String;
+	public final fun getChainId ()Ljava/lang/String;
+	public final fun getHint ()Ljava/lang/String;
+	public final fun getType ()Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hint ()Ljava/lang/String;
+	public final fun isBitcoin ()Z
+	public fun toKind ()Ljava/lang/String;
+	public fun toScope ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Companion {
+	public final fun parse (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId;
+	public static synthetic fun parse$default (Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId;
+	public final fun toKind (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;)Ljava/lang/String;
+	public final fun toScope (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type : java/lang/Enum {
+	public static final field ADDRESS Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;
+	public static final field Companion Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type$Companion;
+	public static final field TRANSACTION Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;
+}
+
+public final class com/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type$Companion {
+	public final fun fromCode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip73ExternalIds/blockchain/BlockchainId$Type;
+}
+
 public final class com/vitorpamplona/quartz/nip73ExternalIds/books/BookId : com/vitorpamplona/quartz/nip73ExternalIds/ExternalId {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip73ExternalIds/books/BookId$Companion;
 	public static final field KIND Ljava/lang/String;
@@ -49019,6 +49168,26 @@ public final class com/vitorpamplona/quartz/nip73ExternalIds/location/CommentEve
 	public static final fun isGeohashedScoped (Lcom/vitorpamplona/quartz/nip22Comments/CommentEvent;)Z
 }
 
+public final class com/vitorpamplona/quartz/nip73ExternalIds/location/CountryId : com/vitorpamplona/quartz/nip73ExternalIds/ExternalId {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip73ExternalIds/location/CountryId$Companion;
+	public static final field KIND Ljava/lang/String;
+	public static final field PREFIX_COLON Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun country ()Ljava/lang/String;
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getHint ()Ljava/lang/String;
+	public fun hint ()Ljava/lang/String;
+	public fun toKind ()Ljava/lang/String;
+	public fun toScope ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip73ExternalIds/location/CountryId$Companion {
+	public final fun parse (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip73ExternalIds/location/CountryId;
+	public static synthetic fun parse$default (Lcom/vitorpamplona/quartz/nip73ExternalIds/location/CountryId$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip73ExternalIds/location/CountryId;
+	public final fun toScope (Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/nip73ExternalIds/location/GeohashId : com/vitorpamplona/quartz/nip73ExternalIds/ExternalId {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip73ExternalIds/location/GeohashId$Companion;
 	public static final field KIND Ljava/lang/String;
@@ -49038,6 +49207,43 @@ public final class com/vitorpamplona/quartz/nip73ExternalIds/location/GeohashId$
 	public final fun parse (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip73ExternalIds/location/GeohashId;
 	public final fun toKind (Ljava/lang/String;)Ljava/lang/String;
 	public final fun toScope (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip73ExternalIds/location/OsmId : com/vitorpamplona/quartz/nip73ExternalIds/ExternalId {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Companion;
+	public static final field KIND Ljava/lang/String;
+	public static final field PREFIX_COLON Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;JLjava/lang/String;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;JLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getHint ()Ljava/lang/String;
+	public final fun getId ()J
+	public final fun getType ()Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;
+	public fun hint ()Ljava/lang/String;
+	public fun toKind ()Ljava/lang/String;
+	public fun toScope ()Ljava/lang/String;
+	public final fun toUrl ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Companion {
+	public final fun parse (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId;
+	public static synthetic fun parse$default (Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId;
+	public final fun parseUrl (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId;
+	public final fun toScope (Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;J)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type : java/lang/Enum {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type$Companion;
+	public static final field NODE Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;
+	public static final field RELATION Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;
+	public static final field WAY Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;
+}
+
+public final class com/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type$Companion {
+	public final fun fromCode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip73ExternalIds/location/OsmId$Type;
 }
 
 public final class com/vitorpamplona/quartz/nip73ExternalIds/movies/CommentEventExtKt {
@@ -56716,6 +56922,423 @@ public final class com/vitorpamplona/quartz/nipCCGeocaching/verification/tags/Fi
 	public final fun parseCacheAddressId ([Ljava/lang/String;)Ljava/lang/String;
 	public final fun parseCacheAsHints ([Ljava/lang/String;)Ljava/util/List;
 	public final fun parseFinder ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/ScopeMatcherKt {
+	public static final fun inScope (Ljava/util/List;ILjava/lang/String;[[Ljava/lang/String;Ljava/util/Set;)Z
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/SlashCommandEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/SlashCommandEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun args ()Ljava/util/List;
+	public final fun command ()Ljava/lang/String;
+	public final fun description ()Ljava/lang/String;
+	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
+	public fun indexableContent ()Ljava/lang/String;
+	public fun indexableSeparator ()Ljava/lang/String;
+	public final fun isInScope (ILjava/lang/String;[[Ljava/lang/String;Ljava/util/Set;)Z
+	public static synthetic fun isInScope$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/SlashCommandEvent;ILjava/lang/String;[[Ljava/lang/String;Ljava/util/Set;ILjava/lang/Object;)Z
+	public final fun isInvokedBy (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/util/Set;)Z
+	public static synthetic fun isInvokedBy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/SlashCommandEvent;Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/util/Set;ILjava/lang/Object;)Z
+	public final fun isNamedBy (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation;)Z
+	public final fun scopes ()Ljava/util/List;
+	public final fun title ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/SlashCommandEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/SlashCommandEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun createAddress (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/TagArrayBuilderExtKt {
+	public static final fun args (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun command (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun description (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun scopes (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun title (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/TagArrayExtKt {
+	public static final fun command ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun commandArgs ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun commandDescription ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun commandScopes ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun commandTitle ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag$Companion;
+	public static final field OPTIONAL Ljava/lang/String;
+	public static final field REQUIRED Ljava/lang/String;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;ZLjava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;ZLjava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;ZLjava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;Ljava/lang/String;Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;ZLjava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChoices ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRequired ()Z
+	public final fun getType ()Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType : java/lang/Enum {
+	public static final field ADDRESS Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public static final field BOOL Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public static final field Companion Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType$Companion;
+	public static final field ENUM Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public static final field EVENT Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public static final field NUMBER Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public static final field PUBKEY Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public static final field RELAY Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public static final field TEXT Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public static final field WORD Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType$Companion {
+	public final fun fromCode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgType;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/CommandTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/CommandTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/CommandTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isValid (Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public abstract fun toScope ()Ljava/lang/String;
+	public fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$ByAuthor : com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$ByAuthor;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$ByAuthor;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$ByAuthor;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPubKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toScope ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$Companion {
+	public static final field TAG_NAME Ljava/lang/String;
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$DefaultImpls {
+	public static fun toTagArray (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag;)[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$OfKind : com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag {
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$OfKind;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$OfKind;IILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$OfKind;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()I
+	public fun hashCode ()I
+	public fun toScope ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$OnRelay : com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun copy (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$OnRelay;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$OnRelay;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$OnRelay;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public fun hashCode ()I
+	public fun toScope ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$Unknown : com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$Unknown;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$Unknown;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getScope ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toScope ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$WithTag : com/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$WithTag;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$WithTag;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ScopeTag$WithTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toScope ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsDiff : com/vitorpamplona/quartz/nip01Core/diff/EventDiff {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;Lcom/vitorpamplona/quartz/nip01Core/diff/ContentChange;)V
+	public final fun getCommands ()Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;
+	public final fun getPrivateItems ()Lcom/vitorpamplona/quartz/nip01Core/diff/ContentChange;
+	public fun removesData ()Z
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent : com/vitorpamplona/quartz/nip51Lists/PrivateTagArrayEvent, com/vitorpamplona/quartz/nip01Core/diff/DiffableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent$Companion;
+	public static final field FIXED_D_TAG Ljava/lang/String;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun addressHints ()Ljava/util/List;
+	public synthetic fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/diff/EventDiff;
+	public fun diffFrom (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsDiff;
+	public final fun installedAddressIds ()Ljava/util/List;
+	public fun linkedAddressIds ()Ljava/util/List;
+	public final fun privateInstalledSlashCommands (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun publicInstalledSlashCommands ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent$Companion {
+	public final fun add (Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun add$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent$Companion;Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun build (Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent$Companion;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun create (Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun create (Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;ZLcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent$Companion;Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun createAddress (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun remove (Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun remove$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent$Companion;Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun resign (Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun resign ([[Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun resign$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent$Companion;Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun resign$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsEvent$Companion;[[Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/installed/InstalledSlashCommandsExtKt {
+	public static final fun installedSlashCommand (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/AddressBookmark;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun installedSlashCommandBookmarks ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun installedSlashCommands (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun installedSlashCommandsSet ([[Ljava/lang/String;)Ljava/util/Set;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Companion;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Bool : com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Bool;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Bool;ZILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Bool;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Choice : com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Choice;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Choice;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Choice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChoice ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Companion {
+	public final fun parse (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$EventAddress : com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/core/Address;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/core/Address;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Lcom/vitorpamplona/quartz/nip01Core/core/Address;Ljava/util/List;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$EventAddress;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$EventAddress;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$EventAddress;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun getRelays ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$EventId : com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$EventId;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$EventId;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$EventId;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEventId ()Ljava/lang/String;
+	public final fun getRelays ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Number : com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Number;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Number;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Number;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDigits ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$PubKey : com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$PubKey;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$PubKey;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$PubKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPubKey ()Ljava/lang/String;
+	public final fun getRelays ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Relay : com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public final fun copy (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Relay;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Relay;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Relay;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUrl ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Text : com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Text;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Text;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Word : com/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Word;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Word;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue$Word;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getWord ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArgument {
+	public fun <init> (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;Ljava/lang/String;Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue;
+	public final fun copy (Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;Ljava/lang/String;Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArgument;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArgument;Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;Ljava/lang/String;Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArgument;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArg ()Lcom/vitorpamplona/quartz/nipCDSlashCommands/definition/tags/ArgTag;
+	public final fun getRaw ()Ljava/lang/String;
+	public final fun getValue ()Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue;
+	public fun hashCode ()I
+	public final fun isInvalid ()Z
+	public final fun isMissing ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArguments {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArguments;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArguments;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArguments;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun get (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/ArgValue;
+	public final fun getArguments ()Ljava/util/List;
+	public final fun getRest ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isValid ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArgumentsKt {
+	public static final fun bind (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation;Ljava/util/List;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/BoundArguments;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArgumentText ()Ljava/lang/String;
+	public final fun getCommand ()Ljava/lang/String;
+	public final fun getExecutor ()Ljava/lang/String;
+	public final fun getTriggerLength ()I
+	public fun hashCode ()I
+	public final fun toContent ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation;
+	public final fun trigger (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun trigger$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nipF4Podcasts/authored/AuthoredPodcastsEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
