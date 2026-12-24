@@ -78,10 +78,27 @@ class ChannelCreateEvent(
     /** Every non-empty `a` value, in tag order, unvalidated: a superset of [mentionedAddresses]. */
     fun mentionedAddressIds(): List<String> = tags.fastMapNotNull(ATag::parseAddressId)
 
+    // Derived from `content` on first read and kept: an event never changes, so a race only
+    // parses twice and publishes equal values.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    var cache: ChannelDataNorm? = null
+    private var channelInfoCache: ChannelDataNorm? = null
+
+    /**
+     * The channel data, as [channelInfo] returns it: a shim over its cache, kept for 2.x. Reading
+     * it parses the content like [channelInfo] does; setting it replaces what [channelInfo]
+     * returns, as it always has, which an event that is immutable should not allow.
+     */
+    @Deprecated(
+        "Use channelInfo() instead. Removed in 3.0.0.",
+        ReplaceWith("channelInfo()"),
+    )
+    var cache: ChannelDataNorm?
+        get() = channelInfo()
+        set(value) {
+            channelInfoCache = value
+        }
 
     override fun eventHints() = channelInfo().relays?.map { EventIdHint(id, it) } ?: emptyList()
 
@@ -90,8 +107,9 @@ class ChannelCreateEvent(
 
     fun isEncrypted() = tags.isEncrypted()
 
+    /** The channel's name, about, picture and relays, parsed from `content` once. */
     fun channelInfo(): ChannelDataNorm {
-        cache?.let { return it }
+        channelInfoCache?.let { return it }
 
         val newInfo =
             try {
@@ -106,7 +124,7 @@ class ChannelCreateEvent(
                 ChannelDataNorm()
             }
 
-        cache = newInfo
+        channelInfoCache = newInfo
         return newInfo
     }
 

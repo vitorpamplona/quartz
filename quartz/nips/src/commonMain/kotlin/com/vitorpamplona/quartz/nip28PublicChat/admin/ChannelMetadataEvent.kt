@@ -65,10 +65,27 @@ class ChannelMetadataEvent(
 
     override fun indexableSeparator() = " "
 
+    // Derived from `content` on first read and kept: an event never changes, so a race only
+    // parses twice and publishes equal values.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    var cache: ChannelDataNorm? = null
+    private var channelInfoCache: ChannelDataNorm? = null
+
+    /**
+     * The channel data, as [channelInfo] returns it: a shim over its cache, kept for 2.x. Reading
+     * it parses the content like [channelInfo] does; setting it replaces what [channelInfo]
+     * returns, as it always has, which an event that is immutable should not allow.
+     */
+    @Deprecated(
+        "Use channelInfo() instead. Removed in 3.0.0.",
+        ReplaceWith("channelInfo()"),
+    )
+    var cache: ChannelDataNorm?
+        get() = channelInfo()
+        set(value) {
+            channelInfoCache = value
+        }
 
     // The channel's root `e` tag carries its own relay hint; the content JSON may
     // list more relays where the channel lives.
@@ -83,8 +100,9 @@ class ChannelMetadataEvent(
 
     fun isEncrypted() = tags.isEncrypted()
 
+    /** The channel's name, about, picture and relays, parsed from `content` once. */
     fun channelInfo(): ChannelDataNorm {
-        cache?.let { return it }
+        channelInfoCache?.let { return it }
 
         val newInfo =
             try {
@@ -99,7 +117,7 @@ class ChannelMetadataEvent(
                 ChannelDataNorm()
             }
 
-        cache = newInfo
+        channelInfoCache = newInfo
         return newInfo
     }
 

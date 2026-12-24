@@ -175,10 +175,27 @@ class PictureEvent(
     /** Addressable events quoted with `q` tags (NIP-18), in tag order. */
     fun quotedAddresses(): List<QAddressableTag> = tags.mapNotNull(QAddressableTag::parse)
 
+    // Derived from the `imeta` tags on first read and kept: an event never changes, so a race
+    // only parses twice and publishes equal values.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    var iMetas: List<PictureMeta>? = null
+    private var imetaTagsCache: List<PictureMeta>? = null
+
+    /**
+     * The `imeta` entries, as [imetaTags] returns them: a shim over its cache, kept for 2.x.
+     * Reading it parses the tags like [imetaTags] does; setting it replaces what [imetaTags]
+     * returns, as it always has, which an event that is immutable should not allow.
+     */
+    @Deprecated(
+        "Use imetaTags() instead. Removed in 3.0.0.",
+        ReplaceWith("imetaTags()"),
+    )
+    var iMetas: List<PictureMeta>?
+        get() = imetaTags()
+        set(value) {
+            imetaTagsCache = value
+        }
 
     fun title() = tags.firstNotNullOfOrNull(TitleTag::parse)
 
@@ -192,7 +209,7 @@ class PictureEvent(
 
     fun location() = tags.mapNotNull(LocationTag::parse)
 
-    fun imetaTags() = iMetas ?: imetas().map { PictureMeta.parse(it) }.also { iMetas = it }
+    fun imetaTags(): List<PictureMeta> = imetaTagsCache ?: imetas().map { PictureMeta.parse(it) }.also { imetaTagsCache = it }
 
     /** Each image's `alt` text, in imeta order. */
     fun imageDescriptions(): List<String> = imetaTags().mapNotNull { meta -> meta.alt?.takeIf { it.isNotBlank() } }

@@ -88,10 +88,27 @@ abstract class RegularVideoEvent(
 
     override fun linkedAddressIds() = tags.videoLinkedAddressIds()
 
+    // Derived from the `imeta` tags on first read and kept: an event never changes, so a race
+    // only parses twice and publishes equal values.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    var iMetas: List<VideoMeta>? = null
+    private var imetaTagsCache: List<VideoMeta>? = null
+
+    /**
+     * The `imeta` entries, as [imetaTags] returns them: a shim over its cache, kept for 2.x.
+     * Reading it parses the tags like [imetaTags] does; setting it replaces what [imetaTags]
+     * returns, as it always has, which an event that is immutable should not allow.
+     */
+    @Deprecated(
+        "Use imetaTags() instead. Removed in 3.0.0.",
+        ReplaceWith("imetaTags()"),
+    )
+    var iMetas: List<VideoMeta>?
+        get() = imetaTags()
+        set(value) {
+            imetaTagsCache = value
+        }
 
     override fun title() = tags.firstNotNullOfOrNull(TitleTag::parse)
 
@@ -119,5 +136,5 @@ abstract class RegularVideoEvent(
 
     override fun hash() = tags.firstNotNullOfOrNull(HashSha256Tag::parse)
 
-    override fun imetaTags() = iMetas ?: imetas().map { VideoMeta.parse(it) }.also { iMetas = it }
+    override fun imetaTags(): List<VideoMeta> = imetaTagsCache ?: imetas().map { VideoMeta.parse(it) }.also { imetaTagsCache = it }
 }
