@@ -42,6 +42,7 @@ private val everyKindModuleLoaded =
         ConcordKindModule::class,
         BuzzKindModule::class,
         ContextVmKindModule::class,
+        SignerKindModule::class,
         CommunityKindModule::class,
         ExperimentalKindModule::class,
     )

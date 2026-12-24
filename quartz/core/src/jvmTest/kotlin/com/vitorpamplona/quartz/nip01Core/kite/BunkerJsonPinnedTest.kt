@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.nip01Core.kite
 
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
-import com.vitorpamplona.quartz.nip01Core.kotlinSerialization.KotlinSerializationMapper
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerMessage
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerRequest
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse
@@ -30,11 +29,12 @@ import kotlin.test.assertEquals
 import kotlin.test.fail
 
 /**
- * NIP-46 messages as [OptimizedJsonMapper] reads and writes them (Kite), checked against the
- * kotlinx serializers in [KotlinSerializationMapper], which must agree. The pins were recorded
- * while every outcome was also compared with the Jackson (de)serializers Quartz used before. The
- * only intended difference: a JSON `null` in `id`, `method`, `result` or `error` reads as
- * absent, where Jackson read the text "null".
+ * NIP-46 messages as [OptimizedJsonMapper] reads and writes them (Kite), in `quartz-core` alone.
+ * The pins were recorded while every outcome was also compared with the Jackson (de)serializers
+ * Quartz used before. The only intended difference: a JSON `null` in `id`, `method`, `result` or
+ * `error` reads as absent, where Jackson read the text "null". The kotlinx serializers, which
+ * `quartz-signer` registers, are checked against these reads and writes in its
+ * `BunkerKotlinSerializationTest`.
  */
 class BunkerJsonPinnedTest {
     private fun describe(m: BunkerMessage): String =
@@ -98,7 +98,7 @@ class BunkerJsonPinnedTest {
     private val broken =
         listOf("", "{", "[]", "\"x\"", """{"id":"1","method":"ping",}""", """{"id":"1","method":"ping"""", """{"method":"ping"}""", """{"result":"ack"}""")
 
-    /** Pins the message read of [input], and checks the [typed] read and kotlinx build the same. */
+    /** Pins the message read of [input], and checks the [typed] read builds the same. */
     private fun compare(
         input: String,
         typed: (String) -> BunkerMessage,
@@ -106,13 +106,11 @@ class BunkerJsonPinnedTest {
         val r = run { describe(OptimizedJsonMapper.fromJsonTo<BunkerMessage>(input)) }
         readPin.add(r.getOrNull())
         assertEquals(r.getOrNull(), run { describe(typed(input)) }.getOrNull(), input)
-        assertEquals(r.getOrNull(), run { describe(KotlinSerializationMapper.fromJsonTo<BunkerMessage>(input)) }.getOrNull(), "kotlinx: $input")
     }
 
-    /** Fails unless both Kite and kotlinx reject [input]. */
+    /** Fails unless Kite rejects [input]. */
     private fun assertRejected(input: String) {
         if (run { OptimizedJsonMapper.fromJsonTo<BunkerMessage>(input) }.isSuccess) fail("accepted $input")
-        if (run { KotlinSerializationMapper.fromJsonTo<BunkerMessage>(input) }.isSuccess) fail("kotlinx accepted $input")
     }
 
     private val readPin = Pin("bunker reads")
@@ -164,7 +162,6 @@ class BunkerJsonPinnedTest {
         for (v in values) {
             pin.add(OptimizedJsonMapper.toJson(v))
             assertEquals(KiteWriter.toJsonOrNull(v), OptimizedJsonMapper.toJson(v), describe(v))
-            assertEquals(KotlinSerializationMapper.toJson(v), OptimizedJsonMapper.toJson(v), "kotlinx: " + describe(v))
         }
         pin.check(PIN_WRITES)
     }

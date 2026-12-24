@@ -18,26 +18,15 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-package com.vitorpamplona.quartz.nip46RemoteSigner.signer
+package com.vitorpamplona.quartz.kinds
 
-import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse
+import kotlin.js.EagerInitialization
 
-class ConnectResponse {
-    companion object {
-        fun parse(response: BunkerResponse): SignerResult.RequestAddressed<ConnectResult> {
-            if (response.error != null) {
-                return if (response.error.contains("already connected", ignoreCase = true)) {
-                    SignerResult.RequestAddressed.Successful(ConnectResult.AlreadyConnected)
-                } else {
-                    SignerResult.RequestAddressed.Rejected(response.error)
-                }
-            }
-
-            if (response.result != null) {
-                return SignerResult.RequestAddressed.Successful(ConnectResult.Ack)
-            }
-
-            return SignerResult.RequestAddressed.ReceivedButCouldNotPerform()
-        }
-    }
-}
+/**
+ * Installs [SignerKindModule] when the program starts. There is no ServiceLoader here, and a
+ * top-level property is otherwise initialized only when its file is first used.
+ */
+@OptIn(ExperimentalStdlibApi::class)
+@Suppress("DEPRECATION")
+@EagerInitialization
+private val signerKindModuleInstalled: Unit = KindRegistry.install(SignerKindModule())

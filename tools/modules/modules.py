@@ -64,8 +64,11 @@ RULES += [
   ('marmot/','nips'), ('concord/','concord'), ('buzz/','buzz'), ('contextvm/','contextvm'), ('openagents/','nips'),
   ('experimental/graperank/','trust'),
   # engine files inside event packages
-  # signing: NIP-46's bunker and remote signer (its messages stay in core), NIP-55, NIP-5F, keys
-  ('nip46RemoteSigner/signer/NostrSignerRemote','signer'), ('nip46RemoteSigner/signer/RemoteSignerManager','signer'),
+  # signing: NIP-46's bunker, remote signer, its results and the messages' kotlinx codecs (the
+  # messages, kind 24133, the URIs and Kite's reader and writer stay in core: KiteWriter's public
+  # toJson names BunkerRequest and BunkerResponse, NostrConnectEvent's members name BunkerMessage,
+  # and nips' NIP-05 reads NostrConnectURI), NIP-55, NIP-5F, keys
+  ('nip46RemoteSigner/signer/','signer'), ('nip46RemoteSigner/kotlinSerialization/','signer'),
   ('nip46RemoteSigner/server/','signer'), ('nip55AndroidSigner/','signer'), ('nip5fSocketSigner/','signer'),
   ('nip49PrivKeyEnc/','signer'), ('nip06KeyDerivation/','signer'),
   # paying: NWC's client, service and URI (its kinds and RPC codecs stay in the catalogue)
@@ -111,6 +114,7 @@ RULES += [
   ('kinds/NipsKindModule.kt','nips'), ('kinds/CashuKindModule.kt','nips'), ('kinds/CommunityKindModule.kt','nips'),
   ('kinds/BuzzKindModule.kt','buzz'), ('kinds/ConcordKindModule.kt','concord'), ('kinds/MarmotKindModule.kt','nips'),
   ('kinds/ContextVmKindModule.kt','contextvm'), ('kinds/OpenAgentsKindModule.kt','nips'), ('kinds/ExperimentalKindModule.kt','nips'),
+  ('kinds/SignerKindModule','signer'),  # NIP-46's codecs; it has no kinds
   ('kinds/NipsKindModuleHook','nips'), ('kinds/CashuKindModuleHook','nips'), ('kinds/CommunityKindModuleHook','nips'),
   ('kinds/BuzzKindModuleHook','buzz'), ('kinds/ConcordKindModuleHook','concord'), ('kinds/MarmotKindModuleHook','nips'),
   ('kinds/ContextVmKindModuleHook','contextvm'), ('kinds/OpenAgentsKindModuleHook','nips'), ('kinds/ExperimentalKindModuleHook','nips'),

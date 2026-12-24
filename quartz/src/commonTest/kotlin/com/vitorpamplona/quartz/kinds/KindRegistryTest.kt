@@ -31,6 +31,9 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
+import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerMessage
+import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerRequest
+import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse
 import com.vitorpamplona.quartz.nip47WalletConnect.rpc.GetBalanceMethod
 import com.vitorpamplona.quartz.nip47WalletConnect.rpc.Notification
 import com.vitorpamplona.quartz.nip47WalletConnect.rpc.Request
@@ -63,6 +66,7 @@ class KindRegistryTest {
                 "MarmotKindModule",
                 "ContextVmKindModule",
                 "OpenAgentsKindModule",
+                "SignerKindModule",
                 "ExperimentalKindModule",
             )
         assertEquals(expected, installed)
@@ -73,6 +77,9 @@ class KindRegistryTest {
     fun everyModuleMessageHasACodec() {
         val types =
             listOf(
+                BunkerMessage::class,
+                BunkerRequest::class,
+                BunkerResponse::class,
                 Request::class,
                 Response::class,
                 Notification::class,

@@ -28,12 +28,6 @@ import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
-import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerMessage
-import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerRequest
-import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse
-import com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization.BunkerMessageKSerializer
-import com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization.BunkerRequestKSerializer
-import com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization.BunkerResponseKSerializer
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.Rumor
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.kotlinSerialization.RumorKSerializer
 import kotlinx.serialization.json.Json
@@ -93,18 +87,6 @@ class KotlinSerializationMapper {
                     json.encodeToString(CommandKSerializer, value)
                 }
 
-                is BunkerRequest -> {
-                    json.encodeToString(BunkerRequestKSerializer, value)
-                }
-
-                is BunkerResponse -> {
-                    json.encodeToString(BunkerResponseKSerializer, value)
-                }
-
-                is BunkerMessage -> {
-                    json.encodeToString(BunkerMessageKSerializer, value)
-                }
-
                 else -> {
                     val codec = KindRegistry.jsonCodecOf(value) ?: throw IllegalArgumentException("Unsupported type: ${value::class}")
                     codec.encode(json, value)
@@ -120,9 +102,6 @@ class KotlinSerializationMapper {
                     EventTemplate::class -> fromJsonToEventTemplate(jsonStr)
                     Message::class -> fromJsonToMessage(jsonStr)
                     Command::class -> fromJsonToCommand(jsonStr)
-                    BunkerRequest::class -> json.decodeFromString(BunkerRequestKSerializer, jsonStr)
-                    BunkerResponse::class -> json.decodeFromString(BunkerResponseKSerializer, jsonStr)
-                    BunkerMessage::class -> json.decodeFromString(BunkerMessageKSerializer, jsonStr)
                     else -> fromJsonToRegistered(T::class, jsonStr)
                 }
             @Suppress("UNCHECKED_CAST")
@@ -131,8 +110,8 @@ class KotlinSerializationMapper {
 
         /**
          * Decodes [jsonStr] with the codec an installed module registered for [type]
-         * ([com.vitorpamplona.quartz.kinds.KindModule.jsonCodecs]): NIP-47's and CLINK's messages
-         * and any app's own. Throws [IllegalArgumentException] when no module has one.
+         * ([com.vitorpamplona.quartz.kinds.KindModule.jsonCodecs]): NIP-46's messages (`quartz-signer`),
+         * NIP-47's and CLINK's (`quartz-nips`) and any app's own. Throws [IllegalArgumentException] when no module has one.
          */
         fun fromJsonToRegistered(
             type: KClass<*>,

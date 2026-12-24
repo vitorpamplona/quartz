@@ -20,6 +20,8 @@
  */
 package com.vitorpamplona.quartz.nip46RemoteSigner.kotlinSerialization
 
+import com.vitorpamplona.quartz.kinds.KindRegistry
+import com.vitorpamplona.quartz.kinds.SignerKindModule
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.kotlinSerialization.KotlinSerializationMapper
@@ -34,8 +36,11 @@ import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponseAck
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponseError
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponsePublicKey
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
@@ -120,6 +125,15 @@ class BunkerKotlinSerializationTest {
             """{"id":"4","method":null}""",
         )
 
+    /** `quartz-signer` installs its codecs itself; the mappers in `quartz-core` no longer name them. */
+    @Test
+    fun theSignerModuleRegistersEachCodec() {
+        assertTrue(KindRegistry.modules.any { it is SignerKindModule }, "SignerKindModule is not installed")
+        assertSame(BunkerMessageKSerializer, KindRegistry.jsonCodec(BunkerMessage::class)?.serializer)
+        assertSame(BunkerRequestKSerializer, KindRegistry.jsonCodec(BunkerRequest::class)?.serializer)
+        assertSame(BunkerResponseKSerializer, KindRegistry.jsonCodec(BunkerResponse::class)?.serializer)
+    }
+
     @Test
     fun readsAgreeWithKite() {
         for (s in requests) {
@@ -187,6 +201,21 @@ class BunkerKotlinSerializationTest {
                 is BunkerResponse -> assertEquals(describe(OptimizedJsonMapper.fromJsonTo<BunkerResponse>(json)), describe(KotlinSerializationMapper.fromJsonTo<BunkerResponse>(json)), json)
             }
         }
+    }
+
+    /** Moved from `KotlinSerializationMapperTest`, which `quartz-nips` runs without these codecs. */
+    @Test
+    fun aRequestCrossesBetweenTheMappers() {
+        val req = BunkerRequest("id1", "sign_event", arrayOf("{\"created_at\":1234,\"kind\":1,\"tags\":[],\"content\":\"This is an unsigned event.\"}"))
+        val fromKite = KotlinSerializationMapper.fromJsonTo<BunkerRequest>(OptimizedJsonMapper.toJson(req))
+        assertEquals(req.id, fromKite.id)
+        assertEquals(req.method, fromKite.method)
+        assertContentEquals(req.params, fromKite.params)
+
+        val fromKotlinx = OptimizedJsonMapper.fromJsonTo<BunkerRequest>(KotlinSerializationMapper.toJson(req))
+        assertEquals(req.id, fromKotlinx.id)
+        assertEquals(req.method, fromKotlinx.method)
+        assertContentEquals(req.params, fromKotlinx.params)
     }
 
     private class OtherBunkerMessage : BunkerMessage()
