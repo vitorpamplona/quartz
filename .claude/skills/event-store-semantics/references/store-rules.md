@@ -86,12 +86,12 @@ it deletes **nothing** and returns 0, so a stray empty filter can't wipe the sto
 on `QueryBuilder.delete`). In a multi-filter REQ, COUNT or negentropy snapshot the empty filter
 still matches everything, so the union does too (F07); only a multi-filter delete drops it.
 
-**STORE-F11 — empty lists (`kinds = emptyList()` etc.) are a client error with inconsistent
-handling; don't rely on either outcome.** On the single-filter simple path an empty list
-renders as `1 = 0` → matches nothing. But `Filter.isEmpty()` treats empty lists the same as
-`null`, so on the multi-filter union path such a filter contributes no subquery — and a list of
-*only* empty-list filters degrades to the match-everything query. Known quirk; treat
-empty-list filters as invalid input rather than replicating this shape.
+**STORE-F11 — an empty list matches nothing.** NIP-01: a filter with an empty `ids`, `authors`,
+`kinds` or `#x` list MUST NOT match any event, and an empty list is not an absent attribute
+(`Filter.matchesNothing()`; `Filter.isEmpty()` is true for `{}` only). Alone it returns zero rows,
+in a union it adds none, and a list of only such filters is empty, not everything; the same holds
+for count, delete and negentropy snapshots. `tagsAll` (`&x`) is the exception: zero values are zero
+conditions. The client never sends such a filter (`NostrClient` drops it and answers its EOSE).
 
 **STORE-F12 — `limit` edge cases.** `limit = 0` compiles to `LIMIT 0` → zero rows.
 `limit = null` means unbounded. A negative limit is clamped to `LIMIT 0` → zero rows on every
@@ -337,6 +337,9 @@ use): fall back to an operator default, or no gate.
 
 Add one line per behavior change, newest first: `YYYY-MM-DD <short sha> <rule id> — what changed`.
 
+- 2026-12-24 (pending) STORE-F11 — an empty list (`kinds`, `authors`, `ids`, `#x`) matches nothing on
+  every path, as NIP-01 now says. Before, a multi-filter REQ, a count and a snapshot dropped the
+  filter, and one with only empty lists read as `{}` and returned the whole store.
 - 2026-11-25 (pending) STORE-N02 — `LiveEventStore`'s snapshot cache no longer drops a `search`
   filter's snapshot on every write when the store says its search is local
   (`searchIsFilterLocal`: it only narrows the other fields' set by each event's own facts, or by

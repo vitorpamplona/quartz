@@ -37,6 +37,9 @@ fun List<RelayBasedFilter>.groupByRelay(): Map<NormalizedRelayUrl, List<Filter>>
     for (relayBasedFilter in this) {
         if (relayBasedFilter.filter.isEmpty()) {
             Log.e("FilterError") { "Ignoring empty filter for ${relayBasedFilter.relay}" }
+        } else if (relayBasedFilter.filter.matchesNothing()) {
+            // NIP-01: clients should not send empty lists.
+            Log.w("FilterError") { "Ignoring a filter that can't match anything for ${relayBasedFilter.relay}: ${relayBasedFilter.filter.toJson()}" }
         } else {
             result.getOrPut(relayBasedFilter.relay) { mutableListOf() }.add(relayBasedFilter.filter)
         }
