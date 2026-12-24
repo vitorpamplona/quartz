@@ -26,7 +26,7 @@ for m in list(DEPS) + [FIXTURES]:
         text = f.read()
     gradle[m], gradle_test[m] = set(), set()
     heads = [(h.start(), h.group(1) or h.group(2)) for h in header.finditer(text)]
-    for dep in re.finditer(r'project\(":quartz:([a-z]+)"\)', text):
+    for dep in re.finditer(r'project\(":quartz:([a-z-]+)"\)', text):
         ss = next((name for at, name in reversed(heads) if at < dep.start()), 'commonMain')
         (gradle_test if ss.endswith('Test') else gradle)[m].add(dep.group(1))
 def gradle_closure(m, seen=None):

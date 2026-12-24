@@ -77,9 +77,28 @@ spec's own example, whether the connection authenticated as no one or as someone
 then AUTH as the author. The NIP-FE HTTP transport goes through the same session, so it is
 covered too.
 
-Not done: NIP-70's SHOULD that a relay reject a repost embedding a protected event (the repost
-kinds are `nips`', which the server doesn't depend on), and `NostrServer.ingest()`, the trusted
-path for mirrors and imports, whose callers own their screening.
+NIP-70 also says "Reposts of protected events MUST NOT embed the reposted event. If a repost of
+a protected event embeds the event anyway, relays SHOULD summarily reject it." The reposts are
+NIP-18's kinds 6 and 16, whose content is the reposted event's JSON or empty. Their classes are
+`nips`', which the relay doesn't depend on, so `ProtectedReposts` knows them by number (a relay
+test pins the numbers to `RepostEvent.KIND` and `GenericRepostEvent.KIND`) and reads the content
+with core's lenient rumor parser: a copy with its id or signature stripped still counts, and
+content that is empty or not a JSON object embeds nothing. `RelaySession` rejects one, after the
+author check and before the policy stack, with `OK false` and `invalid: a repost must not embed a
+protected event`, whoever publishes it, the author included: "summarily", and authenticating
+can't make it valid, so not `auth-required:`. It is on with no switch, like the MUST beside it:
+the spec forbids the embedding to clients, so no well-behaved one is refused, and the kind
+registry wasn't asked because what it knows depends on the modules a relay installed. The client
+side of the same rule: `RepostEvent.build` and `GenericRepostEvent.build` leave a protected
+event's JSON out of the content, keeping the `e`, `p` and `k` tags that point at it.
+
+Not done: `NostrServer.ingest()`, the trusted path for mirrors and imports, checks neither rule;
+its callers own their screening.
+
+Left out on purpose (decided 2026-12-24): NIP-72's post approvals (kind 4550) also carry the
+approved event's JSON, which `CommunityPostApprovalEvent.build` always embeds, but NIP-70 names
+only reposts, so neither the relay nor the builder treats approvals differently. Revisit if
+NIP-70 grows to cover them.
 
 ## Steps
 
