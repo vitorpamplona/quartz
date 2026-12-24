@@ -1,0 +1,43 @@
+# The Quartz packages samples/r8-lean may keep after R8 (check.py groups classes by package;
+# experimental/, buzz/, marmot/, openagents/, contextvm/, concord/ and nip01Core/ by their
+# sub-package). A package missing here that survives fails the CI job: either something in
+# Quartz started reaching it without the app installing its kinds, or the sample now uses it.
+#
+# Measured 2026-12-24 (quartz/plans/2026-12-24-lean-install.md).
+
+# What the sample reads, signs and verifies.
+nip01Core
+nip01Core/core
+nip01Core/crypto
+nip01Core/kite
+nip01Core/metadata
+nip01Core/signers
+nip18Reposts
+nip22Comments
+nip25Reactions
+nip57Zaps
+nip68Picture
+nip92IMeta
+nip94FileMetadata
+kinds
+lightning
+utils
+
+# The machinery kinds (kinds/MachineryKinds.kt): the sample keeps the default of
+# installsMachineryKinds().
+nip09Deletions
+nip42RelayAuth
+nip46RemoteSigner
+nip59Giftwrap
+nip61Nutzaps
+nip62RequestToVanish
+nipB1Bolt12Zaps
+nipBCOnchainZaps
+
+# The plan's step 2 leftovers: kotlinx.serialization for kind 0's content, NIP-19 for
+# contactMetaData's log line, NIP-04 and NIP-44 for NostrSignerSync's private-zap branch. Remove
+# each once its fix lands and the sample stops keeping it.
+nip01Core/kotlinSerialization
+nip19Bech32
+nip04Dm
+nip44Encryption

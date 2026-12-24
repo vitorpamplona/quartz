@@ -54,3 +54,9 @@ providers.gradleProperty("schnorr256k1KotlinDir").orNull?.takeUnless { isInclude
         }
     }
 }
+
+// The lean-install check (samples/r8-lean, never published): an Android app shrunk with R8 that
+// tools/r8-lean/check.py measures. Not part of an including build (Amethyst's -PquartzDir).
+if (!isIncludedBuild) {
+    include(":samples:r8-lean")
+}
