@@ -26,6 +26,12 @@ public final class com/vitorpamplona/quartz/nip34Git/git/GitByteSource$DefaultIm
 	public static fun available (Lcom/vitorpamplona/quartz/nip34Git/git/GitByteSource;)I
 }
 
+public final class com/vitorpamplona/quartz/nip34Git/git/GitByteSourceJvmKt {
+	public static final fun asGitByteSource (Ljava/io/InputStream;)Lcom/vitorpamplona/quartz/nip34Git/git/GitByteSource;
+	public static final fun asInputStream (Lcom/vitorpamplona/quartz/nip34Git/git/GitByteSource;Lkotlin/jvm/functions/Function0;)Ljava/io/InputStream;
+	public static synthetic fun asInputStream$default (Lcom/vitorpamplona/quartz/nip34Git/git/GitByteSource;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Ljava/io/InputStream;
+}
+
 public final class com/vitorpamplona/quartz/nip34Git/git/GitCapabilities {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/util/Set;)V
 	public final fun getAgent ()Ljava/lang/String;

@@ -22,11 +22,18 @@ package com.vitorpamplona.quartz.nip34Git.git
 
 import java.io.InputStream
 
-/** The JVM form of [GitUploadPack], whose streamed pack is an [InputStream]. */
-@Deprecated("Use GitUploadPack instead. Removed in 3.0.0.", ReplaceWith("GitUploadPack"))
+/**
+ * The JVM form of [GitUploadPack], whose streamed pack is an [InputStream].
+ *
+ * No `ReplaceWith` here: [packStream] is [GitUploadPack.packSource] over a [GitByteSource], so each
+ * member carries its own.
+ */
+@Deprecated("Use GitUploadPack instead; each member names its replacement. Removed in 3.0.0.")
 object GitUploadPackV2 {
+    @Deprecated("Use GitUploadPack.lsRefsRequest instead. Removed in 3.0.0.", ReplaceWith("GitUploadPack.lsRefsRequest(objectFormat)", "com.vitorpamplona.quartz.nip34Git.git.GitUploadPack"))
     fun lsRefsRequest(objectFormat: String): ByteArray = GitUploadPack.lsRefsRequest(objectFormat)
 
+    @Deprecated("Use GitUploadPack.fetchRequest instead. Removed in 3.0.0.", ReplaceWith("GitUploadPack.fetchRequest(objectFormat, wants, deepen, filter)", "com.vitorpamplona.quartz.nip34Git.git.GitUploadPack"))
     fun fetchRequest(
         objectFormat: String,
         wants: List<String>,
@@ -38,6 +45,7 @@ object GitUploadPackV2 {
      * A `fetch` that also says what the client [haves], so the server sends only the objects
      * reachable from [wants] and not from them: a branch's own commits on top of a known base.
      */
+    @Deprecated("Use GitUploadPack.fetchRequest instead. Removed in 3.0.0.", ReplaceWith("GitUploadPack.fetchRequest(objectFormat, wants, haves, deepen, filter)", "com.vitorpamplona.quartz.nip34Git.git.GitUploadPack"))
     fun fetchRequest(
         objectFormat: String,
         wants: List<String>,
@@ -46,11 +54,14 @@ object GitUploadPackV2 {
         filter: String?,
     ): ByteArray = GitUploadPack.fetchRequest(objectFormat, wants, haves, deepen, filter)
 
+    @Deprecated("Use GitUploadPack.parseCapabilities instead. Removed in 3.0.0.", ReplaceWith("GitUploadPack.parseCapabilities(lines)", "com.vitorpamplona.quartz.nip34Git.git.GitUploadPack"))
     fun parseCapabilities(lines: List<PktLine>): GitCapabilities = GitUploadPack.parseCapabilities(lines)
 
+    @Deprecated("Use GitUploadPack.parseRefs instead. Removed in 3.0.0.", ReplaceWith("GitUploadPack.parseRefs(lines)", "com.vitorpamplona.quartz.nip34Git.git.GitUploadPack"))
     fun parseRefs(lines: List<PktLine>): List<GitRef> = GitUploadPack.parseRefs(lines)
 
     /** Demuxes the sideband-64k `packfile` section of a fetch response into raw pack bytes. */
+    @Deprecated("Use GitUploadPack.extractPack instead. Removed in 3.0.0.", ReplaceWith("GitUploadPack.extractPack(lines)", "com.vitorpamplona.quartz.nip34Git.git.GitUploadPack"))
     fun extractPack(lines: List<PktLine>): ByteArray = GitUploadPack.extractPack(lines)
 
     /**
@@ -60,5 +71,6 @@ object GitUploadPackV2 {
      * fatal message on channel 3, is a [GitHttpException] when it is read. Closing it closes
      * [response].
      */
+    @Deprecated("Use GitUploadPack.packSource instead. Removed in 3.0.0.", ReplaceWith("GitUploadPack.packSource(response.asGitByteSource()).asInputStream { response.close() }", "com.vitorpamplona.quartz.nip34Git.git.GitUploadPack", "com.vitorpamplona.quartz.nip34Git.git.asGitByteSource", "com.vitorpamplona.quartz.nip34Git.git.asInputStream"))
     fun packStream(response: InputStream): InputStream = GitUploadPack.packSource(response.asGitByteSource()).asInputStream { response.close() }
 }
