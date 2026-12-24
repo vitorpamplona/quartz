@@ -23,6 +23,7 @@ package com.vitorpamplona.quartz.nip46RemoteSigner
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.JsonMapper
 import kotlinx.serialization.Serializable
+import kotlin.collections.getOrNull
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -104,4 +105,12 @@ class BunkerRequestConnect(
     }
 }
 
+/**
+ * A copy of the standard library's [kotlin.collections.getOrNull]: the element at [index], or null
+ * when [index] is out of range, on every target (Kotlin/JS included).
+ */
+@Deprecated(
+    "Use the standard library's getOrNull instead, which behaves the same. Removed in 3.0.0.",
+    ReplaceWith("this.getOrNull(index)", "kotlin.collections.getOrNull"),
+)
 public fun <T> Array<T>.getOrNull(index: Int): T? = if (index in 0..<size) get(index) else null
