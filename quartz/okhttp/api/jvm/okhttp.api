@@ -42,24 +42,3 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/OkHttpNip05Fetch
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/OkHttpNip05Fetcher$Companion {
 }
 
-public final class com/vitorpamplona/quartz/nipBCOnchainZaps/chain/EsploraBackend : com/vitorpamplona/quartz/nipBCOnchainZaps/chain/OnchainBackend {
-	public fun <init> (Lkotlin/jvm/functions/Function0;Lokhttp3/OkHttpClient;)V
-	public fun broadcast (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun feeEstimates (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getTx (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getTxsForAddress (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getUtxosForAddress (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun tipHeight (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class com/vitorpamplona/quartz/nipBCOnchainZaps/chain/OkHttpEsploraTransport : com/vitorpamplona/quartz/nipBCOnchainZaps/chain/EsploraHttpTransport {
-	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/chain/OkHttpEsploraTransport$Companion;
-	public fun <init> (Lkotlin/jvm/functions/Function1;)V
-	public fun get (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getJson (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun postText (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class com/vitorpamplona/quartz/nipBCOnchainZaps/chain/OkHttpEsploraTransport$Companion {
-}
-

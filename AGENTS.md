@@ -47,13 +47,15 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     NIP-86 management), `signer`
     (NIP-46's bunker, remote signer, its results and the messages' kotlinx codecs; NIP-55 in
     `androidMain`, the only `androidx` dependency; NIP-5F, NIP-49, NIP-06),
-    `wallet` (NIP-47's client, service and URI; the Cashu mint client), `monitor` (NIP-66's
+    `wallet` (NIP-47's client, service and URI; the Cashu mint client; NIP-BC's engines:
+    addresses and BIP-21 URIs, the zap builder and `SilentPaymentBuilder`, the Esplora client and
+    its OkHttp transport, the zap verifier), `monitor` (NIP-66's
     prober and reachability), `trust` (NIP-85's trust network, GrapeRank), `git` (NIP-34's git
     engine), `namecoin` (NIP-05 over Namecoin: `NamecoinNip05Resolver`, the
     `Nip05NameResolver` that `Nip05Client` takes, the ElectrumX protocol, backends and
     transports and Namecoin Core's, the only main code with cinterops; the resolver itself,
     `NamecoinNameResolver`, moves from `nips` at 3.0.0), `okhttp` (the OkHttp transports of
-    `nips`' interfaces: NIP-05's fetcher, NIP-03's calendar and explorer, NIP-BC's Esplora),
+    `nips`' interfaces: NIP-05's fetcher, NIP-03's calendar and explorer),
     and the protocols `concord`, `buzz`, `contextvm`.
     A new engine goes in the module of its job, or a new one named for it, never in `nips`:
     `quartz/plans/2026-12-13-modules-by-use-case.md`,

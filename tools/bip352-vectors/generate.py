@@ -18,7 +18,7 @@ from pathlib import Path
 
 from embit import ec
 
-HEADER = (Path(__file__).resolve().parents[2] / "quartz/nips/src/commonTest/kotlin/com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressTest.kt").read_text().split("package ")[0]
+HEADER = (Path(__file__).resolve().parents[2] / "quartz/wallet/src/commonTest/kotlin/com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressTest.kt").read_text().split("package ")[0]
 
 
 def kt(s):

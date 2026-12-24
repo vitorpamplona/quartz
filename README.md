@@ -31,12 +31,12 @@ job instead, at the same version; each brings what it needs with it:
 | write your own event store | `quartz-store` | the `IEventStore` contract both stores implement, its conformance suite and NIP-77 sync |
 | run a relay | `quartz-relay` | the relay engine, NIP-43 membership and NIP-86 management |
 | sign, or be a signer | `quartz-signer` | NIP-46 bunkers and remote signers, NIP-55 Android signers such as Amber, NIP-5F socket signers, NIP-49 encrypted keys, NIP-06 seed words |
-| pay and get paid | `quartz-wallet` | NIP-47 Nostr Wallet Connect (client and wallet service) and a Cashu mint client for NIP-60 wallets |
+| pay and get paid | `quartz-wallet` | NIP-47 Nostr Wallet Connect (client and wallet service), a Cashu mint client for NIP-60 wallets, and NIP-BC's on-chain zaps: Bitcoin addresses and BIP-21 URIs, the zap builder (silent payments too), an Esplora client and the zap verifier |
 | know which relays answer | `quartz-monitor` | NIP-66 probing, reachability and host strikes |
 | rank people by trust | `quartz-trust` | NIP-85 trust networks and GrapeRank |
 | use git over Nostr | `quartz-git` | NIP-34's git engine: fetch, push, merge |
 | speak Concord, Buzz or ContextVM | `quartz-concord`, `quartz-buzz`, `quartz-contextvm` | one protocol each |
-| use OkHttp, or resolve `.bit` names | `quartz-okhttp`, `quartz-namecoin` | OkHttp transports for NIP-05, NIP-03 and NIP-BC's Esplora; ElectrumX and Namecoin Core for NIP-05 |
+| use OkHttp, or resolve `.bit` names | `quartz-okhttp`, `quartz-namecoin` | OkHttp transports for NIP-05 and NIP-03; ElectrumX and Namecoin Core for NIP-05 |
 
 Two modules sit under all of them: `quartz-core` (events, tags, keys, signers and NIP-46's
 messages, NIP-19, NIP-44, filters, relay messages, profiles and relay lists) and `quartz-nips`, the catalogue: the kinds of

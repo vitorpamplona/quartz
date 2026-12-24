@@ -183,7 +183,7 @@ jobs:
         if: always() && steps.regtest.conclusion != 'skipped'
         with:
           check_name: Regtest Report
-          report_paths: 'quartz/nips/build/test-results/jvmTest/TEST-*BitcoindRegtestTest.xml'
+          report_paths: 'quartz/wallet/build/test-results/jvmTest/TEST-*BitcoindRegtestTest.xml'
           annotate_only: true
           detailed_summary: true
           fail_on_failure: true

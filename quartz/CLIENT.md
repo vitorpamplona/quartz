@@ -40,9 +40,9 @@ dependencies {
 `quartz-client` (the relay client, with `quartz-core` and `quartz-store`, the store contract; add
 `quartz-store-sqlite` for a local store) and `quartz-nips` (the
 catalogue of kinds). Each job has its own module above those: `quartz-signer` (NIP-46 remote
-signers and NIP-55 Android signers), `quartz-wallet` (NIP-47 wallet connect, Cashu), `quartz-relay`,
+signers and NIP-55 Android signers), `quartz-wallet` (NIP-47 wallet connect, Cashu, NIP-BC's on-chain zaps), `quartz-relay`,
 `quartz-monitor` (NIP-66), `quartz-trust` (NIP-85), `quartz-git` (NIP-34), and the transports
-`quartz-okhttp` (NIP-05 lookups, NIP-03 timestamps, NIP-BC's Esplora) and `quartz-namecoin` (`.bit`
+`quartz-okhttp` (NIP-05 lookups, NIP-03 timestamps) and `quartz-namecoin` (`.bit`
 names). A kind whose module is missing parses as a plain `Event`. The README's Install section
 lists every module by what it is for.
 

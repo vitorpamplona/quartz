@@ -75,6 +75,11 @@ RULES += [
   ('nip47WalletConnect/Nip47Client.kt','wallet'), ('nip47WalletConnect/Nip47Server.kt','wallet'),
   ('nip47WalletConnect/Nip47WalletConnect.kt','wallet'), ('nip47WalletConnect/Nip47DeepLink.kt','wallet'),
   ('nip47WalletConnect/cache/','wallet'),
+  # NIP-BC's engines: addresses and BIP-21 URIs, the zap builder and its silent-payment variant,
+  # the Esplora client and its OkHttp transport, the zap verifier. OnchainZapEvent and its tags
+  # are the catalogue's; the PSBT, Taproot and BIP-352 code NostrSigner's members name is core's.
+  ('nipBCOnchainZaps/address/','wallet'), ('nipBCOnchainZaps/builder/','wallet'), ('nipBCOnchainZaps/chain/','wallet'),
+  ('nipBCOnchainZaps/verify/','wallet'), ('nipBCOnchainZaps/silentpayments/SilentPaymentBuilder.kt','wallet'),
   ('nip66RelayMonitor/reachability/','monitor'),
   ('nip77Negentropy/NegentropyManager.kt','client'), ('nip77Negentropy/LiveNegentropyIndex.kt','store'),
   ('nip77Negentropy/NegentropyServerSession.kt','store'), ('nip77Negentropy/NegentropySync.kt','store'),
@@ -90,7 +95,6 @@ RULES += [
   ('nip05DnsIdentifiers/namecoin/CompositeNamecoinBackend.kt','namecoin'), ('nip05DnsIdentifiers/namecoin/NamecoinBackend.kt','namecoin'),
   ('nip05DnsIdentifiers/namecoin/NamecoinLookupCache.kt','namecoin'),
   ('nip03Timestamp/okhttp/','okhttp'), ('nip05DnsIdentifiers/OkHttpNip05Fetcher.kt','okhttp'),
-  ('nipBCOnchainZaps/chain/EsploraBackend.kt','okhttp'), ('nipBCOnchainZaps/chain/OkHttpEsploraTransport.kt','okhttp'),
   ('nip11RelayInfo/Nip11RelayInformationBuilder.kt','relay'),
   ('nip43RelayMembers/server/','relay'), ('nip86RelayManagement/server/','relay'),
   ('buzz/relay/BuzzMembershipPolicy.kt','buzz'),

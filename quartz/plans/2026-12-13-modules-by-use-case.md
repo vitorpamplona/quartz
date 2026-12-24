@@ -97,6 +97,8 @@ FQNs don't change; only the artifact a class ships in does, so the ABI union
 
 - The zap verifiers (`nip57Zaps/validate/`, `nipB1Bolt12Zaps/verify/`, `nipBCOnchainZaps/verify/`)
   stay in `nips`: the zap builders in the catalogue use them, and a feed checks a zap it shows.
+  (NIP-BC's verifier went to `wallet` with the rest of its engines on 2026-12-24: no catalogue
+  code called it. See [2026-12-24-quartz-3.0.0.md](2026-12-24-quartz-3.0.0.md) › More modules.)
 - The catalogue isn't split. If one use case ever needs a catalogue without most of `nips`
   (a web bundle, say), measure first: the table above says the cut would be social as a base,
   and everything else depending on it.

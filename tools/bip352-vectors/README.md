@@ -2,7 +2,7 @@
 
 Generates `Bip352Vectors.kt`, the test data behind `SilentPaymentVectorsTest`,
 `SilentPaymentAddressTest` and `SilentPaymentBuilderTest`
-(`quartz/core/src/commonTest/.../nipBCOnchainZaps/silentpayments/` and `quartz/nips/src/commonTest/.../nipBCOnchainZaps/silentpayments/`, reading the vectors from the shared fixtures, `quartz/testing/`). The data is BIP-352's official
+(`nipBCOnchainZaps/silentpayments/` in the tests of `quartz/core`, `quartz/nips` and `quartz/wallet`, reading the vectors from the shared fixtures, `quartz/testing/`). The data is BIP-352's official
 send-and-receive test vectors, as libsecp256k1's `silentpayments` module ships them
 (`src/modules/silentpayments/bip352_send_and_receive_test_vectors.json`). So Quartz's silent
 payment sender is checked against the BIP's own expected outputs, not against its own reading of
@@ -17,7 +17,7 @@ python3 -m venv /tmp/embit && /tmp/embit/bin/pip install embit==0.8.0
 
 The generated file names the sha256 of the JSON it came from. Running the script again on the same
 JSON yields the same file. Commit it with the change that needed it, then run
-`./gradlew :quartz:core:jvmTest :quartz:nips:jvmTest --tests "com.vitorpamplona.quartz.nipBCOnchainZaps.*"`.
+`./gradlew :quartz:core:jvmTest :quartz:nips:jvmTest :quartz:wallet:jvmTest --tests "com.vitorpamplona.quartz.nipBCOnchainZaps.*"`.
 
 - **Only the sending half is used.** Receiving (scanning) is not in Quartz.
 - **Which inputs count.** The script does not parse input scripts. It marks an input eligible when
