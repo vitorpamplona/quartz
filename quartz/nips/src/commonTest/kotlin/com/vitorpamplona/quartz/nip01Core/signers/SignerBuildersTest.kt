@@ -41,6 +41,7 @@ import com.vitorpamplona.quartz.nip47WalletConnect.rpc.PaymentReceivedNotificati
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
 import com.vitorpamplona.quartz.nip57Zaps.ZapReceiptEvent
 import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
+import com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.Rumor
 import com.vitorpamplona.quartz.nip59Giftwrap.seals.SealEvent
 import com.vitorpamplona.quartz.nip59Giftwrap.wraps.EphemeralGiftWrapEvent
@@ -229,7 +230,7 @@ class SignerBuildersTest {
             assertTrue(private.isPrivateZap())
             assertNotEquals(alice.pubKey, private.pubKey)
             assertEquals("", private.content)
-            val hidden = alice.decryptZapEvent(private)
+            val hidden = alice.decryptPrivateZap(private)
             assertEquals(alice.pubKey, hidden.pubKey)
             assertEquals("psst", hidden.content)
 

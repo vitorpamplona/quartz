@@ -12093,6 +12093,7 @@ public final class com/vitorpamplona/quartz/nip13Pow/miner/PoWRankEvaluator$Comp
 public final class com/vitorpamplona/quartz/nip13Pow/signer/PoWNostrSigner : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;ILjava/util/Set;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/functions/Function0;)V
 	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;ILjava/util/Set;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun decoratedSigner ()Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;
 	public fun decryptZapEvent (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun deriveKey (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getDesiredPoW ()I
@@ -29319,6 +29320,7 @@ public final class com/vitorpamplona/quartz/nip89AppHandlers/clientTag/NostrSign
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;[Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
 	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;[Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun decoratedSigner ()Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;
 	public fun decryptZapEvent (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun deriveKey (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun finalTags ([[Ljava/lang/String;)[[Ljava/lang/String;

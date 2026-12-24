@@ -20,12 +20,17 @@
  */
 package com.vitorpamplona.quartz.nip01Core.signers
 
+import com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
 import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
+import com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap
+import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.silentPaymentShare
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.supportsSilentPaymentShare
 import kotlinx.coroutines.CancellationException
 
 class NostrSignerInternal(
@@ -97,28 +102,33 @@ class NostrSignerInternal(
     // always ready
     override fun hasForegroundSupport() = true
 
-    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent {
-        if (!event.isPrivateZap()) throw SignerExceptions.NothingToDecrypt()
+    @Deprecated(
+        "Use the decryptPrivateZap extension. Removed in 3.0.0.",
+        ReplaceWith("decryptPrivateZap(event)", "com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap"),
+    )
+    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = decryptPrivateZap(event)
 
-        return runWrapErrors {
-            signerSync.decryptZapEvent(event)
-        }
-    }
+    @Deprecated(
+        "Use the deriveEncryptionKey extension. Removed in 3.0.0.",
+        ReplaceWith("deriveEncryptionKey(nonce)", "com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey"),
+    )
+    override suspend fun deriveKey(nonce: HexKey): HexKey = deriveEncryptionKey(nonce)
 
-    override suspend fun deriveKey(nonce: HexKey): HexKey =
-        runWrapErrors {
-            signerSync.deriveKey(nonce)
-        }
+    @Deprecated(
+        "Use the signOnchainPsbt extension. Removed in 3.0.0.",
+        ReplaceWith("signOnchainPsbt(psbtHex)", "com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt"),
+    )
+    override suspend fun signPsbt(psbtHex: String): String = signOnchainPsbt(psbtHex)
 
-    override suspend fun signPsbt(psbtHex: String): String =
-        runWrapErrors {
-            signerSync.signPsbt(psbtHex)
-        }
+    @Deprecated(
+        "Use the supportsSilentPaymentShare extension. Removed in 3.0.0.",
+        ReplaceWith("supportsSilentPaymentShare()", "com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.supportsSilentPaymentShare"),
+    )
+    override fun supportsSilentPayments(): Boolean = supportsSilentPaymentShare()
 
-    override fun supportsSilentPayments(): Boolean = keyPair.privKey != null
-
-    override suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray =
-        runWrapErrors {
-            signerSync.silentPaymentEcdhShare(scanKey)
-        }
+    @Deprecated(
+        "Use the silentPaymentShare extension. Removed in 3.0.0.",
+        ReplaceWith("silentPaymentShare(scanKey)", "com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.silentPaymentShare"),
+    )
+    override suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray = silentPaymentShare(scanKey)
 }

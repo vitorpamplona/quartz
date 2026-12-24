@@ -23,6 +23,8 @@ package com.vitorpamplona.quartz.nip01Core.signers
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
+import com.vitorpamplona.quartz.nip13Pow.signer.PoWNostrSigner
+import com.vitorpamplona.quartz.nip89AppHandlers.clientTag.NostrSignerWithClientTag
 import com.vitorpamplona.quartz.nipBCOnchainZaps.builder.OnchainZapBuilder
 import com.vitorpamplona.quartz.nipBCOnchainZaps.chain.Utxo
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.Psbt
@@ -30,15 +32,17 @@ import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.PsbtFinalizer
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.TaprootSigHash
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.TxOut
 import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.inputTapKeySig
+import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt
 import com.vitorpamplona.quartz.nipBCOnchainZaps.taproot.TaprootAddress
 import com.vitorpamplona.quartz.utils.Secp256k1Instance
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/** Tests that `NostrSigner.signPsbt` is wired correctly across the hierarchy. */
+/** Tests that `NostrSigner.signOnchainPsbt` is wired correctly across the hierarchy. */
 class NostrSignerPsbtTest {
     private val senderPriv = "0000000000000000000000000000000000000000000000000000000000000007".hexToByteArray()
     private val recipientPriv = "000000000000000000000000000000000000000000000000000000000000000d".hexToByteArray()
@@ -61,7 +65,7 @@ class NostrSignerPsbtTest {
                     availableUtxos = listOf(Utxo("1".repeat(64), 0, 250_000L, 6)),
                 )
 
-            val signedHex = signer.signPsbt(built.psbt.toHex())
+            val signedHex = signer.signOnchainPsbt(built.psbt.toHex())
             val signedPsbt = Psbt.parse(signedHex)
 
             assertTrue(PsbtFinalizer.isFullySigned(signedPsbt))
@@ -75,7 +79,7 @@ class NostrSignerPsbtTest {
                 val sigHash = TaprootSigHash.compute(finalTx, i, spent, TaprootSigHash.SIGHASH_DEFAULT)
                 assertTrue(
                     Secp256k1Instance.verifySchnorr(input.witness[0], sigHash, senderOutputKey),
-                    "input $i must verify after NostrSigner.signPsbt",
+                    "input $i must verify after NostrSigner.signOnchainPsbt",
                 )
             }
         }
@@ -92,8 +96,8 @@ class NostrSignerPsbtTest {
                     3.0,
                     listOf(Utxo("2".repeat(64), 1, 100_000L, 3)),
                 )
-            val once = signer.signPsbt(built.psbt.toHex())
-            val twice = signer.signPsbt(once)
+            val once = signer.signOnchainPsbt(built.psbt.toHex())
+            val twice = signer.signOnchainPsbt(once)
             // Re-signing must not clobber or duplicate the existing signature.
             assertEquals(once, twice)
             assertEquals(64, Psbt.parse(twice).inputTapKeySig(0)!!.size)
@@ -114,7 +118,25 @@ class NostrSignerPsbtTest {
                     listOf(Utxo("3".repeat(64), 0, 100_000L, 3)),
                 )
             assertFailsWith<SignerExceptions> {
-                signer.signPsbt(built.psbt.toHex())
+                signer.signOnchainPsbt(built.psbt.toHex())
             }
+        }
+
+    @Test
+    fun decoratorsSignWithTheKeyTheyWrap() =
+        runTest {
+            val local = NostrSignerInternal(KeyPair(senderPriv))
+            val decorated = PoWNostrSigner(NostrSignerWithClientTag(local, "Amethyst"), desiredPoW = 1, kindsToMine = emptySet())
+            val built =
+                OnchainZapBuilder.build(
+                    xOnly(senderPriv),
+                    xOnly(recipientPriv),
+                    20_000L,
+                    3.0,
+                    listOf(Utxo("4".repeat(64), 0, 100_000L, 3)),
+                )
+            val signedHex = decorated.signOnchainPsbt(built.psbt.toHex())
+            assertEquals(64, Psbt.parse(signedHex).inputTapKeySig(0)!!.size)
+            assertSame(local, decorated.capability<NostrSignerInternal>())
         }
 }

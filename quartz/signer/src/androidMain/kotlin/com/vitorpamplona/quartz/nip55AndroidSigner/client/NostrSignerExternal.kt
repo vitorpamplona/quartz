@@ -25,7 +25,9 @@ import android.content.Intent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.EventHasher
+import com.vitorpamplona.quartz.nip01Core.signers.KeyDerivingSigner
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
+import com.vitorpamplona.quartz.nip01Core.signers.OnchainPsbtSigner
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip55AndroidSigner.api.DecryptionResult
 import com.vitorpamplona.quartz.nip55AndroidSigner.api.DerivationResult
@@ -38,6 +40,7 @@ import com.vitorpamplona.quartz.nip55AndroidSigner.client.handlers.BackgroundReq
 import com.vitorpamplona.quartz.nip55AndroidSigner.client.handlers.ForegroundRequestHandler
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapRequestBuilder
+import com.vitorpamplona.quartz.nip57Zaps.ZapDecryptingSigner
 import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,7 +50,10 @@ class NostrSignerExternal(
     packageName: String,
     contentResolver: ContentResolver,
 ) : NostrSigner(pubKey),
-    IActivityLauncher {
+    IActivityLauncher,
+    ZapDecryptingSigner,
+    KeyDerivingSigner,
+    OnchainPsbtSigner {
     override fun isWriteable(): Boolean = true
 
     val backgroundQuery = BackgroundRequestHandler(pubKey, packageName, contentResolver)
@@ -165,7 +171,8 @@ class NostrSignerExternal(
         throw convertExceptions("Could not decrypt", result)
     }
 
-    override suspend fun deriveKey(nonce: HexKey): HexKey {
+    /** NIP-55 `derive_key`. */
+    override suspend fun deriveEncryptionKey(nonce: HexKey): HexKey {
         val result = queryInBackground { deriveKey(nonce) } ?: foregroundQuery.deriveKey(nonce)
 
         if (result is SignerResult.RequestAddressed.Successful<DerivationResult>) {
@@ -175,7 +182,8 @@ class NostrSignerExternal(
         throw convertExceptions("Could not derive key", result)
     }
 
-    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent {
+    /** NIP-55 `decrypt_zap_event`. */
+    override suspend fun decryptPrivateZap(event: ZapRequestEvent): PrivateZapEvent {
         if (!event.isPrivateZap()) throw SignerExceptions.NothingToDecrypt()
 
         val result = queryInBackground { decryptZapEvent(event) } ?: foregroundQuery.decryptZapEvent(event)
@@ -197,7 +205,7 @@ class NostrSignerExternal(
      * which surfaces here as [SignerExceptions.CouldNotPerformException] —
      * callers should treat that as "update your signer".
      */
-    override suspend fun signPsbt(psbtHex: String): String {
+    override suspend fun signOnchainPsbt(psbtHex: String): String {
         val result = queryInBackground { signPsbt(psbtHex) } ?: foregroundQuery.signPsbt(psbtHex)
 
         if (result is SignerResult.RequestAddressed.Successful<SignPsbtResult>) {
@@ -206,6 +214,24 @@ class NostrSignerExternal(
 
         throw convertExceptions("Could not sign PSBT", result)
     }
+
+    @Deprecated(
+        "Use the decryptPrivateZap extension. Removed in 3.0.0.",
+        ReplaceWith("decryptPrivateZap(event)", "com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap"),
+    )
+    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = decryptPrivateZap(event)
+
+    @Deprecated(
+        "Use the deriveEncryptionKey extension. Removed in 3.0.0.",
+        ReplaceWith("deriveEncryptionKey(nonce)", "com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey"),
+    )
+    override suspend fun deriveKey(nonce: HexKey): HexKey = deriveEncryptionKey(nonce)
+
+    @Deprecated(
+        "Use the signOnchainPsbt extension. Removed in 3.0.0.",
+        ReplaceWith("signOnchainPsbt(psbtHex)", "com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt"),
+    )
+    override suspend fun signPsbt(psbtHex: String): String = signOnchainPsbt(psbtHex)
 
     // always ready
     override fun hasForegroundSupport() = hasForegroundActivity()

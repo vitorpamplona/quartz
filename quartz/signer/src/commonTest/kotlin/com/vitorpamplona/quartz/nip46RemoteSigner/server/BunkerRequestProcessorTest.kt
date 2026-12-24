@@ -40,8 +40,6 @@ import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponseEvent
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponseGetRelays
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponsePong
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponsePublicKey
-import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
-import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -115,12 +113,6 @@ class BunkerRequestProcessorTest {
             nip44DecryptCount++
             return "nip44dec:$ciphertext"
         }
-
-        override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = throw NotImplementedError()
-
-        override suspend fun deriveKey(nonce: HexKey): HexKey = throw NotImplementedError()
-
-        override suspend fun signPsbt(psbtHex: String): String = throw NotImplementedError()
 
         override fun hasForegroundSupport() = false
     }
@@ -370,12 +362,6 @@ class BunkerRequestProcessorTest {
                         ciphertext: String,
                         fromPublicKey: HexKey,
                     ) = ""
-
-                    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = throw NotImplementedError()
-
-                    override suspend fun deriveKey(nonce: HexKey): HexKey = throw NotImplementedError()
-
-                    override suspend fun signPsbt(psbtHex: String): String = throw NotImplementedError()
 
                     override fun hasForegroundSupport() = false
                 }

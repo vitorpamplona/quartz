@@ -12428,6 +12428,7 @@ final class com.vitorpamplona.quartz.nip13Pow.signer/PoWNostrSigner : com.vitorp
     final val workers // com.vitorpamplona.quartz.nip13Pow.signer/PoWNostrSigner.workers|{}workers[0]
         final fun <get-workers>(): kotlin/Int // com.vitorpamplona.quartz.nip13Pow.signer/PoWNostrSigner.workers.<get-workers>|<get-workers>(){}[0]
 
+    final fun decoratedSigner(): com.vitorpamplona.quartz.nip01Core.signers/NostrSigner // com.vitorpamplona.quartz.nip13Pow.signer/PoWNostrSigner.decoratedSigner|decoratedSigner(){}[0]
     final fun hasForegroundSupport(): kotlin/Boolean // com.vitorpamplona.quartz.nip13Pow.signer/PoWNostrSigner.hasForegroundSupport|hasForegroundSupport(){}[0]
     final fun isWriteable(): kotlin/Boolean // com.vitorpamplona.quartz.nip13Pow.signer/PoWNostrSigner.isWriteable|isWriteable(){}[0]
     final fun supportsSilentPayments(): kotlin/Boolean // com.vitorpamplona.quartz.nip13Pow.signer/PoWNostrSigner.supportsSilentPayments|supportsSilentPayments(){}[0]
@@ -27273,6 +27274,7 @@ final class com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithC
     final val inner // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.inner|{}inner[0]
         final fun <get-inner>(): com.vitorpamplona.quartz.nip01Core.signers/NostrSigner // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.inner.<get-inner>|<get-inner>(){}[0]
 
+    final fun decoratedSigner(): com.vitorpamplona.quartz.nip01Core.signers/NostrSigner // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.decoratedSigner|decoratedSigner(){}[0]
     final fun finalTags(kotlin/Array<kotlin/Array<kotlin/String>>): kotlin/Array<kotlin/Array<kotlin/String>> // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.finalTags|finalTags(kotlin.Array<kotlin.Array<kotlin.String>>){}[0]
     final fun hasForegroundSupport(): kotlin/Boolean // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.hasForegroundSupport|hasForegroundSupport(){}[0]
     final fun isRemote(): kotlin/Boolean // com.vitorpamplona.quartz.nip89AppHandlers.clientTag/NostrSignerWithClientTag.isRemote|isRemote(){}[0]

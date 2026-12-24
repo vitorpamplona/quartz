@@ -28,7 +28,6 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip51Lists.PrivateTagArrayEventCache
 import com.vitorpamplona.quartz.nip51Lists.encryption.PrivateTagsInContent
-import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import com.vitorpamplona.quartz.nipFBScheduledTasks.ScheduledTaskClaims.Decision
 import com.vitorpamplona.quartz.nipFBScheduledTasks.ScheduledTaskClaims.OwnRun
 import com.vitorpamplona.quartz.nipFBScheduledTasks.ScheduledTaskClaims.RunnerCheck
@@ -287,11 +286,7 @@ class ScheduledTaskRunnerTest {
             return answer(ciphertext, fromPublicKey)
         }
 
-        override suspend fun decryptZapEvent(event: ZapRequestEvent) = inner.decryptZapEvent(event)
-
-        override suspend fun signPsbt(psbtHex: String) = inner.signPsbt(psbtHex)
-
-        override suspend fun deriveKey(nonce: String) = inner.deriveKey(nonce)
+        override fun decoratedSigner() = inner
 
         override fun hasForegroundSupport() = false
     }

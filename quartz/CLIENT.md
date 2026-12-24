@@ -437,6 +437,19 @@ user's own key:
   directly). Neither verifies the inner event's signature: check it yourself (`event.verify()`)
   before trusting its author, or skip it for an event you already hold verified.
 
+A signer's features beyond signing and NIP-04/44 are extension functions on `NostrSigner`:
+`signer.decryptPrivateZap(zapRequest)` (NIP-57), `signer.signOnchainPsbt(psbtHex)` (NIP-BC),
+`signer.silentPaymentShare(scanKey)` and `signer.supportsSilentPaymentShare()` (BIP-352), and
+`signer.deriveEncryptionKey(nonce)` (decoupled encryption). A local key (`NostrSignerInternal`)
+answers all of them; a remote signer answers the ones its protocol carries by implementing
+`ZapDecryptingSigner`, `OnchainPsbtSigner`, `SilentPaymentSigner` or `KeyDerivingSigner`, and
+the others throw `SignerExceptions.UnsupportedMethodException`. A decorator, a signer that
+wraps another, overrides `decoratedSigner()` to return the one it wraps: `signer.capability<T>()`
+and those calls then look through it, local key included, and it implements one of the
+interfaces only to see that call. The members they replace (`decryptZapEvent`, `signPsbt`,
+`silentPaymentEcdhShare`, `supportsSilentPayments`, `deriveKey`) are deprecated and removed in
+3.0.0.
+
 When you re-publish a replaceable or addressable event (kind 0, 3, 10002, a 30000-range
 record), stamp the new version `TimeUtils.nextCreatedAt(previous?.createdAt)`: now, or one
 second past the version it replaces when that is not older. Relays keep the newer of two

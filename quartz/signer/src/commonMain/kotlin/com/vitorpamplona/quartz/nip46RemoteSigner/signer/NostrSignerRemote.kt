@@ -45,6 +45,7 @@ import com.vitorpamplona.quartz.nip46RemoteSigner.NostrConnectEvent
 import com.vitorpamplona.quartz.nip46RemoteSigner.NostrConnectURI
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapRequestBuilder
+import com.vitorpamplona.quartz.nip57Zaps.ZapDecryptingSigner
 import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
@@ -81,7 +82,8 @@ class NostrSignerRemote(
      * save them (a `bunker://` address rebuilt with these relays reaches the signer next time).
      */
     val onRelaysSwitched: ((Set<NormalizedRelayUrl>) -> Unit)? = null,
-) : NostrSigner(signer.pubKey) {
+) : NostrSigner(signer.pubKey),
+    ZapDecryptingSigner {
     /** Where this client reaches the signer: the address's relays until [switchRelays] moves them. */
     @Volatile
     var relays: Set<NormalizedRelayUrl> = relays
@@ -414,7 +416,7 @@ class NostrSignerRemote(
      * recipient can open it with the bunker's `nip04_decrypt`. The sender's copy is keyed by a
      * hash of their raw private key, which a bunker never reveals, so that side can't be decrypted.
      */
-    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent {
+    override suspend fun decryptPrivateZap(event: ZapRequestEvent): PrivateZapEvent {
         if (event.zappedAuthor().firstOrNull() != pubKey) {
             throw SignerExceptions.CouldNotPerformException(
                 "Remote (NIP-46) signers can only decrypt private zaps sent to this user",
@@ -423,9 +425,19 @@ class NostrSignerRemote(
         return PrivateZapRequestBuilder().decryptReceivedZapEvent(event, this)
     }
 
+    @Deprecated(
+        "Use the decryptPrivateZap extension. Removed in 3.0.0.",
+        ReplaceWith("decryptPrivateZap(event)", "com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap"),
+    )
+    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = decryptPrivateZap(event)
+
     /**
      * Key derivation needs the raw private key, and NIP-46 has no command for it.
      */
+    @Deprecated(
+        "Use the deriveEncryptionKey extension. Removed in 3.0.0.",
+        ReplaceWith("deriveEncryptionKey(nonce)", "com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey"),
+    )
     override suspend fun deriveKey(nonce: HexKey): HexKey =
         throw SignerExceptions.UnsupportedMethodException(
             "Remote (NIP-46) signers do not support key derivation",
@@ -436,6 +448,10 @@ class NostrSignerRemote(
      * standardized/shipped, so this is intentionally unsupported until the
      * remote-signer ecosystem catches up.
      */
+    @Deprecated(
+        "Use the signOnchainPsbt extension. Removed in 3.0.0.",
+        ReplaceWith("signOnchainPsbt(psbtHex)", "com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt"),
+    )
     override suspend fun signPsbt(psbtHex: String): String =
         throw SignerExceptions.UnsupportedMethodException(
             "Remote (NIP-46) signers do not support sign_psbt yet",

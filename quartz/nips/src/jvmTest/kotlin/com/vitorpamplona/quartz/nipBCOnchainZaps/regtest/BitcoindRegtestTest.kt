@@ -39,6 +39,7 @@ import com.vitorpamplona.quartz.nipBCOnchainZaps.regtest.BitcoindRpc.Companion.s
 import com.vitorpamplona.quartz.nipBCOnchainZaps.regtest.BitcoindRpc.Companion.str
 import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.SilentPaymentAddress
 import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.SilentPaymentBuilder
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.silentPaymentShare
 import com.vitorpamplona.quartz.nipBCOnchainZaps.taproot.TaprootAddress
 import com.vitorpamplona.quartz.utils.secp256k1.secp256k1Backend
 import kotlinx.coroutines.runBlocking
@@ -331,7 +332,7 @@ class BitcoindRegtestTest {
             val recipients = listOf(addresses[0] to 6_000L, addresses[1] to 7_000L, addresses[0] to 8_000L)
             val built =
                 runBlocking {
-                    SilentPaymentBuilder.build(sender.pubKey, recipients, 2.0, utxos) { signer.silentPaymentEcdhShare(it) }
+                    SilentPaymentBuilder.build(sender.pubKey, recipients, 2.0, utxos) { signer.silentPaymentShare(it) }
                 }
             // More than one input, so the key sum and the smallest outpoint both matter.
             assertTrue(built.selectedUtxos.size >= 2, "spent ${built.selectedUtxos.size} input(s)")

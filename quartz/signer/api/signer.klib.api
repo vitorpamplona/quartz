@@ -329,7 +329,7 @@ final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/Nip44EncryptRespon
     }
 }
 
-final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote : com.vitorpamplona.quartz.nip01Core.signers/NostrSigner { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote|null[0]
+final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote : com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, com.vitorpamplona.quartz.nip57Zaps/ZapDecryptingSigner { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote|null[0]
     constructor <init>(com.vitorpamplona.quartz.nip01Core.signers/NostrSignerInternal, kotlin/String, kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient, kotlin/String? = ..., kotlin/String? = ..., com.vitorpamplona.quartz.nip46RemoteSigner/BunkerClientMetadata? = ..., kotlin/Function1<kotlin/String, kotlin/Unit>? = ..., kotlin/Function1<kotlin/String, kotlin/Unit>? = ..., kotlin/Function1<kotlin.collections/Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl>, kotlin/Unit>? = ...) // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.<init>|<init>(com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal;kotlin.String;kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>;com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient;kotlin.String?;kotlin.String?;com.vitorpamplona.quartz.nip46RemoteSigner.BunkerClientMetadata?;kotlin.Function1<kotlin.String,kotlin.Unit>?;kotlin.Function1<kotlin.String,kotlin.Unit>?;kotlin.Function1<kotlin.collections.Set<com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl>,kotlin.Unit>?){}[0]
 
     final val client // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.client|{}client[0]
@@ -367,6 +367,7 @@ final class com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote 
     final fun openSubscription() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.openSubscription|openSubscription(){}[0]
     final suspend fun <#A1: com.vitorpamplona.quartz.nip01Core.core/Event> sign(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): #A1 // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.sign|sign(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
     final suspend fun connect() // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.connect|connect(){}[0]
+    final suspend fun decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.decryptPrivateZap|decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
     final suspend fun decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.decryptZapEvent|decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
     final suspend fun deriveKey(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.deriveKey|deriveKey(kotlin.String){}[0]
     final suspend fun getPublicKey(): kotlin/String // com.vitorpamplona.quartz.nip46RemoteSigner.signer/NostrSignerRemote.getPublicKey|getPublicKey(){}[0]
@@ -579,7 +580,7 @@ final class com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fTimeoutExcept
     constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fTimeoutException.<init>|<init>(kotlin.String){}[0]
 }
 
-final class com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket : com.vitorpamplona.quartz.nip01Core.signers/NostrSigner { // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket|null[0]
+final class com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket : com.vitorpamplona.quartz.nip01Core.signers/NostrSigner, com.vitorpamplona.quartz.nip57Zaps/ZapDecryptingSigner { // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket|null[0]
     constructor <init>(kotlin/String, com.vitorpamplona.quartz.nip5fSocketSigner.client/Nip5fClient) // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient){}[0]
 
     final val client // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.client|{}client[0]
@@ -588,6 +589,7 @@ final class com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket 
     final fun hasForegroundSupport(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.hasForegroundSupport|hasForegroundSupport(){}[0]
     final fun isWriteable(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.isWriteable|isWriteable(){}[0]
     final suspend fun <#A1: com.vitorpamplona.quartz.nip01Core.core/Event> sign(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): #A1 // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.sign|sign(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
+    final suspend fun decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.decryptPrivateZap|decryptPrivateZap(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
     final suspend fun decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.decryptZapEvent|decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
     final suspend fun deriveKey(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.deriveKey|deriveKey(kotlin.String){}[0]
     final suspend fun isLoggedIn(): kotlin/Boolean // com.vitorpamplona.quartz.nip5fSocketSigner.client/NostrSignerSocket.isLoggedIn|isLoggedIn(){}[0]

@@ -34,7 +34,7 @@ import com.vitorpamplona.quartz.utils.ensure
  * this form.
  *
  * Quartz's earlier design added a third value, `["n", <pubkey>, <nonce>]`, whose secret is derived
- * from the identity key and the nonce (`EncryptionKeyDerivation`, `NostrSigner.deriveKey`). That
+ * from the identity key and the nonce (`EncryptionKeyDerivation`, `deriveEncryptionKey`). That
  * form is still read so existing lists keep working, but [nonce] is null for the draft form and
  * nothing writes it by default.
  */

@@ -35,8 +35,6 @@ import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
-import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
-import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -161,11 +159,7 @@ class AccessDeliveryVerdictTest {
             return inner.nip44Decrypt(ciphertext, fromPublicKey)
         }
 
-        override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = inner.decryptZapEvent(event)
-
-        override suspend fun deriveKey(nonce: HexKey) = inner.deriveKey(nonce)
-
-        override suspend fun signPsbt(psbtHex: String) = inner.signPsbt(psbtHex)
+        override fun decoratedSigner() = inner
 
         override fun hasForegroundSupport() = inner.hasForegroundSupport()
     }

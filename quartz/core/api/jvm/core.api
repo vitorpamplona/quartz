@@ -18,6 +18,11 @@ public final class com/vitorpamplona/quartz/experimental/decoupling/EncryptionKe
 	public final fun derivePrivateKey ([B[B)[B
 }
 
+public final class com/vitorpamplona/quartz/experimental/decoupling/NostrSignerKeyDerivationExtKt {
+	public static final fun deriveEncryptionKey (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun deriveEncryptionKey (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync;Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/experimental/zapPolls/tags/ClosedAtTag {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/zapPolls/tags/ClosedAtTag$Companion;
 	public static final field TAG_NAME Ljava/lang/String;
@@ -1720,11 +1725,17 @@ public final class com/vitorpamplona/quartz/nip01Core/signers/EventTemplateKt {
 	public static synthetic fun update$default (Lcom/vitorpamplona/quartz/nip01Core/core/Event;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public abstract interface class com/vitorpamplona/quartz/nip01Core/signers/KeyDerivingSigner {
+	public abstract fun deriveEncryptionKey (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public abstract class com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
 	public fun <init> (Ljava/lang/String;)V
+	public fun capability (Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public fun decoratedSigner ()Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;
 	public final fun decrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun decryptZapEvent (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun deriveKey (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun decryptZapEvent (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deriveKey (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun finalTags ([[Ljava/lang/String;)[[Ljava/lang/String;
 	public fun getPubKey ()Ljava/lang/String;
 	public abstract fun hasForegroundSupport ()Z
@@ -1737,7 +1748,7 @@ public abstract class com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
 	public abstract fun nip44Encrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun sign (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun silentPaymentEcdhShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun supportsSilentPayments ()Z
 }
@@ -1782,6 +1793,10 @@ public final class com/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync {
 	public final fun signNormal (JI[[Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 	public final fun signPsbt (Ljava/lang/String;)Ljava/lang/String;
 	public final fun silentPaymentEcdhShare ([B)[B
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/signers/OnchainPsbtSigner {
+	public abstract fun signOnchainPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract class com/vitorpamplona/quartz/nip01Core/signers/SignerExceptions : java/lang/Exception {
@@ -1833,6 +1848,15 @@ public final class com/vitorpamplona/quartz/nip01Core/signers/SignerExceptions$U
 public final class com/vitorpamplona/quartz/nip01Core/signers/SignerExceptions$UnsupportedMethodException : com/vitorpamplona/quartz/nip01Core/signers/SignerExceptions {
 	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/signers/SilentPaymentSigner {
+	public abstract fun silentPaymentShare ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun supportsSilentPaymentShare ()Z
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/signers/SilentPaymentSigner$DefaultImpls {
+	public static fun supportsSilentPaymentShare (Lcom/vitorpamplona/quartz/nip01Core/signers/SilentPaymentSigner;)Z
 }
 
 public abstract interface class com/vitorpamplona/quartz/nip01Core/signers/caches/CacheResults {
@@ -4361,6 +4385,11 @@ public abstract interface class com/vitorpamplona/quartz/nip57Zaps/IPrivateZapsD
 	public abstract fun decryptPrivateZap (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class com/vitorpamplona/quartz/nip57Zaps/NostrSignerPrivateZapExtKt {
+	public static final fun decryptPrivateZap (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun decryptPrivateZap (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync;Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;)Lcom/vitorpamplona/quartz/nip57Zaps/PrivateZapEvent;
+}
+
 public final class com/vitorpamplona/quartz/nip57Zaps/PrivateZapCache : com/vitorpamplona/quartz/nip57Zaps/IPrivateZapsDecryptionCache {
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;)V
 	public fun cachedPrivateZap (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;)Lcom/vitorpamplona/quartz/nip57Zaps/PrivateZapEvent;
@@ -4440,6 +4469,10 @@ public final class com/vitorpamplona/quartz/nip57Zaps/TagArrayExtKt {
 	public static final fun bolt11 ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun preimage ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun zapRequestDescription ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip57Zaps/ZapDecryptingSigner {
+	public abstract fun decryptPrivateZap (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/vitorpamplona/quartz/nip57Zaps/ZapReceiptEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent, com/vitorpamplona/quartz/nip57Zaps/ZapReceiptEventInterface {
@@ -5812,6 +5845,11 @@ public final class com/vitorpamplona/quartz/nipBCOnchainZaps/psbt/BitcoinWriter 
 	public final fun writeVarInt (J)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/psbt/BitcoinWriter;
 }
 
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/psbt/NostrSignerPsbtExtKt {
+	public static final fun signOnchainPsbt (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun signOnchainPsbt (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync;Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/psbt/OutPoint {
 	public static final field Companion Lcom/vitorpamplona/quartz/nipBCOnchainZaps/psbt/OutPoint$Companion;
 	public fun <init> (Ljava/lang/String;J)V
@@ -5973,6 +6011,12 @@ public final class com/vitorpamplona/quartz/nipBCOnchainZaps/psbt/TxOut {
 
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/psbt/TxOut$Companion {
 	public final fun read (Lcom/vitorpamplona/quartz/nipBCOnchainZaps/psbt/BitcoinReader;)Lcom/vitorpamplona/quartz/nipBCOnchainZaps/psbt/TxOut;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/NostrSignerSilentPaymentExtKt {
+	public static final fun silentPaymentShare (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun silentPaymentShare (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSignerSync;[B)[B
+	public static final fun supportsSilentPaymentShare (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;)Z
 }
 
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/silentpayments/SilentPaymentAddress {

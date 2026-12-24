@@ -26,7 +26,7 @@ import com.vitorpamplona.quartz.utils.Secp256k1Instance
 /**
  * Signs the key-path P2TR inputs of a [Psbt] with a single private key.
  *
- * This is the core of `NostrSigner.signPsbt` — pure protocol logic, no UI or
+ * This is the core of `NostrSigner.signOnchainPsbt` — pure protocol logic, no UI or
  * signer-app dependency. The signer:
  * 1. derives the caller's x-only public key,
  * 2. for each input whose `PSBT_IN_TAP_INTERNAL_KEY` matches that key and

@@ -304,7 +304,7 @@ public final class com/vitorpamplona/quartz/nip46RemoteSigner/signer/Nip44Encryp
 	public final fun parse (Lcom/vitorpamplona/quartz/nip46RemoteSigner/BunkerResponse;)Lcom/vitorpamplona/quartz/nip46RemoteSigner/signer/SignerResult$RequestAddressed;
 }
 
-public final class com/vitorpamplona/quartz/nip46RemoteSigner/signer/NostrSignerRemote : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
+public final class com/vitorpamplona/quartz/nip46RemoteSigner/signer/NostrSignerRemote : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner, com/vitorpamplona/quartz/nip57Zaps/ZapDecryptingSigner {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip46RemoteSigner/signer/NostrSignerRemote$Companion;
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSignerInternal;Ljava/lang/String;Ljava/util/Set;Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip46RemoteSigner/BunkerClientMetadata;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSignerInternal;Ljava/lang/String;Ljava/util/Set;Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip46RemoteSigner/BunkerClientMetadata;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -312,6 +312,7 @@ public final class com/vitorpamplona/quartz/nip46RemoteSigner/signer/NostrSigner
 	public final fun closeSubscription ()V
 	public final fun connect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun convertExceptions (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip46RemoteSigner/signer/SignerResult$RequestAddressed;)Ljava/lang/Exception;
+	public fun decryptPrivateZap (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun decryptZapEvent (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun deriveKey (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getClient ()Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;
@@ -806,9 +807,10 @@ public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fTimeou
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
+public final class com/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner, com/vitorpamplona/quartz/nip57Zaps/ZapDecryptingSigner {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/NostrSignerSocket$Companion;
 	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient;)V
+	public fun decryptPrivateZap (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun decryptZapEvent (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun deriveKey (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getClient ()Lcom/vitorpamplona/quartz/nip5fSocketSigner/client/Nip5fClient;

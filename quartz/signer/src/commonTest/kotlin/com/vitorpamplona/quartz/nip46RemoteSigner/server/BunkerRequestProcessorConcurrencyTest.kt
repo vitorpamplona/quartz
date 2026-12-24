@@ -30,8 +30,6 @@ import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerRequestConnect
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerRequestSign
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponse
 import com.vitorpamplona.quartz.nip46RemoteSigner.BunkerResponseEvent
-import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
-import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -99,12 +97,6 @@ class BunkerRequestProcessorConcurrencyTest {
             ciphertext: String,
             fromPublicKey: HexKey,
         ) = ""
-
-        override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = throw NotImplementedError()
-
-        override suspend fun deriveKey(nonce: HexKey): HexKey = throw NotImplementedError()
-
-        override suspend fun signPsbt(psbtHex: String): String = throw NotImplementedError()
 
         override fun hasForegroundSupport() = false
     }

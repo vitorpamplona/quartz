@@ -27,6 +27,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapRequestBuilder
+import com.vitorpamplona.quartz.nip57Zaps.ZapDecryptingSigner
 import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import com.vitorpamplona.quartz.nip57Zaps.tags.AnonTag
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fError
@@ -49,7 +50,8 @@ import kotlinx.coroutines.CancellationException
 class NostrSignerSocket(
     pubKey: HexKey,
     val client: Nip5fClient,
-) : NostrSigner(pubKey) {
+) : NostrSigner(pubKey),
+    ZapDecryptingSigner {
     override fun isWriteable(): Boolean = true
 
     override fun hasForegroundSupport(): Boolean = false
@@ -97,15 +99,29 @@ class NostrSignerSocket(
         fromPublicKey: HexKey,
     ): String = call("NIP-44 decrypt") { client.nip44Decrypt(fromPublicKey, ciphertext, pubKey) }
 
-    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent {
+    override suspend fun decryptPrivateZap(event: ZapRequestEvent): PrivateZapEvent {
         if (event.zappedAuthor().firstOrNull() != pubKey) {
             throw SignerExceptions.CouldNotPerformException("Local (NIP-5F) signers can only decrypt private zaps sent to this user")
         }
         return PrivateZapRequestBuilder().decryptReceivedZapEvent(event, this)
     }
 
+    @Deprecated(
+        "Use the decryptPrivateZap extension. Removed in 3.0.0.",
+        ReplaceWith("decryptPrivateZap(event)", "com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap"),
+    )
+    override suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent = decryptPrivateZap(event)
+
+    @Deprecated(
+        "Use the deriveEncryptionKey extension. Removed in 3.0.0.",
+        ReplaceWith("deriveEncryptionKey(nonce)", "com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey"),
+    )
     override suspend fun deriveKey(nonce: HexKey): HexKey = throw SignerExceptions.UnsupportedMethodException("Local (NIP-5F) signers do not support key derivation")
 
+    @Deprecated(
+        "Use the signOnchainPsbt extension. Removed in 3.0.0.",
+        ReplaceWith("signOnchainPsbt(psbtHex)", "com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt"),
+    )
     override suspend fun signPsbt(psbtHex: String): String = throw SignerExceptions.UnsupportedMethodException("Local (NIP-5F) signers do not support sign_psbt")
 
     /** True when the signer still has this client logged in to [pubKey]. */

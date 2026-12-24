@@ -6,7 +6,9 @@ module dumps, quartz/*/api/, after it) with the union of every module's dump in 
 so it also holds when a file or a whole module moves into another. Each class in the old JVM and
 Android dumps must still exist, in exactly one module, with every member it had; each declaration
 line of the old klib dumps must appear in some module's klib dump. A class may gain members and supertypes
-(a minor release); a missing class or member is a break for compiled dependents.
+(a minor release); a missing class or member is a break for compiled dependents. An abstract member
+may get a body (`abstract` becomes `open`): JLS 13.4.16, compiled subclasses that override it
+still link.
 
 Usage: tools/modules/abi-union-check.py [<git-ref>]   (default: origin/main, the last release's tree)
 """
@@ -71,6 +73,8 @@ def check_jvm(kind):
                 print(f'{kind}: {name} lost supertype {s}')
                 problems += 1
         for member in sorted(members - new_members):
+            if ' abstract ' in member and member.replace(' abstract ', ' ', 1) in new_members:
+                continue  # abstract -> open: binary compatible
             print(f'{kind}: {name} lost {member}')
             problems += 1
     print(f'{kind}: {len(before)} classes before, {len(after)} after, in {len(set(owner.values()))} modules; {problems} problems')
@@ -90,7 +94,12 @@ def check_klib():
     for path in glob.glob(os.path.join(REPO, 'quartz', '*', 'api', '*.klib.api')):
         after |= decls(open(path).read())
     # A class header line changes when the class gains a supertype; judge those by the JVM dumps.
-    missing = sorted(l for l in before - after if not re.match(r'^(?:\w+ )*(?:class|interface|object) ', l))
+    # abstract -> open (an abstract member that got a body) is binary compatible.
+    missing = sorted(
+        l for l in before - after
+        if not re.match(r'^(?:\w+ )*(?:class|interface|object) ', l)
+        and re.sub(r'^abstract ', 'open ', l) not in after
+    )
     for l in missing[:50]:
         print(f'klib: lost {l}')
     print(f'klib: {len(before)} declarations before, {len(after)} after; {len(missing)} missing')

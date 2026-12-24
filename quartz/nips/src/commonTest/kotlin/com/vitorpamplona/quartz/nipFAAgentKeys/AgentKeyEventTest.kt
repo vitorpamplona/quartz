@@ -28,7 +28,6 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.nip51Lists.encryption.PrivateTagsInContent
-import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import com.vitorpamplona.quartz.nipFAAgentKeys.tags.AgentKeyTag
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -234,11 +233,7 @@ class AgentKeyEventTest {
                         fromPublicKey: String,
                     ) = signer.nip44Decrypt(ciphertext, fromPublicKey).also { decrypts++ }
 
-                    override suspend fun decryptZapEvent(event: ZapRequestEvent) = signer.decryptZapEvent(event)
-
-                    override suspend fun signPsbt(psbtHex: String) = signer.signPsbt(psbtHex)
-
-                    override suspend fun deriveKey(nonce: String) = signer.deriveKey(nonce)
+                    override fun decoratedSigner() = signer
 
                     override fun hasForegroundSupport() = false
                 }

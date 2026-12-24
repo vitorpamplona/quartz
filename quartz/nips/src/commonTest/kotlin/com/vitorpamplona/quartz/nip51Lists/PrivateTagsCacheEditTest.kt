@@ -33,7 +33,6 @@ import com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags.EventBookmark
 import com.vitorpamplona.quartz.nip51Lists.muteList.MuteListEvent
 import com.vitorpamplona.quartz.nip51Lists.muteList.tags.MuteTag
 import com.vitorpamplona.quartz.nip51Lists.muteList.tags.UserTag
-import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -137,11 +136,7 @@ class PrivateTagsCacheEditTest {
             return inner.nip44Decrypt(ciphertext, fromPublicKey)
         }
 
-        override suspend fun decryptZapEvent(event: ZapRequestEvent) = inner.decryptZapEvent(event)
-
-        override suspend fun deriveKey(nonce: String) = inner.deriveKey(nonce)
-
-        override suspend fun signPsbt(psbtHex: String) = inner.signPsbt(psbtHex)
+        override fun decoratedSigner() = inner
 
         override fun hasForegroundSupport() = false
     }

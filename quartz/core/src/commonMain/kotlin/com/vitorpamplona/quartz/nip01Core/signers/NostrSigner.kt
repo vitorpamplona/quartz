@@ -20,11 +20,23 @@
  */
 package com.vitorpamplona.quartz.nip01Core.signers
 
+import com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey
+import com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKeyOrNull
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip04Dm.crypto.EncryptedInfo
 import com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent
 import com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent
+import com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap
+import com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZapOrNull
+import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt
+import com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbtOrNull
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.silentPaymentShare
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.silentPaymentShareOrNull
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.supportsSilentPaymentShare
+import com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.supportsSilentPaymentShareOrNull
+import kotlin.reflect.KClass
+import kotlin.reflect.safeCast
 
 abstract class NostrSigner(
     pubKey: HexKey,
@@ -44,6 +56,26 @@ abstract class NostrSigner(
      * Signers that hold their key answer false. A decorator forwards it.
      */
     open fun isRemote(): Boolean = false
+
+    /**
+     * The signer this one decorates and forwards to (`PoWNostrSigner`, `NostrSignerWithClientTag`),
+     * or null for a signer that answers by itself. [capability] looks through it, so a decorator
+     * that names its inner signer here carries every capability of it that it doesn't implement
+     * itself, including ones from modules it doesn't know.
+     */
+    open fun decoratedSigner(): NostrSigner? = null
+
+    /**
+     * What answers requests of [type] for this signer: the signer itself when it is one, else
+     * whatever the signer it decorates ([decoratedSigner]) has, else null. App features ask for
+     * theirs this way (`ZapDecryptingSigner`, [OnchainPsbtSigner], [SilentPaymentSigner],
+     * [KeyDerivingSigner]), and for [NostrSignerInternal] to reach a local key through
+     * decorators. A signer may return another object that answers for it, or null to hide one.
+     */
+    open fun <T : Any> capability(type: KClass<T>): T? = type.safeCast(this) ?: decoratedSigner()?.capability(type)
+
+    /** [capability] of [T]. */
+    inline fun <reified T : Any> capability(): T? = capability(T::class)
 
     suspend fun <T : Event> sign(ev: EventTemplate<T>): T = sign(ev.createdAt, ev.kind, ev.tags, ev.content)
 
@@ -92,40 +124,74 @@ abstract class NostrSigner(
         fromPublicKey: HexKey,
     ): String = nip44Decrypt(ciphertext, fromPublicKey)
 
-    abstract suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent
-
-    abstract suspend fun deriveKey(nonce: HexKey): HexKey
+    /**
+     * Opens a private zap. Abstract until 2.38; it now answers through the `ZapDecryptingSigner`
+     * capability or the local key, else through the signer this one decorates. A signer that
+     * opens zaps over its own protocol implements `ZapDecryptingSigner` instead of overriding it.
+     */
+    @Deprecated(
+        "Use the decryptPrivateZap extension; a signer implements ZapDecryptingSigner. Removed in 3.0.0.",
+        ReplaceWith("decryptPrivateZap(event)", "com.vitorpamplona.quartz.nip57Zaps.decryptPrivateZap"),
+    )
+    open suspend fun decryptZapEvent(event: ZapRequestEvent): PrivateZapEvent =
+        decryptPrivateZapOrNull(event)
+            ?: decoratedSigner()?.decryptPrivateZap(event)
+            ?: throw SignerExceptions.UnsupportedMethodException("This signer does not decrypt private zaps")
 
     /**
-     * NIP-BC `sign_psbt`: sign the key-path P2TR inputs of [psbtHex] that this
-     * signer's key controls and return the updated PSBT as lowercase hex.
-     *
-     * The signer adds `PSBT_IN_TAP_KEY_SIG` records; it does NOT finalize the
-     * PSBT — finalization and broadcast are the client's responsibility.
-     *
-     * Throws [SignerExceptions.UnsupportedMethodException] for signer kinds
-     * that have not implemented the method yet (remote NIP-46 bunkers, NIP-55
-     * external signers that predate `sign_psbt` support).
+     * Derives a decoupled-encryption key. Abstract until 2.38; it now answers through the
+     * [KeyDerivingSigner] capability or the local key, else through the signer this one
+     * decorates.
      */
-    abstract suspend fun signPsbt(psbtHex: String): String
+    @Deprecated(
+        "Use the deriveEncryptionKey extension; a signer implements KeyDerivingSigner. Removed in 3.0.0.",
+        ReplaceWith("deriveEncryptionKey(nonce)", "com.vitorpamplona.quartz.experimental.decoupling.deriveEncryptionKey"),
+    )
+    open suspend fun deriveKey(nonce: HexKey): HexKey =
+        deriveEncryptionKeyOrNull(nonce)
+            ?: decoratedSigner()?.deriveEncryptionKey(nonce)
+            ?: throw SignerExceptions.UnsupportedMethodException("This signer does not derive keys")
 
     /**
-     * Whether [silentPaymentEcdhShare] works with this signer, so a wallet can offer BIP-352
-     * silent payments before it tries one. A decorator forwards both.
+     * NIP-BC `sign_psbt`. Abstract until 2.38; it now answers through the [OnchainPsbtSigner]
+     * capability or the local key, else through the signer this one decorates.
      */
-    open fun supportsSilentPayments(): Boolean = false
+    @Deprecated(
+        "Use the signOnchainPsbt extension; a signer implements OnchainPsbtSigner. Removed in 3.0.0.",
+        ReplaceWith("signOnchainPsbt(psbtHex)", "com.vitorpamplona.quartz.nipBCOnchainZaps.psbt.signOnchainPsbt"),
+    )
+    open suspend fun signPsbt(psbtHex: String): String =
+        signOnchainPsbtOrNull(psbtHex)
+            ?: decoratedSigner()?.signOnchainPsbt(psbtHex)
+            ?: throw SignerExceptions.UnsupportedMethodException("This signer does not support sign_psbt")
 
     /**
-     * The BIP-352 ECDH share of this account's NIP-BC wallet with a silent payment recipient's
-     * [scanKey] (33-byte compressed point): `d·B_scan`, `d` being the private key of the Taproot
-     * output this account's pubkey derives, with even y. 33 bytes, compressed.
-     *
-     * It is the one step of paying a silent payment address that needs the key, so the key never
-     * leaves the signer (see `SilentPayments.outputKeysForWallet`). Throws
-     * [SignerExceptions.UnsupportedMethodException] from a signer kind without it, and
-     * [SignerExceptions.ReadOnlyException] from one that holds no private key.
+     * Whether [silentPaymentEcdhShare] works with this signer: the [SilentPaymentSigner]
+     * capability's answer, else whether it holds its local key, else the signer this one
+     * decorates'.
      */
-    open suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray = throw SignerExceptions.UnsupportedMethodException("This signer does not support silent payments")
+    @Deprecated(
+        "Use the supportsSilentPaymentShare extension; a signer implements SilentPaymentSigner. Removed in 3.0.0.",
+        ReplaceWith("supportsSilentPaymentShare()", "com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.supportsSilentPaymentShare"),
+    )
+    open fun supportsSilentPayments(): Boolean =
+        supportsSilentPaymentShareOrNull()
+            ?: decoratedSigner()?.supportsSilentPaymentShare()
+            ?: false
+
+    /**
+     * The BIP-352 ECDH share of this account's NIP-BC wallet with [scanKey]: the
+     * [SilentPaymentSigner] capability's, else the local key's, else the signer this one
+     * decorates'.
+     */
+    @Deprecated(
+        "Use the silentPaymentShare extension; a signer implements SilentPaymentSigner. Removed in 3.0.0.",
+        ReplaceWith("silentPaymentShare(scanKey)", "com.vitorpamplona.quartz.nipBCOnchainZaps.silentpayments.silentPaymentShare"),
+    )
+    open suspend fun silentPaymentEcdhShare(scanKey: ByteArray): ByteArray =
+        silentPaymentShareOrNull(scanKey)
+            ?: decoratedSigner()?.silentPaymentShare(scanKey)
+            ?: throw SignerExceptions.UnsupportedMethodException("This signer does not support silent payments")
 
     abstract fun hasForegroundSupport(): Boolean
 
