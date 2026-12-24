@@ -6,7 +6,7 @@ BIP-13/16/141/173/350/341 rather than against itself.
 Usage:
     pip install embit==0.8.0
     tools/bitcoin-address-vectors/generate.py \
-      quartz/nips/src/commonTest/kotlin/com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressVectors.kt
+      quartz/wallet/src/commonTest/kotlin/com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressVectors.kt
 
 embit gets only output scripts (seeded random hashes of each standard type, plus all-zero and
 all-0xff edge cases) and says which address pays each. The refusals are built with embit's own
@@ -23,7 +23,7 @@ from embit.script import Script
 
 EMBIT_VERSION = "0.8.0"
 SEED = 20261215
-HEADER = (Path(__file__).resolve().parents[2] / "quartz/nips/src/commonTest/kotlin/com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressTest.kt").read_text().split("package ")[0]
+HEADER = (Path(__file__).resolve().parents[2] / "quartz/wallet/src/commonTest/kotlin/com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressTest.kt").read_text().split("package ")[0]
 
 rng = random.Random(SEED)
 

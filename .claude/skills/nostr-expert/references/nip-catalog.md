@@ -106,7 +106,7 @@ grep the class. `ls` of the package root stays the ground truth, and
 | `nipB0WebBookmarks/` | WebBookmarkEvent 39701 |
 | `nipB1Bolt12Zaps/` | Bolt12ZapEvent 9736, Bolt12ZapIntentEvent 9737, Bolt12OfferListEvent 10058 |
 | `nipB7Blossom/` | BlossomServersEvent 10063, BlossomAuthorizationEvent 24242 |
-| `nipBCOnchainZaps/` | OnchainZapEvent 8333; also mainnet addresses + BIP-21 (`address/`) and BIP-352 silent payment sending (`silentpayments/`) |
+| `nipBCOnchainZaps/` | OnchainZapEvent 8333; also mainnet addresses + BIP-21 (`address/`) and BIP-352 silent payment sending (`silentpayments/`). The engines (`address/`, `builder/`, `chain/`, `verify/`, `SilentPaymentBuilder`) are in `quartz/wallet`; PSBT, Taproot and BIP-352's ECDH in `quartz/core` |
 | `nipBEBle/` | (no event kinds: tags/utilities) |
 | `nipC0CodeSnippets/` | CodeSnippetEvent 1337 |
 | `nipC7Chats/` | ChatEvent 9 |

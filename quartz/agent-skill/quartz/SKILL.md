@@ -64,10 +64,11 @@ build. The parts, at the same version, are named for the job: `quartz-client` (t
 `quartz-store-sqlite` and `quartz-store-fs` (keep events in SQLite or in files), `quartz-store`
 (the `IEventStore` contract they implement), `quartz-relay` (run a relay, with NIP-43 and NIP-86),
 `quartz-signer` (NIP-46 bunkers and remote signers, NIP-55, NIP-5F, NIP-49, NIP-06),
-`quartz-wallet` (NIP-47 wallet connect, the Cashu mint client), `quartz-monitor` (NIP-66),
+`quartz-wallet` (NIP-47 wallet connect, the Cashu mint client, NIP-BC's on-chain zaps and Esplora
+client), `quartz-monitor` (NIP-66),
 `quartz-trust` (NIP-85, GrapeRank), `quartz-git` (NIP-34), the protocols `quartz-concord`,
-`quartz-buzz`, `quartz-contextvm`, and the transports `quartz-okhttp` (NIP-05, NIP-03 and Esplora
-over OkHttp) and `quartz-namecoin`. Under them all are `quartz-core` (events, tags, keys,
+`quartz-buzz`, `quartz-contextvm`, and the transports `quartz-okhttp` (NIP-05 and NIP-03 over
+OkHttp) and `quartz-namecoin`. Under them all are `quartz-core` (events, tags, keys,
 signers and NIP-46's messages, NIP-19/44, filters, the kind registry, profiles and relay lists) and `quartz-nips`, the
 catalogue of every other kind (follow lists, Cashu's, the drafts; no OkHttp or Android library). Packages and class names are the same whichever artifact holds them. A
 kind whose module isn't on the classpath parses as a plain `Event`, so a missing module shows up

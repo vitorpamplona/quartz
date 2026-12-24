@@ -74,5 +74,5 @@ trap stop_node EXIT
 echo "Bitcoin Core $VERSION on regtest, RPC port $RPCPORT"
 
 cd "$ROOT"
-./gradlew :quartz:nips:jvmTest --tests "com.vitorpamplona.quartz.nipBCOnchainZaps.regtest.BitcoindRegtestTest" \
+./gradlew :quartz:wallet:jvmTest --tests "com.vitorpamplona.quartz.nipBCOnchainZaps.regtest.BitcoindRegtestTest" \
   "-PbitcoindRpc=http://quartz:$PASSWORD@127.0.0.1:$RPCPORT" "$@"

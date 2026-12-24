@@ -1,6 +1,6 @@
 # bitcoind-regtest
 
-Runs `BitcoindRegtestTest` (`quartz/nips/src/jvmTest/.../nipBCOnchainZaps/regtest/`) against a real
+Runs `BitcoindRegtestTest` (`quartz/wallet/src/jvmTest/.../nipBCOnchainZaps/regtest/`) against a real
 Bitcoin Core node on regtest. The unit tests check the NIP-BC wallet's transactions against test
 vectors; this checks them against the consensus and relay rules of the software the network runs.
 Each check is built and signed by Quartz and judged by Core: the transaction must pass
@@ -19,7 +19,7 @@ datadir. `BITCOIND_KEEP=1` leaves the node running and prints the `bitcoin-cli` 
 CI's `test-jvm` job runs it after `jvmTest`.
 
 Without `-PbitcoindRpc` (or a `BITCOIND_RPC` environment variable) the test returns at once, so
-`./gradlew :quartz:nips:jvmTest` needs no node. A node of your own works too. Each run makes its own
+`./gradlew :quartz:wallet:jvmTest` needs no node. A node of your own works too. Each run makes its own
 wallets and keys, so a node can be reused. It needs `-txindex=1`, a wallet, and regtest.
 
 ## What it checks

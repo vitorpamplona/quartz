@@ -1,7 +1,7 @@
 # bitcoin-address-vectors
 
 Generates `BitcoinAddressVectors.kt`, the test data behind `BitcoinAddressVectorsTest` and
-`PayEveryAddressTypeTest` (`quartz/nips/src/commonTest/.../nipBCOnchainZaps/`). The data comes from
+`PayEveryAddressTypeTest` (`quartz/wallet/src/commonTest/.../nipBCOnchainZaps/`). The data comes from
 [embit](https://github.com/diybitcoinhardware/embit), a Bitcoin library written independently of
 Quartz. So the tests compare Quartz's addresses, scripts and refusals with another implementation's
 reading of BIP-13/16/141/173/350/341, not with Quartz's own reading.
@@ -9,11 +9,11 @@ reading of BIP-13/16/141/173/350/341, not with Quartz's own reading.
 ```bash
 python3 -m venv /tmp/embit && /tmp/embit/bin/pip install embit==0.8.0
 /tmp/embit/bin/python tools/bitcoin-address-vectors/generate.py \
-  quartz/nips/src/commonTest/kotlin/com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressVectors.kt
+  quartz/wallet/src/commonTest/kotlin/com/vitorpamplona/quartz/nipBCOnchainZaps/address/BitcoinAddressVectors.kt
 ```
 
 The output is seeded, so running it again yields the same file. Commit it with the change that
-needed it, then run `./gradlew :quartz:nips:jvmTest --tests "com.vitorpamplona.quartz.nipBCOnchainZaps.*"`.
+needed it, then run `./gradlew :quartz:wallet:jvmTest --tests "com.vitorpamplona.quartz.nipBCOnchainZaps.*"`.
 
 - **Valid vectors.** embit gets only output scripts: four seeded random hashes of each standard
   type (P2PKH, P2SH, P2WPKH, P2WSH, P2TR), plus all-zero and all-0xff hashes. It returns the
