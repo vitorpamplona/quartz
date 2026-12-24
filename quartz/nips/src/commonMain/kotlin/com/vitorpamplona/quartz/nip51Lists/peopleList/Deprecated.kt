@@ -18,8 +18,6 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-@file:Suppress("DEPRECATION")
-
 package com.vitorpamplona.quartz.nip51Lists.peopleList
 
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
@@ -50,7 +48,9 @@ private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.followSe
 typealias PeopleListEvent = FollowSetEvent
 
 @Deprecated(MOVED, ReplaceWith("title(name)", "com.vitorpamplona.quartz.nip51Lists.followSet.title"))
-fun TagArrayBuilder<FollowSetEvent>.name(name: String) = movedName(name)
+fun TagArrayBuilder<FollowSetEvent>.name(name: String) =
+    @Suppress("DEPRECATION") // forwards to the deprecated NIP-51 name builder
+    movedName(name)
 
 @Deprecated(MOVED, ReplaceWith("title(name)", "com.vitorpamplona.quartz.nip51Lists.followSet.title"))
 fun TagArrayBuilder<FollowSetEvent>.title(name: String) = movedTitle(name)
