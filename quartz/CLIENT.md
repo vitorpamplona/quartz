@@ -772,6 +772,77 @@ Common event kinds you'll work with:
 | 7 | NIP-25 | `ReactionEvent` | Reaction (like, emoji) |
 | 30023 | NIP-23 | `LongFormContentEvent` | Long-form content (articles) |
 
+## Lean Android install
+
+By default every kind Quartz knows is installed: `EventFactory` parses each into its class, and
+R8 keeps every one of those classes, because the default install names them all. An app that reads
+a handful of kinds can install only theirs and let R8 drop the rest.
+
+Each protocol package has one `KindModule`, named for the package: `nip68Picture` has
+`Nip68PictureKindModule`, `nip22Comments` `Nip22CommentsKindModule`, `buzz/stream`
+`BuzzStreamKindModule`, `experimental/kanban` `ExperimentalKanbanKindModule`
+(`kinds/AllKinds.kt` lists them all). Install the ones the app reads, signs or stores, before the
+first event is parsed:
+
+```kotlin
+import android.app.Application
+import com.vitorpamplona.quartz.kinds.KindRegistry
+import com.vitorpamplona.quartz.nip01Core.Nip01CoreKindModule
+import com.vitorpamplona.quartz.nip10Notes.Nip10NotesKindModule
+import com.vitorpamplona.quartz.nip18Reposts.Nip18RepostsKindModule
+import com.vitorpamplona.quartz.nip25Reactions.Nip25ReactionsKindModule
+import com.vitorpamplona.quartz.nip57Zaps.Nip57ZapsKindModule
+
+class FeedApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        // Before the first event is parsed: the kinds this app reads, signs or stores.
+        KindRegistry.install(
+            Nip01CoreKindModule,
+            Nip10NotesKindModule,
+            Nip18RepostsKindModule,
+            Nip25ReactionsKindModule,
+            Nip57ZapsKindModule,
+        )
+    }
+}
+```
+
+and tell R8 the default install is off, in the app's `proguard-rules.pro`:
+
+```
+-assumevalues class com.vitorpamplona.quartz.kinds.KindAutoInstall {
+    public static boolean installsAllKinds() return false;
+}
+```
+
+Without the rule the install call changes nothing: every kind is still installed. Without R8
+(debug builds, unit tests) `installsAllKinds()` returns `true` and every kind is installed, which
+is always correct. ProGuard on a JVM desktop app reads the same rule. Install before anything
+parses or stores an event: an event parsed earlier stays a plain `Event`, and the SQLite store
+remembers per kind whether it is searchable.
+
+The kinds Quartz's own client, relay, signer and store code needs as their classes (relay auth,
+gift wraps, deletions, zaps, NIP-46, nutzaps, vanish requests, BOLT-12 and on-chain zaps:
+`kinds/MachineryKinds.kt`) stay installed. An app that uses none of that code can drop them too
+with a second line in the same block, `public static boolean installsMachineryKinds() return false;`.
+
+What a kind nobody installed does:
+
+- It parses as a plain `Event`, as an unknown kind does: `event is ReactionEvent` is false and the
+  kind's accessors aren't reachable. `EventFactory.isKnownKind(kind)` is false, `KindNames` has no
+  name for it, and the stores' full-text search skips it (`SearchableKinds.ALL` lists only
+  installed kinds). Its id, signature and tags are all there; nothing is lost on a round-trip.
+- Code that tests a class sees the plain `Event`: a reaction to an uninstalled addressable kind
+  gets no `a` tag, `toNIP19()` gives an `nevent` instead of an `naddr`.
+- `signer.sign(template)` returns the template's class by an unchecked cast, so signing a kind
+  that isn't installed fails with a `ClassCastException`: install every kind the app signs.
+- Protocol engines read their own kinds typed (NIP-66's reachability store its relay discovery
+  events, as `RelayDiscoveryEvent`): install the package of every engine the app runs.
+
+`samples/r8-lean` in Quartz's repo is such an app (pictures, comments, reactions, reposts, zaps and
+profiles), and `tools/r8-lean/check.py` lists what R8 left of Quartz in its APK.
+
 ## Multi-Relay Subscriptions
 
 Subscribe to different filters on different relays:

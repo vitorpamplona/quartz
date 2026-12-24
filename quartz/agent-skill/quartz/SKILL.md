@@ -235,6 +235,50 @@ suspend fun post(client: NostrClient) {
   `LnurlEndpointInfo.parse(body)` reads its `allowsNostr` and `nostrPubkey` (`nip57Zaps.validate`).
 - **Encode**: `ByteArray.toNpub()` and the other `to*` helpers in `nip19Bech32`.
 
+## Lean Android install
+
+Every kind is installed by default, so R8 keeps every event class. An Android app that reads a few
+kinds installs only their packages' `KindModule`s (one per package, named for it:
+`nip68Picture.Nip68PictureKindModule`, `buzz.stream.BuzzStreamKindModule`; `kinds/AllKinds.kt`
+lists them) before the first event is parsed:
+
+```kotlin
+import android.app.Application
+import com.vitorpamplona.quartz.kinds.KindRegistry
+import com.vitorpamplona.quartz.nip01Core.Nip01CoreKindModule
+import com.vitorpamplona.quartz.nip10Notes.Nip10NotesKindModule
+import com.vitorpamplona.quartz.nip18Reposts.Nip18RepostsKindModule
+import com.vitorpamplona.quartz.nip25Reactions.Nip25ReactionsKindModule
+import com.vitorpamplona.quartz.nip57Zaps.Nip57ZapsKindModule
+
+class FeedApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        // Before the first event is parsed: the kinds this app reads, signs or stores.
+        KindRegistry.install(
+            Nip01CoreKindModule,
+            Nip10NotesKindModule,
+            Nip18RepostsKindModule,
+            Nip25ReactionsKindModule,
+            Nip57ZapsKindModule,
+        )
+    }
+}
+```
+
+and adds to its R8 rules:
+
+```
+-assumevalues class com.vitorpamplona.quartz.kinds.KindAutoInstall {
+    public static boolean installsAllKinds() return false;
+}
+```
+
+An uninstalled kind parses as a plain `Event` (no typed accessors, no `KindNames` name, not
+searchable in the stores), and signing its template throws a `ClassCastException`, so install
+every kind the app signs, and the package of every engine it runs. The client guide's
+"Lean Android install" section has the rest (the machinery kinds, `installsMachineryKinds()`).
+
 ## Running a relay
 
 Quartz also contains a relay server (event stores, policies, NIP-11, NIP-42, NIP-77) and a

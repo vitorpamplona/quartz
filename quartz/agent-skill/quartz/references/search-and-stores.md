@@ -74,8 +74,9 @@ instance per scan.
 
 ## What text an event contributes
 
-A kind is searchable iff its class implements `SearchableEvent` and `EventFactory` builds it;
-the set is `SearchableKinds.ALL`. `indexableContent()` is the flat text (what SQLite's FTS
+A kind is searchable iff its class implements `SearchableEvent` and `EventFactory` builds it
+(an installed `KindModule` does: SKILL.md's "Lean Android install"); the set is
+`SearchableKinds.ALL`. `indexableContent()` is the flat text (what SQLite's FTS
 indexes); `SearchFieldExtractor.extract(event)` gives the same text decomposed by role
 (`IndexableFields.Profile` or `Tiered`: primary / secondary / body, hashtags, websites, keywords)
 for a weighted engine. `keywords` are values that are not prose but that people type (usernames,
