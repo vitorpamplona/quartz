@@ -34399,7 +34399,6 @@ public final class com/vitorpamplona/quartz/nip39ExtIdentities/EventExtKt {
 	public static final fun replaceClaims (Lcom/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
 	public static final fun replaceClaims (Lcom/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
 	public static final fun replaceClaims (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
-	public static final fun replaceClaims (Ljava/util/List;Ljava/util/Map;)Ljava/util/List;
 }
 
 public final class com/vitorpamplona/quartz/nip39ExtIdentities/ExternalIdentitiesEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent {

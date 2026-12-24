@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.builder
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
+import com.vitorpamplona.quartz.nip51Lists.remove
 import com.vitorpamplona.quartz.utils.TimeUtils
 
 @Immutable
@@ -66,7 +67,7 @@ class ExternalIdentitiesEvent(
             twitter: String? = null,
             mastodon: String? = null,
             github: String? = null,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(latest.createdAt),
             initializer: TagArrayBuilder<ExternalIdentitiesEvent>.() -> Unit = {},
         ): EventTemplate<ExternalIdentitiesEvent> {
             val tags =
@@ -98,14 +99,13 @@ class ExternalIdentitiesEvent(
         fun updateClaims(
             latest: ExternalIdentitiesEvent,
             replaced: Map<String, IdentityClaimTag?>,
-            createdAt: Long = TimeUtils.now(),
+            createdAt: Long = TimeUtils.nextCreatedAt(latest.createdAt),
         ): EventTemplate<ExternalIdentitiesEvent> {
-            val tags =
-                latest.tags.builder {
-                    remove(IdentityClaimTag.TAG_NAME)
-                    claims(latest.identityClaims().replaceClaims(replaced))
-                }
-            return EventTemplate(createdAt, KIND, tags, latest.content)
+            // The tags that stay are kept as they are: rebuilt from their parsed claims they would lose
+            // what this version can't read.
+            val kept = latest.tags.remove { tag -> IdentityClaimTag.parse(tag)?.let { it.platform().lowercase() in replaced } == true }
+            val added = replaced.values.mapNotNull { it?.toTagArray() }
+            return EventTemplate(createdAt, KIND, kept + added, latest.content)
         }
     }
 }

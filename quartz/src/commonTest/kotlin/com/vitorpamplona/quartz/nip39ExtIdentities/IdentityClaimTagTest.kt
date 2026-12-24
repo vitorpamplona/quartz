@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip39ExtIdentities
 
+import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -187,11 +188,32 @@ class IdentityClaimTagTest {
         assertNull(DiscordIdentity.parseProofUrl("bob", "https://discord.com/channels/@me/22/33"))
     }
 
-    @Test
-    fun replacingClaimsKeepsThePlatformsNotNamed() {
-        val now = listOf(GitHubIdentity("alice", "gist"), DiscordIdentity("old", "1/2/3"), UnsupportedIdentity("matrix", "erin", "proof"), TwitterIdentity("al", "9"))
-        val next = now.replaceClaims(mapOf("discord" to DiscordIdentity("new", "4/5/6"), "twitter" to null, "bluesky" to BlueskyIdentity("a.b", "k")))
+    private fun identities(
+        createdAt: Long,
+        vararg tags: Array<String>,
+    ) = ExternalIdentitiesEvent("0".repeat(64), "a".repeat(64), createdAt, arrayOf(*tags), "", "1".repeat(128))
 
-        assertEquals(listOf("github:alice", "matrix:erin", "discord:new", "bluesky:a.b"), next.map { it.platformIdentity() })
+    @Test
+    fun updatingClaimsKeepsEveryOtherTagAsItIs() {
+        val unreadable = arrayOf("i", "keybase:alice")
+        val extra = arrayOf("i", "Matrix:erin", "proof", "wss://relay.example.com")
+        val latest = identities(100, unreadable, arrayOf("i", "GitHub:old", "gist"), extra, arrayOf("alt", "identities"))
+
+        val next = ExternalIdentitiesEvent.updateClaims(latest, mapOf("github" to GitHubIdentity("new", "gist2"), "twitter" to null))
+
+        assertEquals(
+            listOf(unreadable.toList(), extra.toList(), listOf("alt", "identities"), listOf("i", "github:new", "gist2")),
+            next.tags.map { it.toList() },
+        )
+    }
+
+    @Test
+    fun anUpdateIsNewerThanTheListItReplaces() {
+        // Saved twice in one second, or by a clock running ahead: a tie or an older date is refused by relays.
+        val future = TimeUtils.now() + 1000
+        val latest = identities(future)
+
+        assertEquals(future + 1, ExternalIdentitiesEvent.updateClaims(latest, emptyMap()).createdAt)
+        assertEquals(future + 1, ExternalIdentitiesEvent.updateFromPast(latest).createdAt)
     }
 }
