@@ -1122,7 +1122,7 @@ class PoolRequests(
         updateRelays()
     }
 
-    companion object {
+    private companion object {
         // NIP-01: a subscription id is at most 64 characters.
         private const val MAX_SUB_ID_LENGTH = 64
 

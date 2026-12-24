@@ -23294,10 +23294,6 @@ final class com.vitorpamplona.quartz.nip01Core.relay.client.pool/PoolRequests { 
     final fun syncAfterAuth(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.client.pool/PoolRequests.syncAfterAuth|syncAfterAuth(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command,kotlin.Unit>){}[0]
     final fun syncState(com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, kotlin/Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/Command, kotlin/Unit>) // com.vitorpamplona.quartz.nip01Core.relay.client.pool/PoolRequests.syncState|syncState(com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command,kotlin.Unit>){}[0]
     final suspend fun onIncomingMessage(com.vitorpamplona.quartz.nip01Core.relay.client.single/IRelayClient, com.vitorpamplona.quartz.nip01Core.relay.commands.toClient/Message) // com.vitorpamplona.quartz.nip01Core.relay.client.pool/PoolRequests.onIncomingMessage|onIncomingMessage(com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient;com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message){}[0]
-
-    final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.client.pool/PoolRequests.Companion|null[0]
-        final fun siblingId(kotlin/String, kotlin/Int): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.client.pool/PoolRequests.Companion.siblingId|siblingId(kotlin.String;kotlin.Int){}[0]
-    }
 }
 
 final class com.vitorpamplona.quartz.nip01Core.relay.client.pool/RelayBasedFilter { // com.vitorpamplona.quartz.nip01Core.relay.client.pool/RelayBasedFilter|null[0]
