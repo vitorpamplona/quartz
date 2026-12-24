@@ -65,7 +65,8 @@ class Nip49SpecTest {
 
     @Test
     fun encryptionIsNonDeterministic() {
-        assertNotEquals(nip49.encrypt(specKey, "nostr"), nip49.encrypt(specKey, "nostr"))
+        val ksb = Nip49.EncryptedInfo.CLIENT_DOES_NOT_TRACK
+        assertNotEquals(nip49.encrypt(specKey, "nostr", 8, ksb), nip49.encrypt(specKey, "nostr", 8, ksb))
     }
 
     @Test

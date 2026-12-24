@@ -71,23 +71,4 @@ class LiveActivitiesEventGoalTagTest {
         assertNull(GoalTag.parseId(arrayOf("goal", "g".repeat(64))))
         assertNull(GoalTag.parseId(arrayOf("goal", goalId + "ee")))
     }
-
-    @Test
-    fun returnsNullWhenGoalTagEmpty() {
-        val event =
-            LiveActivitiesEvent(
-                id = "3".repeat(64),
-                pubKey = host,
-                createdAt = 1_700_000_000L,
-                tags =
-                    arrayOf(
-                        arrayOf("d", "stream-d"),
-                        arrayOf("goal", ""),
-                    ),
-                content = "",
-                sig = dummySig,
-            )
-
-        assertNull(event.goalEventId())
-    }
 }

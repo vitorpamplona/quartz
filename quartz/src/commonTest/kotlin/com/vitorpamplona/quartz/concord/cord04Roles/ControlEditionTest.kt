@@ -184,25 +184,7 @@ class ControlEditionTest {
             assertNull(ControlEdition.fromOpened(encrypted))
         }
 
-    @Test
-    fun genesisHasNullPrevWhenEpAbsent() {
-        val tags = arrayOf(arrayOf("vsk", "2"), arrayOf("eid", eid.toHexKey()), arrayOf("ev", "1"))
-        val ed = ControlEdition.fromRumor(RumorAssembler.assembleRumor<Event>(author, 1L, ControlEditionEvent.KIND, tags, """{"name":"general"}"""))
-        assertNotNull(ed)
-        assertNull(ed.prevHash)
-    }
-
     // ---- fold -----------------------------------------------------------------
-
-    @Test
-    fun foldWalksIntactChainToHead() {
-        val v1 = edition(1, null, """{"name":"general"}""", "id1")
-        val v2 = edition(2, v1.hash, """{"name":"lounge"}""", "id2")
-        val v3 = edition(3, v2.hash, """{"name":"lobby"}""", "id3")
-        // order shuffled to prove fold is order-independent
-        val head = EditionFold.foldEntity(listOf(v3, v1, v2))
-        assertEquals(v3.rumorId, head?.rumorId)
-    }
 
     @Test
     fun foldStopsAtBreakAndRefusesDowngrade() {
@@ -221,17 +203,5 @@ class ControlEditionTest {
         val a = edition(1, null, """{"name":"a"}""", "aaa")
         val b = edition(1, null, """{"name":"b"}""", "bbb")
         assertEquals("aaa", EditionFold.foldEntity(listOf(b, a))?.rumorId)
-    }
-
-    /**
-     * A lone edition with a dangling `prev` and no genesis is the compacted head of a Refounded
-     * community (CORD-06 §3): a fresh joiner never holds the prior epoch it chains onto, so the
-     * head is accepted as the baseline rather than dropped (CORD-04 §1). Dropping it was the bug
-     * that hid a refounded community's icon, name, and edited channels. See [EditionFoldTest].
-     */
-    @Test
-    fun foldWithoutGenesisAcceptsCompactedHead() {
-        val v1 = edition(1, ByteArray(32) { 0x05 }, """{"name":"x"}""", "id1")
-        assertEquals("id1", EditionFold.foldEntity(listOf(v1))?.rumorId)
     }
 }

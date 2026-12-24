@@ -329,11 +329,17 @@ class NostrClientSubscriptionLifecycleTest {
                 advanceTimeBy(500)
                 runCurrent()
                 // The relay dropped a session it had just opened: it is redialed once its backoff
-                // (wall-clock seconds) has passed, not at once.
-                Thread.sleep(3_100)
-                client.connect()
-                advanceTimeBy(1_000)
-                runCurrent()
+                // (wall-clock seconds) has passed, not at once. Asks again after each short real
+                // sleep until the gate opens, instead of a fixed worst-case sleep.
+                val dialsBefore = builder.connectAttempts
+                var tries = 0
+                while (builder.connectAttempts <= dialsBefore && tries++ < 20) {
+                    Thread.sleep(250)
+                    client.connect()
+                    advanceTimeBy(1_000)
+                    runCurrent()
+                }
+                assertTrue(builder.connectAttempts > dialsBefore, "the relay is redialed once its backoff passed")
                 openAll(builder)
 
                 assertEquals(1, builder.sent.reqs(), "exactly the live sub is replayed")

@@ -155,7 +155,7 @@ class EventStoreProjectionTest {
             val meta = signer.sign(MetadataEvent.createNew("Vitor", createdAt = 200))
             observable.insert(meta)
 
-            delay(150)
+            delay(50)
             assertSame(seed, projection.items)
         }
 
@@ -284,7 +284,7 @@ class EventStoreProjectionTest {
                 // expected — store enforces the same rule
             }
 
-            delay(150)
+            delay(50)
             assertEquals(v2.id, slot.value.id)
         }
 
@@ -326,7 +326,7 @@ class EventStoreProjectionTest {
             observable.insert(foreignDeletion)
 
             // Give the projection time to process the event.
-            delay(150)
+            delay(50)
             assertSame(seed, projection.items)
             assertEquals(
                 a.id,
@@ -385,7 +385,7 @@ class EventStoreProjectionTest {
                 )
             observable.insert(foreignVanish)
 
-            delay(150)
+            delay(50)
             assertSame(seed, projection.items)
         }
 
@@ -556,7 +556,7 @@ class EventStoreProjectionTest {
             // After the collector scope dies, new inserts don't update
             // the StateFlow — its value is frozen at the last emission.
             observable.insert(signer.sign(TextNoteEvent.build("b", createdAt = 200)))
-            delay(150)
+            delay(50)
             assertEquals(1, projection.items.size)
             assertEquals(a.id, projection.items[0].value.id)
         }

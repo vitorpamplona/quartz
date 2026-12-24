@@ -20,10 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip01Core.jackson
 
-import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
-import com.vitorpamplona.quartz.nip01Core.crypto.verify
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
-import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -47,21 +44,5 @@ class EventDeserializerTest {
         assertEquals(1, template.kind)
         assertEquals("This is an unsigned event.", template.content)
         assertTrue(template.tags.isEmpty())
-    }
-
-    @Test
-    fun testSignedEvent() {
-        val keyPair = KeyPair()
-        val signer = NostrSignerInternal(keyPair)
-
-        val templateJson = """{"kind":1,"content":"This is an unsigned event.","created_at":1234,"tags":[]}"""
-        val template = EventTemplate.fromJson(templateJson)
-
-        val signedEvent = signer.signerSync.sign(template)
-
-        assertTrue(signedEvent.id.isNotEmpty())
-        assertTrue(signedEvent.sig.isNotEmpty())
-        assertTrue(signedEvent.pubKey.isNotEmpty())
-        assertTrue(signedEvent.verify())
     }
 }

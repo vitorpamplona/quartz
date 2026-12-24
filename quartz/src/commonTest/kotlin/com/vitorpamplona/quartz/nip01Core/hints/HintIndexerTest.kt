@@ -74,16 +74,12 @@ class HintIndexerTest {
         val indexer by lazy {
             val result = HintIndexer()
 
-            println("${keys.size} ${relays.size}")
-
             // Simulates 5 outbox relays for each key
             keys.forEach { key ->
                 repeat(5) {
                     result.addKey(key, relays.random())
                 }
             }
-
-            println("${keys.size}")
 
             // Simulates each event being in 5 + 0..10 relays.
             eventIds.forEach { id ->
@@ -103,7 +99,9 @@ class HintIndexerTest {
         }
     }
 
-    val testSize = 1000
+    // Queries scan every relay in relayDB.txt (~2.5k), so they dominate the run time. The index
+    // itself is still loaded at full scale: the false-positive checks are about its sizing.
+    val testSize = 250
     val testProb = 0.02f
 
     fun assert99PercentSuccess(success: () -> Boolean) {
@@ -115,7 +113,7 @@ class HintIndexerTest {
         }
 
         assertTrue(
-            "Failure rate: $failureCounter of 1000 elements => ${(failureCounter / testSize.toFloat()) * 100}%",
+            "Failure rate: $failureCounter of $testSize elements => ${(failureCounter / testSize.toFloat()) * 100}%",
             failureCounter / testSize.toFloat() < testProb,
         )
     }
@@ -129,7 +127,7 @@ class HintIndexerTest {
         }
 
         assertTrue(
-            "Failure rate: $failureCounter of 1000 elements => ${(failureCounter / testSize.toFloat()) * 100}%",
+            "Failure rate: $failureCounter of $testSize elements => ${(failureCounter / testSize.toFloat()) * 100}%",
             failureCounter == 0,
         )
     }

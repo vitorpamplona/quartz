@@ -47,31 +47,27 @@ class Nip19ScanTest {
     }
 
     @Test
-    fun findsBareEntity() {
-        val found = Nip19Parser.parseAll(NPUB)
-        assertEquals(1, found.size)
-        assertEquals(NPUB_HEX, (found[0] as NPub).hex)
-    }
-
-    @Test
-    fun findsEntityWithNostrScheme() {
-        val found = Nip19Parser.parseAll("hello nostr:$NPUB world")
-        assertEquals(1, found.size)
-        assertEquals(NPUB_HEX, (found[0] as NPub).hex)
-    }
-
-    @Test
-    fun findsEntityWithAtPrefix() {
-        val found = Nip19Parser.parseAll("cc @$NPUB thanks")
-        assertEquals(1, found.size)
-        assertEquals(NPUB_HEX, (found[0] as NPub).hex)
-    }
-
-    @Test
-    fun findsEntityAtStartMiddleAndEndOfContent() {
-        assertEquals(1, Nip19Parser.parseAll("$NPUB trailing text").size)
-        assertEquals(1, Nip19Parser.parseAll("leading $NPUB trailing").size)
-        assertEquals(1, Nip19Parser.parseAll("leading text $NPUB").size)
+    fun findsEntityInEveryPlacement() {
+        listOf(
+            NPUB,
+            "hello nostr:$NPUB world",
+            "cc @$NPUB thanks",
+            "$NPUB trailing text",
+            "leading text $NPUB",
+            // the regex has no leading whitespace requirement
+            "x$NPUB",
+            // the regex is IGNORE_CASE; bech32 decode is case-insensitive too
+            "NOSTR:${NPUB.uppercase()}",
+            "thanks nostr:$NPUB!",
+            "(nostr:$NPUB)",
+            "line one\nnostr:$NPUB\nline three",
+        ).forEach {
+            val found = Nip19Parser.parseAll(it)
+            assertEquals(1, found.size, it)
+            assertEquals(NPUB_HEX, (found[0] as NPub).hex, it)
+        }
+        assertEquals(emptyList(), Nip19Parser.parseAll(""))
+        assertEquals(emptyList(), Nip19Parser.parseAll("   "))
     }
 
     @Test
@@ -84,18 +80,6 @@ class Nip19ScanTest {
     fun findsSeveralEntitiesInOneNote() {
         val found = Nip19Parser.parseAll("$NPUB then $NOTE and nostr:$NEVENT")
         assertEquals(3, found.size)
-    }
-
-    @Test
-    fun entityGluedToAPrecedingWordIsStillFound() {
-        // the regex has no leading whitespace requirement
-        assertEquals(1, Nip19Parser.parseAll("x$NPUB").size)
-    }
-
-    @Test
-    fun uppercaseEntityIsFound() {
-        // the regex is IGNORE_CASE; bech32 decode is case-insensitive too
-        assertEquals(1, Nip19Parser.parseAll("NOSTR:${NPUB.uppercase()}").size)
     }
 
     @Test
@@ -131,29 +115,12 @@ class Nip19ScanTest {
     }
 
     @Test
-    fun emptyContentReturnsNothing() {
-        assertEquals(emptyList(), Nip19Parser.parseAll(""))
-        assertEquals(emptyList(), Nip19Parser.parseAll("   "))
-    }
-
-    @Test
     fun adjacentEntitiesWithNoSeparatorYieldOne() {
         // the trailing ([\S]*) group is greedy, so it swallows the second entity —
         // documented behaviour, pinned here so the scan rewrite cannot change it
         assertEquals(1, Nip19Parser.parseAll(NPUB + NOTE).size)
         // separated by a space, both are found
         assertEquals(2, Nip19Parser.parseAll("$NPUB $NOTE").size)
-    }
-
-    @Test
-    fun trailingPunctuationDoesNotBreakTheEntity() {
-        assertEquals(1, Nip19Parser.parseAll("thanks nostr:$NPUB!").size)
-        assertEquals(1, Nip19Parser.parseAll("(nostr:$NPUB)").size)
-    }
-
-    @Test
-    fun entityInsideMultilineContent() {
-        assertEquals(1, Nip19Parser.parseAll("line one\nnostr:$NPUB\nline three").size)
     }
 
     @Test
@@ -192,18 +159,6 @@ class Nip19ScanTest {
         assertEquals(emptyList(), Nip19Parser.parseAllEvents("ends with n"))
         assertEquals(emptyList(), Nip19Parser.parseAllEvents("no entities here"))
         assertEquals(2, Nip19Parser.parseAllEvents("$NOTE $NEVENT").size)
-    }
-
-    // ---------- uriToRoute: unchanged, pinned against the shared candidate scan ----------
-
-    @Test
-    fun uriToRouteStillResolvesEachForm() {
-        assertTrue(Nip19Parser.uriToRoute("nostr:$NPUB")?.entity is NPub)
-        assertTrue(Nip19Parser.uriToRoute(NPUB)?.entity is NPub)
-        assertTrue(Nip19Parser.uriToRoute("nostr:$NEVENT")?.entity is NEvent)
-        assertEquals(null, Nip19Parser.uriToRoute(null))
-        assertEquals(null, Nip19Parser.uriToRoute("not an entity"))
-        assertEquals(null, Nip19Parser.uriToRoute(""))
     }
 
     @Test

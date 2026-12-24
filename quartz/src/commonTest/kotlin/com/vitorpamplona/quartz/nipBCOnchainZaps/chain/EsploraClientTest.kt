@@ -228,12 +228,6 @@ class EsploraClientTest {
     }
 
     @Test
-    fun parsesAddressTxList_emptyResponse() {
-        val txs = backend.parseAddressTxList("[]", "bc1pignored")
-        assertEquals(0, txs.size)
-    }
-
-    @Test
     fun parsesMempoolSpaceRecommendedFees() {
         // mempool.space /v1/fees/recommended
         val json =

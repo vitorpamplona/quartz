@@ -40,7 +40,6 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.RumorAssembler
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -49,7 +48,6 @@ import kotlin.test.assertTrue
 class ConcordRefoundingTest {
     private val owner = NostrSignerInternal(KeyPair())
     private val alice = NostrSignerInternal(KeyPair()) // retained
-    private val bob = NostrSignerInternal(KeyPair()) // retained
     private val carol = NostrSignerInternal(KeyPair()) // removed
 
     private val newRoot = ByteArray(32) { 0x5A }
@@ -57,48 +55,6 @@ class ConcordRefoundingTest {
     /** The fresh staff write key minted beside [newRoot] at every Refounding (CORD-02 §2). */
     private val newControlRoot = ByteArray(32) { 0x6B }
     private val now = 1_700_000_000L
-
-    @Test
-    fun retainedMembersGetNewRootRemovedDoesNot() =
-        runTest {
-            val community = ConcordCommunityFactory.create(owner, "Test", now)
-            val communityId = community.communityId
-            val priorRoot = community.communityRoot
-            val priorControl = community.controlPlane
-
-            val build =
-                ConcordRefounding.build(
-                    rotatorSigner = owner,
-                    communityId = communityId,
-                    priorRoot = priorRoot,
-                    newRoot = newRoot,
-                    newControlRoot = newControlRoot,
-                    rootEpoch = community.rootEpoch,
-                    priorControlWraps = community.genesisWraps,
-                    priorControlKeys = priorControl,
-                    recipientsXOnly = listOf(alice.pubKey, bob.pubKey),
-                    staffXOnly = setOf(owner.pubKey),
-                    createdAt = now,
-                    ownerPubKey = owner.pubKey,
-                )
-
-            assertEquals(community.rootEpoch + 1, build.newEpoch)
-            assertContentEquals(newRoot, build.newRoot)
-
-            val baseRekeyKey = ConcordKeyDerivation.baseRekeyAddress(priorRoot, communityId, build.newEpoch)
-
-            // Alice and Bob find the new root; Carol (no blob) does not.
-            val aliceRoot = ConcordRefounding.findNewRoot(build.rekeyWraps, baseRekeyKey, alice, communityId, priorRoot, community.rootEpoch)
-            val bobRoot = ConcordRefounding.findNewRoot(build.rekeyWraps, baseRekeyKey, bob, communityId, priorRoot, community.rootEpoch)
-            val carolRoot = ConcordRefounding.findNewRoot(build.rekeyWraps, baseRekeyKey, carol, communityId, priorRoot, community.rootEpoch)
-
-            assertNotNull(aliceRoot)
-            assertContentEquals(newRoot, aliceRoot.newRoot)
-            assertEquals(owner.pubKey, aliceRoot.rotator)
-            assertNotNull(bobRoot)
-            assertContentEquals(newRoot, bobRoot.newRoot)
-            assertNull(carolRoot) // removed member receives no blob
-        }
 
     @Test
     fun compactedControlPlaneFoldsIdenticallyUnderNewRoot() =

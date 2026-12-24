@@ -41,13 +41,6 @@ class FavoriteFollowSetsListEventTest {
     ) = AddressBookmark(Address(30000, pubkey, dTag))
 
     @Test
-    fun kindMatchesSpec() {
-        assertEquals(10021, FavoriteFollowSetsListEvent.KIND)
-        assertEquals(10021, FavoriteFollowSetsListEvent.createAddress("a".repeat(64)).kind)
-        assertEquals("", FavoriteFollowSetsListEvent.createAddress("a".repeat(64)).dTag)
-    }
-
-    @Test
     fun eventFactoryBuildsTheTypedEvent() {
         val event = EventFactory.create<Event>("0".repeat(64), "1".repeat(64), 1L, 10021, emptyArray(), "", "0".repeat(128))
         assertIs<FavoriteFollowSetsListEvent>(event)

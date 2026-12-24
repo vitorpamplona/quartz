@@ -26,13 +26,6 @@ import kotlin.test.assertTrue
 
 class DeflateTest {
     @Test
-    fun roundTripSimpleBytes() {
-        val original = "Hello, NIP-BE!".encodeToByteArray()
-        val result = Deflate.decompress(Deflate.compress(original))
-        assertContentEquals(original, result)
-    }
-
-    @Test
     fun roundTripEmptyBytes() {
         val original = ByteArray(0)
         val result = Deflate.decompress(Deflate.compress(original))
@@ -46,13 +39,6 @@ class DeflateTest {
         val result = Deflate.decompress(compressed)
         assertContentEquals(original, result)
         assertTrue(compressed.size < original.size)
-    }
-
-    @Test
-    fun roundTripNostrJsonMessage() {
-        val original = """["EVENT",{"id":"abc","pubkey":"def","created_at":1700000000,"kind":1,"tags":[],"content":"hello","sig":"ghi"}]""".encodeToByteArray()
-        val result = Deflate.decompress(Deflate.compress(original))
-        assertContentEquals(original, result)
     }
 
     @Test

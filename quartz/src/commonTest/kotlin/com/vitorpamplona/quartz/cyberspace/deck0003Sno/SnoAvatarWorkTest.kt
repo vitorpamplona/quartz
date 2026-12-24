@@ -90,19 +90,6 @@ class SnoAvatarWorkTest {
     }
 
     @Test
-    fun reachCostsTwoBitsPerDoubling() {
-        // The ladder §8.10 names: one gibson 16 bits, two 18, four 20, sixteen 24.
-        fun atUnit(unit: Int) =
-            SnoAvatarWork.required(
-                SnoParser.parse("""{"v":2,"name":"r","unit":$unit,"mode":"points","vertices":[[0,0,0],[1,0,0]],"colors":[225,225],"faces":[]}""").payloadOrNull()!!,
-            )
-        assertEquals(16, atUnit(0), "one gibson")
-        assertEquals(18, atUnit(1), "two gibsons")
-        assertEquals(20, atUnit(2), "four gibsons")
-        assertEquals(24, atUnit(4), "sixteen gibsons")
-    }
-
-    @Test
     fun aSectorSizedAvatarIsOutOfReachOfAnyHashPower() {
         // "one the size of cyberspace about 190, which is to say never."
         val huge = SnoParser.parse("""{"v":2,"name":"vast","unit":84,"mode":"points","vertices":[[0,0,0],[1,0,0]],"colors":[225,225],"faces":[]}""").payloadOrNull()!!

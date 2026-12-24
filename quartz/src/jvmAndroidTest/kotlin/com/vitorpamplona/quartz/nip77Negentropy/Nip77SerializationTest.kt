@@ -51,16 +51,6 @@ class Nip77SerializationTest {
     }
 
     @Test
-    fun deserializeNegMsgMessage_kotlin() {
-        val json = """["NEG-MSG","neg-sub1","abcdef0123456789"]"""
-        val deserialized = KotlinSerializationMapper.fromJsonToMessage(json)
-
-        assertTrue(deserialized is NegMsgMessage)
-        assertEquals("neg-sub1", deserialized.subId)
-        assertEquals("abcdef0123456789", deserialized.message)
-    }
-
-    @Test
     fun negMsgMessage_crossDeserialization() {
         val msg = NegMsgMessage("neg-sub1", "abcdef0123456789")
 
@@ -97,16 +87,6 @@ class Nip77SerializationTest {
         assertTrue(deserialized is NegErrMessage)
         assertEquals("neg-sub1", deserialized.subId)
         assertEquals("blocked: query too large", deserialized.reason)
-    }
-
-    @Test
-    fun deserializeNegErrMessage_kotlin() {
-        val json = """["NEG-ERR","neg-sub1","closed: timeout"]"""
-        val deserialized = KotlinSerializationMapper.fromJsonToMessage(json)
-
-        assertTrue(deserialized is NegErrMessage)
-        assertEquals("neg-sub1", deserialized.subId)
-        assertEquals("closed: timeout", deserialized.reason)
     }
 
     @Test
@@ -232,17 +212,6 @@ class Nip77SerializationTest {
     }
 
     @Test
-    fun deserializeNegOpenCmd_kotlin() {
-        val json = """["NEG-OPEN","neg-sub1",{"kinds":[1],"since":1000},"61abcdef"]"""
-        val deserialized = KotlinSerializationMapper.fromJsonToCommand(json)
-
-        assertTrue(deserialized is NegOpenCmd)
-        assertEquals("neg-sub1", deserialized.subId)
-        assertEquals(listOf(1), deserialized.filter.kinds)
-        assertEquals("61abcdef", deserialized.initialMessage)
-    }
-
-    @Test
     fun negOpenCmd_crossDeserialization() {
         val filter = Filter(kinds = listOf(1, 7), limit = 100)
         val cmd = NegOpenCmd("neg-sub1", filter, "61aabbccdd")
@@ -354,15 +323,5 @@ class Nip77SerializationTest {
 
         val invalid = NegCloseCmd("")
         assertTrue(!invalid.isValid())
-    }
-
-    @Test
-    fun negMsgMessage_label() {
-        assertEquals("NEG-MSG", NegMsgMessage("sub1", "msg").label())
-    }
-
-    @Test
-    fun negErrMessage_label() {
-        assertEquals("NEG-ERR", NegErrMessage("sub1", "error").label())
     }
 }

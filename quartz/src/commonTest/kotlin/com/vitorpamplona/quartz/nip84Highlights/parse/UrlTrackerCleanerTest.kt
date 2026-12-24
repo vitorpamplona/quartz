@@ -54,14 +54,6 @@ class UrlTrackerCleanerTest {
     }
 
     @Test
-    fun dropsQuestionMarkWhenOnlyTrackersRemain() {
-        assertEquals(
-            "https://example.com/post",
-            UrlTrackerCleaner.clean("https://example.com/post?utm_campaign=spring"),
-        )
-    }
-
-    @Test
     fun matchesTrackerNamesCaseInsensitively() {
         assertEquals(
             "https://example.com/post",

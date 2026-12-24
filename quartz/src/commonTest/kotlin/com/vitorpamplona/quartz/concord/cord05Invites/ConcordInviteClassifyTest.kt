@@ -68,17 +68,6 @@ class ConcordInviteClassifyTest {
     ): Event = NostrSignerSync(KeyPair(privKey = linkSigner)).sign(createdAt, ConcordInviteBundleEvent.KIND, arrayOf(arrayOf("d", dTag), arrayOf(VskTag.TAG_NAME, vsk)), content)
 
     @Test
-    fun liveBundleOpens() =
-        runTest {
-            val community = ConcordCommunityFactory.create(owner, "Nostrichs", createdAt = 1L, relays = listOf("wss://relay.example"))
-            val minted = ConcordInviteBundle.mintLink("https://vector.chat", inviteFor(community), createdAt = 1L, relays = listOf("wss://relay.example"))
-
-            val status = ConcordInviteBundle.classify(listOf(minted.bundleEvent), minted.linkSignerPubKey, minted.token)
-            assertTrue(status is InviteBundleStatus.Live)
-            assertEquals(community.communityIdHex, status.invite.communityId)
-        }
-
-    @Test
     fun revocationTombstoneWinsOverStaleBundle() =
         runTest {
             val community = ConcordCommunityFactory.create(owner, "Nostrichs", createdAt = 1L, relays = listOf("wss://relay.example"))

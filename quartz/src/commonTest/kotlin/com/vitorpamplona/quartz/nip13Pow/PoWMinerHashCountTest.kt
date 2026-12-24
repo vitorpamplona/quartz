@@ -44,12 +44,12 @@ class PoWMinerHashCountTest {
         assertFailsWith<CancellationException> {
             PoWMiner.run(template, pubKey, 256, isActive = {
                 seenMining = seenMining || PoWMiner.isMining()
-                start.elapsedNow() < 200.milliseconds
+                start.elapsedNow() < 100.milliseconds
             })
         }
         val tried = PoWMiner.hashesTried() - before
         assertTrue(seenMining, "a running search must report itself as mining")
-        // every checkpoint covers 78 x 78 candidates, and 200 ms runs many of them
+        // every checkpoint covers 78 x 78 candidates, and 100 ms runs many of them
         assertTrue(tried >= 78L * 78L, "expected the hashes tried to be counted, got $tried")
         assertFalse(PoWMiner.isMining(), "a finished search must not report mining")
     }

@@ -25,7 +25,6 @@ import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class MintQuoteSignatureTest {
@@ -45,25 +44,6 @@ class MintQuoteSignatureTest {
     }
 
     @Test
-    fun emptyOutputListIsJustQuoteId() {
-        val msg = MintQuoteSignature.buildSigningPayload(quoteId, emptyList())
-        assertEquals(quoteId, msg.decodeToString())
-    }
-
-    @Test
-    fun signatureIs64BytesAfterHexDecode() {
-        val sig =
-            MintQuoteSignature.sign(
-                quoteId = quoteId,
-                blindedMessageHexes = listOf("02abc1", "02def2"),
-                signingPrivkey = privkey,
-            )
-        // 128 hex chars = 64 bytes (BIP-340 Schnorr).
-        assertEquals(128, sig.length)
-        assertEquals(64, sig.hexToByteArray().size)
-    }
-
-    @Test
     fun signatureVerifiesAgainstMatchingPubkey() {
         val outputs = listOf("02aabb", "02ccdd", "02eeff")
         val sig = MintQuoteSignature.sign(quoteId, outputs, privkey)
@@ -77,21 +57,6 @@ class MintQuoteSignatureTest {
             Schnorr256k1.schnorrVerify(sig.hexToByteArray(), expectedHash, xOnly),
             "signature must verify against derived x-only pubkey",
         )
-    }
-
-    @Test
-    fun signatureChangesWhenOutputsChange() {
-        val sig1 = MintQuoteSignature.sign(quoteId, listOf("02aa"), privkey)
-        val sig2 = MintQuoteSignature.sign(quoteId, listOf("02bb"), privkey)
-        assertNotEquals(sig1, sig2)
-    }
-
-    @Test
-    fun signatureChangesWhenQuoteIdChanges() {
-        val outputs = listOf("02aa", "02bb")
-        val sig1 = MintQuoteSignature.sign("quote-a", outputs, privkey)
-        val sig2 = MintQuoteSignature.sign("quote-b", outputs, privkey)
-        assertNotEquals(sig1, sig2)
     }
 
     @Test

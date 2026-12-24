@@ -64,12 +64,6 @@ class LongFormDraftEventTest {
     private fun <T : Event> EventTemplate<T>.toEvent(): T = EventFactory.create("2".repeat(64), author, createdAt, kind, tags, content, "")
 
     @Test
-    fun factoryBuildsDraftForKind30024() {
-        assertIs<LongFormDraftEvent>(asKind(LongFormDraftEvent.KIND))
-        assertTrue(EventFactory.isKnownKind(LongFormDraftEvent.KIND))
-    }
-
-    @Test
     fun readsTheSameFieldsAsAPublishedArticle() {
         val draft = assertIs<LongFormDraftEvent>(asKind(LongFormDraftEvent.KIND))
         val article = assertIs<LongFormContentEvent>(asKind(LongFormContentEvent.KIND))

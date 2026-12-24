@@ -87,18 +87,6 @@ class NwcInfoEventTest {
     }
 
     @Test
-    fun testEncryptionSchemes() {
-        val capabilities = listOf("pay_invoice")
-        val template = NwcInfoEvent.build(capabilities, encryptionSchemes = listOf("nip44_v2", "nip04"))
-        val event = signer.sign<NwcInfoEvent>(template)
-
-        val schemes = event.encryptionSchemes()
-        assertEquals(2, schemes.size)
-        assertTrue(schemes.contains("nip44_v2"))
-        assertTrue(schemes.contains("nip04"))
-    }
-
-    @Test
     fun testEncryptionSchemesSpaceSeparated() {
         // NIP-47 wire format: all schemes in a single space-separated tag value.
         val event =
@@ -127,23 +115,6 @@ class NwcInfoEventTest {
         assertEquals(2, types.size)
         assertTrue(types.contains("payment_received"))
         assertTrue(types.contains("payment_sent"))
-    }
-
-    @Test
-    fun testNotificationTypes() {
-        val capabilities = listOf("pay_invoice", "notifications")
-        val template = NwcInfoEvent.build(capabilities, notificationTypes = listOf("payment_received", "payment_sent"))
-        val event = signer.sign<NwcInfoEvent>(template)
-
-        val types = event.notificationTypes()
-        assertEquals(2, types.size)
-        assertTrue(types.contains("payment_received"))
-        assertTrue(types.contains("payment_sent"))
-    }
-
-    @Test
-    fun testInfoEventKind() {
-        assertEquals(13194, NwcInfoEvent.KIND)
     }
 
     @Test

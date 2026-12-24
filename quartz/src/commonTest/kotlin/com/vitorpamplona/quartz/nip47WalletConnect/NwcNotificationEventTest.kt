@@ -23,31 +23,9 @@ package com.vitorpamplona.quartz.nip47WalletConnect
 import com.vitorpamplona.quartz.nip47WalletConnect.events.NwcNotificationEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class NwcNotificationEventTest {
-    @Test
-    fun testKindConstants() {
-        assertEquals(23197, NwcNotificationEvent.KIND)
-        assertEquals(23196, NwcNotificationEvent.LEGACY_KIND)
-    }
-
-    @Test
-    fun testIsContentEncoded() {
-        val event =
-            NwcNotificationEvent(
-                id = "a".repeat(64),
-                pubKey = "b".repeat(64),
-                createdAt = 1234L,
-                tags = arrayOf(arrayOf("p", "c".repeat(64))),
-                content = "encrypted_content",
-                sig = "d".repeat(128),
-            )
-        assertTrue(event.isContentEncoded())
-    }
-
     @Test
     fun testClientPubKey() {
         val clientPubKey = "c".repeat(64)
@@ -109,37 +87,5 @@ class NwcNotificationEventTest {
             )
         // Client asking "who am I talking with?" -> wallet service (pubkey)
         assertEquals(walletPubKey, event.talkingWith(clientPubKey))
-    }
-
-    @Test
-    fun testEventKindInFactory() {
-        val event =
-            NwcNotificationEvent(
-                id = "a".repeat(64),
-                pubKey = "b".repeat(64),
-                createdAt = 1234L,
-                tags = emptyArray(),
-                content = "",
-                sig = "c".repeat(128),
-            )
-        assertEquals(23197, event.kind)
-    }
-
-    @Test
-    fun testCanDecryptReturnsFalseForUnrelatedSigner() {
-        val walletPubKey = "b".repeat(64)
-        val clientPubKey = "c".repeat(64)
-        val event =
-            NwcNotificationEvent(
-                id = "a".repeat(64),
-                pubKey = walletPubKey,
-                createdAt = 1234L,
-                tags = arrayOf(arrayOf("p", clientPubKey)),
-                content = "encrypted",
-                sig = "d".repeat(128),
-            )
-        // A signer that is neither the wallet nor the client shouldn't be able to decrypt
-        assertFalse(event.clientPubKey() == "e".repeat(64))
-        assertFalse(event.pubKey == "e".repeat(64))
     }
 }

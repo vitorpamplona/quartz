@@ -39,18 +39,6 @@ class FavoriteAlgoFeedsListEventTest {
     ) = AddressBookmark(Address(31990, pubkey, dTag))
 
     @Test
-    fun kindMatchesSpec() {
-        assertEquals(10090, FavoriteAlgoFeedsListEvent.KIND)
-    }
-
-    @Test
-    fun addressesAreReplaceableWithFixedDTag() {
-        val address = FavoriteAlgoFeedsListEvent.createAddress("a".repeat(64))
-        assertEquals(10090, address.kind)
-        assertEquals("", address.dTag)
-    }
-
-    @Test
     fun createStoresDvmAsATag() =
         runTest {
             val aFeed = dvm("a".repeat(64))

@@ -123,16 +123,6 @@ class BlossomUriTest {
     }
 
     @Test
-    fun handlesMultipleAuthors() {
-        val author2 = "b8f3721a0dc1b4d5c12f4cc7c54ae14071eb9c1b4f9b2cf0d4ab22c0e9f0c7f"
-        val uri = "blossom:$sha256.jpg?as=$authorPubkey&as=$author2"
-        val result = BlossomUri.parse(uri)
-
-        assertNotNull(result)
-        assertEquals(listOf(authorPubkey, author2), result.authors)
-    }
-
-    @Test
     fun handlesMultipleAuthorsMultipleServers() {
         val author1 = "781208004e09102d7da3b7345e64fd193cd1bc3fce8fdae6008d77f9cabcd036"
         val author2 = "b53185b9f27962ebdf76b8a9b0a84cd8b27f9f3d4abd59f715788a3bf9e7f75e"

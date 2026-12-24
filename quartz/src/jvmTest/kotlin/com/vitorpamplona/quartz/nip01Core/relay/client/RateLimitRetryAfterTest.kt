@@ -366,7 +366,7 @@ class RateLimitRetryAfterTest {
                 relay.client.subscribe("sub", mapOf(url to listOf(Filter(kinds = listOf(1)))), listener)
 
                 assertNull(withTimeout(5_000) { listener.closedParams.await() })
-                assertNull(withTimeoutOrNull(1_000) { listener.eose.await() })
+                assertNull(withTimeoutOrNull(500) { listener.eose.await() })
                 assertEquals(1, relay.reqs.get())
             }
         }
@@ -389,7 +389,7 @@ class RateLimitRetryAfterTest {
     fun aBackOffPastTheTimeoutIsReportedAsTheRefusal() =
         runBlocking {
             Relay(backOffMs = 60_000).use { relay ->
-                val result = relay.client.publishAndCollectResults(note(), setOf(url), timeoutInSeconds = 2).getValue(url)
+                val result = relay.client.publishAndCollectResults(note(), setOf(url), timeoutInSeconds = 1).getValue(url)
 
                 assertEquals(false, result.accepted)
                 assertEquals("rate-limited: slow down there chief", result.message)

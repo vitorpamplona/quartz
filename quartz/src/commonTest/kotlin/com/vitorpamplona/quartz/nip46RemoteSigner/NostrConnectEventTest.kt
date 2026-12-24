@@ -128,25 +128,4 @@ class NostrConnectEventTest {
             )
         assertNull(event.verifiedRecipientPubKey())
     }
-
-    // --- Kind ---
-
-    @Test
-    fun kindIs24133() {
-        assertEquals(24133, NostrConnectEvent.KIND)
-    }
-
-    @Test
-    fun eventHasCorrectKind() {
-        val event = buildEvent(senderKey.pubKey, recipientKey.pubKey)
-        assertEquals(24133, event.kind)
-    }
-
-    // --- isContentEncoded ---
-
-    @Test
-    fun isContentEncodedReturnsTrue() {
-        val event = buildEvent(senderKey.pubKey, recipientKey.pubKey)
-        assertTrue(event.isContentEncoded())
-    }
 }

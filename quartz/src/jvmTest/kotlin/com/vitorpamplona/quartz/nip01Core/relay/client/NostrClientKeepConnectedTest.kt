@@ -99,9 +99,13 @@ class NostrClientKeepConnectedTest {
 
                 builder.lastListener.onClosed(1000, "server closed")
                 // The per-relay backoff gate reads wall-clock seconds; the sweep runs on the test clock.
-                Thread.sleep(3_500)
-                advanceTimeBy(61_000)
-                runCurrent()
+                // Sweep once per short real sleep until the gate opens, instead of a fixed worst case.
+                var tries = 0
+                while (builder.connectAttempts <= 1 && tries++ < 20) {
+                    Thread.sleep(250)
+                    advanceTimeBy(61_000)
+                    runCurrent()
+                }
                 assertTrue(builder.connectAttempts > 1, "a kept relay that hung up is redialed")
             } finally {
                 client.close()

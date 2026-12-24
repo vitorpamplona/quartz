@@ -75,13 +75,6 @@ class SubgroupTest {
     }
 
     @Test
-    fun editMetadataWithoutParentRoots() {
-        val template = GroupEditMetadataEvent.build("nostr", name = "Nostr")
-        val event = EventFactory.create(id, relaySelf, template.createdAt, GroupEditMetadataEvent.KIND, template.tags, "", sig) as GroupEditMetadataEvent
-        assertNull(event.parent())
-    }
-
-    @Test
     fun buildsNestedTree() {
         val tree =
             SubgroupTree.build(

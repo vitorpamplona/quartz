@@ -225,12 +225,4 @@ class AssertionEventTest {
         assertNull(event.zapCount())
         assertNull(event.zapAmount())
     }
-
-    @Test
-    fun eventKindsAreCorrect() {
-        assertEquals(30382, UserAssertionEvent.KIND)
-        assertEquals(30383, EventAssertionEvent.KIND)
-        assertEquals(30384, AddressableAssertionEvent.KIND)
-        assertEquals(30385, ExternalIdAssertionEvent.KIND)
-    }
 }

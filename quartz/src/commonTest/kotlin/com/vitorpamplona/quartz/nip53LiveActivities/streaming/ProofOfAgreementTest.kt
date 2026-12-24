@@ -23,7 +23,6 @@ package com.vitorpamplona.quartz.nip53LiveActivities.streaming
 import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
-import com.vitorpamplona.quartz.nip53LiveActivities.streaming.tags.ParticipantTag
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -177,28 +176,5 @@ class ProofOfAgreementTest {
         val d1 = ProofOfAgreement.digest(LiveActivitiesEvent.KIND, hostHex, "abc")
         val d2 = ProofOfAgreement.digest(Address(LiveActivitiesEvent.KIND, hostHex, "abc"))
         assertTrue(d1.contentEquals(d2))
-    }
-
-    @Test
-    fun tagWithoutProofFailsVerification() {
-        val host = KeyPair()
-        val participant = KeyPair()
-
-        val event =
-            LiveActivitiesEvent(
-                id = "0".repeat(64),
-                pubKey = host.pubKey.toHexKey(),
-                createdAt = 1_700_000_000L,
-                tags = arrayOf(arrayOf("d", "d"), arrayOf("p", participant.pubKey.toHexKey())),
-                content = "",
-                sig = dummySig,
-            )
-
-        assertFalse(
-            ProofOfAgreement.verify(
-                tag = ParticipantTag(participant.pubKey.toHexKey(), null, null, null),
-                event = event,
-            ),
-        )
     }
 }

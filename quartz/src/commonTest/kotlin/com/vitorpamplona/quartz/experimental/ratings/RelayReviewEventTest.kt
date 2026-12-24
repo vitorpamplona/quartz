@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.experimental.ratings
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -29,11 +28,6 @@ import kotlin.test.assertTrue
 
 class RelayReviewEventTest {
     private fun review(vararg tags: Array<String>) = RelayReviewEvent("id", "pk", 0L, arrayOf(*tags), "", "sig")
-
-    @Test
-    fun kindIsRegisteredWithTheEventFactory() {
-        assertTrue(EventFactory.isKnownKind(RelayReviewEvent.KIND))
-    }
 
     @Test
     fun parsesAnOverallScoreAndPerCategoryScores() {

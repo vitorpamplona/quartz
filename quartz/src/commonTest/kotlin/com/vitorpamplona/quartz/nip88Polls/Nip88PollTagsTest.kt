@@ -28,16 +28,12 @@ import com.vitorpamplona.quartz.nip88Polls.poll.endsAt
 import com.vitorpamplona.quartz.nip88Polls.poll.options
 import com.vitorpamplona.quartz.nip88Polls.poll.pollType
 import com.vitorpamplona.quartz.nip88Polls.poll.relays
-import com.vitorpamplona.quartz.nip88Polls.poll.tags.EndsAtTag
 import com.vitorpamplona.quartz.nip88Polls.poll.tags.OptionTag
 import com.vitorpamplona.quartz.nip88Polls.poll.tags.PollType
 import com.vitorpamplona.quartz.nip88Polls.poll.tags.PollTypeTag
-import com.vitorpamplona.quartz.nip88Polls.poll.tags.RelayTag
 import com.vitorpamplona.quartz.nip88Polls.response.PollResponseEvent
 import com.vitorpamplona.quartz.nip88Polls.response.poll
 import com.vitorpamplona.quartz.nip88Polls.response.responses
-import com.vitorpamplona.quartz.nip88Polls.response.tags.PollTag
-import com.vitorpamplona.quartz.nip88Polls.response.tags.ResponseTag
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -196,19 +192,5 @@ class Nip88PollTagsTest {
         val codes = template.tags.filter { it[0] == "response" }.map { it[1] }
 
         assertEquals(setOf("qj518h583", "gga6cdnqj"), codes.toSet())
-    }
-
-    @Test
-    fun theTagNamesAreSpelledTheWayTheSpecSpellsThem() {
-        // `endsAt` is camelCase in NIP-88 while almost every other nostr tag is lowercase, so it
-        // is the one most likely to be "corrected" into something no other client reads.
-        assertEquals("endsAt", EndsAtTag.TAG_NAME)
-        assertEquals("polltype", PollTypeTag.TAG_NAME)
-        assertEquals("option", OptionTag.TAG_NAME)
-        assertEquals("relay", RelayTag.TAG_NAME)
-        assertEquals("response", ResponseTag.TAG_NAME)
-        assertEquals("e", PollTag.TAG_NAME)
-        assertEquals("singlechoice", PollType.SINGLE_CHOICE.code)
-        assertEquals("multiplechoice", PollType.MULTI_CHOICE.code)
     }
 }

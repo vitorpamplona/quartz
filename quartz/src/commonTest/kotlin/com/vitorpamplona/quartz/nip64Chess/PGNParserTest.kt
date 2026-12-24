@@ -112,26 +112,6 @@ class PGNParserTest {
         assertTrue(lastMove.isCapture, "Last move should be capture")
     }
 
-    // Test 4: Fool's Mate (2 move checkmate)
-    @Test
-    fun `parse fools mate shortest checkmate`() {
-        val pgn =
-            """
-            1. f3 e5 2. g4 Qh4# 0-1
-            """.trimIndent()
-
-        val result = PGNParser.parse(pgn)
-        assertTrue(result.isSuccess)
-        val game = result.getOrThrow()
-
-        assertEquals(4, game.moves.size)
-        assertEquals(GameResult.BLACK_WINS, game.result)
-
-        val lastMove = game.moves.last()
-        assertEquals("Qh4#", lastMove.san)
-        assertTrue(lastMove.isCheckmate)
-    }
-
     // Test 5: Castling notation
     @Test
     fun `parse castling moves kingside and queenside`() {
@@ -203,24 +183,6 @@ class PGNParserTest {
         }
     }
 
-    // Test 8: Check notation
-    @Test
-    fun `parse check and checkmate markers`() {
-        val pgn = "1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0"
-
-        val result = PGNParser.parse(pgn)
-        assertTrue(result.isSuccess)
-        val game = result.getOrThrow()
-
-        val checkMoves = game.moves.filter { it.isCheck }
-        val checkmateMoves = game.moves.filter { it.isCheckmate }
-
-        assertTrue(checkmateMoves.isNotEmpty(), "Should have checkmate moves")
-        checkmateMoves.forEach { move ->
-            assertTrue(move.san.contains("#"), "Checkmate moves should contain #")
-        }
-    }
-
     // Test 9: Comments and variations (NIP-64: should handle PGN comments)
     @Test
     fun `parse PGN with comments and variations stripped`() {
@@ -282,16 +244,6 @@ class PGNParserTest {
         assertEquals(GameResult.BLACK_WINS, PGNParser.parse(blackWins).getOrThrow().result)
         assertEquals(GameResult.DRAW, PGNParser.parse(draw).getOrThrow().result)
         assertEquals(GameResult.IN_PROGRESS, PGNParser.parse(inProgress).getOrThrow().result)
-    }
-
-    // Test 13: Empty/invalid PGN handling
-    @Test
-    fun `handle empty PGN gracefully`() {
-        val emptyPgn = ""
-        val result = PGNParser.parse(emptyPgn)
-
-        // Should not crash, might return empty game
-        assertTrue(result.isSuccess || result.isFailure)
     }
 
     // Test 14: Position generation

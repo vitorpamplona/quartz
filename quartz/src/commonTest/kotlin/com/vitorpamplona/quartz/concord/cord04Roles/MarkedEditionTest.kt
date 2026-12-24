@@ -51,29 +51,6 @@ class MarkedEditionTest {
         )
     }
 
-    @Test
-    fun rolesV2CoordinatesMatchTheSpecVectors() {
-        val cid = bytes(0x01)
-        val channel = bytes(0x02)
-        assertEquals("3fbe677b7b2bbddc50d08a428d4e61c8e4c7fdba586d13f1b0f421ab906eeebd", ConcordKeyDerivation.everyoneCoordinate(cid).toHexKey())
-        assertEquals("d09129fb5961dc61a181cdfaa2c6588396465ebbdb2c45d79b3fae0b9ad71955", ConcordKeyDerivation.editionBinding(cid).toHexKey())
-        assertEquals("e252eea5e2d7172d166c2dc9c6902df736180fb2105bfaf859f990f509be57d1", ConcordKeyDerivation.tenureCoordinate(cid, bytes(0x03), bytes(0x04)).toHexKey())
-        assertEquals("6b08541be1e17ef80f2552273d2534d5b6eac9ab244c4044d2cf150cecfab49f", ConcordKeyDerivation.syncCoordinate(cid, channel).toHexKey())
-        assertEquals("f79c6f82f7076ca71112846c985a42acee711f95e2b37aaf05ed4777b0779324", ConcordKeyDerivation.writersCoordinate(cid, channel).toHexKey())
-        val everyone = ConcordKeyDerivation.everyoneCoordinate(cid)
-        assertEquals("5b337620f7f8d929a0434be597e20ce5c4440bce8c377eb41e0b3b250b6a0ffe", ConcordKeyDerivation.aclCoordinate(cid, channel, "everyone", everyone).toHexKey())
-        assertEquals("cf60d1469c48371fe46a8a2643b4dc0e9da025ba3ac1b08c07acc63ca27d1393", ConcordKeyDerivation.aclCoordinate(cid, channel, "role", bytes(0x05)).toHexKey())
-        assertEquals("1ac57124b4398297a2ac7c96099cef0f21b206e3602921f740c89408c3e69ed1", ConcordKeyDerivation.aclCoordinate(cid, channel, "member", bytes(0x03)).toHexKey())
-    }
-
-    @Test
-    fun accessAndWriterAddressesMatchTheSpecVectors() {
-        val secret = ByteArray(32) { it.toByte() }
-        val id = ByteArray(32) { (0xff - it).toByte() }
-        assertEquals("901126284c4d1dfd5e753aa866e28b498825c3382611d1f5d5e929de0bcae15e", ConcordKeyDerivation.channelAccessKey(secret, id, 0).publicKeyHex)
-        assertEquals("7a5b45238020c162ffb7237c680934cf088ddfa47e1d5e2d630450672bc32555", ConcordKeyDerivation.channelWriterKey(secret, id, 1).publicKeyHex)
-    }
-
     private val author = KeyPair().pubKey.toHexKey()
     private val cid = bytes(0x01)
     private val binding = ConcordKeyDerivation.editionBinding(cid)

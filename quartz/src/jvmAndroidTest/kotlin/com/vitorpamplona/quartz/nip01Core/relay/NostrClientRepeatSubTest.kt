@@ -168,6 +168,6 @@ class NostrClientRepeatSubTest : RelayClientTest() {
     companion object {
         // No message arrives more than this long after the previous one once the
         // relay is still streaming, so this idle gap reliably marks end-of-stream.
-        private const val IDLE_DRAIN_MS = 5_000L
+        private const val IDLE_DRAIN_MS = 2_000L
     }
 }

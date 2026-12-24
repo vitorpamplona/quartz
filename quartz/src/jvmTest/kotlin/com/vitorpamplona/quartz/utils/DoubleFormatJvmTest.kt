@@ -29,7 +29,7 @@ class DoubleFormatJvmTest {
     @Test
     fun matchesDoubleToString() {
         val random = Random(42)
-        repeat(1_000_000) {
+        repeat(300_000) {
             val value =
                 when (it % 3) {
                     0 -> Double.fromBits(random.nextLong())

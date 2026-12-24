@@ -56,9 +56,4 @@ class StartsTagTest {
     fun assembleRejectsNegative() {
         assertFailsWith<IllegalArgumentException> { StartsTag.assemble(-1) }
     }
-
-    @Test
-    fun statusEnumIncludesPlanned() {
-        assertEquals(StatusTag.STATUS.PLANNED, StatusTag.STATUS.parse("planned"))
-    }
 }

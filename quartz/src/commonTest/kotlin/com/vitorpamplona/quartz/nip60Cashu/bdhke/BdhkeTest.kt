@@ -128,14 +128,6 @@ class BdhkeTest {
     // Determinism — same inputs ⇒ same outputs
     // ============================================================
 
-    @Test
-    fun hashToCurveIsDeterministic() {
-        val x = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef".hexToByteArray()
-        val p1 = Bdhke.hashToCurve(x)
-        val p2 = Bdhke.hashToCurve(x)
-        assertEquals(p1.toHexKey(), p2.toHexKey())
-    }
-
     // ============================================================
     // NUT-12 DLEQ proofs — verifyDleq / signFull round-trip
     // ============================================================

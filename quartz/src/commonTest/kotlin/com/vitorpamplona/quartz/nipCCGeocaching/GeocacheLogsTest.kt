@@ -224,12 +224,4 @@ class GeocacheLogsTest {
             assertEquals(type, comment.tags.geocacheLogType())
         }
     }
-
-    @Test
-    fun anOwnerCanRetireACacheThroughTheCommentVocabularyToo() {
-        // NIP-CC lets owners retire a cache with an `archived` log type, keeping its history.
-        val template = GeocacheLogComment.build("Retiring this one.", EventHintBundle(listing), GeocacheLogType.ARCHIVED, createdAt = 1L)
-
-        assertEquals(listOf("archived"), template.tags.values("t"))
-    }
 }

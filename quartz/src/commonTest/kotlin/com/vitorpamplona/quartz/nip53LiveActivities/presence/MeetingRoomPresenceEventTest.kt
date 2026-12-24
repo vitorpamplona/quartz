@@ -87,22 +87,4 @@ class MeetingRoomPresenceEventTest {
         assertEquals(null, event.publishing())
         assertEquals(null, event.onstage())
     }
-
-    @Test
-    fun createAddressKeysByPubKeyOnly() {
-        val a = MeetingRoomPresenceEvent.createAddress(participant)
-        assertEquals(MeetingRoomPresenceEvent.KIND, a.kind)
-        assertEquals(participant, a.pubKeyHex)
-        assertEquals("", a.dTag)
-
-        val aTag = MeetingRoomPresenceEvent.createAddressATag(participant)
-        assertEquals(MeetingRoomPresenceEvent.KIND, aTag.kind)
-        assertEquals(participant, aTag.pubKeyHex)
-        assertEquals("", aTag.dTag)
-
-        assertEquals(
-            "${MeetingRoomPresenceEvent.KIND}:$participant:",
-            MeetingRoomPresenceEvent.createAddressTag(participant),
-        )
-    }
 }

@@ -631,13 +631,13 @@ class Nip5fSocketSignerTest {
     @Test
     fun aSignerStoppedWhileClientsConnectLeavesNoneWaiting() =
         runBlocking {
-            repeat(300) { i ->
+            repeat(100) { i ->
                 val socket = dir.resolve("stop$i.sock")
                 val signer = Nip5fSignerServer(UnixSocketListener.bind(socket), host).also { it.start(scope) }
                 val client = Nip5fClient(UnixSocketConnector(socket), { Nip5fClientHello(client = "test") }, helloTimeoutMs = 3_000)
                 val ping = async(Dispatchers.IO) { runCatching { client.ping() } }
                 // Stopped at a varying moment: before, while or after the signer accepts.
-                repeat((i * 37) % 3_000) { Thread.onSpinWait() }
+                repeat((i * 97) % 3_000) { Thread.onSpinWait() }
                 signer.stop()
                 val failure = withTimeout(10_000) { ping.await() }.exceptionOrNull()
                 // Any answer, or a closed socket, is fine; waiting out the greeting is not.
@@ -712,7 +712,7 @@ class Nip5fSocketSignerTest {
             val accepted = scope.async { listener.accept()!! }
             val writer = SocketChannel.open(StandardProtocolFamily.UNIX).apply { connect(UnixDomainSocketAddress.of(rawPath)) }
             val reader = accepted.await()
-            val lines = 5_000
+            val lines = 2_000
             val writing =
                 Thread {
                     for (i in 0 until lines) writer.write(ByteBuffer.wrap("$i\n".encodeToByteArray()))

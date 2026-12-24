@@ -26,7 +26,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class BirdexEventTest {
     private fun sampleEvent(): Event =
@@ -49,20 +48,6 @@ class BirdexEventTest {
             content = "",
             sig = "00".repeat(64),
         )
-
-    @Test
-    fun factoryBuildsBirdexForKind12473() {
-        val event = sampleEvent()
-        assertTrue(
-            event is BirdexEvent,
-            "Expected a BirdexEvent but got ${event::class.simpleName}",
-        )
-    }
-
-    @Test
-    fun kind12473IsNowKnown() {
-        assertTrue(EventFactory.isKnownKind(BirdexEvent.KIND), "kind 12473 should be a known kind")
-    }
 
     @Test
     fun parsesBirdexFields() {

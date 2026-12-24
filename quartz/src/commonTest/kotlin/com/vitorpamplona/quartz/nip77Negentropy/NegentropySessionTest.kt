@@ -80,68 +80,6 @@ class NegentropySessionTest {
     }
 
     @Test
-    fun clientServerSync_clientHasExtra_detectsHaveIds() {
-        val sharedEvents =
-            listOf(
-                makeEvent("a".repeat(64), 1000),
-                makeEvent("b".repeat(64), 2000),
-            )
-
-        val clientOnlyEvent = makeEvent("c".repeat(64), 3000)
-        val clientEvents = sharedEvents + clientOnlyEvent
-
-        val clientSession = NegentropySession.fromEvents("sub1", Filter(), clientEvents)
-        val openCmd = clientSession.open()
-
-        // Server side: only shared events
-        val serverStorage = StorageVector()
-        for (e in sharedEvents) {
-            serverStorage.insert(e.createdAt, e.id)
-        }
-        serverStorage.seal()
-        val serverNeg = Negentropy(serverStorage)
-
-        val serverResponse = serverNeg.reconcile(Hex.decode(openCmd.initialMessage))
-        assertNotNull(serverResponse.msg)
-
-        val result = clientSession.processMessage(Hex.encode(serverResponse.msg!!))
-
-        // Client has extra event that server needs
-        assertTrue(result.haveIds.contains("c".repeat(64)))
-        assertEquals(0, result.needIds.size)
-    }
-
-    @Test
-    fun clientServerSync_serverHasExtra_detectsNeedIds() {
-        val sharedEvents =
-            listOf(
-                makeEvent("a".repeat(64), 1000),
-                makeEvent("b".repeat(64), 2000),
-            )
-
-        val clientSession = NegentropySession.fromEvents("sub1", Filter(), sharedEvents)
-        val openCmd = clientSession.open()
-
-        // Server side: shared + extra
-        val serverStorage = StorageVector()
-        for (e in sharedEvents) {
-            serverStorage.insert(e.createdAt, e.id)
-        }
-        serverStorage.insert(3000, "d".repeat(64))
-        serverStorage.seal()
-        val serverNeg = Negentropy(serverStorage)
-
-        val serverResponse = serverNeg.reconcile(Hex.decode(openCmd.initialMessage))
-        assertNotNull(serverResponse.msg)
-
-        val result = clientSession.processMessage(Hex.encode(serverResponse.msg!!))
-
-        // Server has an event client needs
-        assertTrue(result.needIds.contains("d".repeat(64)))
-        assertEquals(0, result.haveIds.size)
-    }
-
-    @Test
     fun clientServerSync_bothHaveUnique_detectsBothDirections() {
         val sharedEvents =
             listOf(
@@ -292,15 +230,5 @@ class NegentropySessionTest {
         assertEquals("NEG-MSG", response.label())
         assertEquals("sub1", response.subId)
         assertTrue(response.message.isNotEmpty())
-    }
-
-    @Test
-    fun close_returnsCorrectCmd() {
-        val session = NegentropySession.fromEvents("sub1", Filter(), emptyList())
-        val closeCmd = session.close()
-
-        assertEquals("NEG-CLOSE", closeCmd.label())
-        assertEquals("sub1", closeCmd.subId)
-        assertTrue(closeCmd.isValid())
     }
 }

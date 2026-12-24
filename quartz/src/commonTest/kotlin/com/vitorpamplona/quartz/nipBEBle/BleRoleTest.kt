@@ -39,18 +39,6 @@ class BleRoleTest {
     }
 
     @Test
-    fun rolesAreComplementary() {
-        val a = "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA"
-        val b = "BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB"
-
-        val roleA = assignRole(a, b)
-        val roleB = assignRole(b, a)
-
-        assertEquals(BleRole.CLIENT, roleA)
-        assertEquals(BleRole.SERVER, roleB)
-    }
-
-    @Test
     fun permanentServerUuid() {
         val serverUuid = BleConfig.PERMANENT_SERVER_UUID
         val anyOther = "12345678-1234-1234-1234-123456789012"

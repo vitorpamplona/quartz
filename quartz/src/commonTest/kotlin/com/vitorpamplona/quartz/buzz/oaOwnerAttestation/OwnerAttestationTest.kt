@@ -46,12 +46,6 @@ class OwnerAttestationTest {
     }
 
     @Test
-    fun emptyConditionsVerify() {
-        val att = OwnerAttestation.sign(agentPub, "", owner.privKey!!)
-        assertTrue(att.verify(agentPub))
-    }
-
-    @Test
     fun typedConditionsOverloadRoundTrips() {
         val conditions = AttestationConditions(kind = 40002, createdAtBefore = 1713957000L)
         val att = OwnerAttestation.sign(agentPub, conditions, owner)

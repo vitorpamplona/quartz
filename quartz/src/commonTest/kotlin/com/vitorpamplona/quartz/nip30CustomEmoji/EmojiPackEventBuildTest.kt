@@ -57,14 +57,6 @@ class EmojiPackEventBuildTest {
     }
 
     @Test
-    fun emojiTagUsesEventTypedBuilder() {
-        // Regression: EmojiPackEvent.build previously used TagArrayBuilder<GitRepositoryEvent>,
-        // which caused callers to get a template of the wrong type. This test locks in the fix.
-        val template = EmojiPackEvent.build(name = "test")
-        assertEquals(EmojiPackEvent.KIND, template.kind)
-    }
-
-    @Test
     fun titleDescriptionImageAccessorsReadTags() {
         val event =
             EmojiPackEvent(

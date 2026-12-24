@@ -103,6 +103,16 @@ class NostrClientSubscribeEventsTest {
     /** The resume policy every stream here uses unless a test passes its own, on the test's clock. */
     private val resume = CaughtUpResume(nowInSeconds = { clock })
 
+    /**
+     * Drops every connection with the reconnect backoff forgiven, so the client redials at once
+     * instead of serving out a 2-3 s backoff: these tests pin what the re-sent REQ carries, not
+     * the backoff (BasicRelayClientBackoffTest covers that).
+     */
+    private fun dropAll() {
+        client.resetBackoff()
+        builder.dropAll()
+    }
+
     @AfterTest
     fun tearDown() {
         client.disconnect()
@@ -170,31 +180,10 @@ class NostrClientSubscribeEventsTest {
 
             clock += 3_600 // an hour with nothing arriving: still 999_000
             delay(400)
-            builder.dropAll()
+            dropAll()
 
             awaitReqs(2)
             assertEquals(999_000L, reqs[1].filters.single().since, "resume from the newest event delivered")
-            job.cancel()
-        }
-
-    @Test
-    fun aLiveEventMovesSinceWithoutANewReq() =
-        runBlocking<Unit> {
-            val received = Channel<Event>(Channel.UNLIMITED)
-            hub.getOrCreate(relay).preload(note(999_000))
-            val job = scope.launch { live(since = 500).collect { received.send(it) } }
-            withTimeout(5_000) { received.receive() }
-            awaitResumePoint(999_000)
-
-            clock += 1_000
-            hub.getOrCreate(relay).publish(note(clock))
-            withTimeout(5_000) { received.receive() }
-            awaitResumePoint(clock)
-            assertEquals(1, reqs.size, "a since-only change is stored, not sent")
-
-            builder.dropAll()
-            awaitReqs(2)
-            assertEquals(clock, reqs[1].filters.single().since)
             job.cancel()
         }
 
@@ -212,9 +201,10 @@ class NostrClientSubscribeEventsTest {
                 withTimeout(5_000) { received.receive() }
             }
             awaitResumePoint(clock)
+            assertEquals(1, reqs.size, "a since-only change is stored, not sent")
             assertEquals(1, counting.subscribes.get(), "live events move the resume point in memory only")
 
-            builder.dropAll()
+            dropAll()
             awaitReqs(2)
             assertEquals(1, counting.subscribes.get(), "the pool asks for the filters as it re-sends; nothing resubscribes")
             assertEquals(clock, reqs[1].filters.single().since)
@@ -227,7 +217,7 @@ class NostrClientSubscribeEventsTest {
             val job = scope.launch { live(listOf(Filter(kinds = listOf(1), since = 500)), resume = null).collect { } }
             awaitReqs(1)
             delay(300) // EOSE seen
-            builder.dropAll()
+            dropAll()
             awaitReqs(2)
             assertEquals(500L, reqs[1].filters.single().since, "the filters re-sent as given")
             assertEquals(1, counting.subscribes.get())
@@ -266,7 +256,7 @@ class NostrClientSubscribeEventsTest {
 
             answer = 123_456
             val before = asked.get()
-            builder.dropAll()
+            dropAll()
             awaitReqs(2)
             assertEquals(before + 1, asked.get(), "asked once, for the re-sent REQ")
             assertEquals(123_456L, reqs[1].filters.single().since)
@@ -283,7 +273,7 @@ class NostrClientSubscribeEventsTest {
             assertEquals(listOf(500L, later), reqs[0].filters.map { it.since }, "the first REQ asks for the filters as given")
             awaitResumePoint(999_000)
 
-            builder.dropAll()
+            dropAll()
             awaitReqs(2)
             assertEquals(listOf(999_000L, later), reqs[1].filters.map { it.since }, "each moves to the resume point, never earlier than its own")
             job.cancel()
@@ -336,7 +326,7 @@ class NostrClientSubscribeEventsTest {
             awaitResumePoint(999_000)
 
             clock += 1_000
-            builder.dropAll()
+            dropAll()
             hub.getOrCreate(relay).preload(note(clock)) // published while the connection was down
             awaitReqs(2)
             assertEquals(999_000L, reqs[1].filters.single().since)
@@ -344,7 +334,7 @@ class NostrClientSubscribeEventsTest {
             delay(300)
             assertEquals(2, reqs.size, "the resumed REQ's EOSE sends nothing: the pool knows it stands for since = 500")
 
-            builder.dropAll()
+            dropAll()
             awaitReqs(3)
             assertEquals(clock, reqs[2].filters.single().since, "resumed again from the new point")
             delay(300)
@@ -372,7 +362,7 @@ class NostrClientSubscribeEventsTest {
             withTimeout(5_000) { received.receive() }
             withTimeout(10_000) { while (resume.caughtUpAt(other) != clock) delay(20) }
 
-            builder.dropAll()
+            dropAll()
             awaitReqs(4)
             assertEquals(setOf(a.createdAt, clock), reqs.drop(2).map { it.filters.single().since }.toSet())
             job.cancel()
@@ -410,7 +400,7 @@ class NostrClientSubscribeEventsTest {
             val outcome = scope.async { runCatching { live().collect { received.send(it) } } }
             delay(500) // the CLOSED arrived
             refuseWith = null
-            builder.dropAll()
+            dropAll()
 
             val fresh = note(clock + 10)
             hub.getOrCreate(relay).preload(fresh)
@@ -454,7 +444,7 @@ class NostrClientSubscribeEventsTest {
             job.cancel()
             job.join()
 
-            builder.dropAll()
+            dropAll()
             withTimeout(10_000) { while (reqs.drop(2).none { it.subId == keptSub }) delay(20) }
             delay(300)
             assertTrue(reqs.drop(2).none { it.subId == cancelled }, "nothing re-sends a REQ nobody is collecting")

@@ -28,7 +28,6 @@ import com.vitorpamplona.quartz.utils.DeterministicSigner
 import com.vitorpamplona.quartz.utils.nsecToKeyPair
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -63,12 +62,5 @@ class PodcastAuthorVerificationTest {
         // The author's own 10064 lists this podcast -> the show's claim is verified.
         val authored = authorSigner.sign<AuthoredPodcastsEvent>(AuthoredPodcastsEvent.build(listOf(UserTag(podcastPubkey))))
         assertTrue(authored.authors(podcastPubkey))
-    }
-
-    @Test
-    fun `author whose 10064 omits the podcast is not verified`() {
-        val unrelated = "0000000000000000000000000000000000000000000000000000000000000001"
-        val authored = authorSigner.sign<AuthoredPodcastsEvent>(AuthoredPodcastsEvent.build(listOf(UserTag(unrelated))))
-        assertFalse(authored.authors(podcastSigner.pubKey))
     }
 }

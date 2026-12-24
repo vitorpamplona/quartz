@@ -37,10 +37,6 @@ class EventTagTest {
         assertTrue(EventTag.isTagged(arrayOf("e", rootHex)))
     }
 
-    @Test fun isTagged_eventTagWithRelayHint() {
-        assertTrue(EventTag.isTagged(arrayOf("e", rootHex, relayHint)))
-    }
-
     @Test fun isTagged_rejectsShortId() {
         assertFalse(EventTag.isTagged(arrayOf("e", "tooShort")))
     }

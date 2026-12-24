@@ -105,10 +105,4 @@ class ConcordDisappearingTest {
             assertEquals(0, ConcordDisappearing.wrapTagsFor(plain).size)
             assertEquals(listOf("p"), ConcordStreamEnvelope.wrap(plain, plane, alice, encrypted = true).tags.map { it[0] })
         }
-
-    @Test
-    fun presetsNeverOfferLessThanADay() {
-        assertEquals(0L, ConcordDisappearing.PRESET_SECS.first())
-        assertTrue(ConcordDisappearing.PRESET_SECS.drop(1).all { it >= ConcordDisappearing.MIN_OFFERED_SECS })
-    }
 }

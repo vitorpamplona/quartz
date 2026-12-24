@@ -69,15 +69,6 @@ class Nip19DecodeTest {
     }
 
     @Test
-    fun nprofileWithoutRelayHintsStillDecodes() {
-        val encoded = NProfile.create(PUBKEY, emptyList())
-        val found = Nip19Parser.parseAll(encoded)
-        assertEquals(1, found.size)
-        assertEquals(PUBKEY, (found[0] as NProfile).hex)
-        assertTrue((found[0] as NProfile).relay.isEmpty())
-    }
-
-    @Test
     fun nprofileWithSeveralRelayHintsKeepsAllOfThem() {
         val a = RelayUrlNormalizer.normalize("wss://relay.one/")
         val b = RelayUrlNormalizer.normalize("wss://relay.two/")

@@ -98,9 +98,13 @@ class NostrClientOutboxReconnectTest {
                 assertEquals(1, client.activeOutboxCache(url).size, "still pending: the relay never answered it")
 
                 // The per-relay backoff gate reads wall-clock seconds; the sweep runs on the test clock.
-                Thread.sleep(3_500)
-                advanceTimeBy(61_000)
-                runCurrent()
+                // Sweep once per short real sleep until the gate opens, instead of a fixed worst case.
+                var tries = 0
+                while (builder.sent.size <= 1 && tries++ < 20) {
+                    Thread.sleep(250)
+                    advanceTimeBy(61_000)
+                    runCurrent()
+                }
                 assertTrue(builder.sent.size > 1, "the relay is dialed again for what it is still owed")
                 builder.lastListener.onOpen(50, false)
                 runCurrent()

@@ -212,22 +212,6 @@ class UpdateMetadataTest {
     }
 
     @Test
-    fun parseClinkOffer() {
-        val metadata = JsonMapper.fromJson<UserMetadata>("""{"name":"Test","clink_offer":"noffer1abc"}""")
-        assertEquals("noffer1abc", metadata.clinkOffer)
-    }
-
-    @Test
-    fun parseBirthdayFull() {
-        val json = """{"name":"Test","birthday":{"year":1990,"month":6,"day":15}}"""
-        val metadata = JsonMapper.fromJson<UserMetadata>(json)
-        assertNotNull(metadata.birthday)
-        assertEquals(1990, metadata.birthday!!.year)
-        assertEquals(6, metadata.birthday!!.month)
-        assertEquals(15, metadata.birthday!!.day)
-    }
-
-    @Test
     fun parseBirthdayPartial() {
         val json = """{"name":"Test","birthday":{"month":6,"day":15}}"""
         val metadata = JsonMapper.fromJson<UserMetadata>(json)

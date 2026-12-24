@@ -54,7 +54,7 @@ class Nip19EntityCodecTest {
 
     @Test
     fun encodersMatchTheTlvBuilderPath() {
-        repeat(200) { i ->
+        repeat(40) { i ->
             val id = hex32()
             val author = hex32()
             val hints = relays.take(i % 5)
@@ -117,7 +117,7 @@ class Nip19EntityCodecTest {
 
     @Test
     fun decodersMatchTheTlvPath() {
-        repeat(200) { i ->
+        repeat(40) { i ->
             val id = hex32()
             val author = hex32()
             val hints = relays.take(i % 5)

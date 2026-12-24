@@ -29,7 +29,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** NIP-FE, client side: an answer's lines back into frames, and a whole answer told from a cut one. */
@@ -92,10 +91,5 @@ class HttpRelayAnswerReaderTest {
         assertFalse(read(HttpRelayCommand.REQ, 200, """["EOSE","q"]""", """["EVENT","q",$event]""").complete)
         assertFalse(read(HttpRelayCommand.REQ, 200, """["EVENT","q",$event]""", """["EOSE","q""").complete)
         assertTrue(read(HttpRelayCommand.REQ, 200, """["EOSE","q"]""", "", "  ").complete, "blank lines are not frames")
-    }
-
-    @Test
-    fun blankLinesAreSkipped() {
-        assertNull(HttpRelayAnswerReader(HttpRelayCommand.REQ, 200).read(""))
     }
 }

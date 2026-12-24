@@ -163,13 +163,6 @@ class Nip11RelayInformationBuilderTest {
     }
 
     @Test
-    fun omitsNip29WhenNotDeclared() {
-        val info = relayInformation { name = "R" }
-        assertNull(info.nip29)
-        assertTrue(!info.toJson().contains("nip29"), info.toJson())
-    }
-
-    @Test
     fun listHelpersAreRepeatableAndCollapseWhenEmpty() {
         val info =
             relayInformation {

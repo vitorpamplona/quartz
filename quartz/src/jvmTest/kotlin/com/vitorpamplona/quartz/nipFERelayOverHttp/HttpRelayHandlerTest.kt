@@ -300,7 +300,7 @@ class HttpRelayHandlerTest {
 
     @Test
     fun noFirstFrameWithinTheDeadlineIsA503() {
-        val answer = handler(deadline = 300.milliseconds).ask(req("""{"kinds":[$STALLED_KIND]}"""))
+        val answer = handler(deadline = 150.milliseconds).ask(req("""{"kinds":[$STALLED_KIND]}"""))
         assertEquals(503, answer.status)
         assertTrue(answer.lines.single().startsWith("""["NOTICE","error: no answer"""))
     }

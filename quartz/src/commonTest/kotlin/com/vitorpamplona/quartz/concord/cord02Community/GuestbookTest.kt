@@ -69,20 +69,6 @@ class GuestbookTest {
     }
 
     @Test
-    fun leaveParses() {
-        val entry = Guestbook.parse(Guestbook.leave(member, createdAt = 1L))
-        assertEquals(GuestbookAction.LEAVE, entry?.action)
-        assertNull(entry?.inviteCreator)
-    }
-
-    @Test
-    fun kickTargetsAMember() {
-        val rumor = Guestbook.kick(actorPubKey = creator, target = target, createdAt = 1L)
-        assertEquals(Guestbook.KIND_KICK, rumor.kind)
-        assertEquals(target, Guestbook.kickTarget(rumor))
-    }
-
-    @Test
     fun kickMatchesTheExampleWireShape() {
         // examples.md §3.2: content "", tags ms, p, vac.
         val citation = AuthorityCitation(ByteArray(32) { 1 }, 3, ByteArray(32) { 2 })

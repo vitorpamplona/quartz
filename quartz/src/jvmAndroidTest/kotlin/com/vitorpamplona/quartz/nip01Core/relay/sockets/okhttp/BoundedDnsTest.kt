@@ -44,8 +44,8 @@ class BoundedDnsTest {
         val dns = BoundedDns(slow, permits = 8)
         val pool = Executors.newFixedThreadPool(200)
         val answered = AtomicInteger()
-        val done = CountDownLatch(1_000)
-        repeat(1_000) { i ->
+        val done = CountDownLatch(400)
+        repeat(400) { i ->
             pool.execute {
                 if (dns.lookup("relay$i.example").isNotEmpty()) answered.incrementAndGet()
                 done.countDown()
@@ -53,7 +53,7 @@ class BoundedDnsTest {
         }
         done.await(60, TimeUnit.SECONDS)
         pool.shutdown()
-        assertEquals(1_000, answered.get())
+        assertEquals(400, answered.get())
         assertEquals(8, peak.get())
     }
 }

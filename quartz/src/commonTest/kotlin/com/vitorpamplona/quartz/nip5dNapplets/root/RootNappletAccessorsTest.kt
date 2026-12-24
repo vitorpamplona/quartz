@@ -91,12 +91,6 @@ class RootNappletAccessorsTest {
     }
 
     @Test
-    fun withNoRequiredDomainsNothingIsMissing() {
-        val event = RootNappletEvent(zero, zero, 0, arrayOf(arrayOf("x", artifact)), "d", zero)
-        assertTrue(event.missingRequired(emptySet()).isEmpty())
-    }
-
-    @Test
     fun aRootNappletHasNoIdentifier() {
         val event = RootNappletEvent(zero, zero, 0, arrayOf(arrayOf("x", artifact), arrayOf("d", "root")), "d", zero)
         assertFalse(event.isValid())

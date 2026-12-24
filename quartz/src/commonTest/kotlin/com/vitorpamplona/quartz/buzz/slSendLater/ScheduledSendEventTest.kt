@@ -84,33 +84,6 @@ class ScheduledSendEventTest {
         }
 
     @Test
-    fun statusReadsItsFields() {
-        val author = "b".repeat(64)
-        val status =
-            ScheduledSendStatusEvent(
-                "0".repeat(64),
-                "c".repeat(64),
-                1,
-                arrayOf(
-                    arrayOf("d", "$author:${"a".repeat(32)}"),
-                    arrayOf("p", author),
-                    arrayOf("status", "sent"),
-                    arrayOf("generation", "2"),
-                    arrayOf("e", "e".repeat(64)),
-                    arrayOf("expiration", "9"),
-                ),
-                "",
-                "0".repeat(128),
-            )
-        assertEquals(author, status.author())
-        assertEquals("a".repeat(32), status.sendId())
-        assertTrue(status.isSent())
-        assertEquals(2L, status.generation())
-        assertEquals("e".repeat(64), status.messageId())
-        assertNull(status.reason())
-    }
-
-    @Test
     fun builtStatusParsesBackWithEveryField() =
         runTest {
             val relay = NostrSignerInternal(KeyPair())

@@ -162,18 +162,6 @@ class ObserverSiteTest {
             assertEquals(ObserverSite.address(signer.pubKey), site.address())
         }
 
-    // The deprecated helper still delegates to TimeUtils.nextCreatedAt.
-    @Suppress("DEPRECATION")
-    @Test
-    fun nextCreatedAtNeverLosesToThePreviousManifest() =
-        runTest {
-            val signer = NostrSignerInternal(KeyPair())
-            val previous = signer.sign(ObserverSite.build(listOf(edition("2026-11-10", 1)), hash(8), hash(9), null, emptyList(), createdAt = 2_000))
-            assertEquals(2_001, ObserverSite.nextCreatedAt(previous, now = 1_500))
-            assertEquals(3_000, ObserverSite.nextCreatedAt(previous, now = 3_000))
-            assertEquals(1_500, ObserverSite.nextCreatedAt(null, now = 1_500))
-        }
-
     @Test
     fun theArchiveEscapesEverythingAndLinksRelatively() {
         val html = ObserverArchive.html("<b>Mallory</b>'s Observer", listOf(edition("2026-11-11", 2, "<script>alert(1)</script> & \"more\""), edition("2026-11-10", 1)))

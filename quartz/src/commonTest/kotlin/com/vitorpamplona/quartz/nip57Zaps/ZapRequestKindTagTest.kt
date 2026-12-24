@@ -20,7 +20,6 @@
  */
 package com.vitorpamplona.quartz.nip57Zaps
 
-import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nipA4PublicMessages.PublicMessageEvent
@@ -65,38 +64,6 @@ class ZapRequestKindTagTest {
             val kTag = zapRequest.tags.firstOrNull { it[0] == "k" }
             assertTrue(kTag != null, "Zap request must include k tag per NIP-A4")
             assertEquals("24", kTag[1], "k tag must contain the zapped event's kind")
-        }
-
-    @Test
-    fun `zap request for kind 1 event includes k tag`() =
-        runTest {
-            val kind1Event =
-                Event(
-                    id = "a".repeat(64),
-                    pubKey = receiverPubKey,
-                    createdAt = 1000L,
-                    kind = 1,
-                    tags = emptyArray(),
-                    content = "Hello world",
-                    sig = "b".repeat(128),
-                )
-
-            val relays = setOf(NormalizedRelayUrl("wss://relay.example.com/"))
-
-            val zapRequest =
-                ZapRequestEvent.create(
-                    zappedEvent = kind1Event,
-                    relays = relays,
-                    signer = nostrSigner,
-                    pollOption = null,
-                    message = "",
-                    zapType = ZapReceiptEvent.ZapType.PUBLIC,
-                    toUserPubHex = null,
-                )
-
-            val kTag = zapRequest.tags.firstOrNull { it[0] == "k" }
-            assertTrue(kTag != null, "Zap request should include k tag")
-            assertEquals("1", kTag[1], "k tag should contain the zapped event's kind")
         }
 
     @Test

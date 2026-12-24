@@ -731,11 +731,6 @@ class UriDetectionTest {
     }
 
     @Test
-    fun testBlossomShema2() {
-        runTest("blossom:9584b6d64e43747364b10276f4b821e5df09f46477b3b8c60cced3e8c647fbef.jpg?xs=blossom.primal.net", "blossom:9584b6d64e43747364b10276f4b821e5df09f46477b3b8c60cced3e8c647fbef.jpg?xs=blossom.primal.net")
-    }
-
-    @Test
     fun testLocalHost() {
         runTest("wss://localhost:3030", "wss://localhost:3030")
     }

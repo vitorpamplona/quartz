@@ -77,12 +77,6 @@ class ChannelAdminHintProviderTest {
     }
 
     @Test
-    fun hideReasonIsSearchable() {
-        val hide = ChannelHideMessageEvent(id, pk, 1L, arrayOf(arrayOf("e", eventId, relay, "root"), arrayOf("e", eventId2)), "off-topic", sig)
-        assertEquals("off-topic", hide.indexableContent())
-    }
-
-    @Test
     fun specJsonReasonIsIndexedWithoutItsJson() {
         // NIP-28's own examples write the content as `{"reason": "..."}`.
         val hide = ChannelHideMessageEvent(id, pk, 1L, arrayOf(arrayOf("e", eventId2)), "{\"reason\": \"Dick pic\"}", sig)

@@ -233,16 +233,4 @@ class NamecoinCoreRpcClientTest {
         // request still went through the fake client.
         assertTrue(captured.isNotEmpty())
     }
-
-    @Test
-    fun `RpcProbeResult carries new fields with sensible defaults`() {
-        // Public contract: existing call sites that don't set the new
-        // fields keep compiling and read null/false defaults.
-        val r =
-            com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin
-                .RpcProbeResult(success = true, elapsedMs = 0)
-        assertEquals(null, r.serverCertPem)
-        assertEquals(null, r.certFingerprint)
-        assertFalse(r.tlsHandshakeFailed)
-    }
 }

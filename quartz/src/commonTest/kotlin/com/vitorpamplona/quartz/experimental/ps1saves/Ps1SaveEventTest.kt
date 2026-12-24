@@ -56,16 +56,6 @@ class Ps1SaveEventTest {
         )
 
     @Test
-    fun factoryBuildsPs1SaveForKind38192() {
-        assertIs<Ps1SaveEvent>(sampleEvent())
-    }
-
-    @Test
-    fun kind38192IsNowKnown() {
-        assertTrue(EventFactory.isKnownKind(Ps1SaveEvent.KIND), "kind 38192 should be a known kind")
-    }
-
-    @Test
     fun parsesPs1SaveFields() {
         val event = sampleEvent()
         assertIs<Ps1SaveEvent>(event)

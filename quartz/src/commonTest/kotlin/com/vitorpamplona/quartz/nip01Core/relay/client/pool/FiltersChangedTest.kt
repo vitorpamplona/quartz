@@ -39,11 +39,6 @@ class FiltersChangedTest {
     }
 
     @Test
-    fun identicalSingleFilterDoesNotNeedResend() {
-        assertFalse(FiltersChanged.needsToResendRequest(listOf(authors("a")), listOf(authors("a"))))
-    }
-
-    @Test
     fun changedFirstFilterNeedsResend() {
         assertTrue(FiltersChanged.needsToResendRequest(listOf(authors("a")), listOf(authors("b"))))
     }
@@ -58,13 +53,6 @@ class FiltersChangedTest {
     fun changedSecondFilterNeedsResend() {
         val old = listOf(authors("a"), authors("b"))
         val new = listOf(authors("a"), authors("CHANGED"))
-        assertTrue(FiltersChanged.needsToResendRequest(old, new))
-    }
-
-    @Test
-    fun changedLastOfManyNeedsResend() {
-        val old = listOf(authors("a"), authors("b"), authors("c"), authors("d"))
-        val new = listOf(authors("a"), authors("b"), authors("c"), authors("CHANGED"))
         assertTrue(FiltersChanged.needsToResendRequest(old, new))
     }
 

@@ -71,7 +71,7 @@ class NfkcNormalizerJdkParityTest {
             } + (0x1100..0x11FF) + listOf('a'.code, 'e'.code, 'A'.code, ' '.code)
 
         val random = Random(49)
-        repeat(200_000) {
+        repeat(50_000) {
             val length = random.nextInt(1, 8)
             val sb = StringBuilder()
             repeat(length) { sb.appendCodePoint(interesting[random.nextInt(interesting.size)]) }

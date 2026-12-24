@@ -29,7 +29,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class ObserverFrameEventTest {
     private val agent = NostrSignerInternal(KeyPair())
@@ -83,11 +82,6 @@ class ObserverFrameEventTest {
             assertEquals(payload, event.decryptControl(owner))
             assertEquals(payload, event.decryptControl(agent))
         }
-
-    @Test
-    fun ephemeralKindIsInRange() {
-        assertTrue(ObserverFrameEvent.KIND in 20000..29999, "24200 must be ephemeral")
-    }
 
     @Test
     fun wrongShapeDecryptReturnsNull() =
