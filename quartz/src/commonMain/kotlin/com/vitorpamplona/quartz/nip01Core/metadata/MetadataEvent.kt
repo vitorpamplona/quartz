@@ -193,8 +193,10 @@ class MetadataEvent(
             UserMetadata()
         } else {
             try {
-                // The serializer directly: the reified fromJson looks it up through typeOf per call.
-                JsonMapper.jsonInstance.decodeFromString(UserMetadata.serializer(), content)
+                // Hand-written, so reading a profile doesn't pull kotlinx.serialization into an app:
+                // it builds what `JsonMapper.jsonInstance.decodeFromString(UserMetadata.serializer(),
+                // content)` built (UserMetadataParityTest).
+                UserMetadataReader.read(content)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.w("MetadataEvent") { "Content Parse Error: $id ${e.message}" }
