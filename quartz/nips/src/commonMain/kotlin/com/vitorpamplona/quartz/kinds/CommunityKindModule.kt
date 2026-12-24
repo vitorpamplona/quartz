@@ -358,37 +358,38 @@ class CommunityKindModule : KindModule {
             }
         }
 
-    override val names: Map<Int, KindName> get() = NAMES
+    override val names: Map<Int, KindName> get() = Names.MAP
 
     companion object {
         private const val PROBE_ID = "0"
 
-        private val NAMES: Map<Int, KindName> by lazy {
-            mapOf(
-                Podcasting20EpisodeEvent.KIND to KindName("Podcast Episode (Podcasting 2.0)", null),
-                DrssFeedListEvent.KIND to KindName("DRSS Feed List", null),
-                DrssListFolderEvent.KIND to KindName("DRSS List Folder", null),
-                DrssEventListEvent.KIND to KindName("DRSS Event List", null),
-                DrssProvenanceFolderEvent.KIND to KindName("DRSS Provenance Folder", null),
-                DrssProvenanceEvent.KIND to KindName("DRSS Provenance", null),
-                DrssShowEvent.KIND to KindName("DRSS Podcast Show", null),
-                ModelTorrentEvent.KIND to KindName("Model Torrent", null),
-                ModelRequestEvent.KIND to KindName("Model Request", null),
-                Podcasting20TrailerEvent.KIND to KindName("Podcast Trailer (Podcasting 2.0)", null),
-                SnoShardEvent.KIND to KindName("SNO Shard", null),
-                RoutstrNodeEvent.KIND to KindName("Routstr Node", null),
-                FuelPriceReportEvent.KIND to KindName("Fuel Price Report", null),
-                FuelPointsAwardEvent.KIND to KindName("Fuel Points Award", null),
-                FuelPledgeEvent.KIND to KindName("Fuel Price Pledge", null),
-                FuelPledgeClaimEvent.KIND to KindName("Fuel Pledge Claim", null),
-                FuelStationNameEvent.KIND to KindName("Gas Station Name", null),
-                FuelKeyMoveEvent.KIND to KindName("OpenFumes Key Move", null),
-                ChargingPriceReportEvent.KIND to KindName("Charging Price Report", null),
-                FuelStationPriceEvent.KIND to KindName("Gas Station Price", null),
-                SnoAvatarEvent.KIND to KindName("SNO Avatar", null),
-                CyberspaceBagEvent.KIND to KindName("Cyberspace Bag", null),
-                SnoObjectEvent.KIND to KindName("SNO Object", null),
-            )
+        private object Names {
+            val MAP: Map<Int, KindName> =
+                mapOf(
+                    Podcasting20EpisodeEvent.KIND to KindName("Podcast Episode (Podcasting 2.0)", null),
+                    DrssFeedListEvent.KIND to KindName("DRSS Feed List", null),
+                    DrssListFolderEvent.KIND to KindName("DRSS List Folder", null),
+                    DrssEventListEvent.KIND to KindName("DRSS Event List", null),
+                    DrssProvenanceFolderEvent.KIND to KindName("DRSS Provenance Folder", null),
+                    DrssProvenanceEvent.KIND to KindName("DRSS Provenance", null),
+                    DrssShowEvent.KIND to KindName("DRSS Podcast Show", null),
+                    ModelTorrentEvent.KIND to KindName("Model Torrent", null),
+                    ModelRequestEvent.KIND to KindName("Model Request", null),
+                    Podcasting20TrailerEvent.KIND to KindName("Podcast Trailer (Podcasting 2.0)", null),
+                    SnoShardEvent.KIND to KindName("SNO Shard", null),
+                    RoutstrNodeEvent.KIND to KindName("Routstr Node", null),
+                    FuelPriceReportEvent.KIND to KindName("Fuel Price Report", null),
+                    FuelPointsAwardEvent.KIND to KindName("Fuel Points Award", null),
+                    FuelPledgeEvent.KIND to KindName("Fuel Price Pledge", null),
+                    FuelPledgeClaimEvent.KIND to KindName("Fuel Pledge Claim", null),
+                    FuelStationNameEvent.KIND to KindName("Gas Station Name", null),
+                    FuelKeyMoveEvent.KIND to KindName("OpenFumes Key Move", null),
+                    ChargingPriceReportEvent.KIND to KindName("Charging Price Report", null),
+                    FuelStationPriceEvent.KIND to KindName("Gas Station Price", null),
+                    SnoAvatarEvent.KIND to KindName("SNO Avatar", null),
+                    CyberspaceBagEvent.KIND to KindName("Cyberspace Bag", null),
+                    SnoObjectEvent.KIND to KindName("SNO Object", null),
+                )
         }
     }
 }

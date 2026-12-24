@@ -30,9 +30,9 @@ import com.vitorpamplona.quartz.nip50Search.SearchFieldExtractor
 /**
  * The event kinds one part of Quartz (or an app) knows how to build, installed into
  * [KindRegistry]. Every Quartz module ships one ([CoreKindModule], [NipsKindModule], …), and the
- * registry finds them on its own: `ServiceLoader` on the JVM and Android, an eagerly initialized
- * hook on Native and the web (on Kotlin/JS once the module's code loads: see [KindRegistry]). An
- * app adds its own kinds with [KindRegistry.install].
+ * registry finds them on its own: by class name on the JVM, `ServiceLoader` on Android, an
+ * eagerly initialized hook on Native and the web (on Kotlin/JS once the module's code loads: see
+ * [KindRegistry]). An app adds its own kinds with [KindRegistry.install].
  *
  * A kind has one owner, whose [create] builds its class. A kind other apps reuse (30078, 38000,
  * 30100 and others) can also be [claims]ed: a claimant's [claim] builds its class when the tags
@@ -99,14 +99,18 @@ interface KindModule {
      */
     fun subjects(event: Event): SubjectReferences? = null
 
-    /** English labels and defining NIPs of this module's kinds, for [KindNames]. */
+    /**
+     * English labels and defining NIPs of this module's kinds, for [KindNames]. Build it on first
+     * use, in a private holder `object` rather than `by lazy`: the JVM spins up a class for a
+     * `lazy`'s lambda when the module is constructed, at the registry's setup.
+     */
     val names: Map<Int, KindName> get() = emptyMap()
 
     /**
      * The JSON codecs of this module's non-event messages (NIP-47's requests, …), which
      * `OptimizedJsonMapper.toJson` and `fromJsonTo` use for a type `core` doesn't know. The registry
-     * reads it once, the first time a codec is asked for; build it lazily, so constructing the module
-     * doesn't load the serializers.
+     * reads it once, the first time a codec is asked for; build it on first use (a holder `object`,
+     * as for [names]), so constructing the module doesn't load the serializers.
      */
     val jsonCodecs: List<JsonCodec<*>> get() = emptyList()
 

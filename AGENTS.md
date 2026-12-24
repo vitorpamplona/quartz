@@ -57,8 +57,9 @@ for a specific one (the `nostr-expert` skill shows how to map it to Quartz).
     Marmot's, OpenAgents', Cashu's, the one-app protocols' (`Community`) and the drafts'
     (`Experimental`)): what `EventFactory`, `KindNames`, `ContentFormats`, NIP-50 search
     and `SubjectReferences` know of its kinds, installed through
-    `KindRegistry` (ServiceLoader on the JVM, `@EagerInitialization` elsewhere; on Kotlin/JS only
-    once code that runs references the module). A module never reaches into another's kinds; core
+    `KindRegistry` (by class name on the JVM, from core's `QUARTZ_KIND_MODULES`; ServiceLoader on
+    Android; `@EagerInitialization` elsewhere, on Kotlin/JS only once code that runs references
+    the module). A module never reaches into another's kinds; core
     asks the registry.
   - A declaration another module (or another module's tests) needs but users shouldn't call is
     `public` with `@InternalQuartzApi` (an opt-in error outside Quartz, left out of the ABI
@@ -206,7 +207,8 @@ tools/bitcoind-regtest/run.sh                   # NIP-BC wallet transactions aga
 A new file goes in the lowest module whose dependencies cover what it imports; `check.py`
 says which module each import needs. A new test goes in the module of the code it tests
 (`test_homes.py --files` and `check.py` say where). A kind goes in its module's `KindModule`
-(and the module's `META-INF/services` file lists that class).
+(and a new `KindModule` is listed in its module's `META-INF/services` file and in core's
+`QUARTZ_KIND_MODULES`, `KindModuleDiscovery.jvm.kt`; `KindModuleServicesTest` checks the two agree).
 
 `testAndroidHostTest` (~6.8k tests: every module's common, nonWeb and `androidHostTest` tests on
 the Android variant) is not run by `test`, the pre-push hook or CI. Run it explicitly when

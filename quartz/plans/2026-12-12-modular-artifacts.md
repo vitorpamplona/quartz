@@ -142,17 +142,25 @@ object KindRegistry {
   their signatures and read the registry. `SearchableKinds` and `ContentFormats` stopped being
   hand-kept lists, which removes the class of bug their KDoc described, where a class is
   searchable but unregistered.
-- **Dispatch** is one `IntObjectMap` lookup to an entry holding the owner and, for the shared
-  kinds, the claimants in order. `create` and `claim` are `when`s over the module's kinds, not one
+- **Dispatch** is one lookup in a page table (a page of 16 slots per run of 16 kinds that has
+  one) to the module that builds the kind; a shared kind's slot holds a dispatcher that tries the
+  claimants in order, then the owner. `create` and `claim` are `when`s over the module's kinds, not one
   lambda per kind: ~500 lambdas would be ~500 synthetic classes under D8 and that many objects at
   startup. The catalogue's `when` stays split in three to stay under HotSpot's 8,000-byte JIT
   limit. Reads take no lock: `install` swaps an immutable snapshot.
 - **Order is deterministic.** Modules install sorted by class name; a kind with two owners keeps
   the first and logs, and `KindRegistryTest` fails on it for Quartz's own modules.
 - **Discovery** is what keeps the umbrella's behavior without an init call:
-  - JVM and Android: `ServiceLoader` on `KindModule`, each module listing its class in
-    `META-INF/services`. kotlinx.coroutines finds `Dispatchers.Main` this way. Core's consumer
+  - Android: `ServiceLoader` on `KindModule`, each module listing its class in
+    `META-INF/services`. kotlinx.coroutines finds `Dispatchers.Main` this way, and R8 turns
+    `ServiceLoader.load(X::class.java, X::class.java.classLoader).iterator()` into direct
+    construction (only that shape: the loader's one use must be `iterator()`). Core's consumer
     rules keep every `KindModule`'s constructor for R8.
+  - JVM: core's `QUARTZ_KIND_MODULES` names Quartz's modules, and the registry loads each one
+    found by `Class.forName`. `ServiceLoader` opened every jar on the classpath to read its
+    `META-INF/services`; a class lookup stops at the jar holding the class. A missing module costs
+    one miss, which searches every jar, so a `quartz-core`-only app pays what `ServiceLoader` did.
+    `KindModuleServicesTest` fails when the list and the services files disagree.
   - Native, JS and Wasm: each module has one `@EagerInitialization` top-level property that calls
     `KindRegistry.install`. Ktor registers its native and JS engines this way. The annotation is
     deprecated as "temporal migration assistance", so the hooks suppress that, and
@@ -267,31 +275,104 @@ private edit includes the leaf revert, the public edit the private one's.
 | `quartz-client` (core, store, client) | 4.2 MB (24%) | 98.3k lines (29%) |
 | `quartz-client` + `quartz-nips` | 11.4 MB (63%) | 224.5k lines (67%) |
 
-**Dispatch**, `KindDispatchBenchmark`, ns per op, the median of four interleaved runs per column:
+**Dispatch**, `KindDispatchBenchmark`, ns per op, the median of four interleaved runs per column
+(the "After" of the split; the 2026-12-24 column is the fix below):
+
+| | v2.36.0 | Before | After | 2026-12-24 |
+|---|---|---|---|---|
+| `EventFactory.create`, 20k-event corpus | 95.8 | ~125 | ~190 | 99.5 |
+| `EventFactory.create`, all 493 named kinds | 406.4 | ~575 | ~430 | 643.5 |
+| JSON → Event, corpus | 1,047 | ~950 | ~870 | 1,109.5 |
+
+Runs of one column swing by 40%, so only the direction of a row means anything; the 2026-12-24
+column is a median of ten runs on a busier machine, so compare it with the v2.36.0 and pre-fix
+numbers measured beside it, below, not with the older columns.
+
+What the split's ~190 ns was, found on 2026-12-24 with `-XX:+PrintInlining` and
+`-Xlog:deoptimization`: not the lookup, but HotSpot throwing the compiled parser away while the
+benchmark timed it. Three things did it:
+
+- **`IntObjectMap.get` was a call.** At 344 bytes of bytecode it is past `FreqInlineSize` (325),
+  so HotSpot reported "hot method too big" and every event paid a call into it.
+- **`build` branched on the claimants.** The claimants loop runs zero times for nearly every kind.
+  C2 compiled that as never taken, and the first claimed kind (an `unstable_if` trap at the
+  loop's check) threw `build` and `EventFactory.create` back to tier 3, inside the timed window.
+- **`KindRegistry.names` probed every kind.** The benchmark reads it to pick "every named kind",
+  and building `Derived` also built one event of each of ~500 kinds for `searchableKinds` and
+  `contentFormats`. That ran every module's `create` on kinds a parser rarely sees, so the big
+  `when`s deoptimized too.
+
+The fixes:
+
+- The table is a page of 16 slots per run of 16 kinds that has one (4,096 page slots for kinds
+  0–65535, a `HashMap` beyond; about 30 KB). A lookup is two array reads.
+- A shared kind's slot holds a private `KindModule` that tries the claimants, then the owner, so
+  `build` makes the same one call for every kind.
+- `searchableKinds` and `contentFormats` are built apart from `names`, `kinds` and `subjects`, on
+  first use.
+
+A hash table with open addressing (Fibonacci hashing, at most half full, 8 KB) was tried first. It
+inlines, but its probe loop is one more branch that different kinds take differently. The page
+table replaced it in the same change as the claimants fix, so the two weren't timed apart. A dense array over every kind (88 KB) was tried before
+the split shipped and didn't help.
+
+Measured on 2026-12-24 on a 4-core container shared with two other agents' Gradle builds (load
+average 1.6–25.6 during the runs, median 3.7). v2.36.0 (c630d17), the commit before this fix
+(00b4b7f) and the fix ran interleaved in fresh JVMs, ten rounds. Each cell is the median, with
+the range in brackets:
 
 | | v2.36.0 | Before | After |
 |---|---|---|---|
-| `EventFactory.create`, 20k-event corpus | 95.8 | ~125 | ~190 |
-| `EventFactory.create`, all 493 named kinds | 406.4 | ~575 | ~430 |
-| JSON → Event, corpus | 1,047 | ~950 | ~870 |
-
-Runs of one column swing by 40%, so only the direction of a row means anything. Timed one kind at
-a time, the corpus's kinds cost the same before and after (kind 1: 34–36 ns before, 42 ns after;
-kind 1059: 96–101 ns, 79–81 ns; kind 7: 36–47 ns, 37–40 ns). What the mixed stream adds is the one
-call through `KindModule` that can't be inlined, now that consecutive events land in different
-modules. A two-level array in place of the registry's `IntObjectMap` didn't change it (88 KB for
-nothing) and was not kept. End to end, parsing JSON into typed events is no slower.
+| `KindDispatchBenchmark`, `create`, corpus | 93.8 [83–135] | 250.2 [177–481] | 99.5 [71–258] |
+| `KindDispatchBenchmark`, `create`, every named kind | 946 [582–1,318] | 803 [512–1,373] | 644 [567–1,173] |
+| `KindDispatchBenchmark`, JSON → Event, corpus | 1,261 [783–2,342] | 1,178 [808–1,960] | 1,110 [877–1,578] |
+| `EventFactory.create` in a plain loop, corpus, CPU ns (reps 6–15) | 72.8 [68–118] | 83.2 [63–107] | 74.5 [59–116] |
+| the same, steady state (reps 30–40) | 59.9 [56–91] | 68.2 [62–102] | 65.2 [54–86] |
 
 **Startup**, `FirstParseBenchmark` (`-PkindBench=1`, alone in a fresh test JVM), re-measured on
 2026-12-23 after the use-case modules: v2.36.0's first parse took 8–10 ms. The registry's first
 use took about 100 ms more, for two reasons. `NipsKindModule` built NIP-47's serializers when it
 was constructed (about 50 ms). And `module::class`, with kotlin-reflect on the classpath (Ktor
 brings it), started reflection's descriptors (about 60 ms). Both were fixed: the codecs are built
-lazily, and the JVM keys modules by their Java class. What remains is 39–51 ms once per process,
-most of it ServiceLoader opening each jar on the classpath, so it grows with the classpath. Once
-the registry is set up, the first parse takes 7–11 ms, as it did in v2.36.0. On the corpus,
-measured against v2.36.0 alternately, three runs each: `create` 80–89 ns before, 196–326 ns
-after; JSON → Event 962–1,146 ns before, 1,007–1,027 ns after.
+lazily, and the JVM keys modules by their Java class. That left 39–51 ms once per process.
+
+On 2026-12-24 that remainder was taken apart. A class-load timeline showed where it went:
+
+- **ServiceLoader** opened every jar on the classpath to read `META-INF/services`. The first
+  `getResources` alone was 160–200 ms of wall time in a cold harness, and it grows with the
+  classpath. On the JVM, core now names Quartz's modules (`QUARTZ_KIND_MODULES`) and loads each
+  with `Class.forName`, which stops at the jar holding the class. A module that isn't there is
+  one miss, a scan of every jar, so a `quartz-core`-only app pays what ServiceLoader did and the
+  umbrella pays far less. `KindModuleServicesTest` fails if the list and the services files
+  disagree, so the services files stay the source of truth and a module still installs itself by
+  being on the classpath.
+- **Android keeps ServiceLoader**, because R8 rewrites `ServiceLoader.load(X::class.java,
+  X::class.java.classLoader)` into direct construction, but only when the loader's one use is
+  `iterator()`. The old `.toList()` passed the loader on as an `Iterable`, so R8 left the scan in.
+  This was checked by running R8 9.5.39 on the compiled class: the old shape still calls
+  `ServiceLoader.load`, and the new one constructs the nine modules directly.
+- **Setup loaded the stdlib's collection facades and androidx's collections.** One non-inline
+  `listOf`, `plus`, `sortedWith` or `IntArray.sort` loads its whole facade: `ArraysKt` is a 726 KB
+  class chain, about 7.5 ms cold, and `CollectionsKt` about 3 ms. androidx's `IntObjectMap` and
+  `ScatterMap` classes were about 5 ms more. Setup now uses `ArrayList`, `HashMap` and a
+  hand-written insertion sort for the few modules; sorting the kinds waits for the first
+  `kinds` read.
+- **`by lazy` spun a lambda class per module at construction.** Each module's `names`, and the
+  catalogue's codecs, are now in a private holder `object`, built on first read.
+
+The same day, interleaved in fresh JVMs, ten rounds, median and range, on the loaded machine
+above:
+
+| | v2.36.0 | Before | After |
+|---|---|---|---|
+| `FirstParseBenchmark`: registry set up | — | 60.8 [52–96] ms | 11.9 [9.6–25] ms |
+| `FirstParseBenchmark`: first parse once it is | — | 10.6 [8.7–22] ms | 10.1 [8.5–19] ms |
+| First parse in a fresh JUnit JVM, registry included, wall | 34.7 [18–48] ms | 110.3 [79–174] ms | 40.5 [28–62] ms |
+| the same, CPU | 20.7 [18–30] ms | 95.5 [76–117] ms | 35.1 [27–46] ms |
+
+v2.36.0 has no registry, so its first row is empty. Its first parse loads `EventFactory`'s one
+`when` instead. The Android host JVM was not timed. `testAndroidHostTest` ran the registry's
+tests on the ServiceLoader path, and R8's rewrite was checked as above.
 
 Not measured here: the Wasm tests. `kotlinWasmToolingSetup` fetches from `codeload.github.com`,
 which this container's proxy refuses; JS (6,417 tests), Linux Native (6,836) and JVM (8,291) ran.

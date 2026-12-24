@@ -211,33 +211,34 @@ class CoreKindModule : KindModule {
             }
         }
 
-    override val names: Map<Int, KindName> get() = NAMES
+    override val names: Map<Int, KindName> get() = Names.MAP
 
     companion object {
-        private val NAMES: Map<Int, KindName> by lazy {
-            mapOf(
-                AdvertisedRelayListEvent.KIND to KindName("Outbox Relays", "65"),
-                DeletionRequestEvent.KIND to KindName("Deletions", "09"),
-                GiftWrapEvent.KIND to KindName("GiftWraps", "59"),
-                EphemeralGiftWrapEvent.KIND to KindName("GiftWraps", "59"),
-                HTTPAuthorizationEvent.KIND to KindName("Http Auth", "98"),
-                ZapReceiptEvent.KIND to KindName("Zaps", "57"),
-                PrivateZapEvent.KIND to KindName("Private Zaps", "57"),
-                ZapRequestEvent.KIND to KindName("Zap Req", "57"),
-                MetadataEvent.KIND to KindName("Profile", "01"),
-                NostrConnectEvent.KIND to KindName("Nostr Connect", "46"),
-                RelayAuthEvent.KIND to KindName("Relay Auth", "42"),
-                RequestToVanishEvent.KIND to KindName("User Delete", "62"),
-                SealEvent.KIND to KindName("Seals", "59"),
-                ExternalIdentitiesEvent.KIND to KindName("External Identities", "39"),
-                RelayAddMemberEvent.KIND to KindName("Relay Add Member", "43"),
-                RelayRemoveMemberEvent.KIND to KindName("Relay Remove Member", "43"),
-                RelayMembershipListEvent.KIND to KindName("Relay Memberships", "43"),
-                RelayRoleEvent.KIND to KindName("Relay Role", "43"),
-                RelayJoinRequestEvent.KIND to KindName("Relay Join Request", "43"),
-                RelayInviteRequestEvent.KIND to KindName("Relay Invite Request", "43"),
-                RelayLeaveRequestEvent.KIND to KindName("Relay Leave Request", "43"),
-            )
+        private object Names {
+            val MAP: Map<Int, KindName> =
+                mapOf(
+                    AdvertisedRelayListEvent.KIND to KindName("Outbox Relays", "65"),
+                    DeletionRequestEvent.KIND to KindName("Deletions", "09"),
+                    GiftWrapEvent.KIND to KindName("GiftWraps", "59"),
+                    EphemeralGiftWrapEvent.KIND to KindName("GiftWraps", "59"),
+                    HTTPAuthorizationEvent.KIND to KindName("Http Auth", "98"),
+                    ZapReceiptEvent.KIND to KindName("Zaps", "57"),
+                    PrivateZapEvent.KIND to KindName("Private Zaps", "57"),
+                    ZapRequestEvent.KIND to KindName("Zap Req", "57"),
+                    MetadataEvent.KIND to KindName("Profile", "01"),
+                    NostrConnectEvent.KIND to KindName("Nostr Connect", "46"),
+                    RelayAuthEvent.KIND to KindName("Relay Auth", "42"),
+                    RequestToVanishEvent.KIND to KindName("User Delete", "62"),
+                    SealEvent.KIND to KindName("Seals", "59"),
+                    ExternalIdentitiesEvent.KIND to KindName("External Identities", "39"),
+                    RelayAddMemberEvent.KIND to KindName("Relay Add Member", "43"),
+                    RelayRemoveMemberEvent.KIND to KindName("Relay Remove Member", "43"),
+                    RelayMembershipListEvent.KIND to KindName("Relay Memberships", "43"),
+                    RelayRoleEvent.KIND to KindName("Relay Role", "43"),
+                    RelayJoinRequestEvent.KIND to KindName("Relay Join Request", "43"),
+                    RelayInviteRequestEvent.KIND to KindName("Relay Invite Request", "43"),
+                    RelayLeaveRequestEvent.KIND to KindName("Relay Leave Request", "43"),
+                )
         }
     }
 }
