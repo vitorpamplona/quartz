@@ -37,6 +37,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /**
@@ -74,6 +75,15 @@ class PoolRequestsFilterSplitTest {
     private class CountingListener : SubscriptionListener {
         val eoses = mutableListOf<List<Filter>?>()
         val events = mutableListOf<Event>()
+        val closes = mutableListOf<String>()
+
+        override fun onClosed(
+            message: String,
+            relay: NormalizedRelayUrl,
+            forFilters: List<Filter>?,
+        ) {
+            closes.add(message)
+        }
 
         override fun onEose(
             relay: NormalizedRelayUrl,
@@ -258,5 +268,131 @@ class PoolRequestsFilterSplitTest {
             pool.onRelayLimits(buzz, maxFilters = 10, maxSubscriptions = null) { sent.add(it) }
 
             assertEquals(listOf(10, 3), sent.filterIsInstance<ReqCmd>().map { it.filters.size })
+        }
+
+    private val timedOut = "error: query timed out"
+
+    @Test
+    fun aSplitWhoseLastPartEndsInClosedStillReportsItsEose() =
+        runTest {
+            val pool = PoolRequests()
+            val listener = CountingListener()
+            pool.addOrUpdate("big", mapOf(buzz to distinctFilters(13)), listener)
+            sync(pool, buzz)
+            val client = RecordingRelayClient(buzz)
+            val sibling = pool.receive(client, buzzNotice).last().subId
+
+            pool.receive(client, EoseMessage("big"))
+            assertEquals(0, listener.eoses.size, "one part is still loading")
+            pool.receive(client, ClosedMessage(sibling, timedOut))
+
+            assertEquals(1, listener.eoses.size, "every part has ended: the EOSE is reported")
+            assertEquals(10, listener.eoses.single()!!.size, "with the filters of the part that loaded")
+            assertEquals(0, listener.closes.size, "one part loaded: the relay did not close the subscription")
+        }
+
+    @Test
+    fun aPartsClosedIsHeldWhileAnotherPartLoads() =
+        runTest {
+            val pool = PoolRequests()
+            val listener = CountingListener()
+            pool.addOrUpdate("big", mapOf(buzz to distinctFilters(13)), listener)
+            sync(pool, buzz)
+            val client = RecordingRelayClient(buzz)
+            val sibling = pool.receive(client, buzzNotice).last().subId
+
+            pool.receive(client, ClosedMessage(sibling, timedOut))
+            assertEquals(0, listener.closes.size, "the other part is still loading")
+            assertEquals(0, listener.eoses.size)
+
+            pool.receive(client, EoseMessage("big"))
+            assertEquals(1, listener.eoses.size)
+            assertEquals(0, listener.closes.size)
+        }
+
+    @Test
+    fun everyPartClosedReportsOneClosed() =
+        runTest {
+            val pool = PoolRequests()
+            val listener = CountingListener()
+            pool.addOrUpdate("big", mapOf(buzz to distinctFilters(13)), listener)
+            sync(pool, buzz)
+            val client = RecordingRelayClient(buzz)
+            val sibling = pool.receive(client, buzzNotice).last().subId
+
+            pool.receive(client, ClosedMessage("big", timedOut))
+            assertEquals(0, listener.closes.size, "the other part is still loading")
+            pool.receive(client, ClosedMessage(sibling, timedOut))
+            assertEquals(listOf(timedOut), listener.closes, "every part was closed")
+            assertEquals(0, listener.eoses.size)
+        }
+
+    @Test
+    fun fewerSubscriptionsAllowedLaterClosesTheSiblingsPastThem() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("huge", mapOf(buzz to distinctFilters(50)), null)
+            pool.relayRefusals.onRelayLimits(buzz, maxFilters = 10, maxSubscriptions = null)
+            val reqs = sync(pool, buzz)
+            assertEquals(4, reqs.size)
+            val client = RecordingRelayClient(buzz)
+            reqs.forEach { pool.receive(client, EoseMessage(it.subId)) }
+
+            val sent = mutableListOf<Command>()
+            pool.onRelayLimits(buzz, maxFilters = null, maxSubscriptions = 8) { sent.add(it) }
+
+            assertEquals(reqs.drop(2).map { it.subId }.toSet(), sent.filterIsInstance<CloseCmd>().map { it.subId }.toSet(), "a quarter of 8: two REQs")
+            assertEquals(0, sent.filterIsInstance<ReqCmd>().size, "the two kept are as they were")
+        }
+
+    @Test
+    fun aReconnectReusesTheSplitItAlreadyWorkedOut() =
+        runTest {
+            val pool = PoolRequests()
+            pool.addOrUpdate("big", mapOf(buzz to distinctFilters(13)), null)
+            pool.relayRefusals.onRelayLimits(buzz, maxFilters = 10, maxSubscriptions = null)
+            val first = sync(pool, buzz)
+            val again = sync(pool, buzz)
+
+            assertEquals(2, again.size)
+            first.zip(again).forEach { (a, b) -> assertSame(a.filters, b.filters, "${a.subId} was split once") }
+        }
+
+    @Test
+    fun aRelayWithoutASplitKeepsTheReqsOwnFiltersOnItsEose() =
+        runTest {
+            val other = NormalizedRelayUrl("wss://nos.lol/")
+            val pool = PoolRequests()
+            val listener = CountingListener()
+            pool.addOrUpdate("big", mapOf(buzz to distinctFilters(13), other to distinctFilters(13)), listener)
+            pool.relayRefusals.onRelayLimits(buzz, maxFilters = 10, maxSubscriptions = null)
+            assertEquals(2, sync(pool, buzz).size)
+            val toOther = sync(pool, other).single()
+
+            pool.receive(RecordingRelayClient(other), EoseMessage("big"))
+            assertSame(toOther.filters, listener.eoses.single(), "the EOSE of a REQ that was not split carries that REQ's filters")
+        }
+
+    @Test
+    fun aFilterAddedInFrontChangesOnlyOnePart() =
+        runTest {
+            val pool = PoolRequests()
+            val wanted = distinctFilters(25)
+            pool.addOrUpdate("big", mapOf(buzz to wanted), null)
+            pool.relayRefusals.onRelayLimits(buzz, maxFilters = 10, maxSubscriptions = null)
+            val reqs = sync(pool, buzz)
+            assertEquals(listOf(10, 10, 5), reqs.map { it.filters.size })
+            val client = RecordingRelayClient(buzz)
+            reqs.forEach { pool.receive(client, EoseMessage(it.subId)) }
+
+            val added = Filter(kinds = listOf(99), authors = listOf("9".repeat(64)))
+            pool.addOrUpdate("big", mapOf(buzz to listOf(added) + wanted), null)
+            val sent = mutableListOf<Command>()
+            pool.sendToRelayIfChanged("big", setOf(buzz)) { _, cmd -> sent.add(cmd) }
+
+            val resent = sent.filterIsInstance<ReqCmd>()
+            assertEquals(1, resent.size, "only the part the new filter went to is sent again: $resent")
+            assertEquals(6, resent.single().filters.size)
+            assertEquals(0, sent.filterIsInstance<CloseCmd>().size)
         }
 }

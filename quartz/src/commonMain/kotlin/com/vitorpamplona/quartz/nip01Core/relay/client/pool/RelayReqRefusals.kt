@@ -222,14 +222,34 @@ class RelayReqRefusals(
         return splitUnderCap(relay, withoutRefusedKinds, cap)
     }
 
+    /**
+     * [narrowIntoReqs], keeping every filter in the REQ [previous] (what this returned before for
+     * the same subscription) had it in, so one filter added or removed changes one REQ, not every
+     * REQ after it. A filter is the same one with only its `since` moved. A new filter goes in the
+     * last REQ with room, or a new one; when fewer REQs would do, the last one's filters fill the
+     * room of the others.
+     */
+    internal fun narrowIntoReqs(
+        relay: NormalizedRelayUrl,
+        filters: List<Filter>,
+        previous: List<List<Filter>>?,
+    ): List<List<Filter>> {
+        val withoutRefusedKinds = stripRefusedKinds(relay, filters)
+        if (withoutRefusedKinds.isEmpty()) return emptyList()
+        val cap = maxFilters[relay]
+        if (cap == null || withoutRefusedKinds.size <= cap) return listOf(withoutRefusedKinds)
+        return splitUnderCap(relay, withoutRefusedKinds, cap, previous)
+    }
+
     private fun splitUnderCap(
         relay: NormalizedRelayUrl,
         filters: List<Filter>,
         cap: Int,
+        previous: List<List<Filter>>? = null,
     ): List<List<Filter>> {
         val merged = mergeForCap(filters)
         if (merged.size <= cap) return listOf(merged)
-        val reqs = merged.chunked(cap)
+        val reqs = if (previous.isNullOrEmpty()) merged.chunked(cap) else assignStably(merged, previous, cap)
         val most = maxReqsPerSubscription(relay)
         if (reqs.size <= most) return reqs
         // Still too many: the REQs the relay takes beat a subscription it refuses.
@@ -238,6 +258,47 @@ class RelayReqRefusals(
             Log.w("RelayReqRefusals") { "${relay.url} caps REQs at $cap filters and $most REQs per subscription; sending ${most * cap} of ${merged.size}, dropping kinds $dropped" }
         }
         return reqs.take(most)
+    }
+
+    /** What makes two filters the same one for [assignStably]: everything but `since`. */
+    private data class Slot(
+        val ids: List<String>?,
+        val authors: List<String>?,
+        val kinds: List<Int>?,
+        val tags: Map<String, List<String>>?,
+        val tagsAll: Map<String, List<String>>?,
+        val until: Long?,
+        val limit: Int?,
+        val search: String?,
+    ) {
+        constructor(f: Filter) : this(f.ids, f.authors, f.kinds, f.tags, f.tagsAll, f.until, f.limit, f.search)
+    }
+
+    private fun assignStably(
+        merged: List<Filter>,
+        previous: List<List<Filter>>,
+        cap: Int,
+    ): List<List<Filter>> {
+        // Which REQ each filter was in.
+        val wasIn = HashMap<Slot, ArrayDeque<Int>>()
+        previous.forEachIndexed { index, req -> req.forEach { wasIn.getOrPut(Slot(it)) { ArrayDeque() }.addLast(index) } }
+        val reqs = MutableList(previous.size) { ArrayList<Filter>(cap) }
+        val fresh = ArrayList<Filter>()
+        merged.forEach { filter ->
+            val index = wasIn[Slot(filter)]?.removeFirstOrNull()
+            if (index != null && reqs[index].size < cap) reqs[index].add(filter) else fresh.add(filter)
+        }
+        fresh.forEach { filter ->
+            val room = reqs.lastOrNull { it.size < cap } ?: ArrayList<Filter>(cap).also { reqs.add(it) }
+            room.add(filter)
+        }
+        // Past the fewest REQs that hold them all, an empty REQ or room in one is to spare: the
+        // last REQ's filters move into that room until it is gone.
+        val fewest = (merged.size + cap - 1) / cap
+        while (reqs.size > fewest) {
+            reqs.removeAt(reqs.lastIndex).forEach { filter -> reqs.first { it.size < cap }.add(filter) }
+        }
+        return reqs
     }
 
     /**
@@ -418,17 +479,20 @@ class RelayReqRefusals(
      * `limitation.max_subscriptions`, or a LIMITS message. A stated filter cap is used as if a
      * refusal had named it, so REQs are split under it before the relay refuses one; like every
      * cap, it only goes down. Null leaves what is known as it is. Returns true when the filter
-     * cap went down, so the caller re-sends the REQs that went over it.
+     * cap went down or the REQs one subscription may take ([maxReqsPerSubscription]) changed, so the
+     * caller re-sends the REQs that went over them (and closes the ones past them).
      */
     fun onRelayLimits(
         relay: NormalizedRelayUrl,
         maxFilters: Int?,
         maxSubscriptions: Int?,
     ): Boolean {
+        val reqsBefore = maxReqsPerSubscription(relay)
         if (maxSubscriptions != null && maxSubscriptions >= 1) this.maxSubscriptions[relay] = maxSubscriptions
-        if (maxFilters == null || maxFilters < 1) return false
+        val reqsChanged = maxReqsPerSubscription(relay) != reqsBefore
+        if (maxFilters == null || maxFilters < 1) return reqsChanged
         val before = this.maxFilters[relay]
-        return lowerMaxFilters(relay, maxFilters) != before
+        return lowerMaxFilters(relay, maxFilters) != before || reqsChanged
     }
 
     /**

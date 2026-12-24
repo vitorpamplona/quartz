@@ -58,8 +58,10 @@ interface SubscriptionListener {
      * ([com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient.disallowedKinds]), merged or
      * split to fit its cap on filters per REQ ([com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient.maxFilters]).
      * A subscription split over several REQs on one relay gets one [onEose] there, once every REQ has
-     * sent its EOSE, with every REQ's filters together; its [onEvent] and [onClosed] carry the
-     * filters of the REQ they answer.
+     * ended, with the filters of every REQ that loaded together; a REQ the relay CLOSED is not a
+     * close of the subscription, and is held until then. Only when the relay CLOSED every REQ does
+     * the subscription get [onClosed], once, with the last CLOSED's message and its REQ's filters.
+     * Its [onEvent] carries the filters of the REQ the event answers.
      * Every callback about one REQ on one relay passes the same list instance, until another REQ
      * goes out there: a listener can keep what it derives from them (their shapes, say) keyed by
      * identity rather than work it out again for every event.

@@ -327,9 +327,10 @@ relay states up front counts too: its LIMITS message, or its NIP-11 `max_filters
 does not fetch itself, so pass it in with `client.applyRelayLimits(relay, maxFilters,
 maxSubscriptions)`. Past the cap the pool merges a REQ's filters, and sends what merging cannot fit
 as sibling REQs of the same subscription (ids `<subId>~1`, `~2`, …, at most four REQs, or a quarter
-of the relay's `max_subscriptions`). Their events and CLOSEDs reach the subscription's listener, one
-`onEose` comes once every part has sent its EOSE, covering every part's filters, and unsubscribing
-closes them all. What the pool learned is readable with
+of the relay's `max_subscriptions`). Their events reach the subscription's listener, one `onEose`
+comes once every part has ended, covering the filters of every part that loaded, a part's CLOSED
+is held until then (`onClosed` only when the relay closed every part), and unsubscribing closes
+them all. What the pool learned is readable with
 `client.disallowedKinds(relay)` and `client.maxFilters(relay)`. The `forFilters` a listener's
 `onEvent` and `onClosed` receive are the REQ as that relay was sent it, so a caller that
 records which filters an EOSE covered (to ask only for what is newer next time) should leave
