@@ -188,6 +188,7 @@ public final class com/vitorpamplona/quartz/kinds/KindRegistry {
 	public final fun getSearchableKinds ()Ljava/util/List;
 	public final fun getSubjectKinds ()Ljava/util/Set;
 	public final fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public final fun install (ILcom/vitorpamplona/quartz/utils/EventBuilder;)V
 	public final fun install (Lcom/vitorpamplona/quartz/kinds/KindModule;)V
 	public final fun jsonCodec (Lkotlin/reflect/KClass;)Lcom/vitorpamplona/quartz/kinds/JsonCodec;
 	public final fun jsonCodecOf (Lcom/vitorpamplona/quartz/nip01Core/core/OptimizedSerializable;)Lcom/vitorpamplona/quartz/kinds/JsonCodec;

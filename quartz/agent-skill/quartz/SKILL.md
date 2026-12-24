@@ -73,7 +73,8 @@ catalogue of every other kind (follow lists, Cashu's, the drafts; no OkHttp or A
 kind whose module isn't on the classpath parses as a plain `Event`, so a missing module shows up
 as `Event` where a typed class was expected, not as a compile error. An app's own kinds, and the
 JSON codecs of its own non-event messages (`jsonCodecs`), go in a `KindModule` installed with
-`KindRegistry.install` (the client guide's JSON section has an example).
+`KindRegistry.install` (the client guide's JSON section has an example); one kind alone can go in
+with `KindRegistry.install(kind, builder)`, in place of the deprecated `EventFactory.factories`.
 
 ## Where things are
 

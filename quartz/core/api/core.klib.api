@@ -228,6 +228,10 @@ abstract fun interface com.vitorpamplona.quartz.nip50Search/IndexableFieldVisito
     abstract fun visit(kotlin/String?): kotlin/Boolean // com.vitorpamplona.quartz.nip50Search/IndexableFieldVisitor.visit|visit(kotlin.String?){}[0]
 }
 
+abstract fun interface com.vitorpamplona.quartz.utils/EventBuilder { // com.vitorpamplona.quartz.utils/EventBuilder|null[0]
+    abstract fun build(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event // com.vitorpamplona.quartz.utils/EventBuilder.build|build(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+}
+
 abstract fun interface com.vitorpamplona.quartz.utils/LogSink { // com.vitorpamplona.quartz.utils/LogSink|null[0]
     abstract fun log(com.vitorpamplona.quartz.utils/LogLevel, kotlin/String, kotlin/String, kotlin/Throwable?) // com.vitorpamplona.quartz.utils/LogSink.log|log(com.vitorpamplona.quartz.utils.LogLevel;kotlin.String;kotlin.String;kotlin.Throwable?){}[0]
 }
@@ -441,10 +445,6 @@ abstract interface com.vitorpamplona.quartz.nip57Zaps/ZapReceiptEventInterface {
 abstract interface com.vitorpamplona.quartz.nip59Giftwrap/HasInnerEvent { // com.vitorpamplona.quartz.nip59Giftwrap/HasInnerEvent|null[0]
     abstract val innerEventId // com.vitorpamplona.quartz.nip59Giftwrap/HasInnerEvent.innerEventId|{}innerEventId[0]
         abstract fun <get-innerEventId>(): kotlin/String? // com.vitorpamplona.quartz.nip59Giftwrap/HasInnerEvent.innerEventId.<get-innerEventId>|<get-innerEventId>(){}[0]
-}
-
-abstract interface com.vitorpamplona.quartz.utils/EventBuilder { // com.vitorpamplona.quartz.utils/EventBuilder|null[0]
-    abstract fun build(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String): com.vitorpamplona.quartz.nip01Core.core/Event // com.vitorpamplona.quartz.utils/EventBuilder.build|build(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
 }
 
 sealed interface <#A: com.vitorpamplona.quartz.nip46RemoteSigner.signer/IResult> com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult { // com.vitorpamplona.quartz.nip46RemoteSigner.signer/SignerResult|null[0]
@@ -6343,6 +6343,7 @@ final object com.vitorpamplona.quartz.kinds/KindRegistry { // com.vitorpamplona.
     final fun builds(kotlin/Int): kotlin/Boolean // com.vitorpamplona.quartz.kinds/KindRegistry.builds|builds(kotlin.Int){}[0]
     final fun indexableFields(com.vitorpamplona.quartz.nip01Core.core/Event): com.vitorpamplona.quartz.nip50Search/IndexableFields? // com.vitorpamplona.quartz.kinds/KindRegistry.indexableFields|indexableFields(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
     final fun install(com.vitorpamplona.quartz.kinds/KindModule) // com.vitorpamplona.quartz.kinds/KindRegistry.install|install(com.vitorpamplona.quartz.kinds.KindModule){}[0]
+    final fun install(kotlin/Int, com.vitorpamplona.quartz.utils/EventBuilder) // com.vitorpamplona.quartz.kinds/KindRegistry.install|install(kotlin.Int;com.vitorpamplona.quartz.utils.EventBuilder){}[0]
     final fun jsonCodec(kotlin.reflect/KClass<*>): com.vitorpamplona.quartz.kinds/JsonCodec<*>? // com.vitorpamplona.quartz.kinds/KindRegistry.jsonCodec|jsonCodec(kotlin.reflect.KClass<*>){}[0]
     final fun jsonCodecOf(com.vitorpamplona.quartz.nip01Core.core/OptimizedSerializable): com.vitorpamplona.quartz.kinds/JsonCodec<*>? // com.vitorpamplona.quartz.kinds/KindRegistry.jsonCodecOf|jsonCodecOf(com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable){}[0]
     final fun probe(kotlin/Int): com.vitorpamplona.quartz.nip01Core.core/Event? // com.vitorpamplona.quartz.kinds/KindRegistry.probe|probe(kotlin.Int){}[0]

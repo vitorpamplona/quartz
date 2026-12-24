@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.hints.SubjectReferences
 import com.vitorpamplona.quartz.nip50Search.IndexableFields
 import com.vitorpamplona.quartz.nip50Search.SearchFieldExtractor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.utils.EventBuilder
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
 import com.vitorpamplona.quartz.utils.concurrent.withLock
@@ -47,15 +48,25 @@ import kotlin.reflect.KClass
  * the module. An app there that parses a module's kinds without using any of its classes installs
  * it itself, `KindRegistry.install(BuzzKindModule())`; installing a module twice changes nothing.
  *
+ * An app's own kinds go in a [KindModule] of its own, or, one kind at a time, through
+ * [install] with an [EventBuilder].
+ *
  * Reads take no lock: they see an immutable snapshot that [install] replaces.
  */
 object KindRegistry {
     private const val PROBE_ID = "0"
     private val NO_KINDS = IntArray(0)
+    private val NO_TAGS = arrayOf<Array<String>>()
     private val lock = PlatformLock()
 
     @Volatile
     private var installed: List<KindModule> = ArrayList(0)
+
+    /** The app's single-kind builders ([install] with a kind), in install order; null until the first. */
+    private var singles: ArrayList<SingleKind>? = null
+
+    /** What `EventFactory.factories` holds, which the deprecated map hands over on every write; null until then. */
+    private var legacy: Map<Int, EventBuilder>? = null
 
     @Volatile
     private var table: KindTable = KindTable()
@@ -87,6 +98,46 @@ object KindRegistry {
      */
     fun install(module: KindModule) = install(ArrayList<KindModule>(1).apply { add(module) })
 
+    /**
+     * Adds [builder] as the class of [kind], for an app's own kind that needs no [KindModule] of
+     * its own. A module's kinds come first: a kind an installed module owns keeps its class, even
+     * when the module installs later (on Kotlin/JS, once its code loads), and for a kind modules
+     * only [KindModule.claims], [builder] builds what no claimant takes. A kind an earlier call
+     * already took keeps that builder. Both are logged and ignored.
+     *
+     * The replacement for `EventFactory.factories`, whose entries the registry still reads, after
+     * these.
+     */
+    fun install(
+        kind: Int,
+        builder: EventBuilder,
+    ) {
+        lock.withLock {
+            val all = singles
+            if (all != null) {
+                for (single in all) {
+                    if (single.kind == kind) {
+                        Log.w("KindRegistry") { "Kind $kind already has an installed builder; this one is ignored" }
+                        return
+                    }
+                }
+            }
+            val next = ArrayList<SingleKind>((all?.size ?: 0) + 1)
+            if (all != null) next.addAll(all)
+            next.add(SingleKind(kind, builder))
+            singles = next
+            rebuild(installed)
+        }
+    }
+
+    /** `EventFactory.factories` after a write: its builders, below the modules' and [install]'s. */
+    internal fun replaceLegacyBuilders(builders: Map<Int, EventBuilder>) {
+        lock.withLock {
+            legacy = builders
+            rebuild(installed)
+        }
+    }
+
     // The setup below runs before an app's first parse, so it calls no stdlib collection function
     // that isn't inlined: `listOf`, `plus` and `sortedWith` load the stdlib's `CollectionsKt` and
     // `ArraysKt` facades (0.9 MB of classes, about 10 ms in a fresh JVM) that the first parse
@@ -102,15 +153,24 @@ object KindRegistry {
             val all = ArrayList<KindModule>(installed.size + added.size)
             all.addAll(installed)
             all.addAll(added)
-            table = buildTable(all)
-            codecs = null
-            installed = all
-            derived = null
-            probed = null
+            rebuild(all)
         }
     }
 
-    private fun buildTable(modules: List<KindModule>): KindTable {
+    /** Swaps in the table for [modules] and the app's builders. Call it holding [lock]. */
+    private fun rebuild(modules: List<KindModule>) {
+        table = buildTable(modules, singles, legacy)
+        codecs = null
+        installed = modules
+        derived = null
+        probed = null
+    }
+
+    private fun buildTable(
+        modules: List<KindModule>,
+        singles: List<SingleKind>?,
+        legacy: Map<Int, EventBuilder>?,
+    ): KindTable {
         val table = KindTable()
         for (module in modules) {
             for (kind in module.kinds) {
@@ -121,6 +181,21 @@ object KindRegistry {
                     Log.w("KindRegistry") { "Kind $kind is owned by ${moduleName(existing)}; ${moduleName(module)} is ignored for it" }
                 }
             }
+        }
+        // The app's builders fill the kinds no module owns, before the claims wrap them as owners.
+        if (singles != null) {
+            for (single in singles) {
+                val existing = table[single.kind]
+                if (existing == null) {
+                    table[single.kind] = single
+                } else {
+                    Log.w("KindRegistry") { "Kind ${single.kind} is owned by ${moduleName(existing)}; the builder installed for it is ignored" }
+                }
+            }
+        }
+        // Silently, as `EventFactory.create` only fell back to them.
+        legacy?.forEach { (kind, builder) ->
+            if (table[kind] == null) table[kind] = SingleKind(kind, builder)
         }
         var claims: HashMap<Int, ArrayList<KindModule>>? = null
         for (module in modules) {
@@ -178,6 +253,41 @@ object KindRegistry {
             }
             return owner?.indexableFields(event)
         }
+    }
+
+    /**
+     * One kind an app [install]ed with an [EventBuilder], or one of `EventFactory.factories`. It
+     * stands in the table as a module would, so [build] has no branch of its own for app kinds.
+     * It is never in [modules].
+     */
+    private class SingleKind(
+        val kind: Int,
+        private val builder: EventBuilder,
+    ) : KindModule {
+        override val kinds: IntArray get() = NO_KINDS
+
+        override fun create(
+            id: HexKey,
+            pubKey: HexKey,
+            createdAt: Long,
+            kind: Int,
+            tags: TagArray,
+            content: String,
+            sig: HexKey,
+        ): Event = builder.build(id, pubKey, createdAt, tags, content, sig)
+
+        /**
+         * The tagless event, as [KindRegistry.probe] would build, except that a builder that
+         * can't build one (an app's class that requires a tag) answers as a plain [Event] instead
+         * of failing [searchableKinds] and [contentFormats] for every kind.
+         */
+        override fun probe(kind: Int): Event =
+            try {
+                builder.build(PROBE_ID, PROBE_ID, 0L, NO_TAGS, "", "")
+            } catch (e: Exception) {
+                Log.w("KindRegistry", "The builder installed for kind $kind can't build a tagless event", e)
+                Event(PROBE_ID, PROBE_ID, 0L, kind, NO_TAGS, "", "")
+            }
     }
 
     /** Sorts a handful of modules in place, stably. */
