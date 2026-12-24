@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip01Core.metadata
 
+import kotlinx.serialization.descriptors.elementNames
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -73,30 +74,22 @@ class UserMetadataParityTest {
     }
 
     companion object {
+        /**
+         * Every field [UserMetadata] serializes, from its descriptor (so a field added there is
+         * tried here too), then keys that are not fields: skipped, and must not be mistaken for one.
+         */
         val FIELDS =
-            listOf(
-                "name",
-                "display_name",
-                "picture",
-                "banner",
-                "website",
-                "about",
-                "bot",
-                "pronouns",
-                "birthday",
-                "nip05",
-                "domain",
-                "lud06",
-                "lud16",
-                "clink_offer",
-                "twitter",
-                // not fields: skipped, and must not be mistaken for one
-                "unknown",
-                "displayName",
-                "Name",
-                "name ",
-                "",
-            )
+            UserMetadata
+                .serializer()
+                .descriptor.elementNames
+                .toList() +
+                listOf(
+                    "unknown",
+                    "displayName",
+                    "Name",
+                    "name ",
+                    "",
+                )
 
         val VALUES =
             listOf(
