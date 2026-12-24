@@ -42,9 +42,12 @@ import com.vitorpamplona.quartz.nip01Core.tags.people.pTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip57Zaps.tags.ZapSenderTag
+import com.vitorpamplona.quartz.utils.BigDecimal
 import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 @Immutable
 class ZapReceiptEvent(
@@ -104,21 +107,41 @@ class ZapReceiptEvent(
      * every relay delivery: duplicates from other relays and receipts that fail verification
      * are dropped without ever needing it. `EventCache.consume` reads it right after
      * verification, on the relay thread, before the receipt goes into a Note, so readers of a
-     * cached receipt (including the UI) get it already parsed. Keep the default synchronized
-     * mode: the instance must be the same for every thread.
+     * cached receipt (including the UI) get it already parsed.
+     *
+     * The one derived value here kept in a `lazy`, not a `@Volatile` field like [amount]: the
+     * app keeps this object as the request's note, so every thread must get the same instance,
+     * and a field written by two racing threads would hand each its own copy. `PUBLICATION` is
+     * enough for that: the first value published wins and a racing thread returns it, at the
+     * cost of a wasted parse, where `SYNCHRONIZED` would block it. The delegate costs ~40 B per
+     * receipt at construction (`GcPressureBenchmark.derivedDataCaches`).
      */
     @delegate:kotlin.jvm.Transient
-    val zapRequest: ZapRequestEvent? by lazy { containedPost() }
+    val zapRequest: ZapRequestEvent? by lazy(LazyThreadSafetyMode.PUBLICATION) { containedPost() }
 
-    // Keeps this as a field because it's a heavier function used everywhere.
-    val amount by lazy {
-        try {
-            lnInvoice()?.let { LnInvoiceUtil.getAmountInSats(it) }
-        } catch (e: Exception) {
-            Log.e("ZapReceiptEvent", "Failed to Parse LnInvoice ${lnInvoice()}", e)
-            null
+    /**
+     * The invoice's amount in sats, parsed once: a heavier function used everywhere. Null when
+     * there is no invoice or it doesn't parse, and that answer is kept too.
+     */
+    val amount: BigDecimal?
+        get() {
+            val cached = amountCache
+            if (cached != null) return cached as? BigDecimal
+            val parsed =
+                try {
+                    lnInvoice()?.let { LnInvoiceUtil.getAmountInSats(it) }
+                } catch (e: Exception) {
+                    Log.e("ZapReceiptEvent", "Failed to Parse LnInvoice ${lnInvoice()}", e)
+                    null
+                }
+            amountCache = parsed ?: CachedNull
+            return parsed
         }
-    }
+
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    @Volatile
+    private var amountCache: Any? = null // BigDecimal, or CachedNull
 
     override fun containedPost(): ZapRequestEvent? =
         try {

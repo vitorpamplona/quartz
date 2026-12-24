@@ -41,6 +41,7 @@ import com.vitorpamplona.quartz.nip71Video.tags.TextTrackTag
 import com.vitorpamplona.quartz.nip92IMeta.imetas
 import com.vitorpamplona.quartz.nip94FileMetadata.tags.HashSha256Tag
 import com.vitorpamplona.quartz.nip94FileMetadata.tags.MimeTypeTag
+import kotlin.concurrent.Volatile
 
 @Immutable
 abstract class AddressableVideoEvent(
@@ -89,6 +90,7 @@ abstract class AddressableVideoEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     var iMetas: List<VideoMeta>? = null
 
     override fun title() = tags.firstNotNullOfOrNull(TitleTag::parse)

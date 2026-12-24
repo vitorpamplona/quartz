@@ -54,6 +54,7 @@ import com.vitorpamplona.quartz.nip31Alts.alt
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * One issue of a magazine (kind 39731): a PDF with its cover, pointing at its magazine (kind
@@ -97,6 +98,7 @@ class MagazineIssueEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedNIP19Cache: List<Entity>? = null
 
     /** NIP-19 entities cited as `nostr:` URIs in the Markdown editorial notes, parsed once. */
@@ -116,14 +118,17 @@ class MagazineIssueEvent(
     // concatenations; the event is immutable, so they are built once per instance.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedPubKeysCache: List<HexKey>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedEventIdsCache: List<HexKey>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedAddressIdsCache: List<String>? = null
 
     override fun linkedPubKeys(): List<HexKey> = linkedPubKeysCache ?: (tags.mapNotNull(PTag::parseKey) + citedNIP19().pubKeys()).also { linkedPubKeysCache = it }

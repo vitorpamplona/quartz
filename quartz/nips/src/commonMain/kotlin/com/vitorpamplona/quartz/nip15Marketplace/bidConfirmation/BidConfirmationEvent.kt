@@ -38,6 +38,7 @@ import com.vitorpamplona.quartz.nip15Marketplace.bid.BidEvent
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class BidConfirmationEvent(
@@ -91,6 +92,7 @@ class BidConfirmationEvent(
     // only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var confirmationDataCache: Any? = null // BidConfirmationData, or Nip15ParseFailed
 
     /** The confirmation's JSON body, read leniently: null only when [content] is not a JSON object. */

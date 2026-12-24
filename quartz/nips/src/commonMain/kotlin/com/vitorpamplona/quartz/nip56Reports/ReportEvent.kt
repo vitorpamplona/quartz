@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip56Reports.tags.ReportedAddressTag
 import com.vitorpamplona.quartz.nip56Reports.tags.ReportedAuthorTag
 import com.vitorpamplona.quartz.nip56Reports.tags.ReportedEventTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 // NIP 56 event.
 @Immutable
@@ -62,6 +63,7 @@ class ReportEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var defaultType: ReportType? = null
 
     @Suppress("DEPRECATION") // still reads the old `report` tags

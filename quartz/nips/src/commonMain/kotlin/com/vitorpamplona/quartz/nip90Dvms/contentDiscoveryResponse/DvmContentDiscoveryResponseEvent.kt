@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip90Dvms.DvmResponseEvent
 import com.vitorpamplona.quartz.nip90Dvms.tags.dvmResultEventOrAddresses
 import com.vitorpamplona.quartz.nip90Dvms.tags.parseDvmResultTags
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class DvmContentDiscoveryResponseEvent(
@@ -45,22 +46,38 @@ class DvmContentDiscoveryResponseEvent(
     sig: HexKey,
 ) : DvmResponseEvent(id, pubKey, createdAt, KIND, tags, content, sig),
     AddressHintProvider {
+    // Both are derived from `content` on first read and kept: an event never changes, so a race
+    // only parses twice and publishes equal values.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
-    var events: List<HexKey>? = null
+    @Volatile
+    private var resultTagsCache: TagArray? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
-    private var resultTagsCache: TagArray? = null
+    @Volatile
+    private var resultsCache: List<HexKey>? = null
+
+    /**
+     * The results, as [innerTags] returns them: a shim over its cache, kept for 2.x. Reading it
+     * parses the results like [innerTags] does; setting it replaces what [innerTags] returns,
+     * as it always has, which an event that is immutable should not allow.
+     */
+    @Deprecated(
+        "Use innerTags() instead. Removed in 3.0.0.",
+        ReplaceWith("innerTags()"),
+    )
+    var events: List<HexKey>?
+        get() = innerTags()
+        set(value) {
+            resultsCache = value
+        }
 
     /** The result list: `content` is a JSON tag array of `e` / `a` references. Parsed once. */
     fun resultTags(): TagArray = resultTagsCache ?: parseDvmResultTags(content, "DvmContentDiscoveryResponseEvent").also { resultTagsCache = it }
 
-    fun innerTags(): List<HexKey> {
-        events?.let { return it }
-
-        return resultTags().dvmResultEventOrAddresses().also { events = it }
-    }
+    /** The results: the ids of the `e` results and the addresses of the `a` results, in order. Parsed from `content` once. */
+    fun innerTags(): List<HexKey> = resultsCache ?: resultTags().dvmResultEventOrAddresses().also { resultsCache = it }
 
     // The results are public references, just carried in content instead of tags, each with its
     // own relay slot: they feed the hint index here, but stay out of linked*(). Those run on every

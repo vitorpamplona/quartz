@@ -29,6 +29,7 @@ import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip64Chess.PgnSearchText
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * NIP-64: Chess Game Event
@@ -66,6 +67,7 @@ class ChessGameEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var searchTextCache: PgnSearchText.Fields? = null
 
     /** The PGN's searchable tag-pair values and comments, scanned once. */

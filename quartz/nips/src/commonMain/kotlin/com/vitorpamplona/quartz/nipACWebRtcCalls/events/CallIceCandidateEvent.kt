@@ -26,10 +26,13 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.people.pTag
 import com.vitorpamplona.quartz.nipACWebRtcCalls.tags.callId
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.concurrent.Volatile
 
 @Immutable
 class CallIceCandidateEvent(
@@ -40,13 +43,24 @@ class CallIceCandidateEvent(
     content: String,
     sig: HexKey,
 ) : WebRTCEvent(id, pubKey, createdAt, KIND, tags, content, sig) {
-    private val parsedJson by lazy {
-        try {
-            Json.parseToJsonElement(content).jsonObject
-        } catch (_: Exception) {
-            null
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    @Volatile
+    private var parsedJsonCache: Any? = null // JsonObject, or CachedNull
+
+    private val parsedJson: JsonObject?
+        get() {
+            val cached = parsedJsonCache
+            if (cached != null) return cached as? JsonObject
+            val parsed =
+                try {
+                    Json.parseToJsonElement(content).jsonObject
+                } catch (_: Exception) {
+                    null
+                }
+            parsedJsonCache = parsed ?: CachedNull
+            return parsed
         }
-    }
 
     fun candidateJson() = content
 

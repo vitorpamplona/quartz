@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class MarketplaceEvent(
@@ -53,6 +54,7 @@ class MarketplaceEvent(
     // the [Nip15ParseFailed] marker). Events are immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var marketplaceDataCache: Any? = null // MarketplaceData, or Nip15ParseFailed
 
     /** The market's JSON body, read leniently: null only when [content] is not a JSON object. */

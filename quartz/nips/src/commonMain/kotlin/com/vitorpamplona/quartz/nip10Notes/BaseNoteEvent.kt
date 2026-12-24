@@ -33,6 +33,7 @@ import com.vitorpamplona.quartz.nip19Bech32.entities.NEvent
 import com.vitorpamplona.quartz.nip19Bech32.entities.NNote
 import com.vitorpamplona.quartz.nip19Bech32.entities.NProfile
 import com.vitorpamplona.quartz.nip19Bech32.entities.NPub
+import kotlin.concurrent.Volatile
 
 @Immutable
 open class BaseNoteEvent(
@@ -46,14 +47,17 @@ open class BaseNoteEvent(
 ) : Event(id, pubKey, createdAt, kind, tags, content, sig) {
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedUsersCache: Set<String>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedNotesCache: Set<String>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedNIP19Cache: List<Entity>? = null
 
     fun citedNIP19(): List<Entity> {

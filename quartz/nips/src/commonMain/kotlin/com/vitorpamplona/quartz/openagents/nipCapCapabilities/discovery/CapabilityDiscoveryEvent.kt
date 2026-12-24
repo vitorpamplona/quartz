@@ -44,6 +44,7 @@ import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.CancellationException
+import kotlin.concurrent.Volatile
 
 /**
  * OpenAgents NIP-CAP capability discovery head, kind 30180: a publisher's public description of
@@ -82,6 +83,7 @@ class CapabilityDiscoveryEvent(
     SearchableEvent {
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var cachedDefinition: CapabilityDefinition? = null
 
     /** The parsed body, or null when the content is not a JSON definition. */
