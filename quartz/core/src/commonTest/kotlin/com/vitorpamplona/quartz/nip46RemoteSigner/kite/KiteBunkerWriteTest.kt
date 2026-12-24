@@ -127,7 +127,9 @@ class KiteBunkerWriteTest {
         for ((request, json) in requests) {
             val label = request::class.simpleName
             assertEquals(json, OptimizedJsonMapper.toJson(request), label)
-            assertEquals(json, KiteWriter.toJson(request), label)
+            @Suppress("DEPRECATION") // the overload this test retires, until 3.0.0 removes it
+            val viaKite = KiteWriter.toJson(request)
+            assertEquals(json, viaKite, label)
         }
     }
 
@@ -136,7 +138,9 @@ class KiteBunkerWriteTest {
         for ((response, json) in responses) {
             val label = response::class.simpleName
             assertEquals(json, OptimizedJsonMapper.toJson(response), label)
-            assertEquals(json, KiteWriter.toJson(response), label)
+            @Suppress("DEPRECATION") // the overload this test retires, until 3.0.0 removes it
+            val viaKite = KiteWriter.toJson(response)
+            assertEquals(json, viaKite, label)
         }
     }
 }
