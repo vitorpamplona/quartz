@@ -1,5 +1,5 @@
-# Upper bounds for samples/r8-lean's release dex (check.py). Measured 2026-12-24: 319,360 dex
-# bytes, 11,541 Quartz code units; the bounds leave about 5% for growth. Lower them when a change
+# Upper bounds for samples/r8-lean's release dex (check.py). Measured 2026-12-24: 217,140 dex
+# bytes, 9,634 Quartz code units; the bounds leave about 5% for growth. Lower them when a change
 # shrinks the sample, so the next regression shows.
-dex_bytes 335000
-quartz_code_units 12100
+dex_bytes 228000
+quartz_code_units 10100

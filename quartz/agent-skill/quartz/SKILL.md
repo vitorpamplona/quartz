@@ -274,6 +274,11 @@ and adds to its R8 rules:
 }
 ```
 
+An app that never sends private zaps can add `-assumevalues class
+com.vitorpamplona.quartz.nip01Core.signers.PrivateZapAutoSign { public static boolean
+signsPrivateZaps() return false; }` too: `NostrSignerSync.sign` then drops its private-zap branch
+(NIP-04, NIP-44) and refuses an unsigned private zap; `signPrivateZapRequest` signs one either way.
+
 An uninstalled kind parses as a plain `Event` (no typed accessors, no `KindNames` name, not
 searchable in the stores), and signing its template throws a `ClassCastException`, so install
 every kind the app signs, and the package of every engine it runs. The client guide's

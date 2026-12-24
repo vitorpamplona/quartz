@@ -827,6 +827,19 @@ gift wraps, deletions, zaps, NIP-46, nutzaps, vanish requests, BOLT-12 and on-ch
 `kinds/MachineryKinds.kt`) stay installed. An app that uses none of that code can drop them too
 with a second line in the same block, `public static boolean installsMachineryKinds() return false;`.
 
+An app that never sends private zaps (NIP-57's private zap requests) can also drop
+`NostrSignerSync.sign`'s private-zap branch, and with it NIP-04, NIP-44's shared-key cache and
+the private-zap encryption:
+
+```
+-assumevalues class com.vitorpamplona.quartz.nip01Core.signers.PrivateZapAutoSign {
+    public static boolean signsPrivateZaps() return false;
+}
+```
+
+With it, `sign()` of an unsigned private zap throws `SignerExceptions.UnsupportedMethodException`
+instead of signing it; `NostrSignerSync.signPrivateZapRequest(template)` signs one either way.
+
 What a kind nobody installed does:
 
 - It parses as a plain `Event`, as an unknown kind does: `event is ReactionEvent` is false and the
