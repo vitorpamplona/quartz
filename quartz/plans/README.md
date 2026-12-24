@@ -1,10 +1,11 @@
 # quartz plans
 
-_Indexed 2026-12-23: 46 plans, 31 open (queued, in progress, drafts and decisions), 15 archived. A plan whose status says shipped or done goes to `archive/`; add a row here when you add a plan, and move its row when you archive it._
+_Indexed 2026-12-24: 47 plans, 32 open (queued, in progress, drafts and decisions), 15 archived. A plan whose status says shipped or done goes to `archive/`; add a row here when you add a plan, and move its row when you archive it._
 
 ## Queued
 | Plan | Summary |
 | ---- | ------- |
+| [2026-12-24-quartz-3.0.0.md](2026-12-24-quartz-3.0.0.md) | Draft: the next major, as a deprecation minor then 3.0.0. Inventory: 45 removals already queued; 155 untagged deprecations (#25) to tag; `NostrSigner`'s zap, PSBT, key-derivation and silent-payment members become capability interfaces, so core loses about 4k lines of payments code; NIP-46 out of core, perhaps already in 2.x; `EventFactory.factories`; what's left of #23; #28's `Secp256k1`; NIP-82 graduates. Moving code between modules needs no major, so new module splits are 2.x work. |
 | [2026-11-23-gc-pressure-audit.md](2026-11-23-gc-pressure-audit.md) | Allocation (not CPU) audit with `GcPressureBenchmark`: the parser and verify are lean (parse allocates what the Event keeps; verify 15 B), and the garbage comes after: hint providers ~600 B/event, kind-0 search 2.3 KB/profile/term, `ContactTag.parseValid` 532 B/p-tag (regex), SQLite ~1.6 KB/insert, 164 KB per 500-author REQ (writer buffer regrowth), a continuation per frame once listeners exist, an `EventInterner` that never drops dead entries. 25 ranked items, nearly all compatible. |
 | [2026-11-06-performance-review.md](2026-11-06-performance-review.md) | Library-wide perf review: verify is ~95% of ingest CPU (parse ~1 µs/event, verify ~37 µs). Shipped an 18x custom-emoji split (and its rendering bug), copy-free native id hashing, index-pulling parallel verify (unweighted `verifySchnorrBatch` left open); ranked backlog led by a covering `event_tags` index and multi-filter merge routing. |
 | [2026-05-08-local-headers-explorer.md](2026-05-08-local-headers-explorer.md) | Headers-only Bitcoin P2P client to verify NIP-03 OTS attestations without a trusted block explorer. |
