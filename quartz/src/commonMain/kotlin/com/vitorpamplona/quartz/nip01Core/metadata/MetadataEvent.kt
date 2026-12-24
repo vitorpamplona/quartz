@@ -44,7 +44,6 @@ import com.vitorpamplona.quartz.nip01Core.metadata.tags.WebsiteTag
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
-import com.vitorpamplona.quartz.nip21UriScheme.toNostrUri
 import com.vitorpamplona.quartz.nip39ExtIdentities.IdentityClaimTag
 import com.vitorpamplona.quartz.nip39ExtIdentities.claims
 import com.vitorpamplona.quartz.nip39ExtIdentities.githubClaim
@@ -181,7 +180,7 @@ class MetadataEvent(
                 JsonMapper.jsonInstance.parseToJsonElement(content) as JsonObject
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                Log.w("MetadataEvent") { "Content Parse Error: ${toNostrUri()} ${e.message}" }
+                Log.w("MetadataEvent") { "Content Parse Error: $id ${e.message}" }
                 null
             }
         }
@@ -198,7 +197,7 @@ class MetadataEvent(
                 JsonMapper.jsonInstance.decodeFromString(UserMetadata.serializer(), content)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                Log.w("MetadataEvent") { "Content Parse Error: ${toNostrUri()} ${e.message}" }
+                Log.w("MetadataEvent") { "Content Parse Error: $id ${e.message}" }
                 null
             }
         }
