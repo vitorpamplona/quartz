@@ -22,8 +22,12 @@ package com.vitorpamplona.quartz.nip34Git.git
 
 import java.io.InputStream
 
-/** [this] read as a [GitByteSource]. */
-internal fun InputStream.asGitByteSource(): GitByteSource {
+/**
+ * [this] read as a [GitByteSource], for the common readers that take one ([PktLines.read],
+ * [GitPackReader.read], [GitUploadPack.packSource]): each read and [GitByteSource.available] goes
+ * straight to the stream. The source never closes [this]; close the stream when done with it.
+ */
+fun InputStream.asGitByteSource(): GitByteSource {
     val stream = this
     return object : GitByteSource {
         override fun read(
@@ -36,8 +40,12 @@ internal fun InputStream.asGitByteSource(): GitByteSource {
     }
 }
 
-/** [this] read as an [InputStream]; closing it calls [onClose]. */
-internal fun GitByteSource.asInputStream(onClose: () -> Unit = {}): InputStream = GitByteSourceInputStream(this, onClose)
+/**
+ * [this] read as an [InputStream], for JVM code that takes one: the pack bytes of
+ * [GitUploadPack.packSource], say. A [GitByteSource] has nothing to close, so closing the stream
+ * only calls [onClose]: pass the underlying response's `close` there.
+ */
+fun GitByteSource.asInputStream(onClose: () -> Unit = {}): InputStream = GitByteSourceInputStream(this, onClose)
 
 private class GitByteSourceInputStream(
     private val source: GitByteSource,

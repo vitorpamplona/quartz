@@ -22,10 +22,15 @@ package com.vitorpamplona.quartz.nip34Git.git
 
 import java.io.InputStream
 
-/** The JVM form of [GitPackReader], reading the pack from an [InputStream]. */
-@Deprecated("Use GitPackReader instead. Removed in 3.0.0.", ReplaceWith("GitPackReader"))
+/**
+ * The JVM form of [GitPackReader], reading the pack from an [InputStream].
+ *
+ * No `ReplaceWith` here: [read] takes a [GitByteSource] in [GitPackReader], so each member carries its own.
+ */
+@Deprecated("Use GitPackReader instead; each member names its replacement. Removed in 3.0.0.")
 object PackfileStream {
     /** Delta bases kept by default while a pack is read. */
+    @Deprecated("Use GitPackReader.DEFAULT_RETAIN_BYTES instead. Removed in 3.0.0.", ReplaceWith("GitPackReader.DEFAULT_RETAIN_BYTES", "com.vitorpamplona.quartz.nip34Git.git.GitPackReader"))
     const val DEFAULT_RETAIN_BYTES: Long = GitPackReader.DEFAULT_RETAIN_BYTES
 
     /**
@@ -33,10 +38,11 @@ object PackfileStream {
      * pack order, a waiting delta right after its base) and [onSkipped] for each one passed over,
      * with its oid when it could be computed. Throws on a malformed or truncated pack.
      */
+    @Deprecated("Use GitPackReader.read instead. Removed in 3.0.0.", ReplaceWith("GitPackReader.read(input.asGitByteSource(), maxObjectBytes, retainBytes, onSkipped, onObject)", "com.vitorpamplona.quartz.nip34Git.git.GitPackReader", "com.vitorpamplona.quartz.nip34Git.git.asGitByteSource"))
     fun read(
         input: InputStream,
         maxObjectBytes: Long = Long.MAX_VALUE,
-        retainBytes: Long = DEFAULT_RETAIN_BYTES,
+        retainBytes: Long = GitPackReader.DEFAULT_RETAIN_BYTES,
         onSkipped: (oid: String?, reason: GitPackSkip) -> Unit = { _, _ -> },
         onObject: (GitObject) -> Unit,
     ) = GitPackReader.read(input.asGitByteSource(), maxObjectBytes, retainBytes, onSkipped, onObject)
