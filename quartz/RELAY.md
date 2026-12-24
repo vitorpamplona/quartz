@@ -288,6 +288,10 @@ val server = NostrServer(store) // Uses VerifyPolicy by default
 Whatever the policy, the engine rejects a protected event (NIP-70, tagged `["-"]`) unless the
 connection authenticated (NIP-42) as its author: `OK false` with `auth-required:`. A relay that
 never sends an AUTH challenge therefore rejects every protected event, which is NIP-70's default.
+It also rejects a NIP-18 repost (kind 6 or 16) whose content embeds a protected event, whoever
+publishes it, with `OK false` and `invalid:`: a repost of a protected event points at it with its
+tags and leaves the content empty, which `RepostEvent.build` and `GenericRepostEvent.build` do.
+`NostrServer.ingest()`, the trusted path for mirrors and imports, checks neither.
 
 **`EmptyPolicy`** — Accepts everything. Useful for testing.
 
