@@ -98,6 +98,8 @@ internal object MergeQueryExecutor {
         filter: QueryBuilder.FilterWithDTags,
         indexStrategy: IndexingStrategy,
     ): Int {
+        // An empty list matches nothing (STORE-F11), it isn't "any kind": toSql answers it.
+        if (filter.kinds?.isEmpty() == true) return -1
         val authorStreams = authorStreamCount(filter, indexStrategy)
         if (authorStreams > 0) return authorStreams
         return tagStreamCount(filter, indexStrategy)

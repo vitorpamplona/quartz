@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.hashtag
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -75,6 +76,30 @@ class EmptyListFilterTest : BaseDBTest() {
                 db.delete(twice)
                 assertEquals(2, db.count(Filter()), name)
             }
+        }
+
+    /** With a limit and several authors or tag values, the store merges one cursor per value instead. */
+    @Test
+    fun anEmptyListMatchesNothingInAMergedQueryEither() =
+        runBlocking {
+            val db = EventStore(dbName = null, indexStrategy = DefaultIndexingStrategy(indexTagsByCreatedAtAlone = true, indexEventsByPubkeyAlone = true))
+            val other = NostrSignerSync()
+            db.insert(signer.sign(TextNoteEvent.build("one", createdAt = 1) { hashtag("nostr") }))
+            db.insert(other.sign(TextNoteEvent.build("two", createdAt = 2) { hashtag("bitcoin") }))
+
+            val byAuthors = Filter(authors = listOf(signer.pubKey, other.pubKey), limit = 10)
+            val byTags = Filter(tags = mapOf("t" to listOf("nostr", "bitcoin")), limit = 10)
+            for (filter in listOf(byAuthors, byTags)) {
+                assertEquals(2, db.query<Event>(filter).size)
+
+                val none = filter.copy(kinds = emptyList())
+                assertEquals(0, db.query<Event>(none).size, none.toJson())
+                var streamed = 0
+                db.query<Event>(none) { streamed++ }
+                db.rawQuery(listOf(none)) { streamed++ }
+                assertEquals(0, streamed, none.toJson())
+            }
+            db.close()
         }
 
     @Test
