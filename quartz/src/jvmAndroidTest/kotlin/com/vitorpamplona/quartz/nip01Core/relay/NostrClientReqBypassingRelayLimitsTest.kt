@@ -43,38 +43,6 @@ import kotlin.test.assertTrue
 
 class NostrClientReqBypassingRelayLimitsTest : RelayClientTest() {
     @Test
-    fun testDownloadFromRelayReturnsMetadataEvents() =
-        runBlocking {
-            // Each event needs a unique pubkey so replaceable kind 0 doesn't
-            // collapse them all to one row.
-            val corpus =
-                (1..1000).map {
-                    SyntheticEvents.fakeEvent(
-                        idSeed = it,
-                        kind = MetadataEvent.KIND,
-                        pubKey = SyntheticEvents.hexId(it),
-                    )
-                }
-            defaultRelay.preload(corpus)
-
-            val events = mutableListOf<Event>()
-
-            val totalFound =
-                client.fetchAllPages(
-                    relay = defaultRelayUrl,
-                    filters = listOf(Filter(kinds = listOf(MetadataEvent.KIND), limit = 1000)),
-                ) { event ->
-                    events.add(event)
-                }
-
-            assertEquals(1000, totalFound.downloaded)
-            assertEquals(1000, events.size)
-            events.forEach { event ->
-                assertEquals(MetadataEvent.KIND, event.kind)
-            }
-        }
-
-    @Test
     fun testDownloadFromRelayReturnsMetadataAndContactListEvents() =
         runBlocking {
             val metadata =

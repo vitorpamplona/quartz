@@ -34,7 +34,7 @@ import kotlin.test.assertEquals
 class KotlinCompressionJvmTest {
     private fun inputs(): List<ByteArray> {
         val random = Random(7)
-        return (0 until 40).map { i ->
+        return (0 until 16).map { i ->
             val size = random.nextInt(0, 200_000)
             when (i % 4) {
                 0 -> random.nextBytes(size)

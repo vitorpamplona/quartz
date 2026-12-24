@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.nip25Reactions
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -32,11 +31,6 @@ class ExternalReactionEventTest {
         content: String,
         vararg tags: Array<String>,
     ) = ExternalReactionEvent("id", "pk", 0L, arrayOf(*tags), content, "sig")
-
-    @Test
-    fun kindIsRegisteredWithTheEventFactory() {
-        assertTrue(EventFactory.isKnownKind(ExternalReactionEvent.KIND))
-    }
 
     @Test
     fun parsesTheSpecWebExample() {

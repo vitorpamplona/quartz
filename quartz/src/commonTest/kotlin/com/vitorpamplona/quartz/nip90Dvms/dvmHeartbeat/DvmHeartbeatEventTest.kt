@@ -59,21 +59,6 @@ class DvmHeartbeatEventTest {
     }
 
     @Test
-    fun missingDTagFallsBackToEmptyAddress() {
-        val event =
-            DvmHeartbeatEvent(
-                id = "00".repeat(32),
-                pubKey = pubKey,
-                createdAt = beatTime,
-                tags = emptyArray(),
-                content = "Alive and kicking",
-                sig = "22".repeat(64),
-            )
-        assertEquals("", event.dTag())
-        assertEquals(Address(11998, pubKey, ""), event.address())
-    }
-
-    @Test
     fun readsStatusAndExpiration() {
         val event = heartbeat()
         assertEquals("My heart keeps beating like a hammer", event.status())

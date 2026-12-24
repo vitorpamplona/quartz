@@ -23,7 +23,6 @@ package com.vitorpamplona.quartz.experimental.ratings
 import com.vitorpamplona.quartz.experimental.ratings.tags.RatingTag
 import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -71,11 +70,6 @@ class EntityRatingEventTest {
     private val otherPubKey = "a".repeat(64)
 
     private fun rating(vararg tags: Array<String>) = EntityRatingEvent("id", "pubkey", 0L, arrayOf(*tags), "", "sig")
-
-    @Test
-    fun kindIsRegisteredWithTheEventFactory() {
-        assertTrue(EventFactory.isKnownKind(EntityRatingEvent.KIND))
-    }
 
     @Test
     fun parsesTheWildEvent() {

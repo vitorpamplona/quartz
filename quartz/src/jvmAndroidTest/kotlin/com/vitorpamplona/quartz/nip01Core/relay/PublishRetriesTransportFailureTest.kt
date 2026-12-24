@@ -241,7 +241,10 @@ class PublishRetriesTransportFailureTest {
                 client.publishAndCollectResults(
                     event = event,
                     relayList = setOf(InProcessRelays.DEFAULT_URL),
-                    timeoutInSeconds = 8,
+                    // Short on purpose: the verdict is the same whether the loop ends on the second
+                    // hang-up or at the deadline (an unanswered retry is reported DISCONNECTED),
+                    // and a deadline wait costs this plus TRANSPORT_RETRY_GRACE_MS.
+                    timeoutInSeconds = 2,
                 )
 
             val result = results.getValue(InProcessRelays.DEFAULT_URL)

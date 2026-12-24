@@ -235,7 +235,7 @@ class HedgedElectrumXClientTest {
     fun `all servers stalled fails with ServersUnreachable bounded by socket timeouts`() {
         StalledServer().use { s1 ->
             StalledServer().use { s2 ->
-                val client = ElectrumXClient(connectTimeoutMs = 1_000, readTimeoutMs = 800, hedgeDelayMs = 200)
+                val client = ElectrumXClient(connectTimeoutMs = 1_000, readTimeoutMs = 300, hedgeDelayMs = 100)
                 val servers = listOf(plaintextServer(s1.port), plaintextServer(s2.port))
 
                 val start = System.currentTimeMillis()
@@ -243,7 +243,7 @@ class HedgedElectrumXClientTest {
                     runBlocking { client.nameShowWithFallback("d/test", servers) }
                 }
                 val elapsed = System.currentTimeMillis() - start
-                assertTrue("took ${elapsed}ms; read timeouts should bound it near 1s", elapsed < 5_000)
+                assertTrue("took ${elapsed}ms; read timeouts should bound it near 0.5s", elapsed < 5_000)
             }
         }
     }

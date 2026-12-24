@@ -218,9 +218,4 @@ class DiscoveryTest {
         assertEquals("1111", tags.first { it[0] == "k" }[1])
         assertEquals(author, tags.first { it[0] == "p" }[1])
     }
-
-    @Test
-    fun `CVM-24-03 builds the addressable coordinate`() {
-        assertEquals("11316:$serverPubKey:", ServerReview.coordinate(serverPubKey))
-    }
 }

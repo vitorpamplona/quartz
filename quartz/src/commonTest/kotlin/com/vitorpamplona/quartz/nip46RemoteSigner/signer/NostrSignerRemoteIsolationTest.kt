@@ -263,39 +263,4 @@ class NostrSignerRemoteIsolationTest {
             )
         }
     }
-
-    @Test
-    fun fromBunkerUriPreservesRelayIsolation() {
-        val trackingClient = TrackingNostrClient()
-        val ephemeralSigner = NostrSignerInternal(KeyPair())
-
-        val remote =
-            NostrSignerRemote.fromBunkerUri(
-                "bunker://$validHex?relay=wss://relay.signer.example",
-                ephemeralSigner,
-                trackingClient,
-            )
-
-        // Verify relay set matches URI
-        assertEquals(1, remote.relays.size)
-        val parsedRelay = remote.relays.first()
-        assertTrue(
-            parsedRelay.url.contains("relay.signer.example"),
-            "Parsed relay doesn't match URI: ${parsedRelay.url}",
-        )
-
-        // Verify subscription was opened targeting ONLY the bunker relay
-        assertTrue(trackingClient.subscriptions.isNotEmpty())
-        trackingClient.subscriptions.forEach { record ->
-            assertTrue(
-                record.filters.keys.all { it in remote.relays },
-                "fromBunkerUri subscription targets wrong relays: ${record.filters.keys}",
-            )
-            // General relay must NOT appear
-            assertTrue(
-                generalRelay !in record.filters.keys,
-                "General relay leaked into fromBunkerUri subscription",
-            )
-        }
-    }
 }

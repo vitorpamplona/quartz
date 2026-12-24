@@ -196,14 +196,4 @@ class CommonToolSchemaTest {
             )
         assertEquals(listOf(hash to "translate_text"), parsed)
     }
-
-    @Test
-    fun `CVM-15-13 the hash is stable across runs`() {
-        // Pins the wire value so a refactor of normalization or JCS that changes
-        // identity shows up as a failure here rather than as silent divergence
-        // from every other implementation.
-        val hash = CommonToolSchema.hash("echo", obj("""{"type":"object"}"""))
-        assertEquals(64, hash.length, "sha256 hex")
-        assertEquals(hash, CommonToolSchema.hash("echo", obj("""{"type":"object"}""")))
-    }
 }

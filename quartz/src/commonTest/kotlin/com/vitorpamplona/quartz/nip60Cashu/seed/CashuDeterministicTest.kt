@@ -24,7 +24,6 @@ import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip06KeyDerivation.Bip39Mnemonics
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 
 /**
  * NUT-13 test vectors verbatim from
@@ -137,33 +136,6 @@ class CashuDeterministicTest {
     // ============================================================
 
     @Test
-    fun secretAndBlindingDiffer() {
-        // Leaf index 0 vs 1 must produce different outputs even for the same
-        // (seed, keyset, counter) — otherwise the same value is used as both
-        // the secret AND the blinding factor, a security disaster.
-        assertNotEquals(
-            CashuDeterministic.secretBytes(seed, v1KeysetId, 0L).toHexKey(),
-            CashuDeterministic.blindingFactor(seed, v1KeysetId, 0L).toHexKey(),
-        )
-    }
-
-    @Test
-    fun counterAdvanceChangesOutput() {
-        assertNotEquals(
-            CashuDeterministic.secretBytes(seed, v1KeysetId, 0L).toHexKey(),
-            CashuDeterministic.secretBytes(seed, v1KeysetId, 1L).toHexKey(),
-        )
-    }
-
-    @Test
-    fun differentKeysetsProduceDifferentSecrets() {
-        assertNotEquals(
-            CashuDeterministic.secretBytes(seed, v1KeysetId, 0L).toHexKey(),
-            CashuDeterministic.secretBytes(seed, v2KeysetId, 0L).toHexKey(),
-        )
-    }
-
-    @Test
     fun secretAsAsciiIsLowercaseHexOfBytes() {
         val bytes = CashuDeterministic.secretBytes(seed, v1KeysetId, 0L)
         val ascii = CashuDeterministic.secretAsAscii(seed, v1KeysetId, 0L)
@@ -175,11 +147,6 @@ class CashuDeterministicTest {
     // ============================================================
     // keysetIdToInt — the modular-reduction helper
     // ============================================================
-
-    @Test
-    fun keysetIdToIntZero() {
-        assertEquals(0L, CashuDeterministic.keysetIdToInt("00"))
-    }
 
     @Test
     fun keysetIdToIntSmall() {

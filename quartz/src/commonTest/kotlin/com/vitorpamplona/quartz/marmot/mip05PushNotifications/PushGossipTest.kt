@@ -23,7 +23,6 @@ package com.vitorpamplona.quartz.marmot.mip05PushNotifications
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -172,7 +171,6 @@ class PushGossipTest {
         assertTrue(PushGossip.decodeTokens("not json at all").isEmpty())
         assertTrue(PushGossip.decodeTokens("[]").isEmpty())
         assertTrue(PushGossip.decodeRemovals("").isEmpty())
-        assertNull(null)
     }
 
     @Test

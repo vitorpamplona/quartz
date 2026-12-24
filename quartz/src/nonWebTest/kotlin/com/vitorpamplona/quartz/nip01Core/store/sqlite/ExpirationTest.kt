@@ -50,7 +50,7 @@ class ExpirationTest : BaseDBTest() {
             val noteToExpire =
                 signer.sign(
                     TextNoteEvent.build("test1", createdAt = time + 1) {
-                        expiration(time + 5)
+                        expiration(time + 2)
                     },
                 )
 
@@ -58,7 +58,9 @@ class ExpirationTest : BaseDBTest() {
 
             db.assertQuery(noteToExpire, Filter(ids = listOf(noteToExpire.id)))
 
-            delay(6000)
+            // The sweep deletes `expiration < unixepoch()`, so wait until the
+            // wall clock reaches the second after the expiration.
+            delay((time + 3) * 1000 - TimeUtils.nowMillis() + 50)
 
             db.deleteExpiredEvents()
 

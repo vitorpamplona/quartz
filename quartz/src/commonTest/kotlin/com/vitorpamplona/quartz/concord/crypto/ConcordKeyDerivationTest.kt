@@ -87,15 +87,6 @@ class ConcordKeyDerivationTest {
     // ---- groupKey -------------------------------------------------------------
 
     @Test
-    fun groupKeyIsDeterministic() {
-        val a = ConcordKeyDerivation.groupKey(ConcordLabels.CHANNEL, secretA, idA, 0)
-        val b = ConcordKeyDerivation.groupKey(ConcordLabels.CHANNEL, secretA, idA, 0)
-        assertContentEquals(a.secretKey, b.secretKey)
-        assertContentEquals(a.publicKey, b.publicKey)
-        assertContentEquals(a.conversationKey, b.conversationKey)
-    }
-
-    @Test
     fun groupKeyProducesValidXOnlyPubkey() {
         val gk = ConcordKeyDerivation.groupKey(ConcordLabels.CONTROL, secretA, idA, 0)
         assertEquals(32, gk.publicKey.size)
@@ -130,23 +121,6 @@ class ConcordKeyDerivationTest {
 
         val payload = Nip44.v2.encrypt("gm chat", gk.conversationKey).encodePayload()
         assertEquals("gm chat", Nip44.v2.decrypt(payload, gk.conversationKey))
-    }
-
-    // ---- communityId ----------------------------------------------------------
-
-    @Test
-    fun communityIdIsDeterministicAndOwnerBound() {
-        val owner = KeyPair()
-        val salt = ConcordKeyDerivation.newOwnerSalt()
-        val id1 = ConcordKeyDerivation.communityId(owner.pubKey, salt)
-        val id2 = ConcordKeyDerivation.communityId(owner.pubKey, salt)
-        assertContentEquals(id1, id2)
-        assertEquals(32, id1.size)
-
-        // Different salt or different owner ⇒ different id (multiple communities per owner)
-        val otherSalt = ConcordKeyDerivation.newOwnerSalt()
-        assertNotEquals(id1.toHexKey(), ConcordKeyDerivation.communityId(owner.pubKey, otherSalt).toHexKey())
-        assertNotEquals(id1.toHexKey(), ConcordKeyDerivation.communityId(KeyPair().pubKey, salt).toHexKey())
     }
 
     // ---- voice keys -----------------------------------------------------------

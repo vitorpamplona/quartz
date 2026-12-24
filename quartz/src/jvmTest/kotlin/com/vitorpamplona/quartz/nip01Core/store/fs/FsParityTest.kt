@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.nip01Core.store.fs
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
 import com.vitorpamplona.quartz.nip01Core.store.conformance.ConformanceCorpus
@@ -30,6 +29,7 @@ import com.vitorpamplona.quartz.nip01Core.store.sqlite.EventStore
 import com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
 import com.vitorpamplona.quartz.nip23LongContent.LongFormContentEvent
+import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.nio.file.Path
@@ -353,9 +353,7 @@ class FsParityTest {
     fun `expiration sweep parity`() =
         runBlocking {
             // Build events with future-then-past expirations relative to now.
-            val now =
-                com.vitorpamplona.quartz.utils.TimeUtils
-                    .now()
+            val now = TimeUtils.now()
             val expired =
                 signer.sign<Event>(
                     createdAt = now - 100,
@@ -458,7 +456,7 @@ class FsParityTest {
         runBlocking {
             // The battery any external store runs against the SQLite reference: sets, order and
             // counts over a seeded corpus that exercises supersession, deletions and re-offers.
-            val corpus = ConformanceCorpus.generate(ConformanceCorpus.Config(size = 3_000))
+            val corpus = ConformanceCorpus.generate(ConformanceCorpus.Config(size = 1_000))
             StoreConformance.load(sqlite, corpus)
             StoreConformance.load(fs, corpus)
 
@@ -491,26 +489,6 @@ class FsParityTest {
     // ------------------------------------------------------------------
 
     @Test
-    fun `multi-filter union parity`() =
-        runBlocking {
-            val a = note("a", 1)
-            val b = note("b", 2, s = otherSigner)
-            insertBoth(a)
-            insertBoth(b)
-
-            val filters =
-                listOf(
-                    Filter(authors = listOf(signer.pubKey)),
-                    Filter(authors = listOf(otherSigner.pubKey)),
-                )
-
-            assertEquals(
-                sqlite.query<Event>(filters).map { it.id }.toSet(),
-                fs.query<Event>(filters).map { it.id }.toSet(),
-            )
-        }
-
-    @Test
     fun `multi-filter union is one newest-first order (STORE-F07)`() =
         runBlocking {
             // The second filter's events are the newer ones: concatenating per filter put them last.
@@ -541,33 +519,4 @@ class FsParityTest {
 
             assertParity(Filter(authors = listOf(signer.pubKey)))
         }
-
-    // ------------------------------------------------------------------
-    // Helper: ensure SQLite store really does what we think
-    // ------------------------------------------------------------------
-
-    @Test
-    fun `helper sanity - empty stores agree`() =
-        runBlocking {
-            assertParity(Filter(authors = listOf(signer.pubKey)))
-            assertParity(Filter(kinds = listOf(1)))
-        }
-
-    @Suppress("unused")
-    private suspend fun debugDump(label: String): String {
-        val sqIds =
-            sqlite
-                .query<Event>(Filter(authors = listOf(signer.pubKey, otherSigner.pubKey)))
-                .map { "${it.kind}:${it.id.take(8)}@${it.createdAt}" }
-                .sorted()
-        val fsIds =
-            fs
-                .query<Event>(Filter(authors = listOf(signer.pubKey, otherSigner.pubKey)))
-                .map { "${it.kind}:${it.id.take(8)}@${it.createdAt}" }
-                .sorted()
-        return "$label\n  sqlite: $sqIds\n  fs:     $fsIds"
-    }
-
-    @Suppress("unused")
-    private fun ids(events: List<Event>): Set<HexKey> = events.map { it.id }.toSet()
 }

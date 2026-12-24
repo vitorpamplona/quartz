@@ -45,23 +45,12 @@ class PoWRankEvaluatorBoundaryTest {
     }
 
     @Test
-    fun leadingOneNibbleAddsThreeBitsThenBreaks() {
-        // '1' = 0001b → 3 leading zero bits; loop must break after, not keep scanning.
-        assertEquals(3, PoWRankEvaluator.calculatePowRankOf("1" + "0".repeat(63)))
-    }
-
-    @Test
-    fun leadingTwoOrThreeNibbleAddsTwoBitsThenBreaks() {
-        // '2' = 0010b, '3' = 0011b → 2 leading zero bits.
-        assertEquals(2, PoWRankEvaluator.calculatePowRankOf("2" + "0".repeat(63)))
-        assertEquals(2, PoWRankEvaluator.calculatePowRankOf("3" + "0".repeat(63)))
-    }
-
-    @Test
-    fun leadingFourThroughSevenNibbleAddsOneBitThenBreaks() {
-        // '4'..'7' all start with bit pattern 01xx → exactly 1 leading zero bit.
-        for (c in '4'..'7') {
-            assertEquals(1, PoWRankEvaluator.calculatePowRankOf(c + "0".repeat(63)), "leading=$c")
+    fun leadingNibbleAddsItsZeroBitsThenBreaks() {
+        // '1' = 0001b → 3, '2'/'3' → 2, '4'..'7' → 1, '8'..'f' → 0; the loop must break after
+        // the first non-zero nibble, not keep scanning the zeros behind it.
+        val expected = mapOf('1' to 3, '2' to 2, '3' to 2, '4' to 1, '5' to 1, '6' to 1, '7' to 1, '8' to 0, '9' to 0, 'a' to 0, 'c' to 0, 'f' to 0)
+        expected.forEach { (c, rank) ->
+            assertEquals(rank, PoWRankEvaluator.calculatePowRankOf(c + "0".repeat(63)), "leading=$c")
         }
     }
 
@@ -71,14 +60,6 @@ class PoWRankEvaluatorBoundaryTest {
         assertEquals(11, PoWRankEvaluator.calculatePowRankOf("001" + "f".repeat(61)))
         // Three zero nibbles (12 bits) + a '4' nibble (+1) = 13.
         assertEquals(13, PoWRankEvaluator.calculatePowRankOf("0004" + "f".repeat(60)))
-    }
-
-    @Test
-    fun leadingHighNibbleReturnsZero() {
-        // '8'..'f' start with bit 1 → no leading zero bits, immediate break with rank 0.
-        for (c in listOf('8', '9', 'a', 'c', 'f')) {
-            assertEquals(0, PoWRankEvaluator.calculatePowRankOf(c + "0".repeat(63)), "leading=$c")
-        }
     }
 
     @Test

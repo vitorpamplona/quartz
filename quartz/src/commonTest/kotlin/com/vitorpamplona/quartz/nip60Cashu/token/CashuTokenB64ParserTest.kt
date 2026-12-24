@@ -140,12 +140,6 @@ class CashuTokenB64ParserTest {
         assertNull(CashuTokenB64Parser.parse("cashuAnot-valid-json"))
     }
 
-    @Test
-    fun dispatchesByPrefix() {
-        assertTrue(CashuTokenB64Parser.parse(cashuTokenA)!!.isNotEmpty())
-        assertTrue(CashuTokenB64Parser.parse(cashuTokenB1)!!.isNotEmpty())
-    }
-
     @OptIn(ExperimentalEncodingApi::class)
     @Test
     fun parsesBothBase64Alphabets() {

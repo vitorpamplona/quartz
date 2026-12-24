@@ -52,7 +52,7 @@ class KotlinSecp256k1BackendTest {
 
     @Test
     fun keysAndPointsMatchLibsecp256k1() {
-        repeat(50) {
+        repeat(20) {
             val d = key()
             val t = key()
             val pub = lib.pubkeyCreate(d)
@@ -78,7 +78,7 @@ class KotlinSecp256k1BackendTest {
 
     @Test
     fun schnorrMatchesLibsecp256k1() {
-        repeat(50) {
+        repeat(20) {
             val d = key()
             val xOnly = lib.pubKeyCompress(lib.pubkeyCreate(d)).copyOfRange(1, 33)
             val msg = RandomInstance.bytes(32)

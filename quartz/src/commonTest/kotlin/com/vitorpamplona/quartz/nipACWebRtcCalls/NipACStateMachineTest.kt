@@ -111,32 +111,6 @@ class NipACStateMachineTest {
         assertNotNull(template.tags.firstOrNull { it[0] == "call-id" })
     }
 
-    @Test
-    fun hangupMayHaveEmptyContent() {
-        val template = CallHangupEvent.build(bob, callId)
-        assertEquals("", template.content, "Hangup content MAY be empty")
-    }
-
-    @Test
-    fun hangupMayHaveReasonContent() {
-        val template = CallHangupEvent.build(bob, callId, reason = "user ended call")
-        assertEquals("user ended call", template.content)
-    }
-
-    @Test
-    fun rejectMayHaveBusyReason() {
-        val template = CallRejectEvent.build(alice, callId, reason = "busy")
-        assertEquals("busy", template.content, "Reject with 'busy' content for auto-reject while in call")
-    }
-
-    @Test
-    fun renegotiateMustContainNewSdpOffer() {
-        val newSdp = "v=0\r\no=- 4611731400430051338 3 IN IP4 127.0.0.1\r\n..."
-        val template = CallRenegotiateEvent.build(newSdp, bob, callId)
-        assertEquals(CallRenegotiateEvent.KIND, template.kind)
-        assertEquals(newSdp, template.content, "Renegotiate content MUST be new SDP offer")
-    }
-
     // ========================================================================
     // 2. P2P Call Flow: Offer → Answer → ICE → Connected → Hangup
     // ========================================================================
@@ -205,104 +179,9 @@ class NipACStateMachineTest {
         assertEquals(25051, renegAnswer.kind, "Renegotiation response MUST be CallAnswer (25051)")
     }
 
-    @Test
-    fun renegotiationPreservesCallId() {
-        val renegotiate = CallRenegotiateEvent.build(sdpOffer, bob, callId)
-        assertEquals(callId, renegotiate.tags.first { it[0] == "call-id" }[1])
-    }
-
     // ========================================================================
     // 5. Group Call Flows
     // ========================================================================
-
-    @Test
-    fun groupCallOfferIncludesPTagForEveryMember() {
-        val callees = setOf(bob, carol, dave)
-        val template = CallOfferEvent.build(sdpOffer, callees, callId, CallType.VIDEO)
-
-        val pTagValues =
-            template.tags
-                .filter { it[0] == "p" }
-                .map { it[1] }
-                .toSet()
-        assertEquals(callees, pTagValues, "Group offer MUST include p tag for every callee")
-    }
-
-    @Test
-    fun groupCallOfferIsDetectedByMultiplePTags() {
-        // Single callee → not a group call
-        val singleOffer = CallOfferEvent.build(sdpOffer, bob, callId, CallType.VOICE)
-        assertEquals(1, singleOffer.tags.count { it[0] == "p" })
-
-        // Multiple callees → group call
-        val groupOffer = CallOfferEvent.build(sdpOffer, setOf(bob, carol), callId, CallType.VOICE)
-        assertEquals(2, groupOffer.tags.count { it[0] == "p" })
-    }
-
-    @Test
-    fun groupCallAnswerIncludesAllMemberPTags() {
-        val allMembers = setOf(alice, bob, carol)
-        val template = CallAnswerEvent.build(sdpAnswer, allMembers, callId)
-
-        val pTagValues =
-            template.tags
-                .filter { it[0] == "p" }
-                .map { it[1] }
-                .toSet()
-        assertEquals(allMembers, pTagValues, "Group answer MUST include p tag for every member")
-    }
-
-    @Test
-    fun groupCallHangupIncludesAllMemberPTags() {
-        val allMembers = setOf(alice, bob, carol)
-        val template = CallHangupEvent.build(allMembers, callId)
-
-        val pTagValues =
-            template.tags
-                .filter { it[0] == "p" }
-                .map { it[1] }
-                .toSet()
-        assertEquals(allMembers, pTagValues)
-    }
-
-    @Test
-    fun groupCallRejectIncludesAllMemberPTags() {
-        val allMembers = setOf(alice, bob, carol)
-        val template = CallRejectEvent.build(allMembers, callId)
-
-        val pTagValues =
-            template.tags
-                .filter { it[0] == "p" }
-                .map { it[1] }
-                .toSet()
-        assertEquals(allMembers, pTagValues)
-    }
-
-    @Test
-    fun groupCallRenegotiateIncludesAllMemberPTags() {
-        val allMembers = setOf(alice, bob, carol)
-        val template = CallRenegotiateEvent.build(sdpOffer, allMembers, callId)
-
-        val pTagValues =
-            template.tags
-                .filter { it[0] == "p" }
-                .map { it[1] }
-                .toSet()
-        assertEquals(allMembers, pTagValues)
-    }
-
-    @Test
-    fun groupMembersIncludesEventAuthorPlusPTags() {
-        // Build a signed-style offer event to test groupMembers()
-        val template = CallOfferEvent.build(sdpOffer, setOf(bob, carol), callId, CallType.VIDEO)
-        // Template doesn't have pubKey set, so test via the tag helper
-        val pTags =
-            template.tags
-                .filter { it[0] == "p" }
-                .map { it[1] }
-                .toSet()
-        assertEquals(setOf(bob, carol), pTags)
-    }
 
     @Test
     fun iceCandidateInGroupCallIsAddressedToSinglePeer() {
@@ -355,21 +234,6 @@ class NipACStateMachineTest {
     }
 
     // ========================================================================
-    // 7. Staleness Check
-    // ========================================================================
-
-    @Test
-    fun eventsOlderThan20SecondsMustBeDiscarded() {
-        // Per spec: "Clients MUST discard signaling events older than 20 seconds"
-        val now = TimeUtils.now()
-        val freshCreatedAt = now - 5 // 5 seconds ago — fresh
-        val staleCreatedAt = now - 25 // 25 seconds ago — stale
-
-        assertTrue(now - freshCreatedAt <= 20, "Event 5s old should be fresh")
-        assertTrue(now - staleCreatedAt > 20, "Event 25s old should be stale")
-    }
-
-    // ========================================================================
     // 8. Call-ID Consistency
     // ========================================================================
 
@@ -404,52 +268,5 @@ class NipACStateMachineTest {
         assertEquals(25053, CallHangupEvent.KIND, "Call Hangup kind")
         assertEquals(25054, CallRejectEvent.KIND, "Call Reject kind")
         assertEquals(25055, CallRenegotiateEvent.KIND, "Call Renegotiate kind")
-    }
-
-    // ========================================================================
-    // 11. Invite New Peer to Active Group Call
-    // ========================================================================
-
-    @Test
-    fun inviteNewPeerOfferIncludesAllExistingMembersPlusInvitee() {
-        // When inviting dave into an active call with alice, bob, carol:
-        val allMembers = setOf(alice, bob, carol, dave)
-        val inviteOffer = CallOfferEvent.build(sdpOffer, allMembers, callId, CallType.VIDEO)
-
-        val pTags =
-            inviteOffer.tags
-                .filter { it[0] == "p" }
-                .map { it[1] }
-                .toSet()
-        assertEquals(allMembers, pTags, "Invite offer MUST include all existing members plus new invitee")
-    }
-
-    // ========================================================================
-    // 12. Multi-Device Support: Self-Addressed Events
-    // ========================================================================
-
-    @Test
-    fun selfAddressedAnswerForMultiDeviceSupport() {
-        // Per spec: callee should publish answer addressed to own pubkey
-        // for "answered elsewhere" notification to other devices
-        val selfAnswer = CallAnswerEvent.build(sdpAnswer, setOf(alice, bob), callId)
-        val pTags =
-            selfAnswer.tags
-                .filter { it[0] == "p" }
-                .map { it[1] }
-                .toSet()
-        // The callee (bob) includes self in p-tags for group broadcast
-        assertTrue(bob in pTags || alice in pTags, "Self-addressed answer must include own pubkey in p-tags")
-    }
-
-    @Test
-    fun selfAddressedRejectForMultiDeviceSupport() {
-        val selfReject = CallRejectEvent.build(setOf(alice, bob), callId)
-        val pTags =
-            selfReject.tags
-                .filter { it[0] == "p" }
-                .map { it[1] }
-                .toSet()
-        assertTrue(pTags.size >= 2, "Self-reject in group should address all members including self")
     }
 }

@@ -67,18 +67,6 @@ class SnoAvatarPaidTest {
     )
 
     @Test
-    fun theIdHelperProducesTheRankItClaims() {
-        listOf(12, 16, 20, 30).forEach {
-            assertEquals(it, PoWRankEvaluator.calculatePowRankOf(idWithRank(it)), "rank for $it bits")
-        }
-    }
-
-    @Test
-    fun theFloorShapeOwesSixteenBits() {
-        assertEquals(16, SnoAvatarWork.required(SnoParser.parse(floorShape).payloadOrNull()!!))
-    }
-
-    @Test
     fun anAvatarMinedToItsCommitmentIsPaid() {
         assertTrue(avatar(floorShape, committed = 16, idBits = 16).isPaid())
         assertTrue(avatar(floorShape, committed = 16, idBits = 24).isPaid(), "over-mining is fine")

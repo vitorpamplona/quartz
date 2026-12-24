@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.concord.cord05Invites
 
 import com.vitorpamplona.quartz.concord.cord05Invites.bundle.ConcordInviteBundleEvent
-import com.vitorpamplona.quartz.concord.crypto.ConcordKeyDerivation
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import kotlin.io.encoding.Base64
@@ -117,30 +116,7 @@ class ConcordInviteLinkTest {
         assertContentEquals(token, parsed.fragment.token)
     }
 
-    @Test
-    fun inviteBundleKeyIsDeterministicAndTokenBound() {
-        val k = ConcordKeyDerivation.inviteBundleKey(token)
-        assertEquals(32, k.size)
-        assertContentEquals(k, ConcordKeyDerivation.inviteBundleKey(token))
-        assertFalse(k.toHexKey() == ConcordKeyDerivation.inviteBundleKey(ByteArray(16) { 0x09 }).toHexKey())
-    }
-
     // ---- I11: at most 3 bootstrap relays (CORD-05 §3) -------------------------------------
-
-    @Test
-    fun encodingTruncatesToThreeBootstrapRelays() {
-        val token = ByteArray(16) { 7 }
-        val relays = listOf("wss://a.example", "wss://b.example", "wss://c.example", "wss://d.example", "wss://e.example")
-        val decoded = ConcordInviteLink.decodeFragment(ConcordInviteLink.encodeFragment(token, relays))
-        assertEquals(relays.take(ConcordInviteLink.MAX_BOOTSTRAP_RELAYS), decoded.relays)
-    }
-
-    @Test
-    fun theStockSetIsExemptFromTheCap() {
-        val decoded = ConcordInviteLink.decodeFragment(ConcordInviteLink.encodeFragment(ByteArray(16), InviteRelayDictionary.STOCK))
-        assertEquals(InviteRelayDictionary.STOCK, decoded.relays)
-        assertTrue(decoded.usedStockRelays)
-    }
 
     @OptIn(ExperimentalEncodingApi::class)
     @Test

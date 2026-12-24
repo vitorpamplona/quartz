@@ -43,14 +43,6 @@ class TagsTest {
     }
 
     @Test
-    fun testEncryptionTagParseSingleScheme() {
-        val tag = arrayOf("encryption", "nip44_v2")
-        val result = EncryptionTag.parse(tag)
-        assertNotNull(result)
-        assertEquals(listOf("nip44_v2"), result)
-    }
-
-    @Test
     fun testEncryptionTagParseWrongTagName() {
         val tag = arrayOf("other", "nip44_v2")
         val result = EncryptionTag.parse(tag)
@@ -96,28 +88,6 @@ class TagsTest {
         val result = NotificationsTag.parse(tag)
         assertNotNull(result)
         assertEquals(listOf("payment_received", "payment_sent"), result)
-    }
-
-    @Test
-    fun testNotificationsTagParseSingleType() {
-        val tag = arrayOf("notifications", "payment_received")
-        val result = NotificationsTag.parse(tag)
-        assertNotNull(result)
-        assertEquals(listOf("payment_received"), result)
-    }
-
-    @Test
-    fun testNotificationsTagParseWrongTagName() {
-        val tag = arrayOf("other", "payment_received")
-        val result = NotificationsTag.parse(tag)
-        assertNull(result)
-    }
-
-    @Test
-    fun testNotificationsTagParseTooShort() {
-        val tag = arrayOf("notifications")
-        val result = NotificationsTag.parse(tag)
-        assertNull(result)
     }
 
     @Test

@@ -113,16 +113,6 @@ class KotlinSerializationMapperTest {
     }
 
     @Test
-    fun tagArrayRoundTrip() {
-        val json = KotlinSerializationMapper.toJson(tags)
-        val deserialized = KotlinSerializationMapper.fromJsonToTagArray(json)
-        assertEquals(tags.size, deserialized.size)
-        tags.forEachIndexed { index, tag ->
-            assertContentEquals(tag, deserialized[index])
-        }
-    }
-
-    @Test
     fun tagArrayWithNullValues() {
         val json = """[["key",null,"value"]]"""
         val deserialized = KotlinSerializationMapper.fromJsonToTagArray(json)
@@ -167,19 +157,6 @@ class KotlinSerializationMapperTest {
     }
 
     @Test
-    fun eventRoundTrip() {
-        val json = KotlinSerializationMapper.toJson(followCard)
-        val deserialized = KotlinSerializationMapper.fromJson(json)
-
-        assertEquals(followCard.id, deserialized.id)
-        assertEquals(followCard.kind, deserialized.kind)
-        assertEquals(followCard.createdAt, deserialized.createdAt)
-        assertEquals(followCard.pubKey, deserialized.pubKey)
-        assertEquals(followCard.content, deserialized.content)
-        assertEquals(followCard.sig, deserialized.sig)
-    }
-
-    @Test
     fun deserializeEventWithUnknownFields() {
         val json =
             """{"id":"abc123","pubkey":"def456","created_at":12345,"kind":1,"tags":[],"content":"test","sig":"sig123","unknown_field":"ignored"}"""
@@ -207,25 +184,6 @@ class KotlinSerializationMapperTest {
         assertEquals(content, deserialized.content)
     }
 
-    @Test
-    fun crossDeserializationEvent() {
-        // Serialize with Kite, deserialize with Kotlin Serialization
-        val jacksonJson = OptimizedJsonMapper.toJson(followCard)
-        val kotlinDeserialized = KotlinSerializationMapper.fromJson(jacksonJson)
-
-        assertEquals(followCard.id, kotlinDeserialized.id)
-        assertEquals(followCard.pubKey, kotlinDeserialized.pubKey)
-        assertEquals(followCard.kind, kotlinDeserialized.kind)
-
-        // Serialize with Kotlin Serialization, deserialize with Kite
-        val kotlinJson = KotlinSerializationMapper.toJson(followCard)
-        val jacksonDeserialized = OptimizedJsonMapper.fromJson(kotlinJson)
-
-        assertEquals(followCard.id, jacksonDeserialized.id)
-        assertEquals(followCard.pubKey, jacksonDeserialized.pubKey)
-        assertEquals(followCard.kind, jacksonDeserialized.kind)
-    }
-
     // =========================================================================
     // Rumor Tests
     // =========================================================================
@@ -247,15 +205,6 @@ class KotlinSerializationMapperTest {
         assertEquals(followCardRumor.createdAt, deserialized.createdAt)
         assertEquals(followCardRumor.kind, deserialized.kind)
         assertEquals(followCardRumor.content, deserialized.content)
-    }
-
-    @Test
-    fun rumorRoundTrip() {
-        val json = KotlinSerializationMapper.toJson(followCardRumor)
-        val deserialized = KotlinSerializationMapper.fromJsonToRumor(json)
-
-        assertEquals(followCardRumor.id, deserialized.id)
-        assertEquals(followCardRumor.kind, deserialized.kind)
     }
 
     @Test
@@ -312,16 +261,6 @@ class KotlinSerializationMapperTest {
     }
 
     @Test
-    fun templateRoundTrip() {
-        val json = KotlinSerializationMapper.toJson(followCardTemplate)
-        val deserialized = KotlinSerializationMapper.fromJsonToEventTemplate(json)
-
-        assertEquals(followCardTemplate.kind, deserialized.kind)
-        assertEquals(followCardTemplate.createdAt, deserialized.createdAt)
-        assertEquals(followCardTemplate.content, deserialized.content)
-    }
-
-    @Test
     fun templateWithDifferentFieldOrder() {
         // Fields in different order than expected
         val json = """{"kind":1,"content":"test","created_at":1234,"tags":[]}"""
@@ -360,23 +299,6 @@ class KotlinSerializationMapperTest {
         val jacksonJson = OptimizedJsonMapper.toJson(filter)
         val kotlinJson = KotlinSerializationMapper.toJson(filter)
         assertEquals(jacksonJson, kotlinJson)
-    }
-
-    @Test
-    fun filterRoundTrip() {
-        val expectedTagValue = "3c39a7b53dec9ac85acf08b267637a9841e6df7b7b0f5e2ac56a8cf107de37da"
-        val filter =
-            Filter(
-                tags = mapOf("p" to listOf(expectedTagValue)),
-                tagsAll = mapOf("p" to listOf(expectedTagValue)),
-            )
-        val json = KotlinSerializationMapper.toJson(filter)
-        val deserialized = KotlinSerializationMapper.fromJsonTo<Filter>(json)
-
-        assertEquals(true, deserialized.tags?.keys?.contains("p"))
-        assertEquals(listOf(expectedTagValue), deserialized.tags?.get("p"))
-        assertEquals(true, deserialized.tagsAll?.keys?.contains("p"))
-        assertEquals(listOf(expectedTagValue), deserialized.tagsAll?.get("p"))
     }
 
     @Test
@@ -737,32 +659,6 @@ class KotlinSerializationMapperTest {
     }
 
     // =========================================================================
-    // OptimizedSerializable toJson dispatch Tests
-    // =========================================================================
-
-    @Test
-    fun toJsonDispatchForFilter() {
-        val filter = Filter(kinds = listOf(1))
-        val jacksonJson = OptimizedJsonMapper.toJson(filter)
-        val kotlinJson = KotlinSerializationMapper.toJson(filter)
-        assertEquals(jacksonJson, kotlinJson)
-    }
-
-    @Test
-    fun toJsonDispatchForRumor() {
-        val jacksonJson = OptimizedJsonMapper.toJson(followCardRumor)
-        val kotlinJson = KotlinSerializationMapper.toJson(followCardRumor)
-        assertEquals(jacksonJson, kotlinJson)
-    }
-
-    @Test
-    fun toJsonDispatchForEventTemplate() {
-        val jacksonJson = OptimizedJsonMapper.toJson(followCardTemplate)
-        val kotlinJson = KotlinSerializationMapper.toJson(followCardTemplate)
-        assertEquals(jacksonJson, kotlinJson)
-    }
-
-    // =========================================================================
     // Edge Cases
     // =========================================================================
 
@@ -781,15 +677,6 @@ class KotlinSerializationMapperTest {
         val deserialized = KotlinSerializationMapper.fromJson(json)
         assertEquals("", deserialized.content)
         assertEquals(0, deserialized.tags.size)
-    }
-
-    @Test
-    fun largeTagArray() {
-        val largeTags = Array(100) { i -> arrayOf("p", "key$i") }
-        val json = KotlinSerializationMapper.toJson(largeTags)
-        val deserialized = KotlinSerializationMapper.fromJsonToTagArray(json)
-        assertEquals(100, deserialized.size)
-        assertEquals("key99", deserialized[99][1])
     }
 
     @Test

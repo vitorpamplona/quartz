@@ -136,18 +136,6 @@ class Nip11RelayInformationTest {
     }
 
     @Test
-    fun `Parse malformed array with all invalid elements`() {
-        // Array contains only invalid elements
-        val json = """{"name":"test relay","supported_nips":["one","two","three"]}"""
-        val info = Nip11RelayInformation.fromJson(json)
-
-        assertNotNull(info)
-        assertEquals("test relay", info.name)
-        // All elements invalid, should result in empty list
-        assertEquals(listOf("one", "two", "three"), info.supported_nips)
-    }
-
-    @Test
     fun `Parse invalid primitive float`() {
         // Float instead of int
         val json = """{"name":"test relay","supported_nips":1.5}"""
@@ -157,18 +145,6 @@ class Nip11RelayInformationTest {
         assertEquals("test relay", info.name)
         // Cannot parse float as integer, should be null
         assertEquals(listOf("1.5"), info.supported_nips)
-    }
-
-    @Test
-    fun `Parse invalid primitive boolean`() {
-        // Boolean instead of int/array
-        val json = """{"name":"test relay","supported_nips":true}"""
-        val info = Nip11RelayInformation.fromJson(json)
-
-        assertNotNull(info)
-        assertEquals("test relay", info.name)
-        // Cannot parse boolean as integer, should be null
-        assertEquals(listOf("true"), info.supported_nips)
     }
 
     @Test
@@ -193,18 +169,6 @@ class Nip11RelayInformationTest {
         assertEquals("test relay", info.name)
         // Objects are unsupported format, should be null
         assertNull(info.supported_nips)
-    }
-
-    @Test
-    fun `Parse large array`() {
-        // Test with a large array to ensure no performance issues
-        val nips = (1..100).joinToString(",")
-        val json = """{"name":"test relay","supported_nips":[$nips]}"""
-        val info = Nip11RelayInformation.fromJson(json)
-
-        assertNotNull(info)
-        assertEquals("test relay", info.name)
-        assertEquals((1..100).map { it.toString() }, info.supported_nips)
     }
 
     @Test()

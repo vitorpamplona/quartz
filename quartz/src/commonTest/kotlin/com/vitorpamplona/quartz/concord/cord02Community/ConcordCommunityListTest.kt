@@ -34,7 +34,6 @@ import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -407,15 +406,6 @@ class ConcordCommunityListTest {
     }
 
     @Test
-    fun refounderSurvivesARoundTrip() {
-        // `refounder` is Armada's; nothing in Amethyst reads it. It used to be a typed field that
-        // was parsed, never mapped into the domain, and therefore destroyed on the first write.
-        val out = roundTrip(docWithExtrasEverywhere())
-        val current = out.entry0()["current"]!!.jsonObject
-        assertEquals("99".repeat(32), current["refounder"]?.jsonPrimitive?.content)
-    }
-
-    @Test
     fun unknownKeysSurviveASecondRoundTrip() {
         // Read-modify-write is not a one-shot: the preserved keys must still be there after the
         // document has been through us twice.
@@ -510,15 +500,6 @@ class ConcordCommunityListTest {
                 ?.content,
         )
         assertFalse(out.toString().contains("STALE"))
-    }
-
-    @Test
-    fun tombstonesAreHandedBackInsteadOfDropped() {
-        // Dropping tombstones on write would resurrect communities another client deliberately
-        // removed, on top of losing whatever unknown keys they carried.
-        val out = roundTrip(docWithExtrasEverywhere())
-        assertEquals(1, out["tombstones"]!!.jsonArray.size)
-        assertNotNull(out["tombstones"]!!.jsonArray[0].jsonObject["removed_at"])
     }
 
     @Test

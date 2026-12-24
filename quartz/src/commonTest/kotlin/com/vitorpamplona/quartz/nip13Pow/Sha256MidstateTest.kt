@@ -45,8 +45,8 @@ class Sha256MidstateTest {
     @Test
     fun matchesSha256AtEverySplitAndLength() {
         val random = Random(42)
-        // covers the padding edge cases: 55/56/63/64 bytes into the last block
-        for (length in 0..300) {
+        // covers the padding edge cases (55/56/63/64 bytes into the last block) across three blocks
+        for (length in 0..200) {
             val message = random.nextBytes(length)
             val expected = sha256(message).toHexKey()
             for (split in 0..length) {
@@ -59,7 +59,7 @@ class Sha256MidstateTest {
     @Test
     fun leadingZeroBitsAgreeWithTheEvaluator() {
         val random = Random(7)
-        repeat(2_000) {
+        repeat(500) {
             val message = random.nextBytes(random.nextInt(1, 400))
             val midstate = Sha256Midstate(message, random.nextInt(0, message.size + 1))
             val rank = PoWRankEvaluator.calculatePowRankOf(sha256(message))

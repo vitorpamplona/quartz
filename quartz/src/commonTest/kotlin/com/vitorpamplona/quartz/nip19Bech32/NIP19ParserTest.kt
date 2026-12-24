@@ -38,17 +38,11 @@ import kotlin.test.assertTrue
 
 class NIP19ParserTest {
     @Test()
-    fun uri_to_route_null() {
-        val actual = Nip19Parser.uriToRoute(null)
-
-        assertEquals(null, actual)
-    }
-
-    @Test()
-    fun uri_to_route_unknown() {
-        val actual = Nip19Parser.uriToRoute("nostr:unknown")
-
-        assertEquals(null, actual)
+    fun uri_to_route_null_unknown_and_incomplete() {
+        assertEquals(null, Nip19Parser.uriToRoute(null))
+        listOf("unknown", "nprofile", "nevent", "nrelay", "naddr").forEach {
+            assertEquals(null, Nip19Parser.uriToRoute("nostr:$it"), it)
+        }
     }
 
     @Test()
@@ -73,34 +67,6 @@ class NIP19ParserTest {
             "82c19ee9db7644829b4420f40b72ce2d32e5b7962744b261d0d53e770432dac3",
             result.hex,
         )
-    }
-
-    @Test()
-    fun uri_to_route_nprofile() {
-        val actual = Nip19Parser.uriToRoute("nostr:nprofile")
-
-        assertEquals(null, actual)
-    }
-
-    @Test()
-    fun uri_to_route_incomplete_nevent() {
-        val actual = Nip19Parser.uriToRoute("nostr:nevent")
-
-        assertEquals(null, actual)
-    }
-
-    @Test()
-    fun uri_to_route_incomplete_nrelay() {
-        val actual = Nip19Parser.uriToRoute("nostr:nrelay")
-
-        assertEquals(null, actual)
-    }
-
-    @Test()
-    fun uri_to_route_incomplete_naddr() {
-        val actual = Nip19Parser.uriToRoute("nostr:naddr")
-
-        assertEquals(null, actual)
     }
 
     @Test()
@@ -531,11 +497,5 @@ class NIP19ParserTest {
         assertEquals(eventId, parsed.hex)
         assertEquals(xOnlyKey, parsed.author)
         assertEquals(null, parsed.kind)
-    }
-
-    @Test
-    fun accepts_valid_xonly_pubkey() {
-        val xOnly = "bb3d6543d4a4f45f402b674ecb5cb2155ff12456fcdd2d66d9727660d3037365"
-        assertEquals(xOnly, NPub.parse(xOnly.hexToByteArray())?.hex)
     }
 }

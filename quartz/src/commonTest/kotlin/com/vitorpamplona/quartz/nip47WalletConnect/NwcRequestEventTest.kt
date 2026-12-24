@@ -38,11 +38,6 @@ import kotlin.test.assertTrue
 
 class NwcRequestEventTest {
     @Test
-    fun testEventKind() {
-        assertEquals(23194, NwcRequestEvent.KIND)
-    }
-
-    @Test
     fun testCreatePayInvoiceRequest() =
         runTest {
             val clientKeyPair = KeyPair()

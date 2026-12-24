@@ -198,7 +198,7 @@ class EditionFoldFloorTest {
     /**
      * A fresh joiner holds no floor and MUST still accept a dangling compacted head as its
      * baseline (CORD-04 §1 / CORD-06 §3) — it legitimately has no history to fail closed on.
-     * Regression guard for `ControlEditionTest.foldWithoutGenesisAcceptsCompactedHead`.
+     * Regression guard for `EditionFoldTest.acceptsDanglingCompactedHeadWhenNoGenesis`.
      */
     @Test
     fun freshJoinerWithoutAFloorStillAcceptsADanglingCompactedHead() {

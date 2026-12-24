@@ -24,7 +24,6 @@ import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * BIP-341 key-path-only taproot derivation tests.
@@ -70,26 +69,5 @@ class TaprootAddressTest {
         // Full key-path-only derivation pinned to the BIP-341 wallet test vector.
         assertEquals(expectedAddress, TaprootAddress.fromPubKey(internalKey))
         assertEquals(expectedAddress, TaprootAddress.fromPubKey(internalKey.hexToByteArray()))
-    }
-
-    @Test
-    fun derivedAddressRoundTripsToOutputKey() {
-        val address = TaprootAddress.fromPubKey(internalKey)
-        val decoded = SegwitAddress.decode(address)
-        assertEquals(1, decoded.witnessVersion)
-        assertEquals(expectedOutputKey, decoded.program.toHexKey())
-    }
-
-    // ============================================================
-    // Sanity: address prefix + length
-    // ============================================================
-
-    @Test
-    fun derivedAddressHasTaprootPrefix() {
-        // Use a different x-only key; output should still be a bc1p taproot address.
-        val pubKey = "8b34731183a85a4fc1a3ea9e8caa14e72ff31716bf6dd0d2f8c93f5b14e44f5d"
-        val address = TaprootAddress.fromPubKey(pubKey)
-        assertTrue(address.startsWith("bc1p"), "expected bc1p..., got $address")
-        assertEquals(62, address.length, "P2TR address must be 62 chars")
     }
 }

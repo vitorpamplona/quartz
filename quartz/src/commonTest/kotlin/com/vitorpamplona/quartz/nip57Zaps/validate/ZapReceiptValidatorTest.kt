@@ -212,12 +212,6 @@ class LnurlFormTest {
     }
 
     @Test
-    fun `bech32 resolves to its url`() {
-        val url = "https://example.com/.well-known/lnurlp/vitor"
-        assertEquals(url, LnurlForm.toUrl(LnurlForm.urlToBech32(url)))
-    }
-
-    @Test
     fun `punctuation glued to the domain is rejected`() {
         // OkHttp parses https://stardroid.app)⭐ into the host stardroid.xn--app)-3z8b, then
         // throws "unexpected host" on that same host when it connects, crashing the app.

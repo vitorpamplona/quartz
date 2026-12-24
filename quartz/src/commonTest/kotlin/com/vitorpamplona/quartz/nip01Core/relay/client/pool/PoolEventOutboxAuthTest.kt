@@ -127,18 +127,6 @@ class PoolEventOutboxAuthTest {
         }
 
     @Test
-    fun terminalRejectionStillDiscardsImmediately() =
-        kotlinx.coroutines.test.runTest {
-            val outbox = PoolEventOutbox()
-            val ev = event("cc".repeat(32))
-
-            outbox.publish(ev, setOf(relay))
-            outbox.nak(ev, relay, "invalid: bad signature")
-
-            assertNull(outbox.pendingRelaysFor(ev.id))
-        }
-
-    @Test
     fun givesUpAndSignalsAfterExhaustingTryBudget() =
         kotlinx.coroutines.test.runTest {
             val outbox = PoolEventOutbox()

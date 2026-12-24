@@ -92,6 +92,16 @@ class NostrClientSubscribeEventBatchesTest {
     private var clock = 1_000_000L
     private val resume = CaughtUpResume(nowInSeconds = { clock })
 
+    /**
+     * Drops every connection with the reconnect backoff forgiven, so the client redials at once
+     * instead of serving out a 2-3 s backoff: these tests pin what the re-sent REQ carries, not
+     * the backoff (BasicRelayClientBackoffTest covers that).
+     */
+    private fun dropAll() {
+        client.resetBackoff()
+        builder.dropAll()
+    }
+
     @AfterTest
     fun tearDown() {
         client.disconnect()
@@ -192,7 +202,7 @@ class NostrClientSubscribeEventBatchesTest {
 
             hub.getOrCreate(relay).publish(note(950_000))
             withTimeout(5_000) { holding.await() }
-            builder.dropAll()
+            dropAll()
 
             awaitReqs(2)
             assertEquals(900_000L, reqs[1].filters.single().since, "the event still being processed is asked for again")

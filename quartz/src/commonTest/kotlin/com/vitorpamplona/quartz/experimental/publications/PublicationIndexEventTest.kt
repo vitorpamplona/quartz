@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.experimental.publications
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -51,11 +50,6 @@ class PublicationIndexEventTest {
           "sig": "0c062160e8a965ffe66454216f40b0cfd3d5b4e2e87e8a39fb2f4b75ce227ac3034eac584aa64ba3deab9810f374bf4d702d45d8a6837f241df9c4deae243a4a"
         }
         """.trimIndent()
-
-    @Test
-    fun kindIsRegisteredWithTheEventFactory() {
-        assertTrue(EventFactory.isKnownKind(PublicationIndexEvent.KIND))
-    }
 
     @Test
     fun parsesTheSpecExample() {

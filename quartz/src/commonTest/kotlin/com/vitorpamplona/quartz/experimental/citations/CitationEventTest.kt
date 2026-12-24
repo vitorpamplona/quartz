@@ -22,7 +22,6 @@ package com.vitorpamplona.quartz.experimental.citations
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip64Chess.jester.JesterEvent
-import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -34,13 +33,6 @@ class CitationEventTest {
     private fun hardcopy(vararg tags: Array<String>) = HardcopyCitationEvent("id", "pk", 0L, arrayOf(*tags), "", "sig")
 
     private fun prompt(vararg tags: Array<String>) = PromptCitationEvent("id", "pk", 0L, arrayOf(*tags), "Summarize the fable.", "sig")
-
-    @Test
-    fun kindsAreRegisteredWithTheEventFactory() {
-        assertTrue(EventFactory.isKnownKind(ExternalCitationEvent.KIND))
-        assertTrue(EventFactory.isKnownKind(HardcopyCitationEvent.KIND))
-        assertTrue(EventFactory.isKnownKind(PromptCitationEvent.KIND))
-    }
 
     @Test
     fun kind30IsNotModelledBecauseItCollidesWithChess() {

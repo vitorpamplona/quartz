@@ -27,20 +27,6 @@ import kotlin.test.assertTrue
 
 class Nip11ServingTest {
     @Test
-    fun contentTypeIsTheNostrJsonMediaType() {
-        assertEquals("application/nostr+json", Nip11RelayInformation.CONTENT_TYPE)
-    }
-
-    @Test
-    fun toJsonOmitsNullFields() {
-        val json = Nip11RelayInformation(name = "Relay", supported_nips = listOf("1", "45")).toJson()
-        assertTrue(json.contains("\"name\":\"Relay\""))
-        // Unset fields are not emitted.
-        assertTrue(!json.contains("\"description\""))
-        assertTrue(!json.contains("\"limitation\""))
-    }
-
-    @Test
     fun parsesAndEmitsBanner() {
         val info = Nip11RelayInformation(name = "R", banner = "https://example.com/banner.png")
         val json = info.toJson()

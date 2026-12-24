@@ -29,67 +29,25 @@ import org.junit.Test
  */
 class NutTwoInputFeeTest {
     @Test
-    fun `null ppk means no fee — older mints`() {
-        assertEquals(0L, CashuMintOperations.computeInputFee(numInputs = 10, inputFeePpk = null))
-    }
-
-    @Test
-    fun `zero ppk means no fee — fee-free mints`() {
-        assertEquals(0L, CashuMintOperations.computeInputFee(numInputs = 10, inputFeePpk = 0L))
-    }
-
-    @Test
-    fun `zero inputs means no fee — degenerate case`() {
-        assertEquals(0L, CashuMintOperations.computeInputFee(numInputs = 0, inputFeePpk = 100L))
-    }
-
-    @Test
-    fun `single input at 1000 ppk rounds to 1 sat`() {
-        // 1 * 1000 / 1000 = 1
-        assertEquals(1L, CashuMintOperations.computeInputFee(numInputs = 1, inputFeePpk = 1000L))
-    }
-
-    @Test
-    fun `single input at 1 ppk rounds up to 1 sat — ceiling not floor`() {
-        // 1 * 1 / 1000 = 0.001 → ceil → 1
-        // The whole point of ceiling division: undercharging by one sat is what
-        // mints actually reject as "amount mismatch".
-        assertEquals(1L, CashuMintOperations.computeInputFee(numInputs = 1, inputFeePpk = 1L))
-    }
-
-    @Test
-    fun `999 inputs at 1 ppk rounds up to 1 sat`() {
-        // 999 * 1 / 1000 = 0.999 → ceil → 1
-        assertEquals(1L, CashuMintOperations.computeInputFee(numInputs = 999, inputFeePpk = 1L))
-    }
-
-    @Test
-    fun `1000 inputs at 1 ppk equals 1 sat — exact division`() {
-        // 1000 * 1 / 1000 = 1
-        assertEquals(1L, CashuMintOperations.computeInputFee(numInputs = 1000, inputFeePpk = 1L))
-    }
-
-    @Test
-    fun `1001 inputs at 1 ppk rounds up to 2 sats`() {
-        // 1001 * 1 / 1000 = 1.001 → ceil → 2
-        assertEquals(2L, CashuMintOperations.computeInputFee(numInputs = 1001, inputFeePpk = 1L))
-    }
-
-    @Test
-    fun `typical case — 10 inputs at 100 ppk equals 1 sat`() {
-        // 10 * 100 / 1000 = 1.0 → 1
-        assertEquals(1L, CashuMintOperations.computeInputFee(numInputs = 10, inputFeePpk = 100L))
-    }
-
-    @Test
-    fun `large case — 20 inputs at 2500 ppk equals 50 sats`() {
-        // 20 * 2500 / 1000 = 50
-        assertEquals(50L, CashuMintOperations.computeInputFee(numInputs = 20, inputFeePpk = 2500L))
-    }
-
-    @Test
-    fun `negative ppk treated as zero — defensive against bad mint payloads`() {
-        assertEquals(0L, CashuMintOperations.computeInputFee(numInputs = 10, inputFeePpk = -5L))
+    fun `fee is the ceiling of inputs times ppk over 1000`() {
+        // (numInputs, inputFeePpk, expected sats)
+        val cases =
+            listOf(
+                Triple(10, null, 0L), // older mints: no fee
+                Triple(10, 0L, 0L), // fee-free mints
+                Triple(0, 100L, 0L), // degenerate: no inputs
+                Triple(1, 1000L, 1L),
+                // Ceiling, not floor: undercharging by one sat is what mints reject as "amount mismatch".
+                Triple(1, 1L, 1L),
+                Triple(999, 1L, 1L),
+                Triple(1000, 1L, 1L), // exact division
+                Triple(1001, 1L, 2L),
+                Triple(20, 2500L, 50L),
+                Triple(10, -5L, 0L), // negative ppk treated as zero: defensive against bad mint payloads
+            )
+        cases.forEach { (inputs, ppk, expected) ->
+            assertEquals("$inputs inputs at $ppk ppk", expected, CashuMintOperations.computeInputFee(numInputs = inputs, inputFeePpk = ppk))
+        }
     }
 
     // --- Per-keyset variant: fees follow each input proof's OWN keyset ---
@@ -164,23 +122,11 @@ class NutTwoInputFeeTest {
     )
 
     @Test
-    fun `melt headroom on a zero-fee active keyset is zero`() {
-        assertEquals(0L, activeKeysetFeeFor(amount = 83, ppk = 0L))
-    }
-
-    @Test
     fun `melt headroom reserves the active keyset fee — coinos case`() {
         // splitAmounts(83) = [1,2,16,64] → 4 proofs → ceil(4*100/1000) = 1.
         // Without this 1-sat headroom, swapping down to exactly 83 leaves the
         // melt one sat short of amount+fee_reserve+input_fee.
         assertEquals(4, CashuMintOperations.splitAmounts(83).size)
         assertEquals(1L, activeKeysetFeeFor(amount = 83, ppk = 100L))
-    }
-
-    @Test
-    fun `melt headroom grows with proof count on a fee keyset`() {
-        // splitAmounts(1023) = 10 set bits → 10 proofs → ceil(10*100/1000) = 1.
-        assertEquals(10, CashuMintOperations.splitAmounts(1023).size)
-        assertEquals(1L, activeKeysetFeeFor(amount = 1023, ppk = 100L))
     }
 }

@@ -27,17 +27,6 @@ import kotlin.test.assertNull
 
 class GeohashChannelLevelTest {
     @Test
-    fun charCountsMatchBitchat() {
-        assertEquals(1, GeohashChannelLevel.CONTINENT.chars)
-        assertEquals(2, GeohashChannelLevel.REGION.chars)
-        assertEquals(4, GeohashChannelLevel.PROVINCE.chars)
-        assertEquals(5, GeohashChannelLevel.CITY.chars)
-        assertEquals(6, GeohashChannelLevel.NEIGHBORHOOD.chars)
-        assertEquals(7, GeohashChannelLevel.BLOCK.chars)
-        assertEquals(8, GeohashChannelLevel.BUILDING.chars)
-    }
-
-    @Test
     fun cellForTruncatesToLevel() {
         val fix = "u4pruydq" // 8 chars
         assertEquals("u", GeohashChannelLevel.CONTINENT.cellFor(fix))

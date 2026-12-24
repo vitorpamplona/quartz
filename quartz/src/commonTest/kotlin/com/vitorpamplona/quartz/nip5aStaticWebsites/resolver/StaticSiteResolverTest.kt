@@ -26,7 +26,6 @@ import com.vitorpamplona.quartz.nip5aStaticWebsites.tags.PathTag
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -97,15 +96,6 @@ class StaticSiteResolverTest {
             assertIs<StaticSiteResolution.Resolved>(resolution)
             assertEquals("image/png", resolution.contentType)
         }
-
-    @Test
-    fun verifyAcceptsMatchingAndRejectsTamperedBytes() {
-        val good = bytes("<html>napplet</html>")
-        val hash = sha256(good).toHexKey()
-
-        assertTrue(StaticSiteResolver.verify(good, hash))
-        assertFalse(StaticSiteResolver.verify(bytes("<html>evil</html>"), hash))
-    }
 
     @Test
     fun resolvesFromTheFirstServerThatServesMatchingBytes() =

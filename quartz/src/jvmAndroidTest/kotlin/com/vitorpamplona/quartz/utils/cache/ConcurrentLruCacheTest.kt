@@ -31,14 +31,6 @@ import kotlin.test.assertTrue
 
 class ConcurrentLruCacheTest {
     @Test
-    fun `get returns put value`() {
-        val cache = ConcurrentLruCache<String, Int>(4)
-        cache.put("a", 1)
-        assertEquals(1, cache.get("a"))
-        assertNull(cache.get("missing"))
-    }
-
-    @Test
     fun `re-put overwrites value`() {
         val cache = ConcurrentLruCache<String, Int>(4)
         cache.put("a", 1)

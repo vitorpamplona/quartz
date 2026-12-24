@@ -30,19 +30,6 @@ class IMetaTagBuilderTest {
     private val sampleUrl = "https://example.com/img.jpg"
 
     @Test
-    fun emptyValueIsSkipped() {
-        val tag =
-            IMetaTagBuilder(sampleUrl)
-                .add("x", "abc")
-                .add("alt", "")
-                .build()
-                .toTagArray()
-
-        assertFalse(tag.any { it.startsWith("alt") }, "empty alt should not appear in tag: ${tag.toList()}")
-        assertNoDanglingSpace(tag)
-    }
-
-    @Test
     fun whitespaceOnlyValueIsSkipped() {
         val tag =
             IMetaTagBuilder(sampleUrl)
@@ -67,17 +54,6 @@ class IMetaTagBuilderTest {
 
         assertTrue(tag.contains("alt hello world"), "alt should be trimmed: ${tag.toList()}")
         assertNoDanglingSpace(tag)
-    }
-
-    @Test
-    fun internalSpacesArePreserved() {
-        val tag =
-            IMetaTagBuilder(sampleUrl)
-                .add("alt", "a scenic photo of the coast")
-                .build()
-                .toTagArray()
-
-        assertTrue(tag.contains("alt a scenic photo of the coast"), "internal spaces preserved: ${tag.toList()}")
     }
 
     @Test

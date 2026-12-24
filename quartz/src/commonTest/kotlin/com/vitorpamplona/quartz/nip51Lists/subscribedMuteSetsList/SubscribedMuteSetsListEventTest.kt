@@ -70,12 +70,6 @@ class SubscribedMuteSetsListEventTest {
     ) = assertEquals(expected.map { it.toList() }, assertNotNull(actual).map { it.toList() })
 
     @Test
-    fun kindIsTheListKindAndTheAddressHasAnEmptyD() {
-        assertEquals(10026, SubscribedMuteSetsListEvent.KIND)
-        assertEquals("10026:$curator:", SubscribedMuteSetsListEvent.createAddress(curator).toValue())
-    }
-
-    @Test
     fun aPrivateSubscriptionParsesBackThroughEventFactory() =
         runTest {
             val created = SubscribedMuteSetsListEvent.create(spam, isPrivate = true, signer = signer)

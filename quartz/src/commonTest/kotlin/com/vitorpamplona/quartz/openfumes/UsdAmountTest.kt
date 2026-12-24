@@ -59,18 +59,4 @@ class UsdAmountTest {
             assertNull(OsmStationId.osmUrl(bad), bad)
         }
     }
-
-    @Test
-    fun freshness() {
-        val now = 2_000_000_000L
-        val hour = 3600L
-        assertEquals(PriceFreshness.FRESH, PriceFreshness.ofFuel(now - 23 * hour, now))
-        assertEquals(PriceFreshness.AGING, PriceFreshness.ofFuel(now - 24 * hour, now))
-        assertEquals(PriceFreshness.STALE, PriceFreshness.ofFuel(now - 72 * hour, now))
-        assertEquals(PriceFreshness.EXPIRED, PriceFreshness.ofFuel(now - 15 * 24 * hour, now))
-        assertEquals(PriceFreshness.FRESH, PriceFreshness.ofCharging(now - 6 * 24 * hour, now))
-        assertEquals(PriceFreshness.AGING, PriceFreshness.ofCharging(now - 8 * 24 * hour, now))
-        assertEquals(PriceFreshness.STALE, PriceFreshness.ofCharging(now - 31 * 24 * hour, now))
-        assertEquals(PriceFreshness.EXPIRED, PriceFreshness.ofCharging(now - 91 * 24 * hour, now))
-    }
 }

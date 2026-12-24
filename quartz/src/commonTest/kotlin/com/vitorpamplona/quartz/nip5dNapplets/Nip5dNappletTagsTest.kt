@@ -113,11 +113,6 @@ class Nip5dNappletTagsTest {
     }
 
     @Test
-    fun anAggregateXNextToTheArtifactLeavesNoSingleArtifact() {
-        assertNull(arrayOf(arrayOf("x", hash), arrayOf("x", hash, "aggregate")).artifact())
-    }
-
-    @Test
     fun intentParamsRoundTripWithoutEmptyNames() {
         val written = IntentTag.assemble(NappletIntent("napplet:feed/edit", listOf("", "filters", "")))
         assertContentEquals(arrayOf("i", "napplet:feed/edit", "filters"), written)

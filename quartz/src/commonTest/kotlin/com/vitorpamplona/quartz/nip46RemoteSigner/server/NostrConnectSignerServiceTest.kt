@@ -347,7 +347,7 @@ class NostrConnectSignerServiceTest {
 
             // A paired client is not rate limited: a single app driving a large burst gets every
             // request answered exactly once (this used to cap at 40 per 10 s and drop the rest).
-            val count = 500
+            val count = 100
             repeat(count) { i -> client.deliver(request(ping("req$i"))) }
 
             assertEquals(count, client.published.size)

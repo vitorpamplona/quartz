@@ -30,33 +30,14 @@ import kotlin.test.assertTrue
 
 class LabelTagTest {
     @Test
-    fun testParseLabelWithNamespace() {
-        val tag = arrayOf("l", "MIT", "license")
-        val label = LabelTag.parse(tag)
-
-        assertNotNull(label)
-        assertEquals("MIT", label.label)
-        assertEquals("license", label.namespace)
-    }
-
-    @Test
     fun testParseLabelWithoutNamespaceDefaultsToUgc() {
-        val tag = arrayOf("l", "my-label")
-        val label = LabelTag.parse(tag)
+        for (tag in listOf(arrayOf("l", "my-label"), arrayOf("l", "my-label", ""))) {
+            val label = LabelTag.parse(tag)
 
-        assertNotNull(label)
-        assertEquals("my-label", label.label)
-        assertEquals("ugc", label.namespace)
-    }
-
-    @Test
-    fun testParseLabelWithEmptyNamespaceDefaultsToUgc() {
-        val tag = arrayOf("l", "my-label", "")
-        val label = LabelTag.parse(tag)
-
-        assertNotNull(label)
-        assertEquals("my-label", label.label)
-        assertEquals("ugc", label.namespace)
+            assertNotNull(label)
+            assertEquals("my-label", label.label)
+            assertEquals("ugc", label.namespace)
+        }
     }
 
     @Test
@@ -74,15 +55,6 @@ class LabelTagTest {
     }
 
     @Test
-    fun testAssembleLabel() {
-        val assembled = LabelTag.assemble("MIT", "license")
-        assertEquals(3, assembled.size)
-        assertEquals("l", assembled[0])
-        assertEquals("MIT", assembled[1])
-        assertEquals("license", assembled[2])
-    }
-
-    @Test
     fun testRoundTrip() {
         val original = LabelTag("approve", "nip28.moderation")
         val assembled = original.toTagArray()
@@ -96,25 +68,8 @@ class LabelTagTest {
     fun testIsTagged() {
         assertTrue(LabelTag.isTagged(arrayOf("l", "something")))
         assertTrue(LabelTag.isTagged(arrayOf("l", "MIT", "license")))
-    }
-
-    @Test
-    fun testIsTaggedWithValue() {
         assertTrue(LabelTag.isTagged(arrayOf("l", "MIT", "license"), "MIT"))
-    }
-
-    @Test
-    fun testIsTaggedWithNamespace() {
         assertTrue(LabelTag.isTaggedWithNamespace(arrayOf("l", "MIT", "license"), "license"))
-    }
-
-    @Test
-    fun testParseNamespace() {
-        val tag = arrayOf("L", "license")
-        val namespace = LabelNamespaceTag.parse(tag)
-
-        assertNotNull(namespace)
-        assertEquals("license", namespace.namespace)
     }
 
     @Test
@@ -122,14 +77,6 @@ class LabelTagTest {
         assertNull(LabelNamespaceTag.parse(arrayOf("L")))
         assertNull(LabelNamespaceTag.parse(arrayOf("L", "")))
         assertNull(LabelNamespaceTag.parse(arrayOf("l", "something")))
-    }
-
-    @Test
-    fun testAssembleNamespace() {
-        val assembled = LabelNamespaceTag.assemble("com.example.ontology")
-        assertEquals(2, assembled.size)
-        assertEquals("L", assembled[0])
-        assertEquals("com.example.ontology", assembled[1])
     }
 
     @Test

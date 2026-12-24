@@ -32,36 +32,6 @@ import kotlin.test.assertEquals
 
 class CallEventsTest {
     @Test
-    fun callOfferEventHasCorrectKind() {
-        assertEquals(25050, CallOfferEvent.KIND)
-    }
-
-    @Test
-    fun callAnswerEventHasCorrectKind() {
-        assertEquals(25051, CallAnswerEvent.KIND)
-    }
-
-    @Test
-    fun callIceCandidateEventHasCorrectKind() {
-        assertEquals(25052, CallIceCandidateEvent.KIND)
-    }
-
-    @Test
-    fun callHangupEventHasCorrectKind() {
-        assertEquals(25053, CallHangupEvent.KIND)
-    }
-
-    @Test
-    fun callRejectEventHasCorrectKind() {
-        assertEquals(25054, CallRejectEvent.KIND)
-    }
-
-    @Test
-    fun callRenegotiateEventHasCorrectKind() {
-        assertEquals(25055, CallRenegotiateEvent.KIND)
-    }
-
-    @Test
     fun callOfferBuildIncludesCallIdTag() {
         val template =
             CallOfferEvent.build(
@@ -149,16 +119,6 @@ class CallEventsTest {
     }
 
     @Test
-    fun callRejectBuildHasCorrectKind() {
-        val template =
-            CallRejectEvent.build(
-                callerPubKey = "caller",
-                callId = "call-1",
-            )
-        assertEquals(CallRejectEvent.KIND, template.kind)
-    }
-
-    @Test
     fun callRenegotiateBuildContainsSdp() {
         val template =
             CallRenegotiateEvent.build(
@@ -188,32 +148,6 @@ class CallEventsTest {
                 .map { it[1] }
                 .toSet()
         assertEquals(callees, pTagValues)
-    }
-
-    @Test
-    fun groupCallOfferBuildIncludesCallIdTag() {
-        val template =
-            CallOfferEvent.build(
-                sdpOffer = "sdp",
-                calleePubKeys = setOf("alice", "bob"),
-                callId = "group-call-id",
-                type = CallType.VOICE,
-            )
-        val callIdTag = template.tags.firstOrNull { it[0] == "call-id" }
-        assertEquals("group-call-id", callIdTag?.get(1))
-    }
-
-    @Test
-    fun groupCallOfferBuildIncludesCallTypeTag() {
-        val template =
-            CallOfferEvent.build(
-                sdpOffer = "sdp",
-                calleePubKeys = setOf("alice", "bob"),
-                callId = "id",
-                type = CallType.VIDEO,
-            )
-        val callTypeTag = template.tags.firstOrNull { it[0] == "call-type" }
-        assertEquals("video", callTypeTag?.get(1))
     }
 
     @Test

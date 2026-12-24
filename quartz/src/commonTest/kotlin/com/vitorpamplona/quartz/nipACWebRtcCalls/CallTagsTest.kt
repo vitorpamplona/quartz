@@ -30,14 +30,6 @@ import kotlin.test.assertNull
 
 class CallTagsTest {
     @Test
-    fun parseCallIdTag() {
-        val tag = arrayOf("call-id", "550e8400-e29b-41d4-a716-446655440000")
-        val result = CallIdTag.parse(tag)
-        assertNotNull(result)
-        assertEquals("550e8400-e29b-41d4-a716-446655440000", result)
-    }
-
-    @Test
     fun parseCallIdTagRejectsEmpty() {
         val tag = arrayOf("call-id", "")
         assertNull(CallIdTag.parse(tag))
@@ -53,13 +45,6 @@ class CallTagsTest {
     fun parseCallIdTagRejectsWrongName() {
         val tag = arrayOf("other", "some-id")
         assertNull(CallIdTag.parse(tag))
-    }
-
-    @Test
-    fun assembleCallIdTag() {
-        val tag = CallIdTag.assemble("test-id-123")
-        assertEquals("call-id", tag[0])
-        assertEquals("test-id-123", tag[1])
     }
 
     @Test
@@ -96,20 +81,6 @@ class CallTagsTest {
     fun parseCallTypeRejectsMissing() {
         val tag = arrayOf("call-type")
         assertNull(CallTypeTag.parse(tag))
-    }
-
-    @Test
-    fun assembleCallTypeVoice() {
-        val tag = CallTypeTag.assemble(CallType.VOICE)
-        assertEquals("call-type", tag[0])
-        assertEquals("voice", tag[1])
-    }
-
-    @Test
-    fun assembleCallTypeVideo() {
-        val tag = CallTypeTag.assemble(CallType.VIDEO)
-        assertEquals("call-type", tag[0])
-        assertEquals("video", tag[1])
     }
 
     @Test

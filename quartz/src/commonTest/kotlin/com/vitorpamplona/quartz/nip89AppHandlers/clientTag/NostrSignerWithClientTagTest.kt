@@ -102,16 +102,4 @@ class NostrSignerWithClientTagTest {
             assertEquals("Amethyst", clientTags[0][1])
             assertEquals("31990:abc123:amethyst", clientTags[0][2])
         }
-
-    @Test
-    fun preservesSamePubKey() {
-        val signer = NostrSignerWithClientTag(innerSigner, "Amethyst")
-        assertEquals(innerSigner.pubKey, signer.pubKey)
-    }
-
-    @Test
-    fun delegatesIsWriteable() {
-        val signer = NostrSignerWithClientTag(innerSigner, "Amethyst")
-        assertEquals(innerSigner.isWriteable(), signer.isWriteable())
-    }
 }

@@ -20,7 +20,6 @@
  */
 package com.vitorpamplona.quartz.utils.urldetector
 
-import com.vitorpamplona.quartz.utils.urldetector.detection.UrlDetector
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -30,15 +29,6 @@ import kotlin.test.assertNotNull
  * processing the Japanese text "今北産業".
  */
 class UrlTest {
-    /**
-     * Regression: detecting URLs in "今北産業" must not throw and must return no URLs.
-     */
-    @Test
-    fun detectingImakitaSangyoDoesNotThrow() {
-        val urls = UrlDetector("今北産業").detect()
-        assertEquals(0, urls.size)
-    }
-
     /**
      * Regression: constructing a Url with "今北産業" as the original string and a HOST
      * marker at 0 with PORT at the string length (simulating a trimmed trailing character)

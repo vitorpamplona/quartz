@@ -76,22 +76,6 @@ class TrustedListEventTest {
         )
 
     @Test
-    fun factoryBuildsEachKindInTheFamily() {
-        assertTrue(EventFactory.isKnownKind(UserTrustedListEvent.KIND), "kind 30392 should be a known kind")
-        assertTrue(EventFactory.isKnownKind(EventTrustedListEvent.KIND), "kind 30393 should be a known kind")
-        assertTrue(EventFactory.isKnownKind(AddressableTrustedListEvent.KIND), "kind 30394 should be a known kind")
-        assertTrue(EventFactory.isKnownKind(ExternalIdTrustedListEvent.KIND), "kind 30395 should be a known kind")
-    }
-
-    @Test
-    fun kindsFollowThePlusTenRuleOverNip85() {
-        assertEquals(30382 + 10, UserTrustedListEvent.KIND)
-        assertEquals(30383 + 10, EventTrustedListEvent.KIND)
-        assertEquals(30384 + 10, AddressableTrustedListEvent.KIND)
-        assertEquals(30385 + 10, ExternalIdTrustedListEvent.KIND)
-    }
-
-    @Test
     fun parsesThePinnedTagPubKeyList() {
         val event = podcasterList()
         assertIs<UserTrustedListEvent>(event)

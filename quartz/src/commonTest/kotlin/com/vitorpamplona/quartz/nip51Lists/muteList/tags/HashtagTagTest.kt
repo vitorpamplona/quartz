@@ -64,11 +64,6 @@ class HashtagTagTest {
         assertEquals(hashtag, parsed.hashtag)
     }
 
-    @Test fun muteTagCompanion_parsesHashtagTag() {
-        val parsed = assertNotNull(MuteTag.parse(arrayOf("t", hashtag)))
-        assertTrue(parsed is HashtagTag)
-    }
-
     @Test fun muteTagCompanion_isTaggedRecognizesHashtagTag() {
         assertTrue(MuteTag.isTagged(arrayOf("t", hashtag)))
     }

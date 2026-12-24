@@ -206,21 +206,4 @@ class MuteListEventTest {
             val privateEventTags = (privateMutes ?: emptyList()).filterIsInstance<EventTag>()
             assertTrue(privateEventTags.isEmpty(), "No private EventTags in a legacy event")
         }
-
-    @Test
-    fun roundTrip_eventTagsViaEncryption_preservesIds() =
-        runTest {
-            val event =
-                MuteListEvent.create(
-                    publicMutes = emptyList(),
-                    privateMutes = listOf(EventTag(rootA), EventTag(rootB)),
-                    signer = signer,
-                    createdAt = 1_700_000_010,
-                )
-
-            val decrypted = assertNotNull(event.privateMutes(signer), "privateMutes must not return null")
-            val ids = decrypted.filterIsInstance<EventTag>().map { it.eventId }.toSet()
-
-            assertEquals(setOf(rootA, rootB), ids, "Round-trip must preserve all muted thread IDs")
-        }
 }

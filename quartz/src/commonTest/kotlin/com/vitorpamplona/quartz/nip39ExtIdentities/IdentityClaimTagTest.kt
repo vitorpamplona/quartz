@@ -48,24 +48,6 @@ class IdentityClaimTagTest {
     }
 
     @Test
-    fun parseTelegramIdentity() {
-        val parsed = IdentityClaimTag.parse(arrayOf("i", "telegram:carol", "proof"))
-
-        assertNotNull(parsed)
-        assertIs<TelegramIdentity>(parsed)
-        assertEquals("carol", parsed.identity)
-    }
-
-    @Test
-    fun parseMastodonIdentity() {
-        val parsed = IdentityClaimTag.parse(arrayOf("i", "mastodon:dave@example.social", "proof"))
-
-        assertNotNull(parsed)
-        assertIs<MastodonIdentity>(parsed)
-        assertEquals("dave@example.social", parsed.identity)
-    }
-
-    @Test
     fun parseUnknownPlatformReturnsUnsupportedIdentity() {
         val parsed = IdentityClaimTag.parse(arrayOf("i", "matrix:erin", "proof"))
 

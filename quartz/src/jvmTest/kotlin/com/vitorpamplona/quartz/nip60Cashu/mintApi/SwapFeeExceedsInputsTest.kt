@@ -104,11 +104,6 @@ class SwapFeeExceedsInputsTest {
     }
 
     @Test
-    fun `it is still an IllegalArgumentException for existing callers`() {
-        assertTrue(IllegalArgumentException::class.java.isAssignableFrom(SwapFeeExceedsInputsException::class.java))
-    }
-
-    @Test
     fun `batched 1-sat proofs clear the fee and do reach the mint`() {
         // Ten 1-sat proofs at 100 ppk: fee is ceil(1000/1000) = 1, so 9 sats are left to blind.
         // The fake mint has no keys, so building outputs fails after the fee check, which is

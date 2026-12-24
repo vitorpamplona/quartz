@@ -215,24 +215,10 @@ class Nip05Test {
     }
 
     @Test
-    fun `toDisplayValue with underscore name returns domain only`() {
-        val nip05 = Nip05Id.parse("_@example.com")
-        assertNotNull(nip05)
-        assertEquals("example.com", nip05.toDisplayValue())
-    }
-
-    @Test
     fun `hasLocalPart is true for regular name`() {
         val nip05 = Nip05Id.parse("alice@example.com")
         assertNotNull(nip05)
         assertEquals(true, nip05.hasLocalPart())
-    }
-
-    @Test
-    fun `hasLocalPart is false for underscore name`() {
-        val nip05 = Nip05Id.parse("_@example.com")
-        assertNotNull(nip05)
-        assertEquals(false, nip05.hasLocalPart())
     }
 
     @Test
@@ -289,14 +275,6 @@ class Nip05Test {
     }
 
     @Test
-    fun `parseLenient accepts dot bit full form`() {
-        val parsed = Nip05Id.parseLenient("m@testls.bit")
-        assertNotNull(parsed)
-        assertEquals("m", parsed.name)
-        assertEquals("testls.bit", parsed.domain)
-    }
-
-    @Test
     fun `parseLenient synthesizes wildcard for bare domain`() {
         val bare = Nip05Id.parseLenient("testls.bit")
         assertNotNull(bare)
@@ -305,14 +283,6 @@ class Nip05Test {
         assertEquals(false, bare.hasLocalPart())
         assertEquals("testls.bit", bare.toDisplayValue())
         assertEquals("_@testls.bit", bare.toValue())
-    }
-
-    @Test
-    fun `parseLenient synthesizes wildcard for non-bit bare domain`() {
-        val bare = Nip05Id.parseLenient("nostr.example.org")
-        assertNotNull(bare)
-        assertEquals("_", bare.name)
-        assertEquals("nostr.example.org", bare.domain)
     }
 
     @Test

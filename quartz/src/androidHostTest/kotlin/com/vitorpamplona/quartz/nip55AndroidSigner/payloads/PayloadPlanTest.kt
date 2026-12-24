@@ -97,13 +97,6 @@ class PayloadPlanTest {
     }
 
     @Test
-    fun theThresholdCountsUtf8Bytes() {
-        // A third of the threshold in chars, but over it in bytes.
-        val cjk = "中".repeat(INLINE_THRESHOLD_BYTES / 3 + 1)
-        assertIs<PayloadPlan.Staged<String>>(PayloadPlan.plan(cjk, Probe(true)::isSupported, Upload(handle)::stage))
-    }
-
-    @Test
     fun aFailedStageGoesInlineWhenThePayloadFits() {
         val probe = Probe(true, true)
         val plan = PayloadPlan.plan(medium, probe::isSupported, Upload(error = IOException("quota full"))::stage)

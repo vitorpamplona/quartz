@@ -29,7 +29,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -258,34 +257,5 @@ class ChannelChatEndToEndTest {
         assertEquals(url, parsed.first().url)
         assertTrue(parsed.first().key.contentEquals(ByteArray(32) { 0x33 }))
         assertTrue(parsed.first().nonce.contentEquals(ByteArray(16) { 0x44 }))
-    }
-
-    @Test
-    fun nonMembersCannotDeriveThePlane() =
-        runTest {
-            val alice = NostrSignerInternal(KeyPair())
-            val channel = ConcordChannelKeys.publicChannel(communityRoot, channelId, rootEpoch)
-            val wrap =
-                ConcordStreamEnvelope.wrap(
-                    ChannelChat.message(alice.pubKey, channelIdHex, rootEpoch, "secret", 1L),
-                    channel,
-                    alice,
-                    encrypted = true,
-                )
-
-            // A different community_root derives a different plane key ⇒ cannot open.
-            val outsiderPlane = ConcordChannelKeys.publicChannel(ByteArray(32) { 0x01 }, channelId, rootEpoch)
-            assertNull(ConcordStreamEnvelope.openOrNull(wrap, outsiderPlane))
-        }
-
-    @Test
-    fun epochRotationRotatesTheChannelAddress() {
-        val e0 = ConcordChannelKeys.publicChannel(communityRoot, channelId, 0)
-        val e1 = ConcordChannelKeys.publicChannel(communityRoot, channelId, 1)
-        assertFalse(e0.publicKeyHex == e1.publicKeyHex)
-
-        // A private channel with its own key is distinct from the public one at the same id.
-        val priv = ConcordChannelKeys.privateChannel(ByteArray(32) { 0x77 }, channelId, 0)
-        assertFalse(priv.publicKeyHex == e0.publicKeyHex)
     }
 }

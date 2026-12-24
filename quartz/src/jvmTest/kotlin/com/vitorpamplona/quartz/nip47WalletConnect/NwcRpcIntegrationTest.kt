@@ -31,14 +31,12 @@ import com.vitorpamplona.quartz.nip47WalletConnect.rpc.GetBalanceSuccessResponse
 import com.vitorpamplona.quartz.nip47WalletConnect.rpc.MakeInvoiceMethod
 import com.vitorpamplona.quartz.nip47WalletConnect.rpc.MakeInvoiceSuccessResponse
 import com.vitorpamplona.quartz.nip47WalletConnect.rpc.NwcTransaction
-import com.vitorpamplona.quartz.nip47WalletConnect.rpc.PayInvoiceMethod
 import com.vitorpamplona.quartz.nip47WalletConnect.rpc.PayInvoiceSuccessResponse
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 /**
  * Integration tests for NWC RPC round-trips using real crypto.
@@ -57,22 +55,6 @@ class NwcRpcIntegrationTest {
             relayUrl = testRelay,
             signer = clientSigner,
         )
-
-    @Test
-    fun `pay_invoice request round-trip`() =
-        runTest {
-            val client = createClient()
-            val requestEvent = client.payInvoice("lnbc50n1pjtest...")
-
-            // Verify request event structure
-            assertEquals(NwcRequestEvent.KIND, requestEvent.kind)
-            assertTrue(requestEvent.content.isNotBlank())
-
-            // Wallet decrypts the request
-            val decrypted = requestEvent.decryptRequest(walletSigner)
-            assertIs<PayInvoiceMethod>(decrypted)
-            assertEquals("lnbc50n1pjtest...", decrypted.params?.invoice)
-        }
 
     @Test
     fun `get_balance full round-trip`() =

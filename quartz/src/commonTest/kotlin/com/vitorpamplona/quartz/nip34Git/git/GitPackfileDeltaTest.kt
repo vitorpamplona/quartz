@@ -20,10 +20,8 @@
  */
 package com.vitorpamplona.quartz.nip34Git.git
 
-import com.vitorpamplona.quartz.utils.ByteArrayOutputStream
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
@@ -99,48 +97,4 @@ class GitPackfileDeltaTest {
         val result = GitDelta.apply(base, delta)
         assertEquals("the quick red fox", result.decodeToString())
     }
-
-    @Test
-    fun parsesTreeEntries() {
-        // Build a tree payload: "100644 README\0<20 bytes>" + "40000 src\0<20 bytes>"
-        val out = ByteArrayOutputStream()
-        out.write("100644 README".encodeToByteArray())
-        out.write(0.toByte())
-        out.write(hex("980a0d5f19a64b4b30a87d4206aade58726b60e3"))
-        out.write("40000 src".encodeToByteArray())
-        out.write(0.toByte())
-        out.write(hex("b4eecafa9be2f2006ce1b709d6857b07069b4608"))
-        val entries = GitObjectParser.parseTree(out.toByteArray())
-
-        assertEquals(2, entries.size)
-        assertEquals("README", entries[0].name)
-        assertEquals("980a0d5f19a64b4b30a87d4206aade58726b60e3", entries[0].oid)
-        assertEquals(false, entries[0].isFolder)
-        assertEquals("src", entries[1].name)
-        assertEquals(true, entries[1].isFolder)
-    }
-
-    @Test
-    fun parsesCommitTreeHeader() {
-        val commit =
-            (
-                "tree b4eecafa9be2f2006ce1b709d6857b07069b4608\n" +
-                    "parent 0000000000000000000000000000000000000000\n" +
-                    "author Someone <a@b.c> 1 +0000\n\nmessage\n"
-            ).encodeToByteArray()
-        assertEquals("b4eecafa9be2f2006ce1b709d6857b07069b4608", GitObjectParser.parseCommitTree(commit))
-    }
-
-    @Test
-    fun roundTripsPktLine() {
-        val frame = PktLines.dataLine("want abc\n")
-        assertContentEquals("000dwant abc\n".encodeToByteArray(), frame)
-        val parsed = PktLines.parse(frame + PktLines.FLUSH + PktLines.DELIM)
-        assertEquals(3, parsed.size)
-        assertEquals("want abc", (parsed[0] as PktLine.Data).text())
-        assertEquals(PktLine.Flush, parsed[1])
-        assertEquals(PktLine.Delim, parsed[2])
-    }
-
-    private fun hex(s: String): ByteArray = ByteArray(s.length / 2) { ((s[it * 2].digitToInt(16) shl 4) or s[it * 2 + 1].digitToInt(16)).toByte() }
 }

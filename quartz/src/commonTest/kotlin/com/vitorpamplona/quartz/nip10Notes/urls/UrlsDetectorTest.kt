@@ -22,25 +22,9 @@ package com.vitorpamplona.quartz.nip10Notes.urls
 
 import com.vitorpamplona.quartz.nip10Notes.content.findURLs
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class UrlsDetectorTest {
-    private val testSentence = "I have a website at https://mysite.xyz and a blog at https://myblog.xyz"
-
-    @Test
-    fun detectUrlNumber() {
-        val detectedLinks = findURLs(testSentence)
-        assertEquals(2, detectedLinks.size)
-    }
-
-    @Test
-    fun urlsAreCorrect() {
-        val detectedLinks = findURLs(testSentence)
-        assertContains(detectedLinks, "https://mysite.xyz")
-        assertContains(detectedLinks, "https://myblog.xyz")
-    }
-
     /**
      * Regression test for PR #1907: the Japanese phrase "今北産業" must not crash the URL
      * detector with a StringIndexOutOfBoundsException and must return no URLs.

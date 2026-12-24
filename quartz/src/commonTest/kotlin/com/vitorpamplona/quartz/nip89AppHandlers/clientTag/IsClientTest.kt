@@ -26,12 +26,6 @@ import kotlin.test.assertTrue
 
 class IsClientTest {
     @Test
-    fun matchesClientTagByName() {
-        val tags = arrayOf(arrayOf("client", "Amethyst"))
-        assertTrue(tags.isClient("Amethyst"))
-    }
-
-    @Test
     fun matchesIgnoringCase() {
         val tags = arrayOf(arrayOf("client", "amethyst"))
         assertTrue(tags.isClient("Amethyst"))

@@ -39,28 +39,6 @@ class PlatformLinkTagTest {
     }
 
     @Test
-    fun parsesAndroidPlatformLink() {
-        val tag = arrayOf("android", "amethyst://note/<bech32>", "note")
-        val result = PlatformLinkTag.parse(tag)
-
-        assertNotNull(result)
-        assertEquals("android", result.platform)
-        assertEquals("amethyst://note/<bech32>", result.uri)
-        assertEquals("note", result.entityType)
-    }
-
-    @Test
-    fun parsesIosPlatformLink() {
-        val tag = arrayOf("ios", "damus://note/<bech32>", "naddr")
-        val result = PlatformLinkTag.parse(tag)
-
-        assertNotNull(result)
-        assertEquals("ios", result.platform)
-        assertEquals("damus://note/<bech32>", result.uri)
-        assertEquals("naddr", result.entityType)
-    }
-
-    @Test
     fun rejectsTagWithOnlyOneElement() {
         val tag = arrayOf("web")
         assertNull(PlatformLinkTag.parse(tag))

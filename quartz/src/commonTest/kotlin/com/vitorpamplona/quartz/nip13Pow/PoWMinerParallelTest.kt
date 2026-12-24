@@ -80,7 +80,7 @@ class PoWMinerParallelTest {
             // 256 bits never completes; only the isActive deadline can end the run.
             assertFailsWith<CancellationException> {
                 PoWMiner.mine(baseTemplate, pubKey, 256, workers = 4, isActive = {
-                    start.elapsedNow() < 150.milliseconds
+                    start.elapsedNow() < 50.milliseconds
                 })
             }
             assertTrue(

@@ -80,7 +80,7 @@ class PublishUntilFirstAcceptTest {
                     client.publishAndConfirm(
                         event = event,
                         relayList = setOf(InProcessRelays.DEFAULT_URL, silent),
-                        timeoutInSeconds = 6,
+                        timeoutInSeconds = 3,
                         untilFirstAccept = untilFirstAccept,
                     )
                 }
@@ -92,13 +92,13 @@ class PublishUntilFirstAcceptTest {
     fun returnsAtTheFirstAcceptInsteadOfWaitingForTheSilentRelay() {
         val (accepted, elapsed) = publishTo(untilFirstAccept = true)
         assertTrue(accepted, "the healthy relay accepted")
-        assertTrue(elapsed.inWholeMilliseconds < 3_000, "returned at the first OK, not the 6s timeout (took $elapsed)")
+        assertTrue(elapsed.inWholeMilliseconds < 2_000, "returned at the first OK, not the 3s timeout (took $elapsed)")
     }
 
     @Test
     fun byDefaultStillWaitsForEveryRelay() {
         val (accepted, elapsed) = publishTo(untilFirstAccept = false)
         assertTrue(accepted, "the healthy relay accepted")
-        assertTrue(elapsed.inWholeMilliseconds >= 5_500, "the default keeps waiting for the silent relay (took $elapsed)")
+        assertTrue(elapsed.inWholeMilliseconds >= 2_500, "the default keeps waiting for the silent relay (took $elapsed)")
     }
 }

@@ -37,13 +37,6 @@ class BloomFilterMurMur3Test {
     val key2 = "460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c".hexToByteArray()
     val key3 = "560c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c".hexToByteArray()
 
-    val keys =
-        mutableListOf<ByteArray>().apply {
-            repeat(1_000_000) {
-                add(RandomInstance.bytes(32))
-            }
-        }
-
     @Test
     fun testCreate() {
         val bloomFilter = BloomFilterMurMur3(100, 10, commonSalt = 3)
@@ -77,7 +70,7 @@ class BloomFilterMurMur3Test {
         val bloomFilter = BloomFilterMurMur3.decode(testEncoded)
 
         var failureCounter = 0
-        repeat(1_000_000) {
+        repeat(200_000) {
             if (bloomFilter.mightContain(RandomInstance.bytes(32))) {
                 failureCounter++
             }
@@ -86,8 +79,10 @@ class BloomFilterMurMur3Test {
     }
 
     @Test
-    fun runProb10MbitFilterShouldStore1MKeysWith1PercentFalsePositive() {
-        val bloomFilter = BloomFilterMurMur3(10_000_000, 4)
+    fun runProb10BitsPerKeyFilterHasAbout1PercentFalsePositive() {
+        // 10 bits per key with 4 hashes: (1 - e^(-0.4))^4 ~ 1.2% false positives, at any scale.
+        val keys = List(200_000) { RandomInstance.bytes(32) }
+        val bloomFilter = BloomFilterMurMur3(2_000_000, 4)
         keys.forEach(bloomFilter::add)
 
         var failureCounter = 0
@@ -102,12 +97,12 @@ class BloomFilterMurMur3Test {
         assertEquals(0, failureCounter)
 
         failureCounter = 0
-        repeat(1_000_000) {
+        repeat(200_000) {
             if (bloomFilter.mightContain(RandomInstance.bytes(32))) {
                 failureCounter++
             }
         }
 
-        assertTrue("Failures $failureCounter ${failureCounter / 1_000_000.0}", failureCounter / 1_000_000.0f < 0.015)
+        assertTrue("Failures $failureCounter ${failureCounter / 200_000.0}", failureCounter / 200_000.0f < 0.015)
     }
 }

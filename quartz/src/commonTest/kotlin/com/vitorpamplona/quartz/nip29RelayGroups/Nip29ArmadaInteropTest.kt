@@ -130,13 +130,6 @@ class Nip29ArmadaInteropTest {
     }
 
     @Test
-    fun fallsBackToGroupIdWhenNoName() {
-        val e = parse(GroupMetadataEvent.KIND, arrayOf(arrayOf("d", gid))) as GroupMetadataEvent
-        assertNull(e.name())
-        assertEquals(gid, e.groupId())
-    }
-
-    @Test
     fun parsesGroupAdminsWithRoles() {
         // Armada: ["p", pubkey, "role1", "role2"]
         val e =

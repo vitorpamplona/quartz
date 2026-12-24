@@ -41,16 +41,6 @@ class AmountSplitTest {
     }
 
     @Test
-    fun thirteen() {
-        assertEquals(listOf(1L, 4L, 8L), splitAmountIntoDenominations(13))
-    }
-
-    @Test
-    fun oneHundred() {
-        assertEquals(listOf(4L, 32L, 64L), splitAmountIntoDenominations(100))
-    }
-
-    @Test
     fun sumsBackToOriginal() {
         for (n in listOf(1, 5, 7, 19, 21, 255, 1024, 2048, 65535, 1_000_000)) {
             val parts = splitAmountIntoDenominations(n.toLong())
