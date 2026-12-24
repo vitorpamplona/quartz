@@ -26,26 +26,50 @@ import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
 /**
  * Pure-Kotlin secp256k1 (schnorr256k1-kotlin), with Quartz's names. Invalid input throws
  * [IllegalArgumentException], as it always has; verification returns false.
+ *
+ * Its code is variable-time, which is fine for public data: verifying signatures and other
+ * checks on public keys and points. The members that take a secret key are deprecated; use
+ * [Secp256k1Instance], which runs libsecp256k1's constant-time code wherever it builds.
  */
 object Secp256k1InstanceKotlin {
     private fun invalid(what: String): Nothing = throw IllegalArgumentException("Invalid $what")
 
+    @Deprecated(
+        "Variable-time code for a secret key. Use Secp256k1Instance.compressedPubKeyFor, which is constant-time wherever libsecp256k1 builds. Removed in 3.0.0.",
+        ReplaceWith("Secp256k1Instance.compressedPubKeyFor(privKey)", "com.vitorpamplona.quartz.utils.Secp256k1Instance"),
+    )
     fun compressedPubKeyFor(privKey: ByteArray): ByteArray = Schnorr256k1.pubkeyCreate(privKey)?.let { Schnorr256k1.pubkeyCompress(it) } ?: invalid("private key")
 
+    @Deprecated(
+        "Variable-time code for a secret key. Use Secp256k1Instance.isPrivateKeyValid, which is constant-time wherever libsecp256k1 builds. Removed in 3.0.0.",
+        ReplaceWith("Secp256k1Instance.isPrivateKeyValid(il)", "com.vitorpamplona.quartz.utils.Secp256k1Instance"),
+    )
     fun isPrivateKeyValid(il: ByteArray): Boolean = Schnorr256k1.seckeyVerify(il)
 
+    @Deprecated(
+        "Variable-time code for a secret key. Use Secp256k1Instance.signSchnorr, which is constant-time wherever libsecp256k1 builds. Removed in 3.0.0.",
+        ReplaceWith("Secp256k1Instance.signSchnorr(data, privKey, nonce)", "com.vitorpamplona.quartz.utils.Secp256k1Instance"),
+    )
     fun signSchnorr(
         data: ByteArray,
         privKey: ByteArray,
         nonce: ByteArray? = RandomInstance.bytes(32),
     ): ByteArray = Schnorr256k1.schnorrSign(data, privKey, nonce) ?: invalid("signing input")
 
+    @Deprecated(
+        "Variable-time code for a secret key. Use Secp256k1Instance.signSchnorr, which is constant-time wherever libsecp256k1 builds. Removed in 3.0.0.",
+        ReplaceWith("Secp256k1Instance.signSchnorr(data, privKey)", "com.vitorpamplona.quartz.utils.Secp256k1Instance"),
+    )
     fun signSchnorr(
         data: ByteArray,
         privKey: ByteArray,
     ): ByteArray = Schnorr256k1.schnorrSign(data, privKey, null) ?: invalid("signing input")
 
     /** Fast signing with pre-computed compressed public key (skips G multiplication). */
+    @Deprecated(
+        "Variable-time code for a secret key. Use Secp256k1Instance.signSchnorr, which is constant-time wherever libsecp256k1 builds. Removed in 3.0.0.",
+        ReplaceWith("Secp256k1Instance.signSchnorr(data, privKey, nonce)", "com.vitorpamplona.quartz.utils.Secp256k1Instance"),
+    )
     fun signSchnorrWithPubKey(
         data: ByteArray,
         privKey: ByteArray,
@@ -57,6 +81,10 @@ object Secp256k1InstanceKotlin {
      * Signing with the x-only public key known. No faster than [signSchnorr]: an x-only key does
      * not carry the y parity signing needs ([signSchnorrWithPubKey] does).
      */
+    @Deprecated(
+        "Variable-time code for a secret key. Use Secp256k1Instance.signSchnorrWithXOnlyPubKey, which is constant-time wherever libsecp256k1 builds. Removed in 3.0.0.",
+        ReplaceWith("Secp256k1Instance.signSchnorrWithXOnlyPubKey(data, privKey, xOnlyPubKey, nonce)", "com.vitorpamplona.quartz.utils.Secp256k1Instance"),
+    )
     fun signSchnorrWithXOnlyPubKey(
         data: ByteArray,
         privKey: ByteArray,
@@ -87,11 +115,19 @@ object Secp256k1InstanceKotlin {
         return Schnorr256k1.schnorrVerifyBatch(pubKey, signatures, messages)
     }
 
+    @Deprecated(
+        "Variable-time code for a secret key. Use Secp256k1Instance.privateKeyAdd, which is constant-time wherever libsecp256k1 builds. Removed in 3.0.0.",
+        ReplaceWith("Secp256k1Instance.privateKeyAdd(first, second)", "com.vitorpamplona.quartz.utils.Secp256k1Instance"),
+    )
     fun privateKeyAdd(
         first: ByteArray,
         second: ByteArray,
     ): ByteArray = Schnorr256k1.privkeyTweakAdd(first, second) ?: invalid("private key or tweak")
 
+    @Deprecated(
+        "Variable-time code for a secret key. Use Secp256k1Instance.pubKeyTweakMulCompact, which is constant-time wherever libsecp256k1 builds. Removed in 3.0.0.",
+        ReplaceWith("Secp256k1Instance.pubKeyTweakMulCompact(pubKey, privateKey)", "com.vitorpamplona.quartz.utils.Secp256k1Instance"),
+    )
     fun pubKeyTweakMulCompact(
         pubKey: ByteArray,
         privateKey: ByteArray,

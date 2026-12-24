@@ -31,8 +31,10 @@ import kotlin.test.assertTrue
 /**
  * Secp256k1InstanceKotlin (schnorr256k1-kotlin) gives the same results as Secp256k1Instance
  * (libsecp256k1 through ACINQ), and it and the deprecated Secp256k1 keep throwing on invalid
- * input, as before they delegated to the library.
+ * input, as before they delegated to the library. The secret-key members are deprecated, but
+ * they still have to work until 3.0.0.
  */
+@Suppress("DEPRECATION")
 class Secp256k1InstanceKotlinTest {
     private fun key(): ByteArray {
         while (true) {

@@ -87,7 +87,7 @@ class AdvertisedRelayInfo(
          */
         @Deprecated(
             "Drops local relays, which is the app's call: it depends on whose list this is. Use parseReadNormUnfiltered and, " +
-                "for someone else's list, filter with isDialableFromOthers(). Returns every relay from 3.0.0.",
+                "for someone else's list, filter with isDialableFromOthers(). Removed in 3.0.0.",
             ReplaceWith(
                 "parseReadNormUnfiltered(tag)?.takeIf { it.isDialableFromOthers() }",
                 "com.vitorpamplona.quartz.nip01Core.relay.normalizer.isDialableFromOthers",
@@ -116,7 +116,7 @@ class AdvertisedRelayInfo(
         /** Write-marked relays, local ones dropped. See [parseReadNorm]. */
         @Deprecated(
             "Drops local relays, which is the app's call: it depends on whose list this is. Use parseWriteNormUnfiltered and, " +
-                "for someone else's list, filter with isDialableFromOthers(). Returns every relay from 3.0.0.",
+                "for someone else's list, filter with isDialableFromOthers(). Removed in 3.0.0.",
             ReplaceWith(
                 "parseWriteNormUnfiltered(tag)?.takeIf { it.isDialableFromOthers() }",
                 "com.vitorpamplona.quartz.nip01Core.relay.normalizer.isDialableFromOthers",

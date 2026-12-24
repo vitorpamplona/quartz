@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.utils.secp256k1
 
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
-import com.vitorpamplona.quartz.utils.InternalQuartzApi
 import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
 
 /**
@@ -32,8 +31,7 @@ import com.vitorpamplona.schnorr256k1.kotlin.Schnorr256k1
  * It answers as libsecp256k1 does: 65-byte uncompressed points, and invalid input, or a zero or
  * infinite result, throws [IllegalArgumentException].
  */
-@InternalQuartzApi
-object KotlinSecp256k1Backend : Secp256k1Backend {
+internal object KotlinSecp256k1Backend : Secp256k1Backend {
     private fun invalid(what: String): Nothing = throw IllegalArgumentException("Invalid $what")
 
     /** The library hands some points back compressed; libsecp256k1's contract is uncompressed. */
@@ -99,8 +97,7 @@ object KotlinSecp256k1Backend : Secp256k1Backend {
  * operation libschnorr256k1-kotlin doesn't expose. Double-and-add over eight 32-bit limbs,
  * little-endian. Variable-time, like the rest of [KotlinSecp256k1Backend].
  */
-@InternalQuartzApi
-object ScalarModN {
+internal object ScalarModN {
     private const val MASK = 0xFFFFFFFFL
 
     private val N = limbs("fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141".hexToByteArray())

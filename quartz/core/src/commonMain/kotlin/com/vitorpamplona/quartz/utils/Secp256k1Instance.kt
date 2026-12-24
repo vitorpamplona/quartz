@@ -24,9 +24,11 @@ import com.vitorpamplona.crypto.random.RandomInstance
 import com.vitorpamplona.quartz.utils.secp256k1.secp256k1Backend
 
 /**
- * Thin wrapper over secp256k1-kmp. The library exposes the same [Secp256k1] API on
- * every target (JNI on Android/JVM, cinterop on Native), so a single common
- * implementation serves them all.
+ * Quartz's secp256k1, for secret keys and public data alike. On the JVM, Android, Apple and
+ * Linux it is libsecp256k1 through secp256k1-kmp (JNI on the JVM and Android, cinterop on
+ * Native), whose secret-key operations are constant-time. secp256k1-kmp has no web build, so
+ * on Kotlin/JS and Wasm it falls back to the pure-Kotlin schnorr256k1-kotlin, which is
+ * variable-time: there, a secret key's operations may leak timing.
  */
 object Secp256k1Instance {
     private val h02 = Hex.decode("02")
