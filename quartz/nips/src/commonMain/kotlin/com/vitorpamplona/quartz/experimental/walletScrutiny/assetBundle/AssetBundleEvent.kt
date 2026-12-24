@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.experimental.walletScrutiny.assetBundle
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent
 import com.vitorpamplona.quartz.experimental.walletScrutiny.assetFiles
 import com.vitorpamplona.quartz.experimental.walletScrutiny.assetHashes
 import com.vitorpamplona.quartz.experimental.walletScrutiny.assetPlatform
@@ -33,7 +32,9 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent as DraftSoftwareAssetEvent
 
 /**
  * WalletScrutiny asset bundle registration (kind 9401): someone registers the files of one release
@@ -92,6 +93,11 @@ class AssetBundleEvent(
      * The product ids are not compared — a store may republish a file under its own id.
      */
     fun registers(asset: SoftwareAssetEvent): Boolean = asset.hash()?.let { file(it) } != null
+
+    /** [registers] for the draft package's asset class, which the graduated one extends until 3.0.0. */
+    @Deprecated("NIP-82 left the drafts: pass a com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent. Removed in 3.0.0.")
+    @Suppress("DEPRECATION")
+    fun registers(asset: DraftSoftwareAssetEvent): Boolean = asset.hash()?.let { file(it) } != null
 
     companion object {
         const val KIND = 9401

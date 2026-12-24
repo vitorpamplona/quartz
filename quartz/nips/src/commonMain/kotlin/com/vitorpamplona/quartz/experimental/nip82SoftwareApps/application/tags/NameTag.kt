@@ -20,20 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.NameTag as Nip82NameTag
 
+/** The old name of [Nip82NameTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.NameTag instead. Removed in 3.0.0.",
+    ReplaceWith("NameTag", "com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.NameTag"),
+)
 class NameTag {
     companion object {
-        const val TAG_NAME = "name"
+        const val TAG_NAME = Nip82NameTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82NameTag.parse(tag)
 
-        fun assemble(name: String) = arrayOf(TAG_NAME, name)
+        fun assemble(name: String) = Nip82NameTag.assemble(name)
     }
 }

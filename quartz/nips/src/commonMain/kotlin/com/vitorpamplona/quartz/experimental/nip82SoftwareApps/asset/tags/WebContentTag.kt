@@ -20,24 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.WebContentTag as Nip82WebContentTag
 
-/**
- * NIP-82: `r` tag for a Software Asset — URL of the original web content
- * (e.g. a PWA start URL).
- */
+/** The old name of [Nip82WebContentTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.WebContentTag instead. Removed in 3.0.0.",
+    ReplaceWith("WebContentTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.WebContentTag"),
+)
 class WebContentTag {
     companion object {
-        const val TAG_NAME = "r"
+        const val TAG_NAME = Nip82WebContentTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82WebContentTag.parse(tag)
 
-        fun assemble(url: String) = arrayOf(TAG_NAME, url)
+        fun assemble(url: String) = Nip82WebContentTag.assemble(url)
     }
 }

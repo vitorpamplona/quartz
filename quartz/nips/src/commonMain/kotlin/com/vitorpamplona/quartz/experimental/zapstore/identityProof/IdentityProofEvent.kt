@@ -23,16 +23,17 @@ package com.vitorpamplona.quartz.experimental.zapstore.identityProof
 import androidx.compose.runtime.Immutable
 import com.vitorpamplona.crypto.curve25519.Ed25519
 import com.vitorpamplona.crypto.sha2.sha256
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent
 import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlin.io.encoding.Base64
+import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent as DraftSoftwareAssetEvent
 
 /**
  * Zapstore's Cryptographic Identity Proof (kind 30509): the publisher of an app proves that the
@@ -162,6 +163,11 @@ class IdentityProofEvent(
      * Only a claim until [verify] passes with that certificate.
      */
     fun claimsSignerOf(asset: SoftwareAssetEvent): Boolean = asset.pubKey == pubKey && asset.apkCertificateHashes().any { isForCertificate(it) }
+
+    /** [claimsSignerOf] for the draft package's asset class, which the graduated one extends until 3.0.0. */
+    @Deprecated("NIP-82 left the drafts: pass a com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent. Removed in 3.0.0.")
+    @Suppress("DEPRECATION")
+    fun claimsSignerOf(asset: DraftSoftwareAssetEvent): Boolean = asset.pubKey == pubKey && asset.apkCertificateHashes().any { isForCertificate(it) }
 
     companion object {
         const val KIND = 30509

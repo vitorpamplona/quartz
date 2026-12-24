@@ -18,60 +18,134 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+@file:Suppress("DEPRECATION") // the old names, forwarding to nip82SoftwareApps
+
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset
 
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.ApkCertificateHashTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.CommitTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.FilenameTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.MinAllowedVersionCodeTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.MinAllowedVersionTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.MinPlatformVersionTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.SupportedNipTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.TargetPlatformVersionTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.VariantTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.VersionCodeTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.WebContentTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.AppIdTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.VersionTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.shared.PlatformTag
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
-import com.vitorpamplona.quartz.nip94FileMetadata.tags.HashSha256Tag
-import com.vitorpamplona.quartz.nip94FileMetadata.tags.MimeTypeTag
-import com.vitorpamplona.quartz.nip94FileMetadata.tags.SizeTag
-import com.vitorpamplona.quartz.nip94FileMetadata.tags.UrlTag
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.apkCertificateHashes as nip82ApkCertificateHashes
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.appId as nip82AppId
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.commit as nip82Commit
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.filename as nip82Filename
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.hash as nip82Hash
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.mimeType as nip82MimeType
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.minAllowedVersion as nip82MinAllowedVersion
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.minAllowedVersionCode as nip82MinAllowedVersionCode
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.minPlatformVersion as nip82MinPlatformVersion
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.platforms as nip82Platforms
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.sizeInBytes as nip82SizeInBytes
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.supportedNips as nip82SupportedNips
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.targetPlatformVersion as nip82TargetPlatformVersion
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.url as nip82Url
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.variant as nip82Variant
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.version as nip82Version
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.versionCode as nip82VersionCode
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.webContent as nip82WebContent
 
-fun TagArray.appId() = firstNotNullOfOrNull(AppIdTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.appId instead. Removed in 3.0.0.",
+    ReplaceWith("appId()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.appId"),
+)
+fun TagArray.appId() = nip82AppId()
 
-fun TagArray.url() = firstNotNullOfOrNull(UrlTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.url instead. Removed in 3.0.0.",
+    ReplaceWith("url()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.url"),
+)
+fun TagArray.url() = nip82Url()
 
-fun TagArray.filename() = firstNotNullOfOrNull(FilenameTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.filename instead. Removed in 3.0.0.",
+    ReplaceWith("filename()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.filename"),
+)
+fun TagArray.filename() = nip82Filename()
 
-fun TagArray.mimeType() = firstNotNullOfOrNull(MimeTypeTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.mimeType instead. Removed in 3.0.0.",
+    ReplaceWith("mimeType()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.mimeType"),
+)
+fun TagArray.mimeType() = nip82MimeType()
 
-fun TagArray.hash() = firstNotNullOfOrNull(HashSha256Tag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.hash instead. Removed in 3.0.0.",
+    ReplaceWith("hash()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.hash"),
+)
+fun TagArray.hash() = nip82Hash()
 
-fun TagArray.sizeInBytes() = firstNotNullOfOrNull(SizeTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.sizeInBytes instead. Removed in 3.0.0.",
+    ReplaceWith("sizeInBytes()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.sizeInBytes"),
+)
+fun TagArray.sizeInBytes() = nip82SizeInBytes()
 
-fun TagArray.version() = firstNotNullOfOrNull(VersionTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.version instead. Removed in 3.0.0.",
+    ReplaceWith("version()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.version"),
+)
+fun TagArray.version() = nip82Version()
 
-fun TagArray.platforms() = mapNotNull(PlatformTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.platforms instead. Removed in 3.0.0.",
+    ReplaceWith("platforms()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.platforms"),
+)
+fun TagArray.platforms() = nip82Platforms()
 
-fun TagArray.minPlatformVersion() = firstNotNullOfOrNull(MinPlatformVersionTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.minPlatformVersion instead. Removed in 3.0.0.",
+    ReplaceWith("minPlatformVersion()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.minPlatformVersion"),
+)
+fun TagArray.minPlatformVersion() = nip82MinPlatformVersion()
 
-fun TagArray.targetPlatformVersion() = firstNotNullOfOrNull(TargetPlatformVersionTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.targetPlatformVersion instead. Removed in 3.0.0.",
+    ReplaceWith("targetPlatformVersion()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.targetPlatformVersion"),
+)
+fun TagArray.targetPlatformVersion() = nip82TargetPlatformVersion()
 
-fun TagArray.supportedNips() = mapNotNull(SupportedNipTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.supportedNips instead. Removed in 3.0.0.",
+    ReplaceWith("supportedNips()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.supportedNips"),
+)
+fun TagArray.supportedNips() = nip82SupportedNips()
 
-fun TagArray.variant() = firstNotNullOfOrNull(VariantTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.variant instead. Removed in 3.0.0.",
+    ReplaceWith("variant()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.variant"),
+)
+fun TagArray.variant() = nip82Variant()
 
-fun TagArray.commit() = firstNotNullOfOrNull(CommitTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.commit instead. Removed in 3.0.0.",
+    ReplaceWith("commit()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.commit"),
+)
+fun TagArray.commit() = nip82Commit()
 
-fun TagArray.minAllowedVersion() = firstNotNullOfOrNull(MinAllowedVersionTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.minAllowedVersion instead. Removed in 3.0.0.",
+    ReplaceWith("minAllowedVersion()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.minAllowedVersion"),
+)
+fun TagArray.minAllowedVersion() = nip82MinAllowedVersion()
 
-fun TagArray.versionCode() = firstNotNullOfOrNull(VersionCodeTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.versionCode instead. Removed in 3.0.0.",
+    ReplaceWith("versionCode()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.versionCode"),
+)
+fun TagArray.versionCode() = nip82VersionCode()
 
-fun TagArray.minAllowedVersionCode() = firstNotNullOfOrNull(MinAllowedVersionCodeTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.minAllowedVersionCode instead. Removed in 3.0.0.",
+    ReplaceWith("minAllowedVersionCode()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.minAllowedVersionCode"),
+)
+fun TagArray.minAllowedVersionCode() = nip82MinAllowedVersionCode()
 
-fun TagArray.apkCertificateHashes() = mapNotNull(ApkCertificateHashTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.apkCertificateHashes instead. Removed in 3.0.0.",
+    ReplaceWith("apkCertificateHashes()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.apkCertificateHashes"),
+)
+fun TagArray.apkCertificateHashes() = nip82ApkCertificateHashes()
 
-fun TagArray.webContent() = firstNotNullOfOrNull(WebContentTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.webContent instead. Removed in 3.0.0.",
+    ReplaceWith("webContent()", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.webContent"),
+)
+fun TagArray.webContent() = nip82WebContent()

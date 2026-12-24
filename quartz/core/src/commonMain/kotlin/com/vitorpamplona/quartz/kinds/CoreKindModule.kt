@@ -18,8 +18,6 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-@file:Suppress("DEPRECATION") // still builds NIP-43's deprecated invite request, as EventFactory did
-
 package com.vitorpamplona.quartz.kinds
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
@@ -49,6 +47,12 @@ import com.vitorpamplona.quartz.nip62RequestToVanish.RequestToVanishEvent
 import com.vitorpamplona.quartz.nip65RelayList.AdvertisedRelayListEvent
 import com.vitorpamplona.quartz.nip98HttpAuth.HTTPAuthorizationEvent
 
+// NIP-43 dropped the invite request, whose class is deprecated; it still builds, as EventFactory did.
+// The suppressions stay on these lines and the constructor call, so any other deprecated call in
+// this file fails the build.
+@Suppress("DEPRECATION")
+private const val RELAY_INVITE_REQUEST_KIND = RelayInviteRequestEvent.KIND
+
 /**
  * The kinds the protocol's machinery needs (deletions, gift wraps and seals, relay lists, auth, remote signing, vanish requests, the zap kinds `NostrSigner` names, NIP-43's membership kinds `quartz-relay` serves) and kind 0, the profile every app reads. Other app kinds, follow lists among them, are `quartz-nips`'. Generated from `EventFactory`'s table when the kinds became a
  * registry; add a kind here, next to its peers, when you add its class.
@@ -75,7 +79,7 @@ class CoreKindModule : KindModule {
             RelayMembershipListEvent.KIND,
             RelayRoleEvent.KIND,
             RelayJoinRequestEvent.KIND,
-            RelayInviteRequestEvent.KIND,
+            RELAY_INVITE_REQUEST_KIND,
             RelayLeaveRequestEvent.KIND,
         )
 
@@ -165,7 +169,8 @@ class CoreKindModule : KindModule {
                 RelayJoinRequestEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
-            RelayInviteRequestEvent.KIND -> {
+            RELAY_INVITE_REQUEST_KIND -> {
+                @Suppress("DEPRECATION")
                 RelayInviteRequestEvent(id, pubKey, createdAt, tags, content, sig)
             }
 
@@ -236,7 +241,7 @@ class CoreKindModule : KindModule {
                     RelayMembershipListEvent.KIND to KindName("Relay Memberships", "43"),
                     RelayRoleEvent.KIND to KindName("Relay Role", "43"),
                     RelayJoinRequestEvent.KIND to KindName("Relay Join Request", "43"),
-                    RelayInviteRequestEvent.KIND to KindName("Relay Invite Request", "43"),
+                    RELAY_INVITE_REQUEST_KIND to KindName("Relay Invite Request", "43"),
                     RelayLeaveRequestEvent.KIND to KindName("Relay Leave Request", "43"),
                 )
         }

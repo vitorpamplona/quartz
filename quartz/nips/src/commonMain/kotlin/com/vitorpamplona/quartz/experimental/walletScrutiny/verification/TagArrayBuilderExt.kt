@@ -20,8 +20,6 @@
  */
 package com.vitorpamplona.quartz.experimental.walletScrutiny.verification
 
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.AppIdTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.VersionTag
 import com.vitorpamplona.quartz.experimental.walletScrutiny.tags.AssetFileTag
 import com.vitorpamplona.quartz.experimental.walletScrutiny.tags.AssetPlatformTag
 import com.vitorpamplona.quartz.experimental.walletScrutiny.verification.tags.BasedOnTag
@@ -32,6 +30,8 @@ import com.vitorpamplona.quartz.experimental.walletScrutiny.verification.tags.Is
 import com.vitorpamplona.quartz.experimental.walletScrutiny.verification.tags.OutputFileTag
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.AppIdTag
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.VersionTag
 
 fun TagArrayBuilder<BuildVerificationEvent>.productId(productId: String) = addUnique(AppIdTag.assemble(productId))
 

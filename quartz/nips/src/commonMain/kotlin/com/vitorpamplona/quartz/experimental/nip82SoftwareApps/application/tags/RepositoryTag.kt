@@ -20,24 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.RepositoryTag as Nip82RepositoryTag
 
-/**
- * NIP-82: `repository` tag — source code repository URL
- * (e.g. "https://github.com/example/android"). Must be git-cloneable.
- */
+/** The old name of [Nip82RepositoryTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.RepositoryTag instead. Removed in 3.0.0.",
+    ReplaceWith("RepositoryTag", "com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.RepositoryTag"),
+)
 class RepositoryTag {
     companion object {
-        const val TAG_NAME = "repository"
+        const val TAG_NAME = Nip82RepositoryTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82RepositoryTag.parse(tag)
 
-        fun assemble(repositoryUrl: String) = arrayOf(TAG_NAME, repositoryUrl)
+        fun assemble(repositoryUrl: String) = Nip82RepositoryTag.assemble(repositoryUrl)
     }
 }

@@ -18,13 +18,13 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+@file:Suppress("DEPRECATION") // the old names, forwarding to nip82SoftwareApps
+
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release
 
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.AppIdTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.VersionTag
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.nip01Core.core.hasTagWithContent
 import com.vitorpamplona.quartz.nip51Lists.releaseArtifactSet.ReleaseArtifactSetEvent
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.isNip82SoftwareRelease as nip82IsNip82SoftwareRelease
 
 /**
  * NIP-82 reuses kind 30063 which was already taken by NIP-51's
@@ -35,10 +35,11 @@ import com.vitorpamplona.quartz.nip51Lists.releaseArtifactSet.ReleaseArtifactSet
  * carry both `i` (app identifier) and `version` tags. NIP-51 release artifact
  * sets do not.
  */
-fun Event.isNip82SoftwareRelease() =
-    kind == ReleaseArtifactSetEvent.KIND &&
-        tags.hasTagWithContent(AppIdTag.TAG_NAME) &&
-        tags.hasTagWithContent(VersionTag.TAG_NAME)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.isNip82SoftwareRelease instead. Removed in 3.0.0.",
+    ReplaceWith("isNip82SoftwareRelease()", "com.vitorpamplona.quartz.nip82SoftwareApps.release.isNip82SoftwareRelease"),
+)
+fun Event.isNip82SoftwareRelease() = nip82IsNip82SoftwareRelease()
 
 /**
  * Reinterprets `this` as a [ReleaseArtifactSetEvent]. Use [isNip82SoftwareRelease]

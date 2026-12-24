@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.experimental.walletScrutiny.verification
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.AppIdTag
 import com.vitorpamplona.quartz.experimental.walletScrutiny.assetBundle.AssetBundleEvent
 import com.vitorpamplona.quartz.experimental.walletScrutiny.assetFiles
 import com.vitorpamplona.quartz.experimental.walletScrutiny.assetHashes
@@ -43,6 +42,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.AppIdTag
 import com.vitorpamplona.quartz.utils.TimeUtils
 import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlin.concurrent.Volatile

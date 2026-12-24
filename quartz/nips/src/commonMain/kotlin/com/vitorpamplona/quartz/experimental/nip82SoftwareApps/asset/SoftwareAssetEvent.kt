@@ -18,6 +18,8 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+@file:Suppress("DEPRECATION") // the old names, forwarding to nip82SoftwareApps
+
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset
 
 import androidx.compose.runtime.Immutable
@@ -28,15 +30,28 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.utils.TimeUtils
 
 /**
- * NIP-82 Software Asset (kind 3063).
+ * NIP-82 Software Asset (kind 3063), under its draft package's name.
  *
- * A regular non-replaceable event that cryptographically ties an app install
- * artifact to a SHA-256 hash. It extends the NIP-94 kind 1063 tag set with
- * software-asset-specific tags such as `version`, `f` (platform) and
- * `apk_certificate_hash`.
+ * NIP-82 left the drafts, and the class is now
+ * [com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent], which extends this one
+ * until 3.0.0 deletes it. What a caller of this name sees until then:
+ * - the registry builds kind 3063 as the new class, which is still an instance of this one, so
+ *   `is`, `as` and `when` branches on this name, and every member below, keep working, in
+ *   source and in compiled code;
+ * - an event built with this constructor is of this class only: `is` on the new name is false
+ *   for it;
+ * - [build] still returns a template of this class, whose signed event the registry builds as
+ *   the new class.
+ *
+ * The members live here until 3.0.0 so that compiled callers of this class still link; the new
+ * class inherits them.
  */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent instead. Removed in 3.0.0.",
+    ReplaceWith("SoftwareAssetEvent", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent"),
+)
 @Immutable
-class SoftwareAssetEvent(
+open class SoftwareAssetEvent(
     id: HexKey,
     pubKey: HexKey,
     createdAt: Long,

@@ -20,12 +20,12 @@
  */
 package com.vitorpamplona.quartz.experimental.walletScrutiny
 
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.AppIdTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.VersionTag
 import com.vitorpamplona.quartz.experimental.walletScrutiny.tags.AssetFileTag
 import com.vitorpamplona.quartz.experimental.walletScrutiny.tags.AssetPlatformTag
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.AppIdTag
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.VersionTag
 
 /** The product id (`i`), WalletScrutiny's app id — an Android package name for Android apps. */
 fun TagArray.productId() = fastFirstNotNullOfOrNull(AppIdTag::parse)

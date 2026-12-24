@@ -18,7 +18,7 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-@file:Suppress("DEPRECATION", "UNCHECKED_CAST")
+@file:Suppress("UNCHECKED_CAST")
 
 package com.vitorpamplona.quartz.utils
 
@@ -30,7 +30,11 @@ import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
 import com.vitorpamplona.quartz.utils.concurrent.withLock
 import kotlin.concurrent.Volatile
 
-interface EventBuilder {
+/**
+ * Builds the class of one kind from an event's fields, for [KindRegistry.install] of a single
+ * kind: `KindRegistry.install(MyEvent.KIND) { id, pubKey, createdAt, tags, content, sig -> MyEvent(…) }`.
+ */
+fun interface EventBuilder {
     fun build(
         id: HexKey,
         pubKey: HexKey,
@@ -45,9 +49,10 @@ interface EventBuilder {
  * A [MutableMap] for a registry written rarely (at startup) and read from every thread: reads see
  * an immutable snapshot with no lock, writes swap in a new snapshot under a lock. A plain HashMap
  * written while relay threads read it can be corrupted mid-resize. The key, value and entry views
- * are snapshots: mutating them does not write through.
+ * are snapshots: mutating them does not write through. Each new snapshot goes to [published],
+ * still under the lock, so whoever reads it sees the writes in order.
  */
-private class CopyOnWriteMap<K, V> : MutableMap<K, V> {
+private abstract class CopyOnWriteMap<K, V> : MutableMap<K, V> {
     @Volatile
     private var snapshot: Map<K, V> = emptyMap()
     private val lock = PlatformLock()
@@ -73,8 +78,11 @@ private class CopyOnWriteMap<K, V> : MutableMap<K, V> {
             val next = LinkedHashMap(snapshot)
             val result = change(next)
             snapshot = next
+            published(next)
             result
         }
+
+    protected abstract fun published(snapshot: Map<K, V>)
 
     override fun put(
         key: K,
@@ -96,10 +104,23 @@ class EventFactory {
     companion object {
         /**
          * Builders for kinds no installed [KindModule] knows, registered by the app. Safe to read
-         * from any thread while another registers (copy-on-write). [KindRegistry.install] does the
-         * same for a whole module of kinds.
+         * from any thread while another registers (copy-on-write).
+         *
+         * Replaced by [KindRegistry.install] with a kind and an [EventBuilder]. Until it goes, the
+         * map still works as it did: every write hands its entries to the registry, which builds
+         * them for the kinds no module owns and no [KindRegistry.install] took, and [create],
+         * [isKnownKind] and [probe] see them through the registry. Removing an entry stops it
+         * building. What changed is only where they show: the registry's [KindRegistry.kinds]
+         * and [KindRegistry.searchableKinds] now list a builder's kind too.
          */
-        val factories: MutableMap<Int, EventBuilder> = CopyOnWriteMap()
+        @Deprecated(
+            "Use KindRegistry.install(kind, builder) instead. Removed in 3.0.0.",
+            ReplaceWith("KindRegistry.install(kind, builder)", "com.vitorpamplona.quartz.kinds.KindRegistry"),
+        )
+        val factories: MutableMap<Int, EventBuilder> =
+            object : CopyOnWriteMap<Int, EventBuilder>() {
+                override fun published(snapshot: Map<Int, EventBuilder>) = KindRegistry.replaceLegacyBuilders(snapshot)
+            }
 
         fun <T : Event> create(
             id: HexKey,
@@ -109,22 +130,16 @@ class EventFactory {
             tags: Array<Array<String>>,
             content: String,
             sig: HexKey,
-        ): T =
-            (
-                KindRegistry.build(id, pubKey, createdAt, kind, tags, content, sig)
-                    // isEmpty first: nothing registered is the norm, and the lookup boxes the kind.
-                    ?: (if (factories.isEmpty()) null else factories[kind])?.build(id, pubKey, createdAt, tags, content, sig)
-                    ?: Event(id, pubKey, createdAt, kind, tags, content, sig)
-            ) as T
+        ): T = (KindRegistry.build(id, pubKey, createdAt, kind, tags, content, sig) ?: Event(id, pubKey, createdAt, kind, tags, content, sig)) as T
 
         /**
-         * True when [kind] maps to a typed event class: an installed [KindModule]'s or a
-         * registered [factories] builder. Unknown kinds are parsed as a bare [Event].
+         * True when [kind] maps to a typed event class: an installed [KindModule]'s or an app's
+         * builder ([KindRegistry.install]). Unknown kinds are parsed as a bare [Event].
          *
          * Used to decide whether a repost's inner (boosted) kind is something an app can parse
          * and render at all, once per repost in a feed: a map lookup, no probe event.
          */
-        fun isKnownKind(kind: Int): Boolean = KindRegistry.builds(kind) || kind in factories
+        fun isKnownKind(kind: Int): Boolean = KindRegistry.builds(kind)
 
         /**
          * A tagless, contentless instance of [kind], for questions asked of a kind rather than of

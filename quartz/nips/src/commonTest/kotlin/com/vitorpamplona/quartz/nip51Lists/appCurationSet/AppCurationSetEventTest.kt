@@ -20,10 +20,10 @@
  */
 package com.vitorpamplona.quartz.nip51Lists.appCurationSet
 
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.SoftwareApplicationEvent
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.shared.Platform
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.crypto.verify
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.SoftwareApplicationEvent
+import com.vitorpamplona.quartz.nip82SoftwareApps.shared.Platform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

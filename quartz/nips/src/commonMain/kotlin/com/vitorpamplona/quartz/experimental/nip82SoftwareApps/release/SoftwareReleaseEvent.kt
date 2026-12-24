@@ -51,6 +51,7 @@ fun ReleaseArtifactSetEvent.Companion.buildDTag(
 @Deprecated(
     "Use ReleaseArtifactSetEvent.buildSoftwareRelease with the app's ATag or event: NIP-82 requires the `a` pointer to the application, which an app id alone cannot build. Removed in 3.0.0.",
 )
+@Suppress("DEPRECATION") // its assets are the draft package's class, like the overload it calls
 fun ReleaseArtifactSetEvent.Companion.build(
     appId: String,
     version: String,
@@ -59,6 +60,4 @@ fun ReleaseArtifactSetEvent.Companion.build(
     releaseNotes: String = "",
     createdAt: Long = TimeUtils.now(),
     initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
-) =
-    @Suppress("DEPRECATION")
-    buildSoftwareRelease(appId, version, channel, assets, releaseNotes, createdAt, initializer)
+) = buildSoftwareRelease(appId, version, channel, assets, releaseNotes, createdAt, initializer)

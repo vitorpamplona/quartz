@@ -20,32 +20,32 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.ChannelTag as Nip82ChannelTag
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.ReleaseChannel as Nip82ReleaseChannel
 
-/**
- * NIP-82 Appendix B release channel identifiers.
- * Custom channel identifiers MAY also be used.
- */
+/** The old name of [Nip82ReleaseChannel]. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.ReleaseChannel instead. Removed in 3.0.0.",
+    ReplaceWith("ReleaseChannel", "com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.ReleaseChannel"),
+)
 object ReleaseChannel {
-    const val MAIN = "main"
-    const val BETA = "beta"
-    const val NIGHTLY = "nightly"
-    const val DEV = "dev"
+    const val MAIN = Nip82ReleaseChannel.MAIN
+    const val BETA = Nip82ReleaseChannel.BETA
+    const val NIGHTLY = Nip82ReleaseChannel.NIGHTLY
+    const val DEV = Nip82ReleaseChannel.DEV
 }
 
-/** NIP-82: `c` tag — release channel identifier. */
+/** The old name of [Nip82ChannelTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.ChannelTag instead. Removed in 3.0.0.",
+    ReplaceWith("ChannelTag", "com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.ChannelTag"),
+)
 class ChannelTag {
     companion object {
-        const val TAG_NAME = "c"
+        const val TAG_NAME = Nip82ChannelTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82ChannelTag.parse(tag)
 
-        fun assemble(channel: String) = arrayOf(TAG_NAME, channel)
+        fun assemble(channel: String) = Nip82ChannelTag.assemble(channel)
     }
 }

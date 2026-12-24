@@ -8,7 +8,8 @@ Android dumps must still exist, in exactly one module, with every member it had;
 line of the old klib dumps must appear in some module's klib dump. A class may gain members and supertypes
 (a minor release); a missing class or member is a break for compiled dependents. An abstract member
 may get a body (`abstract` becomes `open`): JLS 13.4.16, compiled subclasses that override it
-still link.
+still link. A final klib member may turn open (a draft class a graduated one extends): its callers
+link the same way.
 
 Usage: tools/modules/abi-union-check.py [<git-ref>]   (default: origin/main, the last release's tree)
 """
@@ -94,11 +95,12 @@ def check_klib():
     for path in glob.glob(os.path.join(REPO, 'quartz', '*', 'api', '*.klib.api')):
         after |= decls(open(path).read())
     # A class header line changes when the class gains a supertype; judge those by the JVM dumps.
-    # abstract -> open (an abstract member that got a body) is binary compatible.
+    # abstract -> open (an abstract member that got a body) is binary compatible, and so is
+    # final -> open (a member of a draft class a graduated one extends).
     missing = sorted(
         l for l in before - after
         if not re.match(r'^(?:\w+ )*(?:class|interface|object) ', l)
-        and re.sub(r'^abstract ', 'open ', l) not in after
+        and re.sub(r'^(?:abstract|final) ', 'open ', l) not in after
     )
     for l in missing[:50]:
         print(f'klib: lost {l}')

@@ -20,20 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.UrlTag as Nip82UrlTag
 
+/** The old name of [Nip82UrlTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.UrlTag instead. Removed in 3.0.0.",
+    ReplaceWith("UrlTag", "com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.UrlTag"),
+)
 class UrlTag {
     companion object {
-        const val TAG_NAME = "url"
+        const val TAG_NAME = Nip82UrlTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82UrlTag.parse(tag)
 
-        fun assemble(url: String) = arrayOf(TAG_NAME, url)
+        fun assemble(url: String) = Nip82UrlTag.assemble(url)
     }
 }

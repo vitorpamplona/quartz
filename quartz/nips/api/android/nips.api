@@ -5980,7 +5980,7 @@ public final class com/vitorpamplona/quartz/experimental/nests/admin/AdminComman
 	public static synthetic fun kick$default (Lcom/vitorpamplona/quartz/experimental/nests/admin/AdminCommandEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
-public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/application/SoftwareApplicationEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+public class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/application/SoftwareApplicationEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/application/SoftwareApplicationEvent$Companion;
 	public static final field KIND I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
@@ -6112,7 +6112,7 @@ public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/appli
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
-public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset/SoftwareAssetEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
+public class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset/SoftwareAssetEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset/SoftwareAssetEvent$Companion;
 	public static final field KIND I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
@@ -8818,6 +8818,7 @@ public final class com/vitorpamplona/quartz/experimental/walletScrutiny/assetBun
 	public final fun platform ()Ljava/lang/String;
 	public final fun productId ()Ljava/lang/String;
 	public final fun registers (Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset/SoftwareAssetEvent;)Z
+	public final fun registers (Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/SoftwareAssetEvent;)Z
 	public final fun version ()Ljava/lang/String;
 }
 
@@ -9076,6 +9077,7 @@ public final class com/vitorpamplona/quartz/experimental/zapstore/identityProof/
 	public final fun certificateHash ()Ljava/lang/String;
 	public final fun certificateHashMatches ([B)Z
 	public final fun claimsSignerOf (Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset/SoftwareAssetEvent;)Z
+	public final fun claimsSignerOf (Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/SoftwareAssetEvent;)Z
 	public final fun expiry ()Ljava/lang/Long;
 	public final fun isExpired (J)Z
 	public static synthetic fun isExpired$default (Lcom/vitorpamplona/quartz/experimental/zapstore/identityProof/IdentityProofEvent;JILjava/lang/Object;)Z
@@ -20081,6 +20083,10 @@ public final class com/vitorpamplona/quartz/nip51Lists/releaseArtifactSet/Releas
 	public static synthetic fun add$default (Lcom/vitorpamplona/quartz/nip51Lists/releaseArtifactSet/ReleaseArtifactSetEvent$Companion;Lcom/vitorpamplona/quartz/nip51Lists/releaseArtifactSet/ReleaseArtifactSetEvent;Lcom/vitorpamplona/quartz/nip51Lists/bookmarkList/tags/BookmarkIdTag;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun build (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip51Lists/releaseArtifactSet/ReleaseArtifactSetEvent$Companion;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildNip82SoftwareRelease (Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildNip82SoftwareRelease (Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildNip82SoftwareRelease$default (Lcom/vitorpamplona/quartz/nip51Lists/releaseArtifactSet/ReleaseArtifactSetEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildNip82SoftwareRelease$default (Lcom/vitorpamplona/quartz/nip51Lists/releaseArtifactSet/ReleaseArtifactSetEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun buildSoftwareRelease (Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun buildSoftwareRelease (Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun buildSoftwareRelease (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
@@ -28152,6 +28158,436 @@ public final class com/vitorpamplona/quartz/nip7DThreads/ThreadEvent : com/vitor
 public final class com/vitorpamplona/quartz/nip7DThreads/ThreadEvent$Companion {
 	public final fun build (Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip7DThreads/ThreadEvent$Companion;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/SoftwareApplicationEvent : com/vitorpamplona/quartz/experimental/nip82SoftwareApps/application/SoftwareApplicationEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/application/SoftwareApplicationEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/SoftwareApplicationEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip82SoftwareApps/application/SoftwareApplicationEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/TagArrayBuilderExtKt {
+	public static final fun appLink (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun icon (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun image (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun images (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun license (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun name (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun platform (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun platforms (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun repository (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun summary (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun url (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/TagArrayExtKt {
+	public static final fun icon ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun images ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun license ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun name ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun platforms ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun repository ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun summary ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun url ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/IconTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/application/tags/IconTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/IconTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/ImageTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/application/tags/ImageTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/ImageTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/LicenseTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/application/tags/LicenseTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/LicenseTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/NameTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/application/tags/NameTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/NameTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/RepositoryTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/application/tags/RepositoryTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/RepositoryTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/SummaryTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/application/tags/SummaryTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/SummaryTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/UrlTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/application/tags/UrlTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/application/tags/UrlTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/SoftwareAssetEvent : com/vitorpamplona/quartz/experimental/nip82SoftwareApps/asset/SoftwareAssetEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/SoftwareAssetEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/SoftwareAssetEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/SoftwareAssetEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/TagArrayBuilderExtKt {
+	public static final fun apkCertificateHash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun apkCertificateHashes (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun appId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun commit (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun filename (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun hash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun mimeType (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun minAllowedVersion (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun minAllowedVersionCode (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun minPlatformVersion (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun platform (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun platforms (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun sizeInBytes (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun supportedNip (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun supportedNips (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun targetPlatformVersion (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun url (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun variant (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun version (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun versionCode (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun webContent (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/TagArrayExtKt {
+	public static final fun apkCertificateHashes ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun appId ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun commit ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun filename ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun hash ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun mimeType ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun minAllowedVersion ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun minAllowedVersionCode ([[Ljava/lang/String;)Ljava/lang/Long;
+	public static final fun minPlatformVersion ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun platforms ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun sizeInBytes ([[Ljava/lang/String;)Ljava/lang/Integer;
+	public static final fun supportedNips ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun targetPlatformVersion ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun url ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun variant ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun version ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun versionCode ([[Ljava/lang/String;)Ljava/lang/Long;
+	public static final fun webContent ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/ApkCertificateHashTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/ApkCertificateHashTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/ApkCertificateHashTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/CommitTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/CommitTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/CommitTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/FilenameTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/FilenameTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/FilenameTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/MinAllowedVersionCodeTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/MinAllowedVersionCodeTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/MinAllowedVersionCodeTag$Companion {
+	public final fun assemble (J)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/MinAllowedVersionTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/MinAllowedVersionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/MinAllowedVersionTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/MinPlatformVersionTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/MinPlatformVersionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/MinPlatformVersionTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/SupportedNipTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/SupportedNipTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/SupportedNipTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/TargetPlatformVersionTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/TargetPlatformVersionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/TargetPlatformVersionTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/VariantTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/VariantTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/VariantTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/VersionCodeTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/VersionCodeTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/VersionCodeTag$Companion {
+	public final fun assemble (J)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/WebContentTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/WebContentTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/asset/tags/WebContentTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/Nip82ReleaseDetectorKt {
+	public static final fun isNip82SoftwareRelease (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/TagArrayBuilderExtKt {
+	public static final fun app (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun appId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun asset (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun assets (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun channel (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun platform (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun platforms (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun version (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/TagArrayExtKt {
+	public static final fun app ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;
+	public static final fun appId ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun assets ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun channel ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun commit ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun platforms ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun version ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AppIdTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AppIdTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AppIdTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AssetTag : com/vitorpamplona/quartz/nip01Core/tags/events/GenericETag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AssetTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AssetTag;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AssetTag;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AssetTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAuthor ()Ljava/lang/String;
+	public fun getEventId ()Ljava/lang/String;
+	public fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+	public fun hashCode ()I
+	public fun setAuthor (Ljava/lang/String;)V
+	public fun setRelay (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
+	public fun toString ()Ljava/lang/String;
+	public fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AssetTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;)[Ljava/lang/String;
+	public final fun assemble (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/String;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun isTagged ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip82SoftwareApps/release/tags/AssetTag;
+	public final fun parseAsHint ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/hints/types/EventIdHint;
+	public final fun parseId ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/tags/ChannelTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/release/tags/ChannelTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/tags/ChannelTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/tags/ReleaseChannel {
+	public static final field BETA Ljava/lang/String;
+	public static final field DEV Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip82SoftwareApps/release/tags/ReleaseChannel;
+	public static final field MAIN Ljava/lang/String;
+	public static final field NIGHTLY Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/tags/VersionTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/release/tags/VersionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/release/tags/VersionTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/shared/Nip82VersionComparator : java/util/Comparator {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip82SoftwareApps/shared/Nip82VersionComparator;
+	public synthetic fun compare (Ljava/lang/Object;Ljava/lang/Object;)I
+	public fun compare (Ljava/lang/String;Ljava/lang/String;)I
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/shared/Platform {
+	public static final field ANDROID_ARM64_V8A Ljava/lang/String;
+	public static final field ANDROID_ARMEABI_V7A Ljava/lang/String;
+	public static final field ANDROID_X86 Ljava/lang/String;
+	public static final field ANDROID_X86_64 Ljava/lang/String;
+	public static final field DARWIN_ARM64 Ljava/lang/String;
+	public static final field DARWIN_X86_64 Ljava/lang/String;
+	public static final field FREEBSD_AARCH64 Ljava/lang/String;
+	public static final field FREEBSD_X86_64 Ljava/lang/String;
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip82SoftwareApps/shared/Platform;
+	public static final field IOS_ARM64 Ljava/lang/String;
+	public static final field LINUX_AARCH64 Ljava/lang/String;
+	public static final field LINUX_ARMV7L Ljava/lang/String;
+	public static final field LINUX_RISCV64 Ljava/lang/String;
+	public static final field LINUX_X86_64 Ljava/lang/String;
+	public static final field WASI_WASM32 Ljava/lang/String;
+	public static final field WASI_WASM64 Ljava/lang/String;
+	public static final field WASM32 Ljava/lang/String;
+	public static final field WASM64 Ljava/lang/String;
+	public static final field WINDOWS_AARCH64 Ljava/lang/String;
+	public static final field WINDOWS_X86_64 Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/shared/PlatformTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip82SoftwareApps/shared/PlatformTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip82SoftwareApps/shared/PlatformTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip84Highlights/HighlightEvent : com/vitorpamplona/quartz/nip10Notes/BaseThreadedEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip22Comments/RootScope, com/vitorpamplona/quartz/nip50Search/SearchableEvent {

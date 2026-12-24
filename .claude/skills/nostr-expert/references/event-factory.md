@@ -4,8 +4,7 @@
 (`quartz/core/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/EventFactory.kt`) turns a
 parsed event into its typed `Event` subclass. Callers normally reach it through
 `Event.fromJson(...)` or the relay message parser. It holds no kind table of its own: it asks
-`KindRegistry` (`quartz/core/.../kinds/KindRegistry.kt`), and falls back to the runtime
-`EventFactory.factories` map and then to a plain `Event`.
+`KindRegistry` (`quartz/core/.../kinds/KindRegistry.kt`), and falls back to a plain `Event`.
 
 The registry is built from one `KindModule` per Quartz module that has kinds
 (`kinds/<Name>KindModule.kt`: `CoreKindModule`, `NipsKindModule`, `MarmotKindModule`,
@@ -21,7 +20,12 @@ the module: an app that parses its kinds without using its classes calls
 `KindRegistry.install(BuzzKindModule())` (a second install is a no-op), and the umbrella's
 `quartz/src/jsTest/kotlin/com/vitorpamplona/quartz/kinds/LoadEveryKindModule.js.kt` loads every
 module for its sweeps. A kind whose module isn't installed parses as a plain `Event`. An app adds
-its own module with `KindRegistry.install`.
+its own module with `KindRegistry.install(module)`, or one kind with
+`KindRegistry.install(kind, builder)` (an `EventBuilder`, a `fun interface`): a module's kind
+keeps its class over an app's builder, and the first builder for a kind keeps it. The
+deprecated `EventFactory.factories` map (removed in 3.0.0) still works: each write hands its
+entries to the registry, below the single-kind installs. Both stand in the registry's page table
+as a module would, so dispatch has no extra branch for them.
 
 What a `KindModule` answers:
 
