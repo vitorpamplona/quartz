@@ -238,10 +238,25 @@ interface INostrClient : AutoCloseable {
      * The most filters the pool sends [url] in one REQ, or null when it has learnt no cap there: the
      * cap the relay stated in a refusal, or, when a refusal only says there were too many, one
      * guessed from the size of the refused REQ and never under the largest REQ the relay has
-     * served. A guess can be lower than the relay's real cap. Past it the pool merges a REQ's
-     * filters, and drops the rest when merging is not enough. Defaults to null.
+     * served, or the one it stated up front ([applyRelayLimits], a LIMITS message). A guess can be
+     * lower than the relay's real cap. Past it the pool merges a REQ's filters, and sends what
+     * merging cannot fit as further REQs of the same subscription. Defaults to null.
      */
     fun maxFilters(url: NormalizedRelayUrl): Int? = null
+
+    /**
+     * The limits [url] states in its NIP-11 document (`limitation.max_filters`,
+     * `limitation.max_subscriptions`), for a client that fetched it: the pool splits a subscription's
+     * REQs under the filter cap before the relay refuses one, and bounds how many REQs one
+     * subscription takes there by the subscriptions it allows. A cap only goes down, like one a
+     * refusal taught; null leaves what is known. A LIMITS message the relay sends is applied
+     * without this. Defaults to doing nothing.
+     */
+    fun applyRelayLimits(
+        url: NormalizedRelayUrl,
+        maxFilters: Int?,
+        maxSubscriptions: Int?,
+    ) {}
 
     fun getReqFiltersOrNull(subId: String): Map<NormalizedRelayUrl, List<Filter>>?
 

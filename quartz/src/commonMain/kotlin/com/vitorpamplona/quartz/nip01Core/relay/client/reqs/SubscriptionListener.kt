@@ -56,7 +56,10 @@ interface SubscriptionListener {
      * [forFilters] here, in [onEvent] and in [onClosed] are the filters of the REQ the message
      * answers, as that relay was sent them: kinds it refused stripped
      * ([com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient.disallowedKinds]), merged or
-     * dropped to fit its cap on filters per REQ ([com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient.maxFilters]).
+     * split to fit its cap on filters per REQ ([com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient.maxFilters]).
+     * A subscription split over several REQs on one relay gets one [onEose] there, once every REQ has
+     * sent its EOSE, with every REQ's filters together; its [onEvent] and [onClosed] carry the
+     * filters of the REQ they answer.
      * Every callback about one REQ on one relay passes the same list instance, until another REQ
      * goes out there: a listener can keep what it derives from them (their shapes, say) keyed by
      * identity rather than work it out again for every event.

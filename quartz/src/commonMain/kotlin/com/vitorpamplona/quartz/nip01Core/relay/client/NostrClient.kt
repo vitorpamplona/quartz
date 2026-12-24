@@ -745,6 +745,14 @@ class NostrClient(
 
     override fun maxFilters(url: NormalizedRelayUrl): Int? = activeRequests.relayRefusals.maxFilters(url)
 
+    override fun applyRelayLimits(
+        url: NormalizedRelayUrl,
+        maxFilters: Int?,
+        maxSubscriptions: Int?,
+    ) = activeRequests.onRelayLimits(url, maxFilters, maxSubscriptions) { cmd ->
+        if (cmd is CloseCmd) relayPool.sendIfConnected(url, cmd) else relayPool.sendOrConnectAndSync(url, cmd)
+    }
+
     override fun registrySizes() =
         RegistrySizes(
             liveRequests = activeRequests.activeSubscriptionCount(),

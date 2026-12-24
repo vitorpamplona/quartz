@@ -21367,6 +21367,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/EmptyNostrCli
 	public fun activeRequests (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Ljava/util/Map;
 	public fun addAuthResponder (Lcom/vitorpamplona/quartz/nip01Core/relay/client/auth/IAuthStatus;)V
 	public fun addConnectionListener (Lcom/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener;)V
+	public fun applyRelayLimits (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/Integer;Ljava/lang/Integer;)V
 	public fun authResponders ()Ljava/util/Set;
 	public fun availableRelaysFlow ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun availableRelaysFlow ()Lkotlinx/coroutines/flow/StateFlow;
@@ -21407,6 +21408,7 @@ public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/client/
 	public abstract fun activeRequests (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Ljava/util/Map;
 	public fun addAuthResponder (Lcom/vitorpamplona/quartz/nip01Core/relay/client/auth/IAuthStatus;)V
 	public abstract fun addConnectionListener (Lcom/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener;)V
+	public fun applyRelayLimits (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/Integer;Ljava/lang/Integer;)V
 	public fun authResponders ()Ljava/util/Set;
 	public abstract fun availableRelaysFlow ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun connect ()V
@@ -21442,6 +21444,7 @@ public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/client/
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/client/INostrClient$DefaultImpls {
 	public static fun addAuthResponder (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/relay/client/auth/IAuthStatus;)V
+	public static fun applyRelayLimits (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/Integer;Ljava/lang/Integer;)V
 	public static fun authResponders (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;)Ljava/util/Set;
 	public static synthetic fun count$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
 	public static fun disallowedKinds (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Ljava/util/Set;
@@ -21470,6 +21473,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/NostrClient :
 	public fun activeRequests (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Ljava/util/Map;
 	public fun addAuthResponder (Lcom/vitorpamplona/quartz/nip01Core/relay/client/auth/IAuthStatus;)V
 	public fun addConnectionListener (Lcom/vitorpamplona/quartz/nip01Core/relay/client/listeners/RelayConnectionListener;)V
+	public fun applyRelayLimits (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/Integer;Ljava/lang/Integer;)V
 	public fun authResponders ()Ljava/util/Set;
 	public fun availableRelaysFlow ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun close ()V
@@ -22566,6 +22570,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/PoolEven
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/PoolRequests {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/client/pool/PoolRequests$Companion;
 	public fun <init> ()V
 	public fun <init> (ILcom/vitorpamplona/quartz/nip01Core/relay/client/pool/RelayReqRefusals;)V
 	public synthetic fun <init> (ILcom/vitorpamplona/quartz/nip01Core/relay/client/pool/RelayReqRefusals;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -22581,6 +22586,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/PoolRequ
 	public final fun onDisconnected (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
 	public final fun onHeld (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)V
 	public final fun onIncomingMessage (Lcom/vitorpamplona/quartz/nip01Core/relay/client/single/IRelayClient;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun onRelayLimits (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/Integer;Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;)V
 	public final fun onSent (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/Command;)V
 	public final fun refreshHeld (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;
 	public final fun remove (Ljava/lang/String;)Ljava/util/Set;
@@ -22588,6 +22594,10 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/PoolRequ
 	public final fun sendToRelayIfChanged (Ljava/lang/String;Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
 	public final fun syncAfterAuth (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function1;)V
 	public final fun syncState (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/PoolRequests$Companion {
+	public final fun siblingId (Ljava/lang/String;I)Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/RelayBasedFilter {
@@ -22643,6 +22653,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/RelayPoo
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/RelayReqRefusals {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/client/pool/RelayReqRefusals$Companion;
+	public static final field MAX_REQS_PER_SUBSCRIPTION I
 	public fun <init> ()V
 	public fun <init> (I)V
 	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -22650,9 +22661,12 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/pool/RelayReq
 	public final fun disallowedKinds (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Ljava/util/Set;
 	public final fun getBlockedFlow ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun maxFilters (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Ljava/lang/Integer;
+	public final fun maxReqsPerSubscription (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)I
 	public final fun narrow (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/util/List;)Ljava/util/List;
+	public final fun narrowIntoReqs (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/util/List;)Ljava/util/List;
 	public final fun onNotice (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/String;)Ljava/lang/Integer;
 	public final fun onRefused (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/String;)Z
+	public final fun onRelayLimits (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/Integer;Ljava/lang/Integer;)Z
 	public final fun shouldSuppress (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/util/List;)Z
 }
 

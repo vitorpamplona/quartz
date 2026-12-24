@@ -322,11 +322,16 @@ A relay that refuses a REQ over one kind it doesn't serve (`kind not allowed: 30
 REQ after that without the kind. One that refuses a REQ for having too many filters gets a cap on
 filters per REQ: the cap it states (`too many filters (max 20)`), or, when it only says there were
 too many (strfry's `bad req: arr too big`), one guessed from the size of the refused REQ, never
-under the largest REQ the relay has served, so it can be lower than the relay's real cap. Past the
-cap the pool merges a REQ's filters, and drops the rest when merging is not enough. What the pool
-learned is readable with
+under the largest REQ the relay has served, so it can be lower than the relay's real cap. A cap the
+relay states up front counts too: its LIMITS message, or its NIP-11 `max_filters`, which the client
+does not fetch itself, so pass it in with `client.applyRelayLimits(relay, maxFilters,
+maxSubscriptions)`. Past the cap the pool merges a REQ's filters, and sends what merging cannot fit
+as sibling REQs of the same subscription (ids `<subId>~1`, `~2`, …, at most four REQs, or a quarter
+of the relay's `max_subscriptions`). Their events and CLOSEDs reach the subscription's listener, one
+`onEose` comes once every part has sent its EOSE, covering every part's filters, and unsubscribing
+closes them all. What the pool learned is readable with
 `client.disallowedKinds(relay)` and `client.maxFilters(relay)`. The `forFilters` a listener's
-`onEose`, `onEvent` and `onClosed` receive are the REQ as that relay was sent it, so a caller that
+`onEvent` and `onClosed` receive are the REQ as that relay was sent it, so a caller that
 records which filters an EOSE covered (to ask only for what is newer next time) should leave
 `disallowedKinds` out when it compares: they were never asked there. Every callback about one REQ
 on one relay passes the same list, until another REQ goes out, so what a listener derives from it
