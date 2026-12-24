@@ -45298,6 +45298,7 @@ final class com.vitorpamplona.quartz.nip86RelayManagement.server/BanStore { // c
 }
 
 final class com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler { // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server, kotlin/Function0<kotlin.collections/Collection<kotlin/String>>, com.vitorpamplona.quartz.nip98HttpAuth/Nip98AuthVerifier = ..., kotlin/Int = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.<init>|<init>(com.vitorpamplona.quartz.nip86RelayManagement.server.Nip86Server;kotlin.Function0<kotlin.collections.Collection<kotlin.String>>;com.vitorpamplona.quartz.nip98HttpAuth.Nip98AuthVerifier;kotlin.Int){}[0]
     constructor <init>(com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86Server, kotlin/String, com.vitorpamplona.quartz.nip98HttpAuth/Nip98AuthVerifier = ..., kotlin/Int = ...) // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.<init>|<init>(com.vitorpamplona.quartz.nip86RelayManagement.server.Nip86Server;kotlin.String;com.vitorpamplona.quartz.nip98HttpAuth.Nip98AuthVerifier;kotlin.Int){}[0]
 
     final val maxBodyBytes // com.vitorpamplona.quartz.nip86RelayManagement.server/Nip86HttpHandler.maxBodyBytes|{}maxBodyBytes[0]
@@ -48779,6 +48780,7 @@ final class com.vitorpamplona.quartz.nipB1Bolt12Zaps.zap/Bolt12ZapEvent : com.vi
 }
 
 final class com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier { // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier|null[0]
+    constructor <init>(kotlin/Function0<kotlin.collections/Collection<kotlin/String>>, kotlin/Function0<kotlin/Long> = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.<init>|<init>(kotlin.Function0<kotlin.collections.Collection<kotlin.String>>;kotlin.Function0<kotlin.Long>;kotlin.Long){}[0]
     constructor <init>(kotlin/String?, kotlin/Function0<kotlin/Long> = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.<init>|<init>(kotlin.String?;kotlin.Function0<kotlin.Long>;kotlin.Long){}[0]
 
     final fun verify(kotlin/String?, kotlin/String, kotlin/String?): com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.Result // com.vitorpamplona.quartz.nipB7Blossom.server/BlossomAuthVerifier.verify|verify(kotlin.String?;kotlin.String;kotlin.String?){}[0]

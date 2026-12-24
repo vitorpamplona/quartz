@@ -35,7 +35,7 @@ import kotlin.io.encoding.Base64
  *  2. `created_at` in the past (up to [toleranceSeconds] of clock skew),
  *  3. an `expiration` tag in the future,
  *  4. a `t` tag naming the endpoint's verb,
- *  5. when the token carries `server` tags, one of them is [serverDomain],
+ *  5. when the token carries `server` tags, one of them is one of [serverDomains],
  *  6. when the endpoint names a blob, an `x` tag with its hash,
  *
  * and the signature last, since it is the only costly check. Tokens are reusable until they
@@ -48,11 +48,22 @@ import kotlin.io.encoding.Base64
  * thing (a 403 if not) is the server's policy, not this class's.
  */
 class BlossomAuthVerifier(
-    /** This server's lowercase bare domain, matched against `server` tags; null skips the check. */
-    private val serverDomain: String?,
+    /**
+     * Every bare domain this server answers at (its IP address and a domain pointed at it, say),
+     * asked on each call so one added later counts from the next request: a client signs the
+     * address it uploads to. Matched against `server` tags; empty skips the check.
+     */
+    private val serverDomains: () -> Collection<String>,
     private val now: () -> Long = { TimeUtils.now() },
     private val toleranceSeconds: Long = 60,
 ) {
+    /** A server that answers at one domain; null skips the check. */
+    constructor(
+        serverDomain: String?,
+        now: () -> Long = { TimeUtils.now() },
+        toleranceSeconds: Long = 60,
+    ) : this(fixed(listOfNotNull(serverDomain)), now, toleranceSeconds)
+
     /**
      * Checks [authorizationHeader] for an endpoint of [verb] (`get`, `upload`, `list`, `delete`,
      * `media`). [hash] is the blob the request is about, or null for an endpoint that names none
@@ -84,9 +95,10 @@ class BlossomAuthVerifier(
         val expiration = auth.expiration() ?: return Result.Malformed("authorization has no expiration")
         if (expiration <= nowSec) return Result.Malformed("authorization expired")
         if (auth.type() != verb) return Result.Malformed("authorization is for '${auth.type()}', not '$verb'")
-        if (serverDomain != null) {
+        val domains = serverDomains()
+        if (domains.isNotEmpty()) {
             val servers = auth.servers()
-            if (servers.isNotEmpty() && servers.none { it.equals(serverDomain, ignoreCase = true) }) {
+            if (servers.isNotEmpty() && servers.none { server -> domains.any { it.equals(server, ignoreCase = true) } }) {
                 return Result.Malformed("authorization is for another server")
             }
         }
@@ -129,3 +141,5 @@ class BlossomAuthVerifier(
         private val LENIENT = Base64.Default.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
     }
 }
+
+private fun fixed(domains: Collection<String>): () -> Collection<String> = { domains }

@@ -42,8 +42,8 @@ import com.vitorpamplona.quartz.nip98HttpAuth.Nip98AuthVerifier
  *     body for signature binding, so an unbounded read is a pre-auth
  *     OOM vector. This check is defense-in-depth.
  *  2. **Verify.** Run [Nip98AuthVerifier.verify] with method = `POST`
- *     and the handler's configured [publicUrl]. The NIP-98 token's
- *     signed `u` tag MUST match [publicUrl] — that's how the relay
+ *     and the handler's configured [publicUrls]. The NIP-98 token's
+ *     signed `u` tag MUST match one of [publicUrls] — that's how the relay
  *     proves the admin token was minted for *this* relay and not
  *     replayed from another one. Missing header → [Response.MissingAuth]
  *     (→ 401 + `WWW-Authenticate: Nostr`). Malformed →
@@ -67,7 +67,7 @@ import com.vitorpamplona.quartz.nip98HttpAuth.Nip98AuthVerifier
  * its framework's status-code / header API — for Ktor, see
  * `geode/server/Nip86HttpRoute`.
  *
- * @param publicUrl Canonical URL admin tokens must sign for —
+ * @param publicUrls Canonical URLs admin tokens must sign for —
  *   typically `https://relay.example.com/`. Required (non-blank)
  *   precisely because the alternative ("trust the `Host` header")
  *   lets an attacker bind their signed admin token to any URL.
@@ -78,18 +78,40 @@ import com.vitorpamplona.quartz.nip98HttpAuth.Nip98AuthVerifier
  */
 class Nip86HttpHandler(
     private val server: Nip86Server,
-    private val publicUrl: String,
+    /**
+     * Every URL this relay's admin endpoint answers at (its IP address and a domain pointed at
+     * it, say), asked on each request so one added later counts from the next: an admin signs the
+     * URL they called. Not empty.
+     */
+    private val publicUrls: () -> Collection<String>,
     private val verifier: Nip98AuthVerifier = Nip98AuthVerifier(),
     val maxBodyBytes: Int = DEFAULT_MAX_BODY_BYTES,
 ) {
-    init {
+    /** A relay whose admin endpoint answers at one URL. */
+    constructor(
+        server: Nip86Server,
+        publicUrl: String,
+        verifier: Nip98AuthVerifier = Nip98AuthVerifier(),
+        maxBodyBytes: Int = DEFAULT_MAX_BODY_BYTES,
+    ) : this(server, fixed(listOf(publicUrl)), verifier, maxBodyBytes) {
         require(publicUrl.isNotBlank()) { "publicUrl must not be blank" }
+    }
+
+    /**
+     * The one of [publicUrls] the token in [authHeader] was signed for, found without spending it
+     * (a token signed for none of them fails its check against the first, with that reason).
+     */
+    private fun urlFor(authHeader: String?): String {
+        val urls = publicUrls()
+        require(urls.isNotEmpty()) { "publicUrls must not be empty" }
+        if (urls.size == 1) return urls.first()
+        return urls.firstOrNull { verifier.preverify(authHeader, method = "POST", url = it) is Nip98AuthVerifier.Result.Verified } ?: urls.first()
     }
 
     /**
      * The refusal [handle] would answer for [authHeader] alone, decided before the adapter reads
      * the request body; null means the token is an admin's and the body may be read. Runs
-     * [Nip98AuthVerifier.preverify] (scheme, kind, freshness, `method`, `u` = [publicUrl],
+     * [Nip98AuthVerifier.preverify] (scheme, kind, freshness, `method`, `u` in [publicUrls],
      * signature) and the allow-list check, and records nothing: [handle] still verifies the token
      * against the body's hash and spends it.
      *
@@ -104,7 +126,7 @@ class Nip86HttpHandler(
      * ```
      */
     fun preauthorize(authHeader: String?): Response? =
-        when (val v = verifier.preverify(authHeader, method = "POST", url = publicUrl)) {
+        when (val v = verifier.preverify(authHeader, method = "POST", url = urlFor(authHeader))) {
             is Nip98AuthVerifier.Result.Verified -> if (server.isAuthorized(v.pubkey)) null else Response.NotAdmin
             Nip98AuthVerifier.Result.Missing -> Response.MissingAuth
             is Nip98AuthVerifier.Result.Malformed -> Response.BadAuth(v.reason)
@@ -119,7 +141,7 @@ class Nip86HttpHandler(
         // Admins' token ids are remembered apart from everyone else's, so no stranger can flood
         // the replay set until a used admin token is forgotten and replayable.
         val pubkey =
-            when (val v = verifier.verify(authHeader, method = "POST", url = publicUrl, body = body, acceptsAuthor = server::isAuthorized)) {
+            when (val v = verifier.verify(authHeader, method = "POST", url = urlFor(authHeader), body = body, acceptsAuthor = server::isAuthorized)) {
                 is Nip98AuthVerifier.Result.Verified -> v.pubkey
                 Nip98AuthVerifier.Result.Missing -> return Response.MissingAuth
                 is Nip98AuthVerifier.Result.Malformed -> return Response.BadAuth(v.reason)
@@ -195,3 +217,5 @@ class Nip86HttpHandler(
         const val WWW_AUTHENTICATE: String = "Nostr"
     }
 }
+
+private fun fixed(urls: Collection<String>): () -> Collection<String> = { urls }

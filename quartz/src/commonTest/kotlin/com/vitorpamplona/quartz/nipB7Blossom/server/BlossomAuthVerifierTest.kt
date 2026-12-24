@@ -77,6 +77,18 @@ class BlossomAuthVerifierTest {
         }
 
     @Test
+    fun anyOfTheServersDomainsPassesAndOneAddedLaterCounts() =
+        runTest {
+            val domains = mutableListOf("203.0.113.7")
+            val many = BlossomAuthVerifier({ domains.toList() }, now = { now })
+            val toDomain = upload(listOf("https://files.owner.example")).toAuthorizationHeader()
+            assertTrue(reason(many.verify(toDomain, "upload", hash)).contains("another server"))
+            domains += "files.owner.example"
+            assertIs<BlossomAuthVerifier.Result.Verified>(many.verify(toDomain, "upload", hash))
+            assertIs<BlossomAuthVerifier.Result.Verified>(many.verify(upload(listOf("https://203.0.113.7")).toAuthorizationHeader(), "upload", hash))
+        }
+
+    @Test
     fun refusesAForgedSignature() =
         runTest {
             val token = upload()

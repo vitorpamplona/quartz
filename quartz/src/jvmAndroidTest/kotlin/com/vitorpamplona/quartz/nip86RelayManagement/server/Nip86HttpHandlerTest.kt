@@ -44,24 +44,23 @@ class Nip86HttpHandlerTest {
     private val intruderSigner = NostrSignerSync(KeyPair())
     private val publicUrl = "https://relay.example.com/"
 
-    private fun handler(): Nip86HttpHandler {
-        val server =
-            Nip86Server(
-                banStore = BanStore(),
-                infoHolder =
-                    object : Nip86Server.InfoHolder {
-                        private var doc = Nip11RelayInformation(name = "fixture")
+    private fun handler(): Nip86HttpHandler = Nip86HttpHandler(server(), publicUrl, verifier)
 
-                        override fun get() = doc
+    private fun server() =
+        Nip86Server(
+            banStore = BanStore(),
+            infoHolder =
+                object : Nip86Server.InfoHolder {
+                    private var doc = Nip11RelayInformation(name = "fixture")
 
-                        override fun set(info: Nip11RelayInformation) {
-                            doc = info
-                        }
-                    },
-                allowList = setOf(adminSigner.pubKey),
-            )
-        return Nip86HttpHandler(server, publicUrl, verifier)
-    }
+                    override fun get() = doc
+
+                    override fun set(info: Nip11RelayInformation) {
+                        doc = info
+                    }
+                },
+            allowList = setOf(adminSigner.pubKey),
+        )
 
     /** Build a NIP-98 token for [url] (which may or may not match [publicUrl]). */
     private fun signedHeader(
@@ -167,6 +166,23 @@ class Nip86HttpHandlerTest {
             val r = handler().handle(header, body)
             assertIs<Nip86HttpHandler.Response.BadAuth>(r)
             assertTrue(r.reason.contains("url mismatch"))
+        }
+    }
+
+    @Test
+    fun anyOfTheRelaysAddressesWorksAndOneAddedLaterCounts() {
+        runBlocking {
+            val urls = mutableListOf(publicUrl)
+            val h = Nip86HttpHandler(server(), { urls.toList() }, verifier)
+            val body = supportedMethodsBody
+            val domain = "https://relay.owner.example/"
+            assertIs<Nip86HttpHandler.Response.BadAuth>(h.handle(signedHeader(body, url = domain), body))
+            urls += domain
+            assertIs<Nip86HttpHandler.Response.Ok>(h.handle(signedHeader(body, url = domain), body))
+            assertNull(h.preauthorize(signedHeader(body, url = publicUrl)))
+            assertIs<Nip86HttpHandler.Response.Ok>(h.handle(signedHeader(body, url = publicUrl), body))
+            val other = h.handle(signedHeader(body, url = "https://other-relay.example.com/"), body)
+            assertTrue(assertIs<Nip86HttpHandler.Response.BadAuth>(other).reason.contains("url mismatch"))
         }
     }
 
