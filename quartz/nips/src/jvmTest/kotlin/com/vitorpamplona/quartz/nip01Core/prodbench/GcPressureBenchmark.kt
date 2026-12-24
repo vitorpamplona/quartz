@@ -22,8 +22,12 @@ package com.vitorpamplona.quartz.nip01Core.prodbench
 
 import com.sun.management.ThreadMXBean
 import com.vitorpamplona.quartz.TestResourceLoader
+import com.vitorpamplona.quartz.experimental.ballots.BallotEvent
+import com.vitorpamplona.quartz.experimental.predictionMarkets.PredictionMarketEvent
+import com.vitorpamplona.quartz.experimental.walletScrutiny.verification.BuildVerificationEvent
 import com.vitorpamplona.quartz.nip01Core.core.AddressSerializer
 import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.crypto.EventHasher
 import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
@@ -44,14 +48,24 @@ import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.EventStore
 import com.vitorpamplona.quartz.nip02FollowList.ContactListEvent
+import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
 import com.vitorpamplona.quartz.nip50Search.EventSearchMatcher
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip57Zaps.ZapReceiptEvent
+import com.vitorpamplona.quartz.nip64Chess.jester.JesterEvent
+import com.vitorpamplona.quartz.nip84Highlights.HighlightEvent
+import com.vitorpamplona.quartz.nip90Dvms.contentDiscoveryResponse.DvmContentDiscoveryResponseEvent
+import com.vitorpamplona.quartz.nip90Dvms.userDiscoveryResponse.DvmUserDiscoveryResponseEvent
+import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
+import com.vitorpamplona.quartz.nipACWebRtcCalls.events.CallIceCandidateEvent
+import com.vitorpamplona.quartz.nipB1Bolt12Zaps.zap.Bolt12ZapEvent
 import com.vitorpamplona.quartz.utils.SeenIds
 import kotlinx.coroutines.runBlocking
 import java.lang.management.ManagementFactory
 import java.lang.reflect.Proxy
 import java.util.Random
 import java.util.zip.GZIPInputStream
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -409,5 +423,154 @@ class GcPressureBenchmark {
         println("\n=== CachingEventDecoder over ${frames.size} raw frames: ${decoder.parsedCount} parsed, ${decoder.reusedCount} reused ===")
         println("  %-40s %9d B/frame".format("CachingEventDecoder.decode", (after - before) / frames.size))
         println("  %-40s %9d B/frame".format("full parse of every frame (reference)", (plainAfter - plainBefore) / frames.size))
+    }
+
+    /**
+     * What each idiom for an event's derived-data cache costs, and what the event classes that
+     * cache derived data cost: bytes per construction (every relay copy pays it, read or not),
+     * per first read, and per repeated read (zero once cached, null answers included).
+     */
+    @Test
+    fun derivedDataCaches() {
+        if (!enabled) return
+        val n = 10_000
+        val hex = "a".repeat(64)
+        val sig = "b".repeat(128)
+
+        fun row(
+            label: String,
+            make: (Int) -> Event,
+            read: (Event) -> Any?,
+        ) {
+            // The lowest of three passes, so a one-off (a class load, a JIT deopt) can't skew a row.
+            val construct = (1..3).minOf { threadAlloc(n) { i -> make(i) } }
+            repeat(3) { List(n, make).forEach { keep = read(it) } }
+            val id = Thread.currentThread().threadId()
+            var first = Long.MAX_VALUE
+            var again = Long.MAX_VALUE
+            repeat(3) {
+                val fresh = List(n, make)
+                var sink: Any? = null
+                val b0 = threads.getThreadAllocatedBytes(id)
+                for (e in fresh) sink = read(e)
+                val b1 = threads.getThreadAllocatedBytes(id)
+                for (e in fresh) sink = read(e)
+                val b2 = threads.getThreadAllocatedBytes(id)
+                keep = sink
+                first = minOf(first, b1 - b0)
+                again = minOf(again, b2 - b1)
+            }
+            println("  %-44s %9d %10d %10d".format(label, construct / n, first / n, again / n))
+        }
+
+        println("\n=== derived-data caches, B/event: construct, first read, repeat read ===")
+        println("  idioms on a bare Event subclass, caching a null answer:")
+        row("no cache", { i -> NoCacheEvent(hex, hex, i.toLong(), emptyArray(), "", sig) }) { (it as NoCacheEvent).value() }
+        row("by lazy", { i -> SyncLazyEvent(hex, hex, i.toLong(), emptyArray(), "", sig) }) { (it as SyncLazyEvent).value }
+        row("by lazy(PUBLICATION)", { i -> PublicationLazyEvent(hex, hex, i.toLong(), emptyArray(), "", sig) }) { (it as PublicationLazyEvent).value }
+        row("@Volatile field, null sentinel", { i -> VolatileFieldEvent(hex, hex, i.toLong(), emptyArray(), "", sig) }) { (it as VolatileFieldEvent).value() }
+
+        val events = corpus()
+
+        fun fromCorpus(
+            label: String,
+            kind: Int,
+            rebuild: (Event) -> Event,
+            read: (Event) -> Any?,
+        ) {
+            val list = events.filter { it.kind == kind }
+            if (list.isEmpty()) return println("  $label: none in the corpus")
+            row("$label (${list.size})", { i -> rebuild(list[i % list.size]) }, read)
+        }
+
+        println("  event classes from the corpus:")
+        fromCorpus("TextNoteEvent", TextNoteEvent.KIND, { e -> TextNoteEvent(e.id, e.pubKey, e.createdAt, e.tags, e.content, e.sig) }) { e ->
+            e as TextNoteEvent
+            e.citedUsers().size + e.findCitations().size + e.citedNIP19().size
+        }
+        fromCorpus("ZapReceiptEvent", ZapReceiptEvent.KIND, { e -> ZapReceiptEvent(e.id, e.pubKey, e.createdAt, e.tags, e.content, e.sig) }) { e ->
+            e as ZapReceiptEvent
+            val request = e.zapRequest
+            val amount = e.amount
+            request ?: amount
+        }
+        fromCorpus("ClassifiedsEvent", ClassifiedsEvent.KIND, { e -> ClassifiedsEvent(e.id, e.pubKey, e.createdAt, e.tags, e.content, e.sig) }) { e ->
+            e as ClassifiedsEvent
+            e.linkedPubKeys().size + e.linkedEventIds().size + e.linkedAddressIds().size
+        }
+
+        println("  event classes, synthetic:")
+        val ballot = """{"answers":[{"question":"q1","answer":"yes"}],"proof_hash":"$hex"}"""
+        row("BallotEvent", { i -> BallotEvent(hex, hex, i.toLong(), arrayOf(arrayOf("d", "x")), ballot, sig) }) { (it as BallotEvent).answers() }
+        row("PredictionMarketEvent", { i -> PredictionMarketEvent(hex, hex, i.toLong(), arrayOf(arrayOf("d", "x")), "{}", sig) }) { e ->
+            e as PredictionMarketEvent
+            val outcomes = e.outcomeOptions()
+            val resolution = e.resolution()
+            resolution ?: outcomes
+        }
+        row("JesterEvent", { i -> JesterEvent(hex, hex, i.toLong(), emptyArray(), """{"kind":1,"move":"e4"}""", sig) }) { (it as JesterEvent).contentKind() }
+        row("CallIceCandidateEvent", { i -> CallIceCandidateEvent(hex, hex, i.toLong(), emptyArray(), """{"candidate":"c","sdpMid":"0"}""", sig) }) { (it as CallIceCandidateEvent).candidateSdp() }
+        row("BuildVerificationEvent", { i -> BuildVerificationEvent(hex, hex, i.toLong(), arrayOf(arrayOf("d", "x")), "not json", sig) }) { (it as BuildVerificationEvent).description() }
+        row("HighlightEvent", { i -> HighlightEvent(hex, hex, i.toLong(), arrayOf(arrayOf("context", "a b")), "q", sig) }) { (it as HighlightEvent).searchableContext() }
+        row("Bolt12ZapEvent", { i -> Bolt12ZapEvent(hex, hex, i.toLong(), emptyArray(), "", sig) }) { (it as Bolt12ZapEvent).zapIntent }
+        val results = """[["e","$hex"],["e","${"c".repeat(64)}"]]"""
+        row("DvmContentDiscoveryResponseEvent", { i -> DvmContentDiscoveryResponseEvent(hex, hex, i.toLong(), emptyArray(), results, sig) }) { (it as DvmContentDiscoveryResponseEvent).innerTags() }
+        val people = """[["p","$hex"]]"""
+        row("DvmUserDiscoveryResponseEvent", { i -> DvmUserDiscoveryResponseEvent(hex, hex, i.toLong(), emptyArray(), people, sig) }) { (it as DvmUserDiscoveryResponseEvent).innerTags() }
+    }
+}
+
+private class NoCacheEvent(
+    id: HexKey,
+    pubKey: HexKey,
+    createdAt: Long,
+    tags: Array<Array<String>>,
+    content: String,
+    sig: HexKey,
+) : Event(id, pubKey, createdAt, 1, tags, content, sig) {
+    fun value(): String? = content.ifEmpty { null }
+}
+
+private class SyncLazyEvent(
+    id: HexKey,
+    pubKey: HexKey,
+    createdAt: Long,
+    tags: Array<Array<String>>,
+    content: String,
+    sig: HexKey,
+) : Event(id, pubKey, createdAt, 1, tags, content, sig) {
+    val value: String? by lazy { content.ifEmpty { null } }
+}
+
+private class PublicationLazyEvent(
+    id: HexKey,
+    pubKey: HexKey,
+    createdAt: Long,
+    tags: Array<Array<String>>,
+    content: String,
+    sig: HexKey,
+) : Event(id, pubKey, createdAt, 1, tags, content, sig) {
+    val value: String? by lazy(LazyThreadSafetyMode.PUBLICATION) { content.ifEmpty { null } }
+}
+
+private object NullValue
+
+private class VolatileFieldEvent(
+    id: HexKey,
+    pubKey: HexKey,
+    createdAt: Long,
+    tags: Array<Array<String>>,
+    content: String,
+    sig: HexKey,
+) : Event(id, pubKey, createdAt, 1, tags, content, sig) {
+    @Volatile
+    private var cache: Any? = null
+
+    fun value(): String? {
+        val cached = cache
+        if (cached != null) return cached as? String
+        val computed = content.ifEmpty { null }
+        cache = computed ?: NullValue
+        return computed
     }
 }
