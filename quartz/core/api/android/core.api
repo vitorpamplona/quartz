@@ -1240,54 +1240,6 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Au
 public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/AuthMessage$Companion {
 }
 
-public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/CachingEventDecoder : com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MessageDecoder {
-	public static final field CHARGES_WINDOW_SECONDS J
-	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/CachingEventDecoder$Companion;
-	public static final field MAX_FORGED_COPIES I
-	public static final field MAX_SCRUTINIZED_IDS I
-	public static final field SCRUTINY_SECONDS J
-	public fun <init> ()V
-	public fun <init> (ILcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MessageDecoder;)V
-	public synthetic fun <init> (ILcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MessageDecoder;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun ageOutCache ()V
-	public fun clearCache ()V
-	public fun decode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message;
-	public final fun forgive (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)V
-	public final fun getCachedCount ()I
-	public final fun getKnownEvents ()Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/KnownEventLookup;
-	public final fun getOnForgery ()Lkotlin/jvm/functions/Function1;
-	public final fun getParsedCount ()J
-	public final fun getReusedCount ()J
-	public final fun getReusedKnownCount ()J
-	public final fun getSkippedCount ()J
-	public final fun getVerifiedCount ()J
-	public final fun getVerifyOnArrival ()Lkotlin/jvm/functions/Function1;
-	public final fun record (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/CachingEventDecoder$RelayRecord;
-	public final fun reportForged (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
-	public final fun setKnownEvents (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/KnownEventLookup;)V
-	public final fun setOnForgery (Lkotlin/jvm/functions/Function1;)V
-	public final fun setVerifyOnArrival (Lkotlin/jvm/functions/Function1;)V
-	public final fun suspectRelays ()Ljava/util/Set;
-}
-
-public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/CachingEventDecoder$Companion {
-}
-
-public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/CachingEventDecoder$Forgery {
-	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/lang/String;ZLcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/CachingEventDecoder$RelayRecord;)V
-	public final fun getBadId ()Z
-	public final fun getEventId ()Ljava/lang/String;
-	public final fun getRecord ()Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/CachingEventDecoder$RelayRecord;
-	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
-}
-
-public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/CachingEventDecoder$RelayRecord {
-	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;II)V
-	public final fun getBadIds ()I
-	public final fun getBadSigs ()I
-	public final fun getRelay ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
-}
-
 public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/ClosedMessage : com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/ClosedMessage$Companion;
 	public static final field LABEL Ljava/lang/String;
@@ -1360,10 +1312,6 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Ev
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/EventMessage$Companion {
-}
-
-public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/KnownEventLookup {
-	public abstract fun find (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/LimitsMessage : com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Message {
@@ -6542,28 +6490,6 @@ public final class com/vitorpamplona/quartz/utils/UrlEncoder {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/utils/UrlEncoder;
 	public final fun decode (Ljava/lang/String;)Ljava/lang/String;
 	public final fun encode (Ljava/lang/String;)Ljava/lang/String;
-}
-
-public final class com/vitorpamplona/quartz/utils/bigint/UBigInt : java/lang/Comparable {
-	public static final field Companion Lcom/vitorpamplona/quartz/utils/bigint/UBigInt$Companion;
-	public fun compareTo (Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;)I
-	public synthetic fun compareTo (Ljava/lang/Object;)I
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBitLength ()I
-	public fun hashCode ()I
-	public final fun isZero ()Z
-	public final fun plus (Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
-	public final fun shiftRight (I)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
-	public final fun times (Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
-	public final fun toMinimalBytes ()[B
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/vitorpamplona/quartz/utils/bigint/UBigInt$Companion {
-	public final fun getONE ()Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
-	public final fun getZERO ()Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
-	public final fun of (J)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
-	public final fun ofBytes ([B)Lcom/vitorpamplona/quartz/utils/bigint/UBigInt;
 }
 
 public final class com/vitorpamplona/quartz/utils/cache/BiAssociateCollector : java/util/function/BiConsumer {
