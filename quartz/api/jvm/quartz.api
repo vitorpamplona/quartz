@@ -23801,6 +23801,56 @@ public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OptionalAu
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
 }
 
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerDmPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerOnlyPolicy {
+	public fun <init> (Ljava/lang/String;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+}
+
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerInboxPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public final fun getAcceptDeletion ()Lkotlin/jvm/functions/Function1;
+	public final fun getOwner ()Ljava/lang/String;
+	public final fun getPayments ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments;
+	public final fun isTrusted ()Lkotlin/jvm/functions/Function1;
+	protected fun sender (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/String;
+}
+
+public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerOnlyPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy {
+	public fun <init> (Ljava/lang/String;)V
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
+	public final fun getOwner ()Ljava/lang/String;
+	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
+	protected final fun ownerRequired ()Ljava/lang/String;
+	protected final fun ownerSignedIn ()Z
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPaymentSettings {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBolt12Offers ()Ljava/util/Set;
+	public final fun getNutzapKey ()Ljava/lang/String;
+	public final fun getNutzapMints ()Ljava/util/Map;
+	public final fun getZapProviders ()Ljava/util/Set;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments$Companion;
+	public fun <init> (Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun check (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict;
+	public final fun getSettings ()Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPaymentSettings;
+	public final fun remember (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)V
+	public final fun setSettings (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPaymentSettings;)V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/OwnerPayments$Companion {
+}
+
 public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroughPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy {
 	public fun <init> ()V
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/AuthCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
@@ -23816,6 +23866,37 @@ public class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PassThroug
 	public fun onAuthenticated (Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun onConnect (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Lkotlin/jvm/functions/Function1;)V
 	public fun plus (Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/IRelayPolicy;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Duplicate : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Duplicate;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$NotAPayment : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$NotAPayment;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Paid : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Paid;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Unproven : com/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PaymentVerdict$Unproven;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult {
@@ -27374,6 +27455,8 @@ public final class com/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun buildAddressOnly (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun buildAddressOnly$default (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildForReceivedGiftWraps (Ljava/util/Collection;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildForReceivedGiftWraps$default (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$Companion;Ljava/util/Collection;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun buildForVersionOnly (Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun buildForVersionOnly$default (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
@@ -41198,11 +41281,19 @@ public abstract interface class com/vitorpamplona/quartz/nip59Giftwrap/HasInnerE
 }
 
 public final class com/vitorpamplona/quartz/nip59Giftwrap/HostStub {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;IJ)V
+	public static final field Companion Lcom/vitorpamplona/quartz/nip59Giftwrap/HostStub$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;IJ)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;IJLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;IJLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getCreatedAt ()J
 	public final fun getId ()Ljava/lang/String;
 	public final fun getKind ()I
+	public final fun getOwner ()Ljava/lang/String;
 	public final fun getPubKey ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip59Giftwrap/HostStub$Companion {
+	public final fun of (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip59Giftwrap/HostStub;
 }
 
 public final class com/vitorpamplona/quartz/nip59Giftwrap/rumors/Rumor : com/vitorpamplona/quartz/nip01Core/core/OptimizedSerializable {
@@ -50475,6 +50566,8 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Htt
 	public static final field WWW_AUTHENTICATE Ljava/lang/String;
 	public fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip98HttpAuth/Nip98AuthVerifier;I)V
 	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip98HttpAuth/Nip98AuthVerifier;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server;Lkotlin/jvm/functions/Function0;Lcom/vitorpamplona/quartz/nip98HttpAuth/Nip98AuthVerifier;I)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server;Lkotlin/jvm/functions/Function0;Lcom/vitorpamplona/quartz/nip98HttpAuth/Nip98AuthVerifier;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getMaxBodyBytes ()I
 	public final fun handle (Ljava/lang/String;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun preauthorize (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86HttpHandler$Response;
@@ -50551,8 +50644,10 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Htt
 }
 
 public final class com/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server {
-	public fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;Ljava/util/Map;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;Lcom/vitorpamplona/quartz/nip86RelayManagement/server/Nip86Server$InfoHolder;Lkotlin/jvm/functions/Function2;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun dispatch (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getBanStore ()Lcom/vitorpamplona/quartz/nip86RelayManagement/server/BanStore;
 	public final fun getNip43Methods ()Z
@@ -54463,6 +54558,56 @@ public final class com/vitorpamplona/quartz/nipB7Blossom/TagArrayExtKt {
 	public static final fun blossomServers ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun blossomSize ([[Ljava/lang/String;)Ljava/lang/Long;
 	public static final fun blossomVerb ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier {
+	public static final field Companion Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Companion;
+	public static final field VERB_DELETE Ljava/lang/String;
+	public static final field VERB_GET Ljava/lang/String;
+	public static final field VERB_LIST Ljava/lang/String;
+	public static final field VERB_UPLOAD Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function0;J)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function0;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;J)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun verify (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result;
+}
+
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Companion {
+}
+
+public abstract interface class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result {
+}
+
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Malformed : com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Malformed;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Malformed;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Malformed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Missing : com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Missing;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Verified : com/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result {
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;
+	public final fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Verified;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Verified;Ljava/lang/String;Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nipB7Blossom/server/BlossomAuthVerifier$Result$Verified;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomAuthorizationEvent;
+	public final fun getPubkey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nipB7Blossom/tags/BlossomHashTag {

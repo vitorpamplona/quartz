@@ -1,7 +1,8 @@
 # TODO: Deletion Requests (kind 5) for Gift Wraps
 
-> **Status:** queued — none of the four steps landed: `HostStub` still lacks a `recipient` field and `DeletionIndex` has no gift-wrap recipient-authored handling; header itself reads "Open — not implemented".
-> _Audited 2026-06-30._
+> **Status:** step 1 landed 2026-12-20: `DeletionIndex` keys a deletion on `Event.owner()`, so a
+> kind 5 signed by a wrap's recipient deletes it and blocks it (`DeletionIndexGiftWrapTest`). Steps
+> 2 to 4 are Amethyst's (`commons/plans/2026-12-20-personal-server-hosting.md`, Part A).
 
 **Date:** 2026-06-12
 **Status:** Open — design agreed, not implemented

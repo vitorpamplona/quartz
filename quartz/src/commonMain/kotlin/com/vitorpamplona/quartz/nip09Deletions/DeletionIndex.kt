@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.core.AddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.verify
+import com.vitorpamplona.quartz.nip01Core.store.owner
 import com.vitorpamplona.quartz.utils.cache.LargeCache
 
 class DeletionIndex {
@@ -89,8 +90,12 @@ class DeletionIndex {
         return false
     }
 
+    /**
+     * The kind 5 that deleted [event], if one did. Deletion authority is [owner]: the author, or
+     * for a gift wrap (signed by a throwaway key) the recipient it is addressed to.
+     */
     fun hasBeenDeletedBy(event: Event): DeletionRequestEvent? {
-        deletedReferencesBefore.get(DeletionRequest(event.id, event.pubKey))?.let {
+        deletedReferencesBefore.get(DeletionRequest(event.id, event.owner()))?.let {
             return it
         }
 
@@ -105,8 +110,9 @@ class DeletionIndex {
         return null
     }
 
+    /** Whether [event]'s [owner] deleted it; see [hasBeenDeletedBy]. */
     fun hasBeenDeleted(event: Event): Boolean {
-        val key = DeletionRequest(event.id, event.pubKey)
+        val key = DeletionRequest(event.id, event.owner())
         if (hasBeenDeleted(key)) return true
 
         if (event is AddressableEvent) {
