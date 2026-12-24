@@ -191,6 +191,39 @@ class IndexableContentGoldenTest {
         )
     }
 
+    /**
+     * What [SearchFieldExtractor] splits each kind's sample into, pinned in `search-fields.golden`
+     * the same way: the tiers a store ranks by are as much an index format as the joined text.
+     * Re-record a deliberate change by deleting the file and running the test.
+     */
+    @Test
+    fun everySearchableKindSplitsIntoTheFieldsItSplitInto() {
+        val actual =
+            KINDS.joinToString("\n") { kind ->
+                val fields =
+                    SearchFieldExtractor
+                        .extract(sample(kind))
+                        .toString()
+                        .replace("\\", "\\\\")
+                        .replace("\n", "\\n")
+                        .replace("\t", "\\t")
+                "$kind\t$fields"
+            }
+        if (!fieldsGolden.isFile) {
+            fieldsGolden.parentFile.mkdirs()
+            fieldsGolden.writeText(actual + "\n")
+            println("recorded ${KINDS.size} kinds into ${fieldsGolden.path}")
+            return
+        }
+        assertEquals(
+            "a kind's search fields changed. If deliberate: delete ${fieldsGolden.path}, rerun, and schedule a reindex.",
+            fieldsGolden.readText().replace("\r\n", "\n").trim(),
+            actual.trim(),
+        )
+    }
+
+    private val fieldsGolden = File("src/jvmTest/resources/search-fields.golden")
+
     @Test
     fun everyKindsVisitorAgreesWithItsIndexedContent() {
         // The read path and the write path must never disagree about what an event says. They
