@@ -18,26 +18,26 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application
+package com.vitorpamplona.quartz.nip82SoftwareApps.application.tags
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import com.vitorpamplona.quartz.nip01Core.core.has
+import com.vitorpamplona.quartz.utils.ensure
 
-class SoftwareApplicationHintProviderTest {
-    private val pk1 = "460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c"
-    private val pk2 = "99bb5591c9116600f845107d31f9b59e2f7c7e09a1ff802e84f1d43da557ca64"
-    private val eid = "43575072239da152afe3d7b5c70ed2beb48db2b10e60c60da45229c09c877d2a"
-    private val eid2 = "98b574c3527f0ffb30b7271084e3f07480733c7289f8de424d29eae82e36c758"
-    private val relay = "wss://relay.damus.io/"
-    private val zero = "00".repeat(32)
-    private val sig = "00".repeat(64)
+/**
+ * NIP-82: `repository` tag — source code repository URL
+ * (e.g. "https://github.com/example/android"). Must be git-cloneable.
+ */
+class RepositoryTag {
+    companion object {
+        const val TAG_NAME = "repository"
 
-    @Test
-    fun exposesAppLinks() {
-        val release = "30063:$pk1:com.example@1.0"
-        val event = SoftwareApplicationEvent(zero, pk1, 1, arrayOf(arrayOf("d", "com.example"), arrayOf("a", release, relay)), "", sig)
-        assertEquals(listOf(release), event.linkedAddressIds())
-        assertEquals(event.appLinks().map { it.toTag() }, event.linkedAddressIds())
-        assertEquals(listOf(release), event.addressHints().map { it.addressId })
+        fun parse(tag: Array<String>): String? {
+            ensure(tag.has(1)) { return null }
+            ensure(tag[0] == TAG_NAME) { return null }
+            ensure(tag[1].isNotEmpty()) { return null }
+            return tag[1]
+        }
+
+        fun assemble(repositoryUrl: String) = arrayOf(TAG_NAME, repositoryUrl)
     }
 }

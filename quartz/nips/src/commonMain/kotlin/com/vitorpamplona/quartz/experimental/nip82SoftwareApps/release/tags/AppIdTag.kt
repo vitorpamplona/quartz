@@ -20,26 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.AppIdTag as Nip82AppIdTag
 
-/**
- * NIP-82: `i` tag (identifier) used in a Software Release / Software Asset to
- * point back to the Software Application's `d` tag.
- *
- * NOTE: here "i" stands for "identifier", not "infohash".
- */
+/** The old name of [Nip82AppIdTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.AppIdTag instead. Removed in 3.0.0.",
+    ReplaceWith("AppIdTag", "com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.AppIdTag"),
+)
 class AppIdTag {
     companion object {
-        const val TAG_NAME = "i"
+        const val TAG_NAME = Nip82AppIdTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82AppIdTag.parse(tag)
 
-        fun assemble(appId: String) = arrayOf(TAG_NAME, appId)
+        fun assemble(appId: String) = Nip82AppIdTag.assemble(appId)
     }
 }

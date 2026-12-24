@@ -22,13 +22,13 @@ package com.vitorpamplona.quartz.experimental.zapstore.identityProof
 
 import com.vitorpamplona.crypto.curve25519.Ed25519
 import com.vitorpamplona.crypto.sha2.sha256
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent
 import com.vitorpamplona.quartz.utils.EventFactory
 import com.vitorpamplona.quartz.utils.Hex
 import kotlin.io.encoding.Base64

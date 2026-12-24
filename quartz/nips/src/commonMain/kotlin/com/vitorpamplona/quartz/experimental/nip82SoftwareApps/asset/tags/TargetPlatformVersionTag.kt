@@ -20,24 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.TargetPlatformVersionTag as Nip82TargetPlatformVersionTag
 
-/**
- * NIP-82: `target_platform_version` tag — platform/runtime version the asset
- * was designed for.
- */
+/** The old name of [Nip82TargetPlatformVersionTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.TargetPlatformVersionTag instead. Removed in 3.0.0.",
+    ReplaceWith("TargetPlatformVersionTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.TargetPlatformVersionTag"),
+)
 class TargetPlatformVersionTag {
     companion object {
-        const val TAG_NAME = "target_platform_version"
+        const val TAG_NAME = Nip82TargetPlatformVersionTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82TargetPlatformVersionTag.parse(tag)
 
-        fun assemble(version: String) = arrayOf(TAG_NAME, version)
+        fun assemble(version: String) = Nip82TargetPlatformVersionTag.assemble(version)
     }
 }

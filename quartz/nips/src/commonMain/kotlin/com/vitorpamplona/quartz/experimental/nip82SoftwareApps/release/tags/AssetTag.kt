@@ -18,6 +18,8 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+@file:Suppress("DEPRECATION") // the old names, forwarding to nip82SoftwareApps
+
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags
 
 import androidx.compose.runtime.Immutable
@@ -33,8 +35,16 @@ import com.vitorpamplona.quartz.utils.arrayOfNotNull
 import com.vitorpamplona.quartz.utils.ensure
 
 /**
- * NIP-82: `e` tag referencing a Software Asset (kind 3063) from a Software Release.
+ * NIP-82: `e` tag referencing a Software Asset (kind 3063) from a Software Release, under its
+ * draft package's name. A data class can't be extended, so this one stays whole until 3.0.0: it
+ * is what [com.vitorpamplona.quartz.nip51Lists.releaseArtifactSet.ReleaseArtifactSetEvent.assets]
+ * returns until then, and the new [com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.AssetTag]
+ * is a separate class.
  */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.AssetTag instead. Removed in 3.0.0.",
+    ReplaceWith("AssetTag", "com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.AssetTag"),
+)
 @Immutable
 data class AssetTag(
     override val eventId: HexKey,

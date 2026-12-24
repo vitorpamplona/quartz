@@ -18,26 +18,26 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-package com.vitorpamplona.quartz.experimental.nip82SoftwareApps
+package com.vitorpamplona.quartz.nip82SoftwareApps
 
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.SoftwareApplicationEvent
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.icon
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.images
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.license
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.platform
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.repository
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.summary
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.url
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.apkCertificateHash
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.platform
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.versionCode
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.isNip82SoftwareRelease
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.shared.Platform
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.hashtag
 import com.vitorpamplona.quartz.nip51Lists.releaseArtifactSet.ReleaseArtifactSetEvent
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.SoftwareApplicationEvent
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.icon
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.images
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.license
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.platform
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.repository
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.summary
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.url
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.apkCertificateHash
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.platform
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.versionCode
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.isNip82SoftwareRelease
+import com.vitorpamplona.quartz.nip82SoftwareApps.shared.Platform
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals

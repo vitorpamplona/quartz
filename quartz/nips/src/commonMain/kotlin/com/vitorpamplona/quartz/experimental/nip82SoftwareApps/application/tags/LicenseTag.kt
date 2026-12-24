@@ -20,21 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.LicenseTag as Nip82LicenseTag
 
-/** NIP-82: `license` tag — SPDX license identifier (e.g. "MIT", "Apache-2.0"). */
+/** The old name of [Nip82LicenseTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.LicenseTag instead. Removed in 3.0.0.",
+    ReplaceWith("LicenseTag", "com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.LicenseTag"),
+)
 class LicenseTag {
     companion object {
-        const val TAG_NAME = "license"
+        const val TAG_NAME = Nip82LicenseTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82LicenseTag.parse(tag)
 
-        fun assemble(spdxId: String) = arrayOf(TAG_NAME, spdxId)
+        fun assemble(spdxId: String) = Nip82LicenseTag.assemble(spdxId)
     }
 }

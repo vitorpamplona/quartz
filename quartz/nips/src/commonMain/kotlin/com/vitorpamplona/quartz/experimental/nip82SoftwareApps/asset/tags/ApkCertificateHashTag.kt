@@ -20,26 +20,21 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.ApkCertificateHashTag as Nip82ApkCertificateHashTag
 
-/**
- * NIP-82: `apk_certificate_hash` tag — certificate hash of the APK signing
- * certificate. REQUIRED for Android APK assets (may be repeated).
- */
+/** The old name of [Nip82ApkCertificateHashTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.ApkCertificateHashTag instead. Removed in 3.0.0.",
+    ReplaceWith("ApkCertificateHashTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.ApkCertificateHashTag"),
+)
 class ApkCertificateHashTag {
     companion object {
-        const val TAG_NAME = "apk_certificate_hash"
+        const val TAG_NAME = Nip82ApkCertificateHashTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82ApkCertificateHashTag.parse(tag)
 
-        fun assemble(hash: String) = arrayOf(TAG_NAME, hash)
+        fun assemble(hash: String) = Nip82ApkCertificateHashTag.assemble(hash)
 
-        fun assemble(hashes: List<String>) = hashes.map { assemble(it) }
+        fun assemble(hashes: List<String>) = Nip82ApkCertificateHashTag.assemble(hashes)
     }
 }

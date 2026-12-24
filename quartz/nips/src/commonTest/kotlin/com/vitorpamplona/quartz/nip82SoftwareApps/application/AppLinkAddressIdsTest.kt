@@ -18,7 +18,7 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application
+package com.vitorpamplona.quartz.nip82SoftwareApps.application
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -86,7 +86,7 @@
 2003	nip35Torrents.TorrentEvent	=	Torrents|35		Ss	
 2004	nip35Torrents.TorrentCommentEvent	=	Torrent Comments|35		Ss	
 2473	experimental.birdstar.BirdDetectionEvent	=	Bird Detection|		Ss	
-3063	experimental.nip82SoftwareApps.asset.SoftwareAssetEvent	=	Software Asset|82			
+3063	nip82SoftwareApps.asset.SoftwareAssetEvent	=	Software Asset|82			
 3071	nipFCMavenRepositories.release.MavenReleaseEvent	=	Maven Release|			
 3079	nipXXPushNotifications.registration.PushRegistrationEvent	=	Push Registration|			
 3080	nipXXPushNotifications.deregistration.PushDeregistrationEvent	=	Push Deregistration|			
@@ -392,7 +392,7 @@
 31989	nip89AppHandlers.recommendation.AppRecommendationEvent	=	App Recommendations|89			
 31990	nip89AppHandlers.definition.AppDefinitionEvent	=	Apps|89		Ss	
 32176	experimental.library.BlossomPieceIndexEvent	=	Blossom Piece Index|		Ss	
-32267	experimental.nip82SoftwareApps.application.SoftwareApplicationEvent	=	Software Application|82		Ss	
+32267	nip82SoftwareApps.application.SoftwareApplicationEvent	=	Software Application|82		Ss	
 33071	nipFCMavenRepositories.snapshot.MavenSnapshotEvent	=	Maven Snapshot|			
 33301	concord.cord05Invites.bundle.ConcordInviteBundleEvent	=	Concord Invite|			
 33302	concord.cord02Community.ConcordCommunityListFragmentEvent	=	Concord Community List Fragment|			

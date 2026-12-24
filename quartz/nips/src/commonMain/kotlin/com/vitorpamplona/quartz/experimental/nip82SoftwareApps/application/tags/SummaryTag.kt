@@ -20,20 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.SummaryTag as Nip82SummaryTag
 
+/** The old name of [Nip82SummaryTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.SummaryTag instead. Removed in 3.0.0.",
+    ReplaceWith("SummaryTag", "com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.SummaryTag"),
+)
 class SummaryTag {
     companion object {
-        const val TAG_NAME = "summary"
+        const val TAG_NAME = Nip82SummaryTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82SummaryTag.parse(tag)
 
-        fun assemble(summary: String) = arrayOf(TAG_NAME, summary)
+        fun assemble(summary: String) = Nip82SummaryTag.assemble(summary)
     }
 }

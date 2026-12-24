@@ -18,31 +18,58 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+@file:Suppress("DEPRECATION") // the old names, forwarding to nip82SoftwareApps
+
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release
 
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.SoftwareApplicationEvent
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags.CommitTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.AppIdTag
 import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.AssetTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.ChannelTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.VersionTag
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.shared.PlatformTag
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
-import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.app as nip82App
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.appId as nip82AppId
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.channel as nip82Channel
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.commit as nip82Commit
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.platforms as nip82Platforms
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.version as nip82Version
 
-fun TagArray.appId() = firstNotNullOfOrNull(AppIdTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.appId instead. Removed in 3.0.0.",
+    ReplaceWith("appId()", "com.vitorpamplona.quartz.nip82SoftwareApps.release.appId"),
+)
+fun TagArray.appId() = nip82AppId()
 
-fun TagArray.version() = firstNotNullOfOrNull(VersionTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.version instead. Removed in 3.0.0.",
+    ReplaceWith("version()", "com.vitorpamplona.quartz.nip82SoftwareApps.release.version"),
+)
+fun TagArray.version() = nip82Version()
 
-fun TagArray.channel() = firstNotNullOfOrNull(ChannelTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.channel instead. Removed in 3.0.0.",
+    ReplaceWith("channel()", "com.vitorpamplona.quartz.nip82SoftwareApps.release.channel"),
+)
+fun TagArray.channel() = nip82Channel()
 
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.assets instead. Removed in 3.0.0.",
+    ReplaceWith("assets()", "com.vitorpamplona.quartz.nip82SoftwareApps.release.assets"),
+)
 fun TagArray.assets() = mapNotNull(AssetTag::parse)
 
-private val SOFTWARE_APPLICATION_KIND = SoftwareApplicationEvent.KIND.toString()
-
 /** The `a` tag pointing to the kind 32267 application, with its relay hint. */
-fun TagArray.app() = firstNotNullOfOrNull { ATag.parseIfOfKind(it, SOFTWARE_APPLICATION_KIND) }
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.app instead. Removed in 3.0.0.",
+    ReplaceWith("app()", "com.vitorpamplona.quartz.nip82SoftwareApps.release.app"),
+)
+fun TagArray.app() = nip82App()
 
-fun TagArray.platforms() = mapNotNull(PlatformTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.platforms instead. Removed in 3.0.0.",
+    ReplaceWith("platforms()", "com.vitorpamplona.quartz.nip82SoftwareApps.release.platforms"),
+)
+fun TagArray.platforms() = nip82Platforms()
 
-fun TagArray.commit() = firstNotNullOfOrNull(CommitTag::parse)
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.commit instead. Removed in 3.0.0.",
+    ReplaceWith("commit()", "com.vitorpamplona.quartz.nip82SoftwareApps.release.commit"),
+)
+fun TagArray.commit() = nip82Commit()

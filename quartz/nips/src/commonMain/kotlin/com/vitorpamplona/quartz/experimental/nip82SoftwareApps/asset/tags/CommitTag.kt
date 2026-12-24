@@ -20,21 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.CommitTag as Nip82CommitTag
 
-/** NIP-82: `commit` tag — commit id used to build the asset (same as NIP-34). */
+/** The old name of [Nip82CommitTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.CommitTag instead. Removed in 3.0.0.",
+    ReplaceWith("CommitTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.CommitTag"),
+)
 class CommitTag {
     companion object {
-        const val TAG_NAME = "commit"
+        const val TAG_NAME = Nip82CommitTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82CommitTag.parse(tag)
 
-        fun assemble(commit: String) = arrayOf(TAG_NAME, commit)
+        fun assemble(commit: String) = Nip82CommitTag.assemble(commit)
     }
 }

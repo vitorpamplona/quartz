@@ -20,24 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.FilenameTag as Nip82FilenameTag
 
-/**
- * NIP-82: `filename` tag (from NIP-94) — the name to save the asset under. Asset URLs
- * are often Blossom hash links with no name of their own.
- */
+/** The old name of [Nip82FilenameTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.FilenameTag instead. Removed in 3.0.0.",
+    ReplaceWith("FilenameTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.FilenameTag"),
+)
 class FilenameTag {
     companion object {
-        const val TAG_NAME = "filename"
+        const val TAG_NAME = Nip82FilenameTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82FilenameTag.parse(tag)
 
-        fun assemble(filename: String) = arrayOf(TAG_NAME, filename)
+        fun assemble(filename: String) = Nip82FilenameTag.assemble(filename)
     }
 }

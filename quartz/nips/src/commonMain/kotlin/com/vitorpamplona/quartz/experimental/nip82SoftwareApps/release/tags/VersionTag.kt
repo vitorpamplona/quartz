@@ -20,21 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.VersionTag as Nip82VersionTag
 
-/** NIP-82: `version` tag — release or asset version string (e.g. "1.2.3", "v0.1.2-rc1"). */
+/** The old name of [Nip82VersionTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.VersionTag instead. Removed in 3.0.0.",
+    ReplaceWith("VersionTag", "com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.VersionTag"),
+)
 class VersionTag {
     companion object {
-        const val TAG_NAME = "version"
+        const val TAG_NAME = Nip82VersionTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82VersionTag.parse(tag)
 
-        fun assemble(version: String) = arrayOf(TAG_NAME, version)
+        fun assemble(version: String) = Nip82VersionTag.assemble(version)
     }
 }

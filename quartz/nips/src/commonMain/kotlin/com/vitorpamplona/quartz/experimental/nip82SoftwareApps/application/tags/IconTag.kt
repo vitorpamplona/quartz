@@ -20,20 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.IconTag as Nip82IconTag
 
+/** The old name of [Nip82IconTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.IconTag instead. Removed in 3.0.0.",
+    ReplaceWith("IconTag", "com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.IconTag"),
+)
 class IconTag {
     companion object {
-        const val TAG_NAME = "icon"
+        const val TAG_NAME = Nip82IconTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82IconTag.parse(tag)
 
-        fun assemble(iconUrl: String) = arrayOf(TAG_NAME, iconUrl)
+        fun assemble(iconUrl: String) = Nip82IconTag.assemble(iconUrl)
     }
 }

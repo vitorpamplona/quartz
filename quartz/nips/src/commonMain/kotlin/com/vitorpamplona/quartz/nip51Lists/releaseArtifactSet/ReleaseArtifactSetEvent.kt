@@ -21,16 +21,6 @@
 package com.vitorpamplona.quartz.nip51Lists.releaseArtifactSet
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.SoftwareApplicationEvent
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.app
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.appId
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.assets
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.channel
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.commit
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.isNip82SoftwareRelease
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.platforms
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.version
 import com.vitorpamplona.quartz.kinds.ContentFormat
 import com.vitorpamplona.quartz.kinds.FormattedContentEvent
 import com.vitorpamplona.quartz.nip01Core.core.Address
@@ -54,9 +44,22 @@ import com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags.EventBookmark
 import com.vitorpamplona.quartz.nip51Lists.remove
 import com.vitorpamplona.quartz.nip51Lists.tags.DescriptionTag
 import com.vitorpamplona.quartz.nip51Lists.tags.TitleTag
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.SoftwareApplicationEvent
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.app
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.appId
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.assets
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.channel
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.commit
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.isNip82SoftwareRelease
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.platforms
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.version
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.jvm.JvmName
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.SoftwareApplicationEvent as DraftSoftwareApplicationEvent
+import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent as DraftSoftwareAssetEvent
+import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.AssetTag as DraftAssetTag
 
 /**
  * Kind 30063: the artifacts of one software release.
@@ -152,8 +155,16 @@ class ReleaseArtifactSetEvent(
     /** NIP-82: the release channel (`c` tag). */
     fun channel() = tags.channel()
 
-    /** NIP-82: the kind 3063 assets of this release. */
-    fun assets() = tags.assets()
+    /**
+     * NIP-82: the kind 3063 assets of this release. Until 3.0.0 they are the draft package's
+     * `AssetTag`, a data class the graduated `nip82SoftwareApps.release.tags.AssetTag` can't
+     * stand in for, so this keeps its type; 3.0.0 returns the graduated class. Code that reads
+     * them through `GenericETag`'s members (`eventId`, `relay`, `author`), or without naming
+     * the type, compiles against both. `tags.assets()` from `nip82SoftwareApps.release` reads
+     * the graduated class today.
+     */
+    @Suppress("DEPRECATION")
+    fun assets(): List<DraftAssetTag> = tags.mapNotNull(DraftAssetTag::parse)
 
     /** NIP-82: the release notes. */
     fun releaseNotes() = content
@@ -170,45 +181,101 @@ class ReleaseArtifactSetEvent(
         /**
          * Builds a NIP-82 software release of [app]. The `f` tags are the union of the
          * assets' platforms, as NIP-82 requires.
+         *
+         * [assets] take `nip82SoftwareApps.asset.SoftwareAssetEvent` or, until 3.0.0, the draft
+         * package's class it extends: the bound stays the draft class until 3.0.0 narrows it to
+         * the graduated one, so a list of either compiles today and a list of the graduated
+         * class still compiles then.
          */
+        @Suppress("DEPRECATION") // the bound is the draft class until 3.0.0
+        @JvmName("buildNip82SoftwareRelease")
         fun buildSoftwareRelease(
             app: ATag,
             version: String,
             channel: String,
-            assets: List<EventHintBundle<SoftwareAssetEvent>>,
+            assets: List<EventHintBundle<out DraftSoftwareAssetEvent>>,
             releaseNotes: String = "",
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
+        ) = softwareRelease(app, version, channel, assets, releaseNotes, createdAt, initializer)
+
+        /**
+         * Builds a NIP-82 software release of [app]. [app] and [assets] take the
+         * `nip82SoftwareApps` classes or, until 3.0.0, the draft package's classes they extend.
+         */
+        @Suppress("DEPRECATION") // the bounds are the draft classes until 3.0.0
+        @JvmName("buildNip82SoftwareRelease")
+        fun buildSoftwareRelease(
+            app: EventHintBundle<out DraftSoftwareApplicationEvent>,
+            version: String,
+            channel: String,
+            assets: List<EventHintBundle<out DraftSoftwareAssetEvent>>,
+            releaseNotes: String = "",
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
+        ) = softwareRelease(app.toATag(), version, channel, assets, releaseNotes, createdAt, initializer)
+
+        /**
+         * Builds a NIP-82 software release of [app] from assets typed as the draft package's
+         * class, as 2.x always has; the overload above takes either package's assets, and is
+         * the one a list typed with the graduated class reaches. 3.0.0 drops this one with the
+         * draft classes.
+         */
+        @Suppress("DEPRECATION") // the draft class is this overload's parameter until 3.0.0
+        fun buildSoftwareRelease(
+            app: ATag,
+            version: String,
+            channel: String,
+            assets: List<EventHintBundle<DraftSoftwareAssetEvent>>,
+            releaseNotes: String = "",
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
+        ) = softwareRelease(app, version, channel, assets, releaseNotes, createdAt, initializer)
+
+        /**
+         * Builds a NIP-82 software release of [app] from an app and assets typed as the draft
+         * package's classes, as 2.x always has; 3.0.0 drops this one with the draft classes.
+         */
+        @Suppress("DEPRECATION") // the draft classes are this overload's parameters until 3.0.0
+        fun buildSoftwareRelease(
+            app: EventHintBundle<DraftSoftwareApplicationEvent>,
+            version: String,
+            channel: String,
+            assets: List<EventHintBundle<DraftSoftwareAssetEvent>>,
+            releaseNotes: String = "",
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
+        ) = softwareRelease(app.toATag(), version, channel, assets, releaseNotes, createdAt, initializer)
+
+        @Suppress("DEPRECATION") // the bound is the draft class until 3.0.0
+        private fun softwareRelease(
+            app: ATag,
+            version: String,
+            channel: String,
+            assets: List<EventHintBundle<out DraftSoftwareAssetEvent>>,
+            releaseNotes: String,
+            createdAt: Long,
+            initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit,
         ) = eventTemplate(KIND, releaseNotes, createdAt) {
             this.app(app)
             dTag(buildSoftwareReleaseDTag(app.dTag, version))
             appId(app.dTag)
             version(version)
             channel(channel)
-            assets(assets)
+            assets.forEach { add(DraftAssetTag.assemble(it.event.id, it.relay, it.event.pubKey)) }
             platforms(assets.flatMap { it.event.platforms() })
             initializer()
         }
 
-        /** Builds a NIP-82 software release of [app]. */
-        fun buildSoftwareRelease(
-            app: EventHintBundle<SoftwareApplicationEvent>,
-            version: String,
-            channel: String,
-            assets: List<EventHintBundle<SoftwareAssetEvent>>,
-            releaseNotes: String = "",
-            createdAt: Long = TimeUtils.now(),
-            initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
-        ) = buildSoftwareRelease(app.toATag(), version, channel, assets, releaseNotes, createdAt, initializer)
-
         @Deprecated(
             "NIP-82 requires the `a` pointer to the application, which an app id alone cannot build. Pass the app's ATag or its event.",
         )
+        @Suppress("DEPRECATION")
         fun buildSoftwareRelease(
             appId: String,
             version: String,
             channel: String,
-            assets: List<EventHintBundle<SoftwareAssetEvent>>,
+            assets: List<EventHintBundle<DraftSoftwareAssetEvent>>,
             releaseNotes: String = "",
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
@@ -217,7 +284,7 @@ class ReleaseArtifactSetEvent(
             appId(appId)
             version(version)
             channel(channel)
-            assets(assets)
+            addAll(DraftAssetTag.assemble(assets))
             platforms(assets.flatMap { it.event.platforms() })
             initializer()
         }

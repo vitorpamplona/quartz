@@ -20,22 +20,21 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.ImageTag as Nip82ImageTag
 
+/** The old name of [Nip82ImageTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.ImageTag instead. Removed in 3.0.0.",
+    ReplaceWith("ImageTag", "com.vitorpamplona.quartz.nip82SoftwareApps.application.tags.ImageTag"),
+)
 class ImageTag {
     companion object {
-        const val TAG_NAME = "image"
+        const val TAG_NAME = Nip82ImageTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82ImageTag.parse(tag)
 
-        fun assemble(imageUrl: String) = arrayOf(TAG_NAME, imageUrl)
+        fun assemble(imageUrl: String) = Nip82ImageTag.assemble(imageUrl)
 
-        fun assemble(imageUrls: List<String>) = imageUrls.map { assemble(it) }
+        fun assemble(imageUrls: List<String>) = Nip82ImageTag.assemble(imageUrls)
     }
 }

@@ -20,24 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.MinAllowedVersionTag as Nip82MinAllowedVersionTag
 
-/**
- * NIP-82: `min_allowed_version` tag — defines the minimum asset version
- * still considered valid.
- */
+/** The old name of [Nip82MinAllowedVersionTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.MinAllowedVersionTag instead. Removed in 3.0.0.",
+    ReplaceWith("MinAllowedVersionTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.MinAllowedVersionTag"),
+)
 class MinAllowedVersionTag {
     companion object {
-        const val TAG_NAME = "min_allowed_version"
+        const val TAG_NAME = Nip82MinAllowedVersionTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82MinAllowedVersionTag.parse(tag)
 
-        fun assemble(version: String) = arrayOf(TAG_NAME, version)
+        fun assemble(version: String) = Nip82MinAllowedVersionTag.assemble(version)
     }
 }

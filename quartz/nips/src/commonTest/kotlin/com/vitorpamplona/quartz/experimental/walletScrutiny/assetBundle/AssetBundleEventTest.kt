@@ -20,7 +20,6 @@
  */
 package com.vitorpamplona.quartz.experimental.walletScrutiny.assetBundle
 
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent
 import com.vitorpamplona.quartz.experimental.walletScrutiny.WalletScrutinyFixtures
 import com.vitorpamplona.quartz.experimental.walletScrutiny.tags.AssetFileTag
 import com.vitorpamplona.quartz.nip01Core.core.Event
@@ -28,6 +27,7 @@ import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.SoftwareAssetEvent
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals

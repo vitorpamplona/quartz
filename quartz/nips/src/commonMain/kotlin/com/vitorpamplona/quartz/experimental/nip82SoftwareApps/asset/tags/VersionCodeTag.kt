@@ -20,24 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.VersionCodeTag as Nip82VersionCodeTag
 
-/**
- * NIP-82: `version_code` tag — integer version code (Android and others).
- * REQUIRED for Android APK assets.
- */
+/** The old name of [Nip82VersionCodeTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.VersionCodeTag instead. Removed in 3.0.0.",
+    ReplaceWith("VersionCodeTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.VersionCodeTag"),
+)
 class VersionCodeTag {
     companion object {
-        const val TAG_NAME = "version_code"
+        const val TAG_NAME = Nip82VersionCodeTag.TAG_NAME
 
-        fun parse(tag: Array<String>): Long? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1].toLongOrNull()
-        }
+        fun parse(tag: Array<String>): Long? = Nip82VersionCodeTag.parse(tag)
 
-        fun assemble(versionCode: Long) = arrayOf(TAG_NAME, versionCode.toString())
+        fun assemble(versionCode: Long) = Nip82VersionCodeTag.assemble(versionCode)
     }
 }

@@ -20,23 +20,21 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.SupportedNipTag as Nip82SupportedNipTag
 
-/** NIP-82: `supported_nip` tag — a NIP identifier supported by the software. */
+/** The old name of [Nip82SupportedNipTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.SupportedNipTag instead. Removed in 3.0.0.",
+    ReplaceWith("SupportedNipTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.SupportedNipTag"),
+)
 class SupportedNipTag {
     companion object {
-        const val TAG_NAME = "supported_nip"
+        const val TAG_NAME = Nip82SupportedNipTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82SupportedNipTag.parse(tag)
 
-        fun assemble(nipId: String) = arrayOf(TAG_NAME, nipId)
+        fun assemble(nipId: String) = Nip82SupportedNipTag.assemble(nipId)
 
-        fun assemble(nipIds: List<String>) = nipIds.map { assemble(it) }
+        fun assemble(nipIds: List<String>) = Nip82SupportedNipTag.assemble(nipIds)
     }
 }

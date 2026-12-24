@@ -20,24 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.MinPlatformVersionTag as Nip82MinPlatformVersionTag
 
-/**
- * NIP-82: `min_platform_version` tag — minimum platform/runtime version an
- * asset supports.
- */
+/** The old name of [Nip82MinPlatformVersionTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.MinPlatformVersionTag instead. Removed in 3.0.0.",
+    ReplaceWith("MinPlatformVersionTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.MinPlatformVersionTag"),
+)
 class MinPlatformVersionTag {
     companion object {
-        const val TAG_NAME = "min_platform_version"
+        const val TAG_NAME = Nip82MinPlatformVersionTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82MinPlatformVersionTag.parse(tag)
 
-        fun assemble(version: String) = arrayOf(TAG_NAME, version)
+        fun assemble(version: String) = Nip82MinPlatformVersionTag.assemble(version)
     }
 }

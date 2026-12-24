@@ -20,10 +20,10 @@
  */
 package com.vitorpamplona.quartz.routstr.node
 
-import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.release.tags.VersionTag
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.fastForEach
 import com.vitorpamplona.quartz.nip60Cashu.tags.CashuMintTag
+import com.vitorpamplona.quartz.nip82SoftwareApps.release.tags.VersionTag
 import com.vitorpamplona.quartz.routstr.node.tags.EndpointTag
 import com.vitorpamplona.quartz.routstr.node.tags.ModelsTag
 

@@ -86,6 +86,7 @@ grep the class. `ls` of the package root stays the ground truth, and
 | `nip77Negentropy/` | (no event kinds: tags/utilities) |
 | `nip78AppData/` | AppDataEvent 78, AppSpecificDataEvent 30078 |
 | `nip7DThreads/` | ThreadEvent 11 |
+| `nip82SoftwareApps/` | SoftwareAssetEvent 3063, SoftwareApplicationEvent 32267 |
 | `nip84Highlights/` | HighlightEvent 9802 |
 | `nip85TrustedAssertions/` | TrustProviderListEvent 10040, UserAssertionEvent 30382, EventAssertionEvent 30383, AddressableAssertionEvent 30384, ExternalIdAssertionEvent 30385 |
 | `nip86RelayManagement/` | (no event kinds: tags/utilities) |

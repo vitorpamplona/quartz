@@ -20,24 +20,19 @@
  */
 package com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.tags
 
-import com.vitorpamplona.quartz.nip01Core.core.has
-import com.vitorpamplona.quartz.utils.ensure
+import com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.VariantTag as Nip82VariantTag
 
-/**
- * NIP-82: `variant` tag — human-readable differentiator between sibling
- * assets (e.g. "offline"), falling back to filename when omitted.
- */
+/** The old name of [Nip82VariantTag], whose functions it calls. */
+@Deprecated(
+    "NIP-82 left the drafts: use com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.VariantTag instead. Removed in 3.0.0.",
+    ReplaceWith("VariantTag", "com.vitorpamplona.quartz.nip82SoftwareApps.asset.tags.VariantTag"),
+)
 class VariantTag {
     companion object {
-        const val TAG_NAME = "variant"
+        const val TAG_NAME = Nip82VariantTag.TAG_NAME
 
-        fun parse(tag: Array<String>): String? {
-            ensure(tag.has(1)) { return null }
-            ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].isNotEmpty()) { return null }
-            return tag[1]
-        }
+        fun parse(tag: Array<String>): String? = Nip82VariantTag.parse(tag)
 
-        fun assemble(variant: String) = arrayOf(TAG_NAME, variant)
+        fun assemble(variant: String) = Nip82VariantTag.assemble(variant)
     }
 }
