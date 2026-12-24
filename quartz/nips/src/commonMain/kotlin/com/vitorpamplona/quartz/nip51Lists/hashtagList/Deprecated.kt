@@ -18,8 +18,6 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-@file:Suppress("DEPRECATION")
-
 package com.vitorpamplona.quartz.nip51Lists.hashtagList
 
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
@@ -32,18 +30,18 @@ import com.vitorpamplona.quartz.nip51Lists.interestList.hashtagSet as movedHasht
 import com.vitorpamplona.quartz.nip51Lists.interestList.hashtags as movedHashtags
 
 // This package was renamed to com.vitorpamplona.quartz.nip51Lists.interestList (NIP-51 kind 10015 is the interests list).
-// Everything below forwards to it and will be removed in a future release.
+// Everything below forwards to it and is removed in 3.0.0.
 
-private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.interestList"
+private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.interestList. Removed in 3.0.0."
 
 @Deprecated(
-    "Renamed to InterestListEvent and moved to com.vitorpamplona.quartz.nip51Lists.interestList. NIP-51 kind 10015 is the interests list.",
+    "Renamed to InterestListEvent and moved to com.vitorpamplona.quartz.nip51Lists.interestList. NIP-51 kind 10015 is the interests list. Removed in 3.0.0.",
     ReplaceWith("InterestListEvent", "com.vitorpamplona.quartz.nip51Lists.interestList.InterestListEvent"),
 )
 typealias HashtagListEvent = InterestListEvent
 
 @Deprecated(
-    "Renamed to InterestListDiff and moved to com.vitorpamplona.quartz.nip51Lists.interestList. NIP-51 kind 10015 is the interests list.",
+    "Renamed to InterestListDiff and moved to com.vitorpamplona.quartz.nip51Lists.interestList. NIP-51 kind 10015 is the interests list. Removed in 3.0.0.",
     ReplaceWith("InterestListDiff", "com.vitorpamplona.quartz.nip51Lists.interestList.InterestListDiff"),
 )
 typealias HashtagListDiff = InterestListDiff

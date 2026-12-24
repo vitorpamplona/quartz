@@ -18,8 +18,6 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-@file:Suppress("DEPRECATION")
-
 package com.vitorpamplona.quartz.nip56Reports
 
 import androidx.compose.runtime.Immutable
@@ -66,6 +64,7 @@ class ReportEvent(
     @kotlin.jvm.Transient
     private var defaultType: ReportType? = null
 
+    @Suppress("DEPRECATION") // still reads the old `report` tags
     private fun defaultReportTypes() = tags.mapNotNull(DefaultReportTag::parse)
 
     private fun defaultReportType(): ReportType {

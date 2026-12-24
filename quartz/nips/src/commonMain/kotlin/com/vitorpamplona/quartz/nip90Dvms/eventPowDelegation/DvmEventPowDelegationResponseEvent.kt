@@ -49,7 +49,7 @@ class DvmEventPowDelegationResponseEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmEventPowDelegationResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmEventPowDelegationResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmEventPowDelegationResponseEvent", "com.vitorpamplona.quartz.nip90Dvms.eventPowDelegation.DvmEventPowDelegationResponseEvent"),
 )
 typealias NIP90EventPowDelegationResponseEvent = DvmEventPowDelegationResponseEvent

@@ -266,7 +266,7 @@ class UserAssertionEvent(
 }
 
 @Deprecated(
-    "Renamed to UserAssertionEvent. NIP-85 names kind 30382 the user trusted assertion.",
+    "Renamed to UserAssertionEvent. NIP-85 names kind 30382 the user trusted assertion. Removed in 3.0.0.",
     ReplaceWith("UserAssertionEvent", "com.vitorpamplona.quartz.nip85TrustedAssertions.users.UserAssertionEvent"),
 )
 typealias ContactCardEvent = UserAssertionEvent

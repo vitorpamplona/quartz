@@ -85,7 +85,7 @@ class NegSessionRegistry(
     private val scope: CoroutineScope? = null,
 ) {
     /** The constructor before [context] and [scope], kept so dependents compiled against it still link. */
-    @Deprecated("Use the constructor with context and scope.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Use the constructor with context and scope. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         store: SessionBackend,
         send: (Message) -> Unit,

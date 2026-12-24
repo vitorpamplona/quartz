@@ -68,7 +68,7 @@ class AddressableShortVideoEvent(
 }
 
 @Deprecated(
-    "Renamed to AddressableShortVideoEvent. NIP-71 names kind 34236 the addressable short video.",
+    "Renamed to AddressableShortVideoEvent. NIP-71 names kind 34236 the addressable short video. Removed in 3.0.0.",
     ReplaceWith("AddressableShortVideoEvent", "com.vitorpamplona.quartz.nip71Video.AddressableShortVideoEvent"),
 )
 typealias VideoVerticalEvent = AddressableShortVideoEvent

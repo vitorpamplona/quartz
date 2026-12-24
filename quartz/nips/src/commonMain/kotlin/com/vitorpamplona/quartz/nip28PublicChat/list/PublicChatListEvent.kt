@@ -219,7 +219,7 @@ class PublicChatListEvent(
 }
 
 @Deprecated(
-    "Renamed to PublicChatListEvent. NIP-51 names kind 10005 the public chats list.",
+    "Renamed to PublicChatListEvent. NIP-51 names kind 10005 the public chats list. Removed in 3.0.0.",
     ReplaceWith("PublicChatListEvent", "com.vitorpamplona.quartz.nip28PublicChat.list.PublicChatListEvent"),
 )
 typealias ChannelListEvent = PublicChatListEvent

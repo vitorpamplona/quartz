@@ -187,6 +187,6 @@ class NostrServer(
     /**
      * Shuts down the server, cancelling all subscriptions and closing the store.
      */
-    @Deprecated("Use close() instead", replaceWith = ReplaceWith("close()"))
+    @Deprecated("Use close() instead. Removed in 3.0.0.", replaceWith = ReplaceWith("close()"))
     fun shutdown() = close()
 }

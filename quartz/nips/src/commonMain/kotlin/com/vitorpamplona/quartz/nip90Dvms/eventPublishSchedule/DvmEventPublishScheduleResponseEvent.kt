@@ -55,7 +55,7 @@ class DvmEventPublishScheduleResponseEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmEventPublishScheduleResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmEventPublishScheduleResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmEventPublishScheduleResponseEvent", "com.vitorpamplona.quartz.nip90Dvms.eventPublishSchedule.DvmEventPublishScheduleResponseEvent"),
 )
 typealias NIP90EventPublishScheduleResponseEvent = DvmEventPublishScheduleResponseEvent

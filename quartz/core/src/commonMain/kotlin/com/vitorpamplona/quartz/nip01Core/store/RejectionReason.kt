@@ -56,7 +56,7 @@ object RejectionReason {
      * never written, which NIP-01 reserves for an accepted one.
      */
     @Deprecated(
-        "A stale replaceable/addressable version is not written, so it is REPLACED (OK false), not a duplicate.",
+        "A stale replaceable/addressable version is not written, so it is REPLACED (OK false), not a duplicate. Removed in 3.0.0.",
         ReplaceWith("RejectionReason.REPLACED", "com.vitorpamplona.quartz.nip01Core.store.RejectionReason"),
     )
     const val SUPERSEDED = "duplicate: a newer version of this replaceable event is already stored"

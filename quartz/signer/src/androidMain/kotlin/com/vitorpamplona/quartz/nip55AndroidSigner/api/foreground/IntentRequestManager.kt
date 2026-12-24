@@ -64,7 +64,7 @@ class IntentRequestManager(
     val foregroundApprovalTimeout: Long = 30000,
     val payloadStreams: Nip55PayloadStreams? = null,
 ) {
-    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(foregroundApprovalTimeout: Long = 30000) : this(foregroundApprovalTimeout, null)
 
     val activityNotFoundIntent = Intent()

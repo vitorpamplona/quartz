@@ -78,7 +78,7 @@ class DvmTextExtractionRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmTextExtractionRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmTextExtractionRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmTextExtractionRequestEvent", "com.vitorpamplona.quartz.nip90Dvms.textExtraction.DvmTextExtractionRequestEvent"),
 )
 typealias NIP90TextExtractionRequestEvent = DvmTextExtractionRequestEvent

@@ -52,7 +52,7 @@ data class JesterContent(
     // declines by moving. Same name as nostr.blue's.
     @SerialName("draw_offered") val drawOffered: Boolean? = null,
 ) {
-    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         version: String = "0",
         kind: Int,

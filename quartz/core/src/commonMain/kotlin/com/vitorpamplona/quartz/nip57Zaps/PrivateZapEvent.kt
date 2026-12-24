@@ -107,7 +107,7 @@ class PrivateZapEvent(
 }
 
 @Deprecated(
-    "Renamed to PrivateZapEvent. Follows the NIP-57 zap naming (ZapRequestEvent, ZapReceiptEvent).",
+    "Renamed to PrivateZapEvent. Follows the NIP-57 zap naming (ZapRequestEvent, ZapReceiptEvent). Removed in 3.0.0.",
     ReplaceWith("PrivateZapEvent", "com.vitorpamplona.quartz.nip57Zaps.PrivateZapEvent"),
 )
 typealias LnZapPrivateEvent = PrivateZapEvent

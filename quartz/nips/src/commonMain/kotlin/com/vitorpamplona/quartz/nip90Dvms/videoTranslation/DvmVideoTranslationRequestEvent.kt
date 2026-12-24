@@ -82,7 +82,7 @@ class DvmVideoTranslationRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmVideoTranslationRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmVideoTranslationRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmVideoTranslationRequestEvent", "com.vitorpamplona.quartz.nip90Dvms.videoTranslation.DvmVideoTranslationRequestEvent"),
 )
 typealias NIP90VideoTranslationRequestEvent = DvmVideoTranslationRequestEvent

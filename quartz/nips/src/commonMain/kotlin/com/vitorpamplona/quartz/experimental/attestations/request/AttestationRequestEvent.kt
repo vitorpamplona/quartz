@@ -91,10 +91,10 @@ class AttestationRequestEvent(
     /** The attestors this request asks (its `p` tags, written by [buildEvent]'s `attestorPubKeys`). */
     fun attestorPubKeys() = tags.mapNotNull(PTag::parseKey)
 
-    @Deprecated("Returns the first ATTESTOR, not the assertion's author", ReplaceWith("attestorPubKeys().firstOrNull()"))
+    @Deprecated("Returns the first ATTESTOR, not the assertion's author. Removed in 3.0.0.", ReplaceWith("attestorPubKeys().firstOrNull()"))
     fun assertionPubkey() = tags.firstNotNullOfOrNull(PTag::parseKey)
 
-    @Deprecated("Returns the first ATTESTOR's tag, not the assertion's author")
+    @Deprecated("Returns the first ATTESTOR's tag, not the assertion's author. Removed in 3.0.0.")
     fun assertionPTag() = tags.firstNotNullOfOrNull(PTag::parse)
 
     companion object {

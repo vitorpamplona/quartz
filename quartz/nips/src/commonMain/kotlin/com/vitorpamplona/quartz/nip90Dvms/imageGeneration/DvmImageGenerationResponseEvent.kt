@@ -49,7 +49,7 @@ class DvmImageGenerationResponseEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmImageGenerationResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmImageGenerationResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmImageGenerationResponseEvent", "com.vitorpamplona.quartz.nip90Dvms.imageGeneration.DvmImageGenerationResponseEvent"),
 )
 typealias NIP90ImageGenerationResponseEvent = DvmImageGenerationResponseEvent

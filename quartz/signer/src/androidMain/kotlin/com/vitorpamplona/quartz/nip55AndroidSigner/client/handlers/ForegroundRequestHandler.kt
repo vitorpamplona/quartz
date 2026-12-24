@@ -66,7 +66,7 @@ class ForegroundRequestHandler(
     foregroundApprovalTimeout: Long = 30000,
     contentResolver: ContentResolver? = null,
 ) {
-    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         loggedInUser: HexKey,
         packageName: String,

@@ -59,7 +59,7 @@ class DvmEventTimestampingRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmEventTimestampingRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmEventTimestampingRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmEventTimestampingRequestEvent", "com.vitorpamplona.quartz.nip90Dvms.eventTimestamping.DvmEventTimestampingRequestEvent"),
 )
 typealias NIP90EventTimestampingRequestEvent = DvmEventTimestampingRequestEvent

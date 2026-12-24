@@ -128,7 +128,7 @@ class LongFormContentEvent(
 }
 
 @Deprecated(
-    "Renamed to LongFormContentEvent. NIP-23 names kind 30023 long-form content.",
+    "Renamed to LongFormContentEvent. NIP-23 names kind 30023 long-form content. Removed in 3.0.0.",
     ReplaceWith("LongFormContentEvent", "com.vitorpamplona.quartz.nip23LongContent.LongFormContentEvent"),
 )
 typealias LongTextNoteEvent = LongFormContentEvent

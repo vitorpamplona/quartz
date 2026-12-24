@@ -18,8 +18,6 @@
  * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-@file:Suppress("DEPRECATION")
-
 package com.vitorpamplona.quartz.nip51Lists.peopleList
 
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
@@ -39,18 +37,20 @@ import com.vitorpamplona.quartz.nip51Lists.followSet.wordSet as movedWordSet
 import com.vitorpamplona.quartz.nip51Lists.followSet.words as movedWords
 
 // This package was renamed to com.vitorpamplona.quartz.nip51Lists.followSet (NIP-51 kind 30000 is a follow set).
-// Everything below forwards to it and will be removed in a future release.
+// Everything below forwards to it and is removed in 3.0.0.
 
-private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.followSet"
+private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.followSet. Removed in 3.0.0."
 
 @Deprecated(
-    "Renamed to FollowSetEvent and moved to com.vitorpamplona.quartz.nip51Lists.followSet. NIP-51 kind 30000 is a follow set.",
+    "Renamed to FollowSetEvent and moved to com.vitorpamplona.quartz.nip51Lists.followSet. NIP-51 kind 30000 is a follow set. Removed in 3.0.0.",
     ReplaceWith("FollowSetEvent", "com.vitorpamplona.quartz.nip51Lists.followSet.FollowSetEvent"),
 )
 typealias PeopleListEvent = FollowSetEvent
 
-@Deprecated(MOVED, ReplaceWith("name(name)", "com.vitorpamplona.quartz.nip51Lists.followSet.name"))
-fun TagArrayBuilder<FollowSetEvent>.name(name: String) = movedName(name)
+@Deprecated(MOVED, ReplaceWith("title(name)", "com.vitorpamplona.quartz.nip51Lists.followSet.title"))
+fun TagArrayBuilder<FollowSetEvent>.name(name: String) =
+    @Suppress("DEPRECATION") // forwards to the deprecated NIP-51 name builder
+    movedName(name)
 
 @Deprecated(MOVED, ReplaceWith("title(name)", "com.vitorpamplona.quartz.nip51Lists.followSet.title"))
 fun TagArrayBuilder<FollowSetEvent>.title(name: String) = movedTitle(name)

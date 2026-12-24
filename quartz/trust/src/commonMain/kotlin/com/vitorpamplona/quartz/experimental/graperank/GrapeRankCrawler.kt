@@ -260,7 +260,7 @@ class GrapeRankCrawler(
         val acceptOthersRelay: (NormalizedRelayUrl) -> Boolean = { it.isDialableFromOthers() },
     ) {
         /** The constructor before [acceptOthersRelay], kept so code compiled against it still links. */
-        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
         constructor(
             relayListDiscoveryRelays: Set<NormalizedRelayUrl>,
             contentFallbackRelays: Set<NormalizedRelayUrl>,

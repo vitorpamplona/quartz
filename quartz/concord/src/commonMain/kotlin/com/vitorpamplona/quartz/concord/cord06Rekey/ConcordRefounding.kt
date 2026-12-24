@@ -427,7 +427,7 @@ object ConcordRefounding {
     ): ReceivedRefounding? = converge(findNewRoots(wraps, baseRekeyKey, recipientSigner, communityId, priorRoot, rootEpoch, open).filter(accept))
 
     /** The 2.24 signature, kept so code compiled against it still links. */
-    @Deprecated("Use the overload with open.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Use the overload with open. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     suspend fun findNewRoot(
         wraps: List<Event>,
         baseRekeyKey: GroupKey,

@@ -100,7 +100,7 @@ class DvmImageGenerationRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmImageGenerationRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmImageGenerationRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmImageGenerationRequestEvent", "com.vitorpamplona.quartz.nip90Dvms.imageGeneration.DvmImageGenerationRequestEvent"),
 )
 typealias NIP90ImageGenerationRequestEvent = DvmImageGenerationRequestEvent

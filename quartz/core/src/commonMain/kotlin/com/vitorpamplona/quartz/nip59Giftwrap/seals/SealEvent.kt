@@ -152,7 +152,7 @@ class SealEvent(
 }
 
 @Deprecated(
-    "Renamed to SealEvent. NIP-59 names kind 13 the seal.",
+    "Renamed to SealEvent. NIP-59 names kind 13 the seal. Removed in 3.0.0.",
     ReplaceWith("SealEvent", "com.vitorpamplona.quartz.nip59Giftwrap.seals.SealEvent"),
 )
 typealias SealedRumorEvent = SealEvent

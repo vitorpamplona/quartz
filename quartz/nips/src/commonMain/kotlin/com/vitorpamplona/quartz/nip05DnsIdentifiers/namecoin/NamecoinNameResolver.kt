@@ -153,10 +153,7 @@ class NamecoinNameResolver private constructor(
     ) : this(electrumxClient, resolutionLimits, lookupTimeoutMs, serverListProvider)
 
     @Suppress("DEPRECATION")
-    @Deprecated(
-        "Quartz no longer picks ElectrumX servers: pass serverListProvider. Removed in 3.0.0.",
-        ReplaceWith("NamecoinNameResolver(electrumxClient, lookupTimeoutMs, serverListProvider)"),
-    )
+    @Deprecated("Quartz no longer picks ElectrumX servers: pass serverListProvider. Removed in 3.0.0.")
     constructor(
         electrumxClient: IElectrumXClient,
         lookupTimeoutMs: Long = 20_000L,

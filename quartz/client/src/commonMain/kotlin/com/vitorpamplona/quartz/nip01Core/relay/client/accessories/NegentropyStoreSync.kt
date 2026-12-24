@@ -150,7 +150,7 @@ class NegentropyStoreSync(
         val uploadWindow: Int = 0,
         val uploadDeadlineMs: Long = 0,
     ) {
-        @Deprecated("Kept for binary compatibility; use the constructor with the upload options.", level = DeprecationLevel.HIDDEN)
+        @Deprecated("Kept for binary compatibility; use the constructor with the upload options. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
         constructor(
             down: Boolean = true,
             up: Boolean = false,
@@ -200,7 +200,7 @@ class NegentropyStoreSync(
          */
         val uploadsLeft: Int = 0,
     ) {
-        @Deprecated("Kept for binary compatibility; use the constructor with uploadsLeft.", level = DeprecationLevel.HIDDEN)
+        @Deprecated("Kept for binary compatibility; use the constructor with uploadsLeft. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
         constructor(
             relay: NormalizedRelayUrl,
             filter: Filter,

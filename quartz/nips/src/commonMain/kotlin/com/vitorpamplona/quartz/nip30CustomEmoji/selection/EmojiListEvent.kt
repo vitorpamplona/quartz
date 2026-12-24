@@ -103,7 +103,7 @@ class EmojiListEvent(
 }
 
 @Deprecated(
-    "Renamed to EmojiListEvent. NIP-51 names kind 10030 the user emoji list.",
+    "Renamed to EmojiListEvent. NIP-51 names kind 10030 the user emoji list. Removed in 3.0.0.",
     ReplaceWith("EmojiListEvent", "com.vitorpamplona.quartz.nip30CustomEmoji.selection.EmojiListEvent"),
 )
 typealias EmojiPackSelectionEvent = EmojiListEvent

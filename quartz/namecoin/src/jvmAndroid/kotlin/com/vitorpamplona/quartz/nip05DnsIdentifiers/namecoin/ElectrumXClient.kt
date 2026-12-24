@@ -101,7 +101,7 @@ class ElectrumXClient(
      */
     private val hedgeDelayMs: Long = DEFAULT_HEDGE_DELAY_MS,
 ) : IElectrumXClient {
-    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         connectTimeoutMs: Long = 10_000L,
         readTimeoutMs: Long = 15_000L,
@@ -168,10 +168,7 @@ class ElectrumXClient(
     ) = Log.w("ElectrumXClient", "Failed to look up $identifier on ${server.host}:${server.port}", e)
 
     @Suppress("DEPRECATION")
-    @Deprecated(
-        "Quartz no longer picks ElectrumX servers: pass one. Removed in 3.0.0.",
-        ReplaceWith("nameShow(identifier, server)"),
-    )
+    @Deprecated("Quartz no longer picks ElectrumX servers: pass one. Removed in 3.0.0.")
     suspend fun nameShow(identifier: String): NameShowResult? = nameShow(identifier, DEFAULT_ELECTRUMX_SERVERS.first())
 
     /**

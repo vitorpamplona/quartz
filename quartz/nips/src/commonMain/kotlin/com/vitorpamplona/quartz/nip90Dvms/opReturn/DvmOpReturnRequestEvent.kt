@@ -73,7 +73,7 @@ class DvmOpReturnRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmOpReturnRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmOpReturnRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmOpReturnRequestEvent", "com.vitorpamplona.quartz.nip90Dvms.opReturn.DvmOpReturnRequestEvent"),
 )
 typealias NIP90OpReturnRequestEvent = DvmOpReturnRequestEvent

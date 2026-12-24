@@ -144,7 +144,7 @@ class DeletionRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to DeletionRequestEvent. NIP-09 names kind 5 the event deletion request.",
+    "Renamed to DeletionRequestEvent. NIP-09 names kind 5 the event deletion request. Removed in 3.0.0.",
     ReplaceWith("DeletionRequestEvent", "com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent"),
 )
 typealias DeletionEvent = DeletionRequestEvent

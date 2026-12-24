@@ -243,7 +243,7 @@ class ZapRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to ZapRequestEvent. NIP-57 names kind 9734 the zap request.",
+    "Renamed to ZapRequestEvent. NIP-57 names kind 9734 the zap request. Removed in 3.0.0.",
     ReplaceWith("ZapRequestEvent", "com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent"),
 )
 typealias LnZapRequestEvent = ZapRequestEvent

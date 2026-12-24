@@ -60,7 +60,7 @@ class GroupLeaveRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to GroupLeaveRequestEvent. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events.",
+    "Renamed to GroupLeaveRequestEvent. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events. Removed in 3.0.0.",
     ReplaceWith("GroupLeaveRequestEvent", "com.vitorpamplona.quartz.nip29RelayGroups.request.GroupLeaveRequestEvent"),
 )
 typealias LeaveRequestEvent = GroupLeaveRequestEvent

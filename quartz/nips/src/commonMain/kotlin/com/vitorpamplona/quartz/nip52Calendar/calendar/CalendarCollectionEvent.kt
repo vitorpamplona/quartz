@@ -89,7 +89,7 @@ class CalendarCollectionEvent(
 }
 
 @Deprecated(
-    "Renamed to CalendarCollectionEvent. NIP-52 kind 31924 is a calendar (a collection of calendar events), not a calendar event.",
+    "Renamed to CalendarCollectionEvent. NIP-52 kind 31924 is a calendar (a collection of calendar events), not a calendar event. Removed in 3.0.0.",
     ReplaceWith("CalendarCollectionEvent", "com.vitorpamplona.quartz.nip52Calendar.calendar.CalendarCollectionEvent"),
 )
 typealias CalendarEvent = CalendarCollectionEvent

@@ -124,7 +124,7 @@ class IngestQueue(
     private val verifyDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : EventIngest {
     /** The constructor before [verifyDispatcher], kept so dependents compiled against it still link. */
-    @Deprecated("Use the constructor with verifyDispatcher.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Use the constructor with verifyDispatcher. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         store: IEventStore,
         parentContext: CoroutineContext,

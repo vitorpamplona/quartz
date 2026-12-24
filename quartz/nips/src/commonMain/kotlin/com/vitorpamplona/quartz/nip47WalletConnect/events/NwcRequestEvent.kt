@@ -122,7 +122,7 @@ class NwcRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to NwcRequestEvent. Kind 23194 is the generic NIP-47 wallet request, not only a zap payment.",
+    "Renamed to NwcRequestEvent. Kind 23194 is the generic NIP-47 wallet request, not only a zap payment. Removed in 3.0.0.",
     ReplaceWith("NwcRequestEvent", "com.vitorpamplona.quartz.nip47WalletConnect.events.NwcRequestEvent"),
 )
 typealias LnZapPaymentRequestEvent = NwcRequestEvent

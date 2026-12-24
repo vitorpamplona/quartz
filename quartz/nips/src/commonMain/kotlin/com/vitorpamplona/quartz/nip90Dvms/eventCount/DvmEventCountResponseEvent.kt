@@ -51,7 +51,7 @@ class DvmEventCountResponseEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmEventCountResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmEventCountResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmEventCountResponseEvent", "com.vitorpamplona.quartz.nip90Dvms.eventCount.DvmEventCountResponseEvent"),
 )
 typealias NIP90EventCountResponseEvent = DvmEventCountResponseEvent

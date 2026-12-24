@@ -57,7 +57,7 @@ class GroupCreateInviteEvent(
 }
 
 @Deprecated(
-    "Renamed to GroupCreateInviteEvent. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events.",
+    "Renamed to GroupCreateInviteEvent. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events. Removed in 3.0.0.",
     ReplaceWith("GroupCreateInviteEvent", "com.vitorpamplona.quartz.nip29RelayGroups.moderation.GroupCreateInviteEvent"),
 )
 typealias CreateInviteEvent = GroupCreateInviteEvent

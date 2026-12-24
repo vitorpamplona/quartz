@@ -31,16 +31,13 @@ import com.vitorpamplona.quartz.utils.TimeUtils
  * kind, which `EventFactory` could never instantiate because [CashuTokenEvent] matched first.
  */
 @Deprecated(
-    "Kind 7375 is the NIP-60 Cashu wallet token event. Use CashuTokenEvent.",
+    "Kind 7375 is the NIP-60 Cashu wallet token event. Use CashuTokenEvent. Removed in 3.0.0.",
     ReplaceWith("CashuTokenEvent", "com.vitorpamplona.quartz.nip60Cashu.token.CashuTokenEvent"),
 )
 typealias TokenEvent = CashuTokenEvent
 
 /** The old `TokenEvent.build` took content that was already encrypted. */
-@Deprecated(
-    "Use CashuTokenEvent.build(tokenContent, signer), which encrypts the token content.",
-    ReplaceWith("CashuTokenEvent.build(tokenContent, signer)", "com.vitorpamplona.quartz.nip60Cashu.token.CashuTokenEvent"),
-)
+@Deprecated("Use CashuTokenEvent.build(tokenContent, signer), which encrypts the token content. Removed in 3.0.0.")
 fun CashuTokenEvent.Companion.build(
     encryptedContent: String,
     createdAt: Long = TimeUtils.now(),

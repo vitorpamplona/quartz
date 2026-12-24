@@ -44,10 +44,10 @@ data class ParticipantTag(
     override val relayHint: NormalizedRelayUrl?,
     val role: String? = null,
 ) : PubKeyReferenceTag {
-    @Deprecated("Kept for binary compatibility; use the constructor with a role.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility; use the constructor with a role. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(pubKey: String, relayHint: NormalizedRelayUrl?) : this(pubKey, relayHint, null)
 
-    @Deprecated("Kept for binary compatibility; use copy with a role.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility; use copy with a role. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     fun copy(
         pubKey: String = this.pubKey,
         relayHint: NormalizedRelayUrl? = this.relayHint,

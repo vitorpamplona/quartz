@@ -112,7 +112,7 @@ sealed interface IndexableFields {
         val keywords: List<String> = emptyList(),
     ) : IndexableFields {
         /** The constructor before [keywords], kept so code compiled against it still links. */
-        @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+        @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
         constructor(
             primary: List<String> = emptyList(),
             secondary: List<String> = emptyList(),
@@ -123,7 +123,7 @@ sealed interface IndexableFields {
         ) : this(primary, secondary, text, hashtags, locations, websites, emptyList())
 
         /** The [copy] before [keywords], kept so code compiled against it still links. */
-        @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+        @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
         fun copy(
             primary: List<String> = this.primary,
             secondary: List<String> = this.secondary,

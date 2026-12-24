@@ -25,7 +25,7 @@ import com.vitorpamplona.quartz.nip51Lists.bookmarkList.tags.BookmarkIdTag
 import com.vitorpamplona.quartz.nip51Lists.tags.NameTag
 import com.vitorpamplona.quartz.nip51Lists.tags.TitleTag
 
-@Deprecated("NIP-51 has deprecated name. Use title instead", ReplaceWith("title()"))
+@Deprecated("NIP-51 has deprecated name. Use title instead. Removed in 3.0.0.", ReplaceWith("title(name)"))
 fun TagArrayBuilder<BookmarkListEvent>.name(name: String) = addUnique(NameTag.assemble(name))
 
 fun TagArrayBuilder<BookmarkListEvent>.title(title: String) = addUnique(TitleTag.assemble(title))

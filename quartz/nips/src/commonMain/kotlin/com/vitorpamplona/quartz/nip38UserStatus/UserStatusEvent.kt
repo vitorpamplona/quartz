@@ -195,7 +195,7 @@ class UserStatusEvent(
 }
 
 @Deprecated(
-    "Renamed to UserStatusEvent. NIP-38 names kind 30315 the user status.",
+    "Renamed to UserStatusEvent. NIP-38 names kind 30315 the user status. Removed in 3.0.0.",
     ReplaceWith("UserStatusEvent", "com.vitorpamplona.quartz.nip38UserStatus.UserStatusEvent"),
 )
 typealias StatusEvent = UserStatusEvent

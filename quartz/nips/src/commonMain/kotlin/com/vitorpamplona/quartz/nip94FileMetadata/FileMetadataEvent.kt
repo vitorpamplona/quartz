@@ -150,7 +150,7 @@ class FileMetadataEvent(
 }
 
 @Deprecated(
-    "Renamed to FileMetadataEvent. NIP-94 names kind 1063 file metadata.",
+    "Renamed to FileMetadataEvent. NIP-94 names kind 1063 file metadata. Removed in 3.0.0.",
     ReplaceWith("FileMetadataEvent", "com.vitorpamplona.quartz.nip94FileMetadata.FileMetadataEvent"),
 )
 typealias FileHeaderEvent = FileMetadataEvent
