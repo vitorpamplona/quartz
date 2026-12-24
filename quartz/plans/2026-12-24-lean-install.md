@@ -176,8 +176,8 @@ Quartz's client, relay, signer and store code tests for by class, found by grepp
 | `NipBCOnchainZapsKindModule` | 8333 | the relay's payment policy |
 
 The last three, and part of NIP-57's reason, are only the relay's `OwnerPayments` and
-`OwnerInboxPolicy`: a client pays about 300 code units for them. `quartz/consumer-rules.pro` keeps
-only secp256k1's JNI and enum members, so it pins no kind and needed no change.
+`OwnerInboxPolicy`: a client pays about 230 code units for those three. `quartz/consumer-rules.pro`
+keeps only secp256k1's JNI and enum members, so it pins no kind and needed no change.
 
 What an app that opts out has to know, in `CLIENT.md` › Lean Android install: an uninstalled kind
 parses as a plain `Event`; code that tests a class sees it (a reaction to an uninstalled
@@ -187,8 +187,9 @@ store) need their package installed.
 
 ### Dispatch and startup
 
-Interleaved runs of `KindDispatchBenchmark` (fresh JVM each, median of 15 samples), `main` at
-`8b3bc5b` against the registry, on the shared 4-core container (ns/op):
+Interleaved runs of `KindDispatchBenchmark` (fresh JVM each, median of 15 samples per run), `main`
+at `8b3bc5b` against the registry, on the shared 4-core container while other agents built (ns/op).
+First with `KindModule` an interface, three runs each:
 
 | | `main` | registry |
 |---|---|---|
@@ -196,8 +197,19 @@ Interleaved runs of `KindDispatchBenchmark` (fresh JVM each, median of 15 sample
 | `create`, every named kind | 357.5, 477.6, 385.5 | 382.1, 386.0, 412.2 |
 | JSON → Event, corpus | 970.5, 1501.0, 1044.9 | 876.7, 953.1, 1000.3 |
 
-Within noise; if anything the page table is faster on the corpus. `EventFactoryJitSizeTest` now
-also checks every module's methods stay under HotSpot's JIT limit.
+Then with `KindModule` an abstract class (as shipped), seven runs each, median [range]:
+
+| | `main` | registry |
+|---|---|---|
+| `create`, corpus | 63.8 [59–95] | 93.9 [57–101] |
+| `create`, every named kind | 365.2 [321–457] | 420.1 [372–636] |
+| JSON → Event, corpus | 980.0 [901–1,080] | 966.7 [865–1,549] |
+
+The ranges overlap in every row and the two series disagree on which side `create` alone falls,
+so the dispatch is within this machine's noise; whole-event parsing, which is what an app pays,
+is unchanged. A quiet machine would settle whether the abstract class's `create` costs a few ns
+more than the interface's. `EventFactoryJitSizeTest` now also checks every module's methods stay
+under HotSpot's JIT limit.
 
 Startup is not free. `FirstParseBenchmark` in a fresh JVM: `main`'s first parse is 7–11 ms (it
 loads `EventFactory`'s 74 KB companion). The registry's default install loads the 165 module
@@ -218,17 +230,20 @@ what R8 removed. `-Pr8lean.default` builds the same app with no install call and
 
 | | dex | classes | Quartz classes | Quartz code units |
 |---|---|---|---|---|
-| default (no install, no rule) | 419,348 B | 658 | 303 | 33,449 |
-| lean (six modules, the rule) | 319,392 B (−24%) | 427 | 83 | 11,541 (−65%) |
+| default (no install, no rule) | 419,152 B | 656 | 301 | 33,449 |
+| lean (six modules, the rule) | 319,360 B (−24%) | 427 | 83 | 11,541 (−65%) |
+| lean, also `installsMachineryKinds()` false | 315,712 B (−25%) | 415 | 71 | 10,784 (−68%) |
 
 The APK is 10.7 MB either way: secp256k1's `.so` files.
 
-The lean build keeps, besides its six packages and core: the machinery kinds (about 650 code
+The lean build keeps, besides its six packages and core: the machinery kinds (about 550 code
 units), and the step 2 leftovers, `nip01Core/kotlinSerialization`, `nip19Bech32`, `nip04Dm` and
 `nip44Encryption` (measured before those fixes merged). The CI job `shrink` (build.yml) builds the
 lean release and runs `check.py`; it fails when a package outside
 `tools/r8-lean/allowed-packages.txt` survives or the dex passes `budget.txt` (dex 335,000 bytes,
-12,100 Quartz code units, about 5% over the measurement). Locally the release build took 50 s after the library was compiled.
+12,100 Quartz code units, about 5% over the measurement). Locally the release build took 44–50 s
+once the library was compiled; on CI the job also compiles the library's Android variant, so expect
+a few minutes (not yet timed on a runner).
 
 ### Left
 

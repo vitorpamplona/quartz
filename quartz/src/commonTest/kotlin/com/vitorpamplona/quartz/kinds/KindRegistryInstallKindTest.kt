@@ -34,8 +34,10 @@ import kotlin.test.assertTrue
 /**
  * [KindRegistry.install] for one kind, and the deprecated `EventFactory.factories` map that it
  * replaces, which still works through the registry. The registry is one per process and has no
- * uninstall, so each test takes kinds of its own past 65535: no Quartz kind is there, and the
- * sweeps over 0..65535 (`KindRegistryGoldenTest`, `SearchableKindsTest`, …) never see them.
+ * uninstall, so each test takes a ten-digit kind of its own: no Quartz kind is there, the sweeps
+ * over 0..65535 (`KindRegistryGoldenTest`, `SearchableKindsTest`, …) never see them, and no
+ * other test's event gets there by an edit of a few characters (`KiteReaderPinnedTest` pins what
+ * 50,000 random edits of real events parse into, and five-digit kinds here broke it).
  */
 class KindRegistryInstallKindTest {
     private val id = "a".repeat(64)
@@ -68,7 +70,7 @@ class KindRegistryInstallKindTest {
 
     @Test
     fun anInstalledKindParsesTyped() {
-        val kind = 70_901
+        val kind = 2_000_070_901
         assertFalse(EventFactory.isKnownKind(kind))
         assertEquals(Event::class, parse(kind)::class)
 
@@ -85,14 +87,14 @@ class KindRegistryInstallKindTest {
 
     @Test
     fun aKindPastTheNip01RangeInstallsToo() {
-        val kind = 70_001
+        val kind = 2_000_070_001
         KindRegistry.install(kind, builderOf(kind))
         assertTrue(parse(kind) is AppEvent)
     }
 
     @Test
     fun theFirstBuilderForAKindKeepsIt() {
-        val kind = 70_902
+        val kind = 2_000_070_902
         KindRegistry.install(kind, builderOf(kind))
         KindRegistry.install(kind, otherBuilderOf(kind))
         assertTrue(parse(kind) is AppEvent)
@@ -106,14 +108,14 @@ class KindRegistryInstallKindTest {
 
     @Test
     fun anInstalledKindIsNoModule() {
-        val kind = 70_903
+        val kind = 2_000_070_903
         KindRegistry.install(kind, builderOf(kind))
         assertTrue(KindRegistry.modules.none { kind in it.kinds })
     }
 
     @Test
     fun aBuilderThatNeedsTagsProbesAsAPlainEvent() {
-        val kind = 70_904
+        val kind = 2_000_070_904
         KindRegistry.install(kind) { _, _, _, _, _, _ -> throw IllegalArgumentException("no tags") }
         assertEquals(Event::class, EventFactory.probe(kind)::class)
         // The sweeps over every kind still run.
@@ -124,7 +126,7 @@ class KindRegistryInstallKindTest {
     @Suppress("DEPRECATION") // the map is the subject
     @Test
     fun theDeprecatedFactoriesMapStillBuildsThroughTheRegistry() {
-        val kind = 70_905
+        val kind = 2_000_070_905
         EventFactory.factories[kind] = builderOf(kind)
         try {
             assertTrue(parse(kind) is AppEvent)
@@ -141,7 +143,7 @@ class KindRegistryInstallKindTest {
     @Suppress("DEPRECATION") // the map is the subject
     @Test
     fun anInstalledKindWinsOverTheFactoriesMap() {
-        val kind = 70_906
+        val kind = 2_000_070_906
         EventFactory.factories[kind] = otherBuilderOf(kind)
         try {
             KindRegistry.install(kind, builderOf(kind))
