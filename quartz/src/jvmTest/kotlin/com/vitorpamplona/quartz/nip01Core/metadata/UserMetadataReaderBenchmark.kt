@@ -28,7 +28,7 @@ import com.sun.management.ThreadMXBean as AllocationMXBean
 /**
  * Kind 0's content read by kotlinx.serialization (what `contactMetaData` did) and by
  * [UserMetadataReader] (what it does), over every kind-0 content of the startup capture:
- * time per profile (median of [ROUNDS] after [WARMUP]) and bytes allocated per profile.
+ * time per profile (median of [ROUNDS] interleaved rounds after [WARMUP]) and bytes allocated per profile.
  *
  * `./gradlew :quartz:jvmTest --tests "*UserMetadataReaderBenchmark"`
  */
@@ -66,8 +66,22 @@ class UserMetadataReaderBenchmark {
             pass(::kotlinx)
             pass(::reader)
         }
-        val kx = (1..ROUNDS).map { pass(::kotlinx) }.sorted()[ROUNDS / 2]
-        val rd = (1..ROUNDS).map { pass(::reader) }.sorted()[ROUNDS / 2]
+        // Interleaved, and alternating which goes first, so a GC or a noisy neighbour lands on
+        // both sides alike: timing all of one reader's rounds before the other's swung the ratio
+        // from 0.85x to 1.08x between runs on the same machine.
+        val kxRounds = LongArray(ROUNDS)
+        val rdRounds = LongArray(ROUNDS)
+        for (r in 0 until ROUNDS) {
+            if (r % 2 == 0) {
+                kxRounds[r] = pass(::kotlinx)
+                rdRounds[r] = pass(::reader)
+            } else {
+                rdRounds[r] = pass(::reader)
+                kxRounds[r] = pass(::kotlinx)
+            }
+        }
+        val kx = kxRounds.sorted()[ROUNDS / 2]
+        val rd = rdRounds.sorted()[ROUNDS / 2]
         val kxBytes = allocated(::kotlinx)
         val rdBytes = allocated(::reader)
 
@@ -80,7 +94,7 @@ class UserMetadataReaderBenchmark {
     }
 
     companion object {
-        const val WARMUP = 20
-        const val ROUNDS = 15
+        const val WARMUP = 40
+        const val ROUNDS = 41
     }
 }
