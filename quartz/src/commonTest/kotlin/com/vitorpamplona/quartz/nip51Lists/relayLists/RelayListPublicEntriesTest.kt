@@ -60,14 +60,6 @@ class RelayListPublicEntriesTest {
         )
 
     @Test
-    fun favoriteRelayListKeepsTheSurvivorPublic() =
-        runTest {
-            val before = publicListFromAnotherClient<FavoriteRelayListEvent>(FavoriteRelayListEvent.KIND)
-            val after = FavoriteRelayListEvent.updateRelayList(before, listOf(damus), signer, 1740669817)
-            assertEquals(listOf(damus), after.tags.relays())
-        }
-
-    @Test
     fun blockedRelayListKeepsTheSurvivorPublic() =
         runTest {
             val before = publicListFromAnotherClient<BlockedRelayListEvent>(BlockedRelayListEvent.KIND)

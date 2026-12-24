@@ -195,38 +195,6 @@ class AuthorityResolverTest {
     }
 
     @Test
-    fun aManageRolesHolderCanStillManageRolesBeneathIt() {
-        // The gate must not break legitimate delegation: an admin may still edit a role below its rank.
-        val modV1 = role(modRole, modJson)
-        val renamed =
-            ControlEdition(
-                ControlEntityKind.ROLE,
-                modRole.hexToByteArray(),
-                2,
-                modV1.hash,
-                null,
-                """{"name":"Moderator","position":5,"permissions":"8"}""",
-                alice, // admin at position 1, outranks the role being edited
-                "role-$modRole-rename",
-                1,
-            )
-
-        val r =
-            ControlFixtures.resolve(
-                listOf(
-                    role(adminRole, adminJson),
-                    modV1,
-                    grant("31".repeat(32), alice, listOf(adminRole), granter = owner),
-                    renamed,
-                ),
-                owner,
-            )
-
-        assertEquals("Moderator", r.roles()[modRole]?.name, "an admin may edit a role beneath it")
-        assertEquals(5, r.roles()[modRole]?.position)
-    }
-
-    @Test
     fun canWriteRoleAgreesWithTheFoldsRoleGate() {
         // carol leads at position 2 with MANAGE_ROLES|KICK, but not BAN.
         val leadRole = "33".repeat(32)

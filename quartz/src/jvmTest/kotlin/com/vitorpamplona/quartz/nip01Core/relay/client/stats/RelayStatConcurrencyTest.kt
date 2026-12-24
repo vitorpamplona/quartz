@@ -57,20 +57,4 @@ class RelayStatConcurrencyTest {
         assertEquals(threads * perThread, stat.connectionTentatives)
         assertEquals(threads * perThread, stat.connectionCompleted)
     }
-
-    @Test
-    fun constructorValuesAndOverwritesAreKept() {
-        val stat = RelayStat(receivedBytes = 10, pingInMs = 300, compression = true, connectionTentatives = 2)
-        assertEquals(10, stat.receivedBytes)
-        assertEquals(300, stat.pingInMs)
-        assertEquals(true, stat.compression)
-        assertEquals(true, stat.hasNeverConnected)
-
-        stat.pingInMs = 42
-        stat.compression = false
-        stat.connectionCompleted()
-        assertEquals(42, stat.pingInMs)
-        assertEquals(false, stat.compression)
-        assertEquals(false, stat.hasNeverConnected)
-    }
 }

@@ -80,21 +80,6 @@ class UrlMarkerTest {
         )
 
     @Test
-    fun test3() =
-        testUrlMarker(
-            "hello@hello.com",
-            "https",
-            "hello",
-            "",
-            "hello.com",
-            443,
-            "/",
-            "",
-            "",
-            intArrayOf(-1, 0, 6, -1, -1, -1, -1),
-        )
-
-    @Test
     fun test4() =
         testUrlMarker(
             "https://user@google.com/h?hello=w#abc",

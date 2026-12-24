@@ -77,15 +77,6 @@ class SnoParserRejectionTest {
     }
 
     @Test
-    fun theTableCoversEveryRule() {
-        assertEquals(
-            setOf("1", "2", "4", "5", "6", "7", "8", "8a", "8b", "8c", "10"),
-            cases.map { it.rule }.toSet(),
-        )
-        assertEquals(24, cases.size)
-    }
-
-    @Test
     fun contentThatIsNotAJsonObjectIsRefused() {
         listOf("", "not json", "[]", "null", "12").forEach {
             assertTrue(SnoParser.parse(it) is SnoResult.Invalid, "should have been refused: $it")

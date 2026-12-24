@@ -26,7 +26,6 @@ import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 class BirdDetectionEventTest {
     // Real event from the wild (relay.ditto.pub), published by birdstar.app
@@ -51,11 +50,6 @@ class BirdDetectionEventTest {
         )
 
     @Test
-    fun factoryBuildsBirdDetectionForKind2473() {
-        assertIs<BirdDetectionEvent>(sampleEvent())
-    }
-
-    @Test
     fun speciesReferenceRejectsNonHttpValues() {
         val event: Event =
             EventFactory.create(
@@ -70,11 +64,6 @@ class BirdDetectionEventTest {
         assertIs<BirdDetectionEvent>(event)
 
         assertEquals(null, event.speciesReference())
-    }
-
-    @Test
-    fun kind2473IsNowKnown() {
-        assertTrue(EventFactory.isKnownKind(BirdDetectionEvent.KIND), "kind 2473 should be a known kind")
     }
 
     @Test

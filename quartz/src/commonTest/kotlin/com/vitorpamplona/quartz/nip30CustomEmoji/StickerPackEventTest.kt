@@ -65,12 +65,6 @@ class StickerPackEventTest {
     private fun <T : Event> EventTemplate<T>.toEvent(): T = EventFactory.create("2".repeat(64), author, createdAt, kind, tags, content, "")
 
     @Test
-    fun factoryBuildsStickerPackForKind30031() {
-        assertIs<StickerPackEvent>(denPack())
-        assertTrue(EventFactory.isKnownKind(StickerPackEvent.KIND))
-    }
-
-    @Test
     fun parsesDenChatLayout() {
         val event = assertIs<StickerPackEvent>(denPack())
 

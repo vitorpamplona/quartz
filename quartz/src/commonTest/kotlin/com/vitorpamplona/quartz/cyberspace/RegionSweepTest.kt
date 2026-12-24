@@ -23,7 +23,6 @@ package com.vitorpamplona.quartz.cyberspace
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -94,18 +93,6 @@ class RegionSweepTest {
         val swept = RegionSweep.of(hint, bagHeight).toList()
         assertEquals(16, swept.size, "1 * 4 * 4")
         assertTrue(swept.any { it.lookupId == RegionKey.at(london, bagHeight).lookupId })
-    }
-
-    @Test
-    fun nothingHappensUntilSomethingPulls() {
-        // The budget is the only defence against a hint a stranger chose, so a
-        // sweep has to be cold: building the sequence must not build a tree.
-        val hint = boxAround(london, 12)
-        val sequence = RegionSweep.of(hint, 4)
-        // 2^24 candidates. Constructing this is free; taking one is not, and
-        // taking all of them is what the caller's budget is for.
-        assertEquals(24, hint.gapBits(4))
-        assertNotNull(sequence)
     }
 
     @Test

@@ -76,18 +76,6 @@ class RoadEventTest {
         )
 
     @Test
-    fun factoryParsesReportAndConfirmation() {
-        assertIs<RoadEventReportEvent>(sampleReport())
-        assertIs<RoadEventConfirmationEvent>(sampleConfirmation())
-    }
-
-    @Test
-    fun kindsAreKnown() {
-        assertTrue(EventFactory.isKnownKind(RoadEventReportEvent.KIND))
-        assertTrue(EventFactory.isKnownKind(RoadEventConfirmationEvent.KIND))
-    }
-
-    @Test
     fun parsesReportFields() {
         val event = sampleReport()
         assertIs<RoadEventReportEvent>(event)

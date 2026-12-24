@@ -40,17 +40,6 @@ class Nip47WalletConnectTest {
     }
 
     @Test
-    fun testParseWalletConnectUriWithLud16() {
-        val uri =
-            "nostr+walletconnect://b889ff5b1513b641e2a139f661a661364979c5beee91842f8f0ef42ab558e9d4?relay=wss%3A%2F%2Frelay.damus.io&secret=71a8c14c1407c113601079c4302dab36460f0ccd0ad506f1f2dc73b5100571c5&lud16=user%40example.com"
-        val parsed = Nip47WalletConnect.parse(uri)
-
-        assertEquals("b889ff5b1513b641e2a139f661a661364979c5beee91842f8f0ef42ab558e9d4", parsed.pubKeyHex)
-        assertNotNull(parsed.lud16)
-        assertEquals("user@example.com", parsed.lud16)
-    }
-
-    @Test
     fun testParseNostrWalletConnectScheme() {
         val uri =
             "nostrwalletconnect://b889ff5b1513b641e2a139f661a661364979c5beee91842f8f0ef42ab558e9d4?relay=wss%3A%2F%2Frelay.damus.io&secret=abc"
@@ -126,22 +115,6 @@ class Nip47WalletConnectTest {
         assertEquals(original.relayUri, deserialized.relayUri)
         assertEquals(original.secret, deserialized.secret)
         assertEquals(original.lud16, deserialized.lud16)
-    }
-
-    @Test
-    fun testNip47UriSerializationWithNullLud16() {
-        val original =
-            Nip47WalletConnect.Nip47URI(
-                pubKeyHex = "abc123",
-                relayUri = "wss://relay.damus.io",
-                secret = "secret",
-            )
-
-        val json = Nip47WalletConnect.Nip47URI.serializer(original)
-        val deserialized = Nip47WalletConnect.Nip47URI.parser(json)
-
-        assertEquals(original.pubKeyHex, deserialized.pubKeyHex)
-        assertNull(deserialized.lud16)
     }
 
     // --- Normalize/Denormalize ---

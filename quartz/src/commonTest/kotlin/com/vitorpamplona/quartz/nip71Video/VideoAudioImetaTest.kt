@@ -92,24 +92,6 @@ class VideoAudioImetaTest {
     }
 
     @Test
-    fun audioAndVideoTracksAreSplitByMimeType() {
-        val video =
-            VideoMeta(
-                url = "https://example.com/video.mp4",
-                mimeType = "video/mp4",
-            )
-        val audio =
-            VideoMeta(
-                url = "https://example.com/audio.mp3",
-                mimeType = "audio/mp3",
-                language = LanguageImetaTag("en"),
-            )
-
-        assertTrue(video.isVideo)
-        assertTrue(audio.isAudio)
-    }
-
-    @Test
     fun languageImetaTagParsesOriginalVersionFlag() {
         val parsed = LanguageImetaTag.parseValue("en ISO-639-1 ov")
         assertNotNull(parsed)

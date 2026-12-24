@@ -46,8 +46,8 @@ import kotlin.test.assertTrue
  *
  * Coroutine timers (keep-alive 60s, reconnect debounce 200ms) run on the test
  * scheduler's virtual clock; the per-relay backoff gate compares real wall
- * seconds (integer granularity), hence the short real sleeps before each
- * expected redial.
+ * seconds (integer granularity), hence the short real sleeps polled before each
+ * expected redial ([sweepUntilRedial]).
  *
  * Harness note: every socket the client dials must eventually be driven to
  * onOpen/onClosed — a [FakeWebsocketBuilder] socket that is never completed
@@ -75,6 +75,24 @@ class NostrClientKeepAliveTest {
         }
     }
 
+    /**
+     * Runs one 60s sweep at a time, with a short real sleep before each, until the client
+     * redials or ~5s of wall time pass. The per-relay backoff gate reads real wall seconds and
+     * opens 1-4 s after the last dial, so polling waits only as long as the gate needs instead of
+     * a fixed worst-case sleep. Every redial still comes from a sweep tick.
+     */
+    private fun TestScope.sweepUntilRedial(
+        builder: FakeWebsocketBuilder,
+        baseline: Int,
+    ) {
+        repeat(20) {
+            Thread.sleep(250)
+            advanceTimeBy(61_000)
+            runCurrent()
+            if (builder.connectAttempts > baseline) return
+        }
+    }
+
     @Test
     fun keepAliveSweepPausesWhileInactiveAndResumesAfterReconnect() =
         runTest {
@@ -96,9 +114,7 @@ class NostrClientKeepAliveTest {
                 builder.lastListener.onClosed(1000, "server closed")
                 settleDisconnected(builder)
                 val beforeActiveSweep = builder.connectAttempts
-                Thread.sleep(3_500)
-                advanceTimeBy(61_000)
-                runCurrent()
+                sweepUntilRedial(builder, beforeActiveSweep)
                 assertTrue(
                     builder.connectAttempts > beforeActiveSweep,
                     "active client should redial a server-closed relay within one sweep, " +
@@ -113,8 +129,8 @@ class NostrClientKeepAliveTest {
 
                 // The relay's backoff gate is reset by disconnect(), so any
                 // stray sweep tick WOULD dial — this fails if the sweep keeps
-                // running (or anything else dials) while inactive.
-                Thread.sleep(3_500)
+                // running (or anything else dials) while inactive. No real wait is needed: the
+                // reset gate is already open on the wall clock.
                 advanceTimeBy(30 * 60_000)
                 runCurrent()
                 assertEquals(
@@ -139,9 +155,7 @@ class NostrClientKeepAliveTest {
                 builder.lastListener.onClosed(1000, "server closed")
                 settleDisconnected(builder)
                 val beforeResumedSweep = builder.connectAttempts
-                Thread.sleep(3_500)
-                advanceTimeBy(61_000)
-                runCurrent()
+                sweepUntilRedial(builder, beforeResumedSweep)
                 assertTrue(
                     builder.connectAttempts > beforeResumedSweep,
                     "sweep did not resume after connect(); a server-dropped relay would stay disconnected forever",

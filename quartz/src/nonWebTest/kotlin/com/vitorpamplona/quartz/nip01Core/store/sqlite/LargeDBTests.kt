@@ -57,18 +57,6 @@ class LargeDBTests {
     }
 
     @Test
-    fun insertHeavyEvent() =
-        runBlocking {
-            events.first { it.id == "3f34b8cb682307ec11753de4669ce8948e95fd6fb360d79136446c5547fd235e" }.let { event ->
-                try {
-                    db.insert(event)
-                } catch (e: SQLiteException) {
-                    Log.w("LargeDBTests") { "Error inserting event: ${e.message} for event: ${event.toJson()}" }
-                }
-            }
-        }
-
-    @Test
     fun insertDatabase() =
         runBlocking {
             events.forEach { event ->

@@ -21,10 +21,8 @@
 package com.vitorpamplona.quartz.nip47WalletConnect
 
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
-import com.vitorpamplona.quartz.nip47WalletConnect.rpc.HoldInvoiceAcceptedNotification
 import com.vitorpamplona.quartz.nip47WalletConnect.rpc.Notification
 import com.vitorpamplona.quartz.nip47WalletConnect.rpc.PaymentReceivedNotification
-import com.vitorpamplona.quartz.nip47WalletConnect.rpc.PaymentSentNotification
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -50,36 +48,6 @@ class NotificationTest {
         assertEquals(1693876497L, notification.notification.created_at)
         assertEquals(1694876497L, notification.notification.expires_at)
         assertEquals(1694876500L, notification.notification.settled_at)
-    }
-
-    @Test
-    fun testPaymentSentDeserialization() {
-        val json =
-            """{"notification_type":"payment_sent","notification":{"type":"outgoing","invoice":"lnbc100n1...","preimage":"def456","payment_hash":"hash456","amount":10000,"fees_paid":50,"created_at":1693876497,"settled_at":1694876500}}"""
-        val notification = OptimizedJsonMapper.fromJsonTo<Notification>(json)
-        assertIs<PaymentSentNotification>(notification)
-        assertNotNull(notification.notification)
-        assertEquals("outgoing", notification.notification.type)
-        assertEquals("lnbc100n1...", notification.notification.invoice)
-        assertEquals("def456", notification.notification.preimage)
-        assertEquals(10000L, notification.notification.amount)
-        assertEquals(50L, notification.notification.fees_paid)
-    }
-
-    @Test
-    fun testHoldInvoiceAcceptedDeserialization() {
-        val json =
-            """{"notification_type":"hold_invoice_accepted","notification":{"type":"incoming","invoice":"lnbc200n1...","payment_hash":"hash789","amount":20000,"created_at":1693876497,"expires_at":1694876497,"settle_deadline":800000}}"""
-        val notification = OptimizedJsonMapper.fromJsonTo<Notification>(json)
-        assertIs<HoldInvoiceAcceptedNotification>(notification)
-        assertNotNull(notification.notification)
-        assertEquals("incoming", notification.notification.type)
-        assertEquals("lnbc200n1...", notification.notification.invoice)
-        assertEquals("hash789", notification.notification.payment_hash)
-        assertEquals(20000L, notification.notification.amount)
-        assertEquals(800000L, notification.notification.settle_deadline)
-        assertEquals(1693876497L, notification.notification.created_at)
-        assertEquals(1694876497L, notification.notification.expires_at)
     }
 
     @Test

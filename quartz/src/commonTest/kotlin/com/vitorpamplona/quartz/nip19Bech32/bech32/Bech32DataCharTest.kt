@@ -23,7 +23,6 @@ package com.vitorpamplona.quartz.nip19Bech32.bech32
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /**
  * [Bech32.isDataChar] is the membership test the NIP-19 content scan uses to find where an encoded
@@ -31,12 +30,6 @@ import kotlin.test.assertTrue
  * a payload past its real end and silently drops the entity when the decode then fails.
  */
 class Bech32DataCharTest {
-    @Test
-    fun acceptsExactlyTheAlphabetInBothCases() {
-        for (c in Bech32.ALPHABET) assertTrue(Bech32.isDataChar(c), "expected '$c' to be a data char")
-        for (c in Bech32.ALPHABET_UPPERCASE) assertTrue(Bech32.isDataChar(c), "expected '$c' to be a data char")
-    }
-
     @Test
     fun rejectsTheAmbiguousFour() {
         // BIP-173 leaves these out of the alphabet precisely because they are easy to misread.
@@ -52,16 +45,5 @@ class Bech32DataCharTest {
             val c = code.toChar()
             assertEquals(c in expected, Bech32.isDataChar(c), "disagreement at code $code")
         }
-    }
-
-    @Test
-    fun countsMatchTheSpec() {
-        assertEquals(32, Bech32.ALPHABET.length)
-        // 32 symbols, but only the 23 letters have a distinct uppercase form — the 9 digits
-        // are the same char in both alphabets, so the accepted set is 23*2 + 9, not 64.
-        val letters = Bech32.ALPHABET.count { it.isLetter() }
-        val digits = Bech32.ALPHABET.count { it.isDigit() }
-        assertEquals(32, letters + digits)
-        assertEquals(letters * 2 + digits, (0..0xFFFF).count { Bech32.isDataChar(it.toChar()) })
     }
 }

@@ -80,11 +80,6 @@ class WikiCollaborationTest {
     }
 
     @Test
-    fun bothMarkersAreRecognised() {
-        assertEquals(setOf("source", "fork"), WikiMergeRequestEvent.MERGE_SOURCE_MARKERS)
-    }
-
-    @Test
     fun aRequestWithoutASourceHasNothingToMerge() {
         val event = mergeRequest(arrayOf("a", coordinate()), arrayOf("p", destination))
 

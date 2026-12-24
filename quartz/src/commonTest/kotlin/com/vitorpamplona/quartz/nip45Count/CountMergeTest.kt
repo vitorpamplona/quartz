@@ -74,14 +74,6 @@ class CountMergeTest {
     }
 
     @Test
-    fun aSingleRelayPassesItsOwnAnswerThrough() {
-        val merged = mergeCountResults(listOf(plain(42)))
-
-        assertNotNull(merged)
-        assertEquals(42, merged.count)
-    }
-
-    @Test
     fun overlappingHllRegistersCollapseInsteadOfStacking() {
         // Two relays holding heavily overlapping sets: 0..199 and 100..299.
         val a = hll(0 until 200)

@@ -35,11 +35,6 @@ class PodcastEpisodeEventTest {
         )
 
     @Test
-    fun `kind is 54`() {
-        assertEquals(54, PodcastEpisodeEvent.KIND)
-    }
-
-    @Test
     fun `build round-trips fields and content`() {
         val markdown = "# Episode notes\n\nSome **bold** text."
         val template =

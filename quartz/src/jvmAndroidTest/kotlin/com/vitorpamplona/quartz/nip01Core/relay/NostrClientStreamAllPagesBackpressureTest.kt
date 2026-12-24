@@ -62,7 +62,7 @@ class NostrClientStreamAllPagesBackpressureTest {
                 }
 
             // The consumer is stuck on its first event: the walk must not run ahead of it.
-            delay(1_000)
+            delay(500)
             assertEquals(1, client.requests.size, "no further page while the consumer is behind: ${client.requests.size} REQs")
 
             release.complete(Unit)

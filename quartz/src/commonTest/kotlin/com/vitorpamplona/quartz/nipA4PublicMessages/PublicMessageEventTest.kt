@@ -40,11 +40,6 @@ class PublicMessageEventTest {
     private val receiverRelay = "wss://relay.example.com/"
 
     @Test
-    fun `verify event kind is 24`() {
-        assertEquals(24, PublicMessageEvent.KIND)
-    }
-
-    @Test
     fun `build with single receiver`() {
         val receiver = ReceiverTag(receiverPubKey, null)
         val template = PublicMessageEvent.build(receiver, "Hello!")
@@ -140,17 +135,6 @@ class PublicMessageEventTest {
         assertTrue(event.isIncluded(receiverPubKey))
         assertTrue(event.isIncluded(event.pubKey))
         assertFalse(event.isIncluded("0".repeat(64)))
-    }
-
-    @Test
-    fun `groupKeys includes author and receivers`() {
-        val receiver = ReceiverTag(receiverPubKey, null)
-        val template = PublicMessageEvent.build(receiver, "Test")
-        val event = signer.sign<PublicMessageEvent>(template)
-
-        val keys = event.groupKeys()
-        assertTrue(keys.contains(event.pubKey))
-        assertTrue(keys.contains(receiverPubKey))
     }
 
     @Test

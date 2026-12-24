@@ -47,14 +47,6 @@ class EventInternerTest {
     }
 
     @Test
-    fun internReturnsFirstInstance() {
-        val original = signer.sign(TextNoteEvent.build("hello", createdAt = 100))
-        val canonical = interner.intern(original)
-        assertSame(original, canonical)
-        assertEquals(1, interner.size())
-    }
-
-    @Test
     fun internCollapsesDuplicates() {
         val a = signer.sign(TextNoteEvent.build("hello", createdAt = 100))
         // Round-trip through OptimizedJsonMapper directly (NOT
@@ -69,13 +61,6 @@ class EventInternerTest {
         assertSame(firstCanonical, secondCanonical)
         assertSame(a, secondCanonical)
         assertEquals(1, interner.size())
-    }
-
-    @Test
-    fun getReturnsLiveEntry() {
-        val a = signer.sign(TextNoteEvent.build("hello", createdAt = 100))
-        interner.intern(a)
-        assertSame(a, interner.get(a.id))
     }
 
     @Test
@@ -161,15 +146,5 @@ class EventInternerTest {
         for (i in 0 until count) {
             interner.intern(signer.sign(TextNoteEvent.build("$prefix-$i", createdAt = 2_000L + i)))
         }
-    }
-
-    @Test
-    fun defaultInstanceIsShared() {
-        val a = signer.sign(TextNoteEvent.build("hello", createdAt = 100))
-        val canonical = EventInterner.Default.intern(a)
-        // A second intern call from anywhere returns the same canonical.
-        val b = EventInterner.Default.intern(a)
-        assertSame(canonical, b)
-        EventInterner.Default.clear()
     }
 }

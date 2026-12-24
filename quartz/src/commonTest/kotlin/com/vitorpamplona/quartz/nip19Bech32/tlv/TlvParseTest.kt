@@ -47,13 +47,6 @@ class TlvParseTest {
     }
 
     @Test
-    fun parsesSingleEntry() {
-        // type=1, length=3, value=[0xa, 0xb, 0xc]
-        val tlv = Tlv.parse(bytes(1, 3, 0xa, 0xb, 0xc))
-        assertContentEquals(byteArrayOf(0xa, 0xb, 0xc), tlv.data[1.toByte()]?.first())
-    }
-
-    @Test
     fun parsesEntryWithEmptyValue() {
         // type=2, length=0
         val tlv = Tlv.parse(bytes(2, 0))

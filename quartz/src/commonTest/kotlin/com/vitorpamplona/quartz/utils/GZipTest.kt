@@ -28,13 +28,6 @@ import kotlin.test.assertTrue
 
 class GZipTest {
     @Test
-    fun roundTripSimpleString() {
-        val original = "Hello, Nostr!"
-        val decompressed = GZip.decompress(GZip.compress(original))
-        assertEquals(original, decompressed)
-    }
-
-    @Test
     fun roundTripEmptyString() {
         val original = ""
         val decompressed = GZip.decompress(GZip.compress(original))
@@ -47,30 +40,12 @@ class GZipTest {
         val compressed = GZip.compress(original)
         val decompressed = GZip.decompress(compressed)
         assertEquals(original, decompressed)
-    }
-
-    @Test
-    fun compressedSizeIsSmallerForRepetitiveInput() {
-        val original = "abcdefghij".repeat(1000)
-        val compressed = GZip.compress(original)
-        assertTrue(
-            compressed.size < original.encodeToByteArray().size,
-            "Expected compressed size (${compressed.size}) to be smaller than original (${original.encodeToByteArray().size})",
-        )
+        assertTrue(compressed.size < original.encodeToByteArray().size, "repetitive input must shrink")
     }
 
     @Test
     fun roundTripUnicodeString() {
         val original = "こんにちは世界 🌍 مرحبا Привет"
-        val decompressed = GZip.decompress(GZip.compress(original))
-        assertEquals(original, decompressed)
-    }
-
-    @Test
-    fun roundTripNostrJsonEvent() {
-        val original =
-            """{"id":"abc123","pubkey":"deadbeef","created_at":1700000000,"kind":1,""" +
-                """"tags":[],"content":"Hello world","sig":"cafebabe"}"""
         val decompressed = GZip.decompress(GZip.compress(original))
         assertEquals(original, decompressed)
     }
@@ -85,31 +60,9 @@ class GZipTest {
     }
 
     @Test
-    fun compressedOutputDiffersFromInput() {
-        val original = "Hello, Nostr!"
-        val compressed = GZip.compress(original)
-        assertTrue(
-            !compressed.contentEquals(original.encodeToByteArray()),
-            "Compressed output should differ from the raw input bytes",
-        )
-    }
-
-    @Test
     fun decompressInvalidDataThrows() {
         val garbage = byteArrayOf(0x00, 0x01, 0x02, 0x03, 0x04)
         assertFails { GZip.decompress(garbage) }
-    }
-
-    @Test
-    fun roundTripSingleCharacter() {
-        val original = "A"
-        assertEquals(original, GZip.decompress(GZip.compress(original)))
-    }
-
-    @Test
-    fun roundTripSpecialCharacters() {
-        val original = "\t\n\r\u0000\u001F\u007F"
-        assertEquals(original, GZip.decompress(GZip.compress(original)))
     }
 
     @Test

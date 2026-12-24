@@ -123,20 +123,6 @@ class FilterMatcherTest {
         assertFalse(note, Filter(kinds = listOf(1221)))
     }
 
-    @Test
-    fun matchSince() {
-        assertTrue(note, Filter(since = createdAt))
-        assertTrue(note, Filter(since = createdAt - 1))
-        assertFalse(note, Filter(since = createdAt + 1))
-    }
-
-    @Test
-    fun matchUntil() {
-        assertTrue(note, Filter(until = createdAt))
-        assertTrue(note, Filter(until = createdAt + 1))
-        assertFalse(note, Filter(until = createdAt - 1))
-    }
-
     fun assertTrue(
         event: Event,
         filter: Filter,

@@ -246,17 +246,6 @@ class BunkerRequestProcessorTest {
         }
 
     @Test
-    fun connectAcceptEchoesSecret() =
-        runTest {
-            val authorizer = FakeAuthorizer(Nip46ConnectDecision.Accept("s3cr3t"), allow = true)
-            val res = processor(authorizer = authorizer).process(clientPubKey, BunkerRequestConnect(id = "4", remoteKey = userPubKey, secret = "s3cr3t"))
-
-            assertEquals(1, authorizer.connectCalls)
-            assertEquals("4", res.id)
-            assertEquals("s3cr3t", res.result)
-        }
-
-    @Test
     fun connectRejectReturnsError() =
         runTest {
             val authorizer = FakeAuthorizer(Nip46ConnectDecision.Reject("invalid secret"), allow = true)

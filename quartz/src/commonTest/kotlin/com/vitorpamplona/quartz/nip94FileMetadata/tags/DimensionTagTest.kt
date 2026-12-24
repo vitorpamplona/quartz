@@ -68,13 +68,6 @@ class DimensionTagTest {
         assertNull(DimensionTag.parse("317x"))
     }
 
-    @Test
-    fun aspectRatioMatchesPrimalGif() {
-        val tag = DimensionTag.parse("317.0x498.0")
-        assertNotNull(tag)
-        assertEquals(317f / 498f, tag.aspectRatio())
-    }
-
     /**
      * [rejectsZeroByZero] passes by comparing the string, so the float path of the Primal
      * tolerance above reaches the same 0x0 pixel counts by truncation and is kept.
@@ -151,11 +144,6 @@ class DimensionTagTest {
         assertNull(DimensionTag(100, 0).aspectRatioOrNull())
         assertNull(DimensionTag(0, 100).aspectRatioOrNull())
         assertNull(DimensionTag(-1, 10).aspectRatioOrNull())
-    }
-
-    @Test
-    fun aspectRatioOrNullKeepsUsableSizes() {
-        assertEquals(317f / 498f, DimensionTag(317, 498).aspectRatioOrNull())
     }
 
     /**

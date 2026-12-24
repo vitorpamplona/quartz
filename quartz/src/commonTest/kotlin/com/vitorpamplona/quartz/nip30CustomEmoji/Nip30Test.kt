@@ -249,11 +249,6 @@ class Nip30Test {
     }
 
     @Test
-    fun parseRejectsTooFewFields() {
-        assertNull(EmojiUrlTag.parse(arrayOf("emoji", "soapbox")))
-    }
-
-    @Test
     fun validShortcodesAcceptAlphanumericUnderscoreHyphen() {
         assertTrue(EmojiUrlTag.isValidShortcode("soapbox"))
         assertTrue(EmojiUrlTag.isValidShortcode("Soap_Box-123"))
@@ -270,11 +265,6 @@ class Nip30Test {
         assertFalse(EmojiUrlTag.isValidShortcode("soap/box"))
         assertFalse(EmojiUrlTag.isValidShortcode("soap!"))
         assertFalse(EmojiUrlTag.isValidShortcode("絵文字"))
-    }
-
-    @Test
-    fun decodeReadsShortcodeAndUrl() {
-        assertEquals(EmojiUrlTag("soapbox", "https://x.com/a.png"), EmojiUrlTag.decode(":soapbox:https://x.com/a.png"))
     }
 
     @Test

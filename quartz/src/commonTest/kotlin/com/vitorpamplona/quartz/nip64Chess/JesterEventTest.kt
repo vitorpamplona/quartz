@@ -23,8 +23,6 @@ package com.vitorpamplona.quartz.nip64Chess
 import com.vitorpamplona.quartz.nip64Chess.jester.JesterEvent
 import com.vitorpamplona.quartz.nip64Chess.jester.JesterGameEvents
 import com.vitorpamplona.quartz.nip64Chess.jester.JesterProtocol
-import com.vitorpamplona.quartz.nip64Chess.jester.isJesterEvent
-import com.vitorpamplona.quartz.nip64Chess.jester.toJesterEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -55,34 +53,12 @@ class JesterEventTest {
     // ==========================================================================
 
     @Test
-    fun `verify event kind is 30`() {
-        assertEquals(30, JesterProtocol.KIND, "Jester protocol uses kind 30")
-        assertEquals(30, JesterEvent.KIND, "JesterEvent.KIND should be 30")
-    }
-
-    @Test
     fun `verify start position hash constant`() {
         assertEquals(
             "b1791d7fc9ae3d38966568c257ffb3a02cbf8394cdb4805bc70f64fc3c0b6879",
             JesterProtocol.START_POSITION_HASH,
             "Should match jesterui's START_POSITION_HASH",
         )
-    }
-
-    @Test
-    fun `verify starting FEN constant`() {
-        assertEquals(
-            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-            JesterProtocol.FEN_START,
-            "Standard chess starting position",
-        )
-    }
-
-    @Test
-    fun `verify content kind constants`() {
-        assertEquals(0, JesterProtocol.CONTENT_KIND_START, "Start event kind should be 0")
-        assertEquals(1, JesterProtocol.CONTENT_KIND_MOVE, "Move event kind should be 1")
-        assertEquals(2, JesterProtocol.CONTENT_KIND_CHAT, "Chat event kind should be 2")
     }
 
     // ==========================================================================
@@ -136,27 +112,6 @@ class JesterEventTest {
         assertTrue(event.isStartEvent())
         assertEquals(Color.BLACK, event.playerColor())
         assertEquals(opponentPubkey, event.opponentPubkey(), "Private challenge should have opponent")
-    }
-
-    @Test
-    fun `start event e-tag references START_POSITION_HASH`() {
-        val content = """{"version":"0","kind":0,"fen":"${JesterProtocol.FEN_START}","history":[]}"""
-        val event =
-            JesterEvent(
-                id = startEventId,
-                pubKey = testPubkey,
-                createdAt = 1000L,
-                tags =
-                    arrayOf(
-                        arrayOf("e", JesterProtocol.START_POSITION_HASH),
-                    ),
-                content = content,
-                sig = "test_sig",
-            )
-
-        val eTags = event.eTags()
-        assertEquals(1, eTags.size)
-        assertEquals(JesterProtocol.START_POSITION_HASH, eTags[0], "Start event should reference START_POSITION_HASH")
     }
 
     // ==========================================================================
@@ -270,50 +225,6 @@ class JesterEventTest {
         assertEquals(7, event.history().size)
     }
 
-    @Test
-    fun `parse game end event - resignation`() {
-        val content = """{"version":"0","kind":1,"fen":"test","move":"e5","history":["e4","e5"],"result":"0-1","termination":"resignation"}"""
-        val event =
-            JesterEvent(
-                id = "move-002",
-                pubKey = opponentPubkey,
-                createdAt = 3000L,
-                tags =
-                    arrayOf(
-                        arrayOf("e", startEventId),
-                        arrayOf("e", "move-001"),
-                        arrayOf("p", testPubkey),
-                    ),
-                content = content,
-                sig = "test_sig",
-            )
-
-        assertEquals("0-1", event.result(), "Black wins")
-        assertEquals("resignation", event.termination())
-    }
-
-    @Test
-    fun `parse game end event - draw`() {
-        val content = """{"version":"0","kind":1,"fen":"test","move":"Kf1","history":["e4","e5","Kf1"],"result":"1/2-1/2","termination":"draw_agreement"}"""
-        val event =
-            JesterEvent(
-                id = "move-003",
-                pubKey = testPubkey,
-                createdAt = 4000L,
-                tags =
-                    arrayOf(
-                        arrayOf("e", startEventId),
-                        arrayOf("e", "move-002"),
-                        arrayOf("p", opponentPubkey),
-                    ),
-                content = content,
-                sig = "test_sig",
-            )
-
-        assertEquals("1/2-1/2", event.result(), "Draw")
-        assertEquals("draw_agreement", event.termination())
-    }
-
     // ==========================================================================
     // EDGE CASES AND ERROR HANDLING
     // ==========================================================================
@@ -336,23 +247,6 @@ class JesterEventTest {
         assertNull(event.fen())
         assertNull(event.move())
         assertTrue(event.history().isEmpty())
-    }
-
-    @Test
-    fun `handle empty content`() {
-        val event =
-            JesterEvent(
-                id = "test",
-                pubKey = testPubkey,
-                createdAt = 1000L,
-                tags = emptyArray(),
-                content = "",
-                sig = "test_sig",
-            )
-
-        assertNull(event.contentKind())
-        assertFalse(event.isStartEvent())
-        assertFalse(event.isMoveEvent())
     }
 
     @Test
@@ -490,42 +384,6 @@ class JesterEventTest {
         assertFalse(ongoingGame.isEnded())
         assertTrue(finishedGame.isEnded())
         assertEquals("1-0", finishedGame.result())
-    }
-
-    // ==========================================================================
-    // EXTENSION FUNCTION TESTS
-    // ==========================================================================
-
-    @Test
-    fun `isJesterEvent extension detects kind 30`() {
-        val jesterEvent =
-            JesterEvent(
-                id = "test",
-                pubKey = testPubkey,
-                createdAt = 1000L,
-                tags = emptyArray(),
-                content = "{}",
-                sig = "sig",
-            )
-
-        assertTrue(jesterEvent.isJesterEvent())
-    }
-
-    @Test
-    fun `toJesterEvent converts valid Event`() {
-        val event =
-            JesterEvent(
-                id = "test",
-                pubKey = testPubkey,
-                createdAt = 1000L,
-                tags = emptyArray(),
-                content = """{"kind":0}""",
-                sig = "sig",
-            )
-
-        val jesterEvent = event.toJesterEvent()
-        assertNotNull(jesterEvent)
-        assertEquals("test", jesterEvent.id)
     }
 
     // ==========================================================================

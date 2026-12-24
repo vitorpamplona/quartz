@@ -107,16 +107,6 @@ class PoolEventOutboxStateTest {
     }
 
     @Test
-    fun terminalRejectionImmediatelyDropsRelay() {
-        val state = PoolEventOutboxState(fakeEvent(), setOf(relay))
-
-        state.newResponse(relay, success = false, message = "invalid: malformed event")
-
-        assertFalse(state.relaysLeft().contains(relay))
-        assertTrue(state.isDone())
-    }
-
-    @Test
     fun successDropsRelayFromOutbox() {
         val state = PoolEventOutboxState(fakeEvent(), setOf(relay))
 

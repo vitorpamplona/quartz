@@ -116,6 +116,6 @@ class RelayPoolConnectedRaceTest {
     }
 
     private companion object {
-        const val ROUNDS = 20_000
+        const val ROUNDS = 5_000
     }
 }

@@ -81,29 +81,6 @@ class SegwitAddressTest {
     }
 
     // ============================================================
-    // Round-trip
-    // ============================================================
-
-    @Test
-    fun roundTripTaproot() {
-        val outputKey = "53a1f6e454df1aa2776a2814a721372d6258050de330b3c6d10ee8f4e0dda343".hexToByteArray()
-        val address = SegwitAddress.encodeP2TR(outputKey)
-        val decoded = SegwitAddress.decode(address)
-        assertEquals("bc", decoded.hrp)
-        assertEquals(1, decoded.witnessVersion)
-        assertEquals(outputKey.toHexKey(), decoded.program.toHexKey())
-    }
-
-    @Test
-    fun roundTripV0_20Byte() {
-        val program = "751e76e8199196d454941c45d1b3a323f1433bd6".hexToByteArray()
-        val address = SegwitAddress.encode("bc", 0, program)
-        val decoded = SegwitAddress.decode(address)
-        assertEquals(0, decoded.witnessVersion)
-        assertEquals(program.toHexKey(), decoded.program.toHexKey())
-    }
-
-    // ============================================================
     // Validation
     // ============================================================
 

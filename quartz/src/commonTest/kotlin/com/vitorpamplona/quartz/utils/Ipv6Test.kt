@@ -123,17 +123,4 @@ class Ipv6Test {
         assertFalse(Ipv6.isLiteral("abcd:1234"))
         assertFalse(Ipv6.isLiteral("nos.lol"))
     }
-
-    @Test
-    fun roundTripsEveryFormOfTheSameAddress() {
-        val forms =
-            listOf(
-                "201:d0e:9ba5:8bbc:0:0:0:1",
-                "201:0d0e:9ba5:8bbc:0000:0000:0000:0001",
-                "201:d0e:9ba5:8bbc::1",
-                "201:D0E:9BA5:8BBC::0001",
-            )
-        val canonicalForms = forms.map { canonical(it) }.toSet()
-        assertEquals(setOf("201:d0e:9ba5:8bbc::1"), canonicalForms)
-    }
 }

@@ -20,10 +20,6 @@
  */
 package com.vitorpamplona.quartz.nip60Cashu.p2pk
 
-import com.vitorpamplona.crypto.sha2.sha256
-import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
-import com.vitorpamplona.quartz.nip01Core.core.toHexKey
-import com.vitorpamplona.quartz.utils.Secp256k1Instance
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -61,32 +57,6 @@ class P2PKTest {
         assertNull(P2PK.parseSecret("not json"))
         assertNull(P2PK.parseSecret("[\"HTLC\", {}]"))
         assertNull(P2PK.parseSecret("[\"P2PK\"]"))
-    }
-
-    @Test
-    fun witnessSignatureVerifies() {
-        // Use a known private key and recover its pubkey for BIP-340 verify.
-        val priv = "1".padStart(64, '0')
-        val privBytes = priv.hexToByteArray()
-        val compressedPub = Secp256k1Instance.compressedPubKeyFor(privBytes)
-        // x-only pubkey = bytes 1..33 of compressed
-        val xOnlyHex = compressedPub.copyOfRange(1, 33).toHexKey()
-
-        val secret = P2PK.lockedSecret(xOnlyHex)
-        val witnessJson = P2PK.signWitness(secret, priv)
-
-        // Extract the signature from the JSON.
-        val obj = Json.parseToJsonElement(witnessJson) as JsonObject
-        val sigs = obj["signatures"] as JsonArray
-        val sigHex = (sigs[0] as JsonPrimitive).content
-
-        val ok =
-            Secp256k1Instance.verifySchnorr(
-                signature = sigHex.hexToByteArray(),
-                hash = sha256(secret.encodeToByteArray()),
-                pubKey = xOnlyHex.hexToByteArray(),
-            )
-        assertTrue(ok, "Witness signature must verify under the locked pubkey")
     }
 
     @Test

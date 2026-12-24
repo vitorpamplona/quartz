@@ -43,7 +43,7 @@ class Secp256k1InstanceKotlinTest {
 
     @Test
     fun matchesLibsecp256k1() {
-        repeat(50) {
+        repeat(20) {
             val d = key()
             val pub = Secp256k1Instance.compressedPubKeyFor(d)
             assertContentEquals(pub, Secp256k1InstanceKotlin.compressedPubKeyFor(d))

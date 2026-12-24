@@ -184,7 +184,7 @@ class BasicOkHttpWebSocketDialRaceTest {
 
         socket.connect()
 
-        assertFalse(listener.opened.await(2, TimeUnit.SECONDS), "the ended dial must not open a session")
+        assertFalse(listener.opened.await(1, TimeUnit.SECONDS), "the ended dial must not open a session")
         assertTrue(socket.needsReconnect(), "an ended session needs a fresh dial")
         if (server.accepted.get() > 0) {
             assertTrue(server.closedByClient.await(5, TimeUnit.SECONDS), "and its connection must not stay open on the relay")

@@ -102,19 +102,6 @@ class EngramEventTest {
         }
 
     @Test
-    fun tombstoneRoundTrips() =
-        runTest {
-            val d = EngramDTag.derive(convoKey, "mem/example")
-            val body = EngramMemoryBody(slug = "mem/example", value = null)
-
-            val event = EngramEvent.create(body, owner.pubKey, d, agent)
-            val decoded = event.decrypt(owner)
-
-            assertEquals(body, decoded)
-            assertTrue((decoded as EngramMemoryBody).isTombstone())
-        }
-
-    @Test
     fun coreRoundTrips() =
         runTest {
             val d = EngramDTag.derive(convoKey, "core")

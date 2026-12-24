@@ -23,6 +23,7 @@ package com.vitorpamplona.quartz.nip01Core.relay.client
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.basic.FakeWebsocketBuilder
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
+import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -37,11 +38,20 @@ import kotlin.test.assertEquals
  * REQ, or a publish waiting on its OK, waited that whole minute.
  *
  * Coroutine timers run on the virtual clock; the backoff gate compares real wall seconds,
- * hence the short real sleep (see [NostrClientKeepAliveTest]).
+ * hence the short real wait (see [NostrClientKeepAliveTest]): [awaitGateOpen] sleeps only
+ * until the wall second the gate opens in, not a fixed worst case.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class NostrClientBackoffRetryTest {
     private val url = NormalizedRelayUrl("wss://backoff.example.com")
+
+    /**
+     * The dial read the wall second at or before [dialedBy]; after one dial its backoff is 2 s,
+     * so the gate (now > dial + 2) is surely open once the wall clock reaches [dialedBy] + 3.
+     */
+    private fun awaitGateOpen(dialedBy: Long) {
+        while (TimeUtils.now() < dialedBy + 3) Thread.sleep(50)
+    }
 
     @Test
     fun aDroppedRelayIsRedialedWhenItsBackoffEndsNotAtTheNextSweep() =
@@ -53,6 +63,7 @@ class NostrClientBackoffRetryTest {
                 runCurrent()
 
                 client.subscribe("sub", mapOf(url to listOf(Filter())))
+                val dialedBy = TimeUtils.now()
                 assertEquals(1, builder.connectAttempts)
 
                 // Dropped right after the dial: the immediate reconnect meets a closed gate.
@@ -62,8 +73,8 @@ class NostrClientBackoffRetryTest {
                 runCurrent()
                 assertEquals(1, builder.connectAttempts, "the backoff gate is still closed")
 
-                // The gate opens three wall seconds after the dial; far short of the 60s sweep.
-                Thread.sleep(3_500)
+                // The gate opens within three wall seconds of the dial; far short of the 60s sweep.
+                awaitGateOpen(dialedBy)
                 advanceTimeBy(4_000)
                 runCurrent()
                 assertEquals(2, builder.connectAttempts, "redialed when the backoff ended")
@@ -84,6 +95,7 @@ class NostrClientBackoffRetryTest {
                 runCurrent()
 
                 client.subscribe("sub", mapOf(url to listOf(Filter())))
+                val dialedBy = TimeUtils.now()
                 builder.lastListener.onOpen(50, false)
                 builder.lastListener.onClosed(1000, "server closed")
                 advanceTimeBy(500)
@@ -92,7 +104,7 @@ class NostrClientBackoffRetryTest {
                 // Offline: the host puts the client down, and the pending retry must not dial.
                 client.disconnect()
                 val baseline = builder.connectAttempts
-                Thread.sleep(3_500)
+                awaitGateOpen(dialedBy)
                 advanceTimeBy(4_000)
                 runCurrent()
                 assertEquals(baseline, builder.connectAttempts)

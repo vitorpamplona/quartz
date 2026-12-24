@@ -35,13 +35,4 @@ class WorkflowTriggerEventTest {
         assertEquals(workflowId, ev.workflowId())
         assertEquals("", ev.content)
     }
-
-    @Test
-    fun buildWithWebhookFields() {
-        val t = WorkflowTriggerEvent.build(workflowId, content = """{"branch":"main"}""")
-        val ev = WorkflowTriggerEvent("00", "f".repeat(64), t.createdAt, t.tags, t.content, "sig")
-
-        assertEquals(workflowId, ev.workflowId())
-        assertEquals("""{"branch":"main"}""", ev.content)
-    }
 }

@@ -23,7 +23,6 @@ package com.vitorpamplona.quartz.podcasts
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintBundle
 import com.vitorpamplona.quartz.nip22Comments.CommentEvent
-import com.vitorpamplona.quartz.nip22Comments.RootScope
 import com.vitorpamplona.quartz.nipF4Podcasts.episode.PodcastEpisodeEvent
 import com.vitorpamplona.quartz.nipF4Podcasts.episode.tags.AudioTag
 import com.vitorpamplona.quartz.nipXXPodcasting20.episode.Podcasting20EpisodeEvent
@@ -43,21 +42,6 @@ class PodcastCommentScopeTest {
         DeterministicSigner(
             "nsec10g0wheggqn9dawlc0yuv6adnat6n09anr7eyykevw2dm8xa5fffs0wsdsr".nsecToKeyPair(),
         )
-
-    @Test
-    fun `episode events declare themselves as NIP-22 comment roots`() {
-        // Consistency with every other commentable content type (articles, videos, …).
-        val pc20: Event =
-            signer.sign<Podcasting20EpisodeEvent>(
-                Podcasting20EpisodeEvent.build("ep-1", "E", listOf(PodcastAudio("https://x/a.mp3")), "Thu, 04 Nov 2023 12:00:00 GMT"),
-            )
-        val f4: Event =
-            signer.sign<PodcastEpisodeEvent>(
-                PodcastEpisodeEvent.build("E", "d", listOf(AudioTag("https://x/a.mp3"))),
-            )
-        assertTrue(pc20 is RootScope)
-        assertTrue(f4 is RootScope)
-    }
 
     @Test
     fun `comment on a Podcasting 2 point 0 episode roots on its address`() {

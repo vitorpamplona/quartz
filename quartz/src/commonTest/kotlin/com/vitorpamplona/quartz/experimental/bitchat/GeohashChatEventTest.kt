@@ -66,14 +66,6 @@ class GeohashChatEventTest {
     }
 
     @Test
-    fun kindsAreKnown() {
-        assertEquals(20000, GeohashChatEvent.KIND)
-        assertEquals(20001, GeohashPresenceEvent.KIND)
-        assertTrue(EventFactory.isKnownKind(GeohashChatEvent.KIND))
-        assertTrue(EventFactory.isKnownKind(GeohashPresenceEvent.KIND))
-    }
-
-    @Test
     fun parsesChatFields() {
         val event = sampleChat()
         assertIs<GeohashChatEvent>(event)

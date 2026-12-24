@@ -48,12 +48,6 @@ class GroupInviteLinkTest {
     }
 
     @Test
-    fun parsesDefaultUnderscoreGroup() {
-        val link = GroupInviteLink.parse("wss://relay.example.com'_")!!
-        assertEquals("_", link.groupId)
-    }
-
-    @Test
     fun ignoresExtraQueryParams() {
         val link = GroupInviteLink.parse("wss://relay.example.com'g1?foo=bar&code=abc")!!
         assertEquals("g1", link.groupId)

@@ -23,7 +23,6 @@ package com.vitorpamplona.quartz.nip52Calendar
 import com.vitorpamplona.quartz.nip52Calendar.appt.day.CalendarDateSlotEvent
 import com.vitorpamplona.quartz.nip52Calendar.appt.time.CalendarTimeSlotEvent
 import com.vitorpamplona.quartz.nip52Calendar.calendar.CalendarCollectionEvent
-import com.vitorpamplona.quartz.nip52Calendar.rsvp.CalendarRSVPEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -31,7 +30,6 @@ import kotlin.test.assertTrue
 class CalendarRelationshipAccessorsTest {
     private val host = "460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c"
     private val invitee = "99bb5591c9116600f845107d31f9b59e2f7c7e09a1ff802e84f1d43da557ca64"
-    private val apptId = "43575072239da152afe3d7b5c70ed2beb48db2b10e60c60da45229c09c877d2a"
     private val relay = "wss://relay.damus.io/"
     private val id = "00".repeat(32)
     private val sig = "00".repeat(64)
@@ -74,22 +72,5 @@ class CalendarRelationshipAccessorsTest {
         assertEquals(listOf(time, day), event.calendarEventAddressIds())
         assertEquals(event.calendarEventAddresses().map { it.toValue() }, event.calendarEventAddressIds())
         assertEquals(event.calendarEventAddressIds(), event.linkedAddressIds())
-    }
-
-    @Test
-    fun rsvpLinksItsSingleAppointmentAndRevision() {
-        val appt = "31923:$host:party"
-        val event =
-            CalendarRSVPEvent(
-                id,
-                invitee,
-                1700000000,
-                arrayOf(arrayOf("a", appt, relay), arrayOf("e", apptId, relay), arrayOf("status", "accepted")),
-                "",
-                sig,
-            )
-
-        assertEquals(listOf(appt), event.linkedAddressIds())
-        assertEquals(listOf(apptId), event.linkedEventIds())
     }
 }

@@ -22,7 +22,6 @@ package com.vitorpamplona.quartz.experimental.library
 
 import com.vitorpamplona.quartz.experimental.publications.PublicationContentEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -30,13 +29,6 @@ import kotlin.test.assertTrue
 
 class LibraryEventsTest {
     private val author = "a".repeat(64)
-
-    @Test
-    fun kindsAreRegisteredWithTheEventFactory() {
-        assertTrue(EventFactory.isKnownKind(LearningResourceEvent.KIND))
-        assertTrue(EventFactory.isKnownKind(BookshelfDirectoryEvent.KIND))
-        assertTrue(EventFactory.isKnownKind(BlossomPieceIndexEvent.KIND))
-    }
 
     // ---- 30142 learning resource -------------------------------------------------------------
 

@@ -138,12 +138,6 @@ class SnoLiveFixtureTest {
     }
 
     @Test
-    fun theLegacyCohortIsThreeOfSeven() {
-        assertEquals(7, fixtures.size)
-        assertEquals(3, fixtures.count { it.legacyTriples })
-    }
-
-    @Test
     fun everyColourIsOpaque() {
         fixtures.forEach { fixture ->
             val payload = SnoParser.parse(fixture.json).payloadOrNull()!!

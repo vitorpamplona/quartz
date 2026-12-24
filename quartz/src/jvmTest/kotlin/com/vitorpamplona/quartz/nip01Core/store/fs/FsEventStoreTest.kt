@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip01Core.store.fs
 
+import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
@@ -141,7 +142,7 @@ class FsEventStoreTest {
             // Kind 20_000 is the lowest ephemeral kind; use a bare Event
             // constructed inline because TextNoteEvent pins kind=1.
             val ephemeral =
-                signer.sign<com.vitorpamplona.quartz.nip01Core.core.Event>(
+                signer.sign<Event>(
                     createdAt = 1,
                     kind = 20_000,
                     tags = emptyArray(),
@@ -154,21 +155,10 @@ class FsEventStoreTest {
     @Test
     fun `ids that share the same 4-char shard both persist`() =
         runBlocking {
-            // Find two real events whose ids share the same first 4 hex chars.
-            // With a random KeyPair per sign, this takes a handful of tries.
-            var a = signer.sign<TextNoteEvent>(TextNoteEvent.build("a0", createdAt = 1))
-            var b: TextNoteEvent
-            var salt = 2L
-            do {
-                b = signer.sign<TextNoteEvent>(TextNoteEvent.build("b$salt", createdAt = salt))
-                salt++
-            } while (b.id.substring(0, 4) != a.id.substring(0, 4) && salt < 200_000)
-            if (b.id.substring(0, 4) != a.id.substring(0, 4)) {
-                // Didn't find a collision cheaply. Fall back to inserting two
-                // unrelated events and checking they both live under their own
-                // shards — still verifies basic sharding without flakiness.
-                b = signer.sign(TextNoteEvent.build("unrelated"))
-            }
+            // Two events whose ids share the same first 4 hex chars, built by hand: the store
+            // does not verify ids, and signing until two real ids collide took ~65k signatures.
+            val a = Event("abcd" + "0".repeat(60), signer.pubKey, 1, 1, emptyArray(), "a0", "0".repeat(128))
+            val b = Event("abcd" + "1".repeat(60), signer.pubKey, 2, 1, emptyArray(), "b2", "0".repeat(128))
 
             store.insert(a)
             store.insert(b)

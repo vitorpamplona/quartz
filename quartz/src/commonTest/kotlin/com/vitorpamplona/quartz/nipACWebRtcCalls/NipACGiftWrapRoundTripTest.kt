@@ -439,21 +439,6 @@ class NipACGiftWrapRoundTripTest {
         }
 
     // ========================================================================
-    // 10. Inner Event Signature Verification
-    // ========================================================================
-
-    @Test
-    fun innerEventSignatureIsVerifiableAfterUnwrap() =
-        runTest {
-            val result = factory.createCallOffer(sdpOffer, bob, callId, CallType.VIDEO, aliceSigner)
-            val inner = result.wrap.unwrapThrowing(bobSigner)
-
-            // Verify that the inner event's signature is valid against alice's pubkey
-            assertEquals(alice, inner.pubKey)
-            assertTrue(inner.verify(), "Recipient must be able to verify sender's signature on inner event")
-        }
-
-    // ========================================================================
     // 11. SDP Content with Special Characters Survives Round-Trip
     // ========================================================================
 

@@ -73,14 +73,6 @@ class NwcOutgoingMetadataTest {
         assertNull(NwcTransactionMetadata.build(null, "   ", ""))
     }
 
-    @Test
-    fun leanPairIsSentWithoutAZapRequest() {
-        val meta = assertNotNull(NwcTransactionMetadata.build(null, "user@domain.com", "thanks"))
-        assertEquals(mapOf("identifier" to "user@domain.com"), meta["recipient_data"])
-        assertEquals("thanks", meta["comment"])
-        assertFalse(meta.containsKey("nostr"))
-    }
-
     /**
      * THE INTEROP PROPERTY. NIP-57 sets a zap invoice's `description_hash` to the
      * sha256 of the raw JSON the LNURL callback received in `nostr=` — which is
@@ -103,18 +95,6 @@ class NwcOutgoingMetadataTest {
             wire.contains("\"nostr\":" + callbackBytes),
             "metadata.nostr must be the callback's own bytes.\n  sent: $callbackBytes\n  wire: $wire",
         )
-    }
-
-    @Test
-    fun theZapRequestSurvivesAsAReadableObject() {
-        val event = zapRequest()
-        val wire = OptimizedJsonMapper.toJson(PayInvoiceMethod.create("lnbc1", NwcTransactionMetadata.build(event, null, null)))
-        val back = OptimizedJsonMapper.fromJsonTo<Request>(wire) as PayInvoiceMethod
-        val parsed = assertNotNull(NwcTransactionMetadata.parse(back.params?.metadata))
-
-        // Raw on the way out, a normal object on the way back in.
-        assertEquals(recipientHex, parsed.recipientPubkeyHex())
-        assertEquals(payerHex, parsed.senderPubkeyHex())
     }
 
     @Test

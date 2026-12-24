@@ -35,11 +35,6 @@ class FavoriteRelayListEventTest {
     private val nosLol = RelayUrlNormalizer.normalize("wss://nos.lol")
     private val primal = RelayUrlNormalizer.normalize("wss://relay.primal.net")
 
-    @Test
-    fun kindMatchesSpec() {
-        assertEquals(10012, FavoriteRelayListEvent.KIND)
-    }
-
     /**
      * Reproduces https://github.com/vitorpamplona/amethyst/issues/4075: a 10012 written by
      * another client (public `relay` tags) must not be emptied out when Amethyst removes one

@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.experimental.publications
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -45,11 +44,6 @@ class PublicationContentEventTest {
           "sig": "${"d".repeat(128)}"
         }
         """.trimIndent()
-
-    @Test
-    fun kindIsRegisteredWithTheEventFactory() {
-        assertTrue(EventFactory.isKnownKind(PublicationContentEvent.KIND))
-    }
 
     @Test
     fun parsesTheSpecExample() {

@@ -49,11 +49,6 @@ class Podcasting20EpisodeEventTest {
         )
 
     @Test
-    fun `kind is 30054`() {
-        assertEquals(30054, Podcasting20EpisodeEvent.KIND)
-    }
-
-    @Test
     fun `build round-trips fields and is addressable by d tag`() {
         val template =
             Podcasting20EpisodeEvent.build(

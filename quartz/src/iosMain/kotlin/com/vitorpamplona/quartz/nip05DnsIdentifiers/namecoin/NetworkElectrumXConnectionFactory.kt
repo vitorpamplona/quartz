@@ -185,8 +185,18 @@ internal class NetworkElectrumXConnectionFactory : ElectrumXConnectionFactory {
                         if (route is ElectrumXRoute.Socks5 && error != null && continuation.isActive) {
                             // A required proxy that cannot be reached is terminal. Never wait for
                             // Network.framework to recover through another route or direct target.
+                            // A rejected certificate can also land here, with its TLS error, before
+                            // the cancel from the verify block arrives: the proxy worked then, so
+                            // report the rejection with the peer's certificate, as `cancelled` does.
+                            val failure =
+                                if (tlsRejected) {
+                                    networkError("ElectrumX TLS handshake was rejected", error)
+                                } else {
+                                    networkError("ElectrumX SOCKS5 proxy connection failed", error)
+                                }
+                            val peer = captured
                             continuation.resumeWithException(
-                                networkError("ElectrumX SOCKS5 proxy connection failed", error),
+                                if (peer == null) failure else ElectrumXPeerCertificateException(failure, peer),
                             )
                             nw_connection_cancel(connection)
                         }

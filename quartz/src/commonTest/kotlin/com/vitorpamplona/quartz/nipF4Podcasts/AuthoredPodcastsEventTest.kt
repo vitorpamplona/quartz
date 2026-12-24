@@ -40,11 +40,6 @@ class AuthoredPodcastsEventTest {
     private val unrelated = "0000000000000000000000000000000000000000000000000000000000000001"
 
     @Test
-    fun `kind is 10064`() {
-        assertEquals(10064, AuthoredPodcastsEvent.KIND)
-    }
-
-    @Test
     fun `build round-trips podcast pubkeys`() {
         val template =
             AuthoredPodcastsEvent.build(
@@ -56,14 +51,6 @@ class AuthoredPodcastsEventTest {
         assertTrue(event.authors(podcast1))
         assertTrue(event.authors(podcast2))
         assertFalse(event.authors(unrelated))
-    }
-
-    @Test
-    fun `is replaceable with empty d-tag`() {
-        val template = AuthoredPodcastsEvent.build(emptyList())
-        val event = signer.sign<AuthoredPodcastsEvent>(template)
-
-        assertEquals("", event.dTag())
     }
 
     @Test

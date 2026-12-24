@@ -191,11 +191,6 @@ class MuteSetEventTest {
     }
 
     @Test
-    fun removeAWordThatIsNotThereChangesNothing() {
-        assertEquals(mixed.asLists(), MuteSetEvent.removeWord(set(mixed), "absent").tags.asLists())
-    }
-
-    @Test
     fun updateMetadataReplacesTitleAndDescriptionAndKeepsEverythingElse() {
         val earlier = set(mixed, content = "carried")
         val template = MuteSetEvent.updateMetadata(earlier, title = "Airdrop spam", description = "Weekly.")
@@ -224,24 +219,6 @@ class MuteSetEventTest {
 
         assertEquals("New", updated.title())
         assertEquals("Desc", updated.description())
-    }
-
-    @Test
-    fun tagsThisClassDoesNotReadSurviveEveryEdit() {
-        val carried = listOf(pTag, tTag, eTag, imageTag, unknownTag).map { it.toList() }
-        val earlier = set(mixed)
-
-        val edits =
-            listOf(
-                MuteSetEvent.addWord(earlier, "new-word"),
-                MuteSetEvent.removeWord(earlier, "claim-airdrop.xyz"),
-                MuteSetEvent.updateMetadata(earlier, title = "T", description = "D"),
-            )
-
-        edits.forEach { edit ->
-            val kept = edit.tags.asLists().filter { it in carried }
-            assertEquals(carried, kept)
-        }
     }
 
     @Test

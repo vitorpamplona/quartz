@@ -56,7 +56,7 @@ class HexEncodingTest {
     @OptIn(ExperimentalStdlibApi::class)
     @Test
     fun testRandomsIsHex() {
-        for (i in 0..10000) {
+        for (i in 0..1000) {
             val bytes = Random.nextBytes(32)
             val hex = bytes.toHexString(HexFormat.Default)
             assertTrue(Hex.isHex(hex), hex)

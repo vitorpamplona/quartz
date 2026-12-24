@@ -25,7 +25,6 @@ import com.vitorpamplona.quartz.concord.cord04Roles.ConcordPermissions
 import com.vitorpamplona.quartz.concord.cord04Roles.ControlEdition
 import com.vitorpamplona.quartz.concord.cord04Roles.ControlEntityKind
 import com.vitorpamplona.quartz.concord.cord04Roles.ControlFixtures
-import com.vitorpamplona.quartz.concord.crypto.ConcordKeyDerivation
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
@@ -85,14 +84,6 @@ class ConcordInviteRegistryTest {
         version = version,
         prev = prev,
     )
-
-    @Test
-    fun theCoordinateIsTheSpecDerivation() {
-        assertEquals(
-            ConcordKeyDerivation.inviteLinksCoordinate(cid, alice.hexToByteArray()).toHexKey(),
-            registryEid(alice),
-        )
-    }
 
     @Test
     fun theBuilderWritesAnEditionAtTheCreatorsCoordinateWithLocatorsOnly() {

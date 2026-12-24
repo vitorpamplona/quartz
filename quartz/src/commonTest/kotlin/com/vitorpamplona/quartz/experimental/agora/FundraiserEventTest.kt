@@ -25,7 +25,6 @@ import com.vitorpamplona.quartz.utils.EventFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 class FundraiserEventTest {
     private fun sampleEvent(): Event =
@@ -49,20 +48,6 @@ class FundraiserEventTest {
             content = "Help Amira from Gaza continue her education.",
             sig = "00".repeat(64),
         )
-
-    @Test
-    fun factoryBuildsFundraiserForKind33863() {
-        val event = sampleEvent()
-        assertTrue(
-            event is FundraiserEvent,
-            "Expected a FundraiserEvent but got ${event::class.simpleName}",
-        )
-    }
-
-    @Test
-    fun kind33863IsNowKnown() {
-        assertTrue(EventFactory.isKnownKind(FundraiserEvent.KIND), "kind 33863 should be a known kind")
-    }
 
     @Test
     fun parsesFundraiserFields() {

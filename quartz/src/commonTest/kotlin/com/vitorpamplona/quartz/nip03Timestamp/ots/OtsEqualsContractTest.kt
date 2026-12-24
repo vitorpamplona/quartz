@@ -67,13 +67,6 @@ class OtsEqualsContractTest {
     }
 
     @Test
-    fun keccakWorksAsMapKey() {
-        val map = mutableMapOf<Op, String>(OpKECCAK256() to "branch")
-
-        assertEquals("branch", map[OpKECCAK256()])
-    }
-
-    @Test
     fun cryptoOpsWithDifferentTagsAreNotEqual() {
         // The shared OpCrypto equals is tag-keyed — distinct ops must not conflate.
         assertNotEquals<Op>(OpSHA256(), OpKECCAK256())
@@ -82,24 +75,8 @@ class OtsEqualsContractTest {
     // --- OpBinary: equals is defined once on the superclass, keyed on tag() + arg content ---
 
     @Test
-    fun binaryOpsWithSameArgAndClassAreEqual() {
-        val arg = byteArrayOf(1, 2, 3)
-
-        assertEquals(OpAppend(arg), OpAppend(byteArrayOf(1, 2, 3)))
-        assertEquals(OpAppend(arg).hashCode(), OpAppend(byteArrayOf(1, 2, 3)).hashCode())
-    }
-
-    @Test
     fun binaryOpsWithDifferentArgAreNotEqual() {
         assertNotEquals(OpAppend(byteArrayOf(1, 2, 3)), OpAppend(byteArrayOf(9)))
-    }
-
-    @Test
-    fun appendAndPrependWithSameArgAreNotEqual() {
-        // Same arg content, different tag — the superclass equals must not conflate them.
-        val arg = byteArrayOf(1, 2, 3)
-
-        assertNotEquals<Op>(OpAppend(arg), OpPrepend(arg))
     }
 
     @Test

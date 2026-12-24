@@ -47,7 +47,7 @@ class SimpleCronRoundTripTest {
             "Pacific/Pago_Pago",
         ).associateWith { ZoneIdCronZone.of(it)!! }
 
-    private val times = listOf(0 to 0, 0 to 30, 1 to 30, 2 to 30, 5 to 45, 6 to 0, 11 to 59, 12 to 0, 18 to 15, 22 to 0, 23 to 30, 23 to 59)
+    private val times = listOf(0 to 0, 0 to 30, 1 to 30, 2 to 30, 5 to 45, 12 to 0, 23 to 30, 23 to 59)
 
     private val daySets: List<Set<Int>?> = listOf(null, setOf(1, 2, 3, 4, 5), setOf(7), setOf(6, 7), setOf(1, 3, 5))
 

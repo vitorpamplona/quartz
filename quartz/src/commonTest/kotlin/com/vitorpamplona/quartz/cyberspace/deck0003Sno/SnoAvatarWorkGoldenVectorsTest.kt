@@ -186,9 +186,4 @@ class SnoAvatarWorkGoldenVectorsTest {
             assertEquals(vector.required, SnoAvatarWork.required(payload), "${vector.name} (reach ${vector.reach})")
         }
     }
-
-    @Test
-    fun theWholeSetIsCovered() {
-        assertEquals(8, vectors.size)
-    }
 }

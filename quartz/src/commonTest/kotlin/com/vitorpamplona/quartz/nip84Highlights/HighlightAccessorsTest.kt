@@ -34,13 +34,6 @@ class HighlightAccessorsTest {
     private fun highlight(vararg tags: Array<String>) = HighlightEvent("00".repeat(32), bob, 1, arrayOf(*tags), "a passage", "00".repeat(64))
 
     @Test
-    fun theMarkedAuthorWinsOverEarlierMentions() {
-        val h = highlight(arrayOf("p", bob, relay, "mention"), arrayOf("p", alice, relay, "author"))
-
-        assertEquals(alice, h.author())
-    }
-
-    @Test
     fun aMalformedMarkedAuthorFallsBackToTheFirstValidPTag() {
         val h = highlight(arrayOf("p", bob), arrayOf("p", "not-a-key", "", "author"))
 

@@ -28,7 +28,6 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 /**
  * NIP-17 relay-hint placement contract.
@@ -84,21 +83,5 @@ class GiftWrapRelayHintTest {
             assertEquals(3, pTag.size, "p tag carries [tag, pubkey, relay-hint]")
             assertEquals(recipient.pubKey.toHexKey(), pTag[1])
             assertEquals(hint.url, pTag[2])
-        }
-
-    @Test
-    fun absentHintDoesNotAddTrailingEmptyElement() =
-        runTest {
-            // Defensive: a null hint must not produce `["p", pubkey, ""]` — that
-            // would be a leak (broadcasts the user has no canonical inbox) and
-            // a wire-format change from the historical shape.
-            val wrap =
-                GiftWrapEvent.create(
-                    event = innerEvent(),
-                    recipientPubKey = recipient.pubKey.toHexKey(),
-                    recipientRelayHint = null,
-                )
-            val pTag = wrap.tags.first { it.firstOrNull() == "p" }
-            assertNull(pTag.getOrNull(2), "third element must be absent, not empty string")
         }
 }

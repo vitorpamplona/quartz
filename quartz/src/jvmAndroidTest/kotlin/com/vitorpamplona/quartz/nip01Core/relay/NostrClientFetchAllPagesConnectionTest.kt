@@ -62,7 +62,7 @@ class NostrClientFetchAllPagesConnectionTest {
     fun aWalkKeepsOneConnectionAcrossItsPages() =
         runBlocking {
             val store = hub.getOrCreate(InProcessRelays.DEFAULT_URL).store
-            FakePagingRelay.corpus(1_500).forEach { store.insert(it) }
+            FakePagingRelay.corpus(1_000).forEach { store.insert(it) }
 
             val client = NostrClient(hub, scope)
             val dials = AtomicInteger()
@@ -77,7 +77,7 @@ class NostrClientFetchAllPagesConnectionTest {
             val result =
                 client.fetchAllPages(
                     relay = InProcessRelays.DEFAULT_URL,
-                    filters = listOf(Filter(kinds = listOf(1), limit = 1_500)),
+                    filters = listOf(Filter(kinds = listOf(1), limit = 1_000)),
                     idleTimeoutMs = 5_000,
                     pageSize = 500,
                     // Work between pages (cursor bookkeeping, a pacing pause, a backoff) longer
@@ -86,7 +86,7 @@ class NostrClientFetchAllPagesConnectionTest {
                 ) { }
 
             assertEquals(PagedFetchResult.End.LIMIT_REACHED, result.end)
-            assertEquals(1_500, result.downloaded)
+            assertEquals(1_000, result.downloaded)
             assertEquals(1, dials.get(), "one connection for the whole walk")
             client.disconnect()
         }

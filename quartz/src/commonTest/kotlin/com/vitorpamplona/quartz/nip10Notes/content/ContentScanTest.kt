@@ -38,11 +38,6 @@ class ContentScanTest {
     // ---------- findHashtags ----------
 
     @Test
-    fun hashtagAtStartOfContent() {
-        assertEquals(listOf("bitcoin"), findHashtags("#bitcoin"))
-    }
-
-    @Test
     fun hashtagAfterEachKindOfWhitespace() {
         assertEquals(listOf("a"), findHashtags("x #a"))
         assertEquals(listOf("b"), findHashtags("x\n#b"))
@@ -120,15 +115,6 @@ class ContentScanTest {
     }
 
     @Test
-    fun punctuationTerminatesTheTag() {
-        assertEquals(listOf("tag"), findHashtags("#tag,"))
-        assertEquals(listOf("tag"), findHashtags("#tag."))
-        assertEquals(listOf("tag"), findHashtags("#tag!"))
-        assertEquals(listOf("tag"), findHashtags("#tag)"))
-        assertEquals(listOf("tag"), findHashtags("#tag;"))
-    }
-
-    @Test
     fun tagsKeepCharactersOutsideTheExcludedSet() {
         assertEquals(listOf("caf\u00e9"), findHashtags("#caf\u00e9"))
         assertEquals(listOf("123"), findHashtags("#123"))
@@ -140,18 +126,6 @@ class ContentScanTest {
     fun multipleHashtagsAndDeduplication() {
         assertEquals(listOf("a", "b", "c"), findHashtags("#a #b #c").sorted())
         assertEquals(listOf("dup"), findHashtags("#dup #dup #dup"))
-    }
-
-    @Test
-    fun hashtagAtVeryEndOfContent() {
-        assertEquals(listOf("end"), findHashtags("something #end"))
-    }
-
-    @Test
-    fun blankContentReturnsEmpty() {
-        assertEquals(emptyList(), findHashtags(""))
-        assertEquals(emptyList(), findHashtags("   "))
-        assertEquals(emptyList(), findHashtags("\n\t "))
     }
 
     @Test

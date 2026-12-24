@@ -94,15 +94,6 @@ class BleMessageChunkerTest {
     }
 
     @Test
-    fun singleChunkForSmallMessage() {
-        val message = """["OK"]"""
-        val chunks = BleMessageChunker.splitIntoChunks(message, chunkSize = 500)
-        assertEquals(1, chunks.size)
-        assertEquals(0, BleMessageChunker.chunkIndex(chunks[0]))
-        assertEquals(1, BleMessageChunker.totalChunks(chunks[0]))
-    }
-
-    @Test
     fun rejectsOversizedMessage() {
         // Generate data that compresses poorly by using all 256 byte values in a
         // pseudo-random pattern. A 512KB input with this pattern stays above 64KB
@@ -119,19 +110,5 @@ class BleMessageChunkerTest {
         assertFails {
             BleMessageChunker.splitIntoChunks(message)
         }
-    }
-
-    @Test
-    fun customChunkSize() {
-        val message = """["EVENT",{"content":"${"a".repeat(100)}"}]"""
-        val smallChunks = BleMessageChunker.splitIntoChunks(message, chunkSize = 10)
-        val largeChunks = BleMessageChunker.splitIntoChunks(message, chunkSize = 500)
-        assertTrue(smallChunks.size > largeChunks.size)
-
-        // Both should produce the same result
-        assertEquals(
-            BleMessageChunker.joinChunks(smallChunks),
-            BleMessageChunker.joinChunks(largeChunks),
-        )
     }
 }

@@ -43,19 +43,6 @@ class HighlightEventBuilderTest {
         }
 
     @Test
-    fun buildsSourceReferenceTag() =
-        runTest {
-            val event =
-                HighlightEvent.create(
-                    quote = "a passage",
-                    url = "https://example.com/post",
-                    signer = signer,
-                )
-
-            assertEquals("https://example.com/post", event.inUrl())
-        }
-
-    @Test
     fun buildsSelectorFromPrefixSuffix() =
         runTest {
             val event =

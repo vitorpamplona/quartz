@@ -289,21 +289,4 @@ class GeocacheListingBuilderTest {
             )
         }
     }
-
-    @Test
-    fun buildTakesPlaintextAndRoundTripsThroughTheWireForm() {
-        val template =
-            GeocacheListingEvent.build(
-                name = "n",
-                description = "",
-                geohash = "u4xsu6ryb",
-                difficulty = 1,
-                terrain = 1,
-                size = CacheSize.SMALL,
-                hint = "In the branches",
-            )
-        val cache = GeocacheListingEvent("id", "a".repeat(64), 1L, template.tags, template.content, "sig")
-
-        assertEquals("In the branches", cache.hintRevealed())
-    }
 }

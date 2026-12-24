@@ -86,6 +86,16 @@ class DynamicSubscriptionTest {
     private val client = NostrClient(builder, scope)
     private val relay = InProcessRelays.DEFAULT_URL
 
+    /**
+     * Drops every connection with the reconnect backoff forgiven, so the client redials at once
+     * instead of serving out a 2-3 s backoff: these tests pin what the re-sent REQ carries, not
+     * the backoff (BasicRelayClientBackoffTest covers that).
+     */
+    private fun dropAll() {
+        client.resetBackoff()
+        builder.dropAll()
+    }
+
     @AfterTest
     fun tearDown() {
         client.disconnect()
@@ -116,7 +126,7 @@ class DynamicSubscriptionTest {
             val callsBefore = calls.get()
 
             since = 900L // no refresh
-            builder.dropAll()
+            dropAll()
             awaitReqs(2)
             assertEquals(500L, reqs[1].filters.single().since, "what the last refresh sent")
             assertEquals(callsBefore, calls.get(), "the lambda runs only on refresh, on the caller's thread")
@@ -134,7 +144,7 @@ class DynamicSubscriptionTest {
             awaitEose(resume)
 
             relays = emptySet() // no refresh: still open there, with the filters it was given
-            builder.dropAll()
+            dropAll()
             awaitReqs(2)
             assertEquals(note.createdAt, reqs[1].filters.single().since, "resumed, not its whole history again")
             sub.close()
@@ -154,7 +164,7 @@ class DynamicSubscriptionTest {
             awaitEose(resume)
             assertEquals(note.createdAt, resume.caughtUpAt(relay), "the newest event delivered, not the time it arrived")
 
-            builder.dropAll()
+            dropAll()
             awaitReqs(2)
             assertEquals(note.createdAt, reqs[1].filters.single().since, "from the newest event delivered, not the whole history")
             sub.close()
@@ -167,7 +177,7 @@ class DynamicSubscriptionTest {
             val sub = client.subscribe(relay, Filter(kinds = listOf(1))) { }
             awaitReqs(1)
             delay(300) // EOSE seen
-            builder.dropAll()
+            dropAll()
             awaitReqs(2)
             assertEquals(note.createdAt, reqs[1].filters.single().since)
             sub.close()
@@ -182,7 +192,7 @@ class DynamicSubscriptionTest {
             val sub = StaticSubscription(client, mapOf(relay to listOf(Filter(kinds = listOf(1)))))
             awaitReqs(1)
             delay(300) // EOSE seen
-            builder.dropAll()
+            dropAll()
             awaitReqs(2)
             assertEquals(note.createdAt, reqs[1].filters.single().since)
             sub.close()
@@ -224,7 +234,7 @@ class DynamicSubscriptionTest {
             delay(500)
             assertTrue(received.isEmpty(), "the relay refused the first REQ")
 
-            builder.dropAll()
+            dropAll()
             withTimeout(10_000) { while (received.isEmpty()) delay(20) }
             assertEquals(stored.id, received.single().id)
             sub.close()
@@ -242,13 +252,13 @@ class DynamicSubscriptionTest {
             assertTrue(job.isActive, "a CLOSED doesn't end the list")
             assertTrue(lists.tryReceive().isFailure, "the relay refused the first REQ")
 
-            builder.dropAll() // the reconnect sends it again
+            dropAll() // the reconnect sends it again
             assertEquals(stored.id, withTimeout(10_000) { lists.receive() }.single().id)
 
             // Now caught up, a further reconnect resumes instead of asking for everything again.
             delay(300)
             val count = reqs.size
-            builder.dropAll()
+            dropAll()
             awaitReqs(count + 1)
             assertTrue(
                 reqs

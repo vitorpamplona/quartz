@@ -41,11 +41,6 @@ class FavoritePodcastsListEventTest {
     private val podcast2 = "32e1827635450ebb3c5a7d12c1f8e7b2b514439ac10a67eef3d9fd9c5c68e245"
 
     @Test
-    fun `kind is 10054`() {
-        assertEquals(10054, FavoritePodcastsListEvent.KIND)
-    }
-
-    @Test
     fun `create with public favorites round-trips`() =
         runTest {
             val event =

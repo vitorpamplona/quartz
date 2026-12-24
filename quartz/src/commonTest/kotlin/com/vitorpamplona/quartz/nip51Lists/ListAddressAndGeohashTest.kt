@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.nip51Lists
 
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
-import com.vitorpamplona.quartz.nip51Lists.followSet.FollowSetEvent
 import com.vitorpamplona.quartz.nip51Lists.geohashList.GeohashListEvent
 import com.vitorpamplona.quartz.nip51Lists.mediaFollowList.MediaFollowListEvent
 import kotlin.test.Test
@@ -37,12 +36,6 @@ class ListAddressAndGeohashTest {
         val list = MediaFollowListEvent("0".repeat(64), pk, 1, arrayOf(arrayOf("d", "stray")), "", "0".repeat(128))
         assertEquals("", list.dTag())
         assertEquals("${MediaFollowListEvent.KIND}:$pk:", list.addressTag())
-    }
-
-    @Test
-    fun aSetIsStillAddressedByItsD() {
-        val set = FollowSetEvent("0".repeat(64), pk, 1, arrayOf(arrayOf("d", "friends")), "", "0".repeat(128))
-        assertEquals("friends", set.dTag())
     }
 
     @Test

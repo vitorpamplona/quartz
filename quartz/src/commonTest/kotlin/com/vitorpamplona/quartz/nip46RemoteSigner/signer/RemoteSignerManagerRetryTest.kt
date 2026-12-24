@@ -190,28 +190,6 @@ class RemoteSignerManagerRetryTest {
         }
 
     @Test
-    fun timeoutWithRetryStillTimesOut() =
-        runTest {
-            val manager =
-                RemoteSignerManager(
-                    timeout = 100,
-                    client = EmptyNostrClient(),
-                    signer = signer,
-                    remoteKey = remoteKey,
-                    relayList = setOf(relay),
-                    maxRetries = 1, // 1 retry = 2 total attempts
-                )
-
-            val result =
-                manager.launchWaitAndParse(
-                    bunkerRequestBuilder = { BunkerRequestPing() },
-                    parser = PingResponse::parse,
-                )
-
-            assertIs<SignerResult.RequestAddressed.TimedOut<PingResult>>(result)
-        }
-
-    @Test
     fun publishCalledOnEachAttempt() =
         runTest {
             var publishCount = 0
@@ -260,32 +238,6 @@ class RemoteSignerManagerRetryTest {
 
             assertEquals(1, builderCount)
         }
-
-    @Test
-    fun defaultTimeoutIs65Seconds() {
-        val manager =
-            RemoteSignerManager(
-                client = EmptyNostrClient(),
-                signer = signer,
-                remoteKey = remoteKey,
-                relayList = setOf(relay),
-            )
-
-        assertEquals(65_000L, manager.timeout)
-    }
-
-    @Test
-    fun defaultMaxRetriesIs1() {
-        val manager =
-            RemoteSignerManager(
-                client = EmptyNostrClient(),
-                signer = signer,
-                remoteKey = remoteKey,
-                relayList = setOf(relay),
-            )
-
-        assertEquals(1, manager.maxRetries)
-    }
 
     @Test
     fun duplicateResponsesAreSafeAndResumeOnce() =

@@ -127,6 +127,19 @@ kotlin {
 
     tasks.withType<Test>().configureEach {
         maxHeapSize = "4g"
+        // Benchmarks measure, they don't check: FsDriverSelectionBenchmark alone is ~65 s of every
+        // run. Opt in with `-Pbenchmarks`, e.g.
+        // `./gradlew :quartz:jvmTest -Pbenchmarks --tests "*FsDriverSelectionBenchmark"`.
+        // A `--tests` filter that names a benchmark opts in too, so the documented commands still run.
+        val benchmarkRequested =
+            project.hasProperty("benchmarks") ||
+                gradle.startParameter.taskRequests.any { req -> req.args.any { "Bench" in it } }
+        if (!benchmarkRequested) {
+            filter {
+                excludeTestsMatching("*Benchmark")
+                excludeTestsMatching("*Bench")
+            }
+        }
         environment("TEST_RESOURCES_ROOT", rootDir)
         // DocSnippetsTest reads the docs whose Kotlin blocks it checks: declare them, so a
         // doc-only change runs the tests again instead of reusing an up-to-date or cached result.

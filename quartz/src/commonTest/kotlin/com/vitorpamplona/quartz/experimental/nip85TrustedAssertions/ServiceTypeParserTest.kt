@@ -39,29 +39,11 @@ class ServiceTypeParserTest {
     }
 
     @Test
-    fun parseWithoutSeparator() {
-        // a `["client", "nostria"]` tag ends up here. Must not crash.
-        assertNull(ServiceType.parse("client"))
-    }
-
-    @Test
-    fun parseEmpty() {
-        assertNull(ServiceType.parse(""))
-    }
-
-    @Test
-    fun parseWithoutKind() {
-        assertNull(ServiceType.parse(":rank"))
-    }
-
-    @Test
-    fun parseWithoutType() {
-        assertNull(ServiceType.parse("30382:"))
-    }
-
-    @Test
-    fun parseNonNumericKind() {
-        assertNull(ServiceType.parse("client:nostria"))
+    fun parseRejectsMalformedValuesWithoutCrashing() {
+        // "client" is what a `["client", "nostria"]` tag ends up as here. Must not crash.
+        listOf("client", "", ":rank", "30382:", "client:nostria").forEach {
+            assertNull(ServiceType.parse(it), "\"$it\" should not parse")
+        }
     }
 
     @Test
