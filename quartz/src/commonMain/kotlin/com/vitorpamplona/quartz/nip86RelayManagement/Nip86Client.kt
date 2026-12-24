@@ -36,8 +36,8 @@ import com.vitorpamplona.quartz.nip98HttpAuth.HTTPAuthorizationEvent
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 
 class Nip86Client(
     val relayUrl: NormalizedRelayUrl,
@@ -62,7 +62,7 @@ class Nip86Client(
 
     fun parseSupportedMethods(response: Nip86Response): List<String>? {
         val result = response.result ?: return null
-        return (result as? JsonArray)?.map { it.jsonPrimitive.content }
+        return (result as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
     }
 
     fun parseBooleanResult(response: Nip86Response): Boolean? {
@@ -101,13 +101,13 @@ class Nip86Client(
 
     private fun parseKinds(response: Nip86Response): List<Int>? {
         val result = response.result ?: return null
-        return (result as? JsonArray)?.map { it.jsonPrimitive.int }
+        return (result as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }
     }
 
     /** `listclaims` result: a plain array of NIP-43 invite codes. */
     fun parseClaims(response: Nip86Response): List<String>? {
         val result = response.result ?: return null
-        return (result as? JsonArray)?.map { it.jsonPrimitive.content }
+        return (result as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
     }
 
     fun parseBlockedIps(response: Nip86Response): List<BlockedIp>? {

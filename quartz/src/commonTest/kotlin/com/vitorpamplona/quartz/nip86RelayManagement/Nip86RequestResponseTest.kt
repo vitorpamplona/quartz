@@ -73,6 +73,9 @@ class Nip86RequestResponseTest {
 
         assertEquals(listOf(4, 1059), client.parseDisallowedKinds(client.parseResponse("""{"result":[4,1059]}""")))
         assertEquals(listOf("a", "b"), client.parseClaims(client.parseResponse("""{"result":["a","b"]}""")))
+        // A relay's odd entry is skipped, not thrown at the app.
+        assertEquals(listOf("a"), client.parseClaims(client.parseResponse("""{"result":["a",{"claim":"b"},null]}""")))
+        assertEquals(listOf(1), client.parseAllowedKinds(client.parseResponse("""{"result":[1,"x",[2]]}""")))
         assertEquals(true, client.parseBooleanResult(client.parseResponse("""{"result":true}""")))
     }
 }
