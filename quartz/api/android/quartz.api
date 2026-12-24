@@ -8,6 +8,13 @@ public final class TlvBuilderExtKt {
 	public static final fun addStringIfNotNull (Lcom/vitorpamplona/quartz/nip19Bech32/tlv/TlvBuilder;Lcom/vitorpamplona/quartz/nip19Bech32/TlvTypes;Ljava/lang/String;)Lkotlin/Unit;
 }
 
+public final class com/vitorpamplona/quartz/buzz/aeEngrams/BuzzAeEngramsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/aeEngrams/BuzzAeEngramsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public abstract interface class com/vitorpamplona/quartz/buzz/aeEngrams/EngramBody {
 	public static final field CORE_SLUG Ljava/lang/String;
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/aeEngrams/EngramBody$Companion;
@@ -178,6 +185,14 @@ public final class com/vitorpamplona/quartz/buzz/agentProfiles/AgentProfileEvent
 	public final fun createAddress (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 }
 
+public final class com/vitorpamplona/quartz/buzz/agentProfiles/BuzzAgentProfilesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/agentProfiles/BuzzAgentProfilesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/buzz/amTurnMetrics/AgentTurnMetricEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/amTurnMetrics/AgentTurnMetricEvent$Companion;
 	public static final field KIND I
@@ -251,6 +266,13 @@ public final class com/vitorpamplona/quartz/buzz/amTurnMetrics/AgentTurnMetricPa
 	public final fun decodeFromJson (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/amTurnMetrics/AgentTurnMetricPayload;
 	public final fun getJSON ()Lkotlinx/serialization/json/Json;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/buzz/amTurnMetrics/BuzzAmTurnMetricsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/amTurnMetrics/BuzzAmTurnMetricsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/amTurnMetrics/PricingIdentity {
@@ -362,6 +384,13 @@ public final class com/vitorpamplona/quartz/buzz/amTurnMetrics/tags/AgentTag {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/aoObserver/BuzzAoObserverKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/aoObserver/BuzzAoObserverKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/aoObserver/ObserverControlPayload {
@@ -496,6 +525,14 @@ public final class com/vitorpamplona/quartz/buzz/aoObserver/tags/FrameTag {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/apPersonas/BuzzApPersonasKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/apPersonas/BuzzApPersonasKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/buzz/apPersonas/PersonaContent {
@@ -760,6 +797,14 @@ public final class com/vitorpamplona/quartz/buzz/arArtifacts/ArtifactValidator {
 	public final fun validate ([[Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/arArtifacts/ArtifactValidation;
 }
 
+public final class com/vitorpamplona/quartz/buzz/arArtifacts/BuzzArArtifactsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/arArtifacts/BuzzArArtifactsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/buzz/arArtifacts/TagArrayBuilderExtKt {
 	public static final fun artifactHome (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun artifactId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -924,6 +969,13 @@ public final class com/vitorpamplona/quartz/buzz/audit/AuditEntryEvent$Companion
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/audit/AuditEntryEvent$Companion;Lcom/vitorpamplona/quartz/buzz/audit/AuditAction;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/buzz/audit/BuzzAuditKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/audit/BuzzAuditKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/audit/TagArrayBuilderExtKt {
 	public static final fun action (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/buzz/audit/AuditAction;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun actor (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -950,6 +1002,15 @@ public final class com/vitorpamplona/quartz/buzz/audit/tags/ObjectTag {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/cwChannelWindow/BuzzCwChannelWindowKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/cwChannelWindow/BuzzCwChannelWindowKindModule;
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/cwChannelWindow/NextCursor {
@@ -1184,6 +1245,13 @@ public final class com/vitorpamplona/quartz/buzz/cwChannelWindow/WindowBoundsEve
 	public static synthetic fun windowKey$default (Lcom/vitorpamplona/quartz/buzz/cwChannelWindow/WindowBoundsEvent$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/buzz/dm/BuzzDmKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/dm/BuzzDmKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/dm/BuzzDmRules {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/dm/BuzzDmRules;
 	public static final field MAX_PEOPLE I
@@ -1285,6 +1353,13 @@ public final class com/vitorpamplona/quartz/buzz/dm/tags/DmHistoryTag$Companion 
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/buzz/dvDmVisibility/BuzzDvDmVisibilityKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/dvDmVisibility/BuzzDvDmVisibilityKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/dvDmVisibility/DmVisibilityEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/dvDmVisibility/DmVisibilityEvent$Companion;
 	public static final field KIND I
@@ -1310,6 +1385,13 @@ public final class com/vitorpamplona/quartz/buzz/dvDmVisibility/TagArrayBuilderE
 public final class com/vitorpamplona/quartz/buzz/dvDmVisibility/TagArrayExtKt {
 	public static final fun dmVisibilityHiddenChannels ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun dmVisibilityViewer ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/erReminders/BuzzErRemindersKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/erReminders/BuzzErRemindersKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/erReminders/EventReminderEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
@@ -1432,6 +1514,13 @@ public final class com/vitorpamplona/quartz/buzz/erReminders/tags/NotBeforeTag {
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/Long;
 }
 
+public final class com/vitorpamplona/quartz/buzz/forum/BuzzForumKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/forum/BuzzForumKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/forum/ForumCommentEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/forum/ForumCommentEvent$Companion;
 	public static final field KIND I
@@ -1531,6 +1620,13 @@ public final class com/vitorpamplona/quartz/buzz/groupMentions/BuzzGroupMentionT
 	public final fun mentions (Ljava/lang/String;Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 	public final fun withHandles (Ljava/lang/String;Ljava/util/List;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/huddles/BuzzHuddlesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/huddles/BuzzHuddlesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/huddles/HuddleEndedEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
@@ -1816,6 +1912,13 @@ public final class com/vitorpamplona/quartz/buzz/iaIdentityArchival/ArchivedIden
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/buzz/iaIdentityArchival/ArchivedIdentityEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/buzz/iaIdentityArchival/BuzzIaIdentityArchivalKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/iaIdentityArchival/BuzzIaIdentityArchivalKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/iaIdentityArchival/TagArrayExtKt {
 	public static final fun archivalAuth ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/oaOwnerAttestation/OwnerAttestation;
 	public static final fun archivalConsent ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/iaIdentityArchival/tags/Consent;
@@ -1996,6 +2099,13 @@ public final class com/vitorpamplona/quartz/buzz/invite/BuzzInviteLink {
 	public final fun isSecure (Ljava/lang/String;)Z
 	public final fun isValidV2Code (Ljava/lang/String;)Z
 	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/invite/BuzzInvite;
+}
+
+public final class com/vitorpamplona/quartz/buzz/jobs/BuzzJobsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/jobs/BuzzJobsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/jobs/JobAcceptedEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -2203,6 +2313,14 @@ public final class com/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDesc
 public final class com/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor$Companion {
 	public final fun from (Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;)Lcom/vitorpamplona/quartz/buzz/lmLiveMentions/LiveMentionsDescriptor;
 	public final fun isMarked (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;)Z
+}
+
+public final class com/vitorpamplona/quartz/buzz/managedAgents/BuzzManagedAgentsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/managedAgents/BuzzManagedAgentsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/buzz/managedAgents/ManagedAgentContent {
@@ -2479,6 +2597,13 @@ public final class com/vitorpamplona/quartz/buzz/membershipAuthority/ParsedList$
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/buzz/moderation/BuzzModerationKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/moderation/BuzzModerationKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/moderation/ModerationBanEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/moderation/ModerationBanEvent$Companion;
 	public static final field KIND I
@@ -2621,6 +2746,14 @@ public final class com/vitorpamplona/quartz/buzz/moderation/tags/StatusTag {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/mpProjects/BuzzMpProjectsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/mpProjects/BuzzMpProjectsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/buzz/mpProjects/ProjectEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -2769,6 +2902,13 @@ public final class com/vitorpamplona/quartz/buzz/mpProjects/tags/VisibilityTag {
 	public final fun assemble (Lcom/vitorpamplona/quartz/buzz/mpProjects/tags/ProjectVisibility;)[Ljava/lang/String;
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/notifications/BuzzNotificationsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/notifications/BuzzNotificationsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/notifications/MemberAddedNotificationEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
@@ -2933,6 +3073,13 @@ public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/AgentRoleTag 
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/BuzzOaAgentRoleGrantsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/oaAgentRoleGrants/BuzzOaAgentRoleGrantsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/oaAgentRoleGrants/TagArrayExtKt {
 	public static final fun agentGrantAgent ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun agentGrantGroupAddressId ([[Ljava/lang/String;)Ljava/lang/String;
@@ -3030,6 +3177,13 @@ public final class com/vitorpamplona/quartz/buzz/pairing/AbortReason : java/lang
 
 public final class com/vitorpamplona/quartz/buzz/pairing/AbortReason$Companion {
 	public final fun fromWire (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/pairing/AbortReason;
+}
+
+public final class com/vitorpamplona/quartz/buzz/pairing/BuzzPairingKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/pairing/BuzzPairingKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/pairing/PairingEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
@@ -3229,6 +3383,13 @@ public final class com/vitorpamplona/quartz/buzz/pairing/TagArrayExtKt {
 	public static final fun pairingRecipient ([[Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/buzz/plPushLease/BuzzPlPushLeaseKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/plPushLease/BuzzPlPushLeaseKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/plPushLease/PushLeaseDescriptor {
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/plPushLease/PushLeaseDescriptor$Companion;
 	public fun <init> (JLjava/lang/String;JZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
@@ -3371,6 +3532,13 @@ public final class com/vitorpamplona/quartz/buzz/plPushLease/tags/ExecTag {
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/buzz/pmPinnedMessages/BuzzPmPinnedMessagesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/pmPinnedMessages/BuzzPmPinnedMessagesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/pmPinnedMessages/ChannelPinsEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider {
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/pmPinnedMessages/ChannelPinsEvent$Companion;
 	public static final field KIND I
@@ -3449,6 +3617,13 @@ public final class com/vitorpamplona/quartz/buzz/pmPinnedMessages/tags/ClientIdT
 	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun newValue ()Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/presence/BuzzPresenceKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/presence/BuzzPresenceKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/presence/PresenceStatus : java/lang/Enum {
@@ -3537,6 +3712,13 @@ public class com/vitorpamplona/quartz/buzz/relay/BuzzMembershipPolicy : com/vito
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
 	public fun authorize (Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/buzz/relayAdmin/BuzzRelayAdminKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/relayAdmin/BuzzRelayAdminKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/relayAdmin/RelayAdminAddMemberEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
@@ -3781,6 +3963,13 @@ public final class com/vitorpamplona/quartz/buzz/rsReadState/ReadStateKt {
 	public static final fun readStateSlotId (Lcom/vitorpamplona/quartz/nip78AppData/AppSpecificDataEvent;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/buzz/slSendLater/BuzzSlSendLaterKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/slSendLater/BuzzSlSendLaterKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
 	public static final field ALT_DESCRIPTION Ljava/lang/String;
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/slSendLater/ScheduledSendEvent$Companion;
@@ -3879,6 +4068,14 @@ public final class com/vitorpamplona/quartz/buzz/stream/BuzzEditTagOverlay {
 	public static final field MENTION_SNAPSHOT Ljava/lang/String;
 	public static final field PUBKEY Ljava/lang/String;
 	public final fun apply ([[Ljava/lang/String;[[Ljava/lang/String;)[[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/buzz/stream/BuzzStreamKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/stream/BuzzStreamKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/buzz/stream/CanvasEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -4479,6 +4676,14 @@ public final class com/vitorpamplona/quartz/buzz/teamCatalog/AcpSessionPolicySer
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
+public final class com/vitorpamplona/quartz/buzz/teamCatalog/BuzzTeamCatalogKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/teamCatalog/BuzzTeamCatalogKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/buzz/teamCatalog/TeamCatalogContent {
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/teamCatalog/TeamCatalogContent$Companion;
 	public static final field MAX_AVATAR_URL_BYTES I
@@ -4612,6 +4817,14 @@ public final class com/vitorpamplona/quartz/buzz/teamCatalog/TeamCatalogMember$C
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class com/vitorpamplona/quartz/buzz/teams/BuzzTeamsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/teams/BuzzTeamsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/buzz/teams/TeamContent {
 	public static final field Companion Lcom/vitorpamplona/quartz/buzz/teams/TeamContent$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
@@ -4730,6 +4943,14 @@ public final class com/vitorpamplona/quartz/buzz/workflow/BuzzApprovalToken {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/workflow/BuzzApprovalToken;
 	public final fun hash (Ljava/lang/String;)Ljava/lang/String;
 	public final fun isToken (Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/buzz/workflow/BuzzWorkflowKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/workflow/BuzzWorkflowKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/buzz/workflow/TagArrayBuilderExtKt {
@@ -4959,6 +5180,13 @@ public final class com/vitorpamplona/quartz/buzz/workspace/BuzzRolesKt {
 
 public final class com/vitorpamplona/quartz/buzz/workspace/BuzzTimelineContentKt {
 	public static final fun isBuzzChatTimelineContent (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+}
+
+public final class com/vitorpamplona/quartz/buzz/wpWorkspaceProfile/BuzzWpWorkspaceProfileKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/buzz/wpWorkspaceProfile/BuzzWpWorkspaceProfileKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/buzz/wpWorkspaceProfile/SetWorkspaceProfileEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
@@ -5218,6 +5446,13 @@ public final class com/vitorpamplona/quartz/concord/cord02Community/ConcordCommu
 	public final fun fold (Ljava/util/Collection;[BLjava/lang/String;Ljava/util/Map;Lkotlin/jvm/functions/Function2;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordCommunityState;
 	public static synthetic fun fold$default (Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordCommunityState$Companion;Ljava/util/Collection;[BLjava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordCommunityState;
 	public static synthetic fun fold$default (Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordCommunityState$Companion;Ljava/util/Collection;[BLjava/lang/String;Ljava/util/Map;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordCommunityState;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord02Community/ConcordCord02CommunityKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordCord02CommunityKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/concord/cord02Community/ConcordDissolution {
@@ -5826,6 +6061,13 @@ public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordChatRu
 	public final fun removes (Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordHeldDelete;Ljava/lang/String;ILcom/vitorpamplona/quartz/concord/cord02Community/ConcordCommunityState;)Z
 }
 
+public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordCord03ChannelsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordCord03ChannelsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordDisappearing {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordDisappearing;
 	public static final field KIND_TIMER_NOTICE I
@@ -6429,6 +6671,13 @@ public final class com/vitorpamplona/quartz/concord/cord04Roles/ConcordBanLift {
 	public final fun bannedAt (Ljava/util/Collection;[BLjava/lang/String;Ljava/lang/String;)Ljava/lang/Long;
 	public final fun departureOwed (JLcom/vitorpamplona/quartz/concord/cord02Community/GuestbookEntry;Z)Z
 	public static synthetic fun departureOwed$default (Lcom/vitorpamplona/quartz/concord/cord04Roles/ConcordBanLift;JLcom/vitorpamplona/quartz/concord/cord02Community/GuestbookEntry;ZILjava/lang/Object;)Z
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/ConcordCord04RolesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord04Roles/ConcordCord04RolesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/concord/cord04Roles/ConcordJson {
@@ -7195,6 +7444,13 @@ public final synthetic class com/vitorpamplona/quartz/concord/cord05Invites/Comm
 
 public final class com/vitorpamplona/quartz/concord/cord05Invites/CommunityInvite$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord05Invites/ConcordCord05InvitesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord05Invites/ConcordCord05InvitesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/concord/cord05Invites/ConcordDirectInvite {
@@ -7992,6 +8248,14 @@ public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/Announc
 public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/AnnouncedTools$Companion {
 	public final fun from (Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/ServerAnnouncement;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/AnnouncedTools;
 	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/AnnouncedTools;
+}
+
+public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/ContextvmCep06AnnouncementsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/contextvm/cep06Announcements/ContextvmCep06AnnouncementsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/contextvm/cep06Announcements/CvmServerAnnouncementEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -9379,6 +9643,14 @@ public final class com/vitorpamplona/quartz/cyberspace/CyberspaceHint$Companion 
 	public static synthetic fun read$default (Lcom/vitorpamplona/quartz/cyberspace/CyberspaceHint$Companion;[[Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/cyberspace/CyberspaceHint;
 }
 
+public final class com/vitorpamplona/quartz/cyberspace/CyberspaceKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/cyberspace/CyberspaceKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/cyberspace/CyberspacePlane : java/lang/Enum {
 	public static final field DATASPACE Lcom/vitorpamplona/quartz/cyberspace/CyberspacePlane;
 	public static final field IDEASPACE Lcom/vitorpamplona/quartz/cyberspace/CyberspacePlane;
@@ -9756,6 +10028,18 @@ public final class com/vitorpamplona/quartz/cyberspace/tags/HeightTag {
 public final class com/vitorpamplona/quartz/cyberspace/tags/HeightTag$Companion {
 	public final fun assemble (I)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/drss/DrssKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/drss/DrssKindModule;
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun claimOrder (I)I
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 }
 
 public final class com/vitorpamplona/quartz/drss/DrssListPicture {
@@ -10349,6 +10633,14 @@ public final class com/vitorpamplona/quartz/drss/show/tags/StatusTag$Companion {
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/experimental/agora/ExperimentalAgoraKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/agora/ExperimentalAgoraKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/agora/FundraiserEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/tags/publishedAt/PublishedAtProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field ALT_DESCRIPTION Ljava/lang/String;
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/agora/FundraiserEvent$Companion;
@@ -10420,6 +10712,13 @@ public final class com/vitorpamplona/quartz/experimental/agora/tags/WalletTag {
 public final class com/vitorpamplona/quartz/experimental/agora/tags/WalletTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/attestations/ExperimentalAttestationsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/attestations/ExperimentalAttestationsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/attestations/attestation/AttestationEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -10670,6 +10969,14 @@ public final class com/vitorpamplona/quartz/experimental/attestations/request/ta
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/experimental/audio/ExperimentalAudioKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/audio/ExperimentalAudioKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/audio/header/AudioHeaderEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/audio/header/AudioHeaderEvent$Companion;
 	public static final field KIND I
@@ -10904,6 +11211,15 @@ public final class com/vitorpamplona/quartz/experimental/ballots/BallotEvent$Com
 	public final fun isBallot ([[Ljava/lang/String;)Z
 }
 
+public final class com/vitorpamplona/quartz/experimental/ballots/ExperimentalBallotsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/ballots/ExperimentalBallotsKindModule;
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun claimOrder (I)I
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+}
+
 public final class com/vitorpamplona/quartz/experimental/ballots/TagArrayBuilderExtKt {
 	public static final fun election (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun proofHash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -10981,6 +11297,14 @@ public final class com/vitorpamplona/quartz/experimental/birdstar/BirdexSpecies 
 	public final fun getReference ()Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/experimental/birdstar/ExperimentalBirdstarKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/birdstar/ExperimentalBirdstarKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/birdstar/TagArrayBuilderExtKt {
 	public static final fun detectedSpecies (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun speciesReference (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -11014,6 +11338,15 @@ public final class com/vitorpamplona/quartz/experimental/birdstar/tags/SpeciesRe
 public final class com/vitorpamplona/quartz/experimental/birdstar/tags/SpeciesReferenceTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/bitchat/ExperimentalBitchatKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/bitchat/ExperimentalBitchatKindModule;
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/bitchat/geohash/GeohashChannelLevel : java/lang/Enum {
@@ -11162,6 +11495,14 @@ public final class com/vitorpamplona/quartz/experimental/citations/CitationEvent
 	public final fun getKINDS ()Ljava/util/Set;
 }
 
+public final class com/vitorpamplona/quartz/experimental/citations/ExperimentalCitationsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/citations/ExperimentalCitationsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/citations/ExternalCitationEvent : com/vitorpamplona/quartz/experimental/citations/CitationEvent, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/citations/ExternalCitationEvent$Companion;
 	public static final field KIND I
@@ -11238,6 +11579,13 @@ public final class com/vitorpamplona/quartz/experimental/citations/tags/Citation
 	public final fun assemble (Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
 	public final fun secondValue ([Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun value ([Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/clink/ExperimentalClinkKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/clink/ExperimentalClinkKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/clink/client/DebitClient {
@@ -11848,6 +12196,14 @@ public abstract interface class com/vitorpamplona/quartz/experimental/decentrali
 public final class com/vitorpamplona/quartz/experimental/decentralizedLists/EventExtKt {
 	public static final fun dListParentPointers (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/util/List;
 	public static final fun dListParents (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/experimental/decentralizedLists/ExperimentalDecentralizedListsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/decentralizedLists/ExperimentalDecentralizedListsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/experimental/decentralizedLists/SearchExtKt {
@@ -13290,6 +13646,13 @@ public final class com/vitorpamplona/quartz/experimental/decoupling/EncryptionKe
 	public final fun derivePrivateKey ([B[B)[B
 }
 
+public final class com/vitorpamplona/quartz/experimental/decoupling/ExperimentalDecouplingKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/decoupling/ExperimentalDecouplingKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/experimental/decoupling/setup/EncryptionKeyListEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/decoupling/setup/EncryptionKeyListEvent$Companion;
 	public static final field KIND I
@@ -13454,6 +13817,14 @@ public final class com/vitorpamplona/quartz/experimental/decoupling/transfer/tag
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/experimental/edits/ExperimentalEditsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/edits/ExperimentalEditsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/edits/TagArrayBuilderExtKt {
 	public static final fun editSummary (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun editedNote (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/tags/events/ETag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -13499,6 +13870,13 @@ public final class com/vitorpamplona/quartz/experimental/edits/tags/EditSummaryT
 public final class com/vitorpamplona/quartz/experimental/edits/tags/EditSummaryTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/ephemChat/ExperimentalEphemChatKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/ephemChat/ExperimentalEphemChatKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/ephemChat/chat/EphemeralChatEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
@@ -13648,6 +14026,14 @@ public final class com/vitorpamplona/quartz/experimental/ephemChat/list/tags/Roo
 	public final fun assemble (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)[Ljava/lang/String;
 	public final fun assemble (Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/experimental/ephemChat/chat/RoomId;
+}
+
+public final class com/vitorpamplona/quartz/experimental/fitness/ExperimentalFitnessKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/fitness/ExperimentalFitnessKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/experimental/fitness/workout/ExerciseGroup {
@@ -14626,6 +15012,14 @@ public final class com/vitorpamplona/quartz/experimental/inlineMetadata/Nip54Inl
 	public final fun parse (Ljava/lang/String;)Ljava/util/Map;
 }
 
+public final class com/vitorpamplona/quartz/experimental/interactiveStories/ExperimentalInteractiveStoriesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/interactiveStories/ExperimentalInteractiveStoriesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public class com/vitorpamplona/quartz/experimental/interactiveStories/InteractiveStoryBaseEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public fun addressHints ()Ljava/util/List;
@@ -14780,6 +15174,15 @@ public final class com/vitorpamplona/quartz/experimental/interactiveStories/tags
 	public final fun parseAddressId ([Ljava/lang/String;)Ljava/lang/String;
 	public final fun parseAsHint ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/hints/types/AddressHint;
 	public final fun parseLabel ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/kanban/ExperimentalKanbanKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/kanban/ExperimentalKanbanKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 }
 
 public final class com/vitorpamplona/quartz/experimental/kanban/board/KanbanBoardEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip22Comments/RootScope, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -15034,6 +15437,14 @@ public final class com/vitorpamplona/quartz/experimental/library/BookshelfDirect
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/experimental/library/BookshelfDirectoryEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/experimental/library/ExperimentalLibraryKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/library/ExperimentalLibraryKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/library/LearningResourceEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/library/LearningResourceEvent$Companion;
 	public static final field KIND I
@@ -15072,6 +15483,13 @@ public final class com/vitorpamplona/quartz/experimental/library/LearningResourc
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/experimental/library/LearningResourceEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/experimental/medical/ExperimentalMedicalKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/medical/ExperimentalMedicalKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/experimental/medical/FhirResourceEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/medical/FhirResourceEvent$Companion;
 	public static final field KIND I
@@ -15081,6 +15499,14 @@ public final class com/vitorpamplona/quartz/experimental/medical/FhirResourceEve
 public final class com/vitorpamplona/quartz/experimental/medical/FhirResourceEvent$Companion {
 	public final fun build (Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/experimental/medical/FhirResourceEvent$Companion;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/experimental/music/ExperimentalMusicKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/music/ExperimentalMusicKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/experimental/music/playlist/MusicPlaylistEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -15406,6 +15832,13 @@ public final class com/vitorpamplona/quartz/experimental/music/track/tags/VideoU
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/experimental/nests/ExperimentalNestsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/nests/ExperimentalNestsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/experimental/nests/admin/AdminCommandEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
 	public static final field ACTION_TAG Ljava/lang/String;
 	public static final field ALT Ljava/lang/String;
@@ -15440,6 +15873,14 @@ public final class com/vitorpamplona/quartz/experimental/nests/admin/AdminComman
 	public static synthetic fun forceMute$default (Lcom/vitorpamplona/quartz/experimental/nests/admin/AdminCommandEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun kick (Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun kick$default (Lcom/vitorpamplona/quartz/experimental/nests/admin/AdminCommandEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/ExperimentalNip82SoftwareAppsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/nip82SoftwareApps/ExperimentalNip82SoftwareAppsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/application/SoftwareApplicationEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -15968,6 +16409,14 @@ public final class com/vitorpamplona/quartz/experimental/nip82SoftwareApps/share
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/experimental/nip95/ExperimentalNip95KindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/nip95/ExperimentalNip95KindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/nip95/data/FileStorageEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/nip95/data/FileStorageEvent$Companion;
 	public static final field KIND I
@@ -16036,6 +16485,14 @@ public final class com/vitorpamplona/quartz/experimental/nip95/header/TagArrayBu
 	public static final fun torrentInfohash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
 
+public final class com/vitorpamplona/quartz/experimental/nipsOnNostr/ExperimentalNipsOnNostrKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/nipsOnNostr/ExperimentalNipsOnNostrKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/nipsOnNostr/NipTextEvent : com/vitorpamplona/quartz/nip10Notes/BaseNoteEvent, com/vitorpamplona/quartz/experimental/forks/IForkableEvent, com/vitorpamplona/quartz/nip01Core/core/AddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip22Comments/RootScope, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/nipsOnNostr/NipTextEvent$Companion;
 	public static final field KIND I
@@ -16087,6 +16544,13 @@ public final class com/vitorpamplona/quartz/experimental/nipsOnNostr/tags/TitleT
 public final class com/vitorpamplona/quartz/experimental/nipsOnNostr/tags/TitleTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/nns/ExperimentalNnsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/nns/ExperimentalNnsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/nns/NNSEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
@@ -16144,6 +16608,13 @@ public final class com/vitorpamplona/quartz/experimental/nns/tags/VersionTag$Com
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/experimental/notifications/ExperimentalNotificationsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/notifications/ExperimentalNotificationsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/experimental/notifications/wake/TagArrayBuilderExtKt {
 	public static final fun about (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun notify (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -16169,6 +16640,13 @@ public final class com/vitorpamplona/quartz/experimental/notifications/wake/Wake
 public final class com/vitorpamplona/quartz/experimental/notifications/wake/WakeUpEvent$Companion {
 	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/experimental/notifications/wake/WakeUpEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/experimental/postingStreak/ExperimentalPostingStreakKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/postingStreak/ExperimentalPostingStreakKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/postingStreak/PostingStreak {
@@ -16249,6 +16727,16 @@ public final class com/vitorpamplona/quartz/experimental/postingStreak/tags/Stre
 	public final fun assemble (J)[Ljava/lang/String;
 	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/experimental/predictionMarkets/ExperimentalPredictionMarketsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/predictionMarkets/ExperimentalPredictionMarketsKindModule;
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun claimOrder (I)I
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/experimental/predictionMarkets/PredictionMarketDetails {
@@ -16450,6 +16938,13 @@ public final class com/vitorpamplona/quartz/experimental/predictionMarkets/tags/
 public final class com/vitorpamplona/quartz/experimental/predictionMarkets/tags/OutcomeTag$Companion {
 	public final fun assemble (Lcom/vitorpamplona/quartz/experimental/predictionMarkets/PredictionMarketOutcome;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/experimental/predictionMarkets/PredictionMarketOutcome;
+}
+
+public final class com/vitorpamplona/quartz/experimental/pressstr/ExperimentalPressstrKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/pressstr/ExperimentalPressstrKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/pressstr/ebook/EbookEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/kinds/FormattedContentEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip01Core/tags/publishedAt/PublishedAtProvider, com/vitorpamplona/quartz/nip22Comments/RootScope, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -16701,6 +17196,14 @@ public final class com/vitorpamplona/quartz/experimental/pressstr/tags/SizeTag$C
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/Long;
 }
 
+public final class com/vitorpamplona/quartz/experimental/profileGallery/ExperimentalProfileGalleryKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/profileGallery/ExperimentalProfileGalleryKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/profileGallery/ProfileGalleryEntryEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/profileGallery/ProfileGalleryEntryEvent$Companion;
 	public static final field KIND I
@@ -16753,6 +17256,14 @@ public final class com/vitorpamplona/quartz/experimental/profileGallery/TagArray
 	public static final fun thumbhash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun torrentInfohash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun url (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/experimental/profileTheme/ExperimentalProfileThemeKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/profileTheme/ExperimentalProfileThemeKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/experimental/profileTheme/TagArrayBuilderExtKt {
@@ -17001,6 +17512,14 @@ public final class com/vitorpamplona/quartz/experimental/profileTheme/tags/Theme
 	public final fun toTags ()Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/experimental/ps1saves/ExperimentalPs1savesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/ps1saves/ExperimentalPs1savesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/ps1saves/Ps1SaveEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/ps1saves/Ps1SaveEvent$Companion;
 	public static final field KIND I
@@ -17123,6 +17642,13 @@ public final class com/vitorpamplona/quartz/experimental/publications/AsciiDocTo
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/publications/AsciiDocToMarkdown;
 	public final fun convert (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
 	public static synthetic fun convert$default (Lcom/vitorpamplona/quartz/experimental/publications/AsciiDocToMarkdown;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/publications/ExperimentalPublicationsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/publications/ExperimentalPublicationsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/publications/PublicationContentEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/kinds/FormattedContentEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -17335,6 +17861,13 @@ public final class com/vitorpamplona/quartz/experimental/ratings/EntityRatingEve
 	public final fun getKNOWN_MARKS ()Ljava/util/Set;
 }
 
+public final class com/vitorpamplona/quartz/experimental/ratings/ExperimentalRatingsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/ratings/ExperimentalRatingsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/experimental/ratings/RatingMark {
 	public static final field BOOKS Ljava/lang/String;
 	public static final field EVENT Ljava/lang/String;
@@ -17437,6 +17970,13 @@ public final class com/vitorpamplona/quartz/experimental/ratings/tags/StarsTag$C
 	public final fun assemble (I)[Ljava/lang/String;
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/Integer;
+}
+
+public final class com/vitorpamplona/quartz/experimental/roadstr/ExperimentalRoadstrKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/roadstr/ExperimentalRoadstrKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/roadstr/confirmation/RoadEventConfirmationEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider {
@@ -17642,6 +18182,13 @@ public final class com/vitorpamplona/quartz/experimental/roadstr/tags/TagArrayEx
 	public static final fun longitude ([[Ljava/lang/String;)Ljava/lang/Double;
 }
 
+public final class com/vitorpamplona/quartz/experimental/topEight/ExperimentalTopEightKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/topEight/ExperimentalTopEightKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/experimental/topEight/TagArrayBuilderExtKt {
 	public static final fun topEight (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
@@ -17668,6 +18215,16 @@ public final class com/vitorpamplona/quartz/experimental/topEight/TopEightEvent$
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/experimental/topEight/TopEightEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun rerank (Lcom/vitorpamplona/quartz/experimental/topEight/TopEightEvent;Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun rerank$default (Lcom/vitorpamplona/quartz/experimental/topEight/TopEightEvent$Companion;Lcom/vitorpamplona/quartz/experimental/topEight/TopEightEvent;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/experimental/trustedLists/ExperimentalTrustedListsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/trustedLists/ExperimentalTrustedListsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun getSubjectKinds ()[I
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun subjects (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/hints/SubjectReferences;
 }
 
 public final class com/vitorpamplona/quartz/experimental/trustedLists/TagArrayBuilderExtKt {
@@ -18269,6 +18826,13 @@ public final class com/vitorpamplona/quartz/experimental/trustedLists/users/tags
 	public final fun parseKey ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/experimental/videoCollaboration/ExperimentalVideoCollaborationKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/videoCollaboration/ExperimentalVideoCollaborationKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/experimental/videoCollaboration/VideoCollaborationEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
 	public static final field Companion Lcom/vitorpamplona/quartz/experimental/videoCollaboration/VideoCollaborationEvent$Companion;
 	public static final field KIND I
@@ -18312,6 +18876,16 @@ public final class com/vitorpamplona/quartz/experimental/videoCollaboration/tags
 public final class com/vitorpamplona/quartz/experimental/videoCollaboration/tags/StatusTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/experimental/walletScrutiny/ExperimentalWalletScrutinyKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/walletScrutiny/ExperimentalWalletScrutinyKindModule;
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/experimental/walletScrutiny/TagArrayExtKt {
@@ -18547,6 +19121,14 @@ public final class com/vitorpamplona/quartz/experimental/walletScrutiny/verifica
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/experimental/walletScrutiny/verification/tags/OutputFileTag;
 }
 
+public final class com/vitorpamplona/quartz/experimental/zapPolls/ExperimentalZapPollsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/zapPolls/ExperimentalZapPollsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/experimental/zapPolls/TagArrayBuilderExtKt {
 	public static final fun closedAt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun consensusThreshold (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;D)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -18641,6 +19223,13 @@ public final class com/vitorpamplona/quartz/experimental/zapPolls/tags/PollOptio
 	public final fun assemble (ILjava/lang/String;)[Ljava/lang/String;
 	public final fun assembleVote (I)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/experimental/zapPolls/tags/PollOptionTag;
+}
+
+public final class com/vitorpamplona/quartz/experimental/zapstore/ExperimentalZapstoreKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/experimental/zapstore/ExperimentalZapstoreKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/experimental/zapstore/identityProof/IdentityProofEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
@@ -18752,6 +19341,14 @@ public final class com/vitorpamplona/quartz/feedDefinition/FeedDefinitionEvent$C
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/feedDefinition/FeedDefinitionEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/feedDefinition/FeedDefinitionKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/feedDefinition/FeedDefinitionKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/feedDefinition/TagArrayBuilderExtKt {
 	public static final fun feedEmoji (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun feedTitle (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -18784,6 +19381,11 @@ public final class com/vitorpamplona/quartz/feedDefinition/tags/FeedTitleTag$Com
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/kinds/AllKinds {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/kinds/AllKinds;
+	public final fun getModules ()Ljava/util/List;
+}
+
 public final class com/vitorpamplona/quartz/kinds/ContentFormat : java/lang/Enum {
 	public static final field ASCIIDOC Lcom/vitorpamplona/quartz/kinds/ContentFormat;
 	public static final field DJOT Lcom/vitorpamplona/quartz/kinds/ContentFormat;
@@ -18803,6 +19405,30 @@ public final class com/vitorpamplona/quartz/kinds/ContentFormats {
 
 public abstract interface class com/vitorpamplona/quartz/kinds/FormattedContentEvent {
 	public abstract fun contentFormat ()Lcom/vitorpamplona/quartz/kinds/ContentFormat;
+}
+
+public final class com/vitorpamplona/quartz/kinds/KindAutoInstall {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/kinds/KindAutoInstall;
+	public static final fun installsAllKinds ()Z
+	public static final fun installsMachineryKinds ()Z
+}
+
+public abstract class com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field Companion Lcom/vitorpamplona/quartz/kinds/KindModule$Companion;
+	public fun <init> ()V
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun claimOrder (I)I
+	public abstract fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public abstract fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun getSubjectKinds ()[I
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun subjects (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/hints/SubjectReferences;
+}
+
+public final class com/vitorpamplona/quartz/kinds/KindModule$Companion {
 }
 
 public final class com/vitorpamplona/quartz/kinds/KindName {
@@ -18825,6 +19451,29 @@ public final class com/vitorpamplona/quartz/kinds/KindNames {
 	public final fun nameFor (I)Ljava/lang/String;
 	public final fun nipFor (I)Ljava/lang/String;
 	public final fun search (Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/kinds/KindRegistry {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/kinds/KindRegistry;
+	public final fun build (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun builds (I)Z
+	public final fun getContentFormats ()Ljava/util/Map;
+	public final fun getKinds ()[I
+	public final fun getModules ()Ljava/util/List;
+	public final fun getNames ()Ljava/util/Map;
+	public final fun getSearchableKinds ()Ljava/util/List;
+	public final fun getSubjectKinds ()Ljava/util/Set;
+	public final fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public final fun install (ILcom/vitorpamplona/quartz/utils/EventBuilder;)V
+	public final fun install (Ljava/util/List;)V
+	public final fun install ([Lcom/vitorpamplona/quartz/kinds/KindModule;)V
+	public final fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun subjects (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/hints/SubjectReferences;
+}
+
+public final class com/vitorpamplona/quartz/kinds/MachineryKinds {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/kinds/MachineryKinds;
+	public final fun getModules ()Ljava/util/List;
 }
 
 public final class com/vitorpamplona/quartz/lightning/LnInvoiceUtil {
@@ -18870,6 +19519,18 @@ public final class com/vitorpamplona/quartz/lightning/Lud06 {
 }
 
 public final class com/vitorpamplona/quartz/lightning/Lud06$Companion {
+}
+
+public final class com/vitorpamplona/quartz/llamagarden/LlamagardenKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/llamagarden/LlamagardenKindModule;
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun claimOrder (I)I
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 }
 
 public final class com/vitorpamplona/quartz/llamagarden/curation/LlamaGardenCuration {
@@ -19555,6 +20216,13 @@ public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/LegacyKeyPac
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/LegacyKeyPackageEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/MarmotMip00KeyPackagesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/marmot/mip00KeyPackages/MarmotMip00KeyPackagesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public abstract interface class com/vitorpamplona/quartz/marmot/mip00KeyPackages/PublishedKeyPackage : com/vitorpamplona/quartz/nip01Core/core/IEvent {
 	public fun allRelays ()Ljava/util/List;
 	public fun appComponents ()Ljava/util/List;
@@ -19744,6 +20412,13 @@ public final class com/vitorpamplona/quartz/marmot/mip00KeyPackages/tags/RelaysT
 	public final fun parseUnfiltered ([Ljava/lang/String;)Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/marmot/mip02Welcome/MarmotMip02WelcomeKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/marmot/mip02Welcome/MarmotMip02WelcomeKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/marmot/mip02Welcome/TagArrayBuilderExtKt {
 	public static final fun encoding (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun keyPackageEventId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -19834,6 +20509,13 @@ public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/GroupEvent
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/marmot/mip03GroupMessages/GroupEvent$Companion;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/MarmotMip03GroupMessagesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/marmot/mip03GroupMessages/MarmotMip03GroupMessagesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/TagArrayBuilderExtKt {
 	public static final fun marmotGroupId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
@@ -19851,6 +20533,13 @@ public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/tags/Group
 public final class com/vitorpamplona/quartz/marmot/mip03GroupMessages/tags/GroupIdTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/MarmotMip05PushNotificationsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/marmot/mip05PushNotifications/MarmotMip05PushNotificationsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/NotificationRequestEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
@@ -20096,6 +20785,14 @@ public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/tags/V
 public final class com/vitorpamplona/quartz/marmot/mip05PushNotifications/tags/VersionTag$Companion {
 	public final fun assemble ()[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/Nip01CoreKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip01Core/Nip01CoreKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/cache/interning/EventInterner {
@@ -25819,6 +26516,13 @@ public final class com/vitorpamplona/quartz/nip02FollowList/ContactListEvent$Com
 	public static synthetic fun updateRelayList$default (Lcom/vitorpamplona/quartz/nip02FollowList/ContactListEvent$Companion;Lcom/vitorpamplona/quartz/nip02FollowList/ContactListEvent;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
+public final class com/vitorpamplona/quartz/nip02FollowList/Nip02FollowListKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip02FollowList/Nip02FollowListKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip02FollowList/ReadWrite {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip02FollowList/ReadWrite$Companion;
 	public fun <init> (ZZ)V
@@ -25963,6 +26667,13 @@ public final class com/vitorpamplona/quartz/nip03Timestamp/BitcoinExplorerUrls {
 	public static final field BLOCKSTREAM Ljava/lang/String;
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip03Timestamp/BitcoinExplorerUrls;
 	public static final field MEMPOOL Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip03Timestamp/Nip03TimestampKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip03Timestamp/Nip03TimestampKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip03Timestamp/OtsEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider {
@@ -26520,6 +27231,13 @@ public abstract class com/vitorpamplona/quartz/nip03Timestamp/ots/op/OpUnary : c
 
 public final class com/vitorpamplona/quartz/nip03Timestamp/ots/op/OpUnary$Companion {
 	public final fun deserializeFromTag (Lcom/vitorpamplona/quartz/nip03Timestamp/ots/StreamDeserializationContext;B)Lcom/vitorpamplona/quartz/nip03Timestamp/ots/op/Op;
+}
+
+public final class com/vitorpamplona/quartz/nip04Dm/Nip04DmKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip04Dm/Nip04DmKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip04Dm/PrivateDMCache {
@@ -27432,6 +28150,13 @@ public final class com/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$
 	public static synthetic fun buildForVersionOnly$default (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent$Companion;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/nip09Deletions/Nip09DeletionsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip09Deletions/Nip09DeletionsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public class com/vitorpamplona/quartz/nip10Notes/BaseNoteEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun citedNIP19 ()Ljava/util/List;
@@ -27465,6 +28190,14 @@ public class com/vitorpamplona/quartz/nip10Notes/BaseThreadedEvent : com/vitorpa
 
 public final class com/vitorpamplona/quartz/nip10Notes/BaseThreadedEventKt {
 	public static final fun threadRootIdOrSelf (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip10Notes/Nip10NotesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip10Notes/Nip10NotesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip10Notes/TextNoteEvent : com/vitorpamplona/quartz/nip10Notes/BaseThreadedEvent, com/vitorpamplona/quartz/experimental/forks/IForkableEvent, com/vitorpamplona/quartz/kinds/FormattedContentEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -28180,6 +28913,14 @@ public final class com/vitorpamplona/quartz/nip15Marketplace/Nip15Json {
 	public final fun parseObject (Ljava/lang/String;)Lkotlinx/serialization/json/JsonObject;
 }
 
+public final class com/vitorpamplona/quartz/nip15Marketplace/Nip15MarketplaceKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip15Marketplace/Nip15MarketplaceKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip15Marketplace/auction/AuctionData {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip15Marketplace/auction/AuctionData$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/List;Ljava/util/List;)V
@@ -28695,6 +29436,14 @@ public final class com/vitorpamplona/quartz/nip17Dm/NIP17Factory$SealsForWrappin
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip17Dm/Nip17DmKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip17Dm/Nip17DmKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public class com/vitorpamplona/quartz/nip17Dm/base/BaseDMGroupEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip17Dm/base/ChatroomKeyable, com/vitorpamplona/quartz/nip17Dm/base/NIP17Group {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public fun chatroomKey (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip17Dm/base/ChatroomKey;
@@ -28945,6 +29694,13 @@ public final class com/vitorpamplona/quartz/nip18Reposts/GenericRepostEvent$Comp
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip18Reposts/GenericRepostEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun create (Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/nip18Reposts/GenericRepostEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip18Reposts/Nip18RepostsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip18Reposts/Nip18RepostsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip18Reposts/RepostEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip18Reposts/BaseRepostEvent {
@@ -29521,6 +30277,14 @@ public final class com/vitorpamplona/quartz/nip22Comments/CommentEvent$Companion
 	public static synthetic fun replyExternalIdentity$default (Lcom/vitorpamplona/quartz/nip22Comments/CommentEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip73ExternalIds/ExternalId;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/nip22Comments/Nip22CommentsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip22Comments/Nip22CommentsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public abstract interface class com/vitorpamplona/quartz/nip22Comments/RootScope {
 }
 
@@ -29787,6 +30551,14 @@ public final class com/vitorpamplona/quartz/nip23LongContent/LongFormContentEven
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip23LongContent/LongFormContentEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/nip23LongContent/Nip23LongContentKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip23LongContent/Nip23LongContentKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip23LongContent/TagArrayBuilderExtKt {
 	public static final fun image (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun publishedAt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -29909,6 +30681,13 @@ public final class com/vitorpamplona/quartz/nip25Reactions/ExternalReactionEvent
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip25Reactions/ExternalReactionEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip73ExternalIds/ExternalId;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/nip25Reactions/Nip25ReactionsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip25Reactions/Nip25ReactionsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip25Reactions/ReactionEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip25Reactions/ReactionEvent$Companion;
 	public static final field DISLIKE Ljava/lang/String;
@@ -29948,6 +30727,14 @@ public final class com/vitorpamplona/quartz/nip25Reactions/tags/ExternalTargetTa
 	public static synthetic fun assemble$default (Lcom/vitorpamplona/quartz/nip25Reactions/tags/ExternalTargetTag$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 	public final fun parseHint ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip28PublicChat/Nip28PublicChatKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip28PublicChat/Nip28PublicChatKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip28PublicChat/admin/ChannelCreateEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -30324,6 +31111,14 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/GroupTreeNode {
 	public final fun getMetadata ()Lcom/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetadataEvent;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/Nip29RelayGroupsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip29RelayGroups/Nip29RelayGroupsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/SubgroupTree {
@@ -30981,6 +31776,14 @@ public final class com/vitorpamplona/quartz/nip30CustomEmoji/EventExtKt {
 	public static final fun taggedEmojis (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/nip30CustomEmoji/Nip30CustomEmojiKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip30CustomEmoji/Nip30CustomEmojiKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip30CustomEmoji/TagArrayBuilderExtKt {
 	public static final fun emoji (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip30CustomEmoji/EmojiUrlTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun emoji (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -31212,6 +32015,16 @@ public final class com/vitorpamplona/quartz/nip32Labeling/LabelEvent$Companion {
 	public static synthetic fun buildPubKeyLabel$default (Lcom/vitorpamplona/quartz/nip32Labeling/LabelEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/nip32Labeling/Nip32LabelingKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip32Labeling/Nip32LabelingKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun getSubjectKinds ()[I
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun subjects (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/hints/SubjectReferences;
+}
+
 public final class com/vitorpamplona/quartz/nip32Labeling/TagArrayBuilderExtKt {
 	public static final fun label (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip32Labeling/tags/LabelTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun label (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -31270,6 +32083,14 @@ public final class com/vitorpamplona/quartz/nip32Labeling/tags/LabelTag$Companio
 
 public final class com/vitorpamplona/quartz/nip34Git/GitThreadsKt {
 	public static final fun gitThreadRootId (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip34Git/Nip34GitKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip34Git/Nip34GitKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip34Git/ci/CiPullRequestContext {
@@ -34140,6 +34961,14 @@ public final class com/vitorpamplona/quartz/nip35Torrents/DefaultTrackersKt {
 	public static final fun getDEFAULT_TRACKERS ()Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/nip35Torrents/Nip35TorrentsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip35Torrents/Nip35TorrentsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip35Torrents/TagArrayBuilderExtKt {
 	public static final fun btih (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun file (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip35Torrents/tags/FileTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -34336,6 +35165,13 @@ public abstract interface class com/vitorpamplona/quartz/nip37Drafts/ExposeInDra
 	public abstract fun exposeInDraft ()[[Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip37Drafts/Nip37DraftsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip37Drafts/Nip37DraftsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip37Drafts/privateOutbox/PrivateOutboxRelayListEvent : com/vitorpamplona/quartz/nip51Lists/PrivateTagArrayEvent, com/vitorpamplona/quartz/nip01Core/diff/DiffableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip37Drafts/privateOutbox/PrivateOutboxRelayListEvent$Companion;
 	public static final field FIXED_D_TAG Ljava/lang/String;
@@ -34360,6 +35196,13 @@ public final class com/vitorpamplona/quartz/nip37Drafts/privateOutbox/PrivateOut
 	public final fun createAddressTag (Ljava/lang/String;)Ljava/lang/String;
 	public final fun updateRelayList (Lcom/vitorpamplona/quartz/nip37Drafts/privateOutbox/PrivateOutboxRelayListEvent;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun updateRelayList$default (Lcom/vitorpamplona/quartz/nip37Drafts/privateOutbox/PrivateOutboxRelayListEvent$Companion;Lcom/vitorpamplona/quartz/nip37Drafts/privateOutbox/PrivateOutboxRelayListEvent;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip38UserStatus/Nip38UserStatusKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip38UserStatus/Nip38UserStatusKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip38UserStatus/TagArrayBuilderExtKt {
@@ -34517,6 +35360,13 @@ public final class com/vitorpamplona/quartz/nip39ExtIdentities/MastodonIdentity$
 	public final fun parseProofUrl (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip39ExtIdentities/MastodonIdentity;
 }
 
+public final class com/vitorpamplona/quartz/nip39ExtIdentities/Nip39ExtIdentitiesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip39ExtIdentities/Nip39ExtIdentitiesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip39ExtIdentities/TagArrayBuilderExtKt {
 	public static final fun blueskyClaim (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip39ExtIdentities/BlueskyIdentity;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun blueskyClaim (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -34588,6 +35438,13 @@ public final class com/vitorpamplona/quartz/nip40Expiration/TagArrayExtKt {
 	public static final fun isExpired ([[Ljava/lang/String;)Z
 }
 
+public final class com/vitorpamplona/quartz/nip42RelayAuth/Nip42RelayAuthKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip42RelayAuth/Nip42RelayAuthKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent : com/vitorpamplona/quartz/nip01Core/core/Event {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip42RelayAuth/RelayAuthEvent$Companion;
 	public static final field KIND I
@@ -34632,6 +35489,14 @@ public final class com/vitorpamplona/quartz/nip42RelayAuth/tags/RelayTag$Compani
 	public final fun match ([Ljava/lang/String;)Z
 	public final fun notMatch ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
+}
+
+public final class com/vitorpamplona/quartz/nip43RelayMembers/Nip43RelayMembersKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip43RelayMembers/Nip43RelayMembersKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip43RelayMembers/addMember/RelayAddMemberEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
@@ -35365,6 +36230,13 @@ public final class com/vitorpamplona/quartz/nip46RemoteSigner/BunkerResponsePubl
 	public static synthetic fun parse$default (Lcom/vitorpamplona/quartz/nip46RemoteSigner/BunkerResponsePublicKey$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip46RemoteSigner/BunkerResponsePublicKey;
 }
 
+public final class com/vitorpamplona/quartz/nip46RemoteSigner/Nip46RemoteSignerKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip46RemoteSigner/Nip46RemoteSignerKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip46RemoteSigner/NostrConnectEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
 	public static final field ALT Ljava/lang/String;
 	public static final field Companion Lcom/vitorpamplona/quartz/nip46RemoteSigner/NostrConnectEvent$Companion;
@@ -36026,6 +36898,13 @@ public final class com/vitorpamplona/quartz/nip47WalletConnect/Nip47WalletConnec
 	public final fun getSecret ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip47WalletConnect/Nip47WalletConnectKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip47WalletConnect/Nip47WalletConnectKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip47WalletConnect/cache/NWCRequestDecryptCache : com/vitorpamplona/quartz/nip01Core/signers/caches/DecryptCache {
@@ -37270,6 +38149,13 @@ public final class com/vitorpamplona/quartz/nip50Search/NaturalLanguageValueKt {
 	public static final fun isUrlValue (Ljava/lang/String;)Z
 }
 
+public final class com/vitorpamplona/quartz/nip50Search/Nip50SearchKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip50Search/Nip50SearchKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip50Search/SearchFieldExtractor {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip50Search/SearchFieldExtractor;
 	public final fun extract (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
@@ -37370,6 +38256,16 @@ public final class com/vitorpamplona/quartz/nip50Search/Sentiment : java/lang/En
 
 public final class com/vitorpamplona/quartz/nip50Search/Sentiment$Companion {
 	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip50Search/Sentiment;
+}
+
+public final class com/vitorpamplona/quartz/nip51Lists/Nip51ListsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip51Lists/Nip51ListsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun getSubjectKinds ()[I
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun subjects (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/hints/SubjectReferences;
 }
 
 public final class com/vitorpamplona/quartz/nip51Lists/PinListEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider {
@@ -39238,6 +40134,14 @@ public final class com/vitorpamplona/quartz/nip51Lists/videoCurationSet/VideoCur
 	public static synthetic fun resign$default (Lcom/vitorpamplona/quartz/nip51Lists/videoCurationSet/VideoCurationSetEvent$Companion;[[Ljava/lang/String;[[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
+public final class com/vitorpamplona/quartz/nip52Calendar/Nip52CalendarKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip52Calendar/Nip52CalendarKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip52Calendar/appt/day/CalendarDateSlotEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip52Calendar/appt/day/CalendarDateSlotEvent$Companion;
 	public static final field KIND I
@@ -39461,6 +40365,14 @@ public abstract interface class com/vitorpamplona/quartz/nip53LiveActivities/Liv
 	public abstract fun streaming ()Ljava/lang/String;
 	public abstract fun summary ()Ljava/lang/String;
 	public abstract fun title ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip53LiveActivities/Nip53LiveActivitiesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip53LiveActivities/Nip53LiveActivitiesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip53LiveActivities/chat/LiveActivitiesChatMessageEvent : com/vitorpamplona/quartz/nip10Notes/BaseThreadedEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip37Drafts/ExposeInDraft, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -40280,6 +41192,14 @@ public final class com/vitorpamplona/quartz/nip53LiveActivities/streaming/tags/T
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/Integer;
 }
 
+public final class com/vitorpamplona/quartz/nip54Wiki/Nip54WikiKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip54Wiki/Nip54WikiKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip54Wiki/TagArrayBuilderExtKt {
 	public static final fun image (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun publishedAt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -41070,6 +41990,13 @@ public final class com/vitorpamplona/quartz/nip55AndroidSigner/kite/Nip55Kite {
 	public final fun toJson (Ljava/util/List;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip56Reports/Nip56ReportsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip56Reports/Nip56ReportsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip56Reports/ReportEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip56Reports/ReportEvent$Companion;
 	public static final field KIND I
@@ -41240,6 +42167,13 @@ public final class com/vitorpamplona/quartz/nip56Reports/tags/ServerTag$Companio
 public abstract interface class com/vitorpamplona/quartz/nip57Zaps/IPrivateZapsDecryptionCache {
 	public abstract fun cachedPrivateZap (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;)Lcom/vitorpamplona/quartz/nip57Zaps/PrivateZapEvent;
 	public abstract fun decryptPrivateZap (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip57Zaps/Nip57ZapsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip57Zaps/Nip57ZapsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip57Zaps/PrivateZapCache : com/vitorpamplona/quartz/nip57Zaps/IPrivateZapsDecryptionCache {
@@ -41690,6 +42624,14 @@ public final class com/vitorpamplona/quartz/nip57Zaps/zapraiser/ZapRaiserTag$Com
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip57Zaps/zapraiser/ZapRaiserTag;
 }
 
+public final class com/vitorpamplona/quartz/nip58Badges/Nip58BadgesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip58Badges/Nip58BadgesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip58Badges/accepted/AcceptedBadgeSetEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip58Badges/accepted/AcceptedBadgeSetEvent$Companion;
 	public static final field KIND I
@@ -41944,6 +42886,13 @@ public final class com/vitorpamplona/quartz/nip59Giftwrap/HostStub$Companion {
 	public final fun of (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip59Giftwrap/HostStub;
 }
 
+public final class com/vitorpamplona/quartz/nip59Giftwrap/Nip59GiftwrapKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip59Giftwrap/Nip59GiftwrapKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip59Giftwrap/rumors/Rumor : com/vitorpamplona/quartz/nip01Core/core/OptimizedSerializable {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip59Giftwrap/rumors/Rumor$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;[[Ljava/lang/String;Ljava/lang/String;)V
@@ -42077,6 +43026,14 @@ public final class com/vitorpamplona/quartz/nip5aStaticWebsites/NamedSiteEvent$C
 public final class com/vitorpamplona/quartz/nip5aStaticWebsites/NappletIconPath {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip5aStaticWebsites/NappletIconPath;
 	public final fun choose (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip5aStaticWebsites/tags/PathTag;
+}
+
+public final class com/vitorpamplona/quartz/nip5aStaticWebsites/Nip5aStaticWebsitesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip5aStaticWebsites/Nip5aStaticWebsitesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip5aStaticWebsites/RootSiteEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -42596,6 +43553,14 @@ public final class com/vitorpamplona/quartz/nip5dNapplets/NappletManifest$Defaul
 	public static fun servers (Lcom/vitorpamplona/quartz/nip5dNapplets/NappletManifest;)Ljava/util/List;
 	public static fun source (Lcom/vitorpamplona/quartz/nip5dNapplets/NappletManifest;)Ljava/lang/String;
 	public static fun title (Lcom/vitorpamplona/quartz/nip5dNapplets/NappletManifest;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5dNapplets/Nip5dNappletsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip5dNapplets/Nip5dNappletsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip5dNapplets/TagArrayBuilderExtKt {
@@ -43274,6 +44239,13 @@ public final class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fSig
 public final class com/vitorpamplona/quartz/nip5fSocketSigner/transport/Nip5fSocketInUseException : java/lang/Exception {
 	public fun <init> (Ljava/lang/String;)V
 	public final fun getPath ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip60Cashu/Nip60CashuKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip60Cashu/Nip60CashuKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip60Cashu/bdhke/Bdhke {
@@ -45078,6 +46050,13 @@ public final class com/vitorpamplona/quartz/nip60Cashu/wallet/TagArrayExtKt {
 	public static final fun walletMints ([[Ljava/lang/String;)Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/nip61Nutzaps/Nip61NutzapsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip61Nutzaps/Nip61NutzapsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip61Nutzaps/info/NutzapInfoDiff : com/vitorpamplona/quartz/nip01Core/diff/EventDiff {
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;Lcom/vitorpamplona/quartz/nip01Core/diff/ValueChange;)V
 	public final fun getMints ()Lcom/vitorpamplona/quartz/nip01Core/diff/ListDiff;
@@ -45252,6 +46231,13 @@ public final class com/vitorpamplona/quartz/nip61Nutzaps/redemption/TagArrayExtK
 public final class com/vitorpamplona/quartz/nip61Nutzaps/token/TokenEventKt {
 	public static final fun build (Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuTokenEvent$Companion;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip60Cashu/token/CashuTokenEvent$Companion;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip62RequestToVanish/Nip62RequestToVanishKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip62RequestToVanish/Nip62RequestToVanishKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip62RequestToVanish/RequestToVanishEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -45583,6 +46569,14 @@ public final class com/vitorpamplona/quartz/nip64Chess/LiveChessEventKinds {
 	public static final field GAME_END I
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip64Chess/LiveChessEventKinds;
 	public static final field JESTER I
+}
+
+public final class com/vitorpamplona/quartz/nip64Chess/Nip64ChessKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip64Chess/Nip64ChessKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip64Chess/PGNParser {
@@ -46186,6 +47180,13 @@ public final class com/vitorpamplona/quartz/nip65RelayList/AdvertisedRelayListMu
 	public static final fun setFacet (Ljava/util/List;Ljava/util/List;Lcom/vitorpamplona/quartz/nip65RelayList/AdvertisedRelayFacet;)Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/nip65RelayList/Nip65RelayListKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip65RelayList/Nip65RelayListKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip65RelayList/RelayListRecommendationProcessor {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip65RelayList/RelayListRecommendationProcessor$Companion;
 	public fun <init> ()V
@@ -46252,6 +47253,13 @@ public final class com/vitorpamplona/quartz/nip65RelayList/tags/AdvertisedRelayT
 public final class com/vitorpamplona/quartz/nip65RelayList/tags/AdvertisedRelayType$Companion {
 	public final fun isRead (Ljava/lang/String;)Z
 	public final fun isWrite (Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip66RelayMonitor/Nip66RelayMonitorKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip66RelayMonitor/Nip66RelayMonitorKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip66RelayMonitor/discovery/RelayDiscoveryEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
@@ -46738,6 +47746,14 @@ public final class com/vitorpamplona/quartz/nip68Picture/IMetaTagExtKt {
 	public static final fun userAnnotations (Lcom/vitorpamplona/quartz/nip92IMeta/IMetaTag;)Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/nip68Picture/Nip68PictureKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip68Picture/Nip68PictureKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip68Picture/PictureEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip22Comments/RootScope, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip68Picture/PictureEvent$Companion;
 	public static final field KIND I
@@ -46848,6 +47864,15 @@ public final class com/vitorpamplona/quartz/nip68Picture/tags/UserAnnotationTag 
 public final class com/vitorpamplona/quartz/nip68Picture/tags/UserAnnotationTag$Companion {
 	public final fun assemble (Lcom/vitorpamplona/quartz/nip68Picture/tags/UserAnnotationTag;)[Ljava/lang/String;
 	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip68Picture/tags/UserAnnotationTag;
+}
+
+public final class com/vitorpamplona/quartz/nip69P2pOrderEvents/Nip69P2pOrderEventsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip69P2pOrderEvents/Nip69P2pOrderEventsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 }
 
 public final class com/vitorpamplona/quartz/nip69P2pOrderEvents/P2POrderEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -48143,6 +49168,14 @@ public final class com/vitorpamplona/quartz/nip71Video/IMetaTagExtKt {
 	public static final fun waveform (Lcom/vitorpamplona/quartz/nip92IMeta/IMetaTag;)Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/nip71Video/Nip71VideoKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip71Video/Nip71VideoKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public abstract class com/vitorpamplona/quartz/nip71Video/RegularVideoEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip01Core/tags/publishedAt/PublishedAtProvider, com/vitorpamplona/quartz/nip22Comments/RootScope, com/vitorpamplona/quartz/nip50Search/SearchableEvent, com/vitorpamplona/quartz/nip71Video/VideoEvent {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public fun addressHints ()Ljava/util/List;
@@ -48648,6 +49681,14 @@ public final class com/vitorpamplona/quartz/nip72ModCommunities/EventExtKt {
 	public static final fun isForCommunity (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/lang/String;)Z
 	public static final fun isTopLevelCommunityPost (Lcom/vitorpamplona/quartz/nip22Comments/CommentEvent;)Z
 	public static final fun topLevelCommunityAddress (Lcom/vitorpamplona/quartz/nip22Comments/CommentEvent;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+}
+
+public final class com/vitorpamplona/quartz/nip72ModCommunities/Nip72ModCommunitiesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip72ModCommunities/Nip72ModCommunitiesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip72ModCommunities/approval/CommunityPostApprovalEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
@@ -49521,6 +50562,14 @@ public final class com/vitorpamplona/quartz/nip73ExternalIds/urls/UrlId$Companio
 	public final fun toScopeOrNull (Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip75ZapGoals/Nip75ZapGoalsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip75ZapGoals/Nip75ZapGoalsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip75ZapGoals/TagArrayBuilderExtKt {
 	public static final fun amount (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun closedAt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -49805,6 +50854,21 @@ public final class com/vitorpamplona/quartz/nip78AppData/AppSpecificDataEvent$Co
 	public final fun createTag (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;
 }
 
+public final class com/vitorpamplona/quartz/nip78AppData/Nip78AppDataKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip78AppData/Nip78AppDataKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
+public final class com/vitorpamplona/quartz/nip7DThreads/Nip7DThreadsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip7DThreads/Nip7DThreadsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip7DThreads/TagArrayBuilderExtKt {
 	public static final fun title (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
@@ -49880,6 +50944,14 @@ public final class com/vitorpamplona/quartz/nip84Highlights/HighlightEvent$Compa
 	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/nip84Highlights/HighlightEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun create$default (Lcom/vitorpamplona/quartz/nip84Highlights/HighlightEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun isUrlReference (Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip84Highlights/Nip84HighlightsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip84Highlights/Nip84HighlightsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip84Highlights/parse/SharedHighlight {
@@ -49990,6 +51062,16 @@ public final class com/vitorpamplona/quartz/nip85TrustedAssertions/AssertionTime
 	public final fun getValue ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip85TrustedAssertions/Nip85TrustedAssertionsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip85TrustedAssertions/Nip85TrustedAssertionsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun getSubjectKinds ()[I
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun subjects (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip01Core/hints/SubjectReferences;
 }
 
 public final class com/vitorpamplona/quartz/nip85TrustedAssertions/addressables/AddressableAssertionEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
@@ -51309,6 +52391,16 @@ public final class com/vitorpamplona/quartz/nip87Ecash/NetworkType$Companion {
 	public final fun fromCode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip87Ecash/NetworkType;
 }
 
+public final class com/vitorpamplona/quartz/nip87Ecash/Nip87EcashKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip87Ecash/Nip87EcashKindModule;
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+}
+
 public final class com/vitorpamplona/quartz/nip87Ecash/cashu/CashuMintEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip87Ecash/cashu/CashuMintEvent$Companion;
 	public static final field KIND I
@@ -51437,6 +52529,14 @@ public final class com/vitorpamplona/quartz/nip87Ecash/recommendation/tags/MintK
 public final class com/vitorpamplona/quartz/nip87Ecash/recommendation/tags/MintKindTag$Companion {
 	public final fun assemble (I)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip88Polls/Nip88PollsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip88Polls/Nip88PollsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip88Polls/poll/PollEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip22Comments/RootScope, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -51625,6 +52725,14 @@ public final class com/vitorpamplona/quartz/nip88Polls/response/tags/ResponseTag
 	public final fun assemble (Ljava/util/List;)Ljava/util/List;
 	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip89AppHandlers/Nip89AppHandlersKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip89AppHandlers/Nip89AppHandlersKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/nip89AppHandlers/PlatformType : java/lang/Enum {
@@ -51928,6 +53036,13 @@ public abstract class com/vitorpamplona/quartz/nip90Dvms/DvmResponseEvent : com/
 	public fun linkedEventIds ()Ljava/util/List;
 	public fun linkedPubKeys ()Ljava/util/List;
 	public fun pubKeyHints ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip90Dvms/Nip90DvmsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip90Dvms/Nip90DvmsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip90Dvms/contentDiscoveryRequest/DvmContentDiscoveryRequestEvent : com/vitorpamplona/quartz/nip90Dvms/DvmRequestEvent {
@@ -52761,6 +53876,14 @@ public final class com/vitorpamplona/quartz/nip94FileMetadata/IMetaTagBuilderExt
 	public static final fun torrent (Lcom/vitorpamplona/quartz/nip92IMeta/IMetaTagBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip92IMeta/IMetaTagBuilder;
 }
 
+public final class com/vitorpamplona/quartz/nip94FileMetadata/Nip94FileMetadataKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip94FileMetadata/Nip94FileMetadataKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nip94FileMetadata/TagArrayBuilderExtKt {
 	public static final fun blurhash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun dimension (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip94FileMetadata/tags/DimensionTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -52974,6 +54097,13 @@ public final class com/vitorpamplona/quartz/nip94FileMetadata/tags/UrlTag$Compan
 	public final fun assemble (Ljava/util/List;)Ljava/util/List;
 	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip96FileStorage/Nip96FileStorageKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip96FileStorage/Nip96FileStorageKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nip96FileStorage/actions/DeleteResult {
@@ -53252,6 +54382,13 @@ public final class com/vitorpamplona/quartz/nip98HttpAuth/Nip98AuthVerifier$Resu
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip98HttpAuth/Nip98HttpAuthKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip98HttpAuth/Nip98HttpAuthKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip98HttpAuth/TagArrayBuilderExtKt {
 	public static final fun method (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun payload (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;[B)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -53338,6 +54475,15 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/ClassifiedsEvent$Co
 	public final fun build (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ConditionTag$CONDITION;Ljava/util/List;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/StatusTag$STATUS;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/ClassifiedsEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ConditionTag$CONDITION;Ljava/util/List;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/StatusTag$STATUS;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun getREQUIRED_FIELDS ()Ljava/util/Set;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/Nip99ClassifiedsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/Nip99ClassifiedsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/ProductImageMeta {
@@ -53922,6 +55068,13 @@ public final class com/vitorpamplona/quartz/nipA0VoiceMessages/IMetaTagExtKt {
 	public static final fun waveform (Lcom/vitorpamplona/quartz/nip92IMeta/IMetaTag;)Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/nipA0VoiceMessages/NipA0VoiceMessagesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipA0VoiceMessages/NipA0VoiceMessagesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nipA0VoiceMessages/TagArrayBuilderExtKt {
 	public static final fun audioIMeta (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nipA0VoiceMessages/AudioMeta;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun audioIMeta (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -54096,6 +55249,13 @@ public final class com/vitorpamplona/quartz/nipA0VoiceMessages/tags/WaveformTag$
 	public final fun parseWave ([Ljava/lang/String;)Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/nipA3PaymentTargets/NipA3PaymentTargetsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipA3PaymentTargets/NipA3PaymentTargetsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nipA3PaymentTargets/PaymentTarget {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -54151,6 +55311,13 @@ public final class com/vitorpamplona/quartz/nipA3PaymentTargets/PaymentTargetsEv
 
 public final class com/vitorpamplona/quartz/nipA3PaymentTargets/TagArrayBuilderExtKt {
 	public static final fun paymentTargets (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nipA4PublicMessages/NipA4PublicMessagesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipA4PublicMessages/NipA4PublicMessagesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nipA4PublicMessages/PublicMessageEvent : com/vitorpamplona/quartz/nip10Notes/BaseNoteEvent, com/vitorpamplona/quartz/kinds/FormattedContentEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -54215,6 +55382,13 @@ public final class com/vitorpamplona/quartz/nipA4PublicMessages/tags/ReceiverTag
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipA4PublicMessages/tags/ReceiverTag;
 	public final fun parseAsHint ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/hints/types/PubKeyHint;
 	public final fun parseKey ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipACWebRtcCalls/NipACWebRtcCallsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipACWebRtcCalls/NipACWebRtcCallsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nipACWebRtcCalls/WebRtcCallFactory {
@@ -54402,6 +55576,14 @@ public final class com/vitorpamplona/quartz/nipACWebRtcCalls/tags/TagArrayBuilde
 	public static final fun callType (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nipACWebRtcCalls/tags/CallType;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
 
+public final class com/vitorpamplona/quartz/nipB0WebBookmarks/NipB0WebBookmarksKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipB0WebBookmarks/NipB0WebBookmarksKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nipB0WebBookmarks/TagArrayBuilderExtKt {
 	public static final fun publishedAt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun title (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -54433,6 +55615,13 @@ public final class com/vitorpamplona/quartz/nipB0WebBookmarks/WebBookmarkEvent$C
 	public final fun dTagToUrl (Ljava/lang/String;)Ljava/lang/String;
 	public final fun hasScheme (Ljava/lang/String;)Z
 	public final fun urlToDTag (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipB1Bolt12Zaps/NipB1Bolt12ZapsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipB1Bolt12Zaps/NipB1Bolt12ZapsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nipB1Bolt12Zaps/bolt12/BigSize {
@@ -55155,6 +56344,13 @@ public final class com/vitorpamplona/quartz/nipB7Blossom/BlossomUri$Companion {
 	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nipB7Blossom/BlossomUri;
 }
 
+public final class com/vitorpamplona/quartz/nipB7Blossom/NipB7BlossomKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipB7Blossom/NipB7BlossomKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nipB7Blossom/TagArrayBuilderExtKt {
 	public static final fun blobHash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun blobSize (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -55262,6 +56458,13 @@ public final class com/vitorpamplona/quartz/nipB7Blossom/tags/BlossomVerbTag {
 public final class com/vitorpamplona/quartz/nipB7Blossom/tags/BlossomVerbTag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nipBCOnchainZaps/NipBCOnchainZapsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipBCOnchainZaps/NipBCOnchainZapsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nipBCOnchainZaps/address/Base58 {
@@ -56299,6 +57502,14 @@ public final class com/vitorpamplona/quartz/nipC0CodeSnippets/CodeSnippetEvent$C
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nipC0CodeSnippets/CodeSnippetEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
+public final class com/vitorpamplona/quartz/nipC0CodeSnippets/NipC0CodeSnippetsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipC0CodeSnippets/NipC0CodeSnippetsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nipC0CodeSnippets/TagArrayBuilderExtKt {
 	public static final fun deps (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun extension (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -56440,6 +57651,20 @@ public final class com/vitorpamplona/quartz/nipC7Chats/ChatEvent$Companion {
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nipC7Chats/ChatEvent$Companion;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun reply (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun reply$default (Lcom/vitorpamplona/quartz/nipC7Chats/ChatEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nipC7Chats/NipC7ChatsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipC7Chats/NipC7ChatsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
+public final class com/vitorpamplona/quartz/nipCCGeocaching/NipCCGeocachingKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipCCGeocaching/NipCCGeocachingKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nipCCGeocaching/comment/GeocacheLogComment {
@@ -57068,6 +58293,14 @@ public final class com/vitorpamplona/quartz/nipCCGeocaching/verification/tags/Fi
 	public final fun parseFinder ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nipCDSlashCommands/NipCDSlashCommandsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipCDSlashCommands/NipCDSlashCommandsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nipCDSlashCommands/definition/ScopeMatcherKt {
 	public static final fun inScope (Ljava/util/List;ILjava/lang/String;[[Ljava/lang/String;Ljava/util/Set;)Z
 }
@@ -57485,6 +58718,14 @@ public final class com/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashC
 	public static synthetic fun trigger$default (Lcom/vitorpamplona/quartz/nipCDSlashCommands/invocation/SlashCommandInvocation$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nipF4Podcasts/NipF4PodcastsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipF4Podcasts/NipF4PodcastsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/nipF4Podcasts/authored/AuthoredPodcastsEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
 	public static final field Companion Lcom/vitorpamplona/quartz/nipF4Podcasts/authored/AuthoredPodcastsEvent$Companion;
 	public static final field KIND I
@@ -57776,6 +59017,13 @@ public final class com/vitorpamplona/quartz/nipFAAgentKeys/AgentKeyEvent$Compani
 	public static synthetic fun setPreferred$default (Lcom/vitorpamplona/quartz/nipFAAgentKeys/AgentKeyEvent$Companion;Lcom/vitorpamplona/quartz/nipFAAgentKeys/AgentKeyEvent;Lcom/vitorpamplona/quartz/nipFAAgentKeys/tags/AgentKeyTag;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
+public final class com/vitorpamplona/quartz/nipFAAgentKeys/NipFAAgentKeysKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipFAAgentKeys/NipFAAgentKeysKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nipFAAgentKeys/TagArrayBuilderExtKt {
 	public static final fun agentKeys (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
@@ -57855,6 +59103,13 @@ public final class com/vitorpamplona/quartz/nipFBScheduledTasks/CronZone$Compani
 public final class com/vitorpamplona/quartz/nipFBScheduledTasks/CronZone$DefaultImpls {
 	public static fun dayOf (Lcom/vitorpamplona/quartz/nipFBScheduledTasks/CronZone;J)J
 	public static fun wallSeconds (Lcom/vitorpamplona/quartz/nipFBScheduledTasks/CronZone;J)J
+}
+
+public final class com/vitorpamplona/quartz/nipFBScheduledTasks/NipFBScheduledTasksKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipFBScheduledTasks/NipFBScheduledTasksKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public final class com/vitorpamplona/quartz/nipFBScheduledTasks/ScheduledTask {
@@ -58258,6 +59513,13 @@ public final class com/vitorpamplona/quartz/nipFCMavenRepositories/MavenPublicat
 	public static fun isWellFormed (Lcom/vitorpamplona/quartz/nipFCMavenRepositories/MavenPublication;)Z
 }
 
+public final class com/vitorpamplona/quartz/nipFCMavenRepositories/NipFCMavenRepositoriesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipFCMavenRepositories/NipFCMavenRepositoriesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nipFCMavenRepositories/TagArrayBuilderExtKt {
 	public static final fun mavenHashes (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun mavenManifest (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nipFCMavenRepositories/tags/ManifestTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -58483,6 +59745,17 @@ public final class com/vitorpamplona/quartz/nipFERelayOverHttp/OkHttpRelayTransp
 }
 
 public final class com/vitorpamplona/quartz/nipFERelayOverHttp/OkHttpRelayTransport$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nipXXPodcasting20/NipXXPodcasting20KindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipXXPodcasting20/NipXXPodcasting20KindModule;
+	public fun claim (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getClaims ()[I
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+	public fun probe (I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
 }
 
 public final class com/vitorpamplona/quartz/nipXXPodcasting20/episode/Podcasting20EpisodeEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip22Comments/RootScope, com/vitorpamplona/quartz/nip50Search/SearchableEvent, com/vitorpamplona/quartz/podcasts/PodcastEpisode {
@@ -58881,6 +60154,13 @@ public final class com/vitorpamplona/quartz/nipXXPodcasting20/trailer/tags/UrlTa
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nipXXPrivateNoteStorage/NipXXPrivateNoteStorageKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipXXPrivateNoteStorage/NipXXPrivateNoteStorageKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nipXXPrivateNoteStorage/PnsEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip59Giftwrap/HasInnerEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/nipXXPrivateNoteStorage/PnsEvent$Companion;
 	public static final field KIND I
@@ -58923,6 +60203,13 @@ public final class com/vitorpamplona/quartz/nipXXPrivateNoteStorage/PnsKeys$Comp
 	public final fun derive ([B)Lcom/vitorpamplona/quartz/nipXXPrivateNoteStorage/PnsKeys;
 	public final fun deriveOrNull (Lcom/vitorpamplona/quartz/nip01Core/crypto/KeyPair;)Lcom/vitorpamplona/quartz/nipXXPrivateNoteStorage/PnsKeys;
 	public final fun fromSignerOrNull (Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;)Lcom/vitorpamplona/quartz/nipXXPrivateNoteStorage/PnsKeys;
+}
+
+public final class com/vitorpamplona/quartz/nipXXPushNotifications/NipXXPushNotificationsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nipXXPushNotifications/NipXXPushNotificationsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
 }
 
 public abstract class com/vitorpamplona/quartz/nipXXPushNotifications/PushServiceEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
@@ -59259,6 +60546,14 @@ public final class com/vitorpamplona/quartz/openagents/core/QualifiedId {
 
 public final class com/vitorpamplona/quartz/openagents/core/QualifiedId$Companion {
 	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/openagents/core/QualifiedId;
+}
+
+public final class com/vitorpamplona/quartz/openagents/nipCapCapabilities/OpenagentsNipCapCapabilitiesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/openagents/nipCapCapabilities/OpenagentsNipCapCapabilitiesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/openagents/nipCapCapabilities/discovery/BindingContract {
@@ -59612,6 +60907,14 @@ public final class com/vitorpamplona/quartz/openagents/nipExtExtensions/ExtRecor
 	public final fun marker (Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/openagents/nipExtExtensions/OpenagentsNipExtExtensionsKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/openagents/nipExtExtensions/OpenagentsNipExtExtensionsKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
+}
+
 public final class com/vitorpamplona/quartz/openagents/nipExtExtensions/listing/ExtensionListing {
 	public static final field Companion Lcom/vitorpamplona/quartz/openagents/nipExtExtensions/listing/ExtensionListing$Companion;
 	public static final field STATE_HIDDEN Ljava/lang/String;
@@ -59804,6 +61107,14 @@ public final class com/vitorpamplona/quartz/openfumes/FuelGrade : java/lang/Enum
 
 public final class com/vitorpamplona/quartz/openfumes/FuelGrade$Companion {
 	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/openfumes/FuelGrade;
+}
+
+public final class com/vitorpamplona/quartz/openfumes/OpenfumesKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/openfumes/OpenfumesKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/openfumes/OsmStationId {
@@ -61014,6 +62325,14 @@ public final class com/vitorpamplona/quartz/podcasts/PodcastValueShare {
 	public fun <init> (Lcom/vitorpamplona/quartz/podcasts/PodcastValueRecipient;J)V
 	public final fun getAmountMilliSats ()J
 	public final fun getRecipient ()Lcom/vitorpamplona/quartz/podcasts/PodcastValueRecipient;
+}
+
+public final class com/vitorpamplona/quartz/routstr/RoutstrKindModule : com/vitorpamplona/quartz/kinds/KindModule {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/routstr/RoutstrKindModule;
+	public fun create (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public fun getKinds ()[I
+	public fun getNames ()Ljava/util/Map;
+	public fun indexableFields (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Lcom/vitorpamplona/quartz/nip50Search/IndexableFields;
 }
 
 public final class com/vitorpamplona/quartz/routstr/node/RoutstrDiscovery {

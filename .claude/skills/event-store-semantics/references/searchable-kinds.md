@@ -6,7 +6,7 @@ expression. **Update this file in the same PR as any change to the searchable se
 
 Counts: 218 concrete classes covering 218 kind values (`GitStatusEvent` spans 4 kinds;
 kind 30063 is shared by two NIPs, kind 38000 by three classes, kind 30301 by two, kind 38385 with other apps, kinds 30405 / 30406 with Shopstr, kind 30054 with drss.io's legacy listening progress, and drss.io's 30100, 30101, 30102, 30104 and 31985 with other apps — see the footnotes). The kind
-set is exactly `SearchableKinds.ALL` (`nip50Search/SearchableKinds.kt`). File paths are under
+set is exactly `SearchableKinds.ALL` (`nip50Search/SearchableKinds.kt`, a view of `KindRegistry`; `kind-registry.golden` lists it, marked `S`). File paths are under
 `quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/`.
 
 Separator legend: **NL** = `joinToString("\n")`, **SP** = `joinToString(" ")`.
@@ -298,18 +298,18 @@ answer as `ModelTorrentEvent` and `ModelRequestEvent`.
 ## How to regenerate / verify this table
 
 ```bash
-# The authoritative kind set (sorted, one comment per kind naming the class):
-cat quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip50Search/SearchableKinds.kt
+# The authoritative kind set: the rows marked S, with each kind's class:
+grep -P '\tSs?\t' quartz/src/jvmTest/resources/kind-registry.golden
 # All implementor files:
 grep -rln "override fun indexableContent" quartz/src/commonMain
 # For each, pair the KIND constant with the indexableContent() body.
-# Searchability on the store path additionally requires EventFactory registration:
-grep -n "<ClassName>" quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/utils/EventFactory.kt
+# Searchability on the store path additionally requires a KindModule to build the class:
+grep -rn "<ClassName>(id" quartz/src/commonMain --include='*KindModule.kt'
 ```
 
 Two tests keep the code side from drifting: `SearchableKindsTest` (commonTest) builds every kind
 0–65535 through `EventFactory` and asserts the searchable ones are exactly `SearchableKinds.ALL`,
 and `IndexableContentGoldenTest` (jvmTest) records each kind's `indexableContent()` for a
 tag-rich sample event in `quartz/src/jvmTest/resources/indexable-content.golden` — a CI-diffable
-snapshot. Diff `SearchableKinds.kt` and the golden file at a version bump; this table is still
+snapshot. Diff `kind-registry.golden` and the golden file at a version bump; this table is still
 updated by hand.

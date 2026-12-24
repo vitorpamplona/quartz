@@ -80,8 +80,9 @@ interface SearchableEvent {
 }
 ```
 
-A kind is searchable iff its class implements this **and** is wired into `EventFactory` (the
-stores probe by kind). The set is `nip50Search/SearchableKinds.kt` `ALL`, with
+A kind is searchable iff its class implements this **and** an installed `KindModule` builds it
+(the stores probe by kind through `EventFactory`). The set is `SearchableKinds.ALL`, a view of
+`KindRegistry` (the installed kinds whose probe is searchable), with
 one row each in **`references/searchable-kinds.md`** with the exact `indexableContent()`
 expression.
 
@@ -101,11 +102,12 @@ Implementation rules:
 
 1. Update `references/searchable-kinds.md` in the same PR — external search engines mirror it
    at pin bumps.
-2. List the kind in `SearchableKinds.ALL` (`SearchableKindsTest` sweeps kinds 0–65535 through
-   `EventFactory` and fails otherwise) and register the class in `EventFactory`, or
-   `FullTextSearchModule.isSearchableKind` and the reindex scan never see it.
-3. Regenerate `quartz/src/jvmTest/resources/indexable-content.golden`
-   (`IndexableContentGoldenTest`).
+2. Register the class in its package's `KindModule` (`create`, and `indexableFields` when its
+   titles should outrank its body), or `FullTextSearchModule.isSearchableKind` and the reindex
+   scan never see it; `SearchableKinds.ALL` then lists it on its own.
+3. Regenerate `quartz/src/jvmTest/resources/indexable-content.golden`, `search-fields.golden`
+   (`IndexableContentGoldenTest`) and `kind-registry.golden` (`KindRegistryGoldenTest`): delete
+   them and rerun.
 4. Existing databases don't reindex themselves: old rows keep their text until
    `IEventStore.reindexFullTextSearch()` runs (its KDoc is the contract); app-side, schedule the
    resumable overload after shipping.

@@ -20,6 +20,9 @@
  */
 package com.vitorpamplona.quartz.utils
 
+import com.vitorpamplona.quartz.kinds.AllKinds
+import com.vitorpamplona.quartz.kinds.KindModule
+import com.vitorpamplona.quartz.kinds.KindRegistry
 import java.io.DataInputStream
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -28,7 +31,8 @@ import kotlin.test.assertTrue
  * HotSpot never JIT-compiles a method with more than 8,000 bytes of bytecode
  * (`DontCompileHugeMethods`): it runs in the interpreter forever. [EventFactory.create] builds
  * every parsed event, and as one `when` over all kinds it grew past that, which cost 11 to 21%
- * of every parse. It is now split; this fails when a part grows back toward the limit.
+ * of every parse. The kinds now live in one [KindModule] per package, each with a `when` of its
+ * own; this fails when one of them, or the factory, grows back toward the limit.
  */
 class EventFactoryJitSizeTest {
     @Test
@@ -37,6 +41,17 @@ class EventFactoryJitSizeTest {
         assertTrue("create" in sizes, "class file not read: $sizes")
         val tooBig = sizes.filterValues { it > LIMIT }
         assertTrue(tooBig.isEmpty(), "over $LIMIT bytes of bytecode, split further: $tooBig")
+    }
+
+    @Test
+    fun everyKindModuleStaysJitCompilable() {
+        val tooBig =
+            (AllKinds.modules.map { it.javaClass } + KindRegistry::class.java).flatMap { type ->
+                val sizes = methodCodeSizes(type)
+                assertTrue("<clinit>" in sizes || "create" in sizes, "class file of $type not read: $sizes")
+                sizes.filterValues { it > LIMIT }.map { (method, size) -> "${type.simpleName}.$method: $size" }
+            }
+        assertTrue(tooBig.isEmpty(), "over $LIMIT bytes of bytecode, split the module's `when`: $tooBig")
     }
 
     /** Method name to the length of its bytecode, read from the class file. */

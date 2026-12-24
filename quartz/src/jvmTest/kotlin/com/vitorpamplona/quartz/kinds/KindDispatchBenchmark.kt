@@ -48,15 +48,17 @@ class KindDispatchBenchmark {
         n: Int,
         block: (Int) -> Unit,
     ) {
-        repeat(6) { for (i in 0 until n) block(i) }
-        val samples = LongArray(9)
+        // A small set runs several times per sample, so every sample is at least 20k operations.
+        val reps = maxOf(1, 20_000 / n)
+        repeat(6 * reps) { for (i in 0 until n) block(i) }
+        val samples = LongArray(15)
         for (r in samples.indices) {
             val t0 = System.nanoTime()
-            for (i in 0 until n) block(i)
+            repeat(reps) { for (i in 0 until n) block(i) }
             samples[r] = System.nanoTime() - t0
         }
         samples.sort()
-        val perOp = samples[samples.size / 2].toDouble() / n
+        val perOp = samples[samples.size / 2].toDouble() / (n.toLong() * reps)
         println("KINDBENCH %-36s %8.1f ns/op".format(label, perOp))
     }
 

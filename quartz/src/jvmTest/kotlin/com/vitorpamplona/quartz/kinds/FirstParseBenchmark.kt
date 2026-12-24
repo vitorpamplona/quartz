@@ -21,23 +21,31 @@
 package com.vitorpamplona.quartz.kinds
 
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
+import java.lang.management.ManagementFactory
 import kotlin.test.Test
 
 /**
  * The first parse in a fresh test JVM (run it alone:
- * `./gradlew :quartz:jvmTest --tests "*FirstParseBenchmark"`): the first event of a kind, which
- * pays for loading the dispatch, then a second kind.
+ * `./gradlew :quartz:jvmTest --tests "*FirstParseBenchmark"`): the kind registry's one-time setup
+ * (installing every module), then the first event of a kind, then a second kind.
  */
 class FirstParseBenchmark {
     @Test
     fun firstParse() {
         val note = """{"id":"0000000000000000000000000000000000000000000000000000000000000001","pubkey":"0000000000000000000000000000000000000000000000000000000000000002","created_at":1700000000,"kind":1,"tags":[],"content":"hi","sig":"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003"}"""
         val reaction = note.replace("\"kind\":1,", "\"kind\":7,")
+        val loading = ManagementFactory.getClassLoadingMXBean()
+        val c0 = loading.totalLoadedClassCount
+        val tr = System.nanoTime()
+        val modules = KindRegistry.modules.size
+        val c1 = loading.totalLoadedClassCount
         val t0 = System.nanoTime()
         val a = OptimizedJsonMapper.fromJson(note)
         val t1 = System.nanoTime()
         val b = OptimizedJsonMapper.fromJson(reaction)
         val t2 = System.nanoTime()
-        println("FIRSTPARSE first=%.1f ms second-kind=%.2f ms (%s, %s)".format((t1 - t0) / 1e6, (t2 - t1) / 1e6, a::class.simpleName, b::class.simpleName))
+        val c2 = loading.totalLoadedClassCount
+        println("FIRSTPARSE registry=%.1f ms (%d modules, %d classes loaded)".format((t0 - tr) / 1e6, modules, c1 - c0))
+        println("FIRSTPARSE first=%.1f ms second-kind=%.2f ms (%s, %s), %d classes loaded".format((t1 - t0) / 1e6, (t2 - t1) / 1e6, a::class.simpleName, b::class.simpleName, c2 - c1))
     }
 }

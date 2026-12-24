@@ -4,13 +4,13 @@
 #   python3 .claude/skills/nostr-expert/scripts/event-pattern-audit.py            # every class
 #   python3 .claude/skills/nostr-expert/scripts/event-pattern-audit.py nip88Polls # one package (path substring)
 #
-# Reads every class EventFactory.create builds. Heuristic: read the class before changing it.
+# Reads every class a KindModule builds (one per package, `<Package>KindModule.kt`, which
+# EventFactory.create dispatches to). Heuristic: read the class before changing it.
 import os
 import re
 import sys
 
 ROOT = "quartz/src/commonMain/kotlin"
-FACTORY = ROOT + "/com/vitorpamplona/quartz/utils/EventFactory.kt"
 REFERENCE_PARSERS = r"(ETag|ATag|PTag|QTag|MarkedETag|EventBookmark|AddressBookmark)"
 # Which provider each reference parser needs; a `q` may quote an event or an address.
 PROVIDER_FOR = {"PTag": ("PubKey",), "ETag": ("Event",), "ATag": ("Address",), "QTag": ("Event", "Address")}
@@ -111,16 +111,27 @@ CHECKS = [
 ]
 
 
+def kind_modules():
+    for directory, _, files in os.walk(ROOT):
+        for f in files:
+            if f.endswith("KindModule.kt") and f != "KindModule.kt":
+                yield os.path.join(directory, f)
+
+
 def factory_classes():
-    src = open(FACTORY).read()
-    imports = {m.group(2): m.group(1) for m in re.finditer(r"^import ([\w.]+\.(\w+))$", src, re.M)}
-    body = src[src.index("fun <T : Event> create(") : src.index("fun isKnownKind(")]
-    for name in sorted(set(re.findall(r"\b([A-Z]\w*)\(id\b", body)) - {"Event"}):
-        if name.startswith("UnrecognizedKind") or name not in imports:
-            continue
-        path = os.path.join(ROOT, imports[name].replace(".", "/") + ".kt")
-        if os.path.exists(path):
-            yield name, path
+    found = {}
+    for module in kind_modules():
+        src = open(module).read()
+        imports = {m.group(2): m.group(1) for m in re.finditer(r"^import ([\w.]+\.(\w+))$", src, re.M)}
+        package = re.search(r"^package ([\w.]+)$", src, re.M).group(1)
+        for name in set(re.findall(r"\b([A-Z]\w*)\(id\b", src)) - {"Event"}:
+            if name.startswith("UnrecognizedKind"):
+                continue
+            path = os.path.join(ROOT, imports.get(name, package + "." + name).replace(".", "/") + ".kt")
+            if os.path.exists(path):
+                found[name] = path
+    for name in sorted(found):
+        yield name, found[name]
 
 
 def main():

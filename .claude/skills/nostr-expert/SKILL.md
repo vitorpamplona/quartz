@@ -1,6 +1,6 @@
 ---
 name: nostr-expert
-description: Quartz Nostr code: adding or fixing an event class (tags/ codecs, TagArrayExt, builders, hint providers, SearchableEvent), EventFactory, NIP-19 bech32, NIP-44, hex/time/hash utils, NIP-05 resolution, NIP specs. Use before writing protocol code in quartz/.
+description: Quartz Nostr code: adding or fixing an event class (tags/ codecs, TagArrayExt, builders, hint providers, SearchableEvent), EventFactory and KindModule registration, NIP-19 bech32, NIP-44, hex/time/hash utils, NIP-05 resolution, NIP specs. Use before writing protocol code in quartz/.
 ---
 
 # Nostr in Quartz
@@ -54,8 +54,9 @@ val signed: TextNoteEvent = signer.sign(template)
 - Kind ranges (`nip01Core/core/Kind.kt`): `isRegular()` is `> 0 && < 10_000 && != 3`
   (kind 0 and 3 are replaceable), `isReplaceable()` is 0, 3 and 10000–19999,
   `isEphemeral()` 20000–29999, `isAddressable()` 30000–39999.
-- A new kind needs a class, an `EventFactory` branch and a `KindNames` entry here, or it
-  parses as a plain `Event`: `references/event-factory.md`, and the registration table in
+- A new kind needs a class and a branch and a name in its package's `KindModule`
+  (`nip68Picture/Nip68PictureKindModule.kt`), or it parses as a plain `Event`:
+  `references/event-factory.md`, and the registration table in
   `references/event-class-anatomy.md`. Amethyst then needs its own `LocalCache` dispatch
   branch (a separate repo, after the release that ships the kind), or the app drops the event.
 

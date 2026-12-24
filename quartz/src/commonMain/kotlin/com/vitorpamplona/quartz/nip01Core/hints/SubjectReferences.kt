@@ -20,28 +20,18 @@
  */
 package com.vitorpamplona.quartz.nip01Core.hints
 
-import com.vitorpamplona.quartz.experimental.trustedLists.addressables.AddressableTrustedListEvent
-import com.vitorpamplona.quartz.experimental.trustedLists.addressables.tags.AddressMemberTag
-import com.vitorpamplona.quartz.experimental.trustedLists.events.EventTrustedListEvent
-import com.vitorpamplona.quartz.experimental.trustedLists.events.tags.EventMemberTag
 import com.vitorpamplona.quartz.experimental.trustedLists.tags.MemberTagFields
-import com.vitorpamplona.quartz.experimental.trustedLists.users.UserTrustedListEvent
-import com.vitorpamplona.quartz.experimental.trustedLists.users.tags.PubKeyMemberTag
+import com.vitorpamplona.quartz.kinds.KindModule
+import com.vitorpamplona.quartz.kinds.KindRegistry
 import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.Kind
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
-import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
-import com.vitorpamplona.quartz.nip01Core.tags.events.ETag
-import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
-import com.vitorpamplona.quartz.nip32Labeling.LabelEvent
 import com.vitorpamplona.quartz.nip51Lists.followSet.FollowSetEvent
 import com.vitorpamplona.quartz.nip51Lists.mediaStarterPack.MediaStarterPackEvent
 import com.vitorpamplona.quartz.nip51Lists.starterPack.StarterPackEvent
-import com.vitorpamplona.quartz.nip85TrustedAssertions.addressables.AddressableAssertionEvent
-import com.vitorpamplona.quartz.nip85TrustedAssertions.events.EventAssertionEvent
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.UserAssertionEvent
 import com.vitorpamplona.quartz.utils.Hex
 
@@ -99,76 +89,27 @@ class SubjectReferences(
         /** The NIP-51 lists of people whose `p` tags are members. */
         val PEOPLE_LISTS: Set<Kind> = setOf(FollowSetEvent.KIND, StarterPackEvent.KIND, MediaStarterPackEvent.KIND)
 
-        /** Every kind [of] can extract a subject from; any other kind answers [NONE]. */
-        val KINDS: Set<Kind> =
-            setOf(
-                LabelEvent.KIND,
-                UserAssertionEvent.KIND,
-                EventAssertionEvent.KIND,
-                AddressableAssertionEvent.KIND,
-                UserTrustedListEvent.KIND,
-                EventTrustedListEvent.KIND,
-                AddressableTrustedListEvent.KIND,
-            ) + PEOPLE_LISTS
+        /**
+         * Every kind [of] can extract a subject from; any other kind answers [NONE]. Each kind's
+         * reader is in its package's [KindModule] ([KindModule.subjects]), so this is the
+         * installed ones'.
+         */
+        val KINDS: Set<Kind> get() = KindRegistry.subjectKinds
 
         /** The subjects [event] nominates, or [NONE] for a kind outside [KINDS]. */
-        fun of(event: Event): SubjectReferences =
-            when (event.kind) {
-                LabelEvent.KIND -> {
-                    SubjectReferences(
-                        eventIds = event.tags.mapNotNull { canonicalKey(ETag.parseId(it)) },
-                        pubKeys = event.tags.mapNotNull { canonicalKey(PTag.parseKey(it)) },
-                        addresses = event.tags.mapNotNull { canonicalAddress(ATag.parseAddressId(it)) },
-                    )
-                }
-
-                UserAssertionEvent.KIND -> {
-                    SubjectReferences(pubKeys = listOfNotNull(exactKey(event.tags.dTag())))
-                }
-
-                EventAssertionEvent.KIND -> {
-                    SubjectReferences(eventIds = listOfNotNull(exactKey(event.tags.dTag())))
-                }
-
-                AddressableAssertionEvent.KIND -> {
-                    SubjectReferences(addresses = listOfNotNull(canonicalAddress(event.tags.dTag())))
-                }
-
-                UserTrustedListEvent.KIND -> {
-                    val keyOf = { tag: Array<String> -> canonicalKey(PubKeyMemberTag.parseKey(tag)) }
-                    SubjectReferences(pubKeys = event.tags.mapNotNull(keyOf), scores = event.tags.memberScores(keyOf))
-                }
-
-                EventTrustedListEvent.KIND -> {
-                    val idOf = { tag: Array<String> -> canonicalKey(EventMemberTag.parseId(tag)) }
-                    SubjectReferences(eventIds = event.tags.mapNotNull(idOf), scores = event.tags.memberScores(idOf))
-                }
-
-                AddressableTrustedListEvent.KIND -> {
-                    val addressOf = { tag: Array<String> -> canonicalAddress(AddressMemberTag.parseAddressId(tag)) }
-                    SubjectReferences(addresses = event.tags.mapNotNull(addressOf), scores = event.tags.memberScores(addressOf))
-                }
-
-                FollowSetEvent.KIND, StarterPackEvent.KIND, MediaStarterPackEvent.KIND -> {
-                    SubjectReferences(pubKeys = event.tags.mapNotNull { canonicalKey(PTag.parseKey(it)) })
-                }
-
-                else -> {
-                    NONE
-                }
-            }
+        fun of(event: Event): SubjectReferences = KindRegistry.subjects(event) ?: NONE
 
         /** A 64-hex `e`/`p` value, lowercased; null when it is not hex. */
-        private fun canonicalKey(raw: String?): HexKey? = raw?.takeIf(Hex::isHexKey)?.lowercase()
+        internal fun canonicalKey(raw: String?): HexKey? = raw?.takeIf(Hex::isHexKey)?.lowercase()
 
         /** An assertion `d` that is exactly a key (64 lowercase hex): the address IS the subject. */
-        private fun exactKey(raw: String?): HexKey? = raw?.takeIf(UserAssertionEvent::isSubjectPubKey)
+        internal fun exactKey(raw: String?): HexKey? = raw?.takeIf(UserAssertionEvent::isSubjectPubKey)
 
         /** A coordinate as `kind:lowercase-pubkey:d`, or null when it does not parse. */
-        private fun canonicalAddress(raw: String?): String? = raw?.let(Address::parse)?.let { Address.assemble(it.kind, it.pubKeyHex.lowercase(), it.dTag) }
+        internal fun canonicalAddress(raw: String?): String? = raw?.let(Address::parse)?.let { Address.assemble(it.kind, it.pubKeyHex.lowercase(), it.dTag) }
 
         /** `reference -> score` for every member whose tag carries a score on the 0..100 scale. */
-        private fun TagArray.memberScores(referenceOf: (Array<String>) -> String?): Map<String, Int> {
+        internal fun TagArray.memberScores(referenceOf: (Array<String>) -> String?): Map<String, Int> {
             var scores: MutableMap<String, Int>? = null
             for (tag in this) {
                 val score = MemberTagFields.score(tag) ?: continue
