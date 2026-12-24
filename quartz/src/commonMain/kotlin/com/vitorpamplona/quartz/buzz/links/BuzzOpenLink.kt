@@ -46,8 +46,49 @@ data class BuzzOpenLink(
     /** The relay this link's channel lives on. */
     fun relayUrl(): String = (if (secure) "wss://" else "ws://") + host
 
+    /**
+     * The link as a url, the inverse of [parse]: `/open/channel/<channel>[/<message>]`, or the
+     * `/open/message?channel=…&id=…&thread=…` form when it names a [threadId].
+     */
+    fun toUrl(): String {
+        val base = (if (secure) "https://" else "http://") + host + MARKER
+        return if (messageId != null && threadId != null) {
+            base + "message?channel=" + channelId + "&id=" + messageId + "&thread=" + threadId
+        } else if (messageId != null) {
+            base + "channel/" + channelId + "/" + messageId
+        } else {
+            base + "channel/" + channelId
+        }
+    }
+
     companion object {
         const val MARKER = "/open/"
+
+        /**
+         * The link to [channelId] (and optionally [messageId] in thread [threadId]) on the Buzz relay
+         * [relayUrl], or null when [relayUrl] is not a `ws://` or `wss://` url. A `ws://` relay (dev
+         * and test) serves its front over `http://`.
+         */
+        fun of(
+            relayUrl: String,
+            channelId: String,
+            messageId: String? = null,
+            threadId: String? = null,
+        ): BuzzOpenLink? {
+            val secure =
+                when {
+                    relayUrl.startsWith("wss://", ignoreCase = true) -> true
+                    relayUrl.startsWith("ws://", ignoreCase = true) -> false
+                    else -> return null
+                }
+            val host =
+                relayUrl
+                    .substringAfter("://")
+                    .substringBefore('/')
+                    .substringBefore('?')
+                    .ifEmpty { return null }
+            return BuzzOpenLink(host, secure, channelId, messageId, if (messageId != null) threadId else null)
+        }
 
         private val UUID = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
         private val HEX_64 = Regex("^[0-9a-fA-F]{64}$")

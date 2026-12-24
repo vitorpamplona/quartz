@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzChannelTypeTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzGroupHandleTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzJoinRoleTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzMentionableTag
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzTopicTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzUnlistedTag
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.SupportedKindsTag
 
@@ -81,6 +82,9 @@ fun TagArray.buzzMentionableFlag(): Boolean = fastAny(BuzzMentionableTag::isFlag
 
 /** Buzz only: whether a 39000 carries the bare `unlisted` flag ([BuzzUnlistedTag]). */
 fun TagArray.buzzUnlisted(): Boolean = fastAny(BuzzUnlistedTag::isFlag)
+
+/** Buzz only: the channel's topic on a 39000 ([BuzzTopicTag]), or null when none is set. */
+fun TagArray.buzzTopic(): String? = fastFirstNotNullOfOrNull(BuzzTopicTag::parse)
 
 /** The first `supported_kinds` tag's kinds; null when there is none. */
 fun TagArray.supportedKinds() = fastFirstNotNullOfOrNull(SupportedKindsTag::parse)
