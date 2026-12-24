@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip01Core.kite
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
@@ -647,9 +648,17 @@ class KiteWriter internal constructor() {
                 sb.append('}')
             }
 
-        fun toJson(request: BunkerRequest): String = acquire().text { bunkerRequest(request) }
+        @Deprecated(
+            "Use OptimizedJsonMapper.toJson instead, which writes the same JSON. Removed in 3.0.0.",
+            ReplaceWith("OptimizedJsonMapper.toJson(request)", "com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper"),
+        )
+        fun toJson(request: BunkerRequest): String = OptimizedJsonMapper.toJson(request)
 
-        fun toJson(response: BunkerResponse): String = acquire().text { bunkerResponse(response) }
+        @Deprecated(
+            "Use OptimizedJsonMapper.toJson instead, which writes the same JSON. Removed in 3.0.0.",
+            ReplaceWith("OptimizedJsonMapper.toJson(response)", "com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper"),
+        )
+        fun toJson(response: BunkerResponse): String = OptimizedJsonMapper.toJson(response)
 
         /** Runs [write] with this thread's writer and returns the text, for formats written outside this package. */
         @InternalQuartzApi
@@ -682,8 +691,8 @@ class KiteWriter internal constructor() {
                 is Filter -> toJson(value)
                 is Rumor -> toJson(value)
                 is EventTemplate<*> -> toJson(value)
-                is BunkerRequest -> toJson(value)
-                is BunkerResponse -> toJson(value)
+                is BunkerRequest -> acquire().text { bunkerRequest(value) }
+                is BunkerResponse -> acquire().text { bunkerResponse(value) }
                 is Message -> toJsonOrNull(value)
                 is Command -> toJsonOrNull(value)
                 else -> null

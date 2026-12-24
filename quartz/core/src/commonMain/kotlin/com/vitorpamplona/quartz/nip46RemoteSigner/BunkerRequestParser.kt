@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.nip46RemoteSigner
 
 import kotlinx.coroutines.CancellationException
+import kotlin.collections.getOrNull
 
 /**
  * Turns a decoded NIP-46 request envelope into its typed [BunkerRequest], with one
