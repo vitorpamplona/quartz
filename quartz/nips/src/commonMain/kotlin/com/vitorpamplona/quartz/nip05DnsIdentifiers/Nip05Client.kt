@@ -29,21 +29,49 @@ import com.vitorpamplona.quartz.nip46RemoteSigner.NostrConnectURI
 import com.vitorpamplona.quartz.utils.Hex
 import kotlinx.coroutines.CancellationException
 
+/**
+ * Resolves NIP-05 addresses: through [fetcher], from the domain's `/.well-known/nostr.json`, or
+ * through [nameResolver] for the names it [handles][Nip05NameResolver.handles], such as
+ * Namecoin's `.bit` (`NamecoinNip05Resolver`, in quartz-namecoin).
+ */
 @Stable
-class Nip05Client(
+class Nip05Client private constructor(
     val fetcher: Nip05Fetcher,
-    val namecoinResolverBuilder: (() -> NamecoinNameResolver)? = null,
+    /** The resolver of the names that don't live on DNS, if any. */
+    val nameResolver: Nip05NameResolver?,
+    private val legacyNamecoinBuilder: (() -> NamecoinNameResolver)?,
 ) : INip05Client {
+    /** Every address goes to its domain. */
+    constructor(fetcher: Nip05Fetcher) : this(fetcher, null, null)
+
+    /** The addresses [nameResolver] handles go to it; the rest go to their domain. */
+    constructor(fetcher: Nip05Fetcher, nameResolver: Nip05NameResolver) : this(fetcher, nameResolver, null)
+
+    @Deprecated(
+        "Pass a Nip05NameResolver: NamecoinNip05Resolver, in quartz-namecoin, takes the builder. Removed in 3.0.0.",
+        ReplaceWith(
+            "Nip05Client(fetcher, NamecoinNip05Resolver(namecoinResolverBuilder))",
+            "com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNip05Resolver",
+        ),
+    )
+    constructor(
+        fetcher: Nip05Fetcher,
+        namecoinResolverBuilder: (() -> NamecoinNameResolver)? = null,
+    ) : this(fetcher, namecoinResolverBuilder?.let(::BuiltNamecoinResolver), namecoinResolverBuilder)
+
+    @Deprecated("Nip05Client takes a Nip05NameResolver now: read nameResolver. Removed in 3.0.0.")
+    val namecoinResolverBuilder: (() -> NamecoinNameResolver)?
+        get() = legacyNamecoinBuilder
+
     val parser = Nip05Parser()
 
     override suspend fun verify(
         nip05: Nip05Id,
         hexKey: HexKey,
     ): Boolean {
-        // Namecoin: route .bit domains to blockchain verification
-        if (namecoinResolverBuilder != null && NamecoinNameResolver.isNamecoinIdentifier(nip05.toValue())) {
-            val result = namecoinResolverBuilder().resolve(nip05.toValue())
-            return result?.pubkey == hexKey
+        // Names off DNS (Namecoin's .bit) are the resolver's.
+        if (nameResolver != null && nameResolver.handles(nip05)) {
+            return nameResolver.resolve(nip05)?.pubkey == hexKey
         }
 
         val json = fetchNip05Data(nip05)
@@ -64,11 +92,7 @@ class Nip05Client(
     }
 
     override suspend fun get(nip05: Nip05Id): Nip05KeyInfo? {
-        // Namecoin: route .bit domains to blockchain resolution
-        if (namecoinResolverBuilder != null && NamecoinNameResolver.isNamecoinIdentifier(nip05.toValue())) {
-            val result = namecoinResolverBuilder().resolve(nip05.toValue()) ?: return null
-            return Nip05KeyInfo(result.pubkey, result.relays)
-        }
+        if (nameResolver != null && nameResolver.handles(nip05)) return nameResolver.resolve(nip05)
 
         return parser.parseHexKeyAndRelays(nip05, fetchNip05Data(nip05))
     }
@@ -88,10 +112,11 @@ class Nip05Client(
     /**
      * The NIP-46 signer [nip05]'s domain advertises. The legacy shape first, from the address's own
      * document: it names the user's key as the signer. Then the spec's, from the domain's `_`
-     * document. Null for a `.bit` name, an unknown address, or a domain that advertises no signer.
+     * document. Null for a name [nameResolver] handles (a `.bit` name), an unknown address, or a
+     * domain that advertises no signer.
      */
     override suspend fun loadRemoteSigner(nip05: Nip05Id): Nip05RemoteSigner? {
-        if (namecoinResolverBuilder != null && NamecoinNameResolver.isNamecoinIdentifier(nip05.toValue())) return null
+        if (nameResolver != null && nameResolver.handles(nip05)) return null
 
         val userJson = fetchNip05Data(nip05)
         val user = runCatching { parser.parseHexKey(nip05, userJson) }.getOrNull()?.lowercase() ?: return null
@@ -156,4 +181,16 @@ class Nip05Client(
         /** More relays than a signer needs; a longer list is cut rather than dialed in full. */
         const val MAX_SIGNER_RELAYS = 20
     }
+}
+
+/**
+ * The deprecated constructor's builder as a [Nip05NameResolver]. quartz-namecoin's
+ * `NamecoinNip05Resolver` is the public one; this goes with the constructor at 3.0.0.
+ */
+private class BuiltNamecoinResolver(
+    private val builder: () -> NamecoinNameResolver,
+) : Nip05NameResolver {
+    override fun handles(nip05: Nip05Id) = NamecoinNameResolver.isNamecoinIdentifier(nip05.toValue())
+
+    override suspend fun resolve(nip05: Nip05Id) = builder().resolve(nip05.toValue())?.let { Nip05KeyInfo(it.pubkey, it.relays) }
 }

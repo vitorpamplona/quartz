@@ -1,15 +1,195 @@
 // Klib ABI Dump
-// Targets: [iosArm64, iosSimulatorArm64]
+// Targets: [iosArm64, iosSimulatorArm64, js, linuxX64, macosArm64, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
 // - Show declarations: true
 
 // Library unique name: <quartz.quartz:namecoin>
+final enum class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend : kotlin/Enum<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend> { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend|null[0]
+    enum entry ELECTRUMX // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.ELECTRUMX|null[0]
+    enum entry NAMECOIN_CORE_RPC // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.NAMECOIN_CORE_RPC|null[0]
+
+    final val entries // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.values|values#static(){}[0]
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+abstract fun interface com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameBackend { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameBackend|null[0]
+    abstract suspend fun nameShow(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NameShowResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameBackend.nameShow|nameShow(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNostrResult?, kotlin/Long = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.<init>|<init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNostrResult?;kotlin.Long){}[0]
+
+    final val result // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.result|{}result[0]
+        final fun <get-result>(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNostrResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.result.<get-result>|<get-result>(){}[0]
+    final val timestamp // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.timestamp|{}timestamp[0]
+        final fun <get-timestamp>(): kotlin/Long // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.timestamp.<get-timestamp>|<get-timestamp>(){}[0]
+
+    final fun component1(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNostrResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.component2|component2(){}[0]
+    final fun copy(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNostrResult? = ..., kotlin/Long = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.copy|copy(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNostrResult?;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CompositeNamecoinBackend : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/IElectrumXClient { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CompositeNamecoinBackend|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameBackend, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameBackend? = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameBackend? = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy = ..., kotlin/Boolean = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CompositeNamecoinBackend.<init>|<init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNameBackend;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNameBackend?;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNameBackend?;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinFallbackPolicy;kotlin.Boolean){}[0]
+
+    final suspend fun nameShowWithFallback(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer>): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NameShowResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CompositeNamecoinBackend.nameShowWithFallback|nameShowWithFallback(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServer>){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxNameBackend : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameBackend { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxNameBackend|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/IElectrumXClient, kotlin/Function0<kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer>>) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxNameBackend.<init>|<init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.IElectrumXClient;kotlin.Function0<kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServer>>){}[0]
+
+    final suspend fun nameShow(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NameShowResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxNameBackend.nameShow|nameShow(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig|null[0]
+    constructor <init>(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Long = ..., kotlin/Boolean = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.Long;kotlin.Boolean){}[0]
+
+    final val isUsable // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.isUsable|{}isUsable[0]
+        final fun <get-isUsable>(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.isUsable.<get-isUsable>|<get-isUsable>(){}[0]
+    final val password // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.password|{}password[0]
+        final fun <get-password>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.password.<get-password>|<get-password>(){}[0]
+    final val timeoutMs // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.timeoutMs|{}timeoutMs[0]
+        final fun <get-timeoutMs>(): kotlin/Long // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.timeoutMs.<get-timeoutMs>|<get-timeoutMs>(){}[0]
+    final val url // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.url|{}url[0]
+        final fun <get-url>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.url.<get-url>|<get-url>(){}[0]
+    final val usePinnedTrustStore // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.usePinnedTrustStore|{}usePinnedTrustStore[0]
+        final fun <get-usePinnedTrustStore>(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.usePinnedTrustStore.<get-usePinnedTrustStore>|<get-usePinnedTrustStore>(){}[0]
+    final val username // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.username|{}username[0]
+        final fun <get-username>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.username.<get-username>|<get-username>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.component3|component3(){}[0]
+    final fun component4(): kotlin/Long // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.component5|component5(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Long = ..., kotlin/Boolean = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.Long;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig> { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinCoreRpcConfig){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinCoreRpcConfig.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy|null[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.<init>|<init>(kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val fallbackToCustomElectrumx // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.fallbackToCustomElectrumx|{}fallbackToCustomElectrumx[0]
+        final fun <get-fallbackToCustomElectrumx>(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.fallbackToCustomElectrumx.<get-fallbackToCustomElectrumx>|<get-fallbackToCustomElectrumx>(){}[0]
+    final val fallbackToDefaultElectrumx // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.fallbackToDefaultElectrumx|{}fallbackToDefaultElectrumx[0]
+        final fun <get-fallbackToDefaultElectrumx>(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.fallbackToDefaultElectrumx.<get-fallbackToDefaultElectrumx>|<get-fallbackToDefaultElectrumx>(){}[0]
+
+    final fun component1(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.component2|component2(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.copy|copy(kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy> { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.$serializer|null[0]
+        final val descriptor // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinFallbackPolicy){}[0]
+    }
+
+    final object Companion { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.Companion|null[0]
+        final val NONE // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.Companion.NONE|{}NONE[0]
+            final fun <get-NONE>(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.Companion.NONE.<get-NONE>|<get-NONE>(){}[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinFallbackPolicy.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupCache { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupCache|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupCache.<init>|<init>(kotlin.Int;kotlin.Long){}[0]
+
+    final suspend fun clear() // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupCache.clear|clear(){}[0]
+    final suspend fun get(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupCache.get|get(kotlin.String){}[0]
+    final suspend fun invalidate(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupCache.invalidate|invalidate(kotlin.String){}[0]
+    final suspend fun put(kotlin/String, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNostrResult?): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/CachedResult? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupCache.put|put(kotlin.String;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNostrResult?){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNip05Resolver : com.vitorpamplona.quartz.nip05DnsIdentifiers/Nip05NameResolver { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNip05Resolver|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameResolver) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNip05Resolver.<init>|<init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNameResolver){}[0]
+    constructor <init>(kotlin/Function0<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNameResolver>) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNip05Resolver.<init>|<init>(kotlin.Function0<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNameResolver>){}[0]
+
+    final fun handles(com.vitorpamplona.quartz.nip05DnsIdentifiers/Nip05Id): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNip05Resolver.handles|handles(com.vitorpamplona.quartz.nip05DnsIdentifiers.Nip05Id){}[0]
+    final suspend fun resolve(com.vitorpamplona.quartz.nip05DnsIdentifiers/Nip05Id): com.vitorpamplona.quartz.nip05DnsIdentifiers/Nip05KeyInfo? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinNip05Resolver.resolve|resolve(com.vitorpamplona.quartz.nip05DnsIdentifiers.Nip05Id){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult|null[0]
+    constructor <init>(kotlin/Boolean, kotlin/Long, kotlin/String? = ..., kotlin/Int? = ..., kotlin/Double? = ..., kotlin/Boolean? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.<init>|<init>(kotlin.Boolean;kotlin.Long;kotlin.String?;kotlin.Int?;kotlin.Double?;kotlin.Boolean?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Boolean){}[0]
+
+    final val blocks // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.blocks|{}blocks[0]
+        final fun <get-blocks>(): kotlin/Int? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.blocks.<get-blocks>|<get-blocks>(){}[0]
+    final val certFingerprint // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.certFingerprint|{}certFingerprint[0]
+        final fun <get-certFingerprint>(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.certFingerprint.<get-certFingerprint>|<get-certFingerprint>(){}[0]
+    final val chain // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.chain|{}chain[0]
+        final fun <get-chain>(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.chain.<get-chain>|<get-chain>(){}[0]
+    final val elapsedMs // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.elapsedMs|{}elapsedMs[0]
+        final fun <get-elapsedMs>(): kotlin/Long // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.elapsedMs.<get-elapsedMs>|<get-elapsedMs>(){}[0]
+    final val error // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.error|{}error[0]
+        final fun <get-error>(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.error.<get-error>|<get-error>(){}[0]
+    final val initialBlockDownload // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.initialBlockDownload|{}initialBlockDownload[0]
+        final fun <get-initialBlockDownload>(): kotlin/Boolean? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.initialBlockDownload.<get-initialBlockDownload>|<get-initialBlockDownload>(){}[0]
+    final val serverCertPem // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.serverCertPem|{}serverCertPem[0]
+        final fun <get-serverCertPem>(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.serverCertPem.<get-serverCertPem>|<get-serverCertPem>(){}[0]
+    final val success // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.success|{}success[0]
+        final fun <get-success>(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.success.<get-success>|<get-success>(){}[0]
+    final val tlsHandshakeFailed // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.tlsHandshakeFailed|{}tlsHandshakeFailed[0]
+        final fun <get-tlsHandshakeFailed>(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.tlsHandshakeFailed.<get-tlsHandshakeFailed>|<get-tlsHandshakeFailed>(){}[0]
+    final val verificationProgress // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.verificationProgress|{}verificationProgress[0]
+        final fun <get-verificationProgress>(): kotlin/Double? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.verificationProgress.<get-verificationProgress>|<get-verificationProgress>(){}[0]
+
+    final fun component1(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component1|component1(){}[0]
+    final fun component10(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component10|component10(){}[0]
+    final fun component2(): kotlin/Long // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component3|component3(){}[0]
+    final fun component4(): kotlin/Int? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component4|component4(){}[0]
+    final fun component5(): kotlin/Double? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component6|component6(){}[0]
+    final fun component7(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component7|component7(){}[0]
+    final fun component8(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component8|component8(){}[0]
+    final fun component9(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.component9|component9(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Long = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin/Double? = ..., kotlin/Boolean? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.copy|copy(kotlin.Boolean;kotlin.Long;kotlin.String?;kotlin.Int?;kotlin.Double?;kotlin.Boolean?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/RpcProbeResult.toString|toString(){}[0]
+}
+
+// Targets: [ios]
 abstract fun interface com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider|null[0]
     abstract fun routeFor(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider.routeFor|routeFor(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServer){}[0]
 }
 
+// Targets: [ios]
 sealed interface com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute|null[0]
     final class Socks5 : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5|null[0]
         constructor <init>(kotlin/String, kotlin/Int) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRoute.Socks5.<init>|<init>(kotlin.String;kotlin.Int){}[0]
@@ -40,6 +220,7 @@ sealed interface com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumX
     }
 }
 
+// Targets: [ios]
 final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/IElectrumXClient { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient|null[0]
     constructor <init>(kotlin/Long = ..., kotlin/Long = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXRouteProvider = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.<init>|<init>(kotlin.Long;kotlin.Long;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumXRouteProvider;kotlin.Long){}[0]
 
