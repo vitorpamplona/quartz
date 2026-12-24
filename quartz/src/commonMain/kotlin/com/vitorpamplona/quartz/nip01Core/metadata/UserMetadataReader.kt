@@ -443,29 +443,50 @@ internal class UserMetadataReader private constructor(
         return fields.toBirthday()
     }
 
-    private fun readField(
-        key: String,
-        m: UserMetadata,
-    ): Boolean {
-        when (key) {
-            "name" -> m.name = tolerantString()
-            "display_name" -> m.displayName = tolerantString()
-            "picture" -> m.picture = tolerantString()
-            "banner" -> m.banner = tolerantString()
-            "website" -> m.website = tolerantString()
-            "about" -> m.about = tolerantString()
-            "bot" -> m.bot = tolerantBoolean()
-            "pronouns" -> m.pronouns = tolerantString()
-            "birthday" -> m.birthday = birthday()
-            "nip05" -> m.nip05 = tolerantString()
-            "domain" -> m.domain = tolerantString()
-            "lud06" -> m.lud06 = tolerantString()
-            "lud16" -> m.lud16 = tolerantString()
-            "clink_offer" -> m.clinkOffer = tolerantString()
-            "twitter" -> m.twitter = tolerantString()
-            else -> return false
+    /**
+     * The next key as an index into [FIELDS], or -1 for any other key. A quoted key without
+     * escapes, which is nearly every key, is matched in place rather than built as a String.
+     */
+    private fun fieldKey(): Int {
+        skipWs()
+        if (i < n && s[i] == '"') {
+            val start = i + 1
+            val close = s.indexOf('"', start)
+            if (close >= 0) {
+                val bs = backslashFrom(start)
+                if (bs < 0 || bs > close) {
+                    i = close + 1
+                    return fieldIndex(s, start, close - start)
+                }
+            }
         }
-        return true
+        val key = lenientString()
+        if (!quoted && key == NULL) fail("unexpected null key")
+        return fieldIndex(key, 0, key.length)
+    }
+
+    private fun readField(
+        field: Int,
+        m: UserMetadata,
+    ) {
+        // By position in FIELDS: the parity tests read every field, so a crossed pair fails them.
+        when (field) {
+            0 -> m.name = tolerantString()
+            1 -> m.displayName = tolerantString()
+            2 -> m.picture = tolerantString()
+            3 -> m.banner = tolerantString()
+            4 -> m.website = tolerantString()
+            5 -> m.about = tolerantString()
+            6 -> m.bot = tolerantBoolean()
+            7 -> m.pronouns = tolerantString()
+            8 -> m.birthday = birthday()
+            9 -> m.nip05 = tolerantString()
+            10 -> m.domain = tolerantString()
+            11 -> m.lud06 = tolerantString()
+            12 -> m.lud16 = tolerantString()
+            13 -> m.clinkOffer = tolerantString()
+            14 -> m.twitter = tolerantString()
+        }
     }
 
     /** kotlinx's StreamingJsonDecoder over the [UserMetadata] object, then the end of input. */
@@ -478,10 +499,10 @@ internal class UserMetadataReader private constructor(
             var readOne = false
             while (canConsumeValue()) {
                 hasComma = false
-                val key = lenientString()
-                if (!quoted && key == NULL) fail("unexpected null key")
+                val field = fieldKey()
                 expect(':')
-                if (readField(key, m)) {
+                if (field >= 0) {
+                    readField(field, m)
                     readOne = true
                     break
                 }
@@ -589,6 +610,38 @@ internal class UserMetadataReader private constructor(
         }
 
         fun read(content: String): UserMetadata = UserMetadataReader(content).readProfile()
+
+        /** The keys [readField] reads, by index; [UserMetadata]'s serial names. */
+        internal val FIELDS =
+            arrayOf(
+                "name",
+                "display_name",
+                "picture",
+                "banner",
+                "website",
+                "about",
+                "bot",
+                "pronouns",
+                "birthday",
+                "nip05",
+                "domain",
+                "lud06",
+                "lud16",
+                "clink_offer",
+                "twitter",
+            )
+
+        private fun fieldIndex(
+            text: String,
+            start: Int,
+            length: Int,
+        ): Int {
+            for (f in FIELDS.indices) {
+                val name = FIELDS[f]
+                if (name.length == length && text.regionMatches(start, name, 0, length)) return f
+            }
+            return -1
+        }
 
         /**
          * [text] as an Int the way kotlinx's tree decoder reads one (`parseLongImpl`, its
