@@ -152,10 +152,7 @@ class ElectrumXClient(
         }
 
     @Suppress("DEPRECATION")
-    @Deprecated(
-        "Quartz no longer picks ElectrumX servers: pass one. Removed in 3.0.0.",
-        ReplaceWith("nameShow(identifier, server)"),
-    )
+    @Deprecated("Quartz no longer picks ElectrumX servers: pass one. Removed in 3.0.0.")
     suspend fun nameShow(identifier: String): NameShowResult? = nameShow(identifier, DEFAULT_ELECTRUMX_SERVERS.first())
 
     override suspend fun nameShowWithFallback(

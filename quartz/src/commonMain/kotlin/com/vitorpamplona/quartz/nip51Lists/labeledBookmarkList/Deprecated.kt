@@ -42,7 +42,7 @@ private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.bookmark
 )
 typealias LabeledBookmarkListEvent = BookmarkSetEvent
 
-@Deprecated(MOVED, ReplaceWith("name(name)", "com.vitorpamplona.quartz.nip51Lists.bookmarkSet.name"))
+@Deprecated(MOVED, ReplaceWith("title(name)", "com.vitorpamplona.quartz.nip51Lists.bookmarkSet.title"))
 fun TagArrayBuilder<BookmarkSetEvent>.name(name: String) = movedName(name)
 
 @Deprecated(MOVED, ReplaceWith("title(title)", "com.vitorpamplona.quartz.nip51Lists.bookmarkSet.title"))

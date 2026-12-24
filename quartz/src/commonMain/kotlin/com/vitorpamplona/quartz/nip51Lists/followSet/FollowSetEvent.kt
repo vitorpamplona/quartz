@@ -76,7 +76,7 @@ class FollowSetEvent(
 
     override fun linkedPubKeys() = tags.mapNotNull(UserTag::parseKey)
 
-    @Deprecated("NIP-51 has deprecated name. Use title instead", ReplaceWith("title()"))
+    @Deprecated("NIP-51 has deprecated name. Use title instead", ReplaceWith("titleOrName()"))
     fun name() = tags.firstNotNullOfOrNull(NameTag::parse)
 
     @Suppress("DEPRECATION")
