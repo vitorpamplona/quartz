@@ -277,13 +277,23 @@ open class BasicRelayClient(
             }
         }
 
+        /** The app's own code: if it throws, the relay opens without the wait instead of never being ready. */
+        private fun expectsChallenge(wait: AuthChallengeWait): Boolean =
+            try {
+                wait.expects(url)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.w("BasicRelayClient", "Can't tell whether ${url.url} sends an AUTH challenge", e)
+                false
+            }
+
         override fun onOpen(
             pingMillis: Int,
             compression: Boolean,
         ) {
             if (!isCurrent()) return
             sessionOpenedAtMillis = TimeUtils.nowMillis()
-            val wait = challengeWait?.takeIf { it.expects(url) }
+            val wait = challengeWait?.takeIf { expectsChallenge(it) }
             replayGate.withLock {
                 replaying = true
                 awaitingChallenge = wait != null

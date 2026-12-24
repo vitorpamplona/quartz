@@ -22,11 +22,17 @@ package com.vitorpamplona.quartz.nip01Core.relay.client
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.negentropySync
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -94,6 +100,33 @@ class NostrClientAuthChallengeWaitTest {
             sockets.listener.onMessage("""["AUTH","challenge"]""")
             assertEquals(listOf("REQ:sub"), sockets.kinds())
             client.close()
+        }
+
+    @Test
+    fun aPredicateThatThrowsDoesNotKeepTheRelayFromOpening() =
+        runBlocking {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val sockets = RecordingSockets(openOnConnect = true)
+            val client = NostrClient(sockets, scope)
+            client.expectsAuthChallenge = { error("broken cache") }
+
+            client.subscribe("sub", notes, null)
+            assertEquals(listOf("REQ:sub"), sockets.kinds())
+            client.close()
+            scope.cancel()
+        }
+
+    @Test
+    fun aFilterThatMatchesNothingIsNotReconciled() =
+        runBlocking {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val sockets = RecordingSockets(openOnConnect = true)
+            val client = NostrClient(sockets, scope)
+            val result = client.negentropySync(url, Filter(authors = emptyList()), idleTimeoutMs = 1_000) {}
+            assertEquals(0, result.needCount)
+            assertEquals(emptyList(), sockets.kinds())
+            client.close()
+            scope.cancel()
         }
 
     @Test

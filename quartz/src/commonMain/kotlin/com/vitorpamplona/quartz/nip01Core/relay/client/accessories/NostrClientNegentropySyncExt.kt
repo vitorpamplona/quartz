@@ -222,6 +222,9 @@ suspend fun INostrClient.negentropySync(
     onProgress: ((needSoFar: Int, downloaded: Int) -> Unit)? = null,
     onEvent: suspend (Event) -> Unit,
 ): NegentropySyncResult {
+    // NIP-01: an empty list matches nothing. Not asked, since a relay may read it as "no condition".
+    if (filter.matchesNothing()) return NegentropySyncResult(needCount = 0, haveCount = 0, downloaded = 0, windows = 0)
+
     val need = AtomicInt(0)
     val skipped = AtomicInt(0)
     val windows = AtomicInt(0)
@@ -863,6 +866,9 @@ internal suspend fun reconcileWindows(
     sendNeedBatch: suspend (List<HexKey>) -> Unit,
     sendHaveBatch: (suspend (List<HexKey>) -> Unit)?,
 ) = coroutineScope {
+    // NIP-01: an empty list matches nothing. Not asked, since a relay may read it as "no condition".
+    if (filter.matchesNothing()) return@coroutineScope
+
     // Windows waiting for (or under) reconciliation. UNLIMITED so a reconciler
     // re-queueing an overflow split never suspends while holding queue capacity
     // (the split fan-out is tiny: two Filters per overflow).
