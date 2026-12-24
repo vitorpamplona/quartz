@@ -37,6 +37,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.events.ETag
 import com.vitorpamplona.quartz.nip01Core.tags.events.taggedEventIds
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.GroupIdTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * A Buzz NIP-CW thread-summary overlay (`kind:39005`), **signed by the relay** and
@@ -87,6 +88,7 @@ class ThreadSummaryEvent(
     // per instance — a failure included. Events are immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var summaryCache: Any? = null // ThreadSummaryContent, or ParseFailed
 
     /** Parses the JSON summary [content] (once). Throws on malformed content; use [summaryOrNull]. */

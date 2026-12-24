@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * A relay-authored system message for a channel state change, `kind:40099`.
@@ -97,6 +98,7 @@ class SystemMessageEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var payloadCache: Any? = null // SystemMessagePayload, or ParseFailed
 
     fun payload(): SystemMessagePayload? {

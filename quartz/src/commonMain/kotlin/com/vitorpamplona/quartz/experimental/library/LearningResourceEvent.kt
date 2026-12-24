@@ -41,6 +41,7 @@ import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip51Lists.tags.DescriptionTag
 import com.vitorpamplona.quartz.nip51Lists.tags.NameTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * A learning resource (kind 30142) — a course, tutorial or lesson.
@@ -163,6 +164,7 @@ class LearningResourceEvent(
     // forEachIndexableField) read: built once per instance, as the event is immutable.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var defaultFacetLabelsCache: List<String>? = null
 
     private fun buildFacetLabels(preferredLanguage: String?): List<String> =

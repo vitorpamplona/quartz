@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip15Marketplace.stall.StallEvent
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class AuctionEvent(
@@ -52,6 +53,7 @@ class AuctionEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var auctionDataCache: Any? = null // AuctionData, or Nip15ParseFailed
 
     /**

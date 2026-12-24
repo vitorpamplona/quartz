@@ -53,6 +53,7 @@ import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip88Polls.poll.tags.OptionTag
 import com.vitorpamplona.quartz.nip88Polls.poll.tags.PollType
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class PollEvent(
@@ -83,6 +84,7 @@ class PollEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedNIP19Cache: List<Entity>? = null
 
     /** NIP-19 entities cited as `nostr:` URIs in the poll question, parsed once. */

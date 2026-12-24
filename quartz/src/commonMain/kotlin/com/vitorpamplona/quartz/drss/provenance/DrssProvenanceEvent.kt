@@ -49,6 +49,7 @@ import com.vitorpamplona.quartz.nip32Labeling.tags.LabelNamespaceTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * A drss.io provenance record (kind 31985): where the reader found a feed, and why they kept it.
@@ -101,6 +102,7 @@ class DrssProvenanceEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedNIP19Cache: List<Entity>? = null
 
     /** NIP-19 entities cited as `nostr:` URIs in the note, parsed once. */

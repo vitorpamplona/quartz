@@ -35,6 +35,7 @@ import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.CancellationException
+import kotlin.concurrent.Volatile
 
 /**
  * A Buzz Agent Persona (NIP-AP, `kind:30175`): an addressable, world-readable persona
@@ -88,6 +89,7 @@ class PersonaEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var personaCache: Any? = null // PersonaContent, or ParseFailed
 
     /** Parses the persona configuration (once), or throws if the JSON is malformed. */

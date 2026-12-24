@@ -49,6 +49,7 @@ import com.vitorpamplona.quartz.openfumes.tags.fuelGrade
 import com.vitorpamplona.quartz.openfumes.tags.satsAmount
 import com.vitorpamplona.quartz.openfumes.tags.station
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * OpenFumes pledge (kind 1575): a promise to pay sats to whoever first reports a price at a
@@ -100,6 +101,7 @@ class FuelPledgeEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedNIP19Cache: List<Entity>? = null
 
     /** NIP-19 entities cited as `nostr:` URIs in the note, parsed once. */

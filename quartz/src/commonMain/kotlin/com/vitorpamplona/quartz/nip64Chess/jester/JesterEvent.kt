@@ -39,6 +39,8 @@ import com.vitorpamplona.quartz.nip64Chess.Color
 import com.vitorpamplona.quartz.nip64Chess.GameResult
 import com.vitorpamplona.quartz.nip64Chess.GameTermination
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 /**
  * Jester Chess Event (Kind 30)
@@ -94,13 +96,24 @@ class JesterEvent(
     /** Every 64-char `p` key, in tag order. Jester writes one; [opponentPubkey] reads the first `p` unvalidated. */
     fun opponentKeys(): List<HexKey> = tags.taggedUserIds()
 
-    private val parsedContent: JesterContent? by lazy {
-        try {
-            JsonMapper.fromJson<JesterContent>(content)
-        } catch (e: Exception) {
-            null
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    @Volatile
+    private var parsedContentCache: Any? = null // JesterContent, or CachedNull
+
+    private val parsedContent: JesterContent?
+        get() {
+            val cached = parsedContentCache
+            if (cached != null) return cached as? JesterContent
+            val parsed =
+                try {
+                    JsonMapper.fromJson<JesterContent>(content)
+                } catch (e: Exception) {
+                    null
+                }
+            parsedContentCache = parsed ?: CachedNull
+            return parsed
         }
-    }
 
     /** Get the content kind (0=start, 1=move, 2=chat) */
     fun contentKind(): Int? = parsedContent?.kind

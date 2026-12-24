@@ -35,6 +35,7 @@ import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.CancellationException
+import kotlin.concurrent.Volatile
 
 /**
  * A Buzz Agent Team (NIP-AP, `kind:30176`): an addressable, world-readable team definition
@@ -79,6 +80,7 @@ class TeamEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var teamCache: Any? = null // TeamContent, or ParseFailed
 
     /** Parses the team configuration (once), or throws if the JSON is malformed. */
