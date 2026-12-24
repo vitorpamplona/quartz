@@ -65,8 +65,8 @@ class KeyPackageRelayListEvent(
      * Relays from this list, with local-network entries dropped.
      *
      * Deprecated: whether a local relay may be dialed depends on whose list this is, which
-     * only the app knows. Kept filtering until 3.0.0 so apps notice before they start
-     * reading local entries; it returns every relay from 3.0.0.
+     * only the app knows. It keeps filtering until 3.0.0 removes it, so apps
+     * switch to the unfiltered reader before they see local entries.
      */
     @Deprecated(
         "Drops local relays, which is the app's call: it depends on whose list this is. Use allRelays() for your own " +

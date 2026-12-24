@@ -36,7 +36,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.SilentPaymentSigner
  */
 fun NostrSigner.supportsSilentPaymentShare(): Boolean {
     supportsSilentPaymentShareOrNull()?.let { return it }
-    // A signer compiled against an older 2.x overrides the member; in 3.0.0 this throws instead.
+    // A signer compiled against an older 2.x overrides the member; in 3.0.0 this returns false instead.
     @Suppress("DEPRECATION")
     return supportsSilentPayments()
 }

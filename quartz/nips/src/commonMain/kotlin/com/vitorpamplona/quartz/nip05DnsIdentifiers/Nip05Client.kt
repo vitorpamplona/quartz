@@ -48,11 +48,8 @@ class Nip05Client private constructor(
     constructor(fetcher: Nip05Fetcher, nameResolver: Nip05NameResolver) : this(fetcher, nameResolver, null)
 
     @Deprecated(
-        "Pass a Nip05NameResolver: NamecoinNip05Resolver, in quartz-namecoin, takes the builder. Removed in 3.0.0.",
-        ReplaceWith(
-            "Nip05Client(fetcher, NamecoinNip05Resolver(namecoinResolverBuilder))",
-            "com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinNip05Resolver",
-        ),
+        "Pass a Nip05NameResolver: Nip05Client(fetcher, NamecoinNip05Resolver(builder)) with a builder, " +
+            "NamecoinNip05Resolver being in quartz-namecoin, or Nip05Client(fetcher) without one. Removed in 3.0.0.",
     )
     constructor(
         fetcher: Nip05Fetcher,

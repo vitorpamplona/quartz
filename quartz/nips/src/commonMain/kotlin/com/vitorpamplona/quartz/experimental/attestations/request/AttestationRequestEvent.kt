@@ -94,7 +94,10 @@ class AttestationRequestEvent(
     @Deprecated("Returns the first ATTESTOR, not the assertion's author. Removed in 3.0.0.", ReplaceWith("attestorPubKeys().firstOrNull()"))
     fun assertionPubkey() = tags.firstNotNullOfOrNull(PTag::parseKey)
 
-    @Deprecated("Returns the first ATTESTOR's tag, not the assertion's author. Removed in 3.0.0.")
+    @Deprecated(
+        "Returns the first ATTESTOR's tag, not the assertion's author. Read the attestors with attestorPubKeys(), " +
+            "and the assertion's author from the event it is about. Removed in 3.0.0.",
+    )
     fun assertionPTag() = tags.firstNotNullOfOrNull(PTag::parse)
 
     companion object {

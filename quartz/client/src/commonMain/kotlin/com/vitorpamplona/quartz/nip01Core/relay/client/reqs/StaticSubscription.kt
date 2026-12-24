@@ -27,7 +27,9 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 
 @Deprecated(
-    "Use DynamicSubscription, which subscribe(relay, filters) { } returns and which also resumes after a reconnect. Removed in 3.0.0.",
+    "Use DynamicSubscription, which subscribe(relay, filters) { } returns and which also resumes after a reconnect. " +
+        "The lambda reads filter on every refresh: if you pass an expression (one with TimeUtils.now(), say), " +
+        "hoist it into a val first. Removed in 3.0.0.",
     ReplaceWith("DynamicSubscription(client, { filter }, onEvent = onEvent)"),
 )
 class StaticSubscription(

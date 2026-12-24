@@ -27,7 +27,10 @@ import com.vitorpamplona.quartz.utils.arrayOfNotNull
 import com.vitorpamplona.quartz.utils.ensure
 
 @Immutable
-@Deprecated("Old version had [`report`, `<reason>`] tags, which ReportEvent still reads. Removed in 3.0.0.")
+@Deprecated(
+    "Old version had [`report`, `<reason>`] tags. ReportEvent reads them for you: use ReportEvent.reportedPost() and " +
+        "reportedAuthor(). Removed in 3.0.0, when it becomes internal to ReportEvent.",
+)
 class DefaultReportTag {
     companion object {
         const val TAG_NAME = "report"
