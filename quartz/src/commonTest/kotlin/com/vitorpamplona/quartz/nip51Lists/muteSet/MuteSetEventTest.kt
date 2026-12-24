@@ -324,4 +324,13 @@ class MuteSetEventTest {
         assertEquals(mixed.remove { it[0] == "t" }.asLists(), MuteSetEvent.remove(set(mixed), HashtagTag("airdrop")).tags.asLists())
         assertEquals(mixed.asLists(), MuteSetEvent.add(set(mixed), HashtagTag("")).tags.asLists())
     }
+
+    @Test
+    fun aPersonWhoseKeyIsNotHexIsNotAnEntry() {
+        val event = set(arrayOf(pTag, arrayOf("p", "z".repeat(64)), arrayOf("p", "\u4E2D".repeat(64), "wss://relay.example.com")))
+
+        assertEquals(listOf(pTag[1]), event.mutedUserIds())
+        assertEquals(listOf(pTag[1]), event.mutedUsers().map { it.pubKey })
+        assertEquals(listOf(pTag[1]), event.pubKeyHints().map { it.pubkey })
+    }
 }
