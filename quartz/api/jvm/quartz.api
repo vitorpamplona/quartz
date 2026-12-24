@@ -2165,9 +2165,12 @@ public final class com/vitorpamplona/quartz/buzz/links/BuzzOpenLink {
 	public fun hashCode ()I
 	public final fun relayUrl ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
+	public final fun toUrl ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/buzz/links/BuzzOpenLink$Companion {
+	public final fun of (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;
+	public static synthetic fun of$default (Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;
 	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/buzz/links/BuzzOpenLink;
 }
 
@@ -4994,22 +4997,28 @@ public final class com/vitorpamplona/quartz/concord/cord02Community/ConcordChann
 	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;)V
 	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;)V
-	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;)V
 	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/Long;
 	public final fun component5 ()Ljava/util/List;
 	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
 	public final synthetic fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
 	public final synthetic fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
 	public final synthetic fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
-	public final fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
+	public final synthetic fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
+	public final fun copy (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
 	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
 	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
 	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
 	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/concord/cord02Community/ConcordChannel;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getArmadaOrder ()Ljava/lang/Long;
 	public final fun getCategory ()Ljava/lang/String;
@@ -5017,6 +5026,8 @@ public final class com/vitorpamplona/quartz/concord/cord02Community/ConcordChann
 	public final fun getDefinition ()Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;
 	public final fun getHistory ()Ljava/util/List;
 	public final fun getPosition ()Ljava/lang/String;
+	public final fun getTopic ()Ljava/lang/String;
+	public final fun getView ()Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -5689,6 +5700,18 @@ public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordChanne
 	public static fun values ()[Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelAccess$AccessVerdict;
 }
 
+public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelFields {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelFields;
+	public static final field TOPIC_MAX_BYTES I
+	public final fun isValidTopic (Ljava/lang/String;)Z
+	public final fun topicOf (Ljava/lang/String;)Ljava/lang/String;
+	public final fun topicOf (Lkotlinx/serialization/json/JsonObject;)Ljava/lang/String;
+	public final fun viewOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
+	public final fun viewOf (Lkotlinx/serialization/json/JsonObject;)Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
+	public final fun withTopic (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public final fun withView (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;)Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelGroup {
 	public fun <init> (Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordCategory;Ljava/util/List;)V
 	public final fun component1 ()Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordCategory;
@@ -5775,6 +5798,21 @@ public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordChanne
 	public static synthetic fun seal$default (Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelSeal;Lkotlinx/serialization/json/JsonObject;[BJLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView : java/lang/Enum {
+	public static final field CHAT Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
+	public static final field Companion Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView$Companion;
+	public static final field FORUM Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
+	public static final field VOICE Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
+	public static fun values ()[Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChannelView;
+}
+
 public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordChatEditEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordChatEditEvent$Companion;
 	public static final field KIND I
@@ -5852,6 +5890,17 @@ public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordFolded
 	public final fun getEdited ()Z
 	public final fun getReactions ()Ljava/util/List;
 	public final fun getRumor ()Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordForum {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordForum;
+	public static final field SUBJECT_MAX_BYTES I
+	public final fun cut (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isTitledPost (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Z
+	public final fun isValidTitle (Ljava/lang/String;)Z
+	public final fun post (Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;I)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public static synthetic fun post$default (Lcom/vitorpamplona/quartz/concord/cord03Channels/ConcordForum;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;IILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/core/Event;
+	public final fun titleOf (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/concord/cord03Channels/ConcordHeldDelete {
@@ -7075,6 +7124,67 @@ public final class com/vitorpamplona/quartz/concord/cord04Roles/control/tags/Vsk
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord04Roles/ControlEntityKind;
 }
 
+public final class com/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNickname {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNickname;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNickname;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNickname;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthor ()Ljava/lang/String;
+	public final fun getMs ()J
+	public final fun getNickname ()Ljava/lang/String;
+	public final fun getRumorId ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNicknameEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNicknameEvent$Companion;
+	public static final field KIND I
+	public static final field MAX_LENGTH I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun citation ()Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;
+	public final fun isOwnNickname ()Z
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun nickname ()Ljava/lang/String;
+	public final fun orderingMs ()Ljava/lang/Long;
+	public fun pubKeyHints ()Ljava/util/List;
+	public final fun target ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNicknameEvent$Companion {
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;JILkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNicknameEvent$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;JILkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNicknames {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNicknames;
+	public final fun cleanNickname (Ljava/lang/String;)Ljava/lang/String;
+	public final fun displayNames (Ljava/util/Map;)Ljava/util/Map;
+	public final fun displayNickname (Ljava/lang/String;)Ljava/lang/String;
+	public final fun fold (Ljava/util/Collection;JLcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityResolver;Ljava/util/Map;)Ljava/util/Map;
+	public static synthetic fun fold$default (Lcom/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNicknames;Ljava/util/Collection;JLcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityResolver;Ljava/util/Map;ILjava/lang/Object;)Ljava/util/Map;
+	public final fun mayName (Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityResolver;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNicknameEvent;)Z
+	public final fun readNickname (Ljava/lang/String;)Ljava/lang/String;
+	public final fun winners (Ljava/util/Collection;JLjava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;)Ljava/util/Map;
+	public static synthetic fun winners$default (Lcom/vitorpamplona/quartz/concord/cord04Roles/nicknames/ConcordNicknames;Ljava/util/Collection;JLjava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)Ljava/util/Map;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/nicknames/TagArrayBuilderExtKt {
+	public static final fun nicknameCitation (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun nicknameTarget (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/nicknames/TagArrayExtKt {
+	public static final fun nicknameCitation ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;
+	public static final fun nicknameTarget ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/concord/cord04Roles/pins/ConcordPinLists {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord04Roles/pins/ConcordPinLists;
 	public final fun coordinate (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -7143,6 +7253,84 @@ public final class com/vitorpamplona/quartz/concord/cord04Roles/pins/PinKeyDiscl
 	public final fun decryptWith (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip44Encryption/crypto/MessageKey;)Ljava/lang/String;
 	public final fun discloseFor (Ljava/lang/String;[B)Lcom/vitorpamplona/quartz/nip44Encryption/crypto/MessageKey;
 	public final fun encode (Lcom/vitorpamplona/quartz/nip44Encryption/crypto/MessageKey;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeout {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JJJLjava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JJJLjava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeout;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeout;Ljava/lang/String;Ljava/lang/String;JJJLjava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeout;
+	public final fun covers (JJ)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthor ()Ljava/lang/String;
+	public final fun getFromSecs ()J
+	public final fun getMs ()J
+	public final fun getRumorId ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public final fun getUntilSecs ()J
+	public fun hashCode ()I
+	public final fun isRunning (J)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeoutEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeoutEvent$Companion;
+	public static final field KIND I
+	public static final field MAX_DURATION_SECS J
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun citation ()Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;
+	public final fun effectiveUntil ()Ljava/lang/Long;
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun orderingMs ()Ljava/lang/Long;
+	public fun pubKeyHints ()Ljava/util/List;
+	public final fun target ()Ljava/lang/String;
+	public final fun until ()Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeoutEvent$Companion {
+	public final fun build (Ljava/lang/String;JLcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;JILkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeoutEvent$Companion;Ljava/lang/String;JLcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;JILkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun lift (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;JI)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun lift$default (Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeoutEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;JIILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeouts {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeouts;
+	public final fun fold (Ljava/util/Collection;JLcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityResolver;)Ljava/util/Map;
+	public final fun fold (Ljava/util/Collection;JLjava/util/Set;Lkotlin/jvm/functions/Function3;)Ljava/util/Map;
+	public static synthetic fun fold$default (Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeouts;Ljava/util/Collection;JLjava/util/Set;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)Ljava/util/Map;
+	public final fun mayTimeout (Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityResolver;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/ConcordTimeoutEvent;)Z
+	public final fun nextMs (Ljava/lang/Long;J)J
+	public final fun running (Ljava/util/Map;J)Ljava/util/Map;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/timeouts/TagArrayBuilderExtKt {
+	public static final fun timeoutCitation (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun timeoutTarget (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun until (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/timeouts/TagArrayExtKt {
+	public static final fun timeoutCitation ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/concord/cord04Roles/AuthorityCitation;
+	public static final fun timeoutTarget ([[Ljava/lang/String;)Ljava/lang/String;
+	public static final fun timeoutUntil ([[Ljava/lang/String;)Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/timeouts/tags/UntilTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/concord/cord04Roles/timeouts/tags/UntilTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/concord/cord04Roles/timeouts/tags/UntilTag$Companion {
+	public final fun assemble (J)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/Long;
 }
 
 public final class com/vitorpamplona/quartz/concord/cord05Invites/CommunityInvite {
@@ -30407,6 +30595,7 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetad
 	public final fun buzzCommunity ()Ljava/lang/String;
 	public final fun buzzGroupHandle ()Ljava/lang/String;
 	public final fun buzzJoinRole ()Ljava/lang/String;
+	public final fun buzzTopic ()Ljava/lang/String;
 	public final fun buzzUnlisted ()Z
 	public final fun children ()Ljava/util/List;
 	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
@@ -30514,6 +30703,7 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/metadata/TagArrayEx
 	public static final fun buzzJoinRole ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun buzzMembersWithRole ([[Ljava/lang/String;Ljava/lang/String;)Ljava/util/Set;
 	public static final fun buzzMentionableFlag ([[Ljava/lang/String;)Z
+	public static final fun buzzTopic ([[Ljava/lang/String;)Ljava/lang/String;
 	public static final fun buzzUnlisted ([[Ljava/lang/String;)Z
 	public static final fun buzzWriters ([[Ljava/lang/String;)Ljava/util/Set;
 	public static final fun supportedKinds ([[Ljava/lang/String;)Ljava/util/List;
@@ -30594,13 +30784,20 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/moderation/GroupEdi
 	public final fun parent ()Ljava/lang/String;
 	public final fun picture ()Ljava/lang/String;
 	public final fun previousEvents ()Ljava/util/List;
+	public final fun topic ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/moderation/GroupEditMetadataEvent$Companion {
-	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/util/List;JLjava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final synthetic fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip29RelayGroups/moderation/GroupEditMetadataEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/util/List;JLjava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip29RelayGroups/moderation/GroupEditMetadataEvent$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
-	public final fun buildEdit (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetadataEvent;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final synthetic fun buildEdit (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetadataEvent;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildEdit (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetadataEvent;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;JLjava/lang/String;Ljava/lang/Boolean;Z)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun buildEdit$default (Lcom/vitorpamplona/quartz/nip29RelayGroups/moderation/GroupEditMetadataEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetadataEvent;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildEdit$default (Lcom/vitorpamplona/quartz/nip29RelayGroups/moderation/GroupEditMetadataEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetadataEvent;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/util/List;JLjava/lang/String;Ljava/lang/Boolean;ZILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun changesNothingOnBuzz (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;)Z
+	public final fun withoutUnchanged (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;Lcom/vitorpamplona/quartz/nip29RelayGroups/metadata/GroupMetadataEvent;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/moderation/GroupPutUserEvent : com/vitorpamplona/quartz/nip01Core/core/Event, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
@@ -30660,6 +30857,7 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/moderation/TagArray
 	public static final fun buzzAdminAdds (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Z)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun buzzGroupHandle (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun buzzMentionable (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Z)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun buzzTopic (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun buzzUnlisted (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Z)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun childGroups (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun groupId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -30804,6 +31002,19 @@ public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzMentionabl
 	public final fun assemble (Z)[Ljava/lang/String;
 	public final fun isFlag ([Ljava/lang/String;)Z
 	public final fun parseValue ([Ljava/lang/String;)Ljava/lang/Boolean;
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzTopicTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzTopicTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzTopicTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+	public final fun parseValue ([Ljava/lang/String;)Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip29RelayGroups/tags/BuzzUnlistedTag {
