@@ -115,7 +115,7 @@ class GrapeRankUpdater(
         val acceptOthersRelay: (NormalizedRelayUrl) -> Boolean = { it.isDialableFromOthers() },
     ) {
         /** The constructor before [acceptOthersRelay], kept so code compiled against it still links. */
-        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
         constructor(
             kinds: List<Int> = DEFAULT_KINDS,
             down: Boolean = true,

@@ -49,7 +49,7 @@ class DvmTextGenerationResponseEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmTextGenerationResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmTextGenerationResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmTextGenerationResponseEvent", "com.vitorpamplona.quartz.nip90Dvms.textGeneration.DvmTextGenerationResponseEvent"),
 )
 typealias NIP90TextGenerationResponseEvent = DvmTextGenerationResponseEvent

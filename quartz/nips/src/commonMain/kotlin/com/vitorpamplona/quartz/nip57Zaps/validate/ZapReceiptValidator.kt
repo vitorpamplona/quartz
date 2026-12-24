@@ -155,7 +155,7 @@ object ZapReceiptValidator {
 }
 
 @Deprecated(
-    "Renamed to ZapReceiptValidator. Validates NIP-57 zap receipts (ZapReceiptEvent).",
+    "Renamed to ZapReceiptValidator. Validates NIP-57 zap receipts (ZapReceiptEvent). Removed in 3.0.0.",
     ReplaceWith("ZapReceiptValidator", "com.vitorpamplona.quartz.nip57Zaps.validate.ZapReceiptValidator"),
 )
 typealias LnZapReceiptValidator = ZapReceiptValidator

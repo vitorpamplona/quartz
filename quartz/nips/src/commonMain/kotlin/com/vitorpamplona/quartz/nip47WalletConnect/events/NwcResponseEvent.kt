@@ -123,7 +123,7 @@ class NwcResponseEvent(
 }
 
 @Deprecated(
-    "Renamed to NwcResponseEvent. Kind 23195 is the generic NIP-47 wallet response, not only a zap payment.",
+    "Renamed to NwcResponseEvent. Kind 23195 is the generic NIP-47 wallet response, not only a zap payment. Removed in 3.0.0.",
     ReplaceWith("NwcResponseEvent", "com.vitorpamplona.quartz.nip47WalletConnect.events.NwcResponseEvent"),
 )
 typealias LnZapPaymentResponseEvent = NwcResponseEvent

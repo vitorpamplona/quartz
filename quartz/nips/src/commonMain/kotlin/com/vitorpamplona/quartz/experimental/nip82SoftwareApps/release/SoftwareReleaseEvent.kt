@@ -32,14 +32,14 @@ import com.vitorpamplona.quartz.utils.TimeUtils
  * kind that `EventFactory` never built.
  */
 @Deprecated(
-    "Kind 30063 is parsed by ReleaseArtifactSetEvent, which also exposes the NIP-82 fields. Use ReleaseArtifactSetEvent.buildSoftwareRelease to build one.",
+    "Kind 30063 is parsed by ReleaseArtifactSetEvent, which also exposes the NIP-82 fields. Use ReleaseArtifactSetEvent.buildSoftwareRelease to build one. Removed in 3.0.0.",
     ReplaceWith("ReleaseArtifactSetEvent", "com.vitorpamplona.quartz.nip51Lists.releaseArtifactSet.ReleaseArtifactSetEvent"),
 )
 typealias SoftwareReleaseEvent = ReleaseArtifactSetEvent
 
 /** The old `SoftwareReleaseEvent.buildDTag`. */
 @Deprecated(
-    "Use ReleaseArtifactSetEvent.buildSoftwareReleaseDTag.",
+    "Use ReleaseArtifactSetEvent.buildSoftwareReleaseDTag. Removed in 3.0.0.",
     ReplaceWith("ReleaseArtifactSetEvent.buildSoftwareReleaseDTag(appId, version)", "com.vitorpamplona.quartz.nip51Lists.releaseArtifactSet.ReleaseArtifactSetEvent"),
 )
 fun ReleaseArtifactSetEvent.Companion.buildDTag(
@@ -49,7 +49,7 @@ fun ReleaseArtifactSetEvent.Companion.buildDTag(
 
 /** The old `SoftwareReleaseEvent.build`: a NIP-82 release, not the NIP-51 set builder. */
 @Deprecated(
-    "Use ReleaseArtifactSetEvent.buildSoftwareRelease with the app's ATag or event: NIP-82 requires the `a` pointer to the application, which an app id alone cannot build.",
+    "Use ReleaseArtifactSetEvent.buildSoftwareRelease with the app's ATag or event: NIP-82 requires the `a` pointer to the application, which an app id alone cannot build. Removed in 3.0.0.",
 )
 fun ReleaseArtifactSetEvent.Companion.build(
     appId: String,

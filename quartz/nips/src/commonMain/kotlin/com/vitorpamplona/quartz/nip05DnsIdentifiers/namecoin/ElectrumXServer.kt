@@ -67,7 +67,7 @@ data class ElectrumxServer(
      */
     val pinnedCertsPem: List<String> = emptyList(),
 ) {
-    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         host: String,
         port: Int,
@@ -76,7 +76,7 @@ data class ElectrumxServer(
     ) : this(host, port, useSsl, usePinnedTrustStore, emptyList())
 
     @Suppress("DEPRECATION")
-    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     fun copy(
         host: String = this.host,
         port: Int = this.port,

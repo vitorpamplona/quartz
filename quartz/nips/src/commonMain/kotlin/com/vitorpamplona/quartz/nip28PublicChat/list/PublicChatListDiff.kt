@@ -36,7 +36,7 @@ class PublicChatListDiff(
 }
 
 @Deprecated(
-    "Renamed to PublicChatListDiff. Follows the ChannelListEvent to PublicChatListEvent rename (NIP-51 public chats list).",
+    "Renamed to PublicChatListDiff. Follows the ChannelListEvent to PublicChatListEvent rename (NIP-51 public chats list). Removed in 3.0.0.",
     ReplaceWith("PublicChatListDiff", "com.vitorpamplona.quartz.nip28PublicChat.list.PublicChatListDiff"),
 )
 typealias ChannelListDiff = PublicChatListDiff

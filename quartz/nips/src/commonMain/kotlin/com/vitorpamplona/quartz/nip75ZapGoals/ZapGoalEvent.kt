@@ -163,7 +163,7 @@ class ZapGoalEvent(
 }
 
 @Deprecated(
-    "Renamed to ZapGoalEvent. NIP-75 names kind 9041 the zap goal.",
+    "Renamed to ZapGoalEvent. NIP-75 names kind 9041 the zap goal. Removed in 3.0.0.",
     ReplaceWith("ZapGoalEvent", "com.vitorpamplona.quartz.nip75ZapGoals.ZapGoalEvent"),
 )
 typealias GoalEvent = ZapGoalEvent

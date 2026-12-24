@@ -77,7 +77,7 @@ class GroupRolesEvent(
 }
 
 @Deprecated(
-    "Renamed to GroupRolesEvent. NIP-29 names kind 39003 the group roles. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events.",
+    "Renamed to GroupRolesEvent. NIP-29 names kind 39003 the group roles. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events. Removed in 3.0.0.",
     ReplaceWith("GroupRolesEvent", "com.vitorpamplona.quartz.nip29RelayGroups.metadata.GroupRolesEvent"),
 )
 typealias SupportedRolesEvent = GroupRolesEvent

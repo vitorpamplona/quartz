@@ -101,7 +101,7 @@ class ElectrumXClient(
      */
     private val hedgeDelayMs: Long = DEFAULT_HEDGE_DELAY_MS,
 ) : IElectrumXClient {
-    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         connectTimeoutMs: Long = 10_000L,
         readTimeoutMs: Long = 15_000L,

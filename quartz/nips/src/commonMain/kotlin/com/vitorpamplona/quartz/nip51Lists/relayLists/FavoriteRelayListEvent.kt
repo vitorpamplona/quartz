@@ -147,7 +147,7 @@ class FavoriteRelayListEvent(
 }
 
 @Deprecated(
-    "Renamed to FavoriteRelayListEvent. NIP-51 names kind 10012 the favorite relays list.",
+    "Renamed to FavoriteRelayListEvent. NIP-51 names kind 10012 the favorite relays list. Removed in 3.0.0.",
     ReplaceWith("FavoriteRelayListEvent", "com.vitorpamplona.quartz.nip51Lists.relayLists.FavoriteRelayListEvent"),
 )
 typealias RelayFeedsListEvent = FavoriteRelayListEvent

@@ -125,7 +125,7 @@ class DmRelayListEvent(
 }
 
 @Deprecated(
-    "Renamed to DmRelayListEvent. NIP-17 kind 10050 is the relay list to receive DMs.",
+    "Renamed to DmRelayListEvent. NIP-17 kind 10050 is the relay list to receive DMs. Removed in 3.0.0.",
     ReplaceWith("DmRelayListEvent", "com.vitorpamplona.quartz.nip17Dm.settings.DmRelayListEvent"),
 )
 typealias ChatMessageRelayListEvent = DmRelayListEvent

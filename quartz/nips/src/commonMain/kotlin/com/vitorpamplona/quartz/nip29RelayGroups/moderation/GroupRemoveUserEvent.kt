@@ -73,7 +73,7 @@ class GroupRemoveUserEvent(
 }
 
 @Deprecated(
-    "Renamed to GroupRemoveUserEvent. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events.",
+    "Renamed to GroupRemoveUserEvent. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events. Removed in 3.0.0.",
     ReplaceWith("GroupRemoveUserEvent", "com.vitorpamplona.quartz.nip29RelayGroups.moderation.GroupRemoveUserEvent"),
 )
 typealias RemoveUserEvent = GroupRemoveUserEvent

@@ -70,7 +70,7 @@ class GroupDeleteEventEvent(
 }
 
 @Deprecated(
-    "Renamed to GroupDeleteEventEvent. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events.",
+    "Renamed to GroupDeleteEventEvent. NIP-29 group events carry the Group prefix to keep them apart from NIP-43 relay membership events. Removed in 3.0.0.",
     ReplaceWith("GroupDeleteEventEvent", "com.vitorpamplona.quartz.nip29RelayGroups.moderation.GroupDeleteEventEvent"),
 )
 typealias DeleteEventEvent = GroupDeleteEventEvent

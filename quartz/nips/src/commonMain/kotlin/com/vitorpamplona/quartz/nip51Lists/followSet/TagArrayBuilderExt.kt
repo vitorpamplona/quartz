@@ -27,7 +27,7 @@ import com.vitorpamplona.quartz.nip51Lists.tags.ImageTag
 import com.vitorpamplona.quartz.nip51Lists.tags.NameTag
 import com.vitorpamplona.quartz.nip51Lists.tags.TitleTag
 
-@Deprecated("NIP-51 has deprecated name. Use title instead", ReplaceWith("title()"))
+@Deprecated("NIP-51 has deprecated name. Use title instead. Removed in 3.0.0.", ReplaceWith("title()"))
 fun TagArrayBuilder<FollowSetEvent>.name(name: String) = addUnique(NameTag.assemble(name))
 
 fun TagArrayBuilder<FollowSetEvent>.title(name: String) = addUnique(TitleTag.assemble(name))

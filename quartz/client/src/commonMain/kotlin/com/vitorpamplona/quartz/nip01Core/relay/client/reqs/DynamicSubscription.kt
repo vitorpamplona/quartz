@@ -49,7 +49,7 @@ class DynamicSubscription(
     val onEvent: (event: Event) -> Unit = {},
 ) : SubscriptionListener,
     SubscriptionHandle {
-    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         client: INostrClient,
         filter: () -> Map<NormalizedRelayUrl, List<Filter>>,

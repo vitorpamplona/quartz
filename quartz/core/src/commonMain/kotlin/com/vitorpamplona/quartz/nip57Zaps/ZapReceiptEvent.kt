@@ -197,7 +197,7 @@ class ZapReceiptEvent(
 }
 
 @Deprecated(
-    "Renamed to ZapReceiptEvent. NIP-57 names kind 9735 the zap receipt.",
+    "Renamed to ZapReceiptEvent. NIP-57 names kind 9735 the zap receipt. Removed in 3.0.0.",
     ReplaceWith("ZapReceiptEvent", "com.vitorpamplona.quartz.nip57Zaps.ZapReceiptEvent"),
 )
 typealias LnZapEvent = ZapReceiptEvent

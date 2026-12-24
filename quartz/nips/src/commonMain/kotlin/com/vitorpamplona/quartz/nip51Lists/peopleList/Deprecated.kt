@@ -39,12 +39,12 @@ import com.vitorpamplona.quartz.nip51Lists.followSet.wordSet as movedWordSet
 import com.vitorpamplona.quartz.nip51Lists.followSet.words as movedWords
 
 // This package was renamed to com.vitorpamplona.quartz.nip51Lists.followSet (NIP-51 kind 30000 is a follow set).
-// Everything below forwards to it and will be removed in a future release.
+// Everything below forwards to it and is removed in 3.0.0.
 
-private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.followSet"
+private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.followSet. Removed in 3.0.0."
 
 @Deprecated(
-    "Renamed to FollowSetEvent and moved to com.vitorpamplona.quartz.nip51Lists.followSet. NIP-51 kind 30000 is a follow set.",
+    "Renamed to FollowSetEvent and moved to com.vitorpamplona.quartz.nip51Lists.followSet. NIP-51 kind 30000 is a follow set. Removed in 3.0.0.",
     ReplaceWith("FollowSetEvent", "com.vitorpamplona.quartz.nip51Lists.followSet.FollowSetEvent"),
 )
 typealias PeopleListEvent = FollowSetEvent

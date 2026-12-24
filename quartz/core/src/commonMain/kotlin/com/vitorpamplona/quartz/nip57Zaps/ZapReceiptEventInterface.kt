@@ -43,7 +43,7 @@ interface ZapReceiptEventInterface {
 }
 
 @Deprecated(
-    "Renamed to ZapReceiptEventInterface. Follows the LnZapEvent to ZapReceiptEvent rename (NIP-57 zap receipt).",
+    "Renamed to ZapReceiptEventInterface. Follows the LnZapEvent to ZapReceiptEvent rename (NIP-57 zap receipt). Removed in 3.0.0.",
     ReplaceWith("ZapReceiptEventInterface", "com.vitorpamplona.quartz.nip57Zaps.ZapReceiptEventInterface"),
 )
 typealias LnZapEventInterface = ZapReceiptEventInterface

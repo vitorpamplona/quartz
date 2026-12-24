@@ -420,7 +420,7 @@ suspend fun INostrClient.fetchAllPages(
     return walkEachFilter(filters, onEvent) { walk, deliver -> walkPages(relay, walk, idleTimeoutMs, onNewPage, pageSize, throttleBackoff, onPage, deliver) }
 }
 
-@Deprecated("Kept for binary compatibility; use the overload with onPage.", level = DeprecationLevel.HIDDEN)
+@Deprecated("Kept for binary compatibility; use the overload with onPage. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
 suspend fun INostrClient.fetchAllPages(
     relay: NormalizedRelayUrl,
     filters: List<Filter>,
@@ -1489,7 +1489,7 @@ suspend fun INostrClient.fetchAllPages(
         onEvent = onEvent,
     )
 
-@Deprecated("Kept for binary compatibility; use the overload with onPage.", level = DeprecationLevel.HIDDEN)
+@Deprecated("Kept for binary compatibility; use the overload with onPage. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
 suspend fun INostrClient.fetchAllPages(
     relay: String,
     filters: List<Filter>,

@@ -79,7 +79,7 @@ class AddressableNormalVideoEvent(
 }
 
 @Deprecated(
-    "Renamed to AddressableNormalVideoEvent. NIP-71 names kind 34235 the addressable normal video.",
+    "Renamed to AddressableNormalVideoEvent. NIP-71 names kind 34235 the addressable normal video. Removed in 3.0.0.",
     ReplaceWith("AddressableNormalVideoEvent", "com.vitorpamplona.quartz.nip71Video.AddressableNormalVideoEvent"),
 )
 typealias VideoHorizontalEvent = AddressableNormalVideoEvent

@@ -64,7 +64,7 @@ data class ChessGameChallenge(
 
     // Legacy compatibility - gameId is now derived from start event ID after signing.
     // A challenge has no start event id yet: the getter returns the nonce, and so does the quick-fix.
-    @Deprecated("gameId is determined after event creation; this returns the challenge nonce", ReplaceWith("nonce"))
+    @Deprecated("gameId is determined after event creation; this returns the challenge nonce. Removed in 3.0.0.", ReplaceWith("nonce"))
     val gameId: String get() = nonce
 }
 
@@ -85,10 +85,10 @@ data class ChessGameAccept(
     val challengerPubkey: String,
 ) {
     // Legacy compatibility
-    @Deprecated("Use startEventId instead", ReplaceWith("startEventId"))
+    @Deprecated("Use startEventId instead. Removed in 3.0.0.", ReplaceWith("startEventId"))
     val gameId: String get() = startEventId
 
-    @Deprecated("Use startEventId instead", ReplaceWith("startEventId"))
+    @Deprecated("Use startEventId instead. Removed in 3.0.0.", ReplaceWith("startEventId"))
     val challengeEventId: String get() = startEventId
 }
 
@@ -119,7 +119,7 @@ data class ChessMoveEvent(
     val moveNumber: Int get() = history.size
 
     // Legacy compatibility - some code still uses gameId
-    @Deprecated("Use startEventId instead", ReplaceWith("startEventId"))
+    @Deprecated("Use startEventId instead. Removed in 3.0.0.", ReplaceWith("startEventId"))
     val gameId: String get() = startEventId
 }
 
@@ -149,7 +149,7 @@ data class ChessGameEnd(
     val opponentPubkey: String,
 ) {
     // Legacy compatibility
-    @Deprecated("Use startEventId instead", ReplaceWith("startEventId"))
+    @Deprecated("Use startEventId instead. Removed in 3.0.0.", ReplaceWith("startEventId"))
     val gameId: String get() = startEventId
 
     val winnerPubkey: String? get() = null // Determined from result
@@ -178,7 +178,7 @@ data class ChessDrawOffer(
     val message: String? = null,
 ) {
     // Legacy compatibility
-    @Deprecated("Use startEventId instead", ReplaceWith("startEventId"))
+    @Deprecated("Use startEventId instead. Removed in 3.0.0.", ReplaceWith("startEventId"))
     val gameId: String get() = startEventId
 }
 
@@ -208,18 +208,18 @@ object LiveChessEventKinds {
     const val JESTER = 30
 
     // Legacy constants - deprecated, use JESTER instead
-    @Deprecated("Jester uses single kind 30", ReplaceWith("JESTER"))
+    @Deprecated("Jester uses single kind 30. Removed in 3.0.0.", ReplaceWith("JESTER"))
     const val GAME_CHALLENGE = 30
 
-    @Deprecated("Jester uses single kind 30", ReplaceWith("JESTER"))
+    @Deprecated("Jester uses single kind 30. Removed in 3.0.0.", ReplaceWith("JESTER"))
     const val GAME_ACCEPT = 30
 
-    @Deprecated("Jester uses single kind 30", ReplaceWith("JESTER"))
+    @Deprecated("Jester uses single kind 30. Removed in 3.0.0.", ReplaceWith("JESTER"))
     const val CHESS_MOVE = 30
 
-    @Deprecated("Jester uses single kind 30", ReplaceWith("JESTER"))
+    @Deprecated("Jester uses single kind 30. Removed in 3.0.0.", ReplaceWith("JESTER"))
     const val GAME_END = 30
 
-    @Deprecated("Jester uses single kind 30", ReplaceWith("JESTER"))
+    @Deprecated("Jester uses single kind 30. Removed in 3.0.0.", ReplaceWith("JESTER"))
     const val DRAW_OFFER = 30
 }

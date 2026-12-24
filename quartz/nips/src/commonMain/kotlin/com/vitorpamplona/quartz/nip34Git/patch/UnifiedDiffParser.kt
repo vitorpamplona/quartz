@@ -62,7 +62,7 @@ class GitDiffFile(
     val oldMissingNewline: Boolean = false,
     val newMissingNewline: Boolean = false,
 ) {
-    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         oldPath: String?,
         newPath: String?,

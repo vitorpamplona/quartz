@@ -390,7 +390,7 @@ object ObserverSite {
         }
     }
 
-    @Deprecated("Kept for binary compatibility; use the overload with forReader.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility; use the overload with forReader. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     fun build(
         editions: List<ObserverEdition>,
         archiveSha256: HexKey,
@@ -446,7 +446,7 @@ object ObserverSite {
             template.tags.size <= maxTags && signedSize(template, author) <= budgetBytes
         }
 
-    @Deprecated("Kept for binary compatibility; use the overload with forReader.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility; use the overload with forReader. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     fun keepWithinBudget(
         editions: List<ObserverEdition>,
         author: HexKey,

@@ -187,7 +187,7 @@ class GitPullRequestEvent(
         }
 
         /** The signature before `targetBranch`, kept so already-compiled callers still link. */
-        @Deprecated("Use the overload with targetBranch.", level = DeprecationLevel.HIDDEN)
+        @Deprecated("Use the overload with targetBranch. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
         fun build(
             description: String,
             repository: EventHintBundle<GitRepositoryEvent>,

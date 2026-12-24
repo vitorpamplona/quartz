@@ -32,12 +32,12 @@ import com.vitorpamplona.quartz.nip51Lists.bookmarkSet.name as movedName
 import com.vitorpamplona.quartz.nip51Lists.bookmarkSet.title as movedTitle
 
 // This package was renamed to com.vitorpamplona.quartz.nip51Lists.bookmarkSet (NIP-51 kind 30003 is a bookmark set).
-// Everything below forwards to it and will be removed in a future release.
+// Everything below forwards to it and is removed in 3.0.0.
 
-private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.bookmarkSet"
+private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.bookmarkSet. Removed in 3.0.0."
 
 @Deprecated(
-    "Renamed to BookmarkSetEvent and moved to com.vitorpamplona.quartz.nip51Lists.bookmarkSet. NIP-51 kind 30003 is a bookmark set.",
+    "Renamed to BookmarkSetEvent and moved to com.vitorpamplona.quartz.nip51Lists.bookmarkSet. NIP-51 kind 30003 is a bookmark set. Removed in 3.0.0.",
     ReplaceWith("BookmarkSetEvent", "com.vitorpamplona.quartz.nip51Lists.bookmarkSet.BookmarkSetEvent"),
 )
 typealias LabeledBookmarkListEvent = BookmarkSetEvent

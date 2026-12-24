@@ -49,7 +49,7 @@ class DvmTextToSpeechResponseEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmTextToSpeechResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmTextToSpeechResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmTextToSpeechResponseEvent", "com.vitorpamplona.quartz.nip90Dvms.textToSpeech.DvmTextToSpeechResponseEvent"),
 )
 typealias NIP90TextToSpeechResponseEvent = DvmTextToSpeechResponseEvent

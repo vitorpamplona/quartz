@@ -234,7 +234,7 @@ class WikiArticleEvent(
 }
 
 @Deprecated(
-    "Renamed to WikiArticleEvent. NIP-54 names kind 30818 the wiki article.",
+    "Renamed to WikiArticleEvent. NIP-54 names kind 30818 the wiki article. Removed in 3.0.0.",
     ReplaceWith("WikiArticleEvent", "com.vitorpamplona.quartz.nip54Wiki.WikiArticleEvent"),
 )
 typealias WikiNoteEvent = WikiArticleEvent

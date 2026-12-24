@@ -60,7 +60,7 @@ class DvmUserDiscoveryRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmUserDiscoveryRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmUserDiscoveryRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmUserDiscoveryRequestEvent", "com.vitorpamplona.quartz.nip90Dvms.userDiscoveryRequest.DvmUserDiscoveryRequestEvent"),
 )
 typealias NIP90UserDiscoveryRequestEvent = DvmUserDiscoveryRequestEvent

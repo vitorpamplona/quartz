@@ -40,12 +40,12 @@ import com.vitorpamplona.quartz.nip51Lists.starterPack.removePerson as movedRemo
 import com.vitorpamplona.quartz.nip51Lists.starterPack.title as movedTitle
 
 // This package was renamed to com.vitorpamplona.quartz.nip51Lists.starterPack (NIP-51 kind 39089 is a starter pack).
-// Everything below forwards to it and will be removed in a future release.
+// Everything below forwards to it and is removed in 3.0.0.
 
-private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.starterPack"
+private const val MOVED = "Moved to com.vitorpamplona.quartz.nip51Lists.starterPack. Removed in 3.0.0."
 
 @Deprecated(
-    "Renamed to StarterPackEvent and moved to com.vitorpamplona.quartz.nip51Lists.starterPack. NIP-51 kind 39089 is a starter pack.",
+    "Renamed to StarterPackEvent and moved to com.vitorpamplona.quartz.nip51Lists.starterPack. NIP-51 kind 39089 is a starter pack. Removed in 3.0.0.",
     ReplaceWith("StarterPackEvent", "com.vitorpamplona.quartz.nip51Lists.starterPack.StarterPackEvent"),
 )
 typealias FollowListEvent = StarterPackEvent

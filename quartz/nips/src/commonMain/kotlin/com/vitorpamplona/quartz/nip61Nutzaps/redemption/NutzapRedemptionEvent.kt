@@ -46,7 +46,7 @@ fun CashuSpendingHistoryEvent.Companion.buildNutzapRedemption(
 
 /** The old `NutzapRedemptionEvent.build`. */
 @Deprecated(
-    "Use CashuSpendingHistoryEvent.buildNutzapRedemption.",
+    "Use CashuSpendingHistoryEvent.buildNutzapRedemption. Removed in 3.0.0.",
     ReplaceWith(
         "CashuSpendingHistoryEvent.buildNutzapRedemption(nutzap, encryptedContent, createdAt, initializer)",
         "com.vitorpamplona.quartz.nip60Cashu.history.CashuSpendingHistoryEvent",
@@ -66,7 +66,7 @@ fun CashuSpendingHistoryEvent.Companion.build(
  * [CashuSpendingHistoryEvent] matched first.
  */
 @Deprecated(
-    "Kind 7376 is the NIP-60 spending history event. Use CashuSpendingHistoryEvent and CashuSpendingHistoryEvent.buildNutzapRedemption.",
+    "Kind 7376 is the NIP-60 spending history event. Use CashuSpendingHistoryEvent and CashuSpendingHistoryEvent.buildNutzapRedemption. Removed in 3.0.0.",
     ReplaceWith("CashuSpendingHistoryEvent", "com.vitorpamplona.quartz.nip60Cashu.history.CashuSpendingHistoryEvent"),
 )
 typealias NutzapRedemptionEvent = CashuSpendingHistoryEvent

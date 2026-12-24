@@ -49,7 +49,7 @@ class DvmSummarizationResponseEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmSummarizationResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmSummarizationResponseEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmSummarizationResponseEvent", "com.vitorpamplona.quartz.nip90Dvms.summarization.DvmSummarizationResponseEvent"),
 )
 typealias NIP90SummarizationResponseEvent = DvmSummarizationResponseEvent

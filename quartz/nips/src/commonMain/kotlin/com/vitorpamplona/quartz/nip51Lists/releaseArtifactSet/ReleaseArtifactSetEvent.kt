@@ -202,7 +202,7 @@ class ReleaseArtifactSetEvent(
         ) = buildSoftwareRelease(app.toATag(), version, channel, assets, releaseNotes, createdAt, initializer)
 
         @Deprecated(
-            "NIP-82 requires the `a` pointer to the application, which an app id alone cannot build. Pass the app's ATag or its event.",
+            "NIP-82 requires the `a` pointer to the application, which an app id alone cannot build. Pass the app's ATag or its event. Removed in 3.0.0.",
         )
         fun buildSoftwareRelease(
             appId: String,

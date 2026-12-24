@@ -163,7 +163,7 @@ class EncryptedDmEvent(
 }
 
 @Deprecated(
-    "Renamed to EncryptedDmEvent. NIP-04 names kind 4 the encrypted direct message.",
+    "Renamed to EncryptedDmEvent. NIP-04 names kind 4 the encrypted direct message. Removed in 3.0.0.",
     ReplaceWith("EncryptedDmEvent", "com.vitorpamplona.quartz.nip04Dm.messages.EncryptedDmEvent"),
 )
 typealias PrivateDmEvent = EncryptedDmEvent

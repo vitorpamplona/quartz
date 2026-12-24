@@ -68,7 +68,7 @@ class NegentropySyncException(
     val rounds: Int? = null,
     val sent: SentFrames? = null,
 ) : Exception("NIP-77 sync of $relay failed ($reason): $detail") {
-    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    @Deprecated("Kept for binary compatibility. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
         relay: NormalizedRelayUrl,
         window: Filter,

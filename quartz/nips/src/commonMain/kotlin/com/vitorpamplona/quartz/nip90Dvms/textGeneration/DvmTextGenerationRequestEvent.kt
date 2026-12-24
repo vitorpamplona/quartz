@@ -104,7 +104,7 @@ class DvmTextGenerationRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmTextGenerationRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmTextGenerationRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmTextGenerationRequestEvent", "com.vitorpamplona.quartz.nip90Dvms.textGeneration.DvmTextGenerationRequestEvent"),
 )
 typealias NIP90TextGenerationRequestEvent = DvmTextGenerationRequestEvent

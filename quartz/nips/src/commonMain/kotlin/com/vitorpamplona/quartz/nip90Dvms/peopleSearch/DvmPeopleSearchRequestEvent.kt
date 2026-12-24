@@ -77,7 +77,7 @@ class DvmPeopleSearchRequestEvent(
 }
 
 @Deprecated(
-    "Renamed to DvmPeopleSearchRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix.",
+    "Renamed to DvmPeopleSearchRequestEvent. NIP-90 Data Vending Machine events use the Dvm prefix. Removed in 3.0.0.",
     ReplaceWith("DvmPeopleSearchRequestEvent", "com.vitorpamplona.quartz.nip90Dvms.peopleSearch.DvmPeopleSearchRequestEvent"),
 )
 typealias NIP90PeopleSearchRequestEvent = DvmPeopleSearchRequestEvent
