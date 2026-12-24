@@ -45,6 +45,7 @@ import com.vitorpamplona.quartz.nip89AppHandlers.clientTag.client
 import com.vitorpamplona.quartz.nip89AppHandlers.definition.tags.PlatformLinkTag
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlinx.coroutines.CancellationException
 import kotlin.concurrent.Volatile
 import kotlin.uuid.ExperimentalUuidApi
@@ -100,31 +101,36 @@ class AppDefinitionEvent(
 
     override fun indexableSeparator() = " "
 
+    // Parsed from `content` on first read and kept, a null answer too (CachedNull): a malformed
+    // body is parsed, and logged, once. An event never changes, so a race only parses twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var cachedMetadata: AppMetadata? = null
+    private var cachedMetadata: Any? = null // AppMetadata, or CachedNull
 
-    fun appMetaData() =
-        if (cachedMetadata != null) {
-            cachedMetadata
-        } else {
-            try {
-                if (content.startsWith("{")) {
-                    val newMetadata = AppMetadata.parse(content)
-                    cachedMetadata = newMetadata
-                    newMetadata
-                } else {
-                    val newMetadata = AppMetadata()
-                    newMetadata.name = content
-                    cachedMetadata = newMetadata
-                    newMetadata
-                }
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                Log.w("AppDefinitionEvent", "Content Parse Error: ${toNostrUri()} ${e.message}", e)
-                null
+    /**
+     * The app's metadata: `content` as a JSON object, or a plain-text `content` as its name;
+     * null when the JSON doesn't parse. Parsed once.
+     */
+    fun appMetaData(): AppMetadata? {
+        val cached = cachedMetadata
+        if (cached != null) return cached as? AppMetadata
+        val parsed = parseMetadata()
+        cachedMetadata = parsed ?: CachedNull
+        return parsed
+    }
+
+    private fun parseMetadata(): AppMetadata? =
+        try {
+            if (content.startsWith("{")) {
+                AppMetadata.parse(content)
+            } else {
+                AppMetadata().also { it.name = content }
             }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.w("AppDefinitionEvent", "Content Parse Error: ${toNostrUri()} ${e.message}", e)
+            null
         }
 
     fun supportedKinds() = tags.kinds()

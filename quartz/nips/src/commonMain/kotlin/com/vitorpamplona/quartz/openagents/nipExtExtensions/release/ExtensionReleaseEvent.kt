@@ -43,6 +43,7 @@ import com.vitorpamplona.quartz.openagents.nipExtExtensions.ExtRecordType
 import com.vitorpamplona.quartz.openagents.nipExtExtensions.listing.ExtensionListingEvent
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
 import kotlin.concurrent.Volatile
@@ -75,17 +76,26 @@ class ExtensionReleaseEvent(
     AddressHintProvider,
     EventHintProvider,
     SearchableEvent {
+    // Parsed from `content` on first read and kept, a null answer too (CachedNull): a malformed
+    // body is parsed, and logged, once. An event never changes, so a race only parses twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var cachedRelease: ExtensionRelease? = null
+    private var cachedRelease: Any? = null // ExtensionRelease, or CachedNull
 
-    /** The parsed body, or null when the content is not a JSON release. */
+    /** The parsed body, or null when the content is not a JSON release. Parsed once. */
     fun release(): ExtensionRelease? {
-        cachedRelease?.let { return it }
+        val cached = cachedRelease
+        if (cached != null) return cached as? ExtensionRelease
+        val parsed = parseExtensionRelease()
+        cachedRelease = parsed ?: CachedNull
+        return parsed
+    }
+
+    private fun parseExtensionRelease(): ExtensionRelease? {
         if (!content.startsWith("{")) return null
         return try {
-            ExtensionRelease.parse(content).also { cachedRelease = it }
+            ExtensionRelease.parse(content)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             Log.w(TAG, "Content parse error on $id", e)

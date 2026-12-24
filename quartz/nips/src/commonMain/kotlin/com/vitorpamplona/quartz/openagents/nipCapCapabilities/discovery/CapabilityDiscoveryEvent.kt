@@ -43,6 +43,7 @@ import com.vitorpamplona.quartz.openagents.core.oaMarkersWith
 import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlinx.coroutines.CancellationException
 import kotlin.concurrent.Volatile
 
@@ -81,17 +82,26 @@ class CapabilityDiscoveryEvent(
     PubKeyHintProvider,
     EventHintProvider,
     SearchableEvent {
+    // Parsed from `content` on first read and kept, a null answer too (CachedNull): a malformed
+    // body is parsed, and logged, once. An event never changes, so a race only parses twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var cachedDefinition: CapabilityDefinition? = null
+    private var cachedDefinition: Any? = null // CapabilityDefinition, or CachedNull
 
-    /** The parsed body, or null when the content is not a JSON definition. */
+    /** The parsed body, or null when the content is not a JSON definition. Parsed once. */
     fun capability(): CapabilityDefinition? {
-        cachedDefinition?.let { return it }
+        val cached = cachedDefinition
+        if (cached != null) return cached as? CapabilityDefinition
+        val parsed = parseCapabilityDefinition()
+        cachedDefinition = parsed ?: CachedNull
+        return parsed
+    }
+
+    private fun parseCapabilityDefinition(): CapabilityDefinition? {
         if (!content.startsWith("{")) return null
         return try {
-            CapabilityDefinition.parse(content).also { cachedDefinition = it }
+            CapabilityDefinition.parse(content)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             Log.w(TAG, "Content parse error on $id", e)
