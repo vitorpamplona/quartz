@@ -93,9 +93,80 @@ the same result with ProGuard, which reads `-assumevalues` too.
    `IndexableContentGoldenTest`, recorded against `main`'s tables before anything changes), then
    the per-package modules and `AllKinds`, then `KindAutoInstall`. A parse benchmark against
    `main`'s `EventFactory`.
-2. The leftovers (independent of step 1).
+2. The leftovers (independent of step 1). Done: [Step 2, as built](#step-2-as-built).
 3. `samples/r8-lean` and its CI job; the measurements in this plan.
 4. Docs, the ABI dump, the release notes.
 5. Decide on the module split with these numbers in hand. Commits on the split branch that fix
    2.x behaviour on their own (NIP-70 in the relay, the repost rule, the caching idiom, the
    deprecation fixes, the signer capabilities) can come to `main` as their own PRs either way.
+
+## Step 2, as built
+
+Measured with R8 9.2 (`build-tools/37.0.0/lib/d8.jar`, full mode, `--min-api 26`) on one-class Java
+apps against the JVM jar of `main`, whose `EventFactory` still names every kind: an app that
+reaches it keeps every kind whatever this step does, so each leftover is measured in an app that
+doesn't.
+
+1. **The log line.** `contactMetaData()` and `contactMetadataJson()` log the event id; the NIP-19
+   encoder no longer rides on reading a profile.
+2. **Kind 0 without kotlinx.** `UserMetadataReader` (internal, `nip01Core/metadata/`) is a
+   hand-written reader that follows kotlinx 1.13's lexer where it is looser than JSON (bare words,
+   optional commas between fields, unknown values skipped by brackets alone, a 400-level nesting
+   limit, raw control characters kept) and the three tolerant serializers field by field, down to
+   `birthday`'s integers (kotlinx's `consumeNumericLiteral`, ported with its overflow checks).
+   `contactMetaData()` uses it; `UserMetadata` keeps `@Serializable` and its API.
+   - The parity test came first and was committed passing against the kotlinx path alone:
+     `UserMetadataParityTest` (commonTest: every field and five non-fields with 187 values in
+     five positions, 109 whole documents, nesting at 398 to 401 levels, 1 MB strings, every prefix
+     of two profiles; 19,391 inputs) and `UserMetadataCaptureParityTest` (jvmTest: the startup
+     capture's 3,885 kind-0 contents, 89,864 prefixes, 159,360 random edits). Against the reader:
+     0 mismatches in ~272k inputs, with ~111k accepted and ~161k rejected by kotlinx. A reader
+     with `bot` made case-sensitive fails it, so it does test the reader.
+   - `UserMetadataReaderBenchmark` (JDK 25, the 3,885 contents, 477 chars on average): 1,430 ns
+     a profile against kotlinx's 2,475 (1.73x), 1,757 bytes allocated against 2,527 (1.44x less).
+   - R8, an app that builds a `MetadataEvent` and calls `contactMetaData()`: 240 KB of dex → 73 KB;
+     kotlinx.serialization.json 11,355 code units → 0, the rest of kotlinx.serialization 6,341 →
+     2,870, Quartz 7,015 → 1,796. What stays is kotlinx's own consumer rule
+     (`kotlinx-serialization-common.pro`): any kept `@Serializable` class keeps its companion's
+     `serializer()`, so `UserMetadata.serializer()`, its `$$serializer`, the tolerant serializers
+     and serialization-core's descriptors and builtin serializers (Uuid, Instant, Duration) stay.
+   - Writing kind 0 (`newUser`, `createNew`, `updateFromPast`) and `diffFrom` (through
+     `contactMetadataJson()`) still use kotlinx's `JsonObject`; an app that only reads never
+     reaches them. Nothing in Quartz serializes a `UserMetadata`.
+3. **Private zaps.** The branch is kept in every app that calls `sign()`, not only when the kind
+   isn't a constant: an app with one call site passing the constant 7 keeps it too, because the
+   branch itself calls `sign()` again (`PrivateZapEvent.create` signs the kind-9733 copy), so R8
+   never sees a single constant kind. No structure keeps today's behaviour and lets R8 drop it on
+   its own: templates come off the wire too (a NIP-46 bunker's `sign_event`, NIP-5F), so the check
+   must stay in `sign()`, and only the app knows that none of its templates is a private zap. So
+   the opt-out is the same kind as `KindAutoInstall`'s: `PrivateZapAutoSign.signsPrivateZaps()`,
+   a `@JvmStatic` function that returns `true`. An app that assumes it `false`
+
+   ```
+   -assumevalues class com.vitorpamplona.quartz.nip01Core.signers.PrivateZapAutoSign {
+       public static boolean signsPrivateZaps() return false;
+   }
+   ```
+
+   loses the branch: in the experiment app, Quartz 5,192 → 2,986 code units and 234 KB → 219 KB of
+   dex, with `Nip04`, `SharedKeyCache` and `PrivateZapEncryption` gone. `sign()` of an unsigned
+   private zap then throws `SignerExceptions.UnsupportedMethodException` (fail closed: it is never
+   signed in the clear), and the app signs private zaps with `NostrSignerSync.signPrivateZapRequest`,
+   new, which works either way. Without the rule nothing changes. The ABI dumps gain that
+   function and `PrivateZapAutoSign`; nothing is removed.
+
+Queued for 3.0.0:
+
+- Drop `@Serializable` from `UserMetadata` and `Birthday` (and with it `TolerantStringSerializer`,
+  `TolerantBooleanSerializer`, `BirthdayTolerantSerializer`, or move them), so kotlinx's consumer
+  rule stops keeping serialization-core in apps that read profiles: the last 2.9K code units of
+  leftover 1. It removes `Companion.serializer()` and `$serializer`, a break. Writing kind 0 can
+  move to Kite's writer or keep `JsonObject`.
+- Decide whether `sign()` stops signing private zaps. It needs a private-zap entry on `NostrSigner`
+  first (an `open` member whose default calls `sign()`, overridden by `NostrSignerInternal` and
+  forwarded by decorators such as `NostrSignerWithClientTag`), because apps sign through the
+  abstract signer; then a 2.x minor where `sign()` logs a one-time warning when it takes the
+  branch (a branch can't carry `@Deprecated`), and the release notes say so. 3.0.0 can then make
+  `sign()` refuse an unsigned private zap always, and `PrivateZapAutoSign` goes. Until that entry
+  exists, the R8 opt-out is the only way to the lean build.
+
