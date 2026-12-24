@@ -18,6 +18,7 @@ _Indexed 2026-11-30: 40 plans, 25 open (queued, in progress, drafts and decision
 ## Designs, reviews and investigations
 | Plan | Summary |
 | ---- | ------- |
+| [2026-12-24-lean-install.md](2026-12-24-lean-install.md) | One library that R8 shrinks to the kinds an app installs: a kind registry with one `KindModule` per protocol package, an `-assumevalues` opt-out of the default install, the kotlinx/NIP-19/private-zap leftovers, an R8 shrink test in CI. An R8 experiment measured 308 KB → 257 KB of dex for an Instagram-like app; R8 already strips ~97% of Quartz. |
 | [2026-12-13-concord-channel-lockdown-resync.md](2026-12-13-concord-channel-lockdown-resync.md) | Concord resync to spec `7e4eb23`: Locked Channels, scoped certificates, sealed history (kind 3321), quiet spans, Public Channel `history`, reaction gating; what Quartz and Amethyst caught up and the gaps left. |
 | [2026-12-03-nip5f-socket-signer.md](2026-12-03-nip5f-socket-signer.md) | NIP-5F (Unix socket signer): Quartz's client, signer and JVM socket; how several signers share one computer (lock file, connect probe, stale-socket cleanup, `NOSTR_SIGNER_SOCKET`); Amethyst's login and signer. |
 | [2026-11-18-concord-roles-v2-resync.md](2026-11-18-concord-roles-v2-resync.md) | Upstream review of Concord and Armada against Quartz and Amethyst: roles v2, per-PR status of the upstream branches, what to resync. |
