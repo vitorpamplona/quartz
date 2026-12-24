@@ -100,7 +100,7 @@ class RepostEvent(
             eventHint: EventHintBundle<Event>,
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<RepostEvent>.() -> Unit = {},
-        ) = eventTemplate(KIND, eventHint.event.toJson(), createdAt) {
+        ) = eventTemplate(KIND, embeddedContent(eventHint.event), createdAt) {
             val boostedPost = eventHint.event
 
             pTag(PTag(boostedPost.pubKey, eventHint.authorHomeRelay))
