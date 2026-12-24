@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip39ExtIdentities
 
+import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -136,5 +137,65 @@ class IdentityClaimTagTest {
         assertEquals("matrix", parsed.platform)
         assertEquals("erin", parsed.identity)
         assertEquals("proof", parsed.proof)
+    }
+
+    @Test
+    fun blueskyRoundTripsAndPointsAtThePost() {
+        val claim = BlueskyIdentity.parseProofUrl("https://bsky.app/profile/Alice.bsky.social/post/3kabc?ref=x")
+        assertNotNull(claim)
+        assertEquals(listOf("i", "bluesky:alice.bsky.social", "3kabc"), claim.toTagArray().toList())
+
+        val parsed = IdentityClaimTag.parse(claim.toTagArray())
+        assertIs<BlueskyIdentity>(parsed)
+        assertEquals("https://bsky.app/profile/alice.bsky.social/post/3kabc", parsed.toProofUrl())
+
+        assertNull(BlueskyIdentity.parseProofUrl(""))
+        assertNull(BlueskyIdentity.parseProofUrl("https://bsky.app/profile/alice.bsky.social"))
+        assertNull(BlueskyIdentity.parseProofUrl("https://bsky.app/profile/did:plc:abc/post/3kabc"))
+        assertNull(BlueskyIdentity.parseProofUrl("https://x.com/alice/status/1"))
+    }
+
+    @Test
+    fun discordRoundTripsAndPointsAtTheMessage() {
+        val claim = DiscordIdentity.parseProofUrl("@Bob", "https://discord.com/channels/11/22/33")
+        assertNotNull(claim)
+        assertEquals(listOf("i", "discord:bob", "11/22/33"), claim.toTagArray().toList())
+
+        val parsed = IdentityClaimTag.parse(claim.toTagArray())
+        assertIs<DiscordIdentity>(parsed)
+        assertEquals("https://discord.com/channels/11/22/33", parsed.toProofUrl())
+
+        assertNull(DiscordIdentity.parseProofUrl("", "https://discord.com/channels/11/22/33"))
+        assertNull(DiscordIdentity.parseProofUrl("bob", "https://discord.com/channels/11/22"))
+        assertNull(DiscordIdentity.parseProofUrl("bob", "https://discord.com/channels/@me/22/33"))
+    }
+
+    private fun identities(
+        createdAt: Long,
+        vararg tags: Array<String>,
+    ) = ExternalIdentitiesEvent("0".repeat(64), "a".repeat(64), createdAt, arrayOf(*tags), "", "1".repeat(128))
+
+    @Test
+    fun updatingClaimsKeepsEveryOtherTagAsItIs() {
+        val unreadable = arrayOf("i", "keybase:alice")
+        val extra = arrayOf("i", "Matrix:erin", "proof", "wss://relay.example.com")
+        val latest = identities(100, unreadable, arrayOf("i", "GitHub:old", "gist"), extra, arrayOf("alt", "identities"))
+
+        val next = ExternalIdentitiesEvent.updateClaims(latest, mapOf("github" to GitHubIdentity("new", "gist2"), "twitter" to null))
+
+        assertEquals(
+            listOf(unreadable.toList(), extra.toList(), listOf("alt", "identities"), listOf("i", "github:new", "gist2")),
+            next.tags.map { it.toList() },
+        )
+    }
+
+    @Test
+    fun anUpdateIsNewerThanTheListItReplaces() {
+        // Saved twice in one second, or by a clock running ahead: a tie or an older date is refused by relays.
+        val future = TimeUtils.now() + 1000
+        val latest = identities(future)
+
+        assertEquals(future + 1, ExternalIdentitiesEvent.updateClaims(latest, emptyMap()).createdAt)
+        assertEquals(future + 1, ExternalIdentitiesEvent.updateFromPast(latest).createdAt)
     }
 }

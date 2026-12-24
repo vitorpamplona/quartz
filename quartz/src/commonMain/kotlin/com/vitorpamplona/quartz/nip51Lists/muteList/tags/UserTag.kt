@@ -29,6 +29,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 import com.vitorpamplona.quartz.nip19Bech32.entities.NProfile
 import com.vitorpamplona.quartz.nip19Bech32.toNpub
+import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.arrayOfNotNull
 import com.vitorpamplona.quartz.utils.ensure
 
@@ -57,7 +58,7 @@ class UserTag(
         fun parse(tag: Tag): UserTag? {
             ensure(tag.has(1)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].length == 64) { return null }
+            ensure(tag[1].length == 64 && Hex.isHex64(tag[1])) { return null }
 
             val hint = tag.getOrNull(2)?.let { RelayUrlNormalizer.normalizeHintOrNull(it) }
 
@@ -67,14 +68,14 @@ class UserTag(
         fun parseKey(tag: Array<String>): HexKey? {
             ensure(tag.has(1)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].length == 64) { return null }
+            ensure(tag[1].length == 64 && Hex.isHex64(tag[1])) { return null }
             return tag[1]
         }
 
         fun parseAsHint(tag: Array<String>): PubKeyHint? {
             ensure(tag.has(2)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
-            ensure(tag[1].length == 64) { return null }
+            ensure(tag[1].length == 64 && Hex.isHex64(tag[1])) { return null }
             ensure(tag[2].isNotEmpty()) { return null }
 
             val hint = RelayUrlNormalizer.normalizeHintOrNull(tag[2])

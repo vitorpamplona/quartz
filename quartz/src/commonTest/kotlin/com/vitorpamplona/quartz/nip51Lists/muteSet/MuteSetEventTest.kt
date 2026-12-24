@@ -29,6 +29,8 @@ import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip50Search.IndexableFields
 import com.vitorpamplona.quartz.nip50Search.SearchFieldExtractor
+import com.vitorpamplona.quartz.nip51Lists.muteList.tags.HashtagTag
+import com.vitorpamplona.quartz.nip51Lists.muteList.tags.UserTag
 import com.vitorpamplona.quartz.nip51Lists.remove
 import com.vitorpamplona.quartz.utils.EventFactory
 import com.vitorpamplona.quartz.utils.TimeUtils
@@ -271,5 +273,41 @@ class MuteSetEventTest {
         assertEquals(now + 3601, MuteSetEvent.addWord(set(mixed, createdAt = now + 3600), "new word").createdAt)
         // An older version is simply followed by now.
         assertTrue(MuteSetEvent.addWord(set(mixed, createdAt = 1700000000L), "new word").createdAt >= now)
+    }
+
+    @Test
+    fun readsEveryKindOfEntry() {
+        val event = set(mixed)
+
+        assertEquals(listOf("b".repeat(64)), event.mutedUserIds())
+        assertEquals(listOf("airdrop"), event.mutedHashtags())
+        assertEquals(listOf("c".repeat(64)), event.mutedThreadIds())
+        assertEquals(5, event.mutes().size)
+        assertEquals(event.mutedUserIds(), event.linkedPubKeys())
+        assertEquals(listOf("b".repeat(64)), event.pubKeyHints().map { it.pubkey })
+        assertEquals(event.mutedThreadIds(), event.linkedEventIds())
+    }
+
+    @Test
+    fun addAndRemoveAnyEntry() {
+        val added = MuteSetEvent.add(set(mixed), UserTag("d".repeat(64)))
+        assertEquals((mixed + arrayOf(arrayOf("p", "d".repeat(64)))).asLists(), added.tags.asLists())
+
+        // The same person under another hint is the same entry.
+        assertEquals(mixed.asLists(), MuteSetEvent.add(set(mixed), UserTag("b".repeat(64))).tags.asLists())
+
+        val removed = MuteSetEvent.remove(set(mixed), UserTag("b".repeat(64)))
+        assertEquals(mixed.remove { it[0] == "p" }.asLists(), removed.tags.asLists())
+        assertEquals(mixed.remove { it[0] == "t" }.asLists(), MuteSetEvent.remove(set(mixed), HashtagTag("airdrop")).tags.asLists())
+        assertEquals(mixed.asLists(), MuteSetEvent.add(set(mixed), HashtagTag("")).tags.asLists())
+    }
+
+    @Test
+    fun aPersonWhoseKeyIsNotHexIsNotAnEntry() {
+        val event = set(arrayOf(pTag, arrayOf("p", "z".repeat(64)), arrayOf("p", "\u4E2D".repeat(64), "wss://relay.example.com")))
+
+        assertEquals(listOf(pTag[1]), event.mutedUserIds())
+        assertEquals(listOf(pTag[1]), event.mutedUsers().map { it.pubKey })
+        assertEquals(listOf(pTag[1]), event.pubKeyHints().map { it.pubkey })
     }
 }

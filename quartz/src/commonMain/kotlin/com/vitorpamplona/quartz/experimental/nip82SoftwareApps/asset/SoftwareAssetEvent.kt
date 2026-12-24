@@ -46,7 +46,11 @@ class SoftwareAssetEvent(
 ) : Event(id, pubKey, createdAt, KIND, tags, content, sig) {
     fun appId() = tags.appId()
 
+    /** The first of [urls]. */
     fun url() = tags.url()
+
+    /** The places to download it from. When there are none, or none works, a Blossom server has it by its [hash]. */
+    fun urls() = tags.urls()
 
     fun filename() = tags.filename()
 

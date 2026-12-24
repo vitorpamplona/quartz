@@ -51,6 +51,8 @@ abstract class IdentityClaimTag(
                 TwitterIdentity.platform -> TwitterIdentity(identity, proof)
                 TelegramIdentity.platform -> TelegramIdentity(identity, proof)
                 MastodonIdentity.platform -> MastodonIdentity(identity, proof)
+                BlueskyIdentity.platform -> BlueskyIdentity(identity, proof)
+                DiscordIdentity.platform -> DiscordIdentity(identity, proof)
                 else -> UnsupportedIdentity(platform, identity, proof)
             }
         }

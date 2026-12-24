@@ -186,6 +186,7 @@ import com.vitorpamplona.quartz.experimental.music.track.MusicTrackEvent
 import com.vitorpamplona.quartz.experimental.nests.admin.AdminCommandEvent
 import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.application.SoftwareApplicationEvent
 import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.asset.SoftwareAssetEvent
+import com.vitorpamplona.quartz.experimental.nip82SoftwareApps.catalogRelays.AppCatalogRelayListEvent
 import com.vitorpamplona.quartz.experimental.nip95.data.FileStorageEvent
 import com.vitorpamplona.quartz.experimental.nip95.header.FileStorageHeaderEvent
 import com.vitorpamplona.quartz.experimental.nipsOnNostr.NipTextEvent
@@ -523,6 +524,8 @@ import com.vitorpamplona.quartz.nipCCGeocaching.curation.GeocacheCurationListEve
 import com.vitorpamplona.quartz.nipCCGeocaching.foundLog.GeocacheFoundLogEvent
 import com.vitorpamplona.quartz.nipCCGeocaching.listing.GeocacheListingEvent
 import com.vitorpamplona.quartz.nipCCGeocaching.verification.GeocacheVerificationEvent
+import com.vitorpamplona.quartz.nipCDSlashCommands.definition.SlashCommandEvent
+import com.vitorpamplona.quartz.nipCDSlashCommands.installed.InstalledSlashCommandsEvent
 import com.vitorpamplona.quartz.nipF4Podcasts.authored.AuthoredPodcastsEvent
 import com.vitorpamplona.quartz.nipF4Podcasts.episode.PodcastEpisodeEvent
 import com.vitorpamplona.quartz.nipF4Podcasts.favorites.FavoritePodcastsListEvent
@@ -1036,6 +1039,10 @@ class EventFactory {
 
                 AppCurationSetEvent.KIND -> {
                     AppCurationSetEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                AppCatalogRelayListEvent.KIND -> {
+                    AppCatalogRelayListEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
                 AppDefinitionEvent.KIND -> {
@@ -1816,6 +1823,14 @@ class EventFactory {
 
                 FavoriteFollowSetsListEvent.KIND -> {
                     FavoriteFollowSetsListEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                SlashCommandEvent.KIND -> {
+                    SlashCommandEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                InstalledSlashCommandsEvent.KIND -> {
+                    InstalledSlashCommandsEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
                 SubscribedMuteSetsListEvent.KIND -> {

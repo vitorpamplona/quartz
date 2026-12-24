@@ -169,6 +169,8 @@ class QueryBuilder(
         filter: Filter,
         hasher: TagNameValueHasher,
     ): QuerySpec {
+        if (filter.matchesNothing()) return QuerySpec(makeMatchesNothingQuery())
+
         val newFilter = filter.toFilterWithDTags()
 
         // With FTS off there is no event_fts table to MATCH against, so a
@@ -844,6 +846,12 @@ class QueryBuilder(
     ): QuerySpec? {
         if (matchesEverything(filter)) return null
 
+        // STORE-F11: an empty list (`{"#t":[]}`) can't be satisfied. The rank column keeps the
+        // branch the same shape as the search branches it may be united with.
+        if (filter.matchesNothing()) {
+            return QuerySpec("SELECT event_headers.row_id as row_id${if (projectRank) ", 0 as rank" else ""} FROM event_headers WHERE 0")
+        }
+
         // With FTS off there is no event_fts table to MATCH/JOIN against.
         // A non-blank search can never match, so this filter contributes
         // no row ids (returns an empty branch to any UNION/COUNT/DELETE);
@@ -864,7 +872,8 @@ class QueryBuilder(
 
         val nonDTagsIn = filter.tags?.filter { it.key != "d" } ?: emptyMap()
 
-        val nonDTagsAll = filter.tagsAll?.filter { it.key != "d" } ?: emptyMap()
+        // No values is no constraint here: an event carries every one of zero values.
+        val nonDTagsAll = filter.tagsAll?.filter { it.key != "d" && it.value.isNotEmpty() } ?: emptyMap()
 
         val reverseLookup = nonDTagsIn.isNotEmpty() || nonDTagsAll.isNotEmpty()
 
@@ -1270,7 +1279,7 @@ class QueryBuilder(
             kinds = kinds,
             dTags = dTagValues(),
             nonDTagsIn = tags?.filter { it.key != "d" }?.ifEmpty { null },
-            nonDTagsAll = tagsAll?.filter { it.key != "d" }?.ifEmpty { null },
+            nonDTagsAll = tagsAll?.filter { it.key != "d" && it.value.isNotEmpty() }?.ifEmpty { null },
             since = since,
             until = until,
             limit = limit,
@@ -1282,7 +1291,7 @@ class QueryBuilder(
      * else `tagsAll["d"]` (an event has one d-tag, so AND-across-values degrades to IN). Every
      * path reads it from here so none of them can drop it.
      */
-    fun Filter.dTagValues(): List<String>? = tags?.get("d") ?: tagsAll?.get("d")
+    fun Filter.dTagValues(): List<String>? = tags?.get("d") ?: tagsAll?.get("d")?.ifEmpty { null }
 
     data class QuerySpec(
         val sql: String,

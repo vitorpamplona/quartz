@@ -45,7 +45,7 @@ beats a rule; fix the rule.
   per filter, no global limit · **F08** `created_at DESC`; same-second order unspecified
   unless `useAndIndexIdOnOrderBy` · **F09** merge fast path returns the same set ·
   **F10** empty filter matches all, but `delete(Filter())` deletes nothing ·
-  **F11** empty lists are invalid input · **F12** `limit = 0` → none · **F13**
+  **F11** an empty list matches nothing · **F12** `limit = 0` → none · **F13**
   `FilterMatcher` is separate and simpler.
 - **W01/W02** replaceable/addressable: newest wins, tie → lowest id, stale version rejected
   `REPLACED` (`OK false`) · **W03** ephemeral acked, never stored · **W04** expired rejected

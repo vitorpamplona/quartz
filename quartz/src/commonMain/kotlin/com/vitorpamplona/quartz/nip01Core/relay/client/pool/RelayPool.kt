@@ -70,6 +70,9 @@ class RelayPool(
 ) : RelayConnectionListener {
     private val relays = LargeCache<NormalizedRelayUrl, IRelayClient>()
 
+    /** Holds what a new connection sends until the relay's NIP-42 challenge, on the relays it says promise one. */
+    internal var challengeWait: AuthChallengeWait? = null
+
     /**
      * Each relay's rate-limit back-offs, kept apart from its client: a relay dropped from the
      * pool while a back-off runs (its last subscription ended) and dialed again gets a new
@@ -128,7 +131,7 @@ class RelayPool(
             listener = this,
             decoder = decoder,
             rateLimits = scope?.let { scope -> gates.getOrCreate(url) { newGate(scope, url) } },
-        )
+        ).also { it.challengeWait = challengeWait }
 
     private fun newGate(
         scope: CoroutineScope,

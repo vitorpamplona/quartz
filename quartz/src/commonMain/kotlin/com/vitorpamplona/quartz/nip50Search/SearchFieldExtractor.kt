@@ -154,6 +154,7 @@ import com.vitorpamplona.quartz.nip99Classifieds.collection.ProductCollectionEve
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.ShippingOptionEvent
 import com.vitorpamplona.quartz.nipB0WebBookmarks.WebBookmarkEvent
 import com.vitorpamplona.quartz.nipC0CodeSnippets.CodeSnippetEvent
+import com.vitorpamplona.quartz.nipCDSlashCommands.definition.SlashCommandEvent
 import com.vitorpamplona.quartz.nipF4Podcasts.episode.PodcastEpisodeEvent
 import com.vitorpamplona.quartz.nipF4Podcasts.metadata.PodcastMetadataEvent
 import com.vitorpamplona.quartz.nipXXPodcasting20.episode.Podcasting20EpisodeEvent
@@ -504,6 +505,10 @@ object SearchFieldExtractor {
 
             is SoftwareApplicationEvent -> {
                 tiers(event, listOf(event.name()), listOf(event.summary()), event.content, websites = listOf(event.url(), event.repository()))
+            }
+
+            is SlashCommandEvent -> {
+                tiers(event, listOf(event.title(), event.command()), listOf(event.description()), null)
             }
 
             is PodcastEpisodeEvent -> {

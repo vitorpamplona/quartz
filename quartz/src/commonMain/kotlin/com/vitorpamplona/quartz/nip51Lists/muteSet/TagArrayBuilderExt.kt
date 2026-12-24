@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.nip51Lists.muteSet
 
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip51Lists.muteList.tags.MuteTag
 import com.vitorpamplona.quartz.nip51Lists.muteList.tags.WordTag
 import com.vitorpamplona.quartz.nip51Lists.tags.DescriptionTag
 import com.vitorpamplona.quartz.nip51Lists.tags.TitleTag
@@ -32,3 +33,5 @@ fun TagArrayBuilder<MuteSetEvent>.description(description: String) = addUnique(D
 fun TagArrayBuilder<MuteSetEvent>.word(word: String) = addUniqueValueIfNew(WordTag.assemble(word))
 
 fun TagArrayBuilder<MuteSetEvent>.words(words: List<String>) = addAllUniqueValueIfNew(words.map(WordTag::assemble))
+
+fun TagArrayBuilder<MuteSetEvent>.mutes(mutes: List<MuteTag>) = addAll(mutes.map { it.toTagArray() })

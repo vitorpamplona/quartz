@@ -63,9 +63,10 @@ import kotlin.uuid.Uuid
  *
  * Two specs publish this kind and both are parsed here:
  * - NIP-51 "release artifact set": a `title`, a `description` and `e`/`a` items.
- * - NIP-82 "software release": `a` (the kind 32267 app), `d = <app-id>@<version>`,
- *   `i` (app id), `version`, `c` (channel), `e` tags to its kind 3063 assets, `f` (the
- *   union of its assets' platforms), and the release notes as content.
+ * - NIP-82 "software release": `d = <app-id>@<version>`, `i` (app id), `version`,
+ *   `c` (channel), `e` tags to its kind 3063 assets, `f` (the union of its assets'
+ *   platforms), and the release notes as content. An `a` to the kind 32267 app, from the
+ *   drafts of the spec, is still read.
  *   Use `isNip82SoftwareRelease()` to tell them apart.
  */
 @Immutable
@@ -126,14 +127,15 @@ class ReleaseArtifactSetEvent(
     fun appId() = tags.appId()
 
     /**
-     * NIP-82: the `a` pointer to the kind 32267 application, with its relay hint. Its pubkey
-     * is the app's publisher, which need not be this release's signer.
+     * The `a` pointer to the kind 32267 application, with its relay hint, which the drafts of
+     * NIP-82 required and the merged spec leaves out: null on most releases, so use
+     * [appAddress]. Its pubkey is the app's publisher, which need not be this release's signer.
      */
     fun app(): ATag? = tags.app()
 
     /**
-     * The address of the kind 32267 application this release belongs to: the `a` tag, or,
-     * for releases that predate the required `a` tag, the signer's app with the `i` id.
+     * The address of the kind 32267 application this release belongs to: the signer's app with
+     * the `i` id, unless an `a` tag names another publisher's.
      */
     fun appAddress(): Address? = app()?.let { Address(it.kind, it.pubKeyHex, it.dTag) } ?: appId()?.let { Address(SoftwareApplicationEvent.KIND, pubKey, it) }
 
@@ -168,8 +170,30 @@ class ReleaseArtifactSetEvent(
         ) = "$appId@$version"
 
         /**
-         * Builds a NIP-82 software release of [app]. The `f` tags are the union of the
-         * assets' platforms, as NIP-82 requires.
+         * Builds a NIP-82 software release of the signer's application [appId]. The `f` tags are
+         * the union of the assets' platforms, as NIP-82 requires.
+         */
+        fun buildSoftwareRelease(
+            appId: String,
+            version: String,
+            channel: String,
+            assets: List<EventHintBundle<SoftwareAssetEvent>>,
+            releaseNotes: String = "",
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
+        ) = eventTemplate(KIND, releaseNotes, createdAt) {
+            dTag(buildSoftwareReleaseDTag(appId, version))
+            appId(appId)
+            version(version)
+            channel(channel)
+            assets(assets)
+            platforms(assets.flatMap { it.event.platforms() })
+            initializer()
+        }
+
+        /**
+         * The same with an `a` to [app], which NIP-82 doesn't define: for a release whose signer
+         * isn't the application's publisher, since its `i` alone would name the signer's own app.
          */
         fun buildSoftwareRelease(
             app: ATag,
@@ -190,7 +214,7 @@ class ReleaseArtifactSetEvent(
             initializer()
         }
 
-        /** Builds a NIP-82 software release of [app]. */
+        /** [buildSoftwareRelease] with an `a` to the application's event. */
         fun buildSoftwareRelease(
             app: EventHintBundle<SoftwareApplicationEvent>,
             version: String,
@@ -200,27 +224,6 @@ class ReleaseArtifactSetEvent(
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
         ) = buildSoftwareRelease(app.toATag(), version, channel, assets, releaseNotes, createdAt, initializer)
-
-        @Deprecated(
-            "NIP-82 requires the `a` pointer to the application, which an app id alone cannot build. Pass the app's ATag or its event.",
-        )
-        fun buildSoftwareRelease(
-            appId: String,
-            version: String,
-            channel: String,
-            assets: List<EventHintBundle<SoftwareAssetEvent>>,
-            releaseNotes: String = "",
-            createdAt: Long = TimeUtils.now(),
-            initializer: TagArrayBuilder<ReleaseArtifactSetEvent>.() -> Unit = {},
-        ) = eventTemplate(KIND, releaseNotes, createdAt) {
-            dTag(buildSoftwareReleaseDTag(appId, version))
-            appId(appId)
-            version(version)
-            channel(channel)
-            assets(assets)
-            platforms(assets.flatMap { it.event.platforms() })
-            initializer()
-        }
 
         fun createAddress(
             pubKey: HexKey,

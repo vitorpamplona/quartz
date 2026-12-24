@@ -25,10 +25,12 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.relay.client.auth.IAuthStatus
 import com.vitorpamplona.quartz.nip01Core.relay.client.auth.RelayAuthSnapshot
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
+import com.vitorpamplona.quartz.nip01Core.relay.client.pool.AuthChallengeWait
 import com.vitorpamplona.quartz.nip01Core.relay.client.pool.PoolCounts
 import com.vitorpamplona.quartz.nip01Core.relay.client.pool.PoolEventOutbox
 import com.vitorpamplona.quartz.nip01Core.relay.client.pool.PoolRequests
 import com.vitorpamplona.quartz.nip01Core.relay.client.pool.RelayPool
+import com.vitorpamplona.quartz.nip01Core.relay.client.pool.withoutUnmatchable
 import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.SubscriptionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.basic.RateLimitGate
@@ -63,6 +65,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.concurrent.Volatile
 
 /**
  * The INostrClient manages Nostr relay operations, subscriptions, and event delivery. It maintains:
@@ -106,6 +109,17 @@ class NostrClient(
     /** Scope for all subscriptions. */
     private val scope = CoroutineScope(parentScope.coroutineContext + SupervisorJob())
 
+    /**
+     * Whether a relay promises a NIP-42 challenge on connecting: its NIP-11 document says
+     * `limitation.auth_required`. The client doesn't read those documents, so the app answers, from
+     * what it has at hand (this runs as each connection opens, so it can't wait for a fetch).
+     *
+     * On such a relay everything a new connection has to say waits for the challenge, as NIP-42
+     * asks, for at most a few seconds. Defaults to no relay.
+     */
+    @Volatile
+    var expectsAuthChallenge: (NormalizedRelayUrl) -> Boolean = { false }
+
     private val relayPool: RelayPool =
         RelayPool(
             websocketBuilder,
@@ -125,7 +139,7 @@ class NostrClient(
                     held: Command,
                 ): Command? = if (held is ReqCmd) activeRequests.refreshHeld(relay, held) else held
             },
-        )
+        ).also { it.challengeWait = AuthChallengeWait(scope) { url -> expectsAuthChallenge(url) } }
 
     private val activeRequests: PoolRequests = PoolRequests()
     private val activeCounts: PoolCounts = PoolCounts()
@@ -413,6 +427,8 @@ class NostrClient(
         filters: Map<NormalizedRelayUrl, List<Filter>>,
         listener: SubscriptionListener?,
     ) {
+        val asked = filters
+        val filters = asked.withoutUnmatchable()
         val relaysToUpdate = activeRequests.addOrUpdate(subId, filters, listener)
 
         if (isActive()) {
@@ -431,6 +447,14 @@ class NostrClient(
             // filters, including this one.
             reconnect(true)
         }
+
+        // A relay asked only for what can't exist has its whole answer now: nothing stored, so a
+        // caller waiting on its EOSE isn't left waiting for a REQ that never went.
+        if (listener != null && filters !== asked) {
+            asked.forEach { (relay, unmatchable) ->
+                if (relay !in filters) listener.onEose(relay, unmatchable)
+            }
+        }
     }
 
     /**
@@ -447,6 +471,7 @@ class NostrClient(
         subId: String,
         filters: Map<NormalizedRelayUrl, List<Filter>>,
     ) {
+        val filters = filters.withoutUnmatchable()
         val relaysToUpdate = activeCounts.addOrUpdate(subId, filters)
 
         if (isActive()) {

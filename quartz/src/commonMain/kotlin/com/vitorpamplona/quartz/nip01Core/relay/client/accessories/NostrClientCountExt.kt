@@ -91,6 +91,11 @@ suspend fun INostrClient.count(
     idleTimeoutMs: Long = 15_000,
 ): Map<NormalizedRelayUrl, CountResult> {
     if (filters.isEmpty()) return emptyMap()
+    // NIP-01: a filter with an empty list matches nothing and shouldn't be sent: its count is known.
+    val unmatchable = filters.filterValues { perRelay -> perRelay.isNotEmpty() && perRelay.all { it.matchesNothing() } }
+    if (unmatchable.isNotEmpty()) {
+        return count(filters - unmatchable.keys, idleTimeoutMs) + unmatchable.mapValues { CountResult(0) }
+    }
     val pendingOnAuthRequired = hasAuthResponder()
 
     // Filled before the listener is registered: it reads this map on every CLOSED and COUNT
