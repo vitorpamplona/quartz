@@ -55,12 +55,32 @@ class NostrSignerSync(
         if (keyPair.privKey == null) throw SignerExceptions.ReadOnlyException()
 
         return if (isUnsignedPrivateZapEvent(kind, tags)) {
-            // this is a private zap
-            PrivateZapRequestBuilder().signPrivateZapRequest(createdAt, kind, tags, content, this)
+            // An app that never signs a private zap here assumes this false in its R8 rules, so the
+            // private-zap code goes; then the request is refused, never signed in the clear.
+            if (!PrivateZapAutoSign.signsPrivateZaps()) {
+                throw SignerExceptions.UnsupportedMethodException("sign() does not sign private zaps in this build: use signPrivateZapRequest()")
+            }
+            signPrivateZapRequest(createdAt, kind, tags, content)
         } else {
             signNormal(createdAt, kind, tags, content)
         }
     }
+
+    /**
+     * Signs [ev], an unsigned private zap request (kind 9734 with an empty `anon` tag), as a private
+     * zap: the request is signed by a key derived for it, and the zap's message travels encrypted
+     * in its `anon` tag, signed by this key. What [sign] does with such a template, but whatever
+     * [PrivateZapAutoSign] says.
+     */
+    fun <T : Event> signPrivateZapRequest(ev: EventTemplate<T>): T = signPrivateZapRequest(ev.createdAt, ev.kind, ev.tags, ev.content)
+
+    /** [signPrivateZapRequest] of a template given by its fields. */
+    fun <T : Event> signPrivateZapRequest(
+        createdAt: Long,
+        kind: Int,
+        tags: Array<Array<String>>,
+        content: String,
+    ): T = PrivateZapRequestBuilder().signPrivateZapRequest(createdAt, kind, tags, content, this)
 
     fun isUnsignedPrivateZapEvent(
         kind: Int,
