@@ -632,6 +632,13 @@ class RelaySession(
             return
         }
 
+        // NIP-70: a repost must not embed a protected event, and a relay should summarily reject
+        // one that does, whoever publishes it: authenticating can't make it valid, so `invalid:`.
+        if (ProtectedReposts.embedsProtectedEvent(cmd.event)) {
+            send(OkMessage.rejected(cmd.event.id, MachineReadablePrefix.INVALID, "a repost must not embed a protected event"))
+            return
+        }
+
         val result = policy.accept(cmd)
         if (result is PolicyResult.Rejected) {
             send(OkMessage(cmd.event.id, false, result.reason, result.params))
