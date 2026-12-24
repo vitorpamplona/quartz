@@ -102,10 +102,18 @@ class DrssListenProgressEvent(
         /**
          * A record of where the listener is in [episode]. Give at least one of the numbers, or it
          * parses back as an `UnrecognizedKind30054Event`.
+         *
+         * Its replacement takes the same [initializer]: a lambda written in place keeps compiling,
+         * since the listen-progress tag builders take any [DrssListenProgress] builder. One held in
+         * a variable is typed for this kind's builder: declare it as
+         * `TagArrayBuilder<DrssListenProgressAppDataEvent>.() -> Unit` instead.
          */
         @Deprecated(
             "drss.io moved listening progress to kind 30078: use DrssListenProgressAppDataEvent.build. Removed in 3.0.0.",
-            ReplaceWith("DrssListenProgressAppDataEvent.build(episode, position, durationInSeconds, completedAt, plays, createdAt)"),
+            ReplaceWith(
+                "DrssListenProgressAppDataEvent.build(episode, position, durationInSeconds, completedAt, plays, createdAt, initializer)",
+                "com.vitorpamplona.quartz.drss.listenProgress.DrssListenProgressAppDataEvent",
+            ),
         )
         fun build(
             episode: ATag,
@@ -133,7 +141,10 @@ class DrssListenProgressEvent(
          */
         @Deprecated(
             "drss.io moved listening progress to kind 30078: use DrssListenProgressAppDataEvent.next. Removed in 3.0.0.",
-            ReplaceWith("DrssListenProgressAppDataEvent.next(earlier, episode, position, durationInSeconds, countsAPlay, ended, createdAt)"),
+            ReplaceWith(
+                "DrssListenProgressAppDataEvent.next(earlier, episode, position, durationInSeconds, countsAPlay, ended, createdAt)",
+                "com.vitorpamplona.quartz.drss.listenProgress.DrssListenProgressAppDataEvent",
+            ),
         )
         @Suppress("DEPRECATION")
         fun next(
