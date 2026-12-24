@@ -17,7 +17,7 @@ DEPS = {
   'namecoin': ['core','nips'],
   'okhttp': ['core','nips'],
   'concord':['core','nips'],
-  'buzz':   ['core','nips','client','store','relay'],
+  'buzz':   ['core','nips','store','relay'],
   'contextvm':['core','nips','store','client'],
 }
 # The tests' shared fixtures (quartz/testing): main code, not published; every module's tests may use

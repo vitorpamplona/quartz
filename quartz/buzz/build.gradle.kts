@@ -10,7 +10,6 @@ kotlin {
         commonMain {
             dependencies {
                 api(project(":quartz:nips"))
-                api(project(":quartz:client"))
                 api(project(":quartz:relay"))
 
                 implementation(libs.androidx.compose.runtime.annotation)
