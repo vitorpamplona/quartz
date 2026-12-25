@@ -152,8 +152,13 @@ jobs:
       - name: Set up JDK 25
         uses: actions/setup-java@v6.3.0
         with:
-          distribution: 'temurin'
+          # Microsoft's build of OpenJDK, not Temurin: setup-java doesn't find the Temurin the
+          # macOS image ships (it looks under aarch64, the image has arm64), so it asked
+          # Adoptium's API for one every time, and that API's outage failed v2.40.0. For
+          # Microsoft, setup-java falls back to a version list of its own.
+          distribution: 'microsoft'
           java-version: 25
+          verify-signature: true
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
