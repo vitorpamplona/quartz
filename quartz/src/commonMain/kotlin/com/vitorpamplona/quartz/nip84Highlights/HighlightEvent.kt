@@ -55,6 +55,8 @@ import com.vitorpamplona.quartz.nip84Highlights.tags.CommentTag
 import com.vitorpamplona.quartz.nip84Highlights.tags.ContextTag
 import com.vitorpamplona.quartz.nip84Highlights.tags.TextQuoteSelectorTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 @Immutable
 class HighlightEvent(
@@ -211,10 +213,19 @@ class HighlightEvent(
      * Computed once per instance: search reads it per event per keystroke, and building it
      * re-parses the selector and runs a regex over both halves.
      */
-    fun searchableContext(): String? = searchableContextValue
+    fun searchableContext(): String? {
+        val cached = searchableContextCache
+        if (cached != null) return cached as? String
+        val computed = computeSearchableContext()
+        searchableContextCache = computed ?: CachedNull
+        return computed
+    }
 
-    // Lazy rather than a nullable cache field, because null is itself a valid, cacheable answer.
-    private val searchableContextValue by lazy(LazyThreadSafetyMode.PUBLICATION) { computeSearchableContext() }
+    // Null is itself a valid, cacheable answer: CachedNull keeps it.
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    @Volatile
+    private var searchableContextCache: Any? = null // String, or CachedNull
 
     private fun computeSearchableContext(): String? {
         context()?.let { return it }

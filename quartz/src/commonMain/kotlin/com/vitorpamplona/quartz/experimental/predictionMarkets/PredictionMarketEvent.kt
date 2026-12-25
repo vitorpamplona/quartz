@@ -32,6 +32,8 @@ import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 /**
  * A prediction market (kind 38000), as published by BAO Markets.
@@ -65,9 +67,33 @@ class PredictionMarketEvent(
     sig: HexKey,
 ) : BaseAddressableEvent(id, pubKey, createdAt, KIND, tags, content, sig),
     SearchableEvent {
-    private val dataDetails by lazy { PredictionMarketDetails.parse(tags.marketData()) }
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    @Volatile
+    private var dataDetailsCache: Any? = null // PredictionMarketDetails, or CachedNull
 
-    private val contentDetails by lazy { PredictionMarketDetails.parse(content) }
+    private val dataDetails: PredictionMarketDetails?
+        get() {
+            val cached = dataDetailsCache
+            if (cached != null) return cached as? PredictionMarketDetails
+            val parsed = PredictionMarketDetails.parse(tags.marketData())
+            dataDetailsCache = parsed ?: CachedNull
+            return parsed
+        }
+
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    @Volatile
+    private var contentDetailsCache: Any? = null // PredictionMarketDetails, or CachedNull
+
+    private val contentDetails: PredictionMarketDetails?
+        get() {
+            val cached = contentDetailsCache
+            if (cached != null) return cached as? PredictionMarketDetails
+            val parsed = PredictionMarketDetails.parse(content)
+            contentDetailsCache = parsed ?: CachedNull
+            return parsed
+        }
 
     // The question and its description, then each outcome label (poll-option style), the
     // resolution and the cancel reason. The social post in `content` is the fallback body only:
@@ -108,15 +134,20 @@ class PredictionMarketEvent(
     fun description() = dataDetails?.description ?: contentDetails?.description
 
     /** The outcomes one can bet on, id and label: the `outcome` tags, else the JSON `outcomes`. */
-    fun outcomeOptions(): List<PredictionMarketOutcome> = outcomeOptionsValue
+    fun outcomeOptions(): List<PredictionMarketOutcome> =
+        outcomeOptionsCache
+            ?: tags
+                .marketOutcomes()
+                .ifEmpty {
+                    dataDetails?.outcomes?.ifEmpty { null } ?: contentDetails?.outcomes ?: emptyList()
+                }.also { outcomeOptionsCache = it }
 
     // Memoized like the details above: search reads the outcomes per event per keystroke, and
     // each read would otherwise re-scan the tags and allocate a fresh list.
-    private val outcomeOptionsValue by lazy {
-        tags.marketOutcomes().ifEmpty {
-            dataDetails?.outcomes?.ifEmpty { null } ?: contentDetails?.outcomes ?: emptyList()
-        }
-    }
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    @Volatile
+    private var outcomeOptionsCache: List<PredictionMarketOutcome>? = null
 
     /** The outcomes as a reader sees them, by label. */
     fun outcomes(): List<String> = outcomeOptions().map { it.label }

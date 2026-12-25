@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.stream
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
@@ -34,6 +33,8 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 /**
  * A relay-authored system message for a channel state change, `kind:40099`.
@@ -97,12 +98,13 @@ class SystemMessageEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
-    private var payloadCache: Any? = null // SystemMessagePayload, or ParseFailed
+    @Volatile
+    private var payloadCache: Any? = null // SystemMessagePayload, or CachedNull
 
     fun payload(): SystemMessagePayload? {
         payloadCache?.let { return it as? SystemMessagePayload }
         val parsed = runCatching { SystemMessagePayload.decodeFromJson(content) }.getOrNull()
-        payloadCache = parsed ?: ParseFailed
+        payloadCache = parsed ?: CachedNull
         return parsed
     }
 

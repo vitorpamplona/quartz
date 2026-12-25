@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.managedAgents
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.buzz.apPersonas.PersonaEvent
 import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
@@ -37,7 +36,9 @@ import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlinx.coroutines.CancellationException
+import kotlin.concurrent.Volatile
 
 /**
  * A Buzz Managed Agent (NIP-AP, `kind:30177`): an addressable, world-readable managed-agent
@@ -97,7 +98,8 @@ class ManagedAgentEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
-    private var agentCache: Any? = null // ManagedAgentContent, or ParseFailed
+    @Volatile
+    private var agentCache: Any? = null // ManagedAgentContent, or CachedNull
 
     /** Parses the managed-agent projection (once), or throws if the JSON is malformed. */
     fun agent(): ManagedAgentContent = agentOrNull() ?: ManagedAgentContent.decodeFromJson(content)
@@ -111,7 +113,7 @@ class ManagedAgentEvent(
                 if (e is CancellationException) throw e
                 null
             }
-        agentCache = parsed ?: ParseFailed
+        agentCache = parsed ?: CachedNull
         return parsed
     }
 

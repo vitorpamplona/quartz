@@ -37,6 +37,7 @@ import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
 import com.vitorpamplona.quartz.nip99Classifieds.review.tags.ReviewRatingTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * An Open Markets product review (kind 31555). The `d` names the product as
@@ -71,10 +72,12 @@ class ProductReviewEvent(
     // linked*() run on every relay copy; the parse of `d` they share is done once.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var productCache: Address? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var productParsed = false
 
     override fun linkedAddressIds(): List<String> = listOfNotNull(product()?.let { dTag().substring(PRODUCT_PREFIX.length) })

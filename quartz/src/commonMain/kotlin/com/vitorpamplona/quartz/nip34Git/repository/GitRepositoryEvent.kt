@@ -48,6 +48,7 @@ import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -162,10 +163,12 @@ class GitRepositoryEvent(
     // fixed-point round), and an event never changes: parse them once.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var parsedRoleRecords: List<RepositoryRoleRecord>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var validRoleRecords: List<RepositoryRoleRecord>? = null
 
     /** Every well-formed role record, an invalid self-`defer` included. */

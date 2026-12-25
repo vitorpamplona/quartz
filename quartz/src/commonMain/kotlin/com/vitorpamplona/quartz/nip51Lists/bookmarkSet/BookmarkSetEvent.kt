@@ -79,7 +79,7 @@ class BookmarkSetEvent(
 
     override fun linkedAddressIds() = publicBookmarkedAddressIds()
 
-    @Deprecated("NIP-51 has deprecated name. Use title instead", ReplaceWith("title()"))
+    @Deprecated("NIP-51 has deprecated name. Use title instead", ReplaceWith("titleOrName()"))
     fun name() = tags.firstNotNullOfOrNull(NameTag::parse)
 
     fun title() = tags.firstNotNullOfOrNull(TitleTag::parse)

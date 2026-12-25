@@ -27,10 +27,11 @@ import com.vitorpamplona.quartz.nip01Core.core.JsonMapper
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
-import com.vitorpamplona.quartz.nip15Marketplace.Nip15ParseFailed
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 @Immutable
 class StallEvent(
@@ -49,13 +50,14 @@ class StallEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
-    private var stallDataCache: Any? = null // StallData, or Nip15ParseFailed
+    @Volatile
+    private var stallDataCache: Any? = null // StallData, or CachedNull
 
     /** The stall's JSON body, read leniently: null only when [content] is not a JSON object. */
     fun stallData(): StallData? {
         stallDataCache?.let { return it as? StallData }
         val parsed = StallData.parse(content, dTag())
-        stallDataCache = parsed ?: Nip15ParseFailed
+        stallDataCache = parsed ?: CachedNull
         return parsed
     }
 
