@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip01Core.relay.prodbench
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
+import com.vitorpamplona.quartz.nip01Core.relay.filters.FilterMatcher
 import java.util.Random
 import kotlin.test.Test
 
@@ -48,23 +49,46 @@ class FilterMatchBenchmark {
         pTag: String,
     ) = Event(hex(), pubKey, 1_000L, 1, arrayOf(arrayOf("p", pTag), arrayOf("e", hex())), "", "00".repeat(64))
 
+    /**
+     * Best-of-15 ns per event of [Filter.match] (`filter`) and of the list-scanning
+     * [FilterMatcher.match] on the same fields (`linear`), rounds interleaved so machine load
+     * hits both alike.
+     */
     private fun nsPerMatch(
         filter: Filter,
         events: Array<Event>,
-    ): Double {
+    ): Pair<Double, Double> {
         var sink = 0
-        // warm up, then take the best of 7 passes
-        repeat(20) { for (e in events) if (filter.match(e)) sink++ }
-        var best = Long.MAX_VALUE
-        repeat(7) {
+
+        fun viaFilter(): Long {
             val start = System.nanoTime()
             for (rep in 0 until 10) for (e in events) if (filter.match(e)) sink++
-            val t = System.nanoTime() - start
-            if (t < best) best = t
+            return System.nanoTime() - start
+        }
+
+        fun linear(): Long {
+            val start = System.nanoTime()
+            for (rep in 0 until 10) {
+                for (e in events) if (FilterMatcher.match(e, filter.ids, filter.authors, filter.kinds, filter.tags, filter.tagsAll, filter.since, filter.until)) sink++
+            }
+            return System.nanoTime() - start
+        }
+        repeat(3) {
+            viaFilter()
+            linear()
+        }
+        var bestFilter = Long.MAX_VALUE
+        var bestLinear = Long.MAX_VALUE
+        repeat(15) {
+            bestFilter = minOf(bestFilter, viaFilter())
+            bestLinear = minOf(bestLinear, linear())
         }
         if (sink == -1) println(sink)
-        return best.toDouble() / (events.size * 10)
+        val per = (events.size * 10).toDouble()
+        return bestFilter / per to bestLinear / per
     }
+
+    private fun cell(r: Pair<Double, Double>) = "%7.1f vs %7.1f".format(r.second, r.first)
 
     @Test
     fun filterMatch() {
@@ -72,20 +96,20 @@ class FilterMatchBenchmark {
             println("[skip] filterMatch — benchmark. Enable with -PrunLoadBenchmark=true")
             return
         }
-        println("=== Filter.match ns/event ===")
-        for (n in listOf(10, 100, 1000)) {
+        println("=== ns/event, linear FilterMatcher.match vs Filter.match ===")
+        for (n in listOf(4, 10, 16, 17, 100, 1000)) {
             val keys = List(n) { hex() }
             val hits = Array(2_000) { i -> event(keys[i % n], keys[(i * 7) % n]) }
             val misses = Array(2_000) { event(hex(), hex()) }
             val byAuthors = Filter(kinds = listOf(1), authors = keys)
             val byP = Filter(kinds = listOf(1), tags = mapOf("p" to keys))
             println(
-                "  n=%-5d authors hit %8.1f  miss %8.1f   #p hit %8.1f  miss %8.1f".format(
+                "  n=%-5d authors hit %s  miss %s   #p hit %s  miss %s".format(
                     n,
-                    nsPerMatch(byAuthors, hits),
-                    nsPerMatch(byAuthors, misses),
-                    nsPerMatch(byP, hits),
-                    nsPerMatch(byP, misses),
+                    cell(nsPerMatch(byAuthors, hits)),
+                    cell(nsPerMatch(byAuthors, misses)),
+                    cell(nsPerMatch(byP, hits)),
+                    cell(nsPerMatch(byP, misses)),
                 ),
             )
         }
