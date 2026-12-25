@@ -36,6 +36,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip65RelayList.tags.AdvertisedRelayInfo
 import com.vitorpamplona.quartz.nip65RelayList.tags.AdvertisedRelayType
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class AdvertisedRelayListEvent(
@@ -51,6 +52,13 @@ class AdvertisedRelayListEvent(
         if (older !is AdvertisedRelayListEvent || older.pubKey != pubKey) return null
         return AdvertisedRelayListDiff(ListDiff.of(older.relaysByUrl(), relaysByUrl(), { it.relayUrl }, { a, b -> a.type == b.type }))
     }
+
+    // The outbox model asks these per followed author on every feed assembly; the event is
+    // immutable, so each list is parsed once. [NOT_PARSED] tells "not yet" from a null result.
+    // Unsynchronized on purpose: a race parses twice and stores equal lists.
+    @Volatile private var allReadCache: Any? = NOT_PARSED
+
+    @Volatile private var allWriteCache: Any? = NOT_PARSED
 
     /** One entry per relay: a separate read tag and write tag for the same URL mean both. */
     private fun relaysByUrl(): List<AdvertisedRelayInfo> {
@@ -86,7 +94,14 @@ class AdvertisedRelayListEvent(
      * someone else's with [com.vitorpamplona.quartz.nip01Core.relay.normalizer.isDialableFromOthers]
      * before dialing.
      */
-    fun allReadRelaysNorm() = tags.mapNotNull(AdvertisedRelayInfo::parseReadNormUnfiltered).ifEmpty { null }
+    fun allReadRelaysNorm(): List<NormalizedRelayUrl>? {
+        val cached = allReadCache
+        if (cached !== NOT_PARSED) {
+            @Suppress("UNCHECKED_CAST")
+            return cached as List<NormalizedRelayUrl>?
+        }
+        return tags.mapNotNull(AdvertisedRelayInfo::parseReadNormUnfiltered).ifEmpty { null }.also { allReadCache = it }
+    }
 
     fun writeRelays() = tags.mapNotNull(AdvertisedRelayInfo::parseWrite).ifEmpty { null }
 
@@ -107,11 +122,20 @@ class AdvertisedRelayListEvent(
      * someone else's with [com.vitorpamplona.quartz.nip01Core.relay.normalizer.isDialableFromOthers]
      * before dialing.
      */
-    fun allWriteRelaysNorm() = tags.mapNotNull(AdvertisedRelayInfo::parseWriteNormUnfiltered).ifEmpty { null }
+    fun allWriteRelaysNorm(): List<NormalizedRelayUrl>? {
+        val cached = allWriteCache
+        if (cached !== NOT_PARSED) {
+            @Suppress("UNCHECKED_CAST")
+            return cached as List<NormalizedRelayUrl>?
+        }
+        return tags.mapNotNull(AdvertisedRelayInfo::parseWriteNormUnfiltered).ifEmpty { null }.also { allWriteCache = it }
+    }
 
     companion object {
         const val KIND = 10002
         const val ALT = "Relay list to discover the user's content"
+
+        private val NOT_PARSED = Any()
 
         fun createAddress(pubKey: HexKey): Address = Address(KIND, pubKey, FIXED_D_TAG)
 
