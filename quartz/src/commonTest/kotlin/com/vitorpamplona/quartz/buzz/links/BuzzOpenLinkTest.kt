@@ -67,4 +67,23 @@ class BuzzOpenLinkTest {
         assertNull(BuzzOpenLink.parse("buzz://channel/$channel"))
         assertNull(BuzzOpenLink.parse("https://h.example/invite/v2.abc"))
     }
+
+    @Test
+    fun toUrlIsTheInverseOfParse() {
+        val urls =
+            listOf(
+                "https://buzz.example.com/open/channel/$channel",
+                "http://127.0.0.1:7850/open/channel/$channel/$msg",
+                "https://h.example/open/message?channel=$channel&id=$msg&thread=$root",
+            )
+        for (url in urls) assertEquals(url, BuzzOpenLink.parse(url)!!.toUrl())
+    }
+
+    @Test
+    fun ofARelayUrl() {
+        assertEquals("http://buzz.interop-lab.test:7890/open/channel/$channel", BuzzOpenLink.of("ws://buzz.interop-lab.test:7890/", channel)!!.toUrl())
+        assertEquals("https://buzz.example.com/open/channel/$channel/$msg", BuzzOpenLink.of("wss://buzz.example.com", channel, msg)!!.toUrl())
+        assertNull(BuzzOpenLink.of("https://buzz.example.com", channel))
+        assertNull(BuzzOpenLink.of("wss://", channel))
+    }
 }

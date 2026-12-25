@@ -253,7 +253,7 @@ class KiteReaderPinnedTest {
             mapOf(
                 "captured events" to "8d14fbe28335faba96c5be2ee89c3e54fc1fe4416521cc1c085cef5201cb26c4",
                 "truncations" to "d7c2f5c951128648f9af1c91c7d6820694cb3c9c045fbe8b08a9018fe98899eb",
-                "random edits" to "fab15a1ae1db8f622bb3fa288e56f65e4662b30470539cc310bbf6743a3185c5",
+                "random edits" to "53618603c197ece8ffe54cb33fb406bf86823e2305cf903bc871ae9b9edc9485",
             )
 
         const val CORPUS = "nostr_vitor_startup_data.json.gz"

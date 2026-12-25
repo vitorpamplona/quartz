@@ -170,6 +170,9 @@ class GroupMetadataEvent(
      */
     fun buzzUnlisted(): Boolean = tags.buzzUnlisted()
 
+    /** Buzz only: the channel's topic, the short line its header shows ([BuzzTopicTag]), or null when none is set. */
+    fun buzzTopic(): String? = tags.buzzTopic()
+
     /** Buzz only: a **group**, a named list of people that takes no posts (`t` = `group`). */
     fun isBuzzGroup(): Boolean = buzzChannelType() == BuzzChannelTypeTag.GROUP
 

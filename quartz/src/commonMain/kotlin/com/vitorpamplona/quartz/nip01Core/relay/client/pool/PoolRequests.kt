@@ -27,6 +27,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.ClosedMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.EoseMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.EventMessage
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.LimitsMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MachineReadablePrefix
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.NoticeMessage
@@ -37,6 +38,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.cache.LargeCache
+import com.vitorpamplona.quartz.utils.concurrent.ConcurrentMap
 import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -106,6 +108,219 @@ class PoolRequests(
     private val relayState = LargeCache<String, RequestSubscriptionState<NormalizedRelayUrl>>()
 
     private fun subState(subId: String): RequestSubscriptionState<NormalizedRelayUrl> = relayState.getOrCreate(subId) { RequestSubscriptionState() }
+
+    /*
+     * Sibling REQs. A relay that caps the filters of one REQ ([RelayReqRefusals.maxFilters]) gets a
+     * subscription whose filters do not fit, even merged, as several REQs: the first under the
+     * subscription's own id, the rest under sibling ids ([siblingId]) of their own, each with a
+     * state row of its own here. Only this class knows them: a sibling's events reach the
+     * subscription's listener, its EOSE or CLOSED is held until every part on that relay has ended
+     * ([eoseOfEveryPart], [closedOfEveryPart]), and the subscription's CLOSE closes every sibling.
+     *
+     * The split itself ([reqsOf]) is worked out once per change of the subscription's filters there
+     * or of what the relay refuses, and kept per relay ([splits]): a relay with no split costs a
+     * subscription nothing, and a change moves as few filters between parts as it can.
+     */
+
+    /** Sibling [index] (from 1; the subscription's own id is part 0) of the subscription [parent]. */
+    private class Part(
+        val parent: String,
+        val index: Int,
+    )
+
+    /** Per sibling id, its place. Kept until the subscription is gone. */
+    private val parts = ConcurrentMap<String, Part>()
+
+    /** Per subscription, the highest sibling index it has been given on any relay, to forget them. */
+    private val siblingCount = ConcurrentMap<String, Int>()
+
+    /**
+     * A subscription's REQs on one relay as last worked out from [source] under the relay's [cap],
+     * [refusedKinds] and [most] REQs per subscription, and the highest sibling index it has had
+     * there ([known]), whose REQs may still be on the wire.
+     */
+    private class Split(
+        val source: List<Filter>?,
+        val cap: Int?,
+        val refusedKinds: Set<Int>,
+        val most: Int,
+        val reqs: List<List<Filter>>,
+        val known: Int,
+    )
+
+    /** Per relay, per subscription that went over the relay's cap there, its [Split]. */
+    private val splits = ConcurrentMap<NormalizedRelayUrl, ConcurrentMap<String, Split>>()
+
+    /** The highest sibling index [parent] has had on [relay]; 0 when it was never split there. */
+    private fun knownSiblings(
+        parent: String,
+        relay: NormalizedRelayUrl,
+    ): Int = splits[relay]?.get(parent)?.known ?: 0
+
+    /**
+     * [parent]'s REQs on [relay] ([RelayReqRefusals.narrowIntoReqs]): reused while its filters there
+     * and what the relay refuses stay as they are, and otherwise worked out again keeping each
+     * filter in the part it was in. Only a subscription that went over the relay's cap is kept.
+     */
+    private fun reqsOf(
+        parent: String,
+        relay: NormalizedRelayUrl,
+    ): List<List<Filter>> {
+        val desired = desiredSubs.get(parent)?.get(relay)
+        val cap = relayRefusals.maxFilters(relay)
+        val bySub = splits[relay]
+        val previous = bySub?.get(parent)
+        if (previous == null && (cap == null || desired == null || desired.size <= cap)) {
+            // Fits in one REQ: nothing to merge, nothing worth keeping.
+            return desired?.let { relayRefusals.narrowIntoReqs(relay, it) } ?: emptyList()
+        }
+        val refusedKinds = relayRefusals.disallowedKinds(relay)
+        val most = relayRefusals.maxReqsPerSubscription(relay)
+        if (previous != null && previous.source === desired && previous.cap == cap && previous.refusedKinds === refusedKinds && previous.most == most) {
+            return previous.reqs
+        }
+        val reqs = desired?.let { relayRefusals.narrowIntoReqs(relay, it, previous?.reqs) } ?: emptyList()
+        val next = Split(desired, cap, refusedKinds, most, reqs, maxOf(previous?.known ?: 0, reqs.size - 1))
+        (bySub ?: splits.getOrPut(relay) { ConcurrentMap() }).merge(parent, next) { old, new ->
+            if (old.known > new.known) Split(new.source, new.cap, new.refusedKinds, new.most, new.reqs, old.known) else new
+        }
+        return reqs
+    }
+
+    private fun parentOf(subId: String): String = parts[subId]?.parent ?: subId
+
+    private fun listenerOf(subId: String): SubscriptionListener? = desiredSubListeners.get(subId) ?: parts[subId]?.let { desiredSubListeners.get(it.parent) }
+
+    private fun registerSibling(
+        parent: String,
+        index: Int,
+    ): String {
+        val id = siblingId(parent, index)
+        if (parts[id] == null) {
+            parts[id] = Part(parent, index)
+            siblingCount.merge(parent, index) { old, new -> maxOf(old, new) }
+        }
+        return id
+    }
+
+    private fun forgetSiblings(parent: String) {
+        splits.asMap().values.forEach { it.remove(parent) }
+        val count = siblingCount.remove(parent) ?: return
+        for (i in 1..count) {
+            val id = siblingId(parent, i)
+            parts.remove(id)
+            relayState.remove(id)
+        }
+    }
+
+    /**
+     * What [subId] sends [relay], as the relay serves it: kinds it refused stripped and, past its
+     * filter cap, the part of the subscription's REQs this id carries. Null when it sends nothing.
+     */
+    private fun desiredFor(
+        subId: String,
+        relay: NormalizedRelayUrl,
+    ): List<Filter>? {
+        val part = parts[subId]
+        return when {
+            part != null -> reqsOf(part.parent, relay).getOrNull(part.index)
+            relayRefusals.maxFilters(relay) == null && splits[relay] == null -> desiredSubs.get(subId)?.get(relay)?.let { relayRefusals.narrow(relay, it) }
+            else -> reqsOf(subId, relay).firstOrNull()
+        }
+    }
+
+    /**
+     * The commands that bring [parent]'s sibling REQs on [relay] in line with what it wants: a REQ
+     * for each part past the first that is not on the wire yet or changed, a CLOSE for each sibling
+     * it no longer needs. Each sibling is decided under its own lock, one at a time, and pre-marked
+     * like any REQ ([decideCommandLocked]). Nothing to do, and nothing allocated, for a
+     * subscription that fits in one REQ and never had siblings.
+     */
+    private fun siblingCommands(
+        parent: String,
+        relay: NormalizedRelayUrl,
+    ): List<Command> {
+        // A relay with no cap and no split: the subscription has one REQ there.
+        if (relayRefusals.maxFilters(relay) == null && splits[relay] == null) return emptyList()
+        val wanted = reqsOf(parent, relay).size - 1
+        val known = knownSiblings(parent, relay)
+        if (wanted <= 0 && known == 0) return emptyList()
+        val out = ArrayList<Command>()
+        for (i in 1..maxOf(wanted, known)) {
+            val state =
+                if (i <= wanted) {
+                    subState(registerSibling(parent, i))
+                } else {
+                    relayState.get(siblingId(parent, i)) ?: continue
+                }
+            val id = siblingId(parent, i)
+            state.withLock(relay) { decideCommandLocked(state, id, relay) }?.let { out.add(it) }
+        }
+        return out
+    }
+
+    /** The answer to give [subId]'s listener for an EOSE of one of its parts on [relay]. */
+    private class PartsEose(
+        val forFilters: List<Filter>?,
+    )
+
+    /**
+     * The EOSE to report for [subId] on [relay], or null while another part of its subscription
+     * there is still loading. A subscription in one REQ reports [forFilters] as it is; one in
+     * several reports every part's filters together, once. Each part's state is read under its
+     * own lock, after the caller released [subId]'s: the last part to finish sees every other
+     * one done, so the EOSE is reported at least once (twice, at worst, when two parts finish
+     * at the same moment).
+     */
+    private fun eoseOfEveryPart(
+        subId: String,
+        relay: NormalizedRelayUrl,
+        forFilters: List<Filter>?,
+    ): PartsEose? {
+        val parent = parentOf(subId)
+        val known = knownSiblings(parent, relay)
+        if (known == 0) return PartsEose(forFilters)
+        val all = ArrayList<Filter>()
+        for (i in 0..known) {
+            val id = if (i == 0) parent else siblingId(parent, i)
+            if (id == subId) {
+                forFilters?.let { all.addAll(it) }
+                continue
+            }
+            val state = relayState.get(id) ?: continue
+            val (status, filters) = state.withLock(relay) { state.currentState(relay) to state.lastKnownFilterStates(relay) }
+            if (status == ReqSubStatus.SENT || status == ReqSubStatus.QUERYING_PAST) return null
+            // A part that sends nothing here, or was CLOSED, adds nothing to wait for.
+            if (status == ReqSubStatus.LIVE && filters != null) all.addAll(filters)
+        }
+        return PartsEose(all)
+    }
+
+    /** How a split subscription's parts on one relay ended: whether any [loaded] (LIVE), and with which filters. */
+    private class PartsEnd(
+        val loaded: List<Filter>?,
+    )
+
+    /**
+     * Once every part of [parent] on [relay] has ended (LIVE, CLOSED or sending nothing), how they
+     * ended: [PartsEnd.loaded] has every LIVE part's filters, or is null when none loaded. Null
+     * while a part is still loading, a part just re-sent after its CLOSED included. Each part's
+     * state is read under its own lock, one at a time.
+     */
+    private fun closedOfEveryPart(
+        parent: String,
+        relay: NormalizedRelayUrl,
+        known: Int,
+    ): PartsEnd? {
+        var loaded: ArrayList<Filter>? = null
+        for (i in 0..known) {
+            val state = relayState.get(if (i == 0) parent else siblingId(parent, i)) ?: continue
+            val (status, filters) = state.withLock(relay) { state.currentState(relay) to state.lastKnownFilterStates(relay) }
+            if (status == ReqSubStatus.SENT || status == ReqSubStatus.QUERYING_PAST) return null
+            if (status == ReqSubStatus.LIVE) (loaded ?: ArrayList<Filter>().also { loaded = it }).addAll(filters.orEmpty())
+        }
+        return PartsEnd(loaded)
+    }
 
     /** Live subscription count. Exposed so a host can alarm on registry growth. */
     fun activeSubscriptionCount(): Int = relayState.size()
@@ -324,7 +539,7 @@ class PoolRequests(
                 relayState.get(cmd.subId)?.let { state ->
                     state.withLock(relay) { state.onReqSent(relay, cmd.filters) }
                 }
-                desiredSubListeners.get(cmd.subId)?.onSubscriptionStarted(
+                listenerOf(cmd.subId)?.onSubscriptionStarted(
                     relay = relay.url,
                     forFilters = cmd.filters,
                 )
@@ -334,7 +549,7 @@ class PoolRequests(
                 relayState.get(cmd.subId)?.let { state ->
                     state.withLock(relay) { state.onSubscriptionClosed(relay) }
                 }
-                desiredSubListeners.get(cmd.subId)?.onSubscriptionClosed(
+                listenerOf(cmd.subId)?.onSubscriptionClosed(
                     relay = relay.url,
                 )
             }
@@ -364,7 +579,7 @@ class PoolRequests(
                         forFilters = state.lastKnownFilterStates(relay.url)
                     }
                 }
-                desiredSubListeners.get(msg.subId)?.onEvent(
+                listenerOf(msg.subId)?.onEvent(
                     event = msg.event,
                     isLive = isLive,
                     relay = relay.url,
@@ -393,11 +608,15 @@ class PoolRequests(
                             decideCommandLocked(state, msg.subId, relay.url)
                         }
                     }
-                desiredSubListeners.get(msg.subId)?.onEose(
-                    relay = relay.url,
-                    forFilters = forFilters,
-                    hints = msg.hints,
-                )
+                listenerOf(msg.subId)?.let { listener ->
+                    eoseOfEveryPart(msg.subId, relay.url, forFilters)?.let {
+                        listener.onEose(
+                            relay = relay.url,
+                            forFilters = it.forFilters,
+                            hints = msg.hints,
+                        )
+                    }
+                }
 
                 // send a newer version when done
                 if (cmd != null) {
@@ -416,6 +635,9 @@ class PoolRequests(
                 // its filters and is sent again narrowed. A notice that names no cap is pinned on the
                 // REQs written and not answered, not on what is in flight now ([RelayReqRefusals.learnFromNotice]).
                 val cap = relayRefusals.learnFromNotice(relay.url, msg.message) ?: return
+                // The subscriptions re-sent under the cap, whose filters past it go out as siblings.
+                val resplit = mutableSetOf<String>()
+                val resend = mutableListOf<Command>()
                 relayState.forEach { subId, state ->
                     val cmd =
                         state.withLock(relay.url) {
@@ -423,14 +645,25 @@ class PoolRequests(
                             val refusable = state.currentState(relay.url) == ReqSubStatus.CLOSED || state.mayStillBeRefused(relay.url)
                             if (sent != null && sent.size > cap && refusable) {
                                 state.onClosed(relay.url)
+                                resplit.add(parentOf(subId))
                                 decideCommandLocked(state, subId, relay.url)
                             } else {
                                 null
                             }
                         }
-                    if (cmd != null && cmd !is CloseCmd) {
-                        relay.sendOrConnectAndSync(cmd)
-                    }
+                    if (cmd != null && cmd !is CloseCmd) resend.add(cmd)
+                }
+                // Every part is decided (and pre-marked) before any goes out, so a fast relay's
+                // EOSE for the first finds the others in flight.
+                resplit.forEach { parent -> resend.addAll(siblingCommands(parent, relay.url)) }
+                resend.forEach(relay::sendOrConnectAndSync)
+            }
+
+            is LimitsMessage -> {
+                // A relay that states its caps up front (LIMITS, sent on connect and after AUTH)
+                // has its REQs split under them before it refuses one.
+                if (relayRefusals.onRelayLimits(relay.url, msg.maxFilters, msg.maxSubscriptions)) {
+                    resyncUnderCap(relay.url, relay::sendOrConnectAndSync)
                 }
             }
 
@@ -453,9 +686,12 @@ class PoolRequests(
                 // rate-limit gate holds that REQ until the back-off passes.
                 val backingOff = msg.retryAfterMs != null
                 var forFilters: List<Filter>? = null
+                var wasLoading = false
                 val cmd =
                     relayState.get(msg.subId)?.let { state ->
                         state.withLock(relay.url) {
+                            val before = state.currentState(relay.url)
+                            wasLoading = before == ReqSubStatus.SENT || before == ReqSubStatus.QUERYING_PAST
                             state.onClosed(relay.url)
                             forFilters = state.lastKnownFilterStates(relay.url)
                             recordRefusalIfStructural(state, relay.url, msg.message, state.ownFilters(relay.url, forFilters))
@@ -465,19 +701,78 @@ class PoolRequests(
 
                 if (newlyBlocked || learnedKinds) updateRelays()
 
-                desiredSubListeners.get(msg.subId)?.onClosed(
-                    message = msg.message,
-                    relay = relay.url,
-                    forFilters = forFilters,
-                    params = msg.params,
-                )
+                // A cap the CLOSED taught sends the filters past it as siblings, decided (and
+                // pre-marked) before anything goes out.
+                val parent = parentOf(msg.subId)
+                val siblings = if (backingOff) emptyList() else siblingCommands(parent, relay.url)
+
+                val known = knownSiblings(parent, relay.url)
+                listenerOf(msg.subId)?.let { listener ->
+                    if (known == 0) {
+                        listener.onClosed(message = msg.message, relay = relay.url, forFilters = forFilters, params = msg.params)
+                    } else {
+                        // One part of a split subscription: the relay did not close the
+                        // subscription, only that REQ. Once every part has ended, the subscription
+                        // either loaded (its EOSE, if this part was what it waited for) or was
+                        // closed on every REQ. A part backing off is sent again after it.
+                        val end = if (backingOff) null else closedOfEveryPart(parent, relay.url, known)
+                        val loaded = end?.loaded
+                        when {
+                            end == null -> {}
+
+                            loaded == null -> {
+                                listener.onClosed(message = msg.message, relay = relay.url, forFilters = forFilters, params = msg.params)
+                            }
+
+                            wasLoading -> {
+                                listener.onEose(relay = relay.url, forFilters = loaded, hints = null)
+                            }
+                        }
+                    }
+                }
 
                 // send a newer version when done, but don't send a close if just closed
                 if (cmd != null && cmd !is CloseCmd) {
                     relay.sendOrConnectAndSync(cmd)
                 }
+                siblings.forEach(relay::sendOrConnectAndSync)
             }
         }
+    }
+
+    /**
+     * Brings every subscription on [relay] in line with a cap the relay stated up front
+     * ([RelayReqRefusals.onRelayLimits]): a REQ not on the wire, or LIVE over the cap, goes out
+     * again under it, and the filters past it as siblings. One in flight is left for its answer.
+     */
+    private fun resyncUnderCap(
+        relay: NormalizedRelayUrl,
+        send: (Command) -> Unit,
+    ) {
+        desiredSubs.forEach { subId, perRelayFilters ->
+            if (perRelayFilters.containsKey(relay)) {
+                val state = relayState.get(subId)
+                val cmd = state?.withLock(relay) { decideCommandLocked(state, subId, relay) }
+                val siblings = siblingCommands(subId, relay)
+                cmd?.let(send)
+                siblings.forEach(send)
+            }
+        }
+    }
+
+    /**
+     * The limits [relay] states up front, from its NIP-11 document (`limitation.max_filters`,
+     * `limitation.max_subscriptions`), which the pool does not fetch itself: REQs are split under
+     * the filter cap before the relay refuses one ([RelayReqRefusals.onRelayLimits]). [send] writes
+     * what has to go out again now. A LIMITS message the relay sends is applied without this.
+     */
+    fun onRelayLimits(
+        relay: NormalizedRelayUrl,
+        maxFilters: Int?,
+        maxSubscriptions: Int?,
+        send: (Command) -> Unit,
+    ) {
+        if (relayRefusals.onRelayLimits(relay, maxFilters, maxSubscriptions)) resyncUnderCap(relay, send)
     }
 
     /**
@@ -553,7 +848,7 @@ class PoolRequests(
         held: ReqCmd,
     ): ReqCmd? {
         val state = relayState.get(held.subId) ?: return null
-        val desired = desiredSubs.get(held.subId)?.get(relay)?.let { relayRefusals.narrow(relay, it) }
+        val desired = desiredFor(held.subId, relay)
         return state.withLock(relay) {
             // Identity, not equality: the decision that queued this REQ recorded this very list,
             // and a newer one (a NOTICE narrowing, a resubscribe) records a list of its own.
@@ -602,8 +897,8 @@ class PoolRequests(
         // to rather than from where it started. It is shown the filters as this relay is sent them
         // (narrowed), the same ones its EOSE will report. Asked before any lock is taken.
         desiredSubs.forEach { subId, perRelayFilters ->
-            val desired = perRelayFilters[relay]
-            val own = desired?.let { relayRefusals.narrow(relay, it) }
+            val own = if (perRelayFilters.containsKey(relay)) desiredFor(subId, relay) else null
+            var cmd: ReqCmd? = null
             if (!own.isNullOrEmpty()) {
                 val written = filtersForSync(subId, relay, own)
                 val filters = if (written === own) own else relayRefusals.narrow(relay, written)
@@ -619,8 +914,13 @@ class PoolRequests(
                             }
                         }
                     }
-                if (send) sync(ReqCmd(subId, filters))
+                if (send) cmd = ReqCmd(subId, filters)
             }
+            // The filters past the relay's cap, as siblings: each row was reset on connecting.
+            // Every part is pre-marked before the first goes out.
+            val siblings = siblingCommands(subId, relay)
+            cmd?.let(sync)
+            siblings.forEach(sync)
         }
     }
 
@@ -641,8 +941,9 @@ class PoolRequests(
         sync: (Command) -> Unit,
     ) {
         desiredSubs.forEach { subId, perRelayFilters ->
-            val own = perRelayFilters[relay]?.let { relayRefusals.narrow(relay, it) }
+            val own = if (perRelayFilters.containsKey(relay)) desiredFor(subId, relay) else null
             if (!own.isNullOrEmpty()) {
+                var cmd: ReqCmd? = null
                 val state = subState(subId)
                 val owed =
                     state.withLock(relay) {
@@ -664,10 +965,44 @@ class PoolRequests(
                                 true
                             }
                         }
-                    if (send) sync(ReqCmd(subId, filters))
+                    if (send) cmd = ReqCmd(subId, filters)
                 }
+                // Every part is pre-marked before the first goes out.
+                val siblings = siblingsOwedAfterAuth(subId, relay)
+                cmd?.let(sync)
+                siblings.forEach(sync)
             }
         }
+    }
+
+    /** [syncAfterAuth] for [parent]'s sibling REQs on [relay]: those owed a re-send, as its own REQ is, pre-marked. */
+    private fun siblingsOwedAfterAuth(
+        parent: String,
+        relay: NormalizedRelayUrl,
+    ): List<ReqCmd> {
+        if (relayRefusals.maxFilters(relay) == null && splits[relay] == null) return emptyList()
+        val reqs = reqsOf(parent, relay)
+        if (reqs.size <= 1) return emptyList()
+        val out = ArrayList<ReqCmd>()
+        for (i in 1 until reqs.size) {
+            val id = registerSibling(parent, i)
+            val state = subState(id)
+            val filters = reqs[i]
+            val send =
+                state.withLock(relay) {
+                    val status = state.currentState(relay)
+                    val owed = status == null || status == ReqSubStatus.CLOSED || state.isAuthHinted(relay)
+                    if (!owed || isStructurallyRefused(state, relay, filters)) {
+                        false
+                    } else {
+                        state.onOpenReq(relay, filters)
+                        relayRefusals.onReqWritten(relay, id, filters.size)
+                        true
+                    }
+                }
+            if (send) out.add(ReqCmd(id, filters))
+        }
+        return out
     }
 
     /** [own], or what [subId]'s listener would write instead; never lets a listener break the sync. */
@@ -732,9 +1067,13 @@ class PoolRequests(
         relaysToUpdate.forEach { relay ->
             // Decide + pre-mark atomically under the sub's lock, then send outside it.
             val cmd = state.withLock(relay) { decideCommandLocked(state, subId, relay) }
+            // Every part is decided (and pre-marked) before the first goes out, so a fast relay's
+            // EOSE for it finds the others in flight rather than a subscription in one REQ.
+            val siblings = siblingCommands(subId, relay)
             if (cmd != null) {
                 sync(relay, cmd)
             }
+            siblings.forEach { sync(relay, it) }
         }
 
         // The sub is gone and every affected relay has now been told. Drop the row so
@@ -743,6 +1082,7 @@ class PoolRequests(
         // and no listener, and correctly no-op.
         if (!desiredSubs.containsKey(subId)) {
             relayState.remove(subId)
+            forgetSiblings(subId)
             // A concurrent subscribe() may have re-added this id between the check and
             // the removal. Leave it the empty row it expects rather than a missing one:
             // empty means "nothing in flight", so its REQ is still decided and sent.
@@ -773,8 +1113,9 @@ class PoolRequests(
     ): Command? {
         // The subscription's own filters behind the REQ in flight, not a listener's rewrite of them.
         val oldFilters = state.ownFilters(relay, state.currentFilters(relay))
-        // As the relay will serve them: kinds it refused by name are stripped.
-        val newFilters = desiredSubs.get(subId)?.get(relay)?.let { relayRefusals.narrow(relay, it) }
+        // As the relay will serve them: kinds it refused by name are stripped, and past its cap
+        // this id's part of the subscription's REQs.
+        val newFilters = desiredFor(subId, relay)
 
         return when {
             newFilters.isNullOrEmpty() -> {
@@ -899,8 +1240,35 @@ class PoolRequests(
 
     fun destroy() {
         relayState.clear()
+        parts.clear()
+        siblingCount.clear()
+        splits.clear()
         desiredSubs.clear()
         desiredSubListeners.clear()
         updateRelays()
+    }
+
+    private companion object {
+        // NIP-01: a subscription id is at most 64 characters.
+        private const val MAX_SUB_ID_LENGTH = 64
+
+        /**
+         * The id of sibling REQ [index] of the subscription [parent]: [parent] with a suffix, kept
+         * within NIP-01's 64 characters (a long [parent] is cut and a hash of it added).
+         */
+        fun siblingId(
+            parent: String,
+            index: Int,
+        ): String {
+            val suffix = "~$index"
+            if (parent.length + suffix.length <= MAX_SUB_ID_LENGTH) return parent + suffix
+            val hash =
+                parent
+                    .hashCode()
+                    .toUInt()
+                    .toString(16)
+                    .padStart(8, '0')
+            return parent.take(MAX_SUB_ID_LENGTH - suffix.length - hash.length) + hash + suffix
+        }
     }
 }

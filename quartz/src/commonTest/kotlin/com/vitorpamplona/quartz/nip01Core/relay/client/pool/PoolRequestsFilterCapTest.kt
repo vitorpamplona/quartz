@@ -72,6 +72,9 @@ class PoolRequestsFilterCapTest {
         override fun disconnect() = Unit
     }
 
+    // The REQs under the subscriptions' own ids, without the sibling REQs carrying their filters past the cap.
+    private fun List<ReqCmd>.primaries() = filter { '~' !in it.subId }
+
     private fun groupFilters(n: Int) = (1..n).map { Filter(kinds = listOf(445), tags = mapOf("h" to listOf("g$it")), since = 1000L + it) }
 
     // No two of these can be merged (kinds AND authors differ), so a cap has to trim them.
@@ -161,7 +164,7 @@ class PoolRequestsFilterCapTest {
         }
 
     @Test
-    fun filtersThatCannotMergeAreTrimmedToTheCap() =
+    fun filtersThatCannotMergeGoOutInSiblingReqsUnderTheCap() =
         kotlinx.coroutines.test.runTest {
             val pool = PoolRequests()
             // Kinds AND authors differ, so no two of these can be merged.
@@ -170,8 +173,9 @@ class PoolRequestsFilterCapTest {
             sync(pool, relay)
             pool.onIncomingMessage(RecordingRelayClient(relay), ClosedMessage("mixed", "ERROR: bad req: filter validation failed: invalid number of filters: 4"))
 
-            val filters = sync(pool, relay).single().filters
-            assertEquals(3, filters.size, "a partial REQ the relay accepts beats one it refuses")
+            val reqs = sync(pool, relay)
+            assertEquals(listOf(3, 2), reqs.map { it.filters.size }, "two REQs the relay accepts, not one it refuses")
+            assertEquals(distinct.toSet(), reqs.flatMap { it.filters }.toSet(), "nothing is dropped")
         }
 
     @Test
@@ -183,9 +187,9 @@ class PoolRequestsFilterCapTest {
             sync(pool, relay)
             pool.onIncomingMessage(RecordingRelayClient(relay), ClosedMessage("limited", "ERROR: bad req: filter validation failed: invalid number of filters: 4"))
 
-            val filters = sync(pool, relay).single().filters
-            assertEquals(3, filters.size)
-            assertTrue(filters.all { it.authors!!.size == 1 }, "merging would change what each limit means")
+            val reqs = sync(pool, relay)
+            assertEquals(listOf(3, 2), reqs.map { it.filters.size })
+            assertTrue(reqs.flatMap { it.filters }.all { it.authors!!.size == 1 }, "merging would change what each limit means")
         }
 
     @Test
@@ -274,8 +278,14 @@ class PoolRequestsFilterCapTest {
 
             val client = RecordingRelayClient(strfry)
             val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
-            assertEquals(listOf("watch"), resent.map { it.subId })
-            assertEquals(20, resent.single().filters.size)
+            assertEquals(listOf("watch"), resent.primaries().map { it.subId })
+            assertEquals(
+                20,
+                resent
+                    .primaries()
+                    .single()
+                    .filters.size,
+            )
             assertEquals(20, pool.relayRefusals.maxFilters(strfry))
 
             // Accepted at 20: the next change goes out as usual.
@@ -302,7 +312,13 @@ class PoolRequestsFilterCapTest {
             pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
 
             val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
-            assertEquals(10, resent.single().filters.size)
+            assertEquals(
+                10,
+                resent
+                    .primaries()
+                    .single()
+                    .filters.size,
+            )
             assertEquals(10, pool.relayRefusals.maxFilters(strfry))
         }
 
@@ -326,7 +342,7 @@ class PoolRequestsFilterCapTest {
             val client = RecordingRelayClient(strfry)
 
             val first = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
-            assertEquals(setOf("big", "medium"), first.map { it.subId }.toSet())
+            assertEquals(setOf("big", "medium"), first.primaries().map { it.subId }.toSet())
             assertTrue(first.all { it.filters.size <= 20 })
 
             assertTrue(pool.receive(client, NoticeMessage("ERROR: bad req: arr too big")).isEmpty())
@@ -334,7 +350,7 @@ class PoolRequestsFilterCapTest {
 
             val third = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
             assertEquals(10, pool.relayRefusals.maxFilters(strfry))
-            assertEquals(setOf("big", "medium"), third.map { it.subId }.toSet())
+            assertEquals(setOf("big", "medium"), third.primaries().map { it.subId }.toSet())
             assertTrue(third.all { it.filters.size <= 10 })
         }
 
@@ -347,11 +363,11 @@ class PoolRequestsFilterCapTest {
             pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
 
             pool.onDisconnected(strfry)
-            assertTrue(sync(pool, strfry).all { it.filters.size == 20 })
+            assertTrue(sync(pool, strfry).primaries().all { it.filters.size == 20 })
 
             val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
             assertEquals(10, pool.relayRefusals.maxFilters(strfry))
-            assertEquals(setOf("big", "medium"), resent.map { it.subId }.toSet())
+            assertEquals(setOf("big", "medium"), resent.primaries().map { it.subId }.toSet())
         }
 
     /**
@@ -369,8 +385,14 @@ class PoolRequestsFilterCapTest {
             pool.receive(client, EoseMessage("live"))
 
             val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
-            assertEquals(listOf("big"), resent.map { it.subId })
-            assertEquals(30, resent.single().filters.size)
+            assertEquals(listOf("big"), resent.primaries().map { it.subId })
+            assertEquals(
+                30,
+                resent
+                    .primaries()
+                    .single()
+                    .filters.size,
+            )
             assertEquals(30, pool.relayRefusals.maxFilters(strfry))
         }
 
@@ -411,8 +433,14 @@ class PoolRequestsFilterCapTest {
 
             val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
             assertEquals(20, pool.relayRefusals.maxFilters(strfry))
-            assertEquals(listOf("watch"), resent.map { it.subId })
-            assertEquals(20, resent.single().filters.size)
+            assertEquals(listOf("watch"), resent.primaries().map { it.subId })
+            assertEquals(
+                20,
+                resent
+                    .primaries()
+                    .single()
+                    .filters.size,
+            )
         }
 
     @Test
@@ -423,7 +451,13 @@ class PoolRequestsFilterCapTest {
 
             val resent = pool.receive(client, ClosedMessage("watch", "bad req: arr too big"))
             assertEquals(20, pool.relayRefusals.maxFilters(strfry), "26 refused: more than 20, so 20")
-            assertEquals(20, resent.single().filters.size)
+            assertEquals(
+                20,
+                resent
+                    .primaries()
+                    .single()
+                    .filters.size,
+            )
         }
 
     @Test
@@ -434,8 +468,14 @@ class PoolRequestsFilterCapTest {
             val pool = grownWhileLive(buzz, client)
 
             val resent = pool.receive(client, NoticeMessage("invalid message: Invalid message format: REQ contains 26 filters, maximum is 20"))
-            assertEquals(listOf("watch"), resent.map { it.subId })
-            assertEquals(20, resent.single().filters.size)
+            assertEquals(listOf("watch"), resent.primaries().map { it.subId })
+            assertEquals(
+                20,
+                resent
+                    .primaries()
+                    .single()
+                    .filters.size,
+            )
         }
 
     /** A sub that was never live and got an event has been answered: neither counted nor re-sent. */
@@ -451,7 +491,7 @@ class PoolRequestsFilterCapTest {
 
             val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
             assertEquals(9, pool.relayRefusals.maxFilters(strfry), "guessed from the 18, the only REQ without an answer")
-            assertEquals(listOf("refused"), resent.map { it.subId })
+            assertEquals(listOf("refused"), resent.primaries().map { it.subId })
         }
 
     @Test
@@ -485,12 +525,26 @@ class PoolRequestsFilterCapTest {
 
                 val resent = pool.receive(client, ClosedMessage("big", reason))
                 assertEquals(9, pool.relayRefusals.maxFilters(relay), reason)
-                assertEquals(listOf("big"), resent.map { it.subId }, reason)
-                assertEquals(9, resent.single().filters.size, reason)
+                assertEquals(listOf("big"), resent.primaries().map { it.subId }, reason)
+                assertEquals(
+                    9,
+                    resent
+                        .primaries()
+                        .single()
+                        .filters.size,
+                    reason,
+                )
 
                 // Refused again: the smaller REQ is not the shape refused before, so it goes at once.
                 val again = pool.receive(client, ClosedMessage("big", reason))
-                assertEquals(4, again.single().filters.size, reason)
+                assertEquals(
+                    4,
+                    again
+                        .primaries()
+                        .single()
+                        .filters.size,
+                    reason,
+                )
             }
         }
 
@@ -503,7 +557,13 @@ class PoolRequestsFilterCapTest {
             sync(pool, snort)
 
             val resent = pool.receive(RecordingRelayClient(snort), NoticeMessage("too many filters (max 20)"))
-            assertEquals(20, resent.single().filters.size)
+            assertEquals(
+                20,
+                resent
+                    .primaries()
+                    .single()
+                    .filters.size,
+            )
         }
 
     @Test
@@ -515,7 +575,13 @@ class PoolRequestsFilterCapTest {
             sync(pool, imwald)
 
             val resent = pool.receive(RecordingRelayClient(imwald), ClosedMessage("watch", "invalid: too many filters (18 > max 10)"))
-            assertEquals(10, resent.single().filters.size)
+            assertEquals(
+                10,
+                resent
+                    .primaries()
+                    .single()
+                    .filters.size,
+            )
         }
 
     @Test
@@ -673,7 +739,7 @@ class PoolRequestsFilterCapTest {
             val resent = pool.receive(client, NoticeMessage("ERROR: bad req: arr too big"))
 
             assertEquals(18, pool.relayRefusals.maxFilters(strfry), "half of 19 is 9, but the relay served 18")
-            assertEquals(listOf(18), resent.map { it.filters.size })
+            assertEquals(listOf(18), resent.primaries().map { it.filters.size })
         }
 
     @Test

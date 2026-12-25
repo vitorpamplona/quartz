@@ -768,10 +768,14 @@ class Nip5fSocketSignerTest {
         UnixSocketListener.bind(shared.resolve("s.sock")).close()
         assertEquals("rwxr-xr-x", PosixFilePermissions.toString(Files.getPosixFilePermissions(shared)))
 
-        val spec = Files.createDirectories(dir.resolve(".local").resolve("share").resolve("nostr"))
+        // The spec folder's full depth under macOS's per-user temp folder (/var/folders/…/T/) is past
+        // the 104-byte socket path limit: build it under a short root instead.
+        val home = Files.createTempDirectory(Path.of("/tmp"), "n5f")
+        val spec = Files.createDirectories(home.resolve(".local").resolve("share").resolve("nostr"))
         Files.setPosixFilePermissions(spec, PosixFilePermissions.fromString("rwxr-xr-x"))
         UnixSocketListener.bind(spec.resolve("signer.sock")).close()
         assertEquals("rwx------", PosixFilePermissions.toString(Files.getPosixFilePermissions(spec)))
+        home.toFile().deleteRecursively()
     }
 
     @Test

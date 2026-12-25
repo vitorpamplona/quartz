@@ -114,6 +114,8 @@ import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPageEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordTimerNoticeEvent
 import com.vitorpamplona.quartz.concord.cord04Roles.control.ControlEditionEvent
+import com.vitorpamplona.quartz.concord.cord04Roles.nicknames.ConcordNicknameEvent
+import com.vitorpamplona.quartz.concord.cord04Roles.timeouts.ConcordTimeoutEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.ConcordInviteListEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.bundle.ConcordInviteBundleEvent
 import com.vitorpamplona.quartz.contextvm.cep06Announcements.CvmServerAnnouncementEvent
@@ -959,6 +961,8 @@ object KindNames {
             GitStatusDraftEvent.KIND to KindName("Git Status Draft", "34"),
             ConcordTimerNoticeEvent.KIND to KindName("Concord Timer Notice", null),
             ConcordChatEditEvent.KIND to KindName("Concord Chat Edit", null),
+            ConcordTimeoutEvent.KIND to KindName("Concord Timeout", null),
+            ConcordNicknameEvent.KIND to KindName("Concord Nickname", null),
             ConcordSealPageEvent.KIND to KindName("Concord Seal Page", null),
             ControlEditionEvent.KIND to KindName("Control Edition", null),
             SnoShardEvent.KIND to KindName("SNO Shard", null),

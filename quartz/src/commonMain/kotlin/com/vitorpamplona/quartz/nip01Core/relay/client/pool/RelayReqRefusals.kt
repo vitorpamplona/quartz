@@ -58,7 +58,8 @@ import kotlinx.coroutines.flow.update
  * takes in one REQ ([maxFilters]). The cap is the one a refusal states, or, from a refusal
  * that only says there were too many (strfry's `bad req: arr too big`), a guess made from how
  * many filters the refused REQ carried ([onRefused], [learnFromNotice]), never under the largest
- * REQ the relay has served. [narrow] applies both.
+ * REQ the relay has served; or the cap the relay states up front ([onRelayLimits]). [narrow] applies
+ * both to one REQ; [narrowIntoReqs] splits what does not fit under the cap into further REQs.
  *
  * A relay is only blocked after [threshold] matching refusals, so a single fluke never
  * silences it. The block is session-scoped (the lifetime of the owning
@@ -183,10 +184,13 @@ class RelayReqRefusals(
     }
 
     /**
-     * [filters] as [relay] will actually serve them: kinds the relay refused are
-     * removed. A filter whose kinds all got removed is dropped, never sent with an
-     * empty kind list, which would ask for EVERY kind. A filter with no kind list
-     * is left alone.
+     * [filters] as [relay] will actually serve them in ONE REQ: kinds the relay refused are
+     * removed, and past its cap ([maxFilters]) only the first REQ of [narrowIntoReqs] is kept. A
+     * filter whose kinds all got removed is dropped, never sent with an empty kind list, which would
+     * ask for EVERY kind. A filter with no kind list is left alone.
+     *
+     * The pool sends the rest of [narrowIntoReqs] as sibling REQs; a caller that sends one REQ
+     * itself gets only what fits in it.
      */
     fun narrow(
         relay: NormalizedRelayUrl,
@@ -195,15 +199,120 @@ class RelayReqRefusals(
         val withoutRefusedKinds = stripRefusedKinds(relay, filters)
         val cap = maxFilters[relay] ?: return withoutRefusedKinds
         if (withoutRefusedKinds.size <= cap) return withoutRefusedKinds
-        val merged = mergeForCap(withoutRefusedKinds)
-        if (merged.size <= cap) return merged
-        // Still too many: a partial REQ the relay accepts beats a whole one it refuses.
-        val dropped = merged.drop(cap).map { it.kinds }
-        if (trimWarned.putIfAbsent("${relay.url} $dropped", Unit) == null) {
-            Log.w("RelayReqRefusals") { "${relay.url} caps REQs at $cap filters; sending $cap of ${merged.size}, dropping kinds $dropped" }
-        }
-        return merged.take(cap)
+        return splitUnderCap(relay, withoutRefusedKinds, cap).first()
     }
+
+    /**
+     * [filters] as [relay] will actually serve them, as the REQs to send: kinds it refused are
+     * removed ([narrow]), and past its cap ([maxFilters]) the filters are merged ([mergeForCap]) and
+     * what still does not fit goes in further REQs of at most the cap each. Empty when nothing is
+     * left to ask; one list when no cap applies.
+     *
+     * Every REQ is a subscription on the relay, so the REQs one subscription may take there are
+     * bounded ([maxReqsPerSubscription]); filters past them are dropped, and logged once.
+     */
+    fun narrowIntoReqs(
+        relay: NormalizedRelayUrl,
+        filters: List<Filter>,
+    ): List<List<Filter>> {
+        val withoutRefusedKinds = stripRefusedKinds(relay, filters)
+        if (withoutRefusedKinds.isEmpty()) return emptyList()
+        val cap = maxFilters[relay]
+        if (cap == null || withoutRefusedKinds.size <= cap) return listOf(withoutRefusedKinds)
+        return splitUnderCap(relay, withoutRefusedKinds, cap)
+    }
+
+    /**
+     * [narrowIntoReqs], keeping every filter in the REQ [previous] (what this returned before for
+     * the same subscription) had it in, so one filter added or removed changes one REQ, not every
+     * REQ after it. A filter is the same one with only its `since` moved. A new filter goes in the
+     * last REQ with room, or a new one; when fewer REQs would do, the last one's filters fill the
+     * room of the others.
+     */
+    internal fun narrowIntoReqs(
+        relay: NormalizedRelayUrl,
+        filters: List<Filter>,
+        previous: List<List<Filter>>?,
+    ): List<List<Filter>> {
+        val withoutRefusedKinds = stripRefusedKinds(relay, filters)
+        if (withoutRefusedKinds.isEmpty()) return emptyList()
+        val cap = maxFilters[relay]
+        if (cap == null || withoutRefusedKinds.size <= cap) return listOf(withoutRefusedKinds)
+        return splitUnderCap(relay, withoutRefusedKinds, cap, previous)
+    }
+
+    private fun splitUnderCap(
+        relay: NormalizedRelayUrl,
+        filters: List<Filter>,
+        cap: Int,
+        previous: List<List<Filter>>? = null,
+    ): List<List<Filter>> {
+        val merged = mergeForCap(filters)
+        if (merged.size <= cap) return listOf(merged)
+        val reqs = if (previous.isNullOrEmpty()) merged.chunked(cap) else assignStably(merged, previous, cap)
+        val most = maxReqsPerSubscription(relay)
+        if (reqs.size <= most) return reqs
+        // Still too many: the REQs the relay takes beat a subscription it refuses.
+        val dropped = reqs.drop(most).flatten().map { it.kinds }
+        if (trimWarned.putIfAbsent("${relay.url} $dropped", Unit) == null) {
+            Log.w("RelayReqRefusals") { "${relay.url} caps REQs at $cap filters and $most REQs per subscription; sending ${most * cap} of ${merged.size}, dropping kinds $dropped" }
+        }
+        return reqs.take(most)
+    }
+
+    /** What makes two filters the same one for [assignStably]: everything but `since`. */
+    private data class Slot(
+        val ids: List<String>?,
+        val authors: List<String>?,
+        val kinds: List<Int>?,
+        val tags: Map<String, List<String>>?,
+        val tagsAll: Map<String, List<String>>?,
+        val until: Long?,
+        val limit: Int?,
+        val search: String?,
+    ) {
+        constructor(f: Filter) : this(f.ids, f.authors, f.kinds, f.tags, f.tagsAll, f.until, f.limit, f.search)
+    }
+
+    private fun assignStably(
+        merged: List<Filter>,
+        previous: List<List<Filter>>,
+        cap: Int,
+    ): List<List<Filter>> {
+        // Which REQ each filter was in.
+        val wasIn = HashMap<Slot, ArrayDeque<Int>>()
+        previous.forEachIndexed { index, req -> req.forEach { wasIn.getOrPut(Slot(it)) { ArrayDeque() }.addLast(index) } }
+        val reqs = MutableList(previous.size) { ArrayList<Filter>(cap) }
+        val fresh = ArrayList<Filter>()
+        merged.forEach { filter ->
+            val index = wasIn[Slot(filter)]?.removeFirstOrNull()
+            if (index != null && reqs[index].size < cap) reqs[index].add(filter) else fresh.add(filter)
+        }
+        fresh.forEach { filter ->
+            val room = reqs.lastOrNull { it.size < cap } ?: ArrayList<Filter>(cap).also { reqs.add(it) }
+            room.add(filter)
+        }
+        // Past the fewest REQs that hold them all, an empty REQ or room in one is to spare: the
+        // last REQ's filters move into that room until it is gone.
+        val fewest = (merged.size + cap - 1) / cap
+        while (reqs.size > fewest) {
+            reqs.removeAt(reqs.lastIndex).forEach { filter -> reqs.first { it.size < cap }.add(filter) }
+        }
+        return reqs
+    }
+
+    /**
+     * The most REQs the pool sends [relay] for one subscription once its filters pass the relay's
+     * cap: [MAX_REQS_PER_SUBSCRIPTION], or a quarter of the subscriptions the relay states it
+     * allows ([onRelayLimits]), so a split subscription leaves room for the others. At least one.
+     */
+    fun maxReqsPerSubscription(relay: NormalizedRelayUrl): Int {
+        val allowed = maxSubscriptions[relay] ?: return MAX_REQS_PER_SUBSCRIPTION
+        return (allowed / 4).coerceIn(1, MAX_REQS_PER_SUBSCRIPTION)
+    }
+
+    // The concurrent subscriptions a relay states it allows (NIP-11 `max_subscriptions`, LIMITS).
+    private val maxSubscriptions = ConcurrentMap<NormalizedRelayUrl, Int>()
 
     private fun stripRefusedKinds(
         relay: NormalizedRelayUrl,
@@ -366,6 +475,27 @@ class RelayReqRefusals(
     fun disallowedKinds(relay: NormalizedRelayUrl): Set<Int> = disallowedKinds[relay] ?: emptySet()
 
     /**
+     * The limits [relay] states up front: its NIP-11 document's `limitation.max_filters` and
+     * `limitation.max_subscriptions`, or a LIMITS message. A stated filter cap is used as if a
+     * refusal had named it, so REQs are split under it before the relay refuses one; like every
+     * cap, it only goes down. Null leaves what is known as it is. Returns true when the filter
+     * cap went down or the REQs one subscription may take ([maxReqsPerSubscription]) changed, so the
+     * caller re-sends the REQs that went over them (and closes the ones past them).
+     */
+    fun onRelayLimits(
+        relay: NormalizedRelayUrl,
+        maxFilters: Int?,
+        maxSubscriptions: Int?,
+    ): Boolean {
+        val reqsBefore = maxReqsPerSubscription(relay)
+        if (maxSubscriptions != null && maxSubscriptions >= 1) this.maxSubscriptions[relay] = maxSubscriptions
+        val reqsChanged = maxReqsPerSubscription(relay) != reqsBefore
+        if (maxFilters == null || maxFilters < 1) return reqsChanged
+        val before = this.maxFilters[relay]
+        return lowerMaxFilters(relay, maxFilters) != before || reqsChanged
+    }
+
+    /**
      * The most filters [narrow] lets through to [relay] in one REQ, or null when no cap was learnt: the
      * cap a refusal stated, or one guessed from the size of a REQ refused for having too many, never
      * under the largest REQ the relay served. A guess can be lower than the relay's real cap.
@@ -450,6 +580,9 @@ class RelayReqRefusals(
         // one relay.snort.social states. The next refusal halves it to 10, the max_filters of
         // the strict relays that publish one.
         private const val FIRST_GUESS = 20
+
+        /** The most REQs one subscription takes on a relay whose filter cap it passes. */
+        const val MAX_REQS_PER_SUBSCRIPTION = 4
 
         // More unanswered REQs than this on one relay are ones closed before their answer: the oldest go.
         private const val MAX_UNANSWERED = 256

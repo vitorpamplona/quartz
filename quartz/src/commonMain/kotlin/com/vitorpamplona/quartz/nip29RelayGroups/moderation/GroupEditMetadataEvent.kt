@@ -35,6 +35,8 @@ import com.vitorpamplona.quartz.nip01Core.tags.geohash.geohashes
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.HashtagTag
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.hashtags
 import com.vitorpamplona.quartz.nip29RelayGroups.metadata.GroupMetadataEvent
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzTopicTag
+import com.vitorpamplona.quartz.nip29RelayGroups.tags.BuzzUnlistedTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
@@ -58,6 +60,9 @@ class GroupEditMetadataEvent(
     fun picture() = tags.firstTagValue("picture")
 
     fun banner() = tags.firstTagValue("banner")
+
+    /** Buzz only: the topic this edit sets (`""` clears it), or null when it leaves the topic as is. */
+    fun topic(): String? = tags.firstNotNullOfOrNull(BuzzTopicTag::parseValue)
 
     fun hashtags() = tags.hashtags()
 
@@ -110,6 +115,8 @@ class GroupEditMetadataEvent(
             // edit doesn't erase them. Tags whose names this builder manages are skipped.
             extraTags: List<Array<String>> = emptyList(),
             createdAt: Long = TimeUtils.now(),
+            // Buzz-only: the channel topic ([BuzzTopicTag]); "" clears it, null leaves it as is.
+            topic: String? = null,
             initializer: TagArrayBuilder<GroupEditMetadataEvent>.() -> Unit = {},
         ) = eventTemplate(KIND, "", createdAt) {
             groupId(groupId)
@@ -126,9 +133,48 @@ class GroupEditMetadataEvent(
             parent?.let { parentGroup(it) }
             childGroups(children)
             previous(previousEvents)
-            extraTags.forEach { if (it.isNotEmpty() && it[0] !in GroupMetadataEvent.EDIT_MANAGED_TAG_NAMES) add(it) }
+            topic?.let { buzzTopic(it) }
+            extraTags.forEach { if (it.isNotEmpty() && it[0] !in GroupMetadataEvent.EDIT_MANAGED_TAG_NAMES && !(topic != null && it[0] == BuzzTopicTag.TAG_NAME)) add(it) }
             initializer()
         }
+
+        @Deprecated("Use the overload with topic. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+        fun build(
+            groupId: String,
+            name: String? = null,
+            about: String? = null,
+            picture: String? = null,
+            banner: String? = null,
+            status: Set<GroupMetadataEvent.GroupStatus> = emptySet(),
+            hashtags: List<String> = emptyList(),
+            geohashes: List<String> = emptyList(),
+            parent: String? = null,
+            children: List<String> = emptyList(),
+            previousEvents: List<String> = emptyList(),
+            visibility: String? = null,
+            archived: Boolean? = null,
+            extraTags: List<Array<String>> = emptyList(),
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<GroupEditMetadataEvent>.() -> Unit = {},
+        ) = build(
+            groupId,
+            name,
+            about,
+            picture,
+            banner,
+            status,
+            hashtags,
+            geohashes,
+            parent,
+            children,
+            previousEvents,
+            visibility,
+            archived,
+            extraTags,
+            createdAt,
+            null,
+            initializer,
+        )
 
         /**
          * A metadata edit of [groupId] for whichever relay hosts it, starting from its [currentMetadata].
@@ -160,26 +206,92 @@ class GroupEditMetadataEvent(
             children: List<String>,
             buzzLabels: List<String>?,
             createdAt: Long = TimeUtils.now(),
+            topic: String? = null,
+            buzzUnlisted: Boolean? = null,
+            onlyChanges: Boolean = false,
         ): EventTemplate<GroupEditMetadataEvent> {
             val labelTags = if (isBuzz) BuzzChannelLabels.editTags(buzzLabels) else emptyList()
-            return build(
-                groupId,
-                name = name,
-                about = about,
-                picture = picture,
-                banner = banner,
-                status = if (isBuzz) status else status + liftedFlags(currentMetadata, status),
-                hashtags = if (isBuzz) emptyList() else hashtags,
-                geohashes = geohashes,
-                parent = parent,
-                children = children,
-                visibility = if (isBuzz) (if (GroupMetadataEvent.GroupStatus.PRIVATE in status) BUZZ_VISIBILITY_PRIVATE else BUZZ_VISIBILITY_OPEN) else null,
-                extraTags = if (isBuzz) emptyList() else currentMetadata?.unmanagedTags() ?: emptyList(),
-                createdAt = createdAt,
-            ) {
-                labelTags.forEach { add(it) }
-            }
+            val edit =
+                build(
+                    groupId,
+                    name = name,
+                    about = about,
+                    picture = picture,
+                    banner = banner,
+                    status = if (isBuzz) status else status + liftedFlags(currentMetadata, status),
+                    hashtags = if (isBuzz) emptyList() else hashtags,
+                    geohashes = geohashes,
+                    parent = parent,
+                    children = children,
+                    visibility = if (isBuzz) (if (GroupMetadataEvent.GroupStatus.PRIVATE in status) BUZZ_VISIBILITY_PRIVATE else BUZZ_VISIBILITY_OPEN) else null,
+                    extraTags = if (isBuzz) emptyList() else currentMetadata?.unmanagedTags() ?: emptyList(),
+                    createdAt = createdAt,
+                    topic = if (isBuzz) topic else null,
+                ) {
+                    labelTags.forEach { add(it) }
+                    if (isBuzz && buzzUnlisted != null) add(BuzzUnlistedTag.assemble(buzzUnlisted))
+                }
+            return if (onlyChanges) withoutUnchanged(edit, currentMetadata) else edit
         }
+
+        @Deprecated("Use the overload with topic. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+        fun buildEdit(
+            groupId: String,
+            currentMetadata: GroupMetadataEvent?,
+            isBuzz: Boolean,
+            name: String?,
+            about: String?,
+            picture: String?,
+            banner: String?,
+            status: Set<GroupMetadataEvent.GroupStatus>,
+            hashtags: List<String>,
+            geohashes: List<String>,
+            parent: String?,
+            children: List<String>,
+            buzzLabels: List<String>?,
+            createdAt: Long = TimeUtils.now(),
+        ): EventTemplate<GroupEditMetadataEvent> = buildEdit(groupId, currentMetadata, isBuzz, name, about, picture, banner, status, hashtags, geohashes, parent, children, buzzLabels, createdAt, null, null, false)
+
+        /**
+         * [edit] without the settings that already read so on [current]: a `name`, `about`, `picture`,
+         * `banner`, `visibility`, `topic` or `unlisted` equal to [current]'s. Buzz reads a 9002 as a
+         * partial update (an absent tag leaves the setting as is) and announces each setting it is
+         * handed, so a rename that re-sends an unchanged `visibility` posts "made this channel open".
+         * Unchanged against no [current] at all is nothing, so [edit] comes back whole.
+         */
+        fun withoutUnchanged(
+            edit: EventTemplate<GroupEditMetadataEvent>,
+            current: GroupMetadataEvent?,
+        ): EventTemplate<GroupEditMetadataEvent> {
+            if (current == null) return edit
+            val currentVisibility = if (current.isPrivate()) BUZZ_VISIBILITY_PRIVATE else BUZZ_VISIBILITY_OPEN
+            val tags =
+                edit.tags.filterNot { tag ->
+                    val value = tag.getOrNull(1)
+                    when (tag.getOrNull(0)) {
+                        "name" -> value == current.name()
+                        "about" -> value == current.about()
+                        "picture" -> value == current.picture()
+                        "banner" -> value == current.banner()
+                        "visibility" -> value == currentVisibility
+                        BuzzTopicTag.TAG_NAME -> value == (current.buzzTopic() ?: "")
+                        BuzzUnlistedTag.TAG_NAME -> BuzzUnlistedTag.parseValue(tag) == current.buzzUnlisted()
+                        else -> false
+                    }
+                }
+            return EventTemplate(edit.createdAt, edit.kind, tags.toTypedArray(), edit.content)
+        }
+
+        /**
+         * True when [edit] changes no Buzz channel setting: only the group id, NIP-29's status flags
+         * (a Buzz relay reads `visibility` instead), the hierarchy and geohash tags are left. Such an
+         * edit is not worth sending to a Buzz relay.
+         */
+        fun changesNothingOnBuzz(edit: EventTemplate<GroupEditMetadataEvent>): Boolean = edit.tags.all { it.getOrNull(0) in BUZZ_EDIT_INERT_TAGS }
+
+        /** Tags of a 9002 that change no Buzz channel setting on their own. */
+        private val BUZZ_EDIT_INERT_TAGS =
+            setOf("h", "g", "parent", "child", "previous") + GroupMetadataEvent.GroupStatus.entries.map { it.code }
 
         /**
          * The legacy `public` / `open` flags for the restrictions [status] lifts from [current].

@@ -520,7 +520,7 @@ class KiteReaderFramePinnedTest {
                 "message frames" to "06382a047ad5c355a88d0d808d7553cedf3251bd2a49119d38608414414b8de3",
                 "message frame edits" to "27c6379ca0f468ea26f9659a0f60cbeafaa023be374a303acc1c3a5540054430",
                 "command frames" to "274107586724de359085c7abb4f00c1dbf4ee1be9d63c8afbeb534aff051be40",
-                "command frame edits" to "cabcf7b8fcd1440354da2f32bd58ed1f0f940d5cd5fc65416d6d489e33029e6c",
+                "command frame edits" to "48ad2d9c75a1dc5097d937701d08390435a5eaa446924d1a39a4160603e5dfd1",
                 "rumors" to "59c9cab38d34dce9720da8f0f7c935095b8db0c8f1058bcdb1b5e982e8a6219e",
                 "rumor edits" to "1ac36e677bf7ae954a2779c3287e0f8ec0abf7756d9873e7cafe72c3d1316976",
                 "event lists" to "01bfc64eeaf5c38f14e3aa554c3d1fc1b724094b2f6a4cc5ec373306f78a9f38",

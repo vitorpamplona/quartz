@@ -22,10 +22,12 @@ package com.vitorpamplona.quartz.concord.cord02Community
 
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordCategories
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordCategory
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelFields
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelGroup
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelHistory
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelOrder
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelSeal
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChannelView
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordHistoryPlane
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordWritersLedger
 import com.vitorpamplona.quartz.concord.cord03Channels.OpenedChannelSeal
@@ -63,9 +65,34 @@ data class ConcordChannel(
     val history: List<ConcordHistoryPlane> = emptyList(),
     /** The Category it files under (CORD-03 §2 `category`, §4), or null when uncategorized or malformed. */
     val category: HexKey? = null,
+    /** The Channel's `topic` (CORD-03 §2), or null when absent or malformed. */
+    val topic: String? = null,
+    /** How a client opens the Channel (CORD-03 §2 `view`); [ConcordChannelView.CHAT] when absent or unknown. */
+    val view: ConcordChannelView = ConcordChannelView.CHAT,
 ) {
+    /** The constructor this data class had before [topic] and [view]; its defaults keep the old default-argument bridge. */
     @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
-    constructor(channelIdHex: String, definition: ChannelEntity) : this(channelIdHex, definition, null, null, emptyList(), null)
+    constructor(
+        channelIdHex: String,
+        definition: ChannelEntity,
+        position: String? = null,
+        armadaOrder: Long? = null,
+        history: List<ConcordHistoryPlane> = emptyList(),
+        category: HexKey? = null,
+    ) : this(channelIdHex, definition, position, armadaOrder, history, category, null, ConcordChannelView.CHAT)
+
+    @Deprecated("Use copy with topic and view. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        channelIdHex: String = this.channelIdHex,
+        definition: ChannelEntity = this.definition,
+        position: String? = this.position,
+        armadaOrder: Long? = this.armadaOrder,
+        history: List<ConcordHistoryPlane> = this.history,
+        category: HexKey? = this.category,
+    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category, topic, view)
+
+    @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
+    constructor(channelIdHex: String, definition: ChannelEntity) : this(channelIdHex, definition, null, null, emptyList(), null, null, ConcordChannelView.CHAT)
 
     @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     constructor(
@@ -74,7 +101,7 @@ data class ConcordChannel(
         position: String?,
         armadaOrder: Long?,
         history: List<ConcordHistoryPlane>,
-    ) : this(channelIdHex, definition, position, armadaOrder, history, null)
+    ) : this(channelIdHex, definition, position, armadaOrder, history, null, null, ConcordChannelView.CHAT)
 
     @Deprecated("Use copy with category. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     fun copy(
@@ -83,7 +110,7 @@ data class ConcordChannel(
         position: String? = this.position,
         armadaOrder: Long? = this.armadaOrder,
         history: List<ConcordHistoryPlane> = this.history,
-    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category)
+    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category, topic, view)
 
     /** The constructor this data class had before [history] and [category]; its defaults keep the old default-argument bridge. */
     @Deprecated("Use the primary constructor. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
@@ -92,7 +119,7 @@ data class ConcordChannel(
         definition: ChannelEntity,
         position: String? = null,
         armadaOrder: Long? = null,
-    ) : this(channelIdHex, definition, position, armadaOrder, emptyList(), null)
+    ) : this(channelIdHex, definition, position, armadaOrder, emptyList(), null, null, ConcordChannelView.CHAT)
 
     @Deprecated("Use copy with history. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     fun copy(
@@ -100,14 +127,14 @@ data class ConcordChannel(
         definition: ChannelEntity = this.definition,
         position: String? = this.position,
         armadaOrder: Long? = this.armadaOrder,
-    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category)
+    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category, topic, view)
 
     /** The `copy` this data class had before the order fields, kept so a caller compiled against it still links. */
     @Deprecated("Use copy with the order fields. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
     fun copy(
         channelIdHex: String = this.channelIdHex,
         definition: ChannelEntity = this.definition,
-    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category)
+    ): ConcordChannel = ConcordChannel(channelIdHex, definition, position, armadaOrder, history, category, topic, view)
 }
 
 /**
@@ -597,6 +624,8 @@ data class ConcordCommunityState(
                             opened?.fields?.let(ConcordChannelOrder::armadaOrderOf),
                             emptyList(),
                             opened?.fields?.let(ConcordCategories::categoryOf),
+                            opened?.fields?.let(ConcordChannelFields::topicOf),
+                            opened?.fields?.let(ConcordChannelFields::viewOf) ?: ConcordChannelView.CHAT,
                         )
                     continue
                 }
@@ -604,7 +633,16 @@ data class ConcordCommunityState(
                 if (def.deleted) continue
                 val (position, armadaOrder) = ConcordChannelOrder.ordersOf(head.content)
                 channels[head.entityIdHex] =
-                    ConcordChannel(head.entityIdHex, def, position, armadaOrder, ConcordChannelHistory.parse(head.content), ConcordCategories.categoryOf(head.content))
+                    ConcordChannel(
+                        head.entityIdHex,
+                        def,
+                        position,
+                        armadaOrder,
+                        ConcordChannelHistory.parse(head.content),
+                        ConcordCategories.categoryOf(head.content),
+                        ConcordChannelFields.topicOf(head.content),
+                        ConcordChannelFields.viewOf(head.content),
+                    )
             }
 
             // Role definitions come from the authority-gated fold (not the raw structural heads): a
