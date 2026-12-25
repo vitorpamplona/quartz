@@ -40,19 +40,40 @@ internal object ProtectedReposts {
      *
      * The content is read as leniently as a NIP-59 rumor (every field optional), so a copy with
      * its signature or id stripped still counts: what NIP-70 keeps from spreading is the author's
-     * event, not its proof. Content that is empty or not a JSON object embeds nothing, and is
-     * left to the policy stack like any other repost.
+     * event, not its proof. An object that holds a `["-"` but doesn't parse as an event (a `null`
+     * tag, a quoted kind, junk after it) counts too: a lenient client may still show it, and
+     * otherwise breaking the copy would get it past the check. Content that is empty, isn't an
+     * object, or holds no `["-"` embeds nothing, and is left to the policy stack like any other
+     * repost; the last is decided by a scan, so most reposts are never parsed.
      */
     fun embedsProtectedEvent(event: Event): Boolean {
         if (event.kind != RepostEvent.KIND && event.kind != GenericRepostEvent.KIND) return false
         val content = event.content
-        if (content.isBlank()) return false
+        if (!mayHoldProtectedTag(content)) return false
         val embedded =
             try {
                 OptimizedJsonMapper.fromJsonToRumor(content)
             } catch (_: Exception) {
-                return false
+                return content.trimStart(' ', '\t', '\n', '\r').startsWith('{')
             }
         return embedded.tags?.isProtected() == true
+    }
+
+    /**
+     * Whether [json] holds an array whose first element is the string `-`, as `"-"` or with its
+     * `\u002d` escape, the only spellings JSON has for it. Every protected tag the parser can read
+     * matches, so a content without one can't embed a protected event.
+     */
+    internal fun mayHoldProtectedTag(json: String): Boolean {
+        var open = json.indexOf('[')
+        while (open >= 0) {
+            var i = open + 1
+            while (i < json.length && json[i].let { it == ' ' || it == '\t' || it == '\n' || it == '\r' }) i++
+            if (i < json.length && json[i] == '"') {
+                if (json.startsWith("-\"", i + 1) || json.regionMatches(i + 1, "\\u002d\"", 0, 7, ignoreCase = true)) return true
+            }
+            open = json.indexOf('[', open + 1)
+        }
+        return false
     }
 }
