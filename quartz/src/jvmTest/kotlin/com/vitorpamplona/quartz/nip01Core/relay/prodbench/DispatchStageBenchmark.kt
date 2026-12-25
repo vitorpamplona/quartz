@@ -22,10 +22,19 @@ package com.vitorpamplona.quartz.nip01Core.relay.prodbench
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.AdaptiveRelayLimiter
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.EventCollector
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.RelayInsertConfirmationCollector
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.RelayLogger
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.RelayNotifier
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.RelayOfflineTracker
+import com.vitorpamplona.quartz.nip01Core.relay.client.auth.RelayAuthenticator
+import com.vitorpamplona.quartz.nip01Core.relay.client.counts.RelayActiveCountStates
+import com.vitorpamplona.quartz.nip01Core.relay.client.limits.RelayLimitsTracker
 import com.vitorpamplona.quartz.nip01Core.relay.client.pool.PoolRequests
 import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.SubscriptionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
+import com.vitorpamplona.quartz.nip01Core.relay.client.stats.RelayStats
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.EventMessage
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
@@ -33,6 +42,8 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.normalizeRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocket
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
+import com.vitorpamplona.quartz.nip77Negentropy.INegentropyListener
+import com.vitorpamplona.quartz.nip77Negentropy.NegentropyManager
 import com.vitorpamplona.quartz.testing.SyntheticEvents
 import kotlinx.coroutines.channels.Channel
 import java.util.concurrent.ConcurrentHashMap
@@ -64,13 +75,18 @@ import kotlin.test.Test
  *  - early-dedup+batch64    dedup BEFORE NostrClient dispatch: duplicate frames
  *                           skip the whole dispatch machinery (models checking
  *                           seen-ids right after parse)
+ *  - dispatch+12listeners   dispatch-only plus the client listeners an app registers
+ *                           (RelayStats, RelayLogger, RelayNotifier, RelayLimitsTracker,
+ *                           RelayAuthenticator, AdaptiveRelayLimiter, RelayOfflineTracker,
+ *                           RelayActiveCountStates, NegentropyManager, two
+ *                           RelayInsertConfirmationCollectors): all but RelayStats ignore EVENTs
  *
  * Each variant runs with 1 feeder thread (one busy relay) and with
  * min(4, cores) feeder threads (several relays bursting at once, which is what
  * exposes the PoolRequests spin lock). A PoolRequests-only pass attributes how
  * much of the stage is the subscription state machine itself.
  *
- * Run with: ./gradlew :quartz:jvmTest --tests "*.DispatchStageBenchmark"
+ * Run with: ./gradlew :quartz:jvmTest --tests "*.DispatchStageBenchmark" -PrunLoadBenchmark=true -i
  */
 class DispatchStageBenchmark {
     companion object {
@@ -166,9 +182,13 @@ class DispatchStageBenchmark {
         sink: (Event, Handoff?, MutableSet<String>?) -> Unit,
         handoffBatch: Int? = null,
         useDedup: Boolean = false,
+        appListeners: Boolean = false,
     ): VariantResult {
         val client = NostrClient(NoopBuilder())
+        val cleanup = mutableListOf<() -> Unit>()
         try {
+            if (appListeners) registerAppListeners(client, cleanup)
+
             val relayUrls = (1..feeders).map { "ws://bench-relay-$it.local".normalizeRelayUrl() }
             val subIds = (1..SUBS_PER_RELAY).map { "bench-sub-$it" }
 
@@ -218,8 +238,66 @@ class DispatchStageBenchmark {
                 collector.destroy()
             }
         } finally {
+            cleanup.forEach { it() }
             client.close()
         }
+    }
+
+    /** The client listeners an app wires at startup; only [RelayStats] reads EVENT frames. */
+    private fun registerAppListeners(
+        client: NostrClient,
+        cleanup: MutableList<() -> Unit>,
+    ) {
+        val stats = RelayStats(client)
+        cleanup += stats::destroy
+        val logger = RelayLogger(client)
+        cleanup += logger::destroy
+        val notifier = RelayNotifier(client) { _, _ -> }
+        cleanup += notifier::destroy
+        val limits = RelayLimitsTracker(client)
+        cleanup += limits::destroy
+        val auth = RelayAuthenticator(client) { _, _, _ -> emptyList() }
+        cleanup += auth::destroy
+        val offline = RelayOfflineTracker(client)
+        cleanup += offline::destroy
+        val counts = RelayActiveCountStates(client)
+        cleanup += counts::destroy
+        repeat(2) {
+            val ok = RelayInsertConfirmationCollector(client) { _, _ -> }
+            cleanup += ok::destroy
+        }
+        val limiter = AdaptiveRelayLimiter()
+        client.addConnectionListener(limiter)
+        cleanup += { client.removeConnectionListener(limiter) }
+        val neg =
+            NegentropyManager(
+                object : INegentropyListener {
+                    override fun onHaveIds(
+                        relay: NormalizedRelayUrl,
+                        subId: String,
+                        haveIds: List<String>,
+                    ) {}
+
+                    override fun onNeedIds(
+                        relay: NormalizedRelayUrl,
+                        subId: String,
+                        needIds: List<String>,
+                    ) {}
+
+                    override fun onComplete(
+                        relay: NormalizedRelayUrl,
+                        subId: String,
+                    ) {}
+
+                    override fun onError(
+                        relay: NormalizedRelayUrl,
+                        subId: String,
+                        reason: String,
+                    ) {}
+                },
+            )
+        client.addConnectionListener(neg)
+        cleanup += { client.removeConnectionListener(neg) }
     }
 
     // sinks -------------------------------------------------------------
@@ -286,6 +364,7 @@ class DispatchStageBenchmark {
                 listOf(
                     runPoolRequestsOnly(feeders),
                     runVariant("dispatch-only", feeders, earlyDedup = false, sink = sinkNoop),
+                    runVariant("dispatch+12listeners", feeders, earlyDedup = false, sink = sinkNoop, appListeners = true),
                     runVariant("dedup", feeders, earlyDedup = false, sink = sinkDedup, useDedup = true),
                     runVariant("dedup+chan", feeders, earlyDedup = false, sink = sinkDedupHandoff, handoffBatch = 0, useDedup = true),
                     runVariant("dedup+batch$BATCH_SIZE", feeders, earlyDedup = false, sink = sinkDedupHandoff, handoffBatch = BATCH_SIZE, useDedup = true),
@@ -295,6 +374,77 @@ class DispatchStageBenchmark {
                 println("\n--- feeders=$feeders (each delivering ${UNIQUE_EVENTS} events x $SUBS_PER_RELAY subs) ---")
                 results.forEach { println(it) }
             }
+        }
+    }
+
+    /**
+     * ns per EVENT frame through `NostrClient.onIncomingMessage` alone, one `runBlocking` per pass
+     * rather than per frame (the end-to-end variants above are dominated by it), best of 9
+     * passes: no listener, the [EventCollector] sink alone, and the sink plus the app listeners
+     * of [registerAppListeners]. [feeders] threads each drive their own relay at once, so the
+     * multi-feeder rows include whatever the listeners contend on.
+     */
+    private fun listenerFanoutNs(
+        feeders: Int,
+        appListeners: Boolean,
+        collector: Boolean,
+    ): Double {
+        val client = NostrClient(NoopBuilder())
+        val cleanup = mutableListOf<() -> Unit>()
+        try {
+            val relayUrls = (1..feeders).map { "ws://bench-relay-$it.local".normalizeRelayUrl() }
+            client.subscribe("bench-sub-1", relayUrls.associateWith { listOf(Filter(kinds = listOf(1))) }, noopSubListener)
+            if (appListeners) registerAppListeners(client, cleanup)
+            if (collector) {
+                val c = EventCollector(client) { _, _ -> }
+                cleanup += c::destroy
+            }
+            val relayClients = relayUrls.map { client.getOrCreateRelay(it) }
+            val frames = events.map { EventMessage("bench-sub-1", it) }
+            var best = Long.MAX_VALUE
+            repeat(9) {
+                val threads =
+                    relayClients.map { relayClient ->
+                        Thread {
+                            kotlinx.coroutines.runBlocking {
+                                for (f in frames) client.onIncomingMessage(relayClient, "", f)
+                            }
+                        }
+                    }
+                val start = System.nanoTime()
+                threads.forEach { it.start() }
+                threads.forEach { it.join() }
+                val wall = System.nanoTime() - start
+                if (wall < best) best = wall
+            }
+            return best.toDouble() / frames.size
+        } finally {
+            cleanup.forEach { it() }
+            client.close()
+        }
+    }
+
+    @Test
+    fun listenerFanout() {
+        if (!enabled) {
+            println("[skip] listenerFanout — benchmark. Enable with -DrunLoadBenchmark=true")
+            return
+        }
+        println("=== LISTENER FAN-OUT, ns per EVENT frame per feeder (best of 9) ===")
+        for (feeders in listOf(1, MULTI_FEEDERS)) {
+            val none = listenerFanoutNs(feeders, appListeners = false, collector = false)
+            val sink = listenerFanoutNs(feeders, appListeners = false, collector = true)
+            val apps = listenerFanoutNs(feeders, appListeners = true, collector = false)
+            val both = listenerFanoutNs(feeders, appListeners = true, collector = true)
+            println(
+                "  feeders=%d  no listener %7.1f   collector %7.1f   app listeners %7.1f   app listeners+collector %7.1f".format(
+                    feeders,
+                    none,
+                    sink,
+                    apps,
+                    both,
+                ),
+            )
         }
     }
 

@@ -74,6 +74,12 @@ class RelayStat(
 
     val messages = LruCache<IRelayDebugMessage, IRelayDebugMessage>(100)
 
+    /**
+     * When [RelayStats] last saw this relay connect or drop, in seconds: picks what to evict
+     * past its cap. Approximate on purpose, so a plain field.
+     */
+    internal var touchedAt: Long = TimeUtils.now()
+
     /** Tried this session and never got through: the relay looks dead. An untried relay is not. */
     val hasNeverConnected: Boolean
         get() = connectionTentatives > 0 && connectionCompleted == 0

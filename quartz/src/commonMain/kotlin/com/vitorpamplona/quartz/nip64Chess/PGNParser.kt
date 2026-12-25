@@ -32,6 +32,18 @@ package com.vitorpamplona.quartz.nip64Chess
  * - Result markers: 1-0, 0-1, 1/2-1/2, *
  */
 object PGNParser {
+    // Compiled once: parse() used to compile six per game and three more per move. Valid in a
+    // JS unicode-mode RegExp (literal `}` escaped).
+    private val TAG_REGEX = Regex("""\[(\w+)\s+"([^"]*)"\]""")
+    private val COMMENT_REGEX = Regex("""\{[^\}]*\}""")
+    private val VARIATION_REGEX = Regex("""\([^)]*\)""")
+    private val NAG_REGEX = Regex("""\$\d+""")
+    private val WHITESPACE_REGEX = Regex("""\s+""")
+    private val MOVE_REGEX = Regex("""(\d+)\.\s*([^\s]+)(?:\s+([^\s]+))?""")
+    private val ANNOTATION_REGEX = Regex("[!?]+")
+    private val PROMOTION_REGEX = Regex("""([a-h][18])=([QRBN])""")
+    private val SQUARE_REGEX = Regex("""([a-h][1-8])$""")
+
     /**
      * Parse PGN content into ChessGame
      *
@@ -68,12 +80,10 @@ object PGNParser {
      * Extract PGN tag pairs from lines
      * Format: [TagName "TagValue"]
      */
-    private fun parseMetadata(lines: List<String>): Map<String, String> {
-        val tagRegex = """\[(\w+)\s+"([^"]*)"\]""".toRegex()
-        return lines
-            .mapNotNull { tagRegex.matchEntire(it) }
+    private fun parseMetadata(lines: List<String>): Map<String, String> =
+        lines
+            .mapNotNull { TAG_REGEX.matchEntire(it) }
             .associate { it.groupValues[1] to it.groupValues[2] }
-    }
 
     /**
      * Parse move text into list of moves and game result
@@ -82,9 +92,9 @@ object PGNParser {
         // Remove comments {...} and variations (...)
         val cleaned =
             moveText
-                .replace(Regex("""\{[^}]*\}"""), "") // Remove comments
-                .replace(Regex("""\([^)]*\)"""), "") // Remove variations
-                .replace(Regex("""\$\d+"""), "") // Remove NAG annotations
+                .replace(COMMENT_REGEX, "") // Remove comments
+                .replace(VARIATION_REGEX, "") // Remove variations
+                .replace(NAG_REGEX, "") // Remove NAG annotations
                 .trim()
 
         // Extract result marker
@@ -103,14 +113,13 @@ object PGNParser {
                 .replace("0-1", "")
                 .replace("1/2-1/2", "")
                 .replace("*", "")
-                .replace(Regex("""\s+"""), " ") // Normalize whitespace
+                .replace(WHITESPACE_REGEX, " ") // Normalize whitespace
                 .trim()
 
         // Parse move pairs: "1. e4 e5 2. Nf3 Nc6"
-        val moveRegex = """(\d+)\.\s*([^\s]+)(?:\s+([^\s]+))?""".toRegex()
         val moves = mutableListOf<ChessMove>()
 
-        moveRegex.findAll(movesOnly).forEach { match ->
+        MOVE_REGEX.findAll(movesOnly).forEach { match ->
             val moveNum = match.groupValues[1].toIntOrNull() ?: return@forEach
             val whiteMove = match.groupValues[2]
             val blackMove = match.groupValues.getOrNull(3)?.takeIf { it.isNotEmpty() }
@@ -157,7 +166,7 @@ object PGNParser {
         color: Color,
     ): ChessMove {
         // Clean up annotations
-        var text = san.replace(Regex("[!?]+"), "").trim()
+        var text = san.replace(ANNOTATION_REGEX, "").trim()
 
         val isCheck = text.contains("+")
         val isCheckmate = text.contains("#")
@@ -197,11 +206,10 @@ object PGNParser {
         text = text.replace("x", "")
 
         // Check for promotion (e.g., e8=Q)
-        val promotionRegex = """([a-h][18])=([QRBN])""".toRegex()
-        val promotionMatch = promotionRegex.find(text)
+        val promotionMatch = PROMOTION_REGEX.find(text)
         val promotion = promotionMatch?.groupValues?.get(2)?.let { PieceType.fromSymbol(it[0]) }
         if (promotionMatch != null) {
-            text = text.replace(promotionRegex, promotionMatch.groupValues[1])
+            text = text.replace(PROMOTION_REGEX, promotionMatch.groupValues[1])
         }
 
         // Determine piece type (first char if uppercase, otherwise pawn)
@@ -218,8 +226,7 @@ object PGNParser {
         }
 
         // Extract destination square (last 2 chars should be file+rank)
-        val squareRegex = """([a-h][1-8])$""".toRegex()
-        val squareMatch = squareRegex.find(text)
+        val squareMatch = SQUARE_REGEX.find(text)
         val toSquare = squareMatch?.value ?: ""
 
         // Extract disambiguation (file or rank between piece and destination)

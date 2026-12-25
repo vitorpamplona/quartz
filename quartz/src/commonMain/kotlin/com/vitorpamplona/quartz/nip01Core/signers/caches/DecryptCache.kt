@@ -24,12 +24,29 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlin.concurrent.Volatile
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
+@OptIn(ExperimentalAtomicApi::class)
 abstract class DecryptCache<I : Any, T : Any>(
     val signer: NostrSigner,
 ) {
     val dontTryAgain = CacheResults.DontTryAgain<T>()
+
+    /** Written by whichever thread finishes a decrypt and read by every caller: volatile. */
+    @Volatile
     var cache: CacheResults<T> = CacheResults.CanTryAgain(0)
+
+    /**
+     * One decrypt in flight per cache: callers that arrive while one runs wait for it to settle
+     * instead of each asking the signer, which for a NIP-46 bunker or a NIP-55 app is a round
+     * trip, and can be a prompt, per call. Set only while one runs: an app keeps thousands of
+     * these (one per DM), and a Mutex each was ~250 B of locks that are almost never contended.
+     */
+    private val inFlight = AtomicReference<CompletableDeferred<Unit>?>(null)
 
     fun preload(result: T) {
         cache = CacheResults.Success(result)
@@ -78,6 +95,9 @@ abstract class DecryptCache<I : Any, T : Any>(
             // App received a notifications, asked the signer to decrypt but the permission was not automatic.
             // It needs the interface but does not have it. It needs to wait for an activity.
             cache = CacheResults.NeedsForegroundActivityToTryAgain<T>(TimeUtils.tenSecondsFromNow())
+        } catch (e: CancellationException) {
+            // The caller went away, not the signer: leave the cache for the next caller.
+            throw e
         } catch (e: IllegalStateException) {
             Log.w("DecryptCache", "IllegalStateException", e)
             cache = dontTryAgain
@@ -100,28 +120,42 @@ abstract class DecryptCache<I : Any, T : Any>(
     suspend fun decrypt(input: I): T? {
         val cachedResult = cache
         return when (cachedResult) {
-            is CacheResults.Success<T> -> {
-                cachedResult.value
-            }
+            is CacheResults.Success<T> -> cachedResult.value
+            is CacheResults.DontTryAgain -> null
+            else -> if (shouldTry(cachedResult)) decryptOnce(input) else null
+        }
+    }
 
-            is CacheResults.DontTryAgain -> {
-                null
-            }
+    private fun shouldTry(state: CacheResults<T>): Boolean =
+        when (state) {
+            is CacheResults.Success<T> -> false
+            is CacheResults.DontTryAgain -> false
+            is CacheResults.CanTryAgain -> TimeUtils.now() > state.after
+            is CacheResults.NeedsForegroundActivityToTryAgain<*> -> TimeUtils.now() > state.after && signer.hasForegroundSupport()
+        }
 
-            is CacheResults.CanTryAgain -> {
-                if (TimeUtils.now() > cachedResult.after) {
-                    performDecrypt(input)
-                } else {
-                    null
-                }
+    /**
+     * Decrypts unless another caller already is, re-reading [cache] each time: the caller ahead
+     * may have settled it. When it was cancelled instead, the cache is unchanged and the next
+     * waiter takes its place.
+     */
+    private suspend fun decryptOnce(input: I): T? {
+        while (true) {
+            val current = cache
+            if (current is CacheResults.Success<T>) return current.value
+            if (!shouldTry(current)) return null
+            val running = inFlight.load()
+            if (running != null) {
+                running.await()
+                continue
             }
-
-            is CacheResults.NeedsForegroundActivityToTryAgain<*> -> {
-                if (TimeUtils.now() > cachedResult.after && signer.hasForegroundSupport()) {
-                    performDecrypt(input)
-                } else {
-                    null
-                }
+            val mine = CompletableDeferred<Unit>()
+            if (!inFlight.compareAndSet(null, mine)) continue
+            try {
+                return performDecrypt(input)
+            } finally {
+                inFlight.store(null)
+                mine.complete(Unit)
             }
         }
     }

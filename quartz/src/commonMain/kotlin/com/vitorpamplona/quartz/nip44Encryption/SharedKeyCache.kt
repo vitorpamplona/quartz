@@ -32,7 +32,11 @@ class SharedKeyCache {
     // a victim's contact is grindable). [CacheKey] keeps the cheap Int hash only as
     // a bucket selector and disambiguates collisions with a full contentEquals, so
     // it stays correct while avoiding the per-lookup allocation of a hex String key.
-    private val sharedKeyCache = LruCache<CacheKey, ByteArray>(200)
+    //
+    // One cache for the whole process, every account. 1,000 slots, not 200: a NIP-17 sync
+    // inserts each gift wrap's one-shot key, which evicted real peers within ~100 wraps
+    // (SharedKeyCacheBenchmark). About 120 B per entry.
+    private val sharedKeyCache = LruCache<CacheKey, ByteArray>(1000)
 
     fun clearCache() {
         sharedKeyCache.evictAll()

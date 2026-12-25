@@ -63,5 +63,20 @@ class TagNameValueHasher(
 
     fun hashPTag(value: String) = hasher.hash128x64Half(value.encodeToByteArray(), pTagHash)
 
+    /**
+     * [hash] of ([key], [value]), the value [hash] (String, String) returns, without re-hashing
+     * the three tag names the store indexes most (`p`, `e`, `a`) on every tag of every insert.
+     */
+    internal fun hashTag(
+        key: String,
+        value: String,
+    ): Long =
+        when (key) {
+            "p" -> hashPTag(value)
+            "e" -> hashETag(value)
+            "a" -> hashATag(value)
+            else -> hash(key, value)
+        }
+
     fun hash(value: HexKey) = hasher.hash128x64Half(value.encodeToByteArray(), seed)
 }

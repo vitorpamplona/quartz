@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.core.Kind
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable
 import com.vitorpamplona.quartz.utils.Log
+import kotlin.concurrent.Volatile
 
 /**
  * A filter for Nostr events used in relay subscriptions. Supports various criteria
@@ -76,7 +77,18 @@ open class Filter(
 ) : OptimizedSerializable {
     fun toJson() = OptimizedJsonMapper.toJson(this)
 
-    fun match(event: Event) = FilterMatcher.match(event, ids, authors, kinds, tags, tagsAll, since, until)
+    /**
+     * Built on the first [match] and kept: long `ids`/`authors`/tag lists become hash sets, so a
+     * filter matched against every incoming event doesn't scan them linearly each time. A race
+     * builds it twice, identically; [Volatile] publishes it whole.
+     */
+    @Volatile
+    private var matchPlan: FilterMatchPlan? = null
+
+    fun match(event: Event): Boolean {
+        val plan = matchPlan ?: FilterMatchPlan(ids, authors, tags, tagsAll).also { matchPlan = it }
+        return FilterMatcher.match(event, plan, kinds, since, until)
+    }
 
     open fun copy(
         ids: List<String>? = this.ids,

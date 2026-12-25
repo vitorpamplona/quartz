@@ -108,6 +108,38 @@ class FilterMatcherEquivalenceTest {
         return Event(pick(ids), pick(keys), nextLong(100, 110), nextInt(0, 3), tags, "", "")
     }
 
+    /** Pads [list] past [FilterMatchPlan.SET_THRESHOLD] with values no event carries. */
+    private fun <T> Random.maybeLong(
+        list: List<T>?,
+        filler: (Int) -> T,
+    ): List<T>? = if (list != null && nextBoolean()) list + List(FilterMatchPlan.SET_THRESHOLD + nextInt(1, 20)) { filler(it) } else list
+
+    /**
+     * [Filter.match] goes through a [FilterMatchPlan], which turns lists longer than
+     * [FilterMatchPlan.SET_THRESHOLD] into hash sets and the tag maps into arrays: same answers
+     * as the reference, short and long lists alike, and on a second match of the same filter.
+     */
+    @Test
+    fun filterMatchWithItsPlanNeverDisagrees() {
+        val random = Random(20261224)
+        repeat(20000) { round ->
+            val event = random.event()
+            val filterIds = random.maybeLong(random.maybeList(ids)) { it.toString().padStart(64, '9') }
+            val filterAuthors = random.maybeLong(random.maybeList(keys)) { it.toString().padStart(64, '8') }
+            val filterKinds = random.maybeList(listOf(0, 1, 2))
+            val filterTags = random.maybeTags()?.mapValues { (_, v) -> random.maybeLong(v) { "filler$it" }!! }
+            val filterTagsAll = random.maybeTags()
+            val since = if (random.nextInt(3) == 0) random.nextLong(100, 110) else null
+            val until = if (random.nextInt(3) == 0) random.nextLong(100, 110) else null
+            val filter = Filter(filterIds, filterAuthors, filterKinds, filterTags, filterTagsAll, since, until)
+            val expected = reference(event, filterIds, filterAuthors, filterKinds, filterTags, filterTagsAll, since, until)
+
+            repeat(2) {
+                assertEquals(expected, filter.match(event), "round $round: ids=$filterIds authors=$filterAuthors kinds=$filterKinds tags=$filterTags tagsAll=$filterTagsAll")
+            }
+        }
+    }
+
     @Test
     fun theRewriteNeverDisagreesWithTheImplementationItReplaced() {
         val random = Random(20260907)
