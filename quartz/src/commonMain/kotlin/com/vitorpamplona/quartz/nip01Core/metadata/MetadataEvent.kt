@@ -44,7 +44,6 @@ import com.vitorpamplona.quartz.nip01Core.metadata.tags.WebsiteTag
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
-import com.vitorpamplona.quartz.nip21UriScheme.toNostrUri
 import com.vitorpamplona.quartz.nip39ExtIdentities.IdentityClaimTag
 import com.vitorpamplona.quartz.nip39ExtIdentities.claims
 import com.vitorpamplona.quartz.nip39ExtIdentities.githubClaim
@@ -144,9 +143,9 @@ class MetadataEvent(
 
     /**
      * The fields [forEachIndexableField] hands over, parsed from [content] on the first search and
-     * kept: a cache-wide search walks every profile on every keystroke, and each walk was a full
-     * kotlinx parse of the JSON (~2.3 KB of garbage per profile). Holds only those nine strings,
-     * which the parse made anyway; empty when the content does not parse.
+     * kept: a cache-wide search walks every profile on every keystroke, and each walk would be a
+     * full parse of the JSON. Holds only those nine strings, which the parse made anyway; empty
+     * when the content does not parse.
      */
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
@@ -181,7 +180,7 @@ class MetadataEvent(
                 JsonMapper.jsonInstance.parseToJsonElement(content) as JsonObject
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                Log.w("MetadataEvent") { "Content Parse Error: ${toNostrUri()} ${e.message}" }
+                Log.w("MetadataEvent") { "Content Parse Error: $id ${e.message}" }
                 null
             }
         }
@@ -194,11 +193,13 @@ class MetadataEvent(
             UserMetadata()
         } else {
             try {
-                // The serializer directly: the reified fromJson looks it up through typeOf per call.
-                JsonMapper.jsonInstance.decodeFromString(UserMetadata.serializer(), content)
+                // Hand-written, so reading a profile doesn't pull kotlinx.serialization into an app:
+                // it builds what `JsonMapper.jsonInstance.decodeFromString(UserMetadata.serializer(),
+                // content)` built (UserMetadataParityTest).
+                UserMetadataReader.read(content)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                Log.w("MetadataEvent") { "Content Parse Error: ${toNostrUri()} ${e.message}" }
+                Log.w("MetadataEvent") { "Content Parse Error: $id ${e.message}" }
                 null
             }
         }
