@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.apPersonas
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.buzz.apPersonas.tags.SharedTag
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
@@ -34,6 +33,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlinx.coroutines.CancellationException
 import kotlin.concurrent.Volatile
 
@@ -90,7 +90,7 @@ class PersonaEvent(
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var personaCache: Any? = null // PersonaContent, or ParseFailed
+    private var personaCache: Any? = null // PersonaContent, or CachedNull
 
     /** Parses the persona configuration (once), or throws if the JSON is malformed. */
     fun persona(): PersonaContent = personaOrNull() ?: PersonaContent.decodeFromJson(content)
@@ -104,7 +104,7 @@ class PersonaEvent(
                 if (e is CancellationException) throw e
                 null
             }
-        personaCache = parsed ?: ParseFailed
+        personaCache = parsed ?: CachedNull
         return parsed
     }
 

@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.notifications
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
@@ -31,6 +30,7 @@ import com.vitorpamplona.quartz.nip01Core.hints.types.PubKeyHint
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlin.concurrent.Volatile
 
 /**
@@ -70,17 +70,17 @@ class MemberAddedNotificationEvent(
     fun notification(): MembershipNotificationContent? {
         notificationCache?.let { return it as? MembershipNotificationContent }
         val parsed = MembershipNotificationContent.parse(content)
-        notificationCache = parsed ?: ParseFailed
+        notificationCache = parsed ?: CachedNull
         return parsed
     }
 
     // linkedPubKeys() runs for every relay copy of every event and the parse is three regex
     // scans, so the body is read once per instance — an absent or malformed one included
-    // (ParseFailed). Events are immutable; a race only parses twice.
+    // (CachedNull). Events are immutable; a race only parses twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var notificationCache: Any? = null // MembershipNotificationContent, or ParseFailed
+    private var notificationCache: Any? = null // MembershipNotificationContent, or CachedNull
 
     /** The pubkey that performed the add/remove, or null when the body is missing or malformed. */
     fun actor() = notification()?.actor

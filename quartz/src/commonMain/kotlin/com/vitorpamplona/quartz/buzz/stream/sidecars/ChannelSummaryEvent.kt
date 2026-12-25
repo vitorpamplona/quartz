@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.stream.sidecars
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.buzz.stream.channel
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
@@ -30,6 +29,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlin.concurrent.Volatile
 
 /**
@@ -68,12 +68,12 @@ class ChannelSummaryEvent(
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var summaryCache: Any? = null // ChannelSummaryPayload, or ParseFailed
+    private var summaryCache: Any? = null // ChannelSummaryPayload, or CachedNull
 
     fun summary(): ChannelSummaryPayload? {
         summaryCache?.let { return it as? ChannelSummaryPayload }
         val parsed = runCatching { ChannelSummaryPayload.decodeFromJson(content) }.getOrNull()
-        summaryCache = parsed ?: ParseFailed
+        summaryCache = parsed ?: CachedNull
         return parsed
     }
 

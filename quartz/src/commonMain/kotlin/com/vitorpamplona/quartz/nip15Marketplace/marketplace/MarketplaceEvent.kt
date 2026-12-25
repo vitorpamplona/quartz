@@ -29,11 +29,11 @@ import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.types.PubKeyHint
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
-import com.vitorpamplona.quartz.nip15Marketplace.Nip15ParseFailed
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.Hex
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlin.concurrent.Volatile
 
 @Immutable
@@ -51,17 +51,17 @@ class MarketplaceEvent(
 
     // linkedPubKeys() runs for every relay copy of every event and forEachIndexableField() on
     // every keystroke, so the body is decoded once per instance, a failure included (cached as
-    // the [Nip15ParseFailed] marker). Events are immutable; a race only decodes twice.
+    // the [CachedNull] marker). Events are immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var marketplaceDataCache: Any? = null // MarketplaceData, or Nip15ParseFailed
+    private var marketplaceDataCache: Any? = null // MarketplaceData, or CachedNull
 
     /** The market's JSON body, read leniently: null only when [content] is not a JSON object. */
     fun marketplaceData(): MarketplaceData? {
         marketplaceDataCache?.let { return it as? MarketplaceData }
         val parsed = MarketplaceData.parse(content)
-        marketplaceDataCache = parsed ?: Nip15ParseFailed
+        marketplaceDataCache = parsed ?: CachedNull
         return parsed
     }
 

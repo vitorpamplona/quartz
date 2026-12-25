@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.teams
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.buzz.apPersonas.PersonaEvent
 import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
@@ -34,6 +33,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlinx.coroutines.CancellationException
 import kotlin.concurrent.Volatile
 
@@ -81,7 +81,7 @@ class TeamEvent(
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var teamCache: Any? = null // TeamContent, or ParseFailed
+    private var teamCache: Any? = null // TeamContent, or CachedNull
 
     /** Parses the team configuration (once), or throws if the JSON is malformed. */
     fun team(): TeamContent = teamOrNull() ?: TeamContent.decodeFromJson(content)
@@ -95,7 +95,7 @@ class TeamEvent(
                 if (e is CancellationException) throw e
                 null
             }
-        teamCache = parsed ?: ParseFailed
+        teamCache = parsed ?: CachedNull
         return parsed
     }
 

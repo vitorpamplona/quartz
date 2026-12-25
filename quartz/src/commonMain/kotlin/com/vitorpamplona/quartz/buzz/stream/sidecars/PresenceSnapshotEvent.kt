@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.stream.sidecars
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
@@ -30,6 +29,7 @@ import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.types.PubKeyHint
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlin.concurrent.Volatile
 
 /**
@@ -61,12 +61,12 @@ class PresenceSnapshotEvent(
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var snapshotCache: Any? = null // PresenceSnapshotPayload, or ParseFailed
+    private var snapshotCache: Any? = null // PresenceSnapshotPayload, or CachedNull
 
     fun snapshot(): PresenceSnapshotPayload? {
         snapshotCache?.let { return it as? PresenceSnapshotPayload }
         val parsed = runCatching { PresenceSnapshotPayload.decodeFromJson(content) }.getOrNull()
-        snapshotCache = parsed ?: ParseFailed
+        snapshotCache = parsed ?: CachedNull
         return parsed
     }
 

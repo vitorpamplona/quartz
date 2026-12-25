@@ -29,11 +29,11 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.hashtags
-import com.vitorpamplona.quartz.nip15Marketplace.Nip15ParseFailed
 import com.vitorpamplona.quartz.nip15Marketplace.stall.StallEvent
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlin.concurrent.Volatile
 
 @Immutable
@@ -54,13 +54,13 @@ class ProductEvent(
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var productDataCache: Any? = null // ProductData, or Nip15ParseFailed
+    private var productDataCache: Any? = null // ProductData, or CachedNull
 
     /** The product's JSON body, read leniently: null only when [content] is not a JSON object. */
     fun productData(): ProductData? {
         productDataCache?.let { return it as? ProductData }
         val parsed = ProductData.parse(content, dTag())
-        productDataCache = parsed ?: Nip15ParseFailed
+        productDataCache = parsed ?: CachedNull
         return parsed
     }
 

@@ -32,12 +32,12 @@ import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.events.ETag
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
-import com.vitorpamplona.quartz.nip15Marketplace.Nip15ParseFailed
 import com.vitorpamplona.quartz.nip15Marketplace.auction.AuctionEvent
 import com.vitorpamplona.quartz.nip15Marketplace.bid.BidEvent
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlin.concurrent.Volatile
 
 @Immutable
@@ -88,18 +88,18 @@ class BidConfirmationEvent(
     fun bidder(): HexKey? = tags.firstNotNullOfOrNull(PTag::parseKey)
 
     // forEachIndexableField() runs on every keystroke, so the body is decoded once per instance,
-    // a failure included (cached as the [Nip15ParseFailed] marker). Events are immutable; a race
+    // a failure included (cached as the [CachedNull] marker). Events are immutable; a race
     // only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var confirmationDataCache: Any? = null // BidConfirmationData, or Nip15ParseFailed
+    private var confirmationDataCache: Any? = null // BidConfirmationData, or CachedNull
 
     /** The confirmation's JSON body, read leniently: null only when [content] is not a JSON object. */
     fun confirmationData(): BidConfirmationData? {
         confirmationDataCache?.let { return it as? BidConfirmationData }
         val parsed = BidConfirmationData.parse(content)
-        confirmationDataCache = parsed ?: Nip15ParseFailed
+        confirmationDataCache = parsed ?: CachedNull
         return parsed
     }
 

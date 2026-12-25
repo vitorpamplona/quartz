@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.cwChannelWindow
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
@@ -37,6 +36,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.events.ETag
 import com.vitorpamplona.quartz.nip01Core.tags.events.taggedEventIds
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.GroupIdTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlin.concurrent.Volatile
 
 /**
@@ -89,7 +89,7 @@ class ThreadSummaryEvent(
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var summaryCache: Any? = null // ThreadSummaryContent, or ParseFailed
+    private var summaryCache: Any? = null // ThreadSummaryContent, or CachedNull
 
     /** Parses the JSON summary [content] (once). Throws on malformed content; use [summaryOrNull]. */
     fun summary(): ThreadSummaryContent = summaryOrNull() ?: ThreadSummaryContent.decodeFromJson(content)
@@ -102,7 +102,7 @@ class ThreadSummaryEvent(
             } catch (e: Exception) {
                 null
             }
-        summaryCache = parsed ?: ParseFailed
+        summaryCache = parsed ?: CachedNull
         return parsed
     }
 

@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.teamCatalog
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.buzz.apPersonas.PersonaEvent
 import com.vitorpamplona.quartz.buzz.apPersonas.tags.SharedTag
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
@@ -34,6 +33,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.dTag.DTag
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.utils.cache.CachedNull
 import kotlinx.coroutines.CancellationException
 import kotlin.concurrent.Volatile
 
@@ -119,7 +119,7 @@ class TeamCatalogEvent(
                 if (e is CancellationException) throw e
                 null
             }
-        catalogCache = parsed ?: ParseFailed
+        catalogCache = parsed ?: CachedNull
         return parsed
     }
 
@@ -128,7 +128,7 @@ class TeamCatalogEvent(
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
     @Volatile
-    private var catalogCache: Any? = null // TeamCatalogContent, or ParseFailed
+    private var catalogCache: Any? = null // TeamCatalogContent, or CachedNull
 
     private fun decodeCatalog(): TeamCatalogContent {
         val parsed = TeamCatalogContent.decodeFromJson(content)

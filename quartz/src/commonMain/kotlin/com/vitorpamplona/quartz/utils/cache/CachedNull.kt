@@ -30,6 +30,10 @@ package com.vitorpamplona.quartz.utils.cache
  * field costs nothing until it is read. An event never changes, so a race computes the value
  * twice and publishes equal ones; `@Volatile` makes the one a reader sees fully built.
  *
+ * A body that fails to parse is kept the same way, as this marker: caching the exception (a
+ * `Result.failure`) would pin it and its stack trace to the event for as long as it is cached.
+ * An accessor that throws on a malformed body parses again to throw a fresh exception.
+ *
  * ```
  * @kotlin.jvm.Transient
  * @Volatile
