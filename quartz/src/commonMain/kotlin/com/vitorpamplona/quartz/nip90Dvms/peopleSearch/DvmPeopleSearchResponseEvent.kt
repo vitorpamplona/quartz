@@ -31,6 +31,7 @@ import com.vitorpamplona.quartz.nip90Dvms.DvmResponseEvent
 import com.vitorpamplona.quartz.nip90Dvms.tags.dvmResultPubKeys
 import com.vitorpamplona.quartz.nip90Dvms.tags.parseDvmResultTags
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class DvmPeopleSearchResponseEvent(
@@ -43,10 +44,12 @@ class DvmPeopleSearchResponseEvent(
 ) : DvmResponseEvent(id, pubKey, createdAt, KIND, tags, content, sig) {
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     var people: List<HexKey>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var resultTagsCache: TagArray? = null
 
     /** The result list: `content` is a JSON tag array of `p` references. Parsed once. */

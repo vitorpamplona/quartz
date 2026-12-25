@@ -29,11 +29,12 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.hashtags
-import com.vitorpamplona.quartz.nip15Marketplace.Nip15ParseFailed
 import com.vitorpamplona.quartz.nip15Marketplace.stall.StallEvent
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 @Immutable
 class AuctionEvent(
@@ -52,7 +53,8 @@ class AuctionEvent(
     // immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
-    private var auctionDataCache: Any? = null // AuctionData, or Nip15ParseFailed
+    @Volatile
+    private var auctionDataCache: Any? = null // AuctionData, or CachedNull
 
     /**
      * The auction, from the JSON body with the tag form filling its gaps (see [AuctionData.read]):
@@ -61,7 +63,7 @@ class AuctionEvent(
     fun auctionData(): AuctionData? {
         auctionDataCache?.let { return it as? AuctionData }
         val parsed = AuctionData.read(content, tags, dTag())
-        auctionDataCache = parsed ?: Nip15ParseFailed
+        auctionDataCache = parsed ?: CachedNull
         return parsed
     }
 

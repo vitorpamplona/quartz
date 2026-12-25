@@ -84,10 +84,7 @@ actual class GitSmartHttpTransport actual constructor(
      * open, and the response is closed when it returns. Pair it with [GitPackReader] so a pack
      * is parsed object by object and its largest objects can be passed over without being held.
      */
-    @Deprecated(
-        "Use fetchPackSource, which hands out a GitByteSource, instead. Removed in 3.0.0.",
-        ReplaceWith("fetchPackSource(cloneUrl, caps, wants, deepen, filter, read)"),
-    )
+    @Deprecated("Use fetchPackSource, which hands out a GitByteSource, instead. Removed in 3.0.0.")
     suspend fun <T> fetchPackStream(
         cloneUrl: String,
         caps: GitCapabilities,

@@ -21,7 +21,6 @@
 package com.vitorpamplona.quartz.buzz.cwChannelWindow
 
 import androidx.compose.runtime.Immutable
-import com.vitorpamplona.quartz.buzz.ParseFailed
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
@@ -37,6 +36,8 @@ import com.vitorpamplona.quartz.nip01Core.tags.events.ETag
 import com.vitorpamplona.quartz.nip01Core.tags.events.taggedEventIds
 import com.vitorpamplona.quartz.nip29RelayGroups.tags.GroupIdTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 /**
  * A Buzz NIP-CW thread-summary overlay (`kind:39005`), **signed by the relay** and
@@ -87,7 +88,8 @@ class ThreadSummaryEvent(
     // per instance — a failure included. Events are immutable; a race only decodes twice.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
-    private var summaryCache: Any? = null // ThreadSummaryContent, or ParseFailed
+    @Volatile
+    private var summaryCache: Any? = null // ThreadSummaryContent, or CachedNull
 
     /** Parses the JSON summary [content] (once). Throws on malformed content; use [summaryOrNull]. */
     fun summary(): ThreadSummaryContent = summaryOrNull() ?: ThreadSummaryContent.decodeFromJson(content)
@@ -100,7 +102,7 @@ class ThreadSummaryEvent(
             } catch (e: Exception) {
                 null
             }
-        summaryCache = parsed ?: ParseFailed
+        summaryCache = parsed ?: CachedNull
         return parsed
     }
 

@@ -96,8 +96,15 @@ class Bolt12ZapEvent(
     /** The raw serialized zap intent JSON from the `description` tag. */
     fun description() = tags.firstNotNullOfOrNull(DescriptionTag::parse)
 
-    /** The parsed & typed embedded zap intent, or null if it isn't a valid kind 9737 event. */
-    val zapIntent: Bolt12ZapIntentEvent? by lazy { containedIntent() }
+    /**
+     * The parsed & typed embedded zap intent, or null if it isn't a valid kind 9737 event.
+     *
+     * A `lazy` rather than a `@Volatile` field, like [ZapReceiptEvent.zapRequest]: an embedded
+     * event is kept by apps as its own note, so every thread must get the same instance, which
+     * `PUBLICATION` guarantees (the first value published wins) without a lock.
+     */
+    @delegate:kotlin.jvm.Transient
+    val zapIntent: Bolt12ZapIntentEvent? by lazy(LazyThreadSafetyMode.PUBLICATION) { containedIntent() }
 
     private fun containedIntent(): Bolt12ZapIntentEvent? =
         try {

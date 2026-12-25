@@ -68,6 +68,7 @@ import com.vitorpamplona.quartz.nip99Classifieds.tags.LocationTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.PriceTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.StatusTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -109,6 +110,7 @@ class ClassifiedsEvent(
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var citedNIP19Cache: List<Entity>? = null
 
     /** NIP-19 entities cited as `nostr:` URIs in the markdown description, parsed once. */
@@ -126,14 +128,17 @@ class ClassifiedsEvent(
     // concatenations; the event is immutable, so they are built once per instance.
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedPubKeysCache: List<HexKey>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedEventIdsCache: List<HexKey>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var linkedAddressIdsCache: List<String>? = null
 
     override fun linkedPubKeys(): List<HexKey> = linkedPubKeysCache ?: (mentionKeys() + tags.zapSplitPubKeys() + citedNIP19().pubKeys()).also { linkedPubKeysCache = it }

@@ -30,6 +30,8 @@ import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.cache.CachedNull
+import kotlin.concurrent.Volatile
 
 /**
  * A ballot cast in an auditable-voting app (kind 38000).
@@ -53,7 +55,19 @@ class BallotEvent(
     sig: HexKey,
 ) : BaseAddressableEvent(id, pubKey, createdAt, KIND, tags, content, sig),
     SearchableEvent {
-    private val parsedContent by lazy { BallotContent.parse(content) }
+    @kotlinx.serialization.Transient
+    @kotlin.jvm.Transient
+    @Volatile
+    private var parsedContentCache: Any? = null // BallotContent, or CachedNull
+
+    private val parsedContent: BallotContent?
+        get() {
+            val cached = parsedContentCache
+            if (cached != null) return cached as? BallotContent
+            val parsed = BallotContent.parse(content)
+            parsedContentCache = parsed ?: CachedNull
+            return parsed
+        }
 
     override fun indexableContent() =
         buildList {
