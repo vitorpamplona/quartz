@@ -24,12 +24,25 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 
 abstract class DecryptCache<I : Any, T : Any>(
     val signer: NostrSigner,
 ) {
     val dontTryAgain = CacheResults.DontTryAgain<T>()
+
+    /** Written by whichever thread finishes a decrypt and read by every caller: volatile. */
+    @Volatile
     var cache: CacheResults<T> = CacheResults.CanTryAgain(0)
+
+    /**
+     * One decrypt in flight per cache: callers that arrive while one runs wait for its result
+     * instead of each asking the signer, which for a NIP-46 bunker or a NIP-55 app is a round
+     * trip, and can be a prompt, per call.
+     */
+    private val inFlight = Mutex()
 
     fun preload(result: T) {
         cache = CacheResults.Success(result)
@@ -100,29 +113,28 @@ abstract class DecryptCache<I : Any, T : Any>(
     suspend fun decrypt(input: I): T? {
         val cachedResult = cache
         return when (cachedResult) {
-            is CacheResults.Success<T> -> {
-                cachedResult.value
-            }
-
-            is CacheResults.DontTryAgain -> {
-                null
-            }
-
-            is CacheResults.CanTryAgain -> {
-                if (TimeUtils.now() > cachedResult.after) {
-                    performDecrypt(input)
-                } else {
-                    null
-                }
-            }
-
-            is CacheResults.NeedsForegroundActivityToTryAgain<*> -> {
-                if (TimeUtils.now() > cachedResult.after && signer.hasForegroundSupport()) {
-                    performDecrypt(input)
-                } else {
-                    null
-                }
-            }
+            is CacheResults.Success<T> -> cachedResult.value
+            is CacheResults.DontTryAgain -> null
+            else -> if (shouldTry(cachedResult)) decryptOnce(input) else null
         }
     }
+
+    private fun shouldTry(state: CacheResults<T>): Boolean =
+        when (state) {
+            is CacheResults.Success<T> -> false
+            is CacheResults.DontTryAgain -> false
+            is CacheResults.CanTryAgain -> TimeUtils.now() > state.after
+            is CacheResults.NeedsForegroundActivityToTryAgain<*> -> TimeUtils.now() > state.after && signer.hasForegroundSupport()
+        }
+
+    /** Decrypts under [inFlight], re-reading [cache] first: the caller ahead may have settled it. */
+    private suspend fun decryptOnce(input: I): T? =
+        inFlight.withLock {
+            val current = cache
+            when {
+                current is CacheResults.Success<T> -> current.value
+                shouldTry(current) -> performDecrypt(input)
+                else -> null
+            }
+        }
 }
