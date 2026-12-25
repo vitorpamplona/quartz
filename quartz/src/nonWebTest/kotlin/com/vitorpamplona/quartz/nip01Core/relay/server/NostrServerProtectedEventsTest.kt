@@ -203,6 +203,30 @@ class NostrServerProtectedEventsTest {
         }
 
     @Test
+    fun aBrokenCopyThatLooksProtectedStillCounts() =
+        runTest {
+            // Breaking the copy so it no longer parses as an event must not get it past the check:
+            // a lenient client may still show it.
+            val c = connect()
+            val base = """"pubkey":"${author.pubKey}","kind":1,"content":"hello members of the secret group""""
+            val broken =
+                listOf(
+                    """{$base,"tags":[["-"],null]}""",
+                    """{"kind":"1","pubkey":"${author.pubKey}","tags":[["-"]],"content":"x"}""",
+                    """{$base,"tags":[["-"]]} trailing""",
+                    """{$base,"tags":{"0":["-"]}}""",
+                    """{$base,"tags":[[ "\u002D" ]]}""",
+                )
+            for (kind in listOf(RepostEvent.KIND, GenericRepostEvent.KIND)) {
+                for (content in broken) {
+                    val ok = c.publish(repost(someoneElse, kind, note(protected = true), content = content))
+                    assertTrue(ok.contains(",false,\"invalid:"), "$kind $content: $ok")
+                }
+            }
+            c.server.close()
+        }
+
+    @Test
     fun aRepostEmbeddingAnUnprotectedEventIsAccepted() =
         runTest {
             val c = connect()
