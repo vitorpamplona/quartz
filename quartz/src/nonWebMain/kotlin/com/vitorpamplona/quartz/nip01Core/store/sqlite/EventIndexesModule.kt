@@ -239,16 +239,20 @@ class EventIndexesModule(
         db.prepare(sqlInsertTags).use { stmtTags ->
             // sorting helps SQLLite by avoiding
             // rebalancing the tree every new insert
-            val indexableTags = ArrayList<Long>()
-            for (idx in event.tags.indices) {
-                if (indexStrategy.shouldIndex(event.kind, event.tags[idx])) {
-                    indexableTags.add(hasher.hash(event.tags[idx][0], event.tags[idx][1]))
+            // A LongArray, not an ArrayList<Long>: no boxed hash per tag.
+            val tags = event.tags
+            val indexableTags = LongArray(tags.size)
+            var count = 0
+            for (idx in tags.indices) {
+                val tag = tags[idx]
+                if (indexStrategy.shouldIndex(event.kind, tag)) {
+                    indexableTags[count++] = hasher.hashTag(tag[0], tag[1])
                 }
             }
-            indexableTags.sort()
-            indexableTags.forEach {
+            indexableTags.sort(0, count)
+            for (i in 0 until count) {
                 stmtTags.bindLong(1, headerId)
-                stmtTags.bindLong(2, it)
+                stmtTags.bindLong(2, indexableTags[i])
                 stmtTags.bindLong(3, event.createdAt)
                 stmtTags.bindLong(4, kindLong)
                 stmtTags.bindLong(5, pubkeyHash)
