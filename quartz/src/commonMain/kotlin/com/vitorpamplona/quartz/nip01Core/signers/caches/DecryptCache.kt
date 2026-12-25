@@ -25,10 +25,12 @@ import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.CompletableDeferred
 import kotlin.concurrent.Volatile
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
+@OptIn(ExperimentalAtomicApi::class)
 abstract class DecryptCache<I : Any, T : Any>(
     val signer: NostrSigner,
 ) {
@@ -39,11 +41,12 @@ abstract class DecryptCache<I : Any, T : Any>(
     var cache: CacheResults<T> = CacheResults.CanTryAgain(0)
 
     /**
-     * One decrypt in flight per cache: callers that arrive while one runs wait for its result
+     * One decrypt in flight per cache: callers that arrive while one runs wait for it to settle
      * instead of each asking the signer, which for a NIP-46 bunker or a NIP-55 app is a round
-     * trip, and can be a prompt, per call.
+     * trip, and can be a prompt, per call. Set only while one runs: an app keeps thousands of
+     * these (one per DM), and a Mutex each was ~250 B of locks that are almost never contended.
      */
-    private val inFlight = Mutex()
+    private val inFlight = AtomicReference<CompletableDeferred<Unit>?>(null)
 
     fun preload(result: T) {
         cache = CacheResults.Success(result)
@@ -131,14 +134,29 @@ abstract class DecryptCache<I : Any, T : Any>(
             is CacheResults.NeedsForegroundActivityToTryAgain<*> -> TimeUtils.now() > state.after && signer.hasForegroundSupport()
         }
 
-    /** Decrypts under [inFlight], re-reading [cache] first: the caller ahead may have settled it. */
-    private suspend fun decryptOnce(input: I): T? =
-        inFlight.withLock {
+    /**
+     * Decrypts unless another caller already is, re-reading [cache] each time: the caller ahead
+     * may have settled it. When it was cancelled instead, the cache is unchanged and the next
+     * waiter takes its place.
+     */
+    private suspend fun decryptOnce(input: I): T? {
+        while (true) {
             val current = cache
-            when {
-                current is CacheResults.Success<T> -> current.value
-                shouldTry(current) -> performDecrypt(input)
-                else -> null
+            if (current is CacheResults.Success<T>) return current.value
+            if (!shouldTry(current)) return null
+            val running = inFlight.load()
+            if (running != null) {
+                running.await()
+                continue
+            }
+            val mine = CompletableDeferred<Unit>()
+            if (!inFlight.compareAndSet(null, mine)) continue
+            try {
+                return performDecrypt(input)
+            } finally {
+                inFlight.store(null)
+                mine.complete(Unit)
             }
         }
+    }
 }
