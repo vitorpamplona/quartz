@@ -43,6 +43,26 @@ Micro-tuning the parser further buys little.
 | `Nip44v2.EncryptedInfo.encodePayload` builds one buffer | Was three `+` copies of the ciphertext. |
 | SQLite batch insert uses one savepoint name | `"ev$index"` put two new SQL strings in the statement cache per row; NDJSON import batches 10k rows. |
 
+## Second pass (2026-12-24)
+
+Each one is its own commit, measured on a loaded 12-core Mac, JDK 25. Benchmarks are opt-in
+(`-PrunLoadBenchmark=true` or `-PgcBench=1`).
+
+| Change | Evidence |
+|---|---|
+| `RelayStats` keeps its per-relay stats in a `ConcurrentMap`, not a locked `LruCache` (cap 1,000 kept: evicts the relay touched longest ago that isn't connected) | `DispatchStageBenchmark.listenerFanout`, 4 relays at once, app listeners registered: 660–870 → 195–470 ns per EVENT frame. |
+| `Filter.match` builds an internal `FilterMatchPlan` once: lists over 16 become hash sets, tag maps become arrays | `FilterMatchBenchmark`, ns/event hit/miss: 100 authors 84/163 → 6/8; 1,000 authors 860/4,317 → 8/11; 1,000 `#p` 1,026/3,659 → 17/27. 16 or fewer: parity. |
+| Store insert hashes `p`/`e`/`a` tags with the precomputed name hash, into a `LongArray` | `TagIndexHashBenchmark`: 400 → 333 ns and 611 → 470 B per event; `store.batchInsert` 1,604 → 1,483 B/event. |
+| `AdvertisedRelayListEvent.allWriteRelaysNorm()`/`allReadRelaysNorm()` parse once per event | `RelayListReadBenchmark`: ~370 ns and 111 B → 16 ns and 0 B per write+read pair. |
+| `PGNParser` compiles its regexes once | `PgnParseBenchmark`: 102 → 82 µs per 80-ply game. |
+| `DecryptCache` runs one decrypt at a time per cache; `cache` is `@Volatile` | `DecryptCacheTest`: 8 concurrent callers made 8 signer calls, now 1. |
+| `SharedKeyCache` holds 1,000 keys, not 200 | `SharedKeyCacheBenchmark` (a model): NIP-17 seal misses 29% → 11% (1 account), 45% → 22% (3 accounts). |
+
+Measured and not shipped: a public `IgnoresEventMessages` marker so `NostrClient` skips
+listeners that ignore EVENTs. 12 OK-only listeners cost 48 → 34 ns per frame, against ~37 µs
+of verify per unique event, and the app always registers EVENT readers (`RelayStats`,
+`EventCollector`), so the empty-array fast path never runs. Not worth new public API.
+
 ## Backlog, ranked
 
 "Reported" means a reviewer read the code and, where noted, measured with a model. Each item
