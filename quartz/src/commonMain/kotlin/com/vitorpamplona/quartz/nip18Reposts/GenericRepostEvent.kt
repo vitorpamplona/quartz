@@ -100,7 +100,7 @@ class GenericRepostEvent(
             eventHint: EventHintBundle<Event>,
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<GenericRepostEvent>.() -> Unit = {},
-        ) = eventTemplate(KIND, eventHint.event.toJson(), createdAt) {
+        ) = eventTemplate(KIND, embeddedContent(eventHint.event), createdAt) {
             val boostedPost = eventHint.event
 
             kind(boostedPost.kind)
