@@ -24,6 +24,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.concurrent.Volatile
@@ -91,6 +92,9 @@ abstract class DecryptCache<I : Any, T : Any>(
             // App received a notifications, asked the signer to decrypt but the permission was not automatic.
             // It needs the interface but does not have it. It needs to wait for an activity.
             cache = CacheResults.NeedsForegroundActivityToTryAgain<T>(TimeUtils.tenSecondsFromNow())
+        } catch (e: CancellationException) {
+            // The caller went away, not the signer: leave the cache for the next caller.
+            throw e
         } catch (e: IllegalStateException) {
             Log.w("DecryptCache", "IllegalStateException", e)
             cache = dontTryAgain

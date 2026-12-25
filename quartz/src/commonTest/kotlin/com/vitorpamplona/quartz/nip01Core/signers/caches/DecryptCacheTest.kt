@@ -23,10 +23,13 @@ package com.vitorpamplona.quartz.nip01Core.signers.caches
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.atomics.AtomicInt
@@ -65,5 +68,37 @@ class DecryptCacheTest {
             assertEquals(1, cache.calls.load(), "signer round trips")
             assertEquals("plain:x", cache.decrypt("x"))
             assertEquals(1, cache.calls.load())
+        }
+
+    /** The first call hangs until cancelled; later calls answer at once. */
+    private class HangFirstCache(
+        signer: NostrSigner,
+    ) : DecryptCache<String, String>(signer) {
+        val calls = AtomicInt(0)
+        val firstStarted = CompletableDeferred<Unit>()
+
+        override suspend fun decryptAndParse(
+            event: String,
+            signer: NostrSigner,
+        ): String {
+            calls += 1
+            if (calls.load() == 1) {
+                firstStarted.complete(Unit)
+                CompletableDeferred<Unit>().await()
+            }
+            return "plain:$event"
+        }
+    }
+
+    @Test
+    fun aCancelledCallerDoesNotPoisonTheCache() =
+        runTest {
+            val cache = HangFirstCache(NostrSignerInternal(KeyPair()))
+            val first = launch { cache.decrypt("x") }
+            cache.firstStarted.await()
+            val second = async { cache.decrypt("x") }
+            first.cancelAndJoin()
+            assertEquals("plain:x", second.await(), "the waiting caller decrypts after the leader is cancelled")
+            assertEquals("plain:x", cache.decrypt("x"))
         }
 }
