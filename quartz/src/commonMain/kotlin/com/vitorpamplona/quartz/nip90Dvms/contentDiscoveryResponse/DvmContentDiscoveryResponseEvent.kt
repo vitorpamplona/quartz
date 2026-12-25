@@ -34,6 +34,7 @@ import com.vitorpamplona.quartz.nip90Dvms.DvmResponseEvent
 import com.vitorpamplona.quartz.nip90Dvms.tags.dvmResultEventOrAddresses
 import com.vitorpamplona.quartz.nip90Dvms.tags.parseDvmResultTags
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 @Immutable
 class DvmContentDiscoveryResponseEvent(
@@ -47,10 +48,12 @@ class DvmContentDiscoveryResponseEvent(
     AddressHintProvider {
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     var events: List<HexKey>? = null
 
     @kotlinx.serialization.Transient
     @kotlin.jvm.Transient
+    @Volatile
     private var resultTagsCache: TagArray? = null
 
     /** The result list: `content` is a JSON tag array of `e` / `a` references. Parsed once. */
