@@ -20,7 +20,7 @@ behavior, update that rule and its changelog in the same PR.
 | Public contract (KDoc is normative) | `IEventStore.kt`, `RejectionReason.kt` |
 | High-level store (pool + planner) | `sqlite/EventStore.kt`, `sqlite/SQLiteEventStore.kt` |
 | Filter → SQL, ordering, limits, counts | `sqlite/QueryBuilder.kt` |
-| k-way merge fast path (feed shapes) | `sqlite/MergeQueryExecutor.kt` |
+| Connections, write-ahead log size | `sqlite/SQLiteConnectionPool.kt` |
 | Schema, tag hashing, immutability | `sqlite/EventIndexesModule.kt`, `sqlite/TagNameValueHasher.kt`, `sqlite/SeedModule.kt` |
 | Replaceable / addressable supersession | `sqlite/ReplaceableModule.kt`, `sqlite/AddressableModule.kt` |
 | NIP-09 / NIP-40 / NIP-62 / ephemeral | `sqlite/DeletionRequestModule.kt`, `sqlite/ExpirationModule.kt`, `sqlite/RightToVanishModule.kt`, `sqlite/EphemeralModule.kt` |
@@ -30,8 +30,8 @@ behavior, update that rule and its changelog in the same PR.
 
 Executable spec: `quartz/src/nonWebTest/.../nip01Core/store/sqlite/` (`BasicTest`,
 `ReplaceableTest`, `AddressableTest`, `DeletionTest`, `ExpirationTest`, `RightToVanishTest`,
-`SearchTest`, `SearchRelevanceOrderTest`, `NoFullTextSearchTest`, `MergeQueryCorrectnessTest`,
-`TagMergeCorrectnessTest`, `QueryAssemblerTest`, `SnapshotIdsForNegentropyTest`,
+`SearchTest`, `SearchRelevanceOrderTest`, `NoFullTextSearchTest`, `FollowFeedCorrectnessTest`,
+`TagWatcherCorrectnessTest`, `NoKindsQueryTest`, `QueryAssemblerTest`, `SnapshotIdsForNegentropyTest`,
 `InsertOutcomeClassificationTest`) plus `nip01Core/relay/filters/FilterMatcherTest`. A test
 beats a rule; fix the rule.
 

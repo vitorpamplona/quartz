@@ -36,12 +36,8 @@ import androidx.sqlite.SQLiteStatement
  *
  * Each SQL string caches a small **pool** of handles rather than a single
  * one, so overlapping checkouts of the *same* SQL all reuse cached handles.
- * That is exactly the k-way-merge query shape ([MergeQueryExecutor]): it
- * opens one identical-SQL cursor per author/tag stream — dozens to hundreds
- * live at once — which a single-handle cache could not serve (every stream
- * past the first fell back to an uncached prepare). The pool lets a repeated
- * follow-feed / reactions-watcher REQ reuse its per-stream cursors instead
- * of re-preparing them each poll.
+ * A single-handle cache falls back to an uncached prepare for every one past
+ * the first.
  *
  * Constraints, by design of the call sites:
  *  - **Not thread-safe** — same contract as the underlying connection,
@@ -58,13 +54,12 @@ class StatementCachingConnection(
      * (or an extra concurrent copy of a cached one) evicts the least
      * recently used SQL with no checked-out handle, and prepares uncached
      * only when every cached handle is in use. 512
-     * covers the write path's fixed set, the recurring single-shot filter
-     * shapes, and a few hundred concurrent per-stream merge cursors.
+     * covers the write path's fixed set and the recurring filter shapes.
      */
     private val maxCachedStatements: Int = 512,
 ) : SQLiteConnection by delegate {
     // One reusable pool per SQL string. Several entries of the same pool may
-    // be checked out simultaneously (the merge path); a `prepare` reuses the
+    // be checked out simultaneously; a `prepare` reuses the
     // first free entry, grows the pool while under the global cap (evicting
     // idle SQL to get there), and only then falls back to an uncached
     // statement. Iteration order is recency: a hit moves its SQL to the end,

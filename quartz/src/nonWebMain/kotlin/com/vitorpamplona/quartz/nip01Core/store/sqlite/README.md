@@ -60,7 +60,9 @@ consistency can be sacrificed, but a database that will never crash and never go
 
 The store indexes events using five dedicated tables:
 - `event_headers`: stores the canonical event fields.
-- `event_tags`: indexes tag values as a hash for fast filtering on tag-based queries.
+- `event_tags`: indexes tag values as a hash for fast filtering on tag-based queries. Clustered by
+  event (`WITHOUT ROWID`), one row per distinct tag, so its indexes answer a filter by themselves.
+  Opening a store older than schema v8 rebuilds this table once: 13 to 23 s per million events.
 - `event_fts`: for the content of full text search
 - `event_expirations`: to control when expired events must be deleted.
 - `event_vanish`: to control up to when vanished accounts must be blocked.
@@ -94,7 +96,10 @@ multiple coroutines, `SQLiteEventStore` owns a Room-style
   them on `BEGIN IMMEDIATE`.
 - **N reader connections** (default 4), handed out from a `Channel` that
   doubles as a semaphore. Under WAL (`PRAGMA journal_mode = WAL`)
-  readers run in parallel with the writer and with each other.
+  readers run in parallel with the writer and with each other. SQLite
+  can't start the log over while someone always reads, so past 256 MB
+  the pool holds the next write for up to 250 ms to empty it, and the
+  file is cut back to 64 MB (`journal_size_limit`).
 
 For in-memory databases (`dbName == null`) the pool degrades to a
 single shared connection — every fresh `:memory:` connection would

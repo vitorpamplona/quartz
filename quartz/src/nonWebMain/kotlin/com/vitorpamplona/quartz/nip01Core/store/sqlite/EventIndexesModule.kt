@@ -51,18 +51,7 @@ class EventIndexesModule(
             """.trimIndent(),
         )
 
-        db.execSQL(
-            """
-            CREATE TABLE event_tags (
-                event_header_row_id INTEGER NOT NULL,
-                tag_hash INTEGER NOT NULL,
-                created_at INTEGER NOT NULL,
-                kind INTEGER NOT NULL,
-                pubkey_hash INTEGER NOT NULL,
-                FOREIGN KEY (event_header_row_id) REFERENCES event_headers(row_id) ON DELETE CASCADE
-            )
-            """.trimIndent(),
-        )
+        createTagsTable(db, "event_tags")
 
         // queries by ID (load events)
         db.execSQL("CREATE UNIQUE INDEX event_headers_id       ON event_headers (id)")
@@ -92,9 +81,50 @@ class EventIndexesModule(
         // queries by kind + pubkey, but not d-tag, even if they are replaceables and addressables, by date.
         db.execSQL("CREATE INDEX query_by_kind_pubkey_created  ON event_headers (kind, pubkey, $orderBy)")
 
-        // makes deletions on the event_header fast
-        db.execSQL("CREATE INDEX fk_event_tags_header_id       ON event_tags (event_header_row_id)")
+        createTagIndexes(db)
 
+        // Prevent updates to maintain immutability
+        db.execSQL(
+            """
+            CREATE TRIGGER event_headers_prevent_update
+            BEFORE UPDATE ON event_headers
+            FOR EACH ROW
+            BEGIN
+                SELECT RAISE(ABORT, 'Error: Updates are not allowed.');
+            END;
+            """.trimIndent(),
+        )
+
+        createTagsUpdateGuard(db)
+    }
+
+    /**
+     * One row per event and distinct indexable tag, clustered by event. `WITHOUT ROWID` makes the
+     * primary key the table itself, so:
+     *
+     *  - deleting an event finds its tags by the key's prefix, with no index just for that;
+     *  - an event's rows, inserted in hash order, append to the end of the table;
+     *  - every index on this table ends with the key, so it holds the event's row id, and a tag
+     *    lookup or a count never reads the table.
+     */
+    private fun createTagsTable(
+        db: SQLiteConnection,
+        name: String,
+    ) = db.execSQL(
+        """
+        CREATE TABLE $name (
+            event_header_row_id INTEGER NOT NULL,
+            tag_hash INTEGER NOT NULL,
+            created_at INTEGER NOT NULL,
+            kind INTEGER NOT NULL,
+            pubkey_hash INTEGER NOT NULL,
+            PRIMARY KEY (event_header_row_id, tag_hash),
+            FOREIGN KEY (event_header_row_id) REFERENCES event_headers(row_id) ON DELETE CASCADE
+        ) WITHOUT ROWID
+        """.trimIndent(),
+    )
+
+    private fun createTagIndexes(db: SQLiteConnection) {
         // ---------------------------------------------------------------------------
         // These next 3 are a very slow indexes (80% of the insert time goes here)
         // ---------------------------------------------------------------------------
@@ -110,19 +140,9 @@ class EventIndexesModule(
         if (indexStrategy.indexTagsWithKindAndPubkey) {
             db.execSQL("CREATE INDEX query_by_tags_hash_kind_pubkey  ON event_tags (tag_hash, kind, pubkey_hash, created_at DESC)")
         }
+    }
 
-        // Prevent updates to maintain immutability
-        db.execSQL(
-            """
-            CREATE TRIGGER event_headers_prevent_update
-            BEFORE UPDATE ON event_headers
-            FOR EACH ROW
-            BEGIN
-                SELECT RAISE(ABORT, 'Error: Updates are not allowed.');
-            END;
-            """.trimIndent(),
-        )
-
+    private fun createTagsUpdateGuard(db: SQLiteConnection) =
         db.execSQL(
             """
             CREATE TRIGGER event_tags_prevent_update
@@ -133,6 +153,28 @@ class EventIndexesModule(
             END;
             """.trimIndent(),
         )
+
+    /**
+     * v7 → v8 migration: rebuilds `event_tags` clustered by event ([createTagsTable]), folding a
+     * tag an event repeats, and leaving out tags whose event is gone (a tool that deleted with foreign
+     * keys off): copying one fails, and the store would never open again. No trigger may name `event_tags` meanwhile (SQLite checks them all on a
+     * rename): the caller drops and recreates `reject_deleted_events` around it. 13 to 23 s per
+     * million events, in the migration transaction.
+     */
+    internal fun migrateV7ClusterTags(db: SQLiteConnection) {
+        createTagsTable(db, "event_tags_v8")
+        db.execSQL(
+            """
+            INSERT OR IGNORE INTO event_tags_v8 (event_header_row_id, tag_hash, created_at, kind, pubkey_hash)
+            SELECT event_header_row_id, tag_hash, created_at, kind, pubkey_hash FROM event_tags
+            WHERE event_header_row_id IN (SELECT row_id FROM event_headers)
+            ORDER BY event_header_row_id, tag_hash
+            """.trimIndent(),
+        )
+        db.execSQL("DROP TABLE event_tags")
+        db.execSQL("ALTER TABLE event_tags_v8 RENAME TO event_tags")
+        createTagIndexes(db)
+        createTagsUpdateGuard(db)
     }
 
     override fun drop(db: SQLiteConnection) {
@@ -251,6 +293,8 @@ class EventIndexesModule(
             }
             indexableTags.sort(0, count)
             for (i in 0 until count) {
+                // An event may repeat a tag; the table holds it once.
+                if (i > 0 && indexableTags[i] == indexableTags[i - 1]) continue
                 stmtTags.bindLong(1, headerId)
                 stmtTags.bindLong(2, indexableTags[i])
                 stmtTags.bindLong(3, event.createdAt)

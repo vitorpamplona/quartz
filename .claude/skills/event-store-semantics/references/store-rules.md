@@ -68,17 +68,15 @@ tiebreak on equal `created_at` is applied **only when
 `IndexingStrategy.useAndIndexIdOnOrderBy = true`** — which is `false` in the client default
 **and** in geode's relay preset. So by default, same-second ordering is unspecified (SQLite
 returns them in storage order). Any newest-N is valid; a parity suite must not assert
-same-`created_at` order unless it configures the flag. One extra caveat with the flag ON: the
-`MergeQueryExecutor` tag-stream path still yields same-second ties in rowid order (its cursors
-run off `event_tags`, which has no id column) — a valid newest-N that may differ byte-for-byte
-from the single-SQL ordering.
+same-`created_at` order unless it configures the flag. One extra caveat with the flag ON: a tag
+filter picks its newest N from `event_tags`, which has no id column, so *which* same-second
+events make the cut at the limit is unspecified; the ones returned are in `id ASC` order.
 
-**STORE-F09 — the merge fast path returns the same *set*.** Single-filter queries of the shape
-"authors (+kinds) + limit" or "one `#x` IN-list (+kinds) + limit" (≤2048 streams) route through
-`MergeQueryExecutor`, a k-way newest-first merge over per-(kind,author) / per-(tag-value,kind)
-index cursors with dedup by id on the tag shape. This is an optimization, not a semantics
-change — `MergeQueryCorrectnessTest`/`TagMergeCorrectnessTest` assert set-equality with the
-single-SQL plan (ordering caveat per STORE-F08).
+**STORE-F09 — row ids first, same rows.** With several authors or kinds and a `limit`, the store
+picks row ids off a covering index and then reads only those rows. A filter without `kinds` that
+no index serves gets `kind IN (every stored kind)`. Both are optimizations, not semantics:
+`FollowFeedCorrectnessTest`, `TagWatcherCorrectnessTest` and `NoKindsQueryTest` compare them with
+a plain filter over all events (ordering caveat per STORE-F08).
 
 **STORE-F10 — empty filter.** `query(Filter())` / `count(Filter())` match **everything**
 (`Filter.isEmpty()` → the "everything" query). `delete(Filter())` is deliberately asymmetric:
@@ -337,6 +335,9 @@ use): fall back to an operator default, or no gate.
 
 Add one line per behavior change, newest first: `YYYY-MM-DD <short sha> <rule id> — what changed`.
 
+- 2026-12-26 (pending) STORE-F08, F09 — `MergeQueryExecutor` is gone and schema v8 clusters
+  `event_tags` by event. The same rows match; among events of the same second, others may make the
+  cut at a `limit`, and with `useAndIndexIdOnOrderBy` tag results are now `id ASC` within a second.
 - 2026-12-24 (pending) STORE-F11 — an empty list (`kinds`, `authors`, `ids`, `#x`) matches nothing on
   every path, as NIP-01 now says. Before, a multi-filter REQ, a count and a snapshot dropped the
   filter, and one with only empty lists read as `{}` and returned the whole store.

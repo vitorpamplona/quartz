@@ -1,0 +1,161 @@
+/*
+ * Copyright (c) 2025 Vitor Pamplona
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of
+ * this software and associated documentation files (the "Software"), to deal in
+ * the Software without restriction, including without limitation the rights to use,
+ * copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+ * Software, and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+ * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+ * AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+package com.vitorpamplona.quartz.nip01Core.store.sqlite
+
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
+import com.vitorpamplona.quartz.nip01Core.store.IEventStore
+import com.vitorpamplona.quartz.nip01Core.store.RejectionReason
+import com.vitorpamplona.quartz.utils.EventFactory
+import kotlinx.coroutines.runBlocking
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.deleteIfExists
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+/** The v7 → v8 upgrade: `event_tags` becomes one table clustered by event, holding a repeated tag once. */
+class ClusteredTagsMigrationTest {
+    private lateinit var dbFile: Path
+
+    private fun path() = dbFile.toAbsolutePath().toString()
+
+    @BeforeTest
+    fun setup() {
+        dbFile = Files.createTempFile("clustered-tags-migration-", ".db")
+        Files.deleteIfExists(dbFile)
+    }
+
+    @AfterTest
+    fun tearDown() {
+        listOf("", "-wal", "-shm", "-journal").forEach { Path.of(dbFile.toString() + it).deleteIfExists() }
+    }
+
+    private val sig = "0".repeat(128)
+
+    private fun hex(i: Int) = i.toString().padStart(64, '0')
+
+    private fun ev(
+        id: Int,
+        pubkey: Int,
+        createdAt: Long,
+        kind: Int,
+        vararg tags: Array<String>,
+    ): Event = EventFactory.create(hex(id), hex(pubkey), createdAt, kind, arrayOf(*tags), "text $id", sig)
+
+    private val note = ev(1, 100, 10, 1, arrayOf("p", hex(200)), arrayOf("p", hex(200)), arrayOf("t", "a"))
+    private val reactions = List(50) { ev(1000 + it, 300 + it, 20L + it, 7, arrayOf("e", hex(1)), arrayOf("p", hex(100))) }
+    private val deleted = ev(2, 100, 11, 1)
+    private val deletion = ev(3, 100, 30, 5, arrayOf("e", hex(2)))
+
+    /** Puts back what v7 had: a rowid table, its own index on the event, a row per repeated tag. */
+    private fun downgradeToV7(strategy: IndexingStrategy) {
+        BundledSQLiteDriver().open(path()).use { db ->
+            val trigger =
+                db.prepare("SELECT sql FROM sqlite_master WHERE name = 'reject_deleted_events'").use {
+                    it.step()
+                    it.getText(0)
+                }
+            db.exec("DROP TRIGGER reject_deleted_events")
+            db.exec("ALTER TABLE event_tags RENAME TO clustered")
+            db.exec(
+                """
+                CREATE TABLE event_tags (
+                    event_header_row_id INTEGER NOT NULL, tag_hash INTEGER NOT NULL, created_at INTEGER NOT NULL,
+                    kind INTEGER NOT NULL, pubkey_hash INTEGER NOT NULL,
+                    FOREIGN KEY (event_header_row_id) REFERENCES event_headers(row_id) ON DELETE CASCADE
+                )
+                """,
+            )
+            db.exec("INSERT INTO event_tags SELECT event_header_row_id, tag_hash, created_at, kind, pubkey_hash FROM clustered")
+            db.exec("INSERT INTO event_tags SELECT event_header_row_id, tag_hash, created_at, kind, pubkey_hash FROM clustered WHERE event_header_row_id = 1")
+            // A tag whose event is gone, as a tool deleting with foreign keys off leaves behind.
+            db.exec("INSERT INTO event_tags VALUES (999999, 1, 1, 1, 1)")
+            db.exec("DROP TABLE clustered")
+            db.exec("CREATE INDEX fk_event_tags_header_id ON event_tags (event_header_row_id)")
+            db.exec("CREATE INDEX query_by_tags_hash_kind ON event_tags (tag_hash, kind, created_at DESC)")
+            if (strategy.indexTagsWithKindAndPubkey) {
+                db.exec("CREATE INDEX query_by_tags_hash_kind_pubkey ON event_tags (tag_hash, kind, pubkey_hash, created_at DESC)")
+            }
+            db.exec("CREATE TRIGGER event_tags_prevent_update BEFORE UPDATE ON event_tags FOR EACH ROW BEGIN SELECT RAISE(ABORT, 'no'); END")
+            db.exec(trigger)
+            db.exec("PRAGMA user_version = 7")
+        }
+    }
+
+    private suspend fun assertServes(store: EventStore) {
+        assertEquals(listOf(note.id), store.query<Event>(Filter(tags = mapOf("p" to listOf(hex(200))))).map { it.id })
+        assertEquals(1, store.count(Filter(tags = mapOf("p" to listOf(hex(200))))))
+        assertEquals(
+            reactions.reversed().take(10).map { it.id },
+            store.query<Event>(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))), limit = 10)).map { it.id },
+        )
+        assertEquals(50, store.count(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))))))
+        assertEquals(50, store.count(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1)), "p" to listOf(hex(100))))))
+    }
+
+    @Test
+    fun upgradeKeepsEveryTagAndEveryRule() =
+        runBlocking {
+            for (strategy in listOf(DefaultIndexingStrategy(), DefaultIndexingStrategy(indexTagsWithKindAndPubkey = true))) {
+                tearDown()
+                EventStore(dbName = path(), indexStrategy = strategy).also {
+                    it.batchInsert(listOf(note) + reactions + deletion)
+                    assertServes(it)
+                    it.close()
+                }
+                downgradeToV7(strategy)
+
+                val store = EventStore(dbName = path(), indexStrategy = strategy)
+                try {
+                    assertServes(store)
+                    assertTrue("COVERING INDEX" in store.store.planQuery(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))), limit = 10)))
+
+                    // NIP-09 blocking reads event_tags from a trigger the migration had to rebuild.
+                    val blocked = assertIs<IEventStore.InsertOutcome.Rejected>(store.batchInsert(listOf(deleted)).single())
+                    assertTrue("deletion" in blocked.reason, blocked.reason)
+
+                    // The cascade still finds an event's tags, and new events still get theirs.
+                    store.delete(Filter(ids = listOf(hex(1000))))
+                    assertEquals(49, store.count(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))))))
+                    val again = ev(4, 100, 40, 1, arrayOf("t", "b"), arrayOf("t", "b"), arrayOf("t", "c"))
+                    assertIs<IEventStore.InsertOutcome.Accepted>(store.batchInsert(listOf(again)).single())
+                    assertEquals(RejectionReason.DUPLICATE, assertIs<IEventStore.InsertOutcome.Rejected>(store.batchInsert(listOf(again)).single()).reason)
+                    assertEquals(listOf(again.id), store.query<Event>(Filter(tags = mapOf("t" to listOf("b")))).map { it.id })
+                } finally {
+                    store.close()
+                }
+                // A second open has nothing left to upgrade.
+                EventStore(dbName = path(), indexStrategy = strategy).also {
+                    assertEquals(49, it.count(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))))))
+                    it.close()
+                }
+            }
+        }
+
+    private fun SQLiteConnection.exec(sql: String) = prepare(sql).use { it.step() }
+}

@@ -46,31 +46,16 @@ class QueryBuilder(
     fun <T : Event> query(
         filter: Filter,
         db: SQLiteConnection,
-    ): List<T> {
-        val merge = filter.toFilterWithDTags()
-        if (MergeQueryExecutor.streamCount(merge, indexStrategy) > 0) {
-            val out = ArrayList<T>(merge.limit!!)
-            MergeQueryExecutor.run(db, merge, indexStrategy, hasher) { out.add(it.toEvent()) }
-            return out
-        }
-        return db.runQuery(toSql(filter, hasher(db)))
-    }
+    ): List<T> = db.runQuery(toSql(filter, hasher(db)))
 
     fun <T : Event> query(
         filter: Filter,
         db: SQLiteConnection,
         onEach: (T) -> Unit,
     ) {
-        val merge = filter.toFilterWithDTags()
-        if (MergeQueryExecutor.streamCount(merge, indexStrategy) > 0) {
-            MergeQueryExecutor.run(db, merge, indexStrategy, hasher) { onEach(it.toEvent()) }
-            return
-        }
         db.runQuery(toSql(filter, hasher(db)), onEach)
     }
 
-    // A single-filter list is the home-feed REQ shape — route it through the
-    // single-filter path so the k-way merge (MergeQueryExecutor) applies.
     fun <T : Event> query(
         filters: List<Filter>,
         db: SQLiteConnection,
@@ -99,26 +84,13 @@ class QueryBuilder(
     fun rawQuery(
         filter: Filter,
         db: SQLiteConnection,
-    ): List<RawEvent> {
-        val merge = filter.toFilterWithDTags()
-        if (MergeQueryExecutor.streamCount(merge, indexStrategy) > 0) {
-            val out = ArrayList<RawEvent>(merge.limit!!)
-            MergeQueryExecutor.run(db, merge, indexStrategy, hasher) { out.add(it.toRawEvent()) }
-            return out
-        }
-        return db.runRawQuery(toSql(filter, hasher(db)))
-    }
+    ): List<RawEvent> = db.runRawQuery(toSql(filter, hasher(db)))
 
     fun rawQuery(
         filter: Filter,
         db: SQLiteConnection,
         onEach: (RawEvent) -> Unit,
     ) {
-        val merge = filter.toFilterWithDTags()
-        if (MergeQueryExecutor.streamCount(merge, indexStrategy) > 0) {
-            MergeQueryExecutor.run(db, merge, indexStrategy, hasher) { onEach(it.toRawEvent()) }
-            return
-        }
         db.runRawQuery(toSql(filter, hasher(db)), onEach)
     }
 
@@ -528,15 +500,18 @@ class QueryBuilder(
     // subquery (built with `projectRank`) exposes the FTS bm25 score as a
     // `rank` column, and `created_at DESC` is only a tie-break. Off, it keeps
     // the default newest-first ordering for every non-search shape.
+    //
+    // CROSS JOIN is SQLite's "in this order": the picked row ids, then one
+    // primary-key seek each. Left to the planner, an index on `created_at` made
+    // it walk every stored event in order and test each against the picked ones.
     private fun makeQueryIn(
         rowIdQuery: String,
         orderByRank: Boolean = false,
     ) = """
-        SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-        INNER JOIN (
+        SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
             $rowIdQuery
         ) AS filtered
-        ON event_headers.row_id = filtered.row_id
+        CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
         ORDER BY ${if (orderByRank) "filtered.rank, " else ""}created_at DESC${if (indexStrategy.useAndIndexIdOnOrderBy) ", id ASC" else ""}
         """.trimIndent()
 
@@ -948,6 +923,7 @@ class QueryBuilder(
                 } else {
                     // no tags and no search.
                     append("SELECT event_headers.row_id as row_id FROM event_headers")
+                    append(headerIndexPin(filter.ids, filter.authors, filter.kinds, dTags, filter.since, filter.until, filter.limit))
                 }
             }
 
@@ -993,6 +969,8 @@ class QueryBuilder(
                 if (reverseLookup) {
                     filter.kinds?.let {
                         equalsOrIn("event_tags.kind", it)
+                    } ?: singleTagKinds(filter, nonDTagsIn, nonDTagsAll, hasher)?.let {
+                        raw(it.sql, it.args)
                     }
                     filter.authors?.let {
                         equalsOrIn("event_tags.pubkey_hash", it.map { hasher.hash(it) })
@@ -1012,6 +990,9 @@ class QueryBuilder(
                 } else {
                     filter.kinds?.let {
                         equalsOrIn("event_headers.kind", it)
+                    }
+                    if (!mustJoinSearch && mustListKinds(filter.ids, filter.authors, filter.kinds, dTags, filter.since, filter.until, filter.limit)) {
+                        raw("event_headers.kind IN ($STORED_KINDS)")
                     }
                     filter.authors?.let {
                         equalsOrIn("event_headers.pubkey", it)
@@ -1060,6 +1041,7 @@ class QueryBuilder(
                         append(" ORDER BY event_tags.created_at DESC")
                     } else {
                         append(" ORDER BY event_headers.created_at DESC")
+                        if (indexStrategy.useAndIndexIdOnOrderBy) append(", event_headers.id ASC")
                     }
                     append(" LIMIT ")
                     // SQLite reads a negative LIMIT as "no limit": clamp so a
@@ -1156,6 +1138,8 @@ class QueryBuilder(
         until: Long? = null,
         limit: Int? = null,
     ): QuerySpec {
+        val listKinds = mustListKinds(ids, authors, kinds, dTags, since, until, limit)
+
         val clause =
             where {
                 // the order should match indexes
@@ -1166,6 +1150,9 @@ class QueryBuilder(
 
                 kinds?.let {
                     equalsOrIn("kind", it)
+                }
+                if (listKinds) {
+                    raw("kind IN ($STORED_KINDS)")
                 }
                 authors?.let {
                     equalsOrIn("pubkey", it)
@@ -1193,57 +1180,150 @@ class QueryBuilder(
                 }
             }
 
-        // A multi-author query (`pubkey IN (…)`) with no limit, combined with
-        // `ORDER BY created_at DESC`, mis-costs in SQLite: it satisfies the
-        // order for free off `query_by_kind_created` (kind, created_at) by
-        // scanning an *entire* kind, rather than doing N seeks on the
-        // selective `query_by_kind_pubkey_created` (kind, pubkey, …) and
-        // sorting the (small) result — the ~100× `profiles` regression at 1M.
-        // Pin the selective index for exactly that shape:
-        //  - single author (`pubkey = ?`) is costed correctly and already
-        //    seeks — no pin needed;
-        //  - *with* a limit, the `created_at` scan + early LIMIT is the better
-        //    plan (the 150-author home feed), so leave it to the planner;
-        //  - d-tag/addressable filters have their own index.
-        // Order is preserved (the ORDER BY stays); this only redirects the
-        // index. See quartz/plans/archive/2026-07-04-profiles-query-plan.md.
-        val pinKindPubkeyIndex =
-            project &&
-                kinds != null &&
-                authors != null &&
-                authors.size > 1 &&
-                ids == null &&
-                dTags == null &&
-                limit == null
+        val orderBy = "created_at DESC" + if (indexStrategy.useAndIndexIdOnOrderBy) ", id ASC" else ""
+        val pin = headerIndexPin(ids, authors, kinds, dTags, since, until, limit)
+
+        // Several authors or kinds are several index ranges, each newest first, that SQLite sorts
+        // into one. Sorted as whole rows, every candidate was read off the table, content and all,
+        // to keep `limit` of them. The row ids alone come off the index, so only the rows that made
+        // the cut are read. SQLite leaves a range as soon as it falls behind the limit's oldest
+        // row, so this costs the ranges plus the limit, not the authors' history.
+        // See quartz/plans/archive/2026-12-26-sqlite-store-stress.md.
+        val severalRanges = listKinds || (authors != null && authors.size > 1) || (kinds != null && kinds.size > 1)
+        val pickRowsFirst = project && severalRanges && limit != null && ids == null && dTags == null
 
         val sql =
             buildString {
-                if (project) {
+                if (pickRowsFirst) {
+                    append("SELECT id, pubkey, created_at, kind, tags, content, sig FROM (")
+                    append("SELECT row_id FROM event_headers")
+                } else if (project) {
                     append("SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers")
                 } else {
                     append("SELECT row_id FROM event_headers")
                 }
-                if (pinKindPubkeyIndex) {
-                    append(" INDEXED BY query_by_kind_pubkey_created")
-                }
+                append(pin)
                 if (clause.conditions.isNotEmpty()) {
                     append("\nWHERE ")
                     append(clause.conditions)
                 }
                 if (project) {
-                    append("\nORDER BY created_at DESC")
-                    if (indexStrategy.useAndIndexIdOnOrderBy) {
-                        append(", id ASC")
-                    }
+                    append("\nORDER BY ").append(orderBy)
                 }
                 if (limit != null) {
                     append("\nLIMIT ")
                     // negative LIMIT is unbounded in SQLite (STORE-F12)
                     append(limit.coerceAtLeast(0))
                 }
+                if (pickRowsFirst) {
+                    append(") AS filtered CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id")
+                    append("\nORDER BY ").append(orderBy)
+                }
             }
 
         return QuerySpec(sql, clause.args)
+    }
+
+    /**
+     * The index to read a filter over `event_headers` alone from, as ` INDEXED BY …`, or empty to
+     * let SQLite choose. Pinned where its choice was wrong, or changed with `ANALYZE` statistics:
+     *
+     *  - several authors: to get `ORDER BY created_at` for free, it scans a whole kind (or, with
+     *    [IndexingStrategy.indexEventsByCreatedAtAlone], every event) and tests each row's author,
+     *    instead of one seek per author. ~100x slower for `profiles` at 1M events
+     *    (quartz/plans/archive/2026-07-04-profiles-query-plan.md).
+     *  - a time window over the listed kinds ([mustListKinds]): with statistics, back to the scan.
+     *  - one author and no limit is always costed right and stays unpinned, as do ids and `#d`,
+     *    which have their own indexes.
+     */
+    private fun headerIndexPin(
+        ids: List<HexKey>?,
+        authors: List<HexKey>?,
+        kinds: List<Kind>?,
+        dTags: List<String>?,
+        since: Long?,
+        until: Long?,
+        limit: Int?,
+    ): String =
+        when {
+            ids != null || dTags != null -> ""
+
+            authors == null -> if (mustListKinds(ids, authors, kinds, dTags, since, until, limit)) " INDEXED BY query_by_kind_created" else ""
+
+            authors.size < 2 && limit == null -> ""
+
+            // `kinds` given, or listed by [mustListKinds]
+            kinds != null || mustListKinds(ids, authors, kinds, dTags, since, until, limit) -> " INDEXED BY query_by_kind_pubkey_created"
+
+            indexStrategy.indexEventsByPubkeyAlone -> " INDEXED BY query_by_pubkey_created"
+
+            else -> ""
+        }
+
+    /**
+     * True for a filter with no `kinds` that has no index without them, on a store that didn't
+     * opt into one ([IndexingStrategy.indexEventsByCreatedAtAlone],
+     * [IndexingStrategy.indexEventsByPubkeyAlone]). Every index then starts with the kind, and
+     * SQLite scans the table. A store holds few kinds, so naming them ([STORED_KINDS]) turns the
+     * scan into one short range per kind (and author). Without a limit or a time window every row
+     * is wanted, and the scan is right.
+     *
+     * The bet is on few kinds: 500 authors over 5,000 stored kinds is slower than the scan. A store
+     * that takes any kind from anyone should turn on those two indexes, as geode does.
+     */
+    private fun mustListKinds(
+        ids: List<HexKey>?,
+        authors: List<HexKey>?,
+        kinds: List<Kind>?,
+        dTags: List<String>?,
+        since: Long?,
+        until: Long?,
+        limit: Int?,
+    ): Boolean =
+        when {
+            kinds != null || ids != null || dTags != null -> false
+            authors != null -> !indexStrategy.indexEventsByPubkeyAlone && authors.size <= MAX_AUTHORS_TO_LIST_KINDS
+            indexStrategy.indexEventsByCreatedAtAlone -> false
+            else -> limit != null || since != null || until != null
+        }
+
+    /**
+     * [mustListKinds] for one tag value and no `kinds` (`#p=[me]`, any kind), where the tag index
+     * starts `(tag_hash, kind)`: the kinds stored under that value. Without it SQLite read and
+     * sorted everything that ever carried the tag to return the newest few. Null when the filter
+     * isn't that shape.
+     */
+    private fun singleTagKinds(
+        filter: Filter,
+        nonDTagsIn: Map<String, List<String>>,
+        nonDTagsAll: Map<String, List<String>>,
+        hasher: TagNameValueHasher,
+    ): QuerySpec? {
+        if (indexStrategy.indexTagsByCreatedAtAlone) return null
+        if (filter.limit == null && filter.since == null && filter.until == null) return null
+        if (filter.ids != null || filter.authors != null || nonDTagsAll.isNotEmpty()) return null
+        val (name, values) = nonDTagsIn.entries.singleOrNull() ?: return null
+        val hash = hasher.hash(name, values.singleOrNull() ?: return null).toString()
+        return QuerySpec("event_tags.kind IN ($KINDS_OF_TAG)", listOf(hash, hash))
+    }
+
+    companion object {
+        /** Past this many authors, a seek per author and stored kind can cost more than the scan it replaces. */
+        private const val MAX_AUTHORS_TO_LIST_KINDS = 500
+
+        /** Every stored kind, one index seek each (a `DISTINCT` walks the whole index). */
+        private const val STORED_KINDS =
+            "WITH RECURSIVE stored(k) AS (" +
+                "SELECT MIN(kind) FROM event_headers UNION ALL " +
+                "SELECT (SELECT MIN(kind) FROM event_headers WHERE kind > stored.k) FROM stored WHERE stored.k IS NOT NULL" +
+                ") SELECT k FROM stored WHERE k IS NOT NULL"
+
+        /** Every kind stored under one tag hash, bound twice, one index seek each. */
+        private const val KINDS_OF_TAG =
+            "WITH RECURSIVE tagged(k) AS (" +
+                "SELECT MIN(kind) FROM event_tags WHERE tag_hash = ? UNION ALL " +
+                "SELECT (SELECT MIN(kind) FROM event_tags WHERE tag_hash = ? AND kind > tagged.k) FROM tagged WHERE tagged.k IS NOT NULL" +
+                ") SELECT k FROM tagged WHERE k IS NOT NULL"
     }
 
     class FilterWithDTags(

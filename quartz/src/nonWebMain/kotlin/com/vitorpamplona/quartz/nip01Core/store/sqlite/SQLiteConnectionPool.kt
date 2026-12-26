@@ -22,6 +22,8 @@ package com.vitorpamplona.quartz.nip01Core.store.sqlite
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.SQLiteException
+import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -121,8 +123,63 @@ class SQLiteConnectionPool(
      */
     suspend fun <T> useWriter(block: (SQLiteConnection) -> T): T =
         writerMutex.withLock {
-            block(writer)
+            val result = block(writer)
+            resetWalIfLarge()
+            result
         }
+
+    // Under the writer mutex, like the writer itself.
+    private var writesSinceCheck = 0
+    private var changesAtCheck = 0L
+    private var resetAtPages = 0L
+
+    /** Lowered by tests, so they need not write hundreds of MB. */
+    internal var walResetBytes = WAL_RESET_BYTES
+
+    /**
+     * Empties a large write-ahead log. SQLite's own checkpoints copy the log into the database but
+     * can only start it over at a moment with no reader on it, and never wait for one: with reads
+     * always running, that moment never came, the log grew without bound (4.4 GB in 20 s of a
+     * stress run) and every read got slower looking pages up in it. Past [walResetBytes] this
+     * holds the writer until the reads running now are done, at most [WAL_RESET_WAIT_MS]. Reads
+     * that start meanwhile go to the database file and don't prolong the wait. If a longer read
+     * is in the way, the next try waits for the log to grow by as much again.
+     *
+     * The write has already committed: a failure here must not report it as failed.
+     */
+    private fun resetWalIfLarge() {
+        if (isInMemory) return
+        try {
+            val changes = writer.queryLong("SELECT total_changes()")
+            writesSinceCheck++
+            if (writesSinceCheck < WAL_CHECK_WRITES && changes - changesAtCheck < WAL_CHECK_CHANGES) return
+            writesSinceCheck = 0
+            changesAtCheck = changes
+            // One row: busy, pages in the log, pages already copied. -1 when not in WAL mode.
+            val pages = writer.queryLong("PRAGMA wal_checkpoint(PASSIVE)", column = 1)
+            val limit = walResetBytes / pageSize
+            // It started over by itself since a reset that didn't get through.
+            if (pages < limit) resetAtPages = 0L
+            if (pages < maxOf(limit, resetAtPages)) return
+            val timeout = writer.queryLong("PRAGMA busy_timeout")
+            writer.execSQL("PRAGMA busy_timeout = $WAL_RESET_WAIT_MS")
+            try {
+                val busy = writer.queryLong("PRAGMA wal_checkpoint(RESTART)") != 0L
+                resetAtPages = if (busy) pages + limit else 0L
+            } finally {
+                writer.execSQL("PRAGMA busy_timeout = $timeout")
+            }
+        } catch (e: SQLiteException) {
+            Log.w("SQLiteConnectionPool", "Could not checkpoint the write-ahead log", e)
+        }
+    }
+
+    private val pageSize by lazy { writer.queryLong("PRAGMA page_size").coerceAtLeast(512) }
+
+    private fun SQLiteConnection.queryLong(
+        sql: String,
+        column: Int = 0,
+    ): Long = prepare(sql).use { if (it.step()) it.getLong(column) else 0L }
 
     /**
      * Acquire any free reader connection for [block]. With a file-backed
@@ -143,6 +200,25 @@ class SQLiteConnectionPool(
             // (in which case the connection is being torn down anyway).
             ch.trySend(conn)
         }
+    }
+
+    companion object {
+        /**
+         * The write-ahead log is emptied past this size. Emptied at 64 MB, writes under constant
+         * reads were 25% slower (the same pages copied more often); at 256 MB they cost the same
+         * as never emptying it, and reads were no slower than at 64.
+         */
+        private const val WAL_RESET_BYTES = 256L * 1024 * 1024
+
+        /** What an emptied log may keep on disk, for `PRAGMA journal_size_limit`. */
+        internal const val WAL_KEPT_BYTES = 64L * 1024 * 1024
+
+        /** How long a writer may wait for running reads to leave the log. */
+        private const val WAL_RESET_WAIT_MS = 250
+
+        /** The log's size is looked at after this many writes, or this many changed rows. */
+        private const val WAL_CHECK_WRITES = 64
+        private const val WAL_CHECK_CHANGES = 2_000
     }
 
     override fun close() {

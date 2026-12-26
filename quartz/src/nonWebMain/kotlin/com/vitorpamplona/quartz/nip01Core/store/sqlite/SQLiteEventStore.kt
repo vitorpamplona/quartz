@@ -77,7 +77,7 @@ class SQLiteEventStore(
          * `addressable_idx` (`kind, pubkey, d_tag`) — both start with these two columns.
          */
         private const val SUPERSEDED_CONSTRAINT = "UNIQUE constraint failed: event_headers.kind, event_headers.pubkey"
-        const val DATABASE_VERSION = 7
+        const val DATABASE_VERSION = 8
 
         /** Rows one kind 5 or vanish may delete and still be removed from the live index one by one. */
         private const val ITEMIZE_LIMIT = 1024
@@ -238,6 +238,11 @@ class SQLiteEventStore(
                 // for up to N ms before giving up. Matches Room's default.
                 db.execSQL("PRAGMA busy_timeout = 5000;")
 
+                // A reset log keeps its largest size on disk for good otherwise: one
+                // vanish or migration left hundreds of MB behind. See
+                // SQLiteConnectionPool.resetWalIfLarge.
+                db.execSQL("PRAGMA journal_size_limit = ${SQLiteConnectionPool.WAL_KEPT_BYTES};")
+
                 // Deployment overrides last, so they win over the defaults.
                 extraPragmas.forEach { db.execSQL(it) }
             },
@@ -331,6 +336,11 @@ class SQLiteEventStore(
                 6 -> {
                     // Upgrade from version 6 to 7: the index the vanish trigger's delete walks.
                     rightToVanishModule.migrateV6AddOwnerIndex(db)
+                }
+
+                7 -> {
+                    // Upgrade from version 7 to 8: event_tags clustered by event.
+                    deletionModule.withoutRejectTrigger(db) { eventIndexModule.migrateV7ClusterTags(db) }
                 }
             }
         }

@@ -95,6 +95,16 @@ class DeletionRequestModule(
         create(db)
     }
 
+    /** Runs [rebuild] with `reject_deleted_events` gone, for a migration that replaces `event_tags`, which it reads. */
+    internal fun withoutRejectTrigger(
+        db: SQLiteConnection,
+        rebuild: () -> Unit,
+    ) {
+        db.execSQL("DROP TRIGGER IF EXISTS reject_deleted_events")
+        rebuild()
+        create(db)
+    }
+
     override fun deleteAll(db: SQLiteConnection) {}
 
     fun insert(

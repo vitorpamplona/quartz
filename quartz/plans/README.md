@@ -6,7 +6,7 @@ _Indexed 2026-11-30: 40 plans, 25 open (queued, in progress, drafts and decision
 | Plan | Summary |
 | ---- | ------- |
 | [2026-11-23-gc-pressure-audit.md](2026-11-23-gc-pressure-audit.md) | Allocation (not CPU) audit with `GcPressureBenchmark`: the parser and verify are lean (parse allocates what the Event keeps; verify 15 B), and the garbage comes after: hint providers ~600 B/event, kind-0 search 2.3 KB/profile/term, `ContactTag.parseValid` 532 B/p-tag (regex), SQLite ~1.6 KB/insert, 164 KB per 500-author REQ (writer buffer regrowth), a continuation per frame once listeners exist, an `EventInterner` that never drops dead entries. 25 ranked items, nearly all compatible. |
-| [2026-11-06-performance-review.md](2026-11-06-performance-review.md) | Library-wide perf review: verify is ~95% of ingest CPU (parse ~1 µs/event, verify ~37 µs). Shipped an 18x custom-emoji split (and its rendering bug), copy-free native id hashing, index-pulling parallel verify (unweighted `verifySchnorrBatch` left open); ranked backlog led by a covering `event_tags` index and multi-filter merge routing. |
+| [2026-11-06-performance-review.md](2026-11-06-performance-review.md) | Library-wide perf review: verify is ~95% of ingest CPU (parse ~1 µs/event, verify ~37 µs). Shipped an 18x custom-emoji split (and its rendering bug), copy-free native id hashing, index-pulling parallel verify (unweighted `verifySchnorrBatch` left open); ranked backlog; its covering `event_tags` index and multi-filter items shipped 2026-12-26. |
 | [2026-05-08-local-headers-explorer.md](2026-05-08-local-headers-explorer.md) | Headers-only Bitcoin P2P client to verify NIP-03 OTS attestations without a trusted block explorer. |
 | [2026-06-12-giftwrap-deletion-requests.md](2026-06-12-giftwrap-deletion-requests.md) | Let a recipient-authored kind-5 delete/block a gift wrap (kind 1059) addressed to them. |
 | [2026-07-03-incremental-negentropy-storage.md](2026-07-03-incremental-negentropy-storage.md) | Always-current (created_at, id) index so cold NEG-OPENs stop paying a full scan + seal (~340 ms at 50k vs strfry's ~21 ms). |
@@ -39,13 +39,14 @@ _Indexed 2026-11-30: 40 plans, 25 open (queued, in progress, drafts and decision
 ## Archived (shipped)
 | Plan | Summary |
 | ---- | ------- |
+| [archive/2026-12-26-sqlite-store-stress.md](archive/2026-12-26-sqlite-store-stress.md) | SQLite store stress test at 1M events: clustered `event_tags` (schema v8), row ids picked off covering indexes instead of the k-way merge, no full scan without `kinds`, a bounded write-ahead log; numbers and what is left. |
 | [archive/2026-08-04-yggdrasil-ipv6-relays.md](archive/2026-08-04-yggdrasil-ipv6-relays.md) | Relays over Yggdrasil (IPv6 overlay): the four gaps found are closed. |
 | [archive/2026-07-27-negentropy-notice-rejection-stall.md](archive/2026-07-27-negentropy-notice-rejection-stall.md) | NIP-77 client stalled against relays that refuse negentropy via NOTICE: root-caused, fixed, regression-tested. |
 | [archive/2026-07-23-bolt12-zap-interop-vectors.md](archive/2026-07-23-bolt12-zap-interop-vectors.md) | BOLT12 zap proof verification interop vectors: both work items shipped, one upstream caveat. |
 | [archive/2026-07-21-sqlite-query-scaling.md](archive/2026-07-21-sqlite-query-scaling.md) | SQLite query scaling: contentless FTS with rowid search, tag-path merge, pooled statements. |
 | [archive/2026-07-04-sync-serialization-and-ingest-latency.md](archive/2026-07-04-sync-serialization-and-ingest-latency.md) | NEG-MSG serialization fixed (~2.5-2.8x); ingest latency measured and not worth changing. |
 | [archive/2026-07-04-profiles-query-plan.md](archive/2026-07-04-profiles-query-plan.md) | Why the kind-0 + authors `profiles` query scanned, and the order-preserving fix that shipped. |
-| [archive/2026-07-04-follow-feed-read-tradeoff.md](archive/2026-07-04-follow-feed-read-tradeoff.md) | Follow-feed read/write/size tradeoff measured at 1M events; the k-way merge shipped. |
+| [archive/2026-07-04-follow-feed-read-tradeoff.md](archive/2026-07-04-follow-feed-read-tradeoff.md) | Follow-feed read/write/size tradeoff measured at 1M events; the k-way merge shipped, and was replaced by plain SQL on 2026-12-26. |
 | [archive/2026-11-05-git-fetch-costs.md](archive/2026-11-05-git-fetch-costs.md) | NIP-34 history/blame fetch commits plus only the path's trees (11.5 MB to 3.6-4.3 MB; app blame under 6 s, was 30-60 s); content search streams packs and skips binary and oversized files. |
 | [archive/2026-06-03-fix-nip46-bunker-double-resume-plan.md](archive/2026-06-03-fix-nip46-bunker-double-resume-plan.md) | Fix NIP-46 bunker double-resume crash and retry id-reuse races via Channel-per-request + fresh id per attempt. |
 | [archive/2026-06-04-auth-scope-vs-policy.md](archive/2026-06-04-auth-scope-vs-policy.md) | Move relay-server authenticated-identity state from the policy into the engine-owned connection scope. |

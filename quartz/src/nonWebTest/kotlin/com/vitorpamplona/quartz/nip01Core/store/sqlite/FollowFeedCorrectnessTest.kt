@@ -29,20 +29,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Correctness guard for [MergeQueryExecutor]: the app-level k-way merge that
- * serves the home-feed shape (`authors=[…] (+ kinds=[…]) [+ since/until]
- * limit=N`, newest-first). For every eligible filter, the merge must return
- * exactly the same top-N the single-SQL plan does.
- *
- * Two independent oracles per case:
- *  - a **reference** computed in Kotlin (filter, sort `created_at DESC, id
- *    ASC`, take limit) — the definition of a correct newest-N;
- *  - the **SQL path** (`QueryBuilder.toSql` executed directly), which the
- *    merge is replacing. With `useAndIndexIdOnOrderBy` on, both tie-break by
- *    `id ASC`, so on distinct-and-tied `created_at` alike the two paths must
- *    agree row-for-row.
+ * Correctness guard for the home-feed shape: `authors=[…] (+ kinds=[…]) [+ since/until] limit=N`,
+ * newest first. The store picks the rows from several sorted index ranges and only then reads
+ * them, so every case is checked against a **reference** computed in Kotlin (filter, sort
+ * `created_at DESC, id ASC`, take the limit). With `useAndIndexIdOnOrderBy` on, ties break by
+ * `id ASC`, so the two must agree row for row.
  */
-class MergeQueryCorrectnessTest {
+class FollowFeedCorrectnessTest {
     private val hex = "0123456789abcdef"
 
     private fun mix(seed: Long): Long {
@@ -77,7 +70,7 @@ class MergeQueryCorrectnessTest {
         kind: Int,
     ): Event = EventFactory.create(hex64(7, idSeq++), pubkey, createdAt, kind, emptyArray(), "", sig)
 
-    /** newest-first, tie-break id ASC — the merge's contract. */
+    /** newest-first, tie-break id ASC — the order a store with the id in its indexes returns. */
     private val newestFirst =
         Comparator<Event> { a, b ->
             if (a.createdAt != b.createdAt) {
@@ -102,33 +95,6 @@ class MergeQueryCorrectnessTest {
             .take(limit)
             .map { it.id }
             .toList()
-
-    /** Runs the raw single-SQL plan (bypassing the merge) and returns its ids. */
-    private fun sqlIds(
-        store: EventStore,
-        filter: Filter,
-    ): List<String> =
-        runBlocking {
-            store.store.pool.useReader { conn ->
-                val hasher = store.store.seedModule.hasher(conn)
-                val spec = store.store.queryBuilder.toSql(filter, hasher)
-                conn.prepare(spec.sql).use { stmt ->
-                    spec.args.forEachIndexed { i, a -> stmt.bindText(i + 1, a) }
-                    val ids = ArrayList<String>()
-                    while (stmt.step()) ids.add(stmt.getText(0))
-                    ids
-                }
-            }
-        }
-
-    private fun mergeEligible(
-        store: EventStore,
-        filter: Filter,
-    ): Boolean =
-        MergeQueryExecutor.streamCount(
-            with(store.store.queryBuilder) { filter.toFilterWithDTags() },
-            store.store.queryBuilder.indexStrategy,
-        ) > 0
 
     private fun newStore() =
         EventStore(
@@ -161,11 +127,9 @@ class MergeQueryCorrectnessTest {
             store.batchInsert(all)
 
             val filter = Filter(kinds = listOf(1, 6), authors = authors, limit = 50)
-            assertTrue(mergeEligible(store, filter), "home-feed filter must be merge-eligible")
 
-            val merged = store.query<Event>(filter).map { it.id }
-            assertEquals(reference(all, filter, 50), merged, "merge must equal the Kotlin reference")
-            assertEquals(sqlIds(store, filter), merged, "merge must equal the single-SQL plan")
+            val found = store.query<Event>(filter).map { it.id }
+            assertEquals(reference(all, filter, 50), found, "must equal the Kotlin reference")
             store.close()
         }
 
@@ -183,11 +147,9 @@ class MergeQueryCorrectnessTest {
             store.batchInsert(all)
 
             val filter = Filter(authors = authors, limit = 40)
-            assertTrue(mergeEligible(store, filter), "authors-only filter must be merge-eligible")
 
-            val merged = store.query<Event>(filter).map { it.id }
-            assertEquals(reference(all, filter, 40), merged)
-            assertEquals(sqlIds(store, filter), merged)
+            val found = store.query<Event>(filter).map { it.id }
+            assertEquals(reference(all, filter, 40), found)
             store.close()
         }
 
@@ -207,14 +169,12 @@ class MergeQueryCorrectnessTest {
             val since = base + 50
             val until = base + 250
             val filter = Filter(kinds = listOf(1, 6), authors = authors, since = since, until = until, limit = 500)
-            assertTrue(mergeEligible(store, filter))
 
-            val merged = store.query<Event>(filter).map { it.id }
+            val found = store.query<Event>(filter).map { it.id }
             val ref = reference(all, filter, 500)
-            assertEquals(ref, merged)
-            assertEquals(sqlIds(store, filter), merged)
+            assertEquals(ref, found)
             // Sanity: the window really did bound the result.
-            assertTrue(merged.isNotEmpty() && ref.size < 300)
+            assertTrue(found.isNotEmpty() && ref.size < 300)
             store.close()
         }
 
@@ -238,13 +198,11 @@ class MergeQueryCorrectnessTest {
             store.batchInsert(all)
 
             val filter = Filter(kinds = listOf(1, 6), authors = authors, limit = 30)
-            assertTrue(mergeEligible(store, filter))
 
-            val merged = store.query<Event>(filter).map { it.id }
+            val found = store.query<Event>(filter).map { it.id }
             // With useAndIndexIdOnOrderBy both paths pin id ASC, so even under
             // ties the ordered result is deterministic and must match exactly.
-            assertEquals(reference(all, filter, 30), merged)
-            assertEquals(sqlIds(store, filter), merged)
+            assertEquals(reference(all, filter, 30), found)
             store.close()
         }
 
@@ -252,7 +210,7 @@ class MergeQueryCorrectnessTest {
     fun tiedCreatedAt_withinSingleStream_limitCutsTheTie() =
         runBlocking {
             val store = newStore()
-            // Two authors so the filter is merge-eligible (>1 stream). Each
+            // Two authors, so the filter reads several index ranges. Each
             // author posts SEVERAL kind-1 events at the SAME created_at — the
             // case a per-stream `ORDER BY created_at DESC` alone gets wrong:
             // the stream's head must be the id-MINIMUM of that second, not
@@ -269,11 +227,9 @@ class MergeQueryCorrectnessTest {
 
             // 3 newest (ts+1) + 4 into the 15-event same-second tie.
             val filter = Filter(kinds = listOf(1), authors = authors, limit = 7)
-            assertTrue(mergeEligible(store, filter))
 
-            val merged = store.query<Event>(filter).map { it.id }
-            assertEquals(reference(all, filter, 7), merged, "within-stream same-second tie must be id-ordered")
-            assertEquals(sqlIds(store, filter), merged, "merge must equal the single-SQL plan under a within-stream tie")
+            val found = store.query<Event>(filter).map { it.id }
+            assertEquals(reference(all, filter, 7), found, "within-stream same-second tie must be id-ordered")
             store.close()
         }
 
@@ -289,16 +245,14 @@ class MergeQueryCorrectnessTest {
             repeat(10) { all.add(ev(b, t++, 1)) }
             store.batchInsert(all)
 
-            // `a` listed twice: the merge must not open two cursors for it and
+            // `a` listed twice: it must not be read twice and
             // emit each of a's events twice (the single-SQL IN(…) path dedups).
             val filter = Filter(kinds = listOf(1), authors = listOf(a, a, b), limit = 500)
-            assertTrue(mergeEligible(store, filter))
 
-            val merged = store.query<Event>(filter).map { it.id }
-            assertEquals(merged.toSet().size, merged.size, "no event may be emitted twice")
-            assertEquals(20, merged.size)
-            assertEquals(reference(all, filter, 500), merged)
-            assertEquals(sqlIds(store, filter), merged)
+            val found = store.query<Event>(filter).map { it.id }
+            assertEquals(found.toSet().size, found.size, "no event may be emitted twice")
+            assertEquals(20, found.size)
+            assertEquals(reference(all, filter, 500), found)
             store.close()
         }
 
@@ -315,12 +269,10 @@ class MergeQueryCorrectnessTest {
             store.batchInsert(all)
 
             val filter = Filter(kinds = listOf(1), authors = authors, limit = 500)
-            assertTrue(mergeEligible(store, filter))
 
-            val merged = store.query<Event>(filter).map { it.id }
-            assertEquals(12, merged.size)
-            assertEquals(reference(all, filter, 500), merged)
-            assertEquals(sqlIds(store, filter), merged)
+            val found = store.query<Event>(filter).map { it.id }
+            assertEquals(12, found.size)
+            assertEquals(reference(all, filter, 500), found)
             store.close()
         }
 
@@ -365,7 +317,7 @@ class MergeQueryCorrectnessTest {
         }
 
     @Test
-    fun singleElementFilterListRoutesThroughMerge() =
+    fun singleElementFilterListMatchesTheFilterAlone() =
         runBlocking {
             val store = newStore()
             val authors = (0 until 5).map { hex64(3, it) }
