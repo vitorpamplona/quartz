@@ -28,11 +28,13 @@ import com.vitorpamplona.quartz.nip01Core.crypto.EventHasherSerializer
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip13Pow.tags.PoWTag
 import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
+import com.vitorpamplona.quartz.utils.concurrent.runsOnPageThread
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -40,6 +42,7 @@ import kotlin.concurrent.atomics.minusAssign
 import kotlin.concurrent.atomics.plusAssign
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
@@ -271,42 +274,12 @@ class PoWMiner(
 
             // AUTO is decided on the first pass and kept: restamping created_at
             // does not change the event's block layout, so the answer holds.
-            var useMidstate =
-                when (hashMode) {
-                    PoWHashMode.FULL -> false
-                    PoWHashMode.MIDSTATE -> true
-                    PoWHashMode.AUTO -> null
-                }
+            var useMidstate = hashMode.usesMidstate()
 
             do {
                 // never backwards: a wall clock that steps back (or a template
                 // deliberately stamped ahead) must not drag the post into the past.
                 if (refreshCreatedAt != null) createdAt = maxOf(createdAt, refreshCreatedAt())
-
-                val initialNonce = noncePrefix + randomBase(nextSize)
-
-                val bytes =
-                    EventHasherSerializer
-                        .fastMakeJsonForId(
-                            pubKey = pubKey,
-                            createdAt = createdAt,
-                            kind = template.kind,
-                            tags = template.tags.plusElement(PoWTag.assemble(initialNonce, desiredPoW)),
-                            content = template.content,
-                        )
-
-                val startIndex = bytes.indexOf(initialNonce.encodeToByteArray())
-
-                val midstateThisPass =
-                    useMidstate ?: prefersMidstate(bytes, startIndex, initialNonce.length, desiredPoW).also { useMidstate = it }
-                val midstate = if (midstateThisPass) Sha256Midstate(bytes, startIndex) else null
-                val buffer =
-                    if (midstate != null) {
-                        val start = startIndex - midstate.prefixLength
-                        MiningBuffer(midstate.tail, start, start + initialNonce.length)
-                    } else {
-                        MiningBuffer(bytes, startIndex, startIndex + initialNonce.length)
-                    }
 
                 val passStart = TimeSource.Monotonic.markNow()
                 val passCreatedAt = createdAt
@@ -328,15 +301,11 @@ class PoWMiner(
                         { false }
                     }
 
-                val miner = PoWMiner(buffer, desiredPoW, isActive, buffer.nonceStarts + noncePrefix.length, isPassOver, midstate)
+                val miner = minerOf(template, pubKey, desiredPoW, createdAt, noncePrefix, noncePrefix + randomBase(nextSize), useMidstate, isActive, isPassOver)
+                useMidstate = miner.midstate != null
 
                 if (miner.run()) {
-                    return EventTemplate(
-                        createdAt,
-                        template.kind,
-                        template.tags.plusElement(PoWTag.assemble(buffer.nonce(), desiredPoW)),
-                        template.content,
-                    )
+                    return minedTemplate(template, createdAt, miner)
                 } else if (!miner.passedOver) {
                     // only an exhausted space needs a wider nonce; a pass that
                     // stopped on the clock still has all of its own left to try
@@ -350,6 +319,103 @@ class PoWMiner(
             throw RuntimeException("Could not find PoW")
         }
 
+        /** Null while AUTO has not timed both. */
+        private fun PoWHashMode.usesMidstate(): Boolean? =
+            when (this) {
+                PoWHashMode.FULL -> false
+                PoWHashMode.MIDSTATE -> true
+                PoWHashMode.AUTO -> null
+            }
+
+        /** A search over what follows [noncePrefix] in [initialNonce], for [template] stamped [createdAt]. */
+        private fun <T : Event> minerOf(
+            template: EventTemplate<T>,
+            pubKey: HexKey,
+            desiredPoW: Int,
+            createdAt: Long,
+            noncePrefix: String,
+            initialNonce: String,
+            useMidstate: Boolean?,
+            isActive: () -> Boolean,
+            isPassOver: () -> Boolean,
+        ): PoWMiner {
+            val bytes =
+                EventHasherSerializer
+                    .fastMakeJsonForId(
+                        pubKey = pubKey,
+                        createdAt = createdAt,
+                        kind = template.kind,
+                        tags = template.tags.plusElement(PoWTag.assemble(initialNonce, desiredPoW)),
+                        content = template.content,
+                    )
+
+            val startIndex = bytes.indexOf(initialNonce.encodeToByteArray())
+
+            val midstate = if (useMidstate ?: prefersMidstate(bytes, startIndex, initialNonce.length, desiredPoW)) Sha256Midstate(bytes, startIndex) else null
+            val buffer =
+                if (midstate != null) {
+                    val start = startIndex - midstate.prefixLength
+                    MiningBuffer(midstate.tail, start, start + initialNonce.length)
+                } else {
+                    MiningBuffer(bytes, startIndex, startIndex + initialNonce.length)
+                }
+            return PoWMiner(buffer, desiredPoW, isActive, buffer.nonceStarts + noncePrefix.length, isPassOver, midstate)
+        }
+
+        private fun <T : Event> minedTemplate(
+            template: EventTemplate<T>,
+            createdAt: Long,
+            miner: PoWMiner,
+        ): EventTemplate<T> =
+            EventTemplate(
+                createdAt,
+                template.kind,
+                template.tags.plusElement(PoWTag.assemble(miner.buffer.nonce(), miner.desiredPoW)),
+                template.content,
+            )
+
+        /** How long the page can go without answering a click or drawing a frame. */
+        private val SLICE_BUDGET = 12.milliseconds
+
+        /** The web's dispatcher runs this many coroutine steps before it lets the browser have its turn. */
+        private const val STEPS_PER_TURN = 16
+
+        /**
+         * [run] for a thread that is also the page's: it searches a few milliseconds at a time and lets
+         * the browser draw and take clicks in between. Each slice has a nonce prefix of its own, so none
+         * repeats another's candidates.
+         */
+        internal suspend fun <T : Event> mineInSlices(
+            template: EventTemplate<T>,
+            pubKey: HexKey,
+            desiredPoW: Int,
+            isActive: () -> Boolean = { true },
+            refreshCreatedAt: (() -> Long)? = null,
+            hashMode: PoWHashMode = PoWHashMode.AUTO,
+        ): EventTemplate<T> {
+            require(desiredPoW in 1..256) { "desiredPoW must be in 1..256, was $desiredPoW" }
+            var createdAt = template.createdAt
+            var useMidstate = hashMode.usesMidstate()
+            var slice = 0
+
+            runningSearches += 1
+            try {
+                while (true) {
+                    if (refreshCreatedAt != null) createdAt = maxOf(createdAt, refreshCreatedAt())
+                    val prefix = workerPrefix(slice++, Int.MAX_VALUE)
+                    var end = TimeSource.Monotonic.markNow() + SLICE_BUDGET
+                    val miner = minerOf(template, pubKey, desiredPoW, createdAt, prefix, prefix + randomBase(STARTING_NONCE_SIZE), useMidstate, isActive) { end.hasPassedNow() }
+                    // The first slice timed the two ways to hash, which used up its time.
+                    if (useMidstate == null) end = TimeSource.Monotonic.markNow() + SLICE_BUDGET
+                    useMidstate = miner.midstate != null
+                    if (miner.run()) return minedTemplate(template, createdAt, miner)
+                    repeat(STEPS_PER_TURN) { yield() }
+                }
+            } finally {
+                runningSearches -= 1
+            }
+        }
+
         /**
          * Distinct fixed nonce prefix for each racing worker, encoding the worker
          * index in base-[VALID_CHARS].size at the smallest width that fits
@@ -360,7 +426,7 @@ class PoWMiner(
             workers: Int,
         ): String {
             var width = 1
-            var capacity = VALID_CHARS.size
+            var capacity = VALID_CHARS.size.toLong()
             while (capacity < workers) {
                 width++
                 capacity *= VALID_CHARS.size
@@ -399,6 +465,8 @@ class PoWMiner(
             hashMode: PoWHashMode = PoWHashMode.AUTO,
         ): EventTemplate<T> {
             require(workers >= 1) { "workers must be >= 1, was $workers" }
+            // More workers would share the one thread.
+            if (runsOnPageThread) return withContext(ioDispatcher) { mineInSlices(template, pubKey, desiredPoW, isActive, refreshCreatedAt, hashMode) }
             if (workers == 1) return withContext(MiningDispatcher) { run(template, pubKey, desiredPoW, isActive, refreshCreatedAt, hashMode) }
 
             return coroutineScope {

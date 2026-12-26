@@ -55868,6 +55868,10 @@ sealed class com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception : kotlin
     final class NotAvailable : com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception { // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.NotAvailable|null[0]
         constructor <init>() // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.NotAvailable.<init>|<init>(){}[0]
     }
+
+    final class PrivateZapNotSupported : com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception { // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.PrivateZapNotSupported|null[0]
+        constructor <init>() // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.PrivateZapNotSupported.<init>|<init>(){}[0]
+    }
 }
 
 sealed class com.vitorpamplona.quartz.nip46RemoteSigner.server/Nip46ConnectDecision { // com.vitorpamplona.quartz.nip46RemoteSigner.server/Nip46ConnectDecision|null[0]

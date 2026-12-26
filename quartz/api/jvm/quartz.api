@@ -27639,6 +27639,10 @@ public final class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception$No
 	public fun <init> ()V
 }
 
+public final class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception$PrivateZapNotSupported : com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception {
+	public fun <init> ()V
+}
+
 public final class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method : java/lang/Enum {
 	public static final field GET_PUBLIC_KEY Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
 	public static final field NIP04_DECRYPT Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;

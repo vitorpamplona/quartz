@@ -24,8 +24,8 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 
 /**
  * What went wrong with a [Nip07Bridge] request. [NostrSignerNip07] turns these into
- * `SignerExceptions`; [AccountChanged] is the cause of the one it throws, so an app can tell a
- * switched account from other failures and offer to log in again.
+ * `SignerExceptions`; [AccountChanged] and [PrivateZapNotSupported] are the cause of the ones it
+ * throws, so an app can tell them from other failures and say what to do.
  */
 sealed class Nip07Exception(
     message: String,
@@ -42,6 +42,9 @@ sealed class Nip07Exception(
     class Failed(
         message: String,
     ) : Nip07Exception(message)
+
+    /** NIP-07 can't make a private zap: the extension would sign it in the open. */
+    class PrivateZapNotSupported : Nip07Exception("Browser (NIP-07) signers do not support private zaps")
 
     /** The extension is on [actual], not on the account the signer was made for. */
     class AccountChanged(

@@ -40,8 +40,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * A [NostrSigner] backed by a NIP-07 browser extension (`window.nostr`).
  *
  * [connect] is the login: it asks the extension for the account. The constructor restores a saved
- * login without asking; wait for the extension with [awaitAvailable] first, since one that has not
- * injected yet fails every request with [SignerExceptions.SignerNotFoundException].
+ * login without asking. Each request waits a moment for an extension that has not injected yet
+ * ([awaitAvailable]), then fails with [SignerExceptions.SignerNotFoundException].
  *
  * NIP-07 requests don't say which account they are for: the extension uses whichever is active, and
  * the user can switch it at any time. So nothing it answers is taken on faith:
@@ -49,7 +49,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * - what comes back from an encryption must be a ciphertext, and the extension must still be on
  *   [pubKey] afterwards, or a private list would be saved in a form this account can't open. The
  *   same goes for a NIP-04 decryption, which a wrong key can pass with garbage. NIP-44
- *   authenticates its payload, so another account can't open it.
+ *   authenticates its payload, so there only a failure needs the check.
  *
  * On another account a request fails with a [SignerExceptions.CouldNotPerformException] caused by
  * [Nip07Exception.AccountChanged].
@@ -84,11 +84,12 @@ class NostrSignerNip07(
         // Signers that know NIP-57's private zaps replace this template with an encrypted one under
         // a throwaway key. An extension would sign it as is, and name the user it is to hide.
         if (kind == ZapRequestEvent.KIND && tags.any(AnonTag::isUnsignedPrivate)) {
-            throw SignerExceptions.UnsupportedMethodException("Browser (NIP-07) signers do not support private zaps")
+            val cause = Nip07Exception.PrivateZapNotSupported()
+            throw SignerExceptions.UnsupportedMethodException(cause.message.orEmpty(), cause)
         }
 
         val template = EventTemplate<Event>(createdAt, kind, tags, content).toJson()
-        val event = parseEvent(request("Could not sign", timeoutMs) { bridge.signEvent(template) })
+        val event = parseEvent(request(bridge, "Could not sign", timeoutMs) { bridge.signEvent(template) })
 
         if (!event.verify()) throw SignerExceptions.CouldNotPerformException("Could not sign: The browser extension returned an invalid event")
         if (event.pubKey != pubKey) throw accountChanged("Could not sign", event.pubKey)
@@ -114,7 +115,7 @@ class NostrSignerNip07(
         toPublicKey: HexKey,
     ): String {
         if (plaintext.isBlank()) return ""
-        val ciphertext = request(ENCRYPT, timeoutMs) { bridge.nip04Encrypt(toPublicKey, plaintext) }
+        val ciphertext = request(bridge, ENCRYPT, timeoutMs) { bridge.nip04Encrypt(toPublicKey, plaintext) }
         if (!EncryptedInfo.isNIP04(ciphertext)) throw notEncrypted("NIP-04")
         checkAccount(ENCRYPT)
         return ciphertext
@@ -125,7 +126,7 @@ class NostrSignerNip07(
         fromPublicKey: HexKey,
     ): String {
         if (ciphertext.isBlank()) throw SignerExceptions.NothingToDecrypt()
-        val plaintext = request(DECRYPT, timeoutMs) { bridge.nip04Decrypt(fromPublicKey, ciphertext) }
+        val plaintext = request(bridge, DECRYPT, timeoutMs) { bridge.nip04Decrypt(fromPublicKey, ciphertext) }
         checkAccount(DECRYPT)
         return plaintext
     }
@@ -135,7 +136,7 @@ class NostrSignerNip07(
         toPublicKey: HexKey,
     ): String {
         if (plaintext.isBlank()) return ""
-        val ciphertext = request(ENCRYPT, timeoutMs) { bridge.nip44Encrypt(toPublicKey, plaintext) }
+        val ciphertext = request(bridge, ENCRYPT, timeoutMs) { bridge.nip44Encrypt(toPublicKey, plaintext) }
         if (!Nip44.isV2Payload(ciphertext)) throw notEncrypted("NIP-44")
         checkAccount(ENCRYPT)
         return ciphertext
@@ -146,7 +147,13 @@ class NostrSignerNip07(
         fromPublicKey: HexKey,
     ): String {
         if (ciphertext.isBlank()) throw SignerExceptions.NothingToDecrypt()
-        return request(DECRYPT, timeoutMs) { bridge.nip44Decrypt(fromPublicKey, ciphertext) }
+        return try {
+            request(bridge, DECRYPT, timeoutMs) { bridge.nip44Decrypt(fromPublicKey, ciphertext) }
+        } catch (e: SignerExceptions.CouldNotPerformException) {
+            // Another account can't open it either: tell that from a payload that is not for this one.
+            checkAccount(DECRYPT)
+            throw e
+        }
     }
 
     /**
@@ -203,17 +210,20 @@ class NostrSignerNip07(
             bridge: Nip07Bridge,
             timeoutMs: Long,
         ): HexKey {
-            val pubKey = request("Could not get public key", timeoutMs) { bridge.getPublicKey() }
+            val pubKey = request(bridge, "Could not get public key", timeoutMs) { bridge.getPublicKey() }
             if (!pubKey.isValid()) throw SignerExceptions.CouldNotPerformException("Could not get public key: The browser extension did not return a hex key")
             return pubKey.lowercase()
         }
 
         private suspend fun request(
+            bridge: Nip07Bridge,
             title: String,
             timeoutMs: Long,
             block: suspend () -> String,
         ): String =
             try {
+                // An extension may inject itself after the app restored a login and its first requests.
+                bridge.awaitAvailable()
                 withTimeoutOrNull(timeoutMs) { block() }
             } catch (e: CancellationException) {
                 throw e

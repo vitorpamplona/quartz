@@ -139,7 +139,7 @@ class NostrSignerNip07Test {
             assertAccountChanged { signer.nip04Encrypt("hi", me.pubKey) }
             assertAccountChanged { signer.nip44Encrypt("hi", me.pubKey) }
             assertFailsWith<SignerExceptions> { signer.nip04Decrypt(fromPeer04, peer.pubKey) }
-            assertFailsWith<SignerExceptions> { signer.nip44Decrypt(fromPeer44, peer.pubKey) }
+            assertAccountChanged { signer.nip44Decrypt(fromPeer44, peer.pubKey) }
 
             // A NIP-04 decryption under the wrong key that happens to look like text.
             extension.answers = mapOf(Nip07Method.NIP04_DECRYPT to "garbage")
@@ -301,6 +301,13 @@ class NostrSignerNip07Test {
             assertTrue(extension.awaitAvailable(timeoutMs = 1_000, pollMs = 100))
             assertEquals(500, currentTime)
             assertTrue(extension.calls.isEmpty())
+        }
+
+    @Test
+    fun aRequestWaitsForALateExtension() =
+        runTest {
+            injectAfter(500)
+            assertEquals(me.pubKey, signNote().pubKey)
         }
 
     @Test
