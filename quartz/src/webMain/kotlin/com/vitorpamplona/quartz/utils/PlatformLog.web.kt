@@ -29,7 +29,7 @@ actual object PlatformLog {
         throwable: Throwable?,
     ) {
         if (throwable != null) {
-            println("$level: [$tag] $message. Throwable: $throwable CAUSE ${throwable.cause}")
+            println("$level: [$tag] $message\n${throwable.stackTraceToString()}")
         } else {
             println("$level: [$tag] $message")
         }
