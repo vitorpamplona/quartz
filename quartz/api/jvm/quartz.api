@@ -27600,6 +27600,85 @@ public final class com/vitorpamplona/quartz/nip06KeyDerivation/Nip06 {
 	public static synthetic fun privateKeyFromSeed$default (Lcom/vitorpamplona/quartz/nip06KeyDerivation/Nip06;[BJILjava/lang/Object;)[B
 }
 
+public abstract interface class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Bridge {
+	public abstract fun getPublicKey (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun nip04Decrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun nip04Encrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun nip44Decrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun nip44Encrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun signEvent (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun supports (Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07BridgeKt {
+	public static final fun awaitAvailable (Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Bridge;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun awaitAvailable$default (Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Bridge;JJLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun isAvailable (Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Bridge;)Z
+}
+
+public abstract class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception$AccountChanged : com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getActual ()Ljava/lang/String;
+	public final fun getExpected ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception$Failed : com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception$MethodNotSupported : com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;)V
+	public final fun getMethod ()Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
+}
+
+public final class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception$NotAvailable : com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Exception {
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method : java/lang/Enum {
+	public static final field GET_PUBLIC_KEY Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
+	public static final field NIP04_DECRYPT Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
+	public static final field NIP04_ENCRYPT Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
+	public static final field NIP44_DECRYPT Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
+	public static final field NIP44_ENCRYPT Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
+	public static final field SIGN_EVENT Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getFunction ()Ljava/lang/String;
+	public final fun getNamespace ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Method;
+}
+
+public final class com/vitorpamplona/quartz/nip07BrowserSigner/NostrSignerNip07 : com/vitorpamplona/quartz/nip01Core/signers/NostrSigner {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip07BrowserSigner/NostrSignerNip07$Companion;
+	public static final field DEFAULT_TIMEOUT_MS J
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Bridge;J)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Bridge;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun decryptZapEvent (Lcom/vitorpamplona/quartz/nip57Zaps/ZapRequestEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deriveKey (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getBridge ()Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Bridge;
+	public final fun getPublicKey (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getTimeoutMs ()J
+	public fun hasForegroundSupport ()Z
+	public fun isWriteable ()Z
+	public fun nip04Decrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nip04Encrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nip44Decrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun nip44Encrypt (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/vitorpamplona/quartz/nip07BrowserSigner/NostrSignerNip07$Companion {
+	public final fun connect (Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Bridge;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun connect$default (Lcom/vitorpamplona/quartz/nip07BrowserSigner/NostrSignerNip07$Companion;Lcom/vitorpamplona/quartz/nip07BrowserSigner/Nip07Bridge;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
 public final class com/vitorpamplona/quartz/nip09Deletions/DeletionIndex {
 	public fun <init> ()V
 	public final fun add (Lcom/vitorpamplona/quartz/nip09Deletions/DeletionRequestEvent;Z)Z

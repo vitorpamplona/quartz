@@ -1016,6 +1016,27 @@ final enum class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinB
     }
 }
 
+final enum class com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method : kotlin/Enum<com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method> { // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method|null[0]
+    enum entry GET_PUBLIC_KEY // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.GET_PUBLIC_KEY|null[0]
+    enum entry NIP04_DECRYPT // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.NIP04_DECRYPT|null[0]
+    enum entry NIP04_ENCRYPT // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.NIP04_ENCRYPT|null[0]
+    enum entry NIP44_DECRYPT // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.NIP44_DECRYPT|null[0]
+    enum entry NIP44_ENCRYPT // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.NIP44_ENCRYPT|null[0]
+    enum entry SIGN_EVENT // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.SIGN_EVENT|null[0]
+
+    final val entries // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method> // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val function // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.function|{}function[0]
+        final fun <get-function>(): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.function.<get-function>|<get-function>(){}[0]
+    final val namespace // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.namespace|{}namespace[0]
+        final fun <get-namespace>(): kotlin/String? // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.namespace.<get-namespace>|<get-namespace>(){}[0]
+    final val path // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.path.<get-path>|<get-path>(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method> // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method.values|values#static(){}[0]
+}
+
 final enum class com.vitorpamplona.quartz.nip13Pow.miner/PoWHashMode : kotlin/Enum<com.vitorpamplona.quartz.nip13Pow.miner/PoWHashMode> { // com.vitorpamplona.quartz.nip13Pow.miner/PoWHashMode|null[0]
     enum entry AUTO // com.vitorpamplona.quartz.nip13Pow.miner/PoWHashMode.AUTO|null[0]
     enum entry FULL // com.vitorpamplona.quartz.nip13Pow.miner/PoWHashMode.FULL|null[0]
@@ -2751,6 +2772,16 @@ abstract interface com.vitorpamplona.quartz.nip05DnsIdentifiers/INip05Client { /
 
 abstract interface com.vitorpamplona.quartz.nip05DnsIdentifiers/Nip05Fetcher { // com.vitorpamplona.quartz.nip05DnsIdentifiers/Nip05Fetcher|null[0]
     abstract suspend fun fetch(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers/Nip05Fetcher.fetch|fetch(kotlin.String){}[0]
+}
+
+abstract interface com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge { // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge|null[0]
+    abstract fun supports(com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method): kotlin/Boolean // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge.supports|supports(com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Method){}[0]
+    abstract suspend fun getPublicKey(): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge.getPublicKey|getPublicKey(){}[0]
+    abstract suspend fun nip04Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge.nip04Decrypt|nip04Decrypt(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun nip04Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge.nip04Encrypt|nip04Encrypt(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun nip44Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge.nip44Decrypt|nip44Decrypt(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun nip44Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge.nip44Encrypt|nip44Encrypt(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun signEvent(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge.signEvent|signEvent(kotlin.String){}[0]
 }
 
 abstract interface com.vitorpamplona.quartz.nip11RelayInfo/Nip11Fetcher { // com.vitorpamplona.quartz.nip11RelayInfo/Nip11Fetcher|null[0]
@@ -26170,6 +26201,34 @@ final class com.vitorpamplona.quartz.nip06KeyDerivation/Nip06 { // com.vitorpamp
     final fun isValidMnemonic(kotlin/String): kotlin/Boolean // com.vitorpamplona.quartz.nip06KeyDerivation/Nip06.isValidMnemonic|isValidMnemonic(kotlin.String){}[0]
     final fun privateKeyFromMnemonic(kotlin/String, kotlin/Long = ...): kotlin/ByteArray // com.vitorpamplona.quartz.nip06KeyDerivation/Nip06.privateKeyFromMnemonic|privateKeyFromMnemonic(kotlin.String;kotlin.Long){}[0]
     final fun privateKeyFromSeed(kotlin/ByteArray, kotlin/Long = ...): kotlin/ByteArray // com.vitorpamplona.quartz.nip06KeyDerivation/Nip06.privateKeyFromSeed|privateKeyFromSeed(kotlin.ByteArray;kotlin.Long){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07 : com.vitorpamplona.quartz.nip01Core.signers/NostrSigner { // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07|null[0]
+    constructor <init>(kotlin/String, com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge, kotlin/Long = ...) // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.<init>|<init>(kotlin.String;com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Bridge;kotlin.Long){}[0]
+
+    final val bridge // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.bridge|{}bridge[0]
+        final fun <get-bridge>(): com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.bridge.<get-bridge>|<get-bridge>(){}[0]
+    final val timeoutMs // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.timeoutMs|{}timeoutMs[0]
+        final fun <get-timeoutMs>(): kotlin/Long // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.timeoutMs.<get-timeoutMs>|<get-timeoutMs>(){}[0]
+
+    final fun hasForegroundSupport(): kotlin/Boolean // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.hasForegroundSupport|hasForegroundSupport(){}[0]
+    final fun isWriteable(): kotlin/Boolean // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.isWriteable|isWriteable(){}[0]
+    final suspend fun <#A1: com.vitorpamplona.quartz.nip01Core.core/Event> sign(kotlin/Long, kotlin/Int, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String): #A1 // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.sign|sign(kotlin.Long;kotlin.Int;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String){0§<com.vitorpamplona.quartz.nip01Core.core.Event>}[0]
+    final suspend fun decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps/ZapRequestEvent): com.vitorpamplona.quartz.nip57Zaps/PrivateZapEvent // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.decryptZapEvent|decryptZapEvent(com.vitorpamplona.quartz.nip57Zaps.ZapRequestEvent){}[0]
+    final suspend fun deriveKey(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.deriveKey|deriveKey(kotlin.String){}[0]
+    final suspend fun getPublicKey(): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.getPublicKey|getPublicKey(){}[0]
+    final suspend fun nip04Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.nip04Decrypt|nip04Decrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun nip04Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.nip04Encrypt|nip04Encrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun nip44Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.nip44Decrypt|nip44Decrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun nip44Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.nip44Encrypt|nip44Encrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun signPsbt(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.signPsbt|signPsbt(kotlin.String){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.Companion|null[0]
+        final const val DEFAULT_TIMEOUT_MS // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.Companion.DEFAULT_TIMEOUT_MS|{}DEFAULT_TIMEOUT_MS[0]
+            final fun <get-DEFAULT_TIMEOUT_MS>(): kotlin/Long // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.Companion.DEFAULT_TIMEOUT_MS.<get-DEFAULT_TIMEOUT_MS>|<get-DEFAULT_TIMEOUT_MS>(){}[0]
+
+        final suspend fun connect(com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge, kotlin/Long = ...): com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07 // com.vitorpamplona.quartz.nip07BrowserSigner/NostrSignerNip07.Companion.connect|connect(com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Bridge;kotlin.Long){}[0]
+    }
 }
 
 final class com.vitorpamplona.quartz.nip09Deletions/DeletionIndex { // com.vitorpamplona.quartz.nip09Deletions/DeletionIndex|null[0]
@@ -55785,6 +55844,32 @@ sealed class com.vitorpamplona.quartz.nip05DnsIdentifiers/Nip05FetchException : 
     }
 }
 
+sealed class com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception : kotlin/Exception { // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception|null[0]
+    final class AccountChanged : com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception { // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.AccountChanged|null[0]
+        constructor <init>(kotlin/String, kotlin/String) // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.AccountChanged.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+        final val actual // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.AccountChanged.actual|{}actual[0]
+            final fun <get-actual>(): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.AccountChanged.actual.<get-actual>|<get-actual>(){}[0]
+        final val expected // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.AccountChanged.expected|{}expected[0]
+            final fun <get-expected>(): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.AccountChanged.expected.<get-expected>|<get-expected>(){}[0]
+    }
+
+    final class Failed : com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception { // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.Failed|null[0]
+        constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.Failed.<init>|<init>(kotlin.String){}[0]
+    }
+
+    final class MethodNotSupported : com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception { // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.MethodNotSupported|null[0]
+        constructor <init>(com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method) // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.MethodNotSupported.<init>|<init>(com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Method){}[0]
+
+        final val method // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.MethodNotSupported.method|{}method[0]
+            final fun <get-method>(): com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.MethodNotSupported.method.<get-method>|<get-method>(){}[0]
+    }
+
+    final class NotAvailable : com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception { // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.NotAvailable|null[0]
+        constructor <init>() // com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Exception.NotAvailable.<init>|<init>(){}[0]
+    }
+}
+
 sealed class com.vitorpamplona.quartz.nip46RemoteSigner.server/Nip46ConnectDecision { // com.vitorpamplona.quartz.nip46RemoteSigner.server/Nip46ConnectDecision|null[0]
     final class Accept : com.vitorpamplona.quartz.nip46RemoteSigner.server/Nip46ConnectDecision { // com.vitorpamplona.quartz.nip46RemoteSigner.server/Nip46ConnectDecision.Accept|null[0]
         constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip46RemoteSigner.server/Nip46ConnectDecision.Accept.<init>|<init>(kotlin.String){}[0]
@@ -62452,6 +62537,7 @@ final fun (com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag.Companion).com.vito
 final fun (com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag.Companion).com.vitorpamplona.quartz.nip19Bech32/parseAtagUnckecked(kotlin/String): com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag? // com.vitorpamplona.quartz.nip19Bech32/parseAtagUnckecked|parseAtagUnckecked@com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag.Companion(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag.Companion).com.vitorpamplona.quartz.nip19Bech32/parseNAddr(kotlin/String): com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag? // com.vitorpamplona.quartz.nip19Bech32/parseNAddr|parseNAddr@com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag.Companion(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.tags.events/ETag).com.vitorpamplona.quartz.nip18Reposts.quotes/toQTagArray(): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.nip18Reposts.quotes/toQTagArray|toQTagArray@com.vitorpamplona.quartz.nip01Core.tags.events.ETag(){}[0]
+final fun (com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge).com.vitorpamplona.quartz.nip07BrowserSigner/isAvailable(): kotlin/Boolean // com.vitorpamplona.quartz.nip07BrowserSigner/isAvailable|isAvailable@com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Bridge(){}[0]
 final fun (com.vitorpamplona.quartz.nip10Notes.tags/MarkedETag.Companion).com.vitorpamplona.quartz.experimental.forks/parseFork(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.nip10Notes.tags/MarkedETag? // com.vitorpamplona.quartz.experimental.forks/parseFork|parseFork@com.vitorpamplona.quartz.nip10Notes.tags.MarkedETag.Companion(kotlin.Array<kotlin.String>){}[0]
 final fun (com.vitorpamplona.quartz.nip10Notes.tags/MarkedETag.Companion).com.vitorpamplona.quartz.experimental.forks/parseForkedEventId(kotlin/Array<kotlin/String>): kotlin/String? // com.vitorpamplona.quartz.experimental.forks/parseForkedEventId|parseForkedEventId@com.vitorpamplona.quartz.nip10Notes.tags.MarkedETag.Companion(kotlin.Array<kotlin.String>){}[0]
 final fun (com.vitorpamplona.quartz.nip19Bech32.entities/NAddress).com.vitorpamplona.quartz.nip18Reposts.quotes/toQuoteTag(): com.vitorpamplona.quartz.nip18Reposts.quotes/QAddressableTag // com.vitorpamplona.quartz.nip18Reposts.quotes/toQuoteTag|toQuoteTag@com.vitorpamplona.quartz.nip19Bech32.entities.NAddress(){}[0]
@@ -64420,6 +64506,7 @@ final suspend fun (com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient)
 final suspend fun (com.vitorpamplona.quartz.nip01Core.relay.client/INostrClient).com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/updateTrustNetwork(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkHeader, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIndex, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkIds, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl, com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkProgress? = ..., com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkNews? = ...): com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/TrustNetworkSyncResult // com.vitorpamplona.quartz.nip85TrustedAssertions.users.index/updateTrustNetwork|updateTrustNetwork@com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient(com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkHeader;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIndex;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkIds;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkProgress?;com.vitorpamplona.quartz.nip85TrustedAssertions.users.index.TrustNetworkNews?){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip01Core.store/IEventStore).com.vitorpamplona.quartz.nip01Core.store/deletionsCovering(kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event>, com.vitorpamplona.quartz.nip01Core.relay.normalizer/NormalizedRelayUrl): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.core/Event> // com.vitorpamplona.quartz.nip01Core.store/deletionsCovering|deletionsCovering@com.vitorpamplona.quartz.nip01Core.store.IEventStore(kotlin.collections.List<com.vitorpamplona.quartz.nip01Core.core.Event>;com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip01Core.store/IEventStore).com.vitorpamplona.quartz.nip01Core.store/verifyAndInsert(com.vitorpamplona.quartz.nip01Core.core/Event): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.store/verifyAndInsert|verifyAndInsert@com.vitorpamplona.quartz.nip01Core.store.IEventStore(com.vitorpamplona.quartz.nip01Core.core.Event){}[0]
+final suspend fun (com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge).com.vitorpamplona.quartz.nip07BrowserSigner/awaitAvailable(kotlin/Long = ..., kotlin/Long = ...): kotlin/Boolean // com.vitorpamplona.quartz.nip07BrowserSigner/awaitAvailable|awaitAvailable@com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Bridge(kotlin.Long;kotlin.Long){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip34Git.merge/GitObjectSource).com.vitorpamplona.quartz.nip34Git.merge/commitChanges(kotlin/String, kotlin.collections/Map<kotlin.collections/List<kotlin/String>, kotlin/ByteArray?>, com.vitorpamplona.quartz.nip34Git.git/GitPerson, kotlin/String): com.vitorpamplona.quartz.nip34Git.merge/GitNewCommit // com.vitorpamplona.quartz.nip34Git.merge/commitChanges|commitChanges@com.vitorpamplona.quartz.nip34Git.merge.GitObjectSource(kotlin.String;kotlin.collections.Map<kotlin.collections.List<kotlin.String>,kotlin.ByteArray?>;com.vitorpamplona.quartz.nip34Git.git.GitPerson;kotlin.String){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip5fSocketSigner.transport/Nip5fConnector).com.vitorpamplona.quartz.nip5fSocketSigner.client/probe(kotlin/Long = ...): com.vitorpamplona.quartz.nip5fSocketSigner/Nip5fSignerHello? // com.vitorpamplona.quartz.nip5fSocketSigner.client/probe|probe@com.vitorpamplona.quartz.nip5fSocketSigner.transport.Nip5fConnector(kotlin.Long){}[0]
 final suspend fun (com.vitorpamplona.quartz.nip85TrustedAssertions.list/TrustProviderListEvent).com.vitorpamplona.quartz.experimental.decentralizedLists.assistant/dListAssistant(com.vitorpamplona.quartz.nip01Core.signers/NostrSigner): com.vitorpamplona.quartz.experimental.decentralizedLists.assistant.tags/AssistantDesignation? // com.vitorpamplona.quartz.experimental.decentralizedLists.assistant/dListAssistant|dListAssistant@com.vitorpamplona.quartz.nip85TrustedAssertions.list.TrustProviderListEvent(com.vitorpamplona.quartz.nip01Core.signers.NostrSigner){}[0]
@@ -65310,4 +65397,15 @@ final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClien
         final const val DEFAULT_HEDGE_DELAY_MS // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.Companion.DEFAULT_HEDGE_DELAY_MS|{}DEFAULT_HEDGE_DELAY_MS[0]
             final fun <get-DEFAULT_HEDGE_DELAY_MS>(): kotlin/Long // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumXClient.Companion.DEFAULT_HEDGE_DELAY_MS.<get-DEFAULT_HEDGE_DELAY_MS>|<get-DEFAULT_HEDGE_DELAY_MS>(){}[0]
     }
+}
+
+// Targets: [js, wasmJs]
+final object com.vitorpamplona.quartz.nip07BrowserSigner/WindowNostrBridge : com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Bridge { // com.vitorpamplona.quartz.nip07BrowserSigner/WindowNostrBridge|null[0]
+    final fun supports(com.vitorpamplona.quartz.nip07BrowserSigner/Nip07Method): kotlin/Boolean // com.vitorpamplona.quartz.nip07BrowserSigner/WindowNostrBridge.supports|supports(com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Method){}[0]
+    final suspend fun getPublicKey(): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/WindowNostrBridge.getPublicKey|getPublicKey(){}[0]
+    final suspend fun nip04Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/WindowNostrBridge.nip04Decrypt|nip04Decrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun nip04Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/WindowNostrBridge.nip04Encrypt|nip04Encrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun nip44Decrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/WindowNostrBridge.nip44Decrypt|nip44Decrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun nip44Encrypt(kotlin/String, kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/WindowNostrBridge.nip44Encrypt|nip44Encrypt(kotlin.String;kotlin.String){}[0]
+    final suspend fun signEvent(kotlin/String): kotlin/String // com.vitorpamplona.quartz.nip07BrowserSigner/WindowNostrBridge.signEvent|signEvent(kotlin.String){}[0]
 }
