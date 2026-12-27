@@ -60,6 +60,53 @@ object BlossomServerUrl {
     const val X_CASHU_HEADER = "X-Cashu"
     const val X_LIGHTNING_HEADER = "X-Lightning"
 
+    /**
+     * The base URL of the server a person typed: `cdn.example.com`, `localhost:3000`,
+     * `https://Cdn.Example.com/`. A bare host gets `https`, or `http` when it is this machine
+     * (`localhost`, `127.x.x.x`, `[::1]`); `ws` and `wss` become `http` and `https`; the host is
+     * lowercased, a port and a path are kept, and a trailing slash is dropped. Null for anything
+     * that is not the base URL of an http server: another scheme, user info, a query or a fragment,
+     * a port out of range, or a single word with no scheme, which is a typo more often than a host.
+     *
+     * For input only: a `server` tag is read as its author wrote it.
+     */
+    fun normalizeOrNull(raw: String): String? {
+        val input = raw.trim()
+        if (input.isEmpty() || input.any { it.isWhitespace() || it.isISOControl() || it in "?#@\\" }) return null
+
+        val scheme = input.substringBefore("://", "").lowercase()
+        val hasScheme = "://" in input
+        val rest = if (hasScheme) input.substringAfter("://") else input
+        val authority = rest.substringBefore('/')
+        val path = rest.substring(authority.length).trimEnd('/')
+
+        val hostEnd = if (authority.startsWith("[")) authority.indexOf(']') + 1 else authority.indexOf(':').let { if (it < 0) authority.length else it }
+        val host = authority.substring(0, hostEnd).lowercase()
+        val port = authority.substring(hostEnd)
+        if (!isHost(host) || !isPort(port)) return null
+
+        val isLocal = host == "localhost" || host.endsWith(".localhost") || host == "[::1]" || LOOPBACK_V4.matches(host)
+        val http =
+            when (scheme) {
+                "https", "wss" -> "https"
+                "http", "ws" -> "http"
+                "" if !hasScheme && (isLocal || '.' in host || host.startsWith("[")) -> if (isLocal) "http" else "https"
+                else -> return null
+            }
+        return "$http://$host$port$path"
+    }
+
+    private val LOOPBACK_V4 = Regex("127\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}")
+
+    private fun isHost(host: String): Boolean =
+        if (host.startsWith("[")) {
+            host.length > 3 && host.all { it in '0'..'9' || it in 'a'..'f' || it in "[]:." }
+        } else {
+            host.isNotEmpty() && host.split('.').all { label -> label.isNotEmpty() && label.all { it.isLetterOrDigit() || it == '-' || it == '_' } }
+        }
+
+    private fun isPort(port: String): Boolean = port.isEmpty() || (port.length in 2..6 && port[0] == ':' && port.drop(1).all { it in '0'..'9' } && port.drop(1).toInt() in 1..65535)
+
     /** `<server>/upload`, collapsing any trailing slash on [serverBaseUrl]. */
     fun upload(serverBaseUrl: String): String = serverBaseUrl.removeSuffix("/") + UPLOAD_PATH
 
