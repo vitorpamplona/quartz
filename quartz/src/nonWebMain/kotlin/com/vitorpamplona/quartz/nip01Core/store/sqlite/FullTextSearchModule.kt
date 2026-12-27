@@ -214,28 +214,37 @@ class FullTextSearchModule(
         }
     }
 
+    /** The text [insert] would index for [event], or null when it would index nothing. */
+    internal fun textOf(event: Event): String? = if (enabled && !deferIndexing && event is SearchableEvent) event.indexableContent() else null
+
     /**
-     * Indexes [events] (by header row id) at the end of the transaction that inserted them, less the
-     * rows it displaced or deleted since.
+     * Indexes [texts] (by header row id) late in the transaction that inserted their events, less
+     * the rows it displaced or deleted since, and empties it.
      *
      * FTS5 gathers inserts in memory and writes them out as one segment, but it has to write what it
-     * gathered whenever a savepoint opens, and every row of a batch opens one. Indexed row by row, a
+     * gathered whenever a savepoint opens, and every event's insert opens one. Indexed row by row, a
      * batch paid for a segment per event; indexed together it pays for one.
      */
-    internal fun insertAll(
-        events: Map<Long, Event>,
+    internal fun flush(
+        texts: MutableMap<Long, String>,
         db: SQLiteConnection,
     ) {
-        if (!enabled || deferIndexing) return
-        for ((headerId, event) in events) {
-            if (event !is SearchableEvent) continue
-            val stillThere =
-                db.prepare("SELECT 1 FROM event_headers WHERE row_id = ?").use { stmt ->
-                    stmt.bindLong(1, headerId)
-                    stmt.step()
+        if (texts.isEmpty()) return
+        db.prepare("SELECT 1 FROM event_headers WHERE row_id = ?").use { find ->
+            db.prepare(insertFTS).use { write ->
+                for ((headerId, text) in texts) {
+                    find.bindLong(1, headerId)
+                    val stillThere = find.step()
+                    find.reset()
+                    if (!stillThere) continue
+                    write.bindLong(1, headerId)
+                    write.bindText(2, text)
+                    write.step()
+                    write.reset()
                 }
-            if (stillThere) insert(event, headerId, db)
+            }
         }
+        texts.clear()
     }
 
     /**
@@ -251,36 +260,52 @@ class FullTextSearchModule(
         search: String,
         db: SQLiteConnection,
     ): String {
-        if (search.all(::isBarewordOrSpace) || parses(search, db)) return search
-        val query = SearchQuery.parse(search)
-        // A term with no word in it (a dash, an emoji) is in no index, so requiring it finds nothing.
-        val required = (query.terms.split(' ') + query.phrases).filter { it.any(Char::isLetterOrDigit) }
-        val excluded = query.notTerms + query.notPhrases
+        if (isPlainWords(search)) return search
+        // FTS5 reads the expression as a C string: a NUL ends it, inside a quote or not.
+        val text = search.replace('\u0000', ' ')
+        if (parses(text, db)) return text
+        val query = SearchQuery.parse(text)
         return buildString {
-            // Nothing required leaves an empty phrase, which matches nothing: FTS5 has no way to
-            // ask for every row but some.
-            if (required.isEmpty()) append("\"\"")
-            required.forEachIndexed { i, term ->
-                if (i > 0) append(" AND ")
+            // Side by side is FTS5's implicit AND, which passes over a phrase with no word in it (a
+            // dash, an emoji); an explicit AND would find nothing. It binds tighter than NOT.
+            for (term in query.terms.split(' ') + query.phrases) {
+                if (term.isEmpty()) continue
+                if (isNotEmpty()) append(' ')
                 appendQuoted(term)
             }
-            // NOT binds tighter than AND and only the last term would carry it; each is one more
-            // condition on the whole, so where it hangs does not change the answer.
-            excluded.forEach {
+            // Nothing required leaves an empty phrase, which matches nothing: FTS5 has no way to
+            // ask for every row but some.
+            if (isEmpty()) append("\"\"")
+            for (term in query.notTerms + query.notPhrases) {
                 append(" NOT ")
-                appendQuoted(it)
+                appendQuoted(term)
             }
         }
     }
 
-    /** Letters, digits and spaces: no operator, unless a word is one. */
-    private fun isBarewordOrSpace(c: Char) = c == ' ' || c in 'a'..'z' || c in '0'..'9'
+    /**
+     * Whether [search] is only words, some of them a `prefix*`, which needs no asking: FTS5 accepts
+     * it, and [parses] on a prefix costs a tenth of the search itself.
+     */
+    private fun isPlainWords(search: String): Boolean {
+        for (i in search.indices) {
+            val c = search[i]
+            val plain =
+                when (c) {
+                    ' ', in 'a'..'z', in '0'..'9' -> true
+                    '*' -> i > 0 && search[i - 1] != ' ' && search[i - 1] != '*' && (i == search.lastIndex || search[i + 1] == ' ')
+                    else -> false
+                }
+            if (!plain) return false
+        }
+        return true
+    }
 
     private fun StringBuilder.appendQuoted(text: String) {
         append('"').append(text.replace("\"", "\"\"")).append('"')
     }
 
-    /** Whether FTS5 accepts [expression]. Asked of one row that never exists, so it costs a parse and no scan. */
+    /** Whether FTS5 accepts [expression]. Asked of one row that never exists, so it scores nothing. */
     private fun parses(
         expression: String,
         db: SQLiteConnection,

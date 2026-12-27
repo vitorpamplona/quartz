@@ -276,7 +276,7 @@ since/until) of the same filter — an FTS `MATCH` join on top of the normal con
 FTS5, so implicit-AND terms, `"phrase queries"`, `OR`, and `prefix*` follow FTS5 semantics.
 A string FTS5 cannot parse (`what's`, `c++`, `hello, world!`, `user@example.com`, `bitcoin -spam`)
 is never an error: it is read by `SearchQuery` instead, each term and phrase quoted and required,
-each `-exclusion` a `NOT`, and terms with no letter or digit dropped. With no word left to require
+each `-exclusion` a `NOT`, a NUL a space, and terms with no word in them passed over. With no word left to require
 (`*`, `-spam` alone) it matches nothing (`FullTextSearchModule.matchExpression`).
 Tokenization details live in `FullTextSearchModule` (see SKILL.md › How the stores index).
 
@@ -292,8 +292,10 @@ results are exactly as fresh as the synchronous path.
 **STORE-S07 — a live event is held to the REQ's `search` too.** After EOSE, `LiveEventStore` over
 Quartz's SQLite store forwards an event to a search filter only when its indexed text holds the
 search as S04 reads it (`LiveSearch`: whole words, case and Latin accents folded, phrases, `prefix*`,
-exclusions). A search with `OR`, `NOT` or `NEAR(` is not judged and lets the event through, as does
-any other store, whose reading of a search is its own.
+exclusions). Where it cannot tell what FTS5 would answer (`OR`, `NOT`, `NEAR(`, a `*` apart from its
+word, letters past U+FFFF) it lets the event through: it may forward an event the store would not
+find, never keep back one it would (`LiveSearchAgreesWithStoreTest`). Any other store's reading of a
+search is its own, so its live events are not judged.
 
 ---
 

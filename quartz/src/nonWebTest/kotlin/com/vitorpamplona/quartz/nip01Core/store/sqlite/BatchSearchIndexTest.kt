@@ -23,6 +23,7 @@ package com.vitorpamplona.quartz.nip01Core.store.sqlite
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.store.IEventStore
+import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -69,6 +70,37 @@ class BatchSearchIndexTest {
                     }
                 }
             assertEquals(3, indexed)
+            store.close()
+        }
+
+    private class Unreadable(
+        id: String,
+        pubKey: String,
+    ) : Event(id, pubKey, 5, 1, emptyArray(), "", "0".repeat(128)),
+        SearchableEvent {
+        override fun indexableContent(): String = throw IllegalStateException("unreadable")
+    }
+
+    @Test
+    fun anEventWhoseTextCannotBeReadFailsAlone() =
+        runTest {
+            val store = EventStore(dbName = null)
+            val outcomes = store.batchInsert(listOf(event(1, 1, "zebra one"), Unreadable("f".repeat(64), author), event(2, 1, "zebra two")))
+            assertEquals(listOf(true, false, true), outcomes.map { it == IEventStore.InsertOutcome.Accepted })
+            assertEquals(setOf("zebra one", "zebra two"), store.query<Event>(Filter(search = "zebra")).map { it.content }.toSet())
+            store.close()
+        }
+
+    @Test
+    fun aTransactionIndexesWhatItLeavesInTheStore() =
+        runTest {
+            val store = EventStore(dbName = null)
+            val total = 2_500
+            store.transaction {
+                for (n in 10 until 10 + total) insert(event(n, 1, "zebra $n"))
+                insert(event(9_000, 5, "", arrayOf("e", event(10, 1, "").id), arrayOf("e", event(9 + total, 1, "").id)))
+            }
+            assertEquals(total - 2, store.count(Filter(search = "zebra")))
             store.close()
         }
 }

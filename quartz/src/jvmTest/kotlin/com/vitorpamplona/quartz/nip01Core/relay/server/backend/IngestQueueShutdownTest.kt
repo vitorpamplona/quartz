@@ -23,6 +23,7 @@ package com.vitorpamplona.quartz.nip01Core.relay.server.backend
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.store.IEventStore
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.EventStore
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -109,6 +110,49 @@ class IngestQueueShutdownTest {
             done.await(5, TimeUnit.SECONDS)
             assertIs<IEventStore.InsertOutcome.Failed>(outcomes[0])
             assertEquals(IEventStore.InsertOutcome.Accepted, outcomes[1])
+            queue.close()
+            store.close()
+        }
+
+    /** A closing queue skips the hook to finish sooner; what it did not check must not be stored. */
+    @Test
+    fun closeNeverStoresAnEventTheHookDidNotPass() =
+        runBlocking {
+            val stored = AtomicInteger()
+            val inner = EventStore(dbName = null)
+            val store =
+                object : IEventStore by inner {
+                    override suspend fun batchInsert(events: List<Event>): List<IEventStore.InsertOutcome> {
+                        stored.addAndGet(events.size)
+                        return events.map { IEventStore.InsertOutcome.Accepted }
+                    }
+                }
+            val forged = List(400) { event(it) }
+            repeat(1_500) { round ->
+                val queue =
+                    IngestQueue(store, Dispatchers.Default, verify = {
+                        Thread.sleep(0, 20_000)
+                        false
+                    })
+                val publisher = async(Dispatchers.Default) { runCatching { forged.forEach { queue.submit(it, false) {} } } }
+                Thread.sleep(0, round * 600)
+                queue.close()
+                publisher.await()
+            }
+            assertEquals(0, stored.get())
+            inner.close()
+        }
+
+    @Test
+    fun aCommitCallbackThatThrowsDoesNotStopIngest() =
+        runBlocking {
+            val store = EventStore(dbName = null)
+            val queue = IngestQueue(store, Dispatchers.IO, onBatchCommitted = { throw IllegalStateException("maintenance failed") })
+            for (n in 1..3) {
+                val answer = CompletableDeferred<IEventStore.InsertOutcome>()
+                queue.submit(event(n), false) { answer.complete(it) }
+                assertEquals(IEventStore.InsertOutcome.Accepted, withTimeoutOrNull(10_000) { answer.await() })
+            }
             queue.close()
             store.close()
         }

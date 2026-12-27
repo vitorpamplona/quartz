@@ -267,6 +267,12 @@ class IngestQueue(
                     continue
                 }
                 val checked = VerifiedBatch(batch, verifyBatch(batch))
+                // Again, and not only above: [verifyBatch] skips the hook once closing, and the
+                // writer, not cancelled yet, would store what nobody checked.
+                if (closing) {
+                    dispatchOutcomes(batch, shuttingDown)
+                    continue
+                }
                 try {
                     verified.send(checked)
                 } catch (_: CancellationException) {
@@ -292,7 +298,12 @@ class IngestQueue(
                         throw e
                     }
                 dispatchOutcomes(next.batch) { outcomes[it] ?: missingOutcome }
-                onBatchCommitted?.invoke()
+                try {
+                    onBatchCommitted?.invoke()
+                } catch (e: Exception) {
+                    // Let out, it would end the writer, and with it every later publish.
+                    Log.w("IngestQueue", "onBatchCommitted threw", e)
+                }
             }
         } catch (_: ClosedReceiveChannelException) {
             // Normal shutdown via close().
@@ -316,7 +327,7 @@ class IngestQueue(
             refusals[0] = refusalOf(batch[0], hook)
         } else if (!batch.all { it.skipVerify }) {
             forEachIndexInParallel(batch.size, availableProcessors(), verifyDispatcher) { i ->
-                // Once closing, nothing checked here is stored.
+                // Once closing, [verifierLoop] refuses the whole batch.
                 if (!closing) refusals[i] = refusalOf(batch[i], hook)
             }
         }
