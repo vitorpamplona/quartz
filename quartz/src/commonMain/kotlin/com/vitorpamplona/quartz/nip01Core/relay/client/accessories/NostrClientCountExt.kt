@@ -89,12 +89,58 @@ suspend fun INostrClient.count(
 suspend fun INostrClient.count(
     filters: Map<NormalizedRelayUrl, List<Filter>>,
     idleTimeoutMs: Long = 15_000,
-): Map<NormalizedRelayUrl, CountResult> {
-    if (filters.isEmpty()) return emptyMap()
+): Map<NormalizedRelayUrl, CountResult> = countDetailed(filters, idleTimeoutMs).results
+
+/**
+ * What a [countDetailed] fan-out learned: every relay asked is in exactly one of the two maps.
+ *
+ * @property results the relays that answered, with their counts.
+ * @property failures the relays that did not, with why.
+ */
+class CountFanOutResult(
+    val results: Map<NormalizedRelayUrl, CountResult>,
+    val failures: Map<NormalizedRelayUrl, CountFailure>,
+)
+
+/** Why a relay gave no count: [reason], and in [message] the relay's or the transport's own words, if any. */
+class CountFailure(
+    val reason: Reason,
+    val message: String?,
+) {
+    enum class Reason {
+        /** The relay `CLOSED` the COUNT. */
+        CLOSED,
+
+        /** The relay answered with a NOTICE that refuses the verb (see [isCountRejectionNotice]). */
+        NOTICE,
+
+        /** The relay wants a NIP-42 AUTH this client did not get past. */
+        AUTH_REFUSED,
+
+        /** No connection to the relay. */
+        CANNOT_CONNECT,
+
+        /** Nothing came back inside the idle window. */
+        NO_RESPONSE,
+    }
+
+    override fun toString() = if (message == null) reason.name else "${reason.name}: $message"
+}
+
+/**
+ * [count], which also says why each relay that gave no count did not, so a caller can tell "nobody
+ * answered" from "no events". Same waiting rules.
+ */
+suspend fun INostrClient.countDetailed(
+    filters: Map<NormalizedRelayUrl, List<Filter>>,
+    idleTimeoutMs: Long = 15_000,
+): CountFanOutResult {
+    if (filters.isEmpty()) return CountFanOutResult(emptyMap(), emptyMap())
     // NIP-01: a filter with an empty list matches nothing and shouldn't be sent: its count is known.
     val unmatchable = filters.filterValues { perRelay -> perRelay.isNotEmpty() && perRelay.all { it.matchesNothing() } }
     if (unmatchable.isNotEmpty()) {
-        return count(filters - unmatchable.keys, idleTimeoutMs) + unmatchable.mapValues { CountResult(0) }
+        val asked = countDetailed(filters - unmatchable.keys, idleTimeoutMs)
+        return CountFanOutResult(asked.results + unmatchable.mapValues { CountResult(0) }, asked.failures)
     }
     val pendingOnAuthRequired = hasAuthResponder()
 
@@ -102,12 +148,12 @@ suspend fun INostrClient.count(
     // the shared client receives, from the relays' reader threads.
     val subIdToRelay = filters.keys.associateBy { newSubId() }
     val resultChannel = Channel<Pair<NormalizedRelayUrl, CountResult>>(UNLIMITED)
-    val authRefusalChannel = Channel<NormalizedRelayUrl>(UNLIMITED)
+    val authRefusalChannel = Channel<Pair<NormalizedRelayUrl, String>>(UNLIMITED)
     // Relays that met a NIP-42 wall we could not get over. They are counted as
     // answered-for-loop-purposes so the fan-out isn't held open on them, but they
     // contribute no [CountResult] — the caller sees an absent key, not a zero.
-    val gaveUp = mutableSetOf<NormalizedRelayUrl>()
-    val gaveUpChannel = Channel<NormalizedRelayUrl>(UNLIMITED)
+    val gaveUp = mutableMapOf<NormalizedRelayUrl, CountFailure>()
+    val gaveUpChannel = Channel<Pair<NormalizedRelayUrl, CountFailure>>(UNLIMITED)
 
     val listener =
         object : RelayConnectionListener {
@@ -122,14 +168,16 @@ suspend fun INostrClient.count(
                 }
                 if (msg is ClosedMessage) {
                     val relayUrl = subIdToRelay[msg.subId] ?: return
-                    if (pendingOnAuthRequired && MachineReadablePrefix.parse(msg.message) == MachineReadablePrefix.AUTH_REQUIRED) {
-                        authRefusalChannel.trySend(relayUrl)
+                    val authRequired = MachineReadablePrefix.parse(msg.message) == MachineReadablePrefix.AUTH_REQUIRED
+                    if (pendingOnAuthRequired && authRequired) {
+                        authRefusalChannel.trySend(relayUrl to msg.message)
                     } else {
-                        gaveUpChannel.trySend(relayUrl)
+                        val reason = if (authRequired) CountFailure.Reason.AUTH_REFUSED else CountFailure.Reason.CLOSED
+                        gaveUpChannel.trySend(relayUrl to CountFailure(reason, msg.message))
                     }
                 }
                 if (msg is NoticeMessage && relay.url in filters && isCountRejectionNotice(msg.message)) {
-                    gaveUpChannel.trySend(relay.url)
+                    gaveUpChannel.trySend(relay.url to CountFailure(CountFailure.Reason.NOTICE, msg.message))
                 }
             }
 
@@ -137,7 +185,7 @@ suspend fun INostrClient.count(
                 relay: IRelayClient,
                 errorMessage: String,
             ) {
-                if (relay.url in filters) gaveUpChannel.trySend(relay.url)
+                if (relay.url in filters) gaveUpChannel.trySend(relay.url to CountFailure(CountFailure.Reason.CANNOT_CONNECT, errorMessage))
             }
         }
 
@@ -155,11 +203,11 @@ suspend fun INostrClient.count(
             val authResolver =
                 launch {
                     val resolving = mutableSetOf<NormalizedRelayUrl>()
-                    for (relay in authRefusalChannel) {
+                    for ((relay, refusal) in authRefusalChannel) {
                         if (!resolving.add(relay)) continue
                         launch {
                             if (awaitAuthOutcome(relay, authMarks[relay] ?: 0, DEFAULT_AUTH_GRACE_MS, idleTimeoutMs) != AuthOutcome.AUTHENTICATED) {
-                                gaveUpChannel.trySend(relay)
+                                gaveUpChannel.trySend(relay to CountFailure(CountFailure.Reason.AUTH_REFUSED, refusal))
                             }
                         }
                     }
@@ -189,10 +237,13 @@ suspend fun INostrClient.count(
                                         // failed connection, then the answer after a reconnect):
                                         // keep the answer, but count the relay once, or the loop
                                         // ends before the last relay answers.
-                                        results.put(relay, result) == null && !gaveUp.remove(relay)
+                                        results.put(relay, result) == null && gaveUp.remove(relay) == null
                                     }
-                                    gaveUpChannel.onReceive { relay ->
-                                        relay !in results && gaveUp.add(relay)
+                                    gaveUpChannel.onReceive { (relay, failure) ->
+                                        // The first failure stands: a later one is its echo.
+                                        val counts = relay !in results && relay !in gaveUp
+                                        if (counts) gaveUp[relay] = failure
+                                        counts
                                     }
                                 }
                             if (advanced) break
@@ -218,7 +269,10 @@ suspend fun INostrClient.count(
         gaveUpChannel.close()
     }
 
-    return results
+    return CountFanOutResult(
+        results,
+        (filters.keys - results.keys).associateWith { gaveUp[it] ?: CountFailure(CountFailure.Reason.NO_RESPONSE, null) },
+    )
 }
 
 /**
