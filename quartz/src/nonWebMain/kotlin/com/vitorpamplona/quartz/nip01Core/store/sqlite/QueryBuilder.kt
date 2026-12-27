@@ -1060,6 +1060,7 @@ class QueryBuilder(
                         append(" ORDER BY event_tags.created_at DESC")
                     } else {
                         append(" ORDER BY event_headers.created_at DESC")
+                        if (indexStrategy.useAndIndexIdOnOrderBy) append(", event_headers.id ASC")
                     }
                     append(" LIMIT ")
                     // SQLite reads a negative LIMIT as "no limit": clamp so a

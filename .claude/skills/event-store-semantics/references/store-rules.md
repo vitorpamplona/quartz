@@ -68,10 +68,10 @@ tiebreak on equal `created_at` is applied **only when
 `IndexingStrategy.useAndIndexIdOnOrderBy = true`** — which is `false` in the client default
 **and** in geode's relay preset. So by default, same-second ordering is unspecified (SQLite
 returns them in storage order). Any newest-N is valid; a parity suite must not assert
-same-`created_at` order unless it configures the flag. One extra caveat with the flag ON: the
-`MergeQueryExecutor` tag-stream path still yields same-second ties in rowid order (its cursors
-run off `event_tags`, which has no id column) — a valid newest-N that may differ byte-for-byte
-from the single-SQL ordering.
+same-`created_at` order unless it configures the flag. One extra caveat with the flag ON: a
+tag filter's `limit` still cuts a second in rowid order, in `MergeQueryExecutor`'s tag streams
+and in `QueryBuilder`'s row-id subqueries alike (both run off `event_tags`, which has no id
+column) — a valid newest-N that may differ byte-for-byte from the id-tiebroken one.
 
 **STORE-F09 — the merge fast path returns the same *set*.** Single-filter queries of the shape
 "authors (+kinds) + limit" or "one `#x` IN-list (+kinds) + limit" (≤2048 streams) route through
