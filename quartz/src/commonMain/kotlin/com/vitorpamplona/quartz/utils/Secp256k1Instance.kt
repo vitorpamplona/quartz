@@ -38,6 +38,21 @@ object Secp256k1Instance {
 
     fun isPrivateKeyValid(il: ByteArray): Boolean = secp256k1.secKeyVerify(il)
 
+    /**
+     * Whether [xOnly] is a Nostr public key: the 32-byte x of a point on the curve. About half of
+     * all 32-byte values are not, and a key that is not can never sign or be encrypted to.
+     */
+    fun isValidXOnlyPubKey(xOnly: ByteArray): Boolean {
+        if (xOnly.size != 32) return false
+        return try {
+            // Parses the point before it negates it, and throws when there is none.
+            secp256k1.pubKeyNegate(h02 + xOnly)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun signSchnorr(
         data: ByteArray,
         privKey: ByteArray,
