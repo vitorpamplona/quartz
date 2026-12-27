@@ -23,12 +23,26 @@ package com.vitorpamplona.quartz.nip34Git.git
 import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.withContext
 
-/** A ref returned by `ls-refs`: an oid, its full name, and (for symrefs) its target. */
+/**
+ * A ref returned by `ls-refs`: an oid, its full name, (for symrefs) its target, and (for an
+ * annotated tag, whose [oid] is the tag object's) in [peeledOid] the object the tag points at.
+ */
 class GitRef(
     val oid: String,
     val name: String,
     val symrefTarget: String? = null,
-)
+    val peeledOid: String? = null,
+) {
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        oid: String,
+        name: String,
+        symrefTarget: String? = null,
+    ) : this(oid, name, symrefTarget, null)
+
+    /** What the ref names once annotated tags are followed: [peeledOid], else [oid]. */
+    val targetOid: String get() = peeledOid ?: oid
+}
 
 /** Parsed protocol-v2 server capabilities. */
 class GitCapabilities(

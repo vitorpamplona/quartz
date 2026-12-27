@@ -134,11 +134,13 @@ object GitUploadPack {
             val parts = text.split(' ')
             if (parts.size < 2) continue
             var symref: String? = null
+            var peeled: String? = null
             for (i in 2 until parts.size) {
                 val attr = parts[i]
                 if (attr.startsWith("symref-target:")) symref = attr.substringAfter("symref-target:")
+                if (attr.startsWith("peeled:")) peeled = attr.substringAfter("peeled:")
             }
-            refs.add(GitRef(parts[0], parts[1], symref))
+            refs.add(GitRef(parts[0], parts[1], symref, peeled))
         }
         return refs
     }

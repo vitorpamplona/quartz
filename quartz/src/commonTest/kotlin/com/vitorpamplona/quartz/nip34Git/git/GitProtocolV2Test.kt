@@ -73,6 +73,15 @@ class GitProtocolV2Test {
     }
 
     @Test
+    fun anAnnotatedTagKeepsTheObjectItPointsAt() {
+        val tag = "a".repeat(40)
+        val commit = "b".repeat(40)
+        val refs = GitUploadPack.parseRefs(listOf(PktLine.Data("$tag refs/tags/v1 peeled:$commit\n".encodeToByteArray()), PktLine.Data("$commit refs/tags/light\n".encodeToByteArray())))
+        assertEquals(listOf(tag to commit, commit to null), refs.map { it.oid to it.peeledOid })
+        assertEquals(listOf(commit, commit), refs.map { it.targetOid })
+    }
+
+    @Test
     fun demuxesAndParsesShallowPack() {
         val pack = GitUploadPack.extractPack(PktLines.parse(decode(fetchResp)))
         val objects = Packfile.parse(pack)

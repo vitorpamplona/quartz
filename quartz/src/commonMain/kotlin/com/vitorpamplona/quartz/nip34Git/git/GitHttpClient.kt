@@ -50,6 +50,9 @@ expect class GitHttpClient(
     /**
      * Connects to [cloneUrl] and loads the tree of [ref] (default: the server's
      * HEAD branch). Only `http(s)` git endpoints are supported.
+     *
+     * [ref] is looked up as a full ref name (`refs/tags/v1`), then a branch, then a tag, and last,
+     * when it is 40 or 64 hex digits, as a commit id. [GitRepoSnapshot.refType] says which it was.
      */
     suspend fun open(
         cloneUrl: String,
@@ -100,13 +103,45 @@ internal class GitRepositoryReader(
         }
 
         val refs = transport.lsRefs(cloneUrl, caps)
-        val head =
-            selectHead(refs, ref)
-                ?: throw GitHttpException(
-                    "could not resolve a branch to browse",
-                    noBranches = ref == null && refs.none { it.name.startsWith("refs/heads/") },
-                )
-        val branch = head.symrefTarget?.removePrefix("refs/heads/") ?: ref?.removePrefix("refs/heads/") ?: ref
+        val head = selectHead(refs, ref)
+        val wanted =
+            when {
+                head != null -> {
+                    head.targetOid
+                }
+
+                ref != null && isObjectId(ref) -> {
+                    ref.lowercase()
+                }
+
+                else -> {
+                    throw GitHttpException(
+                        if (ref == null) "could not resolve a branch to browse" else "no branch, tag or commit named $ref",
+                        noBranches = ref == null && refs.none { it.name.startsWith("refs/heads/") },
+                    )
+                }
+            }
+        val refName = head?.let { it.symrefTarget ?: it.name }
+        val refType =
+            when {
+                refName == null -> GitRefType.COMMIT
+
+                refName.startsWith("refs/heads/") -> GitRefType.BRANCH
+
+                refName.startsWith("refs/tags/") -> GitRefType.TAG
+
+                // A detached HEAD.
+                else -> GitRefType.COMMIT
+            }
+        val branch =
+            when {
+                head?.symrefTarget != null -> head.symrefTarget.removePrefix("refs/heads/")
+
+                // A commit id, or a tag by its short name: neither is a branch.
+                head == null || (refType == GitRefType.TAG && ref != head.name) -> null
+
+                else -> ref?.removePrefix("refs/heads/")
+            }
 
         val branches = refs.mapNotNull { it.name.removePrefix("refs/heads/").takeIf { _ -> it.name.startsWith("refs/heads/") } }.distinct().sorted()
         val tags = refs.mapNotNull { it.name.removePrefix("refs/tags/").takeIf { _ -> it.name.startsWith("refs/tags/") } }.distinct().sorted()
@@ -115,7 +150,7 @@ internal class GitRepositoryReader(
             transport.fetchPack(
                 cloneUrl = cloneUrl,
                 caps = caps,
-                wants = listOf(head.oid),
+                wants = listOf(wanted),
                 deepen = 1,
                 // When the server can't filter, a shallow fetch already pulls every blob, so the
                 // snapshot is fully self-contained and no lazy per-file fetch is needed.
@@ -123,11 +158,11 @@ internal class GitRepositoryReader(
             )
         val objects = Packfile.parse(pack)
 
-        val commit = objects[head.oid] ?: throw GitHttpException("tip commit ${head.oid} missing from pack")
-        if (commit.type != GitObjectType.COMMIT) throw GitHttpException("tip ${head.oid} is not a commit")
+        val commit = objects[wanted] ?: throw GitHttpException("tip commit $wanted missing from pack")
+        if (commit.type != GitObjectType.COMMIT) throw GitHttpException("$wanted is a ${commit.type.header}, not a commit")
         val rootTreeOid =
             GitObjectParser.parseCommitTree(commit.data)
-                ?: throw GitHttpException("commit ${head.oid} has no tree")
+                ?: throw GitHttpException("commit $wanted has no tree")
 
         val trees = HashMap<String, List<GitTreeEntry>>()
         val blobs = HashMap<String, ByteArray>()
@@ -145,11 +180,11 @@ internal class GitRepositoryReader(
             }
         }
 
-        val tipCommit = runCatching { GitObjectParser.parseCommit(head.oid, commit.data) }.getOrNull()
+        val tipCommit = runCatching { GitObjectParser.parseCommit(wanted, commit.data) }.getOrNull()
 
         return GitRepoSnapshot(
             cloneUrl = cloneUrl,
-            headCommit = head.oid,
+            headCommit = wanted,
             branch = branch,
             branches = branches,
             tags = tags,
@@ -159,6 +194,8 @@ internal class GitRepositoryReader(
             transport = transport,
             caps = caps,
             tipCommit = tipCommit,
+            refName = refName,
+            refType = refType,
         )
     }
 
@@ -390,14 +427,21 @@ internal class GitRepositoryReader(
         ref: String?,
     ): GitRef? {
         if (ref != null) {
-            return refs.firstOrNull { it.name == ref } ?: refs.firstOrNull { it.name == "refs/heads/$ref" }
+            return refs.firstOrNull { it.name == ref }
+                ?: refs.firstOrNull { it.name == "refs/heads/$ref" }
+                ?: refs.firstOrNull { it.name == "refs/tags/$ref" }
         }
         refs.firstOrNull { it.name == "HEAD" }?.let { return it }
         return refs.firstOrNull { it.name == "refs/heads/main" }
             ?: refs.firstOrNull { it.name == "refs/heads/master" }
             ?: refs.firstOrNull { it.name.startsWith("refs/heads/") }
     }
+
+    private fun isObjectId(value: String) = (value.length == 40 || value.length == 64) && value.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
 }
+
+/** What a [GitRepoSnapshot] was opened at. */
+enum class GitRefType { BRANCH, TAG, COMMIT }
 
 /** A line of a file that matched a content search: its [path] (segments), 1-based [line] and text. */
 class GitContentMatch(
@@ -414,6 +458,10 @@ class GitContentMatch(
 class GitRepoSnapshot(
     val cloneUrl: String,
     val headCommit: String,
+    /**
+     * The branch's short name, or `refs/tags/<name>` for a tag opened by its full name; null for a
+     * commit id and for a tag opened by its short name. [refName] and [refType] say it plainly.
+     */
     val branch: String?,
     val branches: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
@@ -424,7 +472,26 @@ class GitRepoSnapshot(
     private val caps: GitCapabilities,
     /** The tip commit object, parsed up-front so the UI can show it without another fetch. */
     val tipCommit: GitCommit? = null,
+    /** The full name of the ref the snapshot is of (`refs/heads/main`, `refs/tags/v1`); null for a commit id. */
+    val refName: String? = null,
+    /** Whether the snapshot is of a branch, a tag or a commit; null when the maker didn't say. */
+    val refType: GitRefType? = null,
 ) {
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        cloneUrl: String,
+        headCommit: String,
+        branch: String?,
+        branches: List<String> = emptyList(),
+        tags: List<String> = emptyList(),
+        rootTreeOid: String,
+        trees: Map<String, List<GitTreeEntry>>,
+        blobs: Map<String, ByteArray>,
+        transport: GitSmartHttpTransport,
+        caps: GitCapabilities,
+        tipCommit: GitCommit? = null,
+    ) : this(cloneUrl, headCommit, branch, branches, tags, rootTreeOid, trees, blobs, transport, caps, tipCommit, null, null)
+
     // Read by any coroutine (hasBlob, readBlob's fast path, searchContents) while readBlob writes
     // it: every access holds blobsLock. blobMutex only keeps two readers from fetching one blob.
     private val blobs = HashMap<String, ByteArray>(blobs)
