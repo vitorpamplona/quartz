@@ -30,6 +30,7 @@ import com.vitorpamplona.quartz.nip40Expiration.ExpirationTag
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.kotlinSerialization.RumorKSerializer
 import com.vitorpamplona.quartz.nip59Giftwrap.seals.SealEvent
 import com.vitorpamplona.quartz.utils.EventFactory
+import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.serialization.Serializable
 
 @Immutable
@@ -57,6 +58,27 @@ class Rumor(
         val sig = ""
 
         return EventFactory.create(newID, newPubKey, newCreatedAt, newKind, newTags, newContent, sig)
+    }
+
+    /**
+     * This rumor as [pubKey]'s own, ready for [SealEvent.create]: the author becomes [pubKey] and
+     * the id is computed again. For an unsigned event from outside (a template, another author's
+     * event): a seal proves only its own author, so a receiver reads whatever it carries as
+     * written by them, and an id or `pubkey` that says otherwise is dropped as a forgery.
+     *
+     * A missing [createdAt] becomes [defaultCreatedAt], missing tags and content are empty.
+     *
+     * @throws IllegalArgumentException when the rumor has no kind.
+     */
+    fun authoredBy(
+        pubKey: HexKey,
+        defaultCreatedAt: Long = TimeUtils.now(),
+    ): Rumor {
+        val kind = requireNotNull(kind) { "A rumor needs a kind" }
+        val createdAt = createdAt?.takeIf { it > MIN_CREATED_AT } ?: defaultCreatedAt
+        val tags = tags ?: emptyArray()
+        val content = content ?: ""
+        return Rumor(EventHasher.hashId(pubKey, createdAt, kind, tags, content), pubKey, createdAt, kind, tags, content)
     }
 
     companion object {
