@@ -21,8 +21,23 @@
 package com.vitorpamplona.quartz.nip05DnsIdentifiers
 
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
-import com.vitorpamplona.quartz.nip19Bech32.decodePublicKeyAsHexOrNull
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
+import com.vitorpamplona.quartz.nip19Bech32.Nip19Parser
+import com.vitorpamplona.quartz.nip19Bech32.entities.NProfile
+import com.vitorpamplona.quartz.nip19Bech32.entities.NPub
+import com.vitorpamplona.quartz.nip19Bech32.entities.NSec
+import com.vitorpamplona.quartz.utils.Hex
 import kotlinx.coroutines.CancellationException
+
+/**
+ * A user [resolveUserOrNull] found: the 64-hex [pubkey] and the [relays] its source named for it,
+ * the hints of an `nprofile1…` or the `relays` of a NIP-05 document. Empty when it named none.
+ */
+class ResolvedUser(
+    val pubkey: HexKey,
+    val relays: List<NormalizedRelayUrl>,
+)
 
 /**
  * Resolve any user identifier the UI or a CLI might throw at us to a 64-hex
@@ -32,7 +47,10 @@ import kotlinx.coroutines.CancellationException
  *  - bech32 `npub1…`
  *  - bech32 `nprofile1…`           (extracts the pubkey component)
  *  - bech32 `nsec1…`                (derives the public key from the secret)
- *  - NIP-05 internet identifier (`name@domain.tld` or bare domain)
+ *  - NIP-05 internet identifier (`name@domain.tld` or bare domain, the domain's `_` account)
+ *
+ * A bech32 code may carry a `nostr:` or `@` in front (and an address an `@`), and otherwise must be
+ * the whole input: text that merely contains one (`~npub1…/friend`) names someone else, or nobody.
  *
  * Returns null when the input doesn't match any of the above or when a NIP-05
  * lookup fails (network error, no match on server). Throws only on
@@ -46,36 +64,48 @@ import kotlinx.coroutines.CancellationException
 suspend fun resolveUserHexOrNull(
     input: String,
     nip05Client: INip05Client? = null,
-): HexKey? {
+): HexKey? = resolveUserOrNull(input, nip05Client)?.pubkey
+
+/**
+ * [resolveUserHexOrNull], keeping the relays the identifier came with: an `nprofile1…`'s hints or
+ * the ones the NIP-05 document lists for the user. Same inputs, same nulls.
+ */
+suspend fun resolveUserOrNull(
+    input: String,
+    nip05Client: INip05Client? = null,
+): ResolvedUser? {
     val trimmed = input.trim()
     if (trimmed.isEmpty()) return null
 
-    // NIP-05 first: name@domain.tld (bare `@domain` = root "_" account). An `@` is never bech32 or
-    // hex, and the key path's lenient hex fallback decodes an even-length address into bogus bytes.
-    if (looksLikeNip05(trimmed)) {
-        if (nip05Client == null) return null
-        try {
-            val id = Nip05Id.parse(trimmed) ?: return null
-            return nip05Client.get(id)?.pubkey
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            return null
-        }
-    }
+    // Keys first: they are pure and synchronous, and never cost a lookup.
+    resolveKeyOrNull(trimmed)?.let { return it }
 
-    // The bech32/hex path is pure and synchronous. A pubkey is 32 bytes: anything shorter that the
-    // lenient hex fallback produced is not one.
-    return decodePublicKeyAsHexOrNull(trimmed)?.takeIf { it.length == 64 }
+    if (nip05Client == null) return null
+    val id = Nip05Id.parseLenient(trimmed.removePrefix("@")) ?: return null
+    return try {
+        nip05Client.get(id)?.let { info ->
+            ResolvedUser(info.pubkey, info.relays.mapNotNull { RelayUrlNormalizer.normalizeOrNull(it) }.distinct())
+        }
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        null
+    }
 }
 
-/**
- * Cheap precheck — a plausible NIP-05 identifier has an `@` followed by at
- * least one dot. Keeps us from issuing HTTP fetches on obvious non-matches
- * like hex strings or single bech32 tokens.
- */
-internal fun looksLikeNip05(value: String): Boolean {
-    val at = value.indexOf('@')
-    if (at <= 0 || at == value.length - 1) return false
-    val afterAt = value.substring(at + 1)
-    return afterAt.contains('.') && !afterAt.contains('@')
+/** The key [value] is, all of it: 64 hex, or a bech32 code after an optional `nostr:` and `@`. */
+private fun resolveKeyOrNull(value: String): ResolvedUser? {
+    if (Hex.isHexKey(value)) return ResolvedUser(value.lowercase(), emptyList())
+
+    val code = (if (value.startsWith("nostr:", ignoreCase = true)) value.substring(6) else value).removePrefix("@")
+    // The parser finds a code anywhere in a text, which is right for notes and wrong here.
+    val parsed = Nip19Parser.uriToRoute(code)?.takeIf { it.nip19raw.length == code.length } ?: return null
+
+    val user =
+        when (val entity = parsed.entity) {
+            is NPub -> ResolvedUser(entity.hex, emptyList())
+            is NProfile -> ResolvedUser(entity.hex, entity.relay)
+            is NSec -> ResolvedUser(entity.toPubKeyHex(), emptyList())
+            else -> null
+        }
+    return user?.takeIf { it.pubkey.length == 64 }
 }
