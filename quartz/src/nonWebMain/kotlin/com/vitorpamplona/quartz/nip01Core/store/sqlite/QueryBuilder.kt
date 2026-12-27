@@ -379,6 +379,9 @@ class QueryBuilder(
             where {
                 ids?.let { equalsOrIn("id", it) }
                 kinds?.let { equalsOrIn("kind", it) }
+                if (mustListKinds(ids, authors, kinds, dTags, since, until, limit)) {
+                    raw("kind IN ($STORED_KINDS)")
+                }
                 authors?.let { equalsOrIn("pubkey", it) }
                 dTags?.let { equalsOrIn("d_tag", it) }
                 since?.let { greaterThanOrEquals("created_at", it) }
@@ -393,6 +396,7 @@ class QueryBuilder(
         val sql =
             buildString {
                 append("SELECT id, created_at FROM event_headers")
+                append(headerIndexPin(ids, authors, kinds, dTags, since, until, limit))
                 if (clause.conditions.isNotEmpty()) {
                     append("\nWHERE ")
                     append(clause.conditions)
@@ -1265,8 +1269,8 @@ class QueryBuilder(
      * opt into one ([IndexingStrategy.indexEventsByCreatedAtAlone],
      * [IndexingStrategy.indexEventsByPubkeyAlone]). Every index then starts with the kind, and
      * SQLite scans the table. A store holds few kinds, so naming them ([STORED_KINDS]) turns the
-     * scan into one short range per kind (and author). Without a limit or a time window every row
-     * is wanted, and the scan is right.
+     * scan into one short range per kind (and author). Without a limit or a `since` most rows are
+     * wanted, and the scan is right.
      *
      * The bet is on few kinds: 500 authors over 5,000 stored kinds is slower than the scan. A store
      * that takes any kind from anyone should turn on those two indexes, as geode does.
@@ -1284,7 +1288,7 @@ class QueryBuilder(
             kinds != null || ids != null || dTags != null -> false
             authors != null -> !indexStrategy.indexEventsByPubkeyAlone && authors.size <= MAX_AUTHORS_TO_LIST_KINDS
             indexStrategy.indexEventsByCreatedAtAlone -> false
-            else -> limit != null || since != null || until != null
+            else -> limit != null || since != null
         }
 
     /**
@@ -1299,7 +1303,8 @@ class QueryBuilder(
         nonDTagsAll: Map<String, List<String>>,
         hasher: TagNameValueHasher,
     ): QuerySpec? {
-        if (indexStrategy.indexTagsByCreatedAtAlone) return null
+        // A search starts from its hits, which a list of kinds only slows down.
+        if (indexStrategy.indexTagsByCreatedAtAlone || (fts.enabled && hasSearchTerm(filter.search))) return null
         if (filter.limit == null && filter.since == null && filter.until == null) return null
         if (filter.ids != null || filter.authors != null || nonDTagsAll.isNotEmpty()) return null
         val (name, values) = nonDTagsIn.entries.singleOrNull() ?: return null

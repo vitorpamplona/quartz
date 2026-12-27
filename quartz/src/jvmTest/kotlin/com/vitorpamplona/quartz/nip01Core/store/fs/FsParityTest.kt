@@ -378,6 +378,47 @@ class FsParityTest {
             assertEquals(2, sqlite.count(Filter(kinds = listOf(39_997, 10_500, 10_002))))
         }
 
+    /** Stores written before the rule have such events without a slot, every version of them. */
+    @Test
+    fun `opening an old store gives a kind with no class its addresses (STORE-W02)`() =
+        runBlocking {
+            fun unknown(
+                ts: Long,
+                d: String,
+            ) = signer.sign<Event>(ts, 39_997, arrayOf(arrayOf("d", d)), "v$ts")
+
+            fun forgetSlots() {
+                Files.walk(fsRoot.resolve("addressable")).use { files -> files.filter { Files.isRegularFile(it) }.forEach { Files.delete(it) } }
+                Files.deleteIfExists(fsRoot.resolve(".slots-by-kind"))
+            }
+
+            val versions = listOf(unknown(10, "x"), unknown(30, "x"), unknown(20, "x"), unknown(15, "y"))
+            versions.forEach {
+                fs.insert(it)
+                forgetSlots()
+            }
+            val all = Filter(kinds = listOf(39_997))
+            assertEquals(4, fs.count(all))
+            fs.close()
+
+            fs = FsEventStore(fsRoot)
+            assertEquals(listOf(versions[1].id, versions[3].id), fs.query<Event>(all).map { it.id })
+            fs.insert(versions[2])
+            assertEquals(2, fs.count(all))
+            fs.insert(signer.sign<Event>(40, 5, arrayOf(arrayOf("a", "39997:${signer.pubKey}:x")), ""))
+            assertEquals(listOf(versions[3].id), fs.query<Event>(all).map { it.id })
+        }
+
+    @Test
+    fun `search expression parity (STORE-S04)`() =
+        runBlocking {
+            listOf("alpha beta", "alpha gamma", "beta gamma", "alphabet soup", "delta", "it's gm").forEachIndexed { i, text -> insertBoth(note(text, 100L + i)) }
+            for (s in listOf("alpha", "alpha -beta", "alpha OR delta", "alph*", "(alpha OR beta) NOT gamma", "gamma -(alpha OR soup)", "-alpha", "alpha !", "it's", "!", "\"alpha beta\"", "alpha AND (beta OR gamma)", "alp* -beta -gamma")) {
+                assertParityOrdered(Filter(search = s), s)
+            }
+            assertEquals(3, fs.count(Filter(search = "alph*")))
+        }
+
     @Test
     fun `expiration sweep parity`() =
         runBlocking {

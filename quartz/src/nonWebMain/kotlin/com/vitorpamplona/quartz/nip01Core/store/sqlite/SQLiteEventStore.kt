@@ -254,17 +254,27 @@ class SQLiteEventStore(
             // SQLITE_BUSY on a large database; it opens fine once retried. One process per file
             // is the supported deployment.
             onMigrate = { db ->
-                if (getUserVersion(db) < DATABASE_VERSION) {
-                    db.transaction {
-                        // Asked again under the write lock: a second process opening the same new
-                        // file may have created or upgraded it while this one waited.
-                        val currentVersion = getUserVersion(this)
-                        if (currentVersion == 0) {
-                            onCreate(this)
-                        } else {
-                            onUpgrade(this, currentVersion, DATABASE_VERSION)
+                val foundVersion = getUserVersion(db)
+                if (foundVersion < DATABASE_VERSION) {
+                    // An upgrade sorts whole tables to index them. Kept in memory (geode's
+                    // temp_store_memory), that is ~75 bytes per tag: gigabytes on a large relay,
+                    // which would be killed halfway each time it starts. Can't change in a transaction.
+                    val tempStore = db.queryInt("PRAGMA temp_store")
+                    if (foundVersion > 0) db.execSQL("PRAGMA temp_store = FILE")
+                    try {
+                        db.transaction {
+                            // Asked again under the write lock: a second process opening the same new
+                            // file may have created or upgraded it while this one waited.
+                            val currentVersion = getUserVersion(this)
+                            if (currentVersion == 0) {
+                                onCreate(this)
+                            } else {
+                                onUpgrade(this, currentVersion, DATABASE_VERSION)
+                            }
+                            if (currentVersion < DATABASE_VERSION) setUserVersion(this, DATABASE_VERSION)
                         }
-                        if (currentVersion < DATABASE_VERSION) setUserVersion(this, DATABASE_VERSION)
+                    } finally {
+                        if (foundVersion > 0) db.execSQL("PRAGMA temp_store = $tempStore")
                     }
                 }
                 // Flag-gated indexes are runtime config, not schema: a
@@ -276,8 +286,10 @@ class SQLiteEventStore(
         )
     }
 
-    private fun getUserVersion(db: SQLiteConnection): Int =
-        db.prepare("PRAGMA user_version").use { stmt ->
+    private fun getUserVersion(db: SQLiteConnection): Int = db.queryInt("PRAGMA user_version")
+
+    private fun SQLiteConnection.queryInt(sql: String): Int =
+        prepare(sql).use { stmt ->
             stmt.step()
             stmt.getInt(0)
         }
@@ -656,43 +668,45 @@ class SQLiteEventStore(
         }
         if (event.kind.isEphemeral()) return IEventStore.InsertOutcome.Accepted
 
-        return try {
-            // The delta records this row only after every module insert
-            // succeeded (last step of innerInsertEvent), so a savepoint
-            // rollback leaves the pending delta untouched.
-            db.atomically { innerInsertEvent(event, db, delta) }
+        // The delta records this row only after every module insert
+        // succeeded (last step of innerInsertEvent), so a savepoint
+        // rollback leaves the pending delta untouched.
+        return db.atomically(onFailure = { classifyRowError(it, event, db) }) {
+            innerInsertEvent(event, db, delta)
             IEventStore.InsertOutcome.Accepted
-        } catch (e: TransactionLostException) {
-            throw e
-        } catch (e: Throwable) {
-            classifyRowError(e, event, db)
         }
     }
 
     /**
-     * Runs [body] so that a failure undoes [body] alone, by a SAVEPOINT.
+     * Runs [body] so that a failure undoes [body] alone, by a SAVEPOINT, and is then answered by
+     * [onFailure], which may read the database: what it reads can end the transaction too.
      *
      * On a full disk or an I/O error SQLite may end the whole transaction instead, and with it every
      * savepoint. Nothing said so: the batch went on outside any transaction, each later row
      * committed by itself, and the rows before the error, reported as stored, were gone. The
      * savepoint missing is how it shows, on every driver: then this throws [TransactionLostException].
      */
-    private inline fun SQLiteConnection.atomically(body: () -> Unit) {
+    private inline fun <T> SQLiteConnection.atomically(
+        onFailure: (Throwable) -> T,
+        body: () -> T,
+    ): T {
         // One name for every row: each savepoint is released before the next opens, and a
         // per-row name would put two new SQL strings in the statement cache per row.
         execSQL("SAVEPOINT ev")
         try {
-            body()
+            val result = body()
             execSQL("RELEASE SAVEPOINT ev")
+            return result
         } catch (e: Throwable) {
             try {
                 execSQL("ROLLBACK TRANSACTION TO SAVEPOINT ev")
+                val answer = onFailure(e)
                 execSQL("RELEASE SAVEPOINT ev")
+                return answer
             } catch (rollbackError: Throwable) {
                 e.addSuppressed(rollbackError)
                 throw TransactionLostException(e)
             }
-            throw e
         }
     }
 
@@ -852,12 +866,17 @@ class SQLiteEventStore(
 
             lost?.let { throw it }
             // The body may catch a failure and carry on: nothing of the event may stay behind then.
-            try {
-                db.atomically { innerInsertEvent(event, db, delta) }
-            } catch (e: TransactionLostException) {
-                lost = e
-                throw e
-            }
+            val failure =
+                try {
+                    db.atomically<Throwable?>(onFailure = { it }) {
+                        innerInsertEvent(event, db, delta)
+                        null
+                    }
+                } catch (e: TransactionLostException) {
+                    lost = e
+                    e
+                }
+            if (failure != null) throw failure
         }
 
         /** Set once SQLite ended the transaction under [body][transaction]: nothing more may be written, nor reported as committed. */

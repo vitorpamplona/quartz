@@ -104,7 +104,13 @@ class SQLiteConnectionPool(
         // SQL string instead of once per row. (Migrations run through the
         // same wrapper; DDL statements just cache and stay unused.)
         writer = StatementCachingConnection(openConnection())
-        onMigrate(writer)
+        try {
+            onMigrate(writer)
+        } catch (e: Throwable) {
+            // Whoever asks for the store next opens it again, and this connection is no one's.
+            val _ = runCatching { writer.close() }
+            throw e
+        }
 
         if (isInMemory) {
             readers = emptyList()
@@ -121,7 +127,12 @@ class SQLiteConnectionPool(
 
     private fun openConnection(): SQLiteConnection {
         val db = driver.open(dbName ?: ":memory:")
-        onConfigure(db)
+        try {
+            onConfigure(db)
+        } catch (e: Throwable) {
+            val _ = runCatching { db.close() }
+            throw e
+        }
         return db
     }
 

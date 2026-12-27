@@ -189,7 +189,7 @@ class FullTextSearchModule(
 
     val insertFTS =
         """
-        INSERT OR ROLLBACK INTO $tableName (rowid, $contentName)
+        INSERT INTO $tableName (rowid, $contentName)
         VALUES (?, ?)
         """.trimIndent()
 

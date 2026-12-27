@@ -41,3 +41,25 @@ migration, WAL reset and query changes gave no wrong answer.
   holding one is served with content that does not match its id.
 - `#d: [""]` also matches replaceable events, whose address has an empty `d`.
 - A filter with over 32,766 values, or a REQ with over 500 filters, still fails.
+
+## Audit of these changes
+
+Two reviews of the branch, each finding reproduced or traced before it was fixed. Before → after on
+100k events in memory:
+
+| Case | Before | After |
+|---|---|---|
+| v8 migration, 15k events of a kind with no class, one author | 163 s | 2.1 s |
+| search of one word 400 times | 8.1 s | 51 ms |
+| search of 300 one-letter prefixes | 1.9 s | 1 ms (finds nothing) |
+| memory after 300 deletions, each naming a different number of events | +695 MB | +3 MB |
+| negentropy snapshot, one author, no kinds, client indexes | 31 ms | 0.4 ms |
+
+Also fixed: `-(group)` required the group; `NOT` chains and nested groups still failed the REQ; a
+removed extension reordered the search; a failed open left its connection; the v8 migration sorted in
+memory under `temp_store = MEMORY`, and dropped an operator's indexes and the `ANALYZE` statistics of
+`event_tags`.
+
+Left as they are: live events are not matched against a `search` (STORE-F13); `d` tags that start
+with a byte order mark lose it in the `d_tag` column (not run, inferred from the same loss in
+`content`); a tag filter of several values with no `kinds` reads all of their rows.

@@ -159,6 +159,34 @@ class ClusteredTagsMigrationTest {
 
     private fun SQLiteConnection.exec(sql: String) = prepare(sql).use { it.step() }
 
+    /** The index an operator added and what ANALYZE learned outlive the table they were on. */
+    @Test
+    fun upgradeKeepsIndexesAndStatistics() =
+        runBlocking {
+            EventStore(path()).run {
+                insert(ev(10, 100, 20, 1, arrayOf("t", "x")))
+                close()
+            }
+            downgradeToV7(DefaultIndexingStrategy())
+            BundledSQLiteDriver().open(path()).use { db ->
+                db.exec("CREATE INDEX my_tags ON event_tags (created_at)")
+                db.exec("ANALYZE")
+            }
+            EventStore(path()).run {
+                assertEquals(1, count(Filter(tags = mapOf("t" to listOf("x")))))
+                close()
+            }
+            BundledSQLiteDriver().open(path()).use { db ->
+                fun count(sql: String) =
+                    db.prepare(sql).use {
+                        it.step()
+                        it.getInt(0)
+                    }
+                assertEquals(1, count("SELECT COUNT(*) FROM sqlite_master WHERE name = 'my_tags'"))
+                assertTrue(count("SELECT COUNT(*) FROM sqlite_stat1 WHERE tbl = 'event_tags'") > 0)
+            }
+        }
+
     /** Before v8 a kind Quartz has no class for was stored without its address: every version was kept, and none deleted by it. */
     @Test
     fun kindsWithoutAClassGetTheirAddress() =

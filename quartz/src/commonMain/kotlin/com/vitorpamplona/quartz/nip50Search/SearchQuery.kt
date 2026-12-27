@@ -233,14 +233,9 @@ class SearchQuery(
 
             for (token in quoted.residual.trim().split(WHITESPACE)) {
                 if (token.isEmpty()) continue
-                val colon = token.indexOf(':')
-                if (colon > 0 && colon < token.length - 1) {
-                    val key = token.substring(0, colon)
-                    val value = token.substring(colon + 1)
-                    if (isExtensionKey(key) && !value.startsWith("//")) {
-                        extensions[key] = value
-                        continue
-                    }
+                if (isExtension(token)) {
+                    extensions[token.substringBefore(':')] = token.substringAfter(':')
+                    continue
                 }
                 if (token.length > 1 && token[0] == '-') {
                     // All-dash tokens ("--") strip to nothing: an
@@ -256,7 +251,13 @@ class SearchQuery(
             return SearchQuery(terms.toString(), extensions, quoted.phrases, quoted.notPhrases, notTerms)
         }
 
-        private fun isExtensionKey(key: String): Boolean = key.isNotEmpty() && key.all { it in 'a'..'z' }
+        /** `key:value`, the key all `a`–`z` and the value no `//…` (a URL). */
+        private fun isExtension(token: String): Boolean {
+            val colon = token.indexOf(':')
+            if (colon <= 0 || colon == token.length - 1 || token.startsWith("//", colon + 1)) return false
+            for (i in 0 until colon) if (token[i] !in 'a'..'z') return false
+            return true
+        }
 
         /** The quoted spans lifted off the raw text, plus the residual for the extension and `-word` passes. */
         private class QuotedSpans(
@@ -297,8 +298,8 @@ class SearchQuery(
 
         /**
          * Returns [search] with every `key:value` extension token removed,
-         * leaving the free-text query (terms, phrases, and exclusions,
-         * re-assembled as in [toSearchString]).
+         * leaving the rest as it was typed and in its order, which an
+         * expression (`"foo bar" OR baz`, `(a "b c")*`) depends on.
          *
          * Backends that hand the search string to an engine with its own
          * query syntax — e.g. SQLite FTS, where `:` is column-filter
@@ -313,9 +314,37 @@ class SearchQuery(
          */
         fun stripExtensions(search: String?): String? {
             if (search.isNullOrBlank()) return search
-            val parsed = parse(search)
-            if (parsed.extensions.isEmpty()) return search
-            return SearchQuery(parsed.terms, emptyMap(), parsed.phrases, parsed.notPhrases, parsed.notTerms).toSearchString()
+            if (parse(search).extensions.isEmpty()) return search
+            val out = StringBuilder(search.length)
+            var i = 0
+            while (i < search.length) {
+                val start = i
+                val quote = if (search[i] == '-') i + 1 else i
+                when {
+                    search[i].isWhitespace() -> {
+                        while (i < search.length && search[i].isWhitespace()) i++
+                        out.append(search, start, i)
+                    }
+
+                    // A quoted span, by the rules of [liftQuotedSpans]: nothing in it is an extension.
+                    search.getOrNull(quote) == '"' -> {
+                        val close = search.indexOf('"', quote + 1)
+                        i = if (close < 0) search.length else close + 1
+                        out.append(search, start, i)
+                    }
+
+                    else -> {
+                        while (i < search.length && !search[i].isWhitespace()) i++
+                        val token = search.substring(start, i)
+                        if (isExtension(token) || token.all { it == '-' }) {
+                            while (i < search.length && search[i].isWhitespace()) i++
+                        } else {
+                            out.append(token)
+                        }
+                    }
+                }
+            }
+            return out.toString().trim()
         }
     }
 }

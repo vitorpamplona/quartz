@@ -20,11 +20,13 @@
  */
 package com.vitorpamplona.quartz.nip01Core.store.fs
 
+import com.vitorpamplona.quartz.nip01Core.core.AddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.isAddressable
 import com.vitorpamplona.quartz.nip01Core.core.isEphemeral
 import com.vitorpamplona.quartz.nip01Core.core.isReplaceable
+import com.vitorpamplona.quartz.nip01Core.core.supersedes
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.store.FtsReindexProgress
@@ -99,6 +101,41 @@ open class FsEventStore(
         slots = FsSlots(layout, indexer)
         tombstones = FsTombstones(layout)
         planner = FsQueryPlanner(layout, hasher)
+        slotKindsWithoutAClass()
+    }
+
+    /**
+     * Once per store: addressable events of a kind Quartz has no class for were stored without a
+     * slot, so no version replaced another and no address deletion found them (STORE-W02). Gives
+     * each address its newest version and removes the rest, as SQLite's v8 migration does.
+     */
+    private fun slotKindsWithoutAClass() {
+        val done = root.resolve(".slots-by-kind")
+        if (done.exists()) return
+        lockManager.withWriteLock {
+            val kinds =
+                Files.list(layout.idxKind).use { dirs ->
+                    dirs.toList().filter { dir ->
+                        val kind = dir.fileName.toString().toIntOrNull()
+                        kind != null && kind.isAddressable() && EventFactory.probe(kind) !is AddressableEvent
+                    }
+                }
+            for (dir in kinds) {
+                for (entry in Files.list(dir).use { it.toList() }) {
+                    val event = slots.readSlot(entry) ?: continue
+                    val slot = slots.slotPathFor(event) ?: continue
+                    val winner = slots.readSlot(slot)
+                    if (winner?.id == event.id) continue
+                    if (tombstoneRejection(event) == null && (winner == null || event.supersedes(winner))) {
+                        slots.install(slot, layout.canonical(event.id), event, winner)
+                    } else {
+                        indexer.unlink(event)
+                        layout.canonical(event.id).deleteIfExists()
+                    }
+                }
+            }
+            Files.writeString(done, "")
+        }
     }
 
     // ------------------------------------------------------------------

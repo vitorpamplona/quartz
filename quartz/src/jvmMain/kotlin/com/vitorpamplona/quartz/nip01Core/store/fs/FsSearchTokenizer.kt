@@ -36,9 +36,15 @@ package com.vitorpamplona.quartz.nip01Core.store.fs
  */
 internal object FsSearchTokenizer {
     /** Returns the unique set of search tokens contained in [content]. */
-    fun tokenize(content: String): Set<String> {
-        if (content.isEmpty()) return emptySet()
-        val out = HashSet<String>()
+    fun tokenize(content: String): Set<String> = HashSet<String>().also { split(content, it) }
+
+    /** The same tokens in their order, repeated ones too. */
+    fun words(content: String): List<String> = ArrayList<String>().also { split(content, it) }
+
+    private fun split(
+        content: String,
+        out: MutableCollection<String>,
+    ) {
         val sb = StringBuilder()
         for (ch in content) {
             if (ch.isLetterOrDigit()) {
@@ -48,12 +54,11 @@ internal object FsSearchTokenizer {
             }
         }
         if (sb.isNotEmpty()) emit(sb, out)
-        return out
     }
 
     private fun emit(
         sb: StringBuilder,
-        out: HashSet<String>,
+        out: MutableCollection<String>,
     ) {
         val token = if (sb.length <= MAX_TOKEN_LEN) sb.toString() else sb.substring(0, MAX_TOKEN_LEN)
         out.add(token)

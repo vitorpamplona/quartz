@@ -24,6 +24,7 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.isAddressable
 import com.vitorpamplona.quartz.nip01Core.core.isReplaceable
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
+import com.vitorpamplona.quartz.nip01Core.store.sqlite.FtsQuery
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.TagNameValueHasher
 import java.nio.file.DirectoryStream
 import java.nio.file.Files
@@ -283,52 +284,64 @@ internal class FsQueryPlanner(
         }
 
     /**
-     * NIP-50 driver. Tokenises the search string, then streams candidates
-     * DESC by `createdAt` from the SMALLEST token's listing and confirms
-     * each one against every other token's dir via a single `exists()`
-     * probe per (candidate, token). Works because every FTS hardlink for
-     * a given event shares the same `<padded_ts>-<id>` filename — so we
-     * can stat-check membership without materialising other tokens'
-     * listings.
+     * NIP-50 driver: the search as [FtsQuery] reads it (STORE-S04), over one directory per token.
+     * Streams candidates DESC by `createdAt` from the smallest listing that has to hold them all,
+     * and tests the rest of the query with an `exists()` per (candidate, token). Works because
+     * every FTS hardlink of an event has the same `<padded_ts>-<id>` filename.
      *
-     * Memory: O(smallest_token_size) for the driver's sorted filenames;
-     * we never build a `HashMap<HexKey, ...>` for the popular tokens.
-     * AND semantics across tokens match SQLite FTS5 default `MATCH`.
+     * Memory: O(smallest listing) for the driver's sorted filenames.
+     *
+     * The directories know which words an event has, not where: a phrase is all of its words,
+     * anywhere.
      */
-    private fun ftsDriver(search: String): Sequence<Candidate> =
-        sequence {
-            val tokens = FsSearchTokenizer.tokenize(search)
-            if (tokens.isEmpty()) return@sequence
+    private fun ftsDriver(search: String): Sequence<Candidate> {
+        val plan = FtsQuery.parse(search)?.let(::ftsPlan) ?: return emptySequence()
+        return mergeDesc(plan.drivers.map { walkDir(it) }).filter { plan.holds(FsLayout.entryName(it.createdAt, it.id)) }
+    }
 
-            // Count each token dir so the smallest drives the walk.
-            // Counting reads filenames only, not event JSON — cheap.
-            val sizes =
-                tokens.map { token ->
-                    val dir = layout.ftsTokenDir(token)
-                    val size =
-                        if (Files.isDirectory(dir)) {
-                            Files.list(dir).use { it.count() }
-                        } else {
-                            0L
-                        }
-                    TokenInfo(dir, size)
-                }
-            if (sizes.any { it.size == 0L }) return@sequence
-            val sorted = sizes.sortedBy { it.size }
-            val probeDirs = sorted.drop(1).map { it.dir }
+    /** [drivers] together list every event that can match, [size] of them; [holds] says which do, by entry name. */
+    private class FtsPlan(
+        val drivers: List<Path>,
+        val size: Long,
+        val holds: (String) -> Boolean,
+    )
 
-            walkDir(sorted[0].dir).forEach { candidate ->
-                val name = FsLayout.entryName(candidate.createdAt, candidate.id)
-                if (probeDirs.all { Files.exists(it.resolve(name)) }) {
-                    yield(candidate)
-                }
+    private fun ftsPlan(query: FtsQuery): FtsPlan =
+        when (query) {
+            is FtsQuery.Words -> {
+                val tokens = FsSearchTokenizer.words(query.text)
+                val parts = tokens.mapIndexed { i, token -> if (query.prefix && i == tokens.lastIndex) prefixPlan(token) else dirsPlan(listOf(layout.ftsTokenDir(token))) }
+                allOf(parts)
+            }
+
+            is FtsQuery.AllOf -> {
+                val wanted = allOf(query.wanted.map(::ftsPlan))
+                val unwanted = query.unwanted.map(::ftsPlan)
+                FtsPlan(wanted.drivers, wanted.size) { name -> wanted.holds(name) && unwanted.none { it.holds(name) } }
+            }
+
+            is FtsQuery.AnyOf -> {
+                val options = query.options.map(::ftsPlan)
+                FtsPlan(options.flatMap { it.drivers }, options.sumOf { it.size }) { name -> options.any { it.holds(name) } }
             }
         }
 
-    private class TokenInfo(
-        val dir: Path,
-        val size: Long,
-    )
+    private fun allOf(parts: List<FtsPlan>): FtsPlan {
+        val smallest = parts.minByOrNull { it.size } ?: return FtsPlan(emptyList(), 0) { false }
+        return FtsPlan(smallest.drivers, smallest.size) { name -> parts.all { it.holds(name) } }
+    }
+
+    private fun prefixPlan(prefix: String): FtsPlan {
+        if (!Files.isDirectory(layout.idxFts)) return dirsPlan(emptyList())
+        return dirsPlan(Files.list(layout.idxFts).use { dirs -> dirs.filter { it.fileName.toString().startsWith(prefix) }.toList() })
+    }
+
+    /** Counting reads filenames only, not event JSON: cheap. */
+    private fun dirsPlan(dirs: List<Path>): FtsPlan {
+        val present = dirs.filter { Files.isDirectory(it) }
+        val size = present.sumOf { dir -> Files.list(dir).use { it.count() } }
+        return FtsPlan(present, size) { name -> present.any { Files.exists(it.resolve(name)) } }
+    }
 
     // ---- index directory walker --------------------------------------
 

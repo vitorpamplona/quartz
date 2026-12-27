@@ -177,9 +177,20 @@ class EventIndexesModule(
             ORDER BY event_header_row_id, tag_hash
             """.trimIndent(),
         )
+        // Dropping the table drops the indexes the current strategy doesn't name, and what ANALYZE
+        // learned about it, which the planner would then be missing beside event_headers' own.
+        val indexes = db.texts("SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'event_tags' AND sql IS NOT NULL AND name <> 'fk_event_tags_header_id'")
+        val analyzed = db.exists("SELECT 1 FROM sqlite_master WHERE name = 'sqlite_stat1'", emptyArray()) && db.exists("SELECT 1 FROM sqlite_stat1 WHERE tbl = 'event_tags'", emptyArray())
         db.execSQL("DROP TABLE event_tags")
         db.execSQL("ALTER TABLE event_tags_v8 RENAME TO event_tags")
         createTagIndexes(db)
+        val created = db.texts("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'event_tags'")
+        indexes.filter { sql -> created.none { sql.contains(Regex("\\b$it\\b")) } }.forEach { db.execSQL(it) }
+        if (analyzed) {
+            db.execSQL("PRAGMA analysis_limit = 400")
+            db.execSQL("ANALYZE event_tags")
+            db.execSQL("PRAGMA analysis_limit = 0")
+        }
         createTagsUpdateGuard(db)
     }
 
@@ -215,9 +226,13 @@ class EventIndexesModule(
         if (rows.isEmpty()) return
 
         val hasher = hasher(db)
-        val here = "kind = ? AND pubkey = ? AND d_tag = ?"
+        // The range lets SQLite use addressable_idx: without it each row walked every event its
+        // author has of the kind. Of a replaceable kind there is one, by its unique index.
+        val addressable = "kind = ? AND pubkey = ? AND d_tag = ? AND kind >= 30000 AND kind < 40000"
+        val replaceable = "kind = ? AND pubkey = ? AND d_tag = ?"
         db.execSQL("DROP TRIGGER event_headers_prevent_update")
         for (row in rows) {
+            val here = if (row.kind.isAddressable()) addressable else replaceable
             val address = arrayOf<Any>(row.kind, row.pubkey, row.dTag)
             val atagHash = hasher.hashATag(AddressSerializer.assemble(row.kind, row.pubkey, row.dTag))
             db.execSQL("DELETE FROM event_headers WHERE $here AND (created_at < ? OR (created_at = ? AND id > ?))", arrayOf<Any>(*address, row.createdAt, row.createdAt, row.id))
@@ -235,6 +250,13 @@ class EventIndexesModule(
         }
         createHeadersUpdateGuard(db)
     }
+
+    private fun SQLiteConnection.texts(sql: String): List<String> =
+        prepare(sql).use { stmt ->
+            val out = ArrayList<String>()
+            while (stmt.step()) out.add(stmt.getText(0))
+            out
+        }
 
     private fun SQLiteConnection.exists(
         sql: String,
@@ -301,7 +323,7 @@ class EventIndexesModule(
 
     val sqlInsertTags =
         """
-        INSERT OR ROLLBACK INTO event_tags
+        INSERT INTO event_tags
             (event_header_row_id, tag_hash, created_at, kind, pubkey_hash)
         VALUES
             (?,?,?,?,?)

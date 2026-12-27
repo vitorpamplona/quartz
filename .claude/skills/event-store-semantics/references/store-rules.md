@@ -267,13 +267,16 @@ falls back to `created_at DESC`.
 **STORE-S03 — search combines by AND with the structural parts** (ids/authors/kinds/tags/
 since/until) of the same filter — an FTS `MATCH` join on top of the normal conditions.
 
-**STORE-S04 — any string is a search.** `FtsQuery` turns the (post-strip) string into an FTS5
-`MATCH` that always parses; a raw one failed the REQ on `it's`, `#bitcoin` or `vitor.com`. Words are
-ANDed; one with punctuation matches as its parts in a row (`foo-bar` = `"foo bar"`). `"phrases"`,
-`prefix*`, `AND`/`OR`/`NOT` and parentheses work where they form an expression, else they are words.
-`-word` and `-"a phrase"` exclude, and match nothing alone. A word with nothing to index (`!`, `⚡`)
-is no condition next to others, and matches nothing alone. FTS5's `NEAR()`, `^` and column filters
-are not reachable.
+**STORE-S04 — any string is a search.** `FtsQuery` parses the (post-strip) string, for both stores,
+into an FTS5 `MATCH` that always parses; a raw one failed the REQ on `it's`, `#bitcoin` or `vitor.com`.
+Words are ANDed; one with punctuation matches as its parts in a row (`foo-bar` = `"foo bar"`).
+`"phrases"`, `prefix*`, `AND`/`OR`/`NOT` and parentheses work where they form an expression, else
+they are words. `-` and `NOT` exclude the one word, phrase or group after them, within the group they
+are in, and match nothing alone. A word with nothing to index (`!`, `⚡`) is no condition, and matches
+nothing alone. A search past 128 different words, 16 prefixes or 8 nested groups matches nothing:
+dropping a part would answer, or delete, more than was asked. FTS5's `NEAR()`, `^` and column filters
+are not reachable. The filesystem store knows which words an event has, not where: a phrase there is
+all of its words, anywhere.
 Tokenization details live in `FullTextSearchModule` (see SKILL.md › How the stores index).
 
 **STORE-S05 — FTS off.** With `IndexingStrategy.indexFullTextSearch = false`: a filter with a
@@ -349,6 +352,11 @@ Add one line per behavior change, newest first: `YYYY-MM-DD <short sha> <rule id
   never blocked it). Both stores.
 - 2026-12-27 (pending) STORE-D02 — a kind 5 naming over 32,766 ids or 1,000 kinds is stored and
   applied; it was `Failed`, which clients retry.
+- 2026-12-27 (pending) STORE-S04 — `-(group)` excludes the group, an exclusion stays in its group,
+  oversized searches match nothing, and the filesystem store reads the same expressions. Removing a
+  NIP-50 extension keeps the rest of the search as typed.
+- 2026-12-27 (pending) STORE-W02 — opening a filesystem store once gives stored addressable events of
+  a kind without a class their address, as SQLite's v8 does: older versions go.
 - 2026-12-27 (pending) STORE-S04 — punctuation in a search no longer fails the REQ, and `-word` excludes.
 - 2026-12-27 (pending) STORE-W08 — a batch whose transaction SQLite ended (full disk, I/O error)
   throws. It reported rows as `Accepted` that were rolled back.

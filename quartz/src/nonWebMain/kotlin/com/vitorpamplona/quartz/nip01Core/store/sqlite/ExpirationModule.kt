@@ -58,7 +58,7 @@ class ExpirationModule : IModule {
 
     val insertExpiration =
         """
-        INSERT OR ROLLBACK INTO event_expirations (event_header_row_id, expiration)
+        INSERT INTO event_expirations (event_header_row_id, expiration)
         VALUES (?, ?)
         """.trimIndent()
 

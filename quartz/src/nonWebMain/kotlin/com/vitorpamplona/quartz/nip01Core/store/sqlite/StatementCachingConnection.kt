@@ -68,6 +68,8 @@ class StatementCachingConnection(
     private var cachedCount = 0
 
     override fun prepare(sql: String): SQLiteStatement {
+        // One `?` per id: a client that varies their number would keep hundreds of MB of these prepared.
+        if (sql.length > MAX_CACHED_SQL) return delegate.prepare(sql)
         val pool = cache.remove(sql)
         if (pool != null) {
             cache[sql] = pool
@@ -75,7 +77,6 @@ class StatementCachingConnection(
                 val stmt = pool[i]
                 if (!stmt.checkedOut) {
                     stmt.checkedOut = true
-                    stmt.clearBindings()
                     return stmt
                 }
             }
@@ -122,6 +123,11 @@ class StatementCachingConnection(
         delegate.close()
     }
 
+    private companion object {
+        /** Longer SQL is prepared each time: ~1,500 values, whose own work outweighs it. */
+        const val MAX_CACHED_SQL = 4_096
+    }
+
     private class CachedStatement(
         private val delegate: SQLiteStatement,
     ) : SQLiteStatement by delegate {
@@ -136,6 +142,8 @@ class StatementCachingConnection(
          */
         override fun close() {
             val _ = runCatching { delegate.reset() }
+            // Now rather than on reuse, so idle statements don't hold on to the text they were given.
+            val _ = runCatching { delegate.clearBindings() }
             checkedOut = false
         }
 

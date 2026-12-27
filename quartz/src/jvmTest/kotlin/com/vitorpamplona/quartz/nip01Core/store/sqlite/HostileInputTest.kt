@@ -80,6 +80,20 @@ class HostileInputTest {
             assertEquals(not.associateWith { 0 }, not.associateWith { found(it) })
         }
 
+    /** Each part of a search applies where it was written, and one with nothing to index nowhere. */
+    @Test
+    fun aGroupMeansWhatItSays() =
+        runBlocking {
+            store.insert(ev(1, 1, "alpha beta gamma \uD835\uDCC8\uD835\uDCC5\uD835\uDCB6\uD835\uDCC2 \u2460", arrayOf("t", "x")))
+            val matching = listOf("alpha -(zeta)", "alpha -(beta zeta)", "alpha NOT (zeta OR eta)", "(zeta -beta) OR gamma", "alpha OR -beta", "zeta OR (alpha -eta)", "alpha (beta) ?", "(alpha) & (beta)", "alpha (\u26A1)", "alpha AND \u26A1", "alpha -\u26A1", "\uD835\uDCC8*", "\u2460")
+            val not = listOf("alpha -(beta)", "alpha -(beta gamma)", "alpha -(zeta OR beta)", "alpha NOT -beta", "(alpha -beta) OR zeta", "alpha -\uD835\uDCC8\uD835\uDCC5\uD835\uDCB6\uD835\uDCC2", "alpha -\u2460", "(\u26A1)", "alpha -(zeta OR -eta)", "alpha -(-zeta)")
+            assertEquals(matching.associateWith { 1 }, matching.associateWith { found(it) })
+            assertEquals(not.associateWith { 0 }, not.associateWith { found(it) })
+
+            store.delete(Filter(search = "alpha -(beta)"))
+            assertEquals(1, store.count(Filter()))
+        }
+
     @Test
     fun noSearchFails() =
         runBlocking {
@@ -91,6 +105,15 @@ class HostileInputTest {
             found("alpha OR ".repeat(300) + "alpha")
             found("alpha ".repeat(3_000))
             found("-alpha ".repeat(300) + "alpha")
+            assertEquals(1, found("alpha" + " NOT zeta".repeat(400)))
+            for (depth in 1..40) found("alpha OR beta AND gamma NOT (".repeat(depth) + "zeta")
+            // Within the limits, FTS5 takes the most of everything.
+            assertEquals(1, found("alpha " + (1..120).joinToString(" ") { "-w$it" }))
+            assertEquals(1, found((1..120).joinToString(" OR ") { "(alpha -w$it)" }))
+            assertEquals(1, found("(alpha -(zeta OR eta) (beta OR zeta) ".repeat(7)))
+            // Past them, a search finds nothing rather than more than it asked for.
+            assertEquals(0, found("alpha " + (1..200).joinToString(" ") { "-w$it" }))
+            assertEquals(0, found((1..20).joinToString(" OR ") { "alph$it*" } + " OR alpha"))
             Unit
         }
 
