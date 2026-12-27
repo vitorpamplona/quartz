@@ -202,7 +202,7 @@ class SQLiteConnectionPool(
         }
     }
 
-    companion object {
+    internal companion object {
         /**
          * The write-ahead log is emptied past this size. Emptied at 64 MB, writes under constant
          * reads were 25% slower (the same pages copied more often); at 256 MB they cost the same

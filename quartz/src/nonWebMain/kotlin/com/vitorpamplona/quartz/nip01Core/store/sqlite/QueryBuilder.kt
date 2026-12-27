@@ -1307,7 +1307,7 @@ class QueryBuilder(
         return QuerySpec("event_tags.kind IN ($KINDS_OF_TAG)", listOf(hash, hash))
     }
 
-    companion object {
+    private companion object {
         /** Past this many authors, a seek per author and stored kind can cost more than the scan it replaces. */
         private const val MAX_AUTHORS_TO_LIST_KINDS = 500
 
