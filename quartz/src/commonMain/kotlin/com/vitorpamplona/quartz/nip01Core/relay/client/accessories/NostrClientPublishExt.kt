@@ -249,7 +249,7 @@ suspend fun INostrClient.publishAndCollectResults(
                         // receivedResults and end the wait loop before every listed relay
                         // answered — misreporting the missing ones as NO_RESPONSE.
                         if (msg.eventId == event.id && relay.url in relayList) {
-                            resultChannel.trySend(DetailedResult(relay.url, msg.success, msg.message, mark.elapsedNow().inWholeMilliseconds, msg.retryAfterMs))
+                            resultChannel.trySend(DetailedResult(relay.url, msg.success, msg.message, mark.elapsedNow().inWholeMilliseconds, msg.retryAfterMs, isAnswer = true))
                             Log.d("publishAndConfirm") { "onSendResponse Received response for ${msg.eventId} from relay ${relay.url} message ${msg.message} success ${msg.success}" }
                         } else {
                             authBlocks.onOk(relay.url, msg)?.let(::reportAuthBlocked)
@@ -326,7 +326,13 @@ suspend fun INostrClient.publishAndCollectResults(
                                     // (the pool's disconnect and the relay client's both land
                                     // here). While a relay is waiting to come back those are
                                     // echoes of the drop we already answered, not new verdicts.
-                                    if (result.relay in awaitingReconnect) continue
+                                    // An OK is never an echo: the drop reported may be of a socket
+                                    // the pool had already replaced, whose late end comes after the
+                                    // EVENT went out on the new one. That OK is the only one coming.
+                                    if (result.relay in awaitingReconnect) {
+                                        if (!result.isAnswer) continue
+                                        awaitingReconnect.remove(result.relay)
+                                    }
 
                                     val currentResult = receivedResults[result.relay]
                                     // do not override a successful result.
@@ -437,4 +443,6 @@ private class DetailedResult(
     val retryAfterMs: Long? = null,
     /** An `OK false "blocked: …"` to an AUTH we sent this relay, not to the event. */
     val authBlocked: Boolean = false,
+    /** The relay's `OK` for the event, true or false, not something that happened to the connection. */
+    val isAnswer: Boolean = false,
 )

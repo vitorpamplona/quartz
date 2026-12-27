@@ -688,7 +688,11 @@ class NostrClient(
      * Relay just diconnected.
      */
     override fun onDisconnected(relay: IRelayClient) {
-        activeRequests.onDisconnected(relay.url)
+        // A relay dropped from the pool and wanted again at once gets a new client, and the old
+        // one's end can be reported after that one connected: it says nothing about the REQs
+        // that are open on the new connection.
+        val current = relayPool.getRelay(relay.url)
+        if (current == null || current === relay) activeRequests.onDisconnected(relay.url)
         forEachListener { it.onDisconnected(relay) }
 
         // If the client is still active and the relay is still in the

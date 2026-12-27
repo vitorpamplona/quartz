@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /**
@@ -53,6 +54,20 @@ class RelayPoolStaleUpdateTest {
         val added = pool.updatePool(emptySet()) { it == url }
 
         assertFalse(added)
+        assertEquals(setOf(url), pool.availableRelays.value)
+        assertEquals(setOf(url), pool.connectedRelays.value, "its socket stays open under the in-flight EVENT")
+    }
+
+    /** A publish that lands between the look and the removal has found the client about to be dropped. */
+    @Test
+    fun aRelayWantedWhileItIsBeingDroppedStays() {
+        val pool = openedPool()
+        val client = pool.getRelay(url)
+        var looks = 0
+
+        pool.updatePool(emptySet()) { ++looks > 1 }
+
+        assertSame(client, pool.getRelay(url), "the client the publish sent on is still the pool's")
         assertEquals(setOf(url), pool.availableRelays.value)
         assertEquals(setOf(url), pool.connectedRelays.value, "its socket stays open under the in-flight EVENT")
     }
