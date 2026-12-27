@@ -1221,6 +1221,7 @@ class PoolRequests(
                 MachineReadablePrefix.RATE_LIMITED,
                 MachineReadablePrefix.DUPLICATE,
                 MachineReadablePrefix.POW,
+                MachineReadablePrefix.MUTE,
                 -> false
 
                 MachineReadablePrefix.ERROR -> !isTimeout(reason)

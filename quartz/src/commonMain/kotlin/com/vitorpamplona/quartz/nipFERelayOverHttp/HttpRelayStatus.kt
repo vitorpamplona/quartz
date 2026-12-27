@@ -63,6 +63,6 @@ object HttpRelayStatus {
             MachineReadablePrefix.RATE_LIMITED -> TOO_MANY_REQUESTS
             MachineReadablePrefix.ERROR -> INTERNAL_ERROR
             MachineReadablePrefix.DUPLICATE -> OK
-            MachineReadablePrefix.INVALID, MachineReadablePrefix.POW, MachineReadablePrefix.UNSUPPORTED, null -> BAD_REQUEST
+            MachineReadablePrefix.INVALID, MachineReadablePrefix.POW, MachineReadablePrefix.UNSUPPORTED, MachineReadablePrefix.MUTE, null -> BAD_REQUEST
         }
 }
