@@ -24228,6 +24228,7 @@ final class com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd : c
 
     final fun isValid(): kotlin/Boolean // com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd.isValid|isValid(){}[0]
     final fun label(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd.label|label(){}[0]
+    final fun toJson(): kotlin/String // com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd.toJson|toJson(){}[0]
 
     final object Companion { // com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd.Companion|null[0]
         final const val LABEL // com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay/ReqCmd.Companion.LABEL|{}LABEL[0]

@@ -278,10 +278,16 @@ class NostrClient(
      * the last value, so without this a routine `reconnect(true)` from a subscribe landing
      * within 200 ms of a full reconnect (a network change) would replace it.
      */
-    private val pendingReconnect = MutableStateFlow<Reconnect?>(null)
+    private val pendingReconnect = MutableStateFlow<PendingReconnect?>(null)
 
-    /** The last request [settleReconnects] saw, whose own emission has nothing left to do. */
-    private var settledReconnect: Reconnect? = null
+    /** Requests waiting to run, as the [merged] one that does them all; [last] is the newest of them. */
+    private class PendingReconnect(
+        val merged: Reconnect,
+        val last: Reconnect,
+    )
+
+    /** The newest request already acted on, whose own emission has nothing left to do. */
+    private var servedReconnect: Reconnect? = null
 
     /**
      * Waits for a quiet [RECONNECT_QUIET_MS] after [first], for at most [RECONNECT_MAX_WAIT_MS].
@@ -295,18 +301,21 @@ class NostrClient(
         var last = first
         while (true) {
             val left = RECONNECT_MAX_WAIT_MS - started.elapsedNow().inWholeMilliseconds
-            if (left <= 0) break
-            last = withTimeoutOrNull(minOf(left, RECONNECT_QUIET_MS)) { refreshConnection.first { it !== last } } ?: break
+            if (left <= 0) return
+            last = withTimeoutOrNull(minOf(left, RECONNECT_QUIET_MS)) { refreshConnection.first { it !== last } } ?: return
         }
-        settledReconnect = last
     }
 
     val debouncingConnection =
         refreshConnection
             .onEach { emitted ->
-                if (emitted === settledReconnect) return@onEach
+                if (emitted === servedReconnect) return@onEach
                 settleReconnects(emitted)
-                val request = pendingReconnect.getAndUpdate { null } ?: emitted
+                // One that lands after the wait ended is taken here too, so what was served is what
+                // was taken and not what the wait saw: its emission would reconnect a second time.
+                val pending = pendingReconnect.getAndUpdate { null }
+                servedReconnect = pending?.last ?: emitted
+                val request = pending?.merged ?: emitted
                 // A reconnect asked for just before the host called disconnect() (a subscribe as
                 // the app backgrounds) must not dial once the client is inactive.
                 if (!isActive()) return@onEach
@@ -410,7 +419,7 @@ class NostrClient(
         ignoreRetryDelays: Boolean,
     ) {
         val request = Reconnect(onlyIfChanged, ignoreRetryDelays)
-        pendingReconnect.update { it?.mergedWith(request) ?: request }
+        pendingReconnect.update { PendingReconnect(it?.merged?.mergedWith(request) ?: request, request) }
         // Only a trigger for the debounce: what runs is the merged pendingReconnect.
         refreshConnection.tryEmit(request)
     }

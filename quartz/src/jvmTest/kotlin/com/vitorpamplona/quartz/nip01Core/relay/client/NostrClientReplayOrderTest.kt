@@ -22,12 +22,16 @@ package com.vitorpamplona.quartz.nip01Core.relay.client
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
+import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.SubscriptionListener
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -120,5 +124,106 @@ class NostrClientReplayOrderTest {
         client.subscribe("a", mapOf(url to listOf(Filter(kinds = listOf(1)))), null)
 
         assertEquals(listOf("REQ:a", "REQ:b", "CLOSE:b", "REQ:b"), sockets.kinds())
+    }
+
+    /** The relay refused the REQ while the replay still ran: asking again is a new REQ, not the replay's. */
+    @Test
+    fun aReqRefusedDuringTheReplayCanBeAskedAgain() {
+        val sockets = RecordingSockets(openOnConnect = false)
+        val client = NostrClient(sockets, CoroutineScope(StandardTestDispatcher()))
+        val filters = mapOf(url to listOf(Filter(kinds = listOf(1))))
+        client.subscribe("a", filters, null)
+        sockets.onSend = {
+            sockets.onSend = {}
+            runBlocking { sockets.listener.onMessage("""["CLOSED","a","error: busy"]""") }
+            client.unsubscribe("a")
+            client.subscribe("a", filters, null)
+        }
+
+        sockets.listener.onOpen(0, false)
+
+        assertEquals(listOf("REQ:a", "REQ:a"), sockets.kinds())
+    }
+
+    /** As above for the retry the client makes itself, after a refusal that states its back-off. */
+    @Test
+    fun whatIsRetriedAfterABackOffDuringTheReplayIsSent() =
+        runBlocking {
+            val sockets = RecordingSockets(openOnConnect = false)
+            val client = NostrClient(sockets, this)
+            client.subscribe("a", mapOf(url to listOf(Filter(kinds = listOf(1)))), null)
+            client.publish(note, setOf(url))
+            sockets.onSend = { sent ->
+                if (sent.startsWith("[\"EVENT")) {
+                    sockets.onSend = {}
+                    runBlocking {
+                        sockets.listener.onMessage("""["CLOSED","a","rate-limited: slow down","20"]""")
+                        sockets.listener.onMessage("""["OK","${note.id}",false,"rate-limited: slow down","20"]""")
+                    }
+                }
+            }
+
+            sockets.listener.onOpen(0, false)
+            withTimeoutOrNull(3000) { while (sockets.kinds().size < 4) delay(10) }
+            val wire = sockets.kinds()
+            client.close()
+
+            assertEquals(2, wire.count { it == "REQ:a" }, "$wire")
+            assertEquals(2, wire.count { it.startsWith("EVENT") }, "$wire")
+        }
+
+    /** An event the relay already answered, published again on purpose, goes out again. */
+    @Test
+    fun anEventAnsweredDuringTheReplayCanBePublishedAgain() {
+        val sockets = RecordingSockets(openOnConnect = false)
+        val client = NostrClient(sockets, CoroutineScope(StandardTestDispatcher()))
+        client.publish(note, setOf(url))
+        sockets.onSend = {
+            sockets.onSend = {}
+            runBlocking { sockets.listener.onMessage("""["OK","${note.id}",false,"error: busy"]""") }
+            client.publish(note, setOf(url))
+        }
+
+        sockets.listener.onOpen(0, false)
+
+        assertEquals(listOf("EVENT:id", "EVENT:id"), sockets.kinds())
+    }
+
+    /** A subscription dropped after the replay chose to send it, before it did: the relay must not keep it. */
+    @Test
+    fun aSubscriptionDroppedAsTheReplaySendsItIsClosed() {
+        val sockets = RecordingSockets(openOnConnect = false)
+        val client = NostrClient(sockets, CoroutineScope(StandardTestDispatcher()))
+        val listener =
+            object : SubscriptionListener {
+                override fun filtersForSync(
+                    relay: NormalizedRelayUrl,
+                    filters: List<Filter>,
+                ): List<Filter>? {
+                    client.unsubscribe("a")
+                    return null
+                }
+            }
+        client.subscribe("a", mapOf(url to listOf(Filter(kinds = listOf(1)))), listener)
+
+        sockets.listener.onOpen(0, false)
+
+        val wire = sockets.kinds()
+        assertTrue(wire.isEmpty() || wire == listOf("REQ:a", "CLOSE:a"), "$wire")
+    }
+
+    /** A COUNT made as the replay runs is asked once. */
+    @Test
+    fun aCountTheReplaySentIsNotSentAgain() {
+        val sockets = RecordingSockets(openOnConnect = true)
+        val client = NostrClient(sockets, CoroutineScope(StandardTestDispatcher()))
+        sockets.onSend = {
+            sockets.onSend = {}
+            client.count("c", mapOf(url to listOf(Filter(kinds = listOf(7)))))
+        }
+
+        client.subscribe("a", mapOf(url to listOf(Filter(kinds = listOf(1)))), null)
+
+        assertEquals(listOf("REQ:a", "COUNT:c"), sockets.kinds())
     }
 }
