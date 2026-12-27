@@ -68,13 +68,13 @@ streams and asserts query results agree.
 │   ├── owner/<owner_hex>/<ts>-<id>                # hardlink; recipient for GiftWrap
 │   ├── tag/<name>/<value-or-_h_hash>/<ts>-<id>    # hardlink; single-letter tag names only
 │   ├── expires_at/<exp>-<id>                      # hardlink; for NIP-40 sweep
-│   └── fts/<token>/<ts>-<id>                      # hardlink; for NIP-50 search
+│   └── fts/<token>/<ts>-<id>                      # hardlink; for NIP-50 search (`_x_<utf8 hex>` where the locale can't write the word)
 │
 ├── replaceable/<kind>/<pubkey>.json               # hardlink to current winner (kinds 0,3,10000-19999)
 ├── addressable/<kind>/<pubkey>/<sha256(d)>.json   # hardlink to current winner (kinds 30000-39999)
 │
 └── tombstones/
-    ├── id/<id>.json                               # hardlink to the kind-5 event that deleted <id>
+    ├── id/<id>-<author>.json                      # hardlink to that author's kind-5 event for <id>
     ├── addr/<kind>/<pubkey>/<sha256(d)>.json      # hardlink to the kind-5 event for an address
     └── vanish/<owner_hex>.json                    # hardlink to the kind-62 event for an owner
 ```
@@ -124,9 +124,10 @@ FsEventStore                ← orchestrator; implements IEventStore
 Every mutating call (`insert`, `delete`, `transaction`,
 `deleteExpiredEvents`, `scrub`, `compact`) acquires the flock once;
 nested calls on the same thread re-enter for free. Reads take no
-lock — atomic-rename writes mean readers see either the pre- or
-post-mutation state, and `NoSuchFileException` on a just-unlinked
-candidate is silently skipped.
+lock: one event is there whole or not at all, and a candidate that was
+just unlinked is skipped. Reading a replaceable by its slot (kind and
+author, plus `d` for addressables) gives the old or the new version;
+a wider listing taken while one replaces the other may miss both.
 
 The `IEventStore` API is `suspend`. The flock manager itself is
 synchronous (`ReentrantLock` + `FileChannel.lock`); each suspend
@@ -174,10 +175,16 @@ Pre-checks (in order, parity with the SQLite triggers):
 4. **Replaceable / addressable slot** — blocks if existing slot's
    `createdAt >= event.createdAt`.
 
-Then writes canonical via `events/<id>.json.tmp` → atomic rename,
-links every `idx/` hardlink, installs the slot atomically (evicting
-the old winner's canonical + indexes), and applies any NIP-09 / NIP-62
-side effects if the event is a kind-5 / kind-62.
+Then, in this order: writes the event to `.staging/`, hardlinks it from
+every `idx/` tree, and links it at `events/`, which commits it. After
+that come its effects: the slot is swapped and the old winner removed,
+and a kind 5 or 62 is applied. The staged file goes last, so the next
+open finds and finishes whatever was cut short, and undoes an event
+that was never committed.
+
+Everything a sender or a filter names (ids, pubkeys, tag names and
+values, words) becomes one file name, hashed if it isn't safe as one:
+none can point outside the store.
 
 ### Query
 
@@ -199,8 +206,8 @@ Driver selection:
 
 | Filter contents | Driver |
 |---|---|
-| `ids`              | direct canonical opens (mtime gives ordering) |
 | `search`           | `idx/fts/<token>/` intersection |
+| `ids`              | direct canonical opens (mtime gives ordering) |
 | `tags`/`tagsAll`   | `idx/tag/<name>/<hash>/` (first key wins; rest are post-filter) |
 | `kinds`            | union of `idx/kind/<k>/` |
 | `authors`          | union of `idx/author/<pk>/` |
@@ -208,7 +215,8 @@ Driver selection:
 
 Whatever the driver picks, the orchestrator opens each candidate's
 JSON and runs `Filter.match(event)` — so any driver is
-correctness-safe; choice only affects how much we scan.
+correctness-safe; choice only affects how much we scan. `since` and
+`until` are applied to the entry names, without opening the events.
 
 ### Count
 
@@ -226,8 +234,8 @@ store.delete(filter)               // delete all matching
 store.delete(listOf(filterA, ...)) // delete union
 ```
 
-Unlinks every index hardlink, clears the slot if this event was the
-current winner, then unlinks the canonical.
+Unlinks the canonical, then every index hardlink, then the slot if this
+event was the current winner.
 
 ### Transactions
 
@@ -259,12 +267,14 @@ default; matches the SQLite store's recommendation.
 
 ```kotlin
 store.scrub()    // rebuild every idx/ entry from the canonical events
-store.compact()  // drop dangling idx/ entries (where canonical is gone)
+store.compact()  // drop dangling idx/ entries (where canonical is gone) and empty directories
 ```
 
-`scrub()` recovers from external edits or partial-write crashes;
-slots and tombstones are left alone (a tombstone removed by hand is
-treated as deliberate "un-forget"). `compact()` is cheap — never
+`scrub()` recovers from external edits, and from what older versions
+left half written: it also leaves one version per address and applies
+stored vanish requests again. Tombstones are left alone (one removed by
+hand is treated as deliberate "un-forget"). It builds the new index
+beside the old one, so queries keep working. `compact()` is cheap — never
 opens an event JSON, only stats canonicals.
 
 ### Close
@@ -274,7 +284,7 @@ store.close()
 ```
 
 Releases the flock channel. Reopen is free — the store is stateless
-on disk; first action after open is sweeping leftover `.staging/` files.
+on disk; first action after open is finishing what `.staging/` still holds.
 
 ## Failure modes
 
@@ -283,14 +293,15 @@ filesystem-backed cache will actually see:
 
 | What happened | Effect |
 |---|---|
-| User deleted an event JSON | Dangling `idx/` entries are skipped at read time; `compact()` cleans them up. Slot- or tombstone-pinned data is preserved via the hardlink. |
-| User deleted a slot file | Next insert at that `(kind, pubkey[, d])` wins unopposed. |
+| User deleted an event JSON | Dangling `idx/` entries are skipped at read time; `compact()` cleans them up. The event can be inserted again. |
+| User deleted a slot file | Next insert at that `(kind, pubkey[, d])` wins unopposed; `scrub()` makes the slot again. |
+| An event file is empty or damaged | It counts as not stored: queries skip it, and the event can be inserted again. |
 | User deleted a tombstone | Enforcement stops for that target — treated as deliberate. |
-| Crash mid-insert (canonical written, indexes not) | `scrub()` rebuilds the missing `idx/` entries. |
-| Crash mid-rename (.staging tmp leftover) | Cleared on next open. |
+| Killed mid-insert, replace, deletion or vanish | Finished, or undone, on next open. |
+| Power cut | Nothing is fsynced: the last events may be lost or damaged (see above). |
 | Two `amy` processes write at once | Cross-process flock serialises them. |
 | Two threads in one process write at once | Same flock plus per-thread re-entry counter. |
-| Disk fills up | Insert throws; the store is consistent at the canonical it wrote (or didn't). Replaceable slot replacement is atomic via `rename(2)`. |
+| Disk fills up | Insert throws. An event not committed yet can be sent again; the effects of one that was are finished by the next insert of it, or the next open. |
 
 ## Testing
 
@@ -307,13 +318,12 @@ Tests live under
 | `FsVanishTest`       | NIP-62 cascade / block / strongest-cutoff-wins / per-relay scoping |
 | `FsSearchTest`       | tokenizer behaviour, single-token / AND-of-tokens, ordering, reopen |
 | `FsMaintenanceTest`  | flock, transaction commit + propagated exceptions, re-entrant lock, scrub, compact, concurrent inserts from multiple coroutines on `Dispatchers.IO` |
+| `FsFaultTest`        | hostile names, writes cut short, damaged files, several stores on one folder, queries during a rebuild |
 | `FsParityTest`       | drive both this store and SQLite with identical streams and assert results match |
 
 ```bash
 ./gradlew :quartz:jvmTest --tests "com.vitorpamplona.quartz.nip01Core.store.fs.*"
 ```
-
-113 tests, ~5 s on a laptop.
 
 ## Design notes & references
 

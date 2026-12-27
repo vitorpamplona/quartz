@@ -36,12 +36,8 @@ import androidx.sqlite.SQLiteStatement
  *
  * Each SQL string caches a small **pool** of handles rather than a single
  * one, so overlapping checkouts of the *same* SQL all reuse cached handles.
- * That is exactly the k-way-merge query shape ([MergeQueryExecutor]): it
- * opens one identical-SQL cursor per author/tag stream — dozens to hundreds
- * live at once — which a single-handle cache could not serve (every stream
- * past the first fell back to an uncached prepare). The pool lets a repeated
- * follow-feed / reactions-watcher REQ reuse its per-stream cursors instead
- * of re-preparing them each poll.
+ * A single-handle cache falls back to an uncached prepare for every one past
+ * the first.
  *
  * Constraints, by design of the call sites:
  *  - **Not thread-safe** — same contract as the underlying connection,
@@ -58,13 +54,12 @@ class StatementCachingConnection(
      * (or an extra concurrent copy of a cached one) evicts the least
      * recently used SQL with no checked-out handle, and prepares uncached
      * only when every cached handle is in use. 512
-     * covers the write path's fixed set, the recurring single-shot filter
-     * shapes, and a few hundred concurrent per-stream merge cursors.
+     * covers the write path's fixed set and the recurring filter shapes.
      */
     private val maxCachedStatements: Int = 512,
 ) : SQLiteConnection by delegate {
     // One reusable pool per SQL string. Several entries of the same pool may
-    // be checked out simultaneously (the merge path); a `prepare` reuses the
+    // be checked out simultaneously; a `prepare` reuses the
     // first free entry, grows the pool while under the global cap (evicting
     // idle SQL to get there), and only then falls back to an uncached
     // statement. Iteration order is recency: a hit moves its SQL to the end,
@@ -72,7 +67,12 @@ class StatementCachingConnection(
     private val cache = LinkedHashMap<String, ArrayList<CachedStatement>>()
     private var cachedCount = 0
 
+    /** The SQL of every cached handle: what they hold natively grows with it, to ~100 MB at [maxCachedStatements] of the longest. */
+    private var cachedChars = 0
+
     override fun prepare(sql: String): SQLiteStatement {
+        // One `?` per id: a client that varies their number would keep hundreds of MB of these prepared.
+        if (sql.length > MAX_CACHED_SQL) return delegate.prepare(sql)
         val pool = cache.remove(sql)
         if (pool != null) {
             cache[sql] = pool
@@ -80,7 +80,6 @@ class StatementCachingConnection(
                 val stmt = pool[i]
                 if (!stmt.checkedOut) {
                     stmt.checkedOut = true
-                    stmt.clearBindings()
                     return stmt
                 }
             }
@@ -91,6 +90,7 @@ class StatementCachingConnection(
                 it.checkedOut = true
                 pool.add(it)
                 cachedCount++
+                cachedChars += sql.length
             }
         }
         if (!makeRoom(keep = sql)) return delegate.prepare(sql)
@@ -98,6 +98,7 @@ class StatementCachingConnection(
             it.checkedOut = true
             cache[sql] = arrayListOf(it)
             cachedCount++
+            cachedChars += sql.length
         }
     }
 
@@ -107,24 +108,36 @@ class StatementCachingConnection(
      * cache is full of checked-out handles (or [keep]'s own).
      */
     private fun makeRoom(keep: String): Boolean {
-        if (cachedCount < maxCachedStatements) return true
+        if (hasRoom(keep)) return true
         val iterator = cache.entries.iterator()
         while (iterator.hasNext()) {
             val (sql, pool) = iterator.next()
             if (sql == keep || pool.any { it.checkedOut }) continue
             pool.forEach { val _ = runCatching { it.finalizeStatement() } }
             cachedCount -= pool.size
+            cachedChars -= pool.size * sql.length
             iterator.remove()
-            if (cachedCount < maxCachedStatements) return true
+            if (hasRoom(keep)) return true
         }
         return false
     }
+
+    private fun hasRoom(sql: String) = cachedCount < maxCachedStatements && cachedChars + sql.length <= MAX_CACHED_CHARS
 
     override fun close() {
         cache.values.forEach { pool -> pool.forEach { val _ = runCatching { it.finalizeStatement() } } }
         cache.clear()
         cachedCount = 0
+        cachedChars = 0
         delegate.close()
+    }
+
+    private companion object {
+        /** Longer SQL is prepared each time: ~1,500 values, whose own work outweighs it. */
+        const val MAX_CACHED_SQL = 4_096
+
+        /** Of every cached handle together. */
+        const val MAX_CACHED_CHARS = 256 * 1024
     }
 
     private class CachedStatement(
@@ -141,6 +154,8 @@ class StatementCachingConnection(
          */
         override fun close() {
             val _ = runCatching { delegate.reset() }
+            // Now rather than on reuse, so idle statements don't hold on to the text they were given.
+            val _ = runCatching { delegate.clearBindings() }
             checkedOut = false
         }
 

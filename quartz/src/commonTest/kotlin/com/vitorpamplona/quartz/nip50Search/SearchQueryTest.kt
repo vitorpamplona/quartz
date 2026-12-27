@@ -340,6 +340,11 @@ class SearchQueryTest {
             "best \"nostr apps\" -spam",
             SearchQuery.stripExtensions("best \"nostr apps\" -spam language:en"),
         )
+        // The rest is an expression, whose order counts.
+        for (typed in listOf("\"foo bar\" OR baz", "\"foo ba\"*", "(alpha \"foo bar\") OR baz", "alpha -(beta gamma)", "\"a language:en b\" c")) {
+            assertEquals(typed, SearchQuery.stripExtensions("$typed language:en"))
+            assertEquals(typed, SearchQuery.stripExtensions("language:en $typed"))
+        }
         // No extensions -> the original string comes back untouched.
         assertEquals("best \"nostr apps\" -spam", SearchQuery.stripExtensions("best \"nostr apps\" -spam"))
     }

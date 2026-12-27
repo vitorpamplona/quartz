@@ -68,7 +68,7 @@ class StatementCachingConnectionTest {
 
     @Test
     fun concurrentSameSqlHandlesAreDistinctAndIndependent() {
-        // The k-way-merge shape: many identical-SQL cursors live at once.
+        // Many identical-SQL cursors live at once.
         val a = conn.prepare(sql)
         val b = conn.prepare(sql)
         val c = conn.prepare(sql)

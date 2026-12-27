@@ -72,6 +72,9 @@ class LiveNegentropyIndex {
     /** Bumped on every mutation; keys the memoized snapshot. */
     private var generation = 0L
 
+    /** Entries moved by far-from-tail inserts since the last snapshot or [rebuild]. */
+    private var shifted = 0L
+
     private var cachedSnapshot: IStorage? = null
     private var cachedGeneration = -1L
 
@@ -143,6 +146,7 @@ class LiveNegentropyIndex {
         locked {
             entries = sorted
             this.maxEntries = maxEntries
+            shifted = 0
             populated = true
             generation++
             cachedSnapshot = null
@@ -164,43 +168,56 @@ class LiveNegentropyIndex {
     }
 
     /** Adds one entry. Duplicate `(createdAt, id)` pairs are ignored. */
-    fun insert(entry: IdAndTime) {
-        locked {
-            if (!populated) return
-            val at = search(entry)
-            if (at >= 0) return
-            val insertionPoint = -(at + 1)
-            // Far-from-tail insert = bulk / out-of-order backfill (a mirror
-            // pulling history, an import). The O(n) array shift would make the
-            // whole run O(n²) — a 1M sync crawls once the list is big. Drop to
-            // the invalidate path instead: the index rebuilds in one O(n log n)
-            // pass on the next NEG-OPEN, so backfill costs O(1) per event here.
-            // Near-tail live traffic (created_at ≈ now, the common case) stays
-            // on the cheap incremental insert. Outgrowing the serve cap drops
-            // it too: past the cap no snapshot is ever served from it.
-            if (entries.size >= maxEntries || entries.size - insertionPoint > REBUILD_THRESHOLD) {
-                entries = ArrayList()
-                populated = false
-                generation++
-                cachedSnapshot = null
-                return
-            }
-            entries.add(insertionPoint, entry)
-            generation++
-            cachedSnapshot = null
-        }
-    }
+    fun insert(entry: IdAndTime) = locked { insertLocked(entry) }
 
     /** Removes one entry; no-op when absent. */
-    fun remove(entry: IdAndTime) {
-        locked {
-            if (!populated) return
-            val at = search(entry)
-            if (at < 0) return
-            entries.removeAt(at)
+    fun remove(entry: IdAndTime) = locked { removeLocked(entry) }
+
+    /** One committed write, whole: a snapshot between its removals and its inserts told a peer that events were missing. */
+    internal fun apply(
+        removed: Collection<IdAndTime>,
+        added: Collection<IdAndTime>,
+    ) = locked {
+        removed.forEach(::removeLocked)
+        added.forEach(::insertLocked)
+    }
+
+    private fun insertLocked(entry: IdAndTime) {
+        if (!populated) return
+        val at = search(entry)
+        if (at >= 0) return
+        val insertionPoint = -(at + 1)
+        // Far-from-tail insert = bulk / out-of-order backfill (a mirror
+        // pulling history, an import). The O(n) array shift would make the
+        // whole run O(n²) — a 1M sync crawls once the list is big. Drop to
+        // the invalidate path instead: the index rebuilds in one O(n log n)
+        // pass on the next NEG-OPEN, so backfill costs O(1) per event here.
+        // Near-tail live traffic (created_at ≈ now, the common case) stays
+        // on the cheap incremental insert. Outgrowing the serve cap drops
+        // it too: past the cap no snapshot is ever served from it.
+        // A few are still inserted: some thousand events dated in the future put every normal
+        // one far from the tail, and each NEG-OPEN then scanned the store.
+        val shift = entries.size - insertionPoint
+        if (shift > REBUILD_THRESHOLD) shifted += shift
+        if (entries.size >= maxEntries || shifted > MAX_SHIFTED) {
+            entries = ArrayList()
+            populated = false
             generation++
             cachedSnapshot = null
+            return
         }
+        entries.add(insertionPoint, entry)
+        generation++
+        cachedSnapshot = null
+    }
+
+    private fun removeLocked(entry: IdAndTime) {
+        if (!populated) return
+        val at = search(entry)
+        if (at < 0) return
+        entries.removeAt(at)
+        generation++
+        cachedSnapshot = null
     }
 
     /**
@@ -224,6 +241,7 @@ class LiveNegentropyIndex {
         locked {
             if (!populated) return null
             if (entries.size > maxEntries) return null
+            shifted = 0
             val cached = cachedSnapshot
             if (cached != null && cachedGeneration == generation) return cached
             toSeal = ArrayList(entries)
@@ -244,11 +262,15 @@ class LiveNegentropyIndex {
 
     private companion object {
         /**
-         * Max element-shift an incremental [insert] will pay before it drops
-         * the whole index (rebuilt lazily on the next NEG-OPEN) instead. Keeps
-         * near-tail live inserts cheap while stopping a bulk backfill of
-         * historical events from turning ingest into O(n²).
+         * An [insert] that moves more entries than this is far from the tail.
          */
         const val REBUILD_THRESHOLD = 4096
+
+        /**
+         * Entries that far inserts may move between two snapshots (~10 ms of copying in all) before
+         * the whole index is dropped (rebuilt lazily on the next NEG-OPEN) instead. Stops a bulk
+         * backfill of historical events from turning ingest into O(n²).
+         */
+        const val MAX_SHIFTED = 32L * 1024 * 1024
     }
 }

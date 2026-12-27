@@ -33,6 +33,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
@@ -40,7 +42,6 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.minusAssign
 import kotlin.concurrent.atomics.plusAssign
 import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Group-commit writer for incoming EVENT publishes.
@@ -258,12 +259,28 @@ class IngestQueue(
                 val next = verified.receive()
                 val finalOutcomes = runInsertStage(next.batch, next.results)
                 dispatchOutcomes(next.batch, finalOutcomes)
-                onBatchCommitted?.invoke()
+                try {
+                    onBatchCommitted?.invoke()
+                } catch (e: Exception) {
+                    Log.w("IngestQueue", "onBatchCommitted threw", e)
+                }
             }
         } catch (_: ClosedReceiveChannelException) {
             // Normal shutdown via close().
         }
     }
+
+    private fun passes(
+        event: Event,
+        hook: (Event) -> Boolean,
+    ): Boolean =
+        try {
+            hook(event)
+        } catch (e: Exception) {
+            // Escaping, it ended the verifier: no publish was answered again.
+            Log.w("IngestQueue", "The verify hook threw for ${event.id}", e)
+            false
+        }
 
     /**
      * Tier 3: per-row verify. Returns `null` when no [verify] hook is
@@ -278,12 +295,12 @@ class IngestQueue(
         val hook = verify ?: return null
         if (batch.size == 1) {
             val sub = batch[0]
-            return BooleanArray(1) { sub.skipVerify || hook(sub.event) }
+            return BooleanArray(1) { sub.skipVerify || passes(sub.event, hook) }
         }
         val results = BooleanArray(batch.size) { batch[it].skipVerify }
         if (results.all { it }) return results
         forEachIndexInParallel(batch.size, availableProcessors(), verifyDispatcher) { i ->
-            if (!results[i]) results[i] = hook(batch[i].event)
+            if (!results[i]) results[i] = passes(batch[i].event, hook)
         }
         return results
     }
@@ -314,12 +331,11 @@ class IngestQueue(
             } else {
                 try {
                     store.batchInsert(toInsert)
-                } catch (e: CancellationException) {
-                    // Shutdown, not a store failure: rethrow so the loop
-                    // stops instead of stamping the batch Failed and
-                    // carrying on while cancelled.
-                    throw e
                 } catch (e: Throwable) {
+                    // Shutdown, not a store failure: stop the loop instead of stamping the batch
+                    // Failed and carrying on while cancelled. A store's own timeout is a
+                    // CancellationException too, and ended the loop, and every publish, for good.
+                    currentCoroutineContext().ensureActive()
                     Log.w("IngestQueue") { "batchInsert failed for ${toInsert.size} events: ${e.message}" }
                     val reason = e.message ?: e::class.simpleName ?: RejectionReason.INSERT_FAILED
                     List(toInsert.size) { IEventStore.InsertOutcome.Failed(reason) }

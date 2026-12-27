@@ -25,8 +25,8 @@ and this file has a bug.
 
 **STORE-F02 — `ids` and `authors` are exact-match only.** They compile to `=`/`IN` against the
 full 64-char hex columns. **NIP-01 prefix matching is NOT supported** anywhere in the store.
-(`Filter`'s constructor logs an error for non-64-char ids/authors but still sends them; they
-simply never match.)
+(`Filter`'s constructor logs one line for the first non-64-char id or author but still sends them;
+they simply never match.)
 
 **STORE-F03 — tag filter combination.** Within one tag name, values are **OR**
 (`tag_hash IN (…)`). Across different tag names in the same filter, conditions are **AND**
@@ -44,7 +44,8 @@ single-letter-only.
 **STORE-F05 — `d` is special-cased out of the tag index.** `#d` values are matched against the
 `event_headers.d_tag` column, not `event_tags` (`Filter.toFilterWithDTags()`). Consequences:
 `#d` works on addressable events (which populate `d_tag`); when all `kinds` are addressable the
-query adds `kind >= 30000 AND kind < 40000` to pin the addressable index. **Only use `#d` via
+query adds `kind >= 30000 AND kind < 40000` to pin the addressable index. A non-empty value also
+leaves out the `kinds` that aren't addressable, as none of their events can match. **Only use `#d` via
 plain `tags`.** A `#d` under `tagsAll` is folded into the same `d_tag` condition on every path
 (simple, tag-join, union, count, delete — `Filter.dTagValues()`), with OR semantics, and is
 dropped when `tags["d"]` is also present. (An event has one d-tag, so AND-across-values could
@@ -68,17 +69,15 @@ tiebreak on equal `created_at` is applied **only when
 `IndexingStrategy.useAndIndexIdOnOrderBy = true`** — which is `false` in the client default
 **and** in geode's relay preset. So by default, same-second ordering is unspecified (SQLite
 returns them in storage order). Any newest-N is valid; a parity suite must not assert
-same-`created_at` order unless it configures the flag. One extra caveat with the flag ON: a
-tag filter's `limit` still cuts a second in rowid order, in `MergeQueryExecutor`'s tag streams
-and in `QueryBuilder`'s row-id subqueries alike (both run off `event_tags`, which has no id
-column) — a valid newest-N that may differ byte-for-byte from the id-tiebroken one.
+same-`created_at` order unless it configures the flag. One extra caveat with the flag ON: a tag
+filter picks its newest N from `event_tags`, which has no id column, so *which* same-second
+events make the cut at the limit is unspecified; the ones returned are in `id ASC` order.
 
-**STORE-F09 — the merge fast path returns the same *set*.** Single-filter queries of the shape
-"authors (+kinds) + limit" or "one `#x` IN-list (+kinds) + limit" (≤2048 streams) route through
-`MergeQueryExecutor`, a k-way newest-first merge over per-(kind,author) / per-(tag-value,kind)
-index cursors with dedup by id on the tag shape. This is an optimization, not a semantics
-change — `MergeQueryCorrectnessTest`/`TagMergeCorrectnessTest` assert set-equality with the
-single-SQL plan (ordering caveat per STORE-F08).
+**STORE-F09 — row ids first, same rows.** With several authors or kinds and a `limit`, the store
+picks row ids off a covering index and then reads only those rows. A filter without `kinds` that
+no index serves gets `kind IN (every stored kind)`. Both are optimizations, not semantics:
+`FollowFeedCorrectnessTest`, `TagWatcherCorrectnessTest` and `NoKindsQueryTest` compare them with
+a plain filter over all events (ordering caveat per STORE-F08).
 
 **STORE-F10 — empty filter.** `query(Filter())` / `count(Filter())` match **everything**
 (`Filter.isEmpty()` → the "everything" query). `delete(Filter())` is deliberately asymmetric:
@@ -125,11 +124,10 @@ version stored; newest wins; ties broken by lowest id; older re-inserts blocked 
 such.
 
 **STORE-W02 — addressable supersession.** Same as W01 with unique index
-`(kind, pubkey, d_tag)` over `30000 ≤ kind < 40000`. Nuance: `d_tag` is populated from the
-*parsed* event class (`AddressableEvent.dTag()`); an addressable-range kind whose class doesn't
-parse as `AddressableEvent` stores `d_tag NULL`, and SQLite treats NULLs as distinct in unique
-indexes — such events don't supersede each other. An event with no `d` tag parses as `dTag() = ""`
-(empty string), which *does* dedupe normally.
+`(kind, pubkey, d_tag)` over `30000 ≤ kind < 40000`. The address comes from the **kind number**
+(`Event.addressOrNull()`), never from the parsed class, so kinds Quartz has no class for are
+replaced, found by `#d` and deleted by address like any other. An event with no `d` tag has the
+address of `d = ""`.
 
 **STORE-W03 — ephemeral events are never stored but are acked as accepted.**
 `insert()` returns silently and `batchInsert` reports `Accepted` for `20000 ≤ kind < 30000`
@@ -162,7 +160,10 @@ are also excluded from `authorsMissingOutbox()`.)
 **STORE-W08 — batch insert.** One outer transaction, one SAVEPOINT per row: a bad row rolls
 back alone and reports `Rejected(reason)`; the rest commit. If the **outer commit** fails, every
 entry is treated as `Rejected` (the `IEventStore.batchInsert` contract). Outcomes are returned
-in input order; OK frames pair by event id, not order.
+in input order; OK frames pair by event id, not order. On a full disk or an I/O error SQLite may
+end the whole transaction in the middle of a row: the batch then **throws** and nothing of it is
+stored, so an event reported `Accepted` always is. `transaction { }` puts each insert in a savepoint
+too: a refused insert the body catches leaves nothing behind, and a lost transaction fails whole.
 
 **STORE-W09 — a failed row is classified against the database, not against the driver's
 exception text.** `SQLiteEventStore.classifyRowError` rolls the row's savepoint back and then
@@ -191,7 +192,8 @@ The id path has **no timestamp condition**: it deletes the target regardless of 
 `(kind, pubkey, d_tag)` coordinate with `created_at <= deletion.created_at` — **inclusive**; a
 version newer than the deletion survives. Only coordinates whose pubkey equals the kind-5's
 author are honored. Replaceable coordinates (`kind:pubkey:` with no d-tag) get the same
-`created_at <=` treatment against `(kind, pubkey)`.
+`created_at <=` treatment against `(kind, pubkey)`; one with a d (`10002:<pubkey>:x`) is no
+replaceable's address and deletes nothing. A kind-5 may name any number of ids and addresses.
 
 **STORE-D03 — cross-author kind-5s are stored but inert.** A deletion naming someone else's
 events is inserted like any regular event (it may be useful to other relays/clients) but its
@@ -266,8 +268,16 @@ falls back to `created_at DESC`.
 **STORE-S03 — search combines by AND with the structural parts** (ids/authors/kinds/tags/
 since/until) of the same filter — an FTS `MATCH` join on top of the normal conditions.
 
-**STORE-S04 — search grammar is SQLite FTS5 `MATCH`.** The raw (post-strip) string is passed to
-FTS5, so implicit-AND terms, `"phrase queries"`, `OR`, and `prefix*` follow FTS5 semantics.
+**STORE-S04 — any string is a search.** `FtsQuery` parses the (post-strip) string, for both stores,
+into an FTS5 `MATCH` that always parses; a raw one failed the REQ on `it's`, `#bitcoin` or `vitor.com`.
+Words are ANDed; one with punctuation matches as its parts in a row (`foo-bar` = `"foo bar"`).
+`"phrases"`, `prefix*`, `AND`/`OR`/`NOT` and parentheses work where they form an expression, else
+they are words. `-` and `NOT` exclude the one word, phrase or group after them, within the group they
+are in, and match nothing alone. A word with nothing to index (`!`, `⚡`) is no condition, and matches
+nothing alone. A search past 128 different words, 16 prefixes or 8 nested groups matches nothing:
+dropping a part would answer, or delete, more than was asked. FTS5's `NEAR()`, `^` and column filters
+are not reachable. The filesystem store knows which words an event has, not where: a phrase there is
+all of its words, anywhere.
 Tokenization details live in `FullTextSearchModule` (see SKILL.md › How the stores index).
 
 **STORE-S05 — FTS off.** With `IndexingStrategy.indexFullTextSearch = false`: a filter with a
@@ -337,6 +347,30 @@ use): fall back to an operator default, or no gate.
 
 Add one line per behavior change, newest first: `YYYY-MM-DD <short sha> <rule id> — what changed`.
 
+- 2026-12-27 (pending) STORE-F03 — any number of `tagsAll` values works; the 65th failed the REQ.
+- 2026-12-27 (pending) STORE-S03, F10, D04 — the filesystem store applies a `search` next to `ids`
+  (a delete removed the rest too), deletes nothing for a blank search (it deleted everything), and
+  keeps an author's deletion of an event that a stranger's kind 5 named first.
+- 2026-12-27 (pending) `ObservableEventStore` announces changes in the order they were made, and only
+  what the store did: a delete by `search` or `limit` names the ids it removed, and an insert the store
+  dropped is not announced. A slow collector no longer holds up writes; it costs memory instead.
+- 2026-12-27 (pending) STORE-W02, D02 — a replaceable or addressable kind Quartz has no class for is
+  replaced, found by `#d`, and deleted and blocked by address. The v8 migration gives stored ones
+  their address and keeps the winner of each. `10002:<pubkey>:x` no longer deletes the 10002 (it
+  never blocked it). Both stores.
+- 2026-12-27 (pending) STORE-D02 — a kind 5 naming over 32,766 ids or 1,000 kinds is stored and
+  applied; it was `Failed`, which clients retry.
+- 2026-12-27 (pending) STORE-S04 — `-(group)` excludes the group, an exclusion stays in its group,
+  oversized searches match nothing, and the filesystem store reads the same expressions. Removing a
+  NIP-50 extension keeps the rest of the search as typed.
+- 2026-12-27 (pending) STORE-W02 — opening a filesystem store once gives stored addressable events of
+  a kind without a class their address, as SQLite's v8 does: older versions go.
+- 2026-12-27 (pending) STORE-S04 — punctuation in a search no longer fails the REQ, and `-word` excludes.
+- 2026-12-27 (pending) STORE-W08 — a batch whose transaction SQLite ended (full disk, I/O error)
+  throws. It reported rows as `Accepted` that were rolled back.
+- 2026-12-26 (pending) STORE-F08, F09 — `MergeQueryExecutor` is gone and schema v8 clusters
+  `event_tags` by event. The same rows match; among events of the same second, others may make the
+  cut at a `limit`, and with `useAndIndexIdOnOrderBy` tag results are now `id ASC` within a second.
 - 2026-12-24 (pending) STORE-F11 — an empty list (`kinds`, `authors`, `ids`, `#x`) matches nothing on
   every path, as NIP-01 now says. Before, a multi-filter REQ, a count and a snapshot dropped the
   filter, and one with only empty lists read as `{}` and returned the whole store.

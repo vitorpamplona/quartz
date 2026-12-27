@@ -133,34 +133,25 @@ open class Filter(
             (tags != null && tags.values.any { it.isEmpty() })
 
     init {
-        ids?.forEach {
-            if (it.length != 64) Log.e("FilterError") { "Invalid id length $it on ${toJson()}" }
+        // One line for the whole filter, and not the whole of it: a relay builds these from what
+        // anyone sends, and a line per value, each with every value, was a gigabyte for 64 KB.
+        firstInvalid()?.let { invalid ->
+            Log.e("FilterError") { "Invalid ${invalid.take(MAX_LOGGED)} on ${toJson().take(MAX_LOGGED)}" }
         }
-        authors?.forEach {
-            if (it.length != 64) Log.e("FilterError") { "Invalid author length $it on ${toJson()}" }
-        }
-        // tests common tags.
-        if (tags != null) {
-            tags["p"]?.forEach {
-                if (it.length != 64) Log.e("FilterError") { "Invalid p-tag length $it on ${toJson()}" }
-            }
-            tags["e"]?.forEach {
-                if (it.length != 64) Log.e("FilterError") { "Invalid e-tag length $it on ${toJson()}" }
-            }
-            tags["a"]?.forEach {
-                if (Address.parse(it) == null) Log.e("FilterError") { "Invalid a-tag $it on ${toJson()}" }
-            }
-        }
-        if (tagsAll != null) {
-            tagsAll["p"]?.forEach {
-                if (it.length != 64) Log.e("FilterError") { "Invalid p-tag length $it on ${toJson()}" }
-            }
-            tagsAll["e"]?.forEach {
-                if (it.length != 64) Log.e("FilterError") { "Invalid e-tag length $it on ${toJson()}" }
-            }
-            tagsAll["a"]?.forEach {
-                if (Address.parse(it) == null) Log.e("FilterError") { "Invalid a-tag $it on ${toJson()}" }
-            }
-        }
+    }
+
+    private fun firstInvalid(): String? =
+        ids?.firstOrNull { it.length != 64 }?.let { "id length $it" }
+            ?: authors?.firstOrNull { it.length != 64 }?.let { "author length $it" }
+            ?: tags?.let(::firstInvalidTag)
+            ?: tagsAll?.let(::firstInvalidTag)
+
+    private fun firstInvalidTag(tags: Map<String, List<String>>): String? =
+        tags["p"]?.firstOrNull { it.length != 64 }?.let { "p-tag length $it" }
+            ?: tags["e"]?.firstOrNull { it.length != 64 }?.let { "e-tag length $it" }
+            ?: tags["a"]?.firstOrNull { Address.parse(it) == null }?.let { "a-tag $it" }
+
+    private companion object {
+        const val MAX_LOGGED = 500
     }
 }

@@ -49,6 +49,11 @@ class SqlSelectionBuilder(
                 cond.condition
             }
 
+            is RawWithArgs -> {
+                cond.values.forEach { selectionArgs.add(it.toString()) }
+                cond.condition
+            }
+
             is Condition.Equals -> {
                 if (cond.value == null) {
                     "${cond.column} IS NULL"

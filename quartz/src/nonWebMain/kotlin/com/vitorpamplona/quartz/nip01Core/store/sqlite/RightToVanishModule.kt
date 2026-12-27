@@ -130,7 +130,7 @@ class RightToVanishModule(
 
     val insertRTV =
         """
-        INSERT OR ROLLBACK INTO event_vanish (event_header_row_id, pubkey_hash, created_at)
+        INSERT INTO event_vanish (event_header_row_id, pubkey_hash, created_at)
         VALUES (?, ?, ?)
         """.trimIndent()
 
