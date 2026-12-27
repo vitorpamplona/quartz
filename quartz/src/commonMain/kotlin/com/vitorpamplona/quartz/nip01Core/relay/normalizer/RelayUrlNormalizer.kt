@@ -463,11 +463,11 @@ class RelayUrlNormalizer {
             if (rawUrl.length < 4) return null
             if (rawUrl.contains("%00")) return null
 
-            // Trim trailing %20 (percent-encoded spaces from malformed event data).
-            // The endsWith gate keeps the hot path allocation-free: trimEnd would
-            // copy the string for ANY url merely ending in '%', '2' or '0' — which
-            // includes every port ending in zero ("wss://host:3030").
-            val url = if (rawUrl.endsWith("%20")) rawUrl.trimEnd('%', '2', '0') else rawUrl
+            // Trim trailing %20 (percent-encoded spaces from malformed event data), whole ones
+            // only: trimming the characters '%', '2' and '0' also ate the end of a port or path
+            // ("wss://host:3020%20" became port 3).
+            var url = rawUrl
+            while (url.endsWith("%20")) url = url.dropLast(3)
             if (url.length < 4) return null
 
             // Reject URLs with %20 in the middle — these are garbage
@@ -645,10 +645,10 @@ class RelayUrlNormalizer {
             return try {
                 val fixed = fix(url)
                 if (fixed != null) {
-                    val normalized = norm(fixed)
+                    val normalized = settle(norm(fixed), fixed)
                     // the RFC 3986 parser can drop or replace the scheme on odd inputs;
                     // anything that is not ws(s):// at this point cannot be connected to.
-                    if (!isRelayUrl(normalized.url)) {
+                    if (normalized == null || !isRelayUrl(normalized.url)) {
                         reject(url)
                         return null
                     }
@@ -665,6 +665,31 @@ class RelayUrlNormalizer {
                 null
             }
         }
+
+        /**
+         * [first], normalized from [fixed], once it normalizes to itself; null when it reads back
+         * as no relay. The RFC 3986 parser drops what it can't place, and what is left may be
+         * something else: `[::1]:` lost its closing bracket, `/.//x` became a `//x` path, and
+         * `host:80'` kept a default port, a second key for the same relay. A url that came out as
+         * written, but for its trailing slash, needs no second look.
+         */
+        private fun settle(
+            first: NormalizedRelayUrl,
+            fixed: String,
+        ): NormalizedRelayUrl? {
+            var read = fixed
+            var result = first
+            repeat(MAX_READS) {
+                val url = result.url
+                if (url == read || (url.length == read.length + 1 && url.endsWith('/') && url.startsWith(read))) return result
+                read = fix(url) ?: return null
+                result = norm(read)
+            }
+            return null
+        }
+
+        /** Reads [settle] allows before refusing: a url still changing then has no canonical form. */
+        private const val MAX_READS = 4
 
         /** Forgets every cached parse, so the next call runs the parser. For tests. */
         internal fun clearCaches() {

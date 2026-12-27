@@ -20,8 +20,10 @@
  */
 package com.vitorpamplona.quartz.nip01Core.relay.client.single.basic
 
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.pool.AuthChallengeWait
+import com.vitorpamplona.quartz.nip01Core.relay.client.pool.FiltersChanged
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.RelayDisconnect
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.SentFrames
@@ -30,7 +32,10 @@ import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.AuthMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CachingEventDecoder
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MessageDecoder
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CloseCmd
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocket
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
@@ -164,6 +169,15 @@ open class BasicRelayClient(
     @Volatile private var replaying = false
     private val heldDuringReplay = ArrayList<Command>()
 
+    /**
+     * What the replay running now has sent: each REQ by its sub id, and the ids of its EVENTs. A
+     * subscribe or publish made as the socket opens is registered in time for the replay and then
+     * sends its command as well, which is held here: sent after the replay, the relay served the
+     * whole REQ (or was sent the EVENT) a second time. Under [replayGate]; empty between replays.
+     */
+    private val replayedReqs = HashMap<String, ReqCmd>()
+    private val replayedEvents = HashSet<HexKey>()
+
     // NIP-42: a relay whose NIP-11 document says `auth_required` sends its challenge as soon as the
     // connection opens, and a client waits for it before a REQ or an EVENT. On those the hold above
     // lasts until the challenge arrives (or its time runs out), and the replay itself is queued too,
@@ -193,10 +207,9 @@ open class BasicRelayClient(
         }
 
         try {
-            if (socket != null) {
-                connectingMutex.store(false)
-                return
-            }
+            // The finally below frees the mutex: freed here too, it could be taken by another dial
+            // in between, freed under it, and let a third one open a second socket.
+            if (socket != null) return
 
             listener.onConnecting(this)
 
@@ -281,15 +294,30 @@ open class BasicRelayClient(
             pingMillis: Int,
             compression: Boolean,
         ) {
-            if (!isCurrent()) return
-            sessionOpenedAtMillis = TimeUtils.nowMillis()
             val wait = challengeWait?.takeIf { it.expects(url) }
-            replayGate.withLock {
-                replaying = true
-                awaitingChallenge = wait != null
+            // One step against [disconnect]: a session dropped just before must not be marked
+            // ready, or the next one would read as connected while it is still dialing.
+            val current =
+                sessionLock.withLock {
+                    if (isCurrent()) {
+                        sessionOpenedAtMillis = TimeUtils.nowMillis()
+                        replayGate.withLock {
+                            forgetReplayed()
+                            replaying = true
+                            awaitingChallenge = wait != null
+                        }
+                        markConnectionAsReady(compression)
+                        true
+                    } else {
+                        false
+                    }
+                }
+            if (!current) {
+                // Dropped while it was dialing, and opened anyway: nobody else will close it.
+                owner?.disconnect()
+                return
             }
             try {
-                markConnectionAsReady(compression)
                 listener.onConnected(this@BasicRelayClient, pingMillis, compression)
             } finally {
                 if (wait == null) releaseHeldDuringReplay() else limitChallengeWait(wait, owner)
@@ -470,23 +498,30 @@ open class BasicRelayClient(
 
     override fun disconnect() {
         markClosing(DISCONNECT_REASON)
-        val hadSession = socket != null
-        socket?.disconnect()
+        val closing = socket
+        closing?.disconnect()
         // After the close report: an explicit disconnect is not an error, so whatever that report
         // did to the backoff, prepare to reconnect as soon as requested. Only when there was a
         // session to end, though: a relay already down (a failed dial, backing off) keeps its
         // backoff, or every disconnect-connect cycle of the client (each trip to the background)
         // redialed every dead relay in the pool at once.
-        if (hadSession) {
-            lastConnectTentativeInSeconds = 0L
-            delayToConnectInSeconds = DELAY_TO_RECONNECT_IN_SECS
+        //
+        // One step against [connect]: another thread may have dialed again since the close report,
+        // and clearing that socket would leave it open with no one to read or close it.
+        sessionLock.withLock {
+            val current = socket
+            if (current != null && current !== closing) return
+            if (closing != null) {
+                lastConnectTentativeInSeconds = 0L
+                delayToConnectInSeconds = DELAY_TO_RECONNECT_IN_SECS
+            }
+            connectedAtInSeconds = 0L
+            socket = null
+            isReady = false
+            usingCompression = false
+            dropChallengeWait()
+            rateLimits?.onDisconnected()
         }
-        connectedAtInSeconds = 0L
-        socket = null
-        isReady = false
-        usingCompression = false
-        dropChallengeWait()
-        rateLimits?.onDisconnected()
     }
 
     override fun connectAndSyncFiltersIfDisconnected(ignoreRetryDelays: Boolean) {
@@ -562,6 +597,7 @@ open class BasicRelayClient(
     override fun sendFromSync(cmd: Command) {
         if (isConnectionStarted()) {
             if (isReady && cmd.isValid()) {
+                if (replaying) noteReplayed(cmd)
                 if (awaitingChallenge && holdReplay(cmd)) return
                 sendNow(cmd)
             }
@@ -595,9 +631,11 @@ open class BasicRelayClient(
                 replayGate.withLock {
                     if (heldReplay.isEmpty() && heldDuringReplay.isEmpty()) {
                         replaying = false
+                        forgetReplayed()
                         null
                     } else {
-                        ArrayList(heldReplay + heldDuringReplay).also {
+                        ArrayList(heldReplay).also { batch ->
+                            heldDuringReplay.filterTo(batch) { !wasReplayed(it) }
                             heldReplay.clear()
                             heldDuringReplay.clear()
                         }
@@ -605,6 +643,56 @@ open class BasicRelayClient(
                 } ?: return
             batch.forEach(::sendNow)
         }
+    }
+
+    /** Remembers [cmd] as sent by the replay, for [wasReplayed]. */
+    private fun noteReplayed(cmd: Command) =
+        replayGate.withLock {
+            when (cmd) {
+                is ReqCmd -> {
+                    replayedReqs[cmd.subId] = cmd
+                }
+
+                is EventCmd -> {
+                    replayedEvents.add(cmd.event.id)
+                }
+
+                else -> {}
+            }
+        }
+
+    /**
+     * Whether the replay already sent what [held] says. Held commands are asked about in the order
+     * they will go out: a CLOSE, or a REQ with other filters, makes the sub's next REQ news again.
+     * Under [replayGate].
+     */
+    private fun wasReplayed(held: Command): Boolean =
+        when (held) {
+            is ReqCmd -> {
+                val replayed = replayedReqs[held.subId]
+                val same = replayed != null && !FiltersChanged.needsToResendRequest(replayed.filters, held.filters)
+                if (!same) replayedReqs.remove(held.subId)
+                same
+            }
+
+            is CloseCmd -> {
+                replayedReqs.remove(held.subId)
+                false
+            }
+
+            is EventCmd -> {
+                held.event.id in replayedEvents
+            }
+
+            else -> {
+                false
+            }
+        }
+
+    /** Under [replayGate]. */
+    private fun forgetReplayed() {
+        replayedReqs.clear()
+        replayedEvents.clear()
     }
 
     /** Queues [cmd] of the replay until the challenge; false once nothing waits and [cmd] may go now. */
@@ -653,6 +741,7 @@ open class BasicRelayClient(
                 replaying = false
                 heldReplay.clear()
                 heldDuringReplay.clear()
+                forgetReplayed()
                 challengeTimeout.also { challengeTimeout = null }
             }
         timeout?.cancel()

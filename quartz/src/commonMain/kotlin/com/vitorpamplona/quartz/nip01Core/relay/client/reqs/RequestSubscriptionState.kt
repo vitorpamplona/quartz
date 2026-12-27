@@ -321,14 +321,22 @@ class RequestSubscriptionState<T : Any> {
      * erase it — leaving a LIVE sub looking in flight forever, or a CLOSED one invisible to
      * the retry its back-off scheduled. The status is set only when nothing marked it (a
      * reconnect wiped the row between the pre-mark and the send).
+     *
+     * A report for a REQ that a newer decision already replaced says nothing about the row: the
+     * relay answered the older one, and the newer went out, before the older's report ran. Taking
+     * its filters would leave the row on filters the relay no longer serves, and the subscription's
+     * next change could then look like no change at all. Same once its CLOSE was reported.
      */
     fun onReqSent(
         reference: T,
         filters: List<Filter>,
     ) {
         val state = mutable(reference)
+        if (filters !== state.filters) {
+            if (state.status != null) return
+            state.standsFor = null
+        }
         if (state.status == null) state.status = ReqSubStatus.SENT
-        if (filters !== state.filters) state.standsFor = null
         state.filters = filters
         state.lastKnownFilters = filters
         state.unwritten = false

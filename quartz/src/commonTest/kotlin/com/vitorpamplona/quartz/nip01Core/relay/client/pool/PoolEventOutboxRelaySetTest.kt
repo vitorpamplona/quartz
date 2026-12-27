@@ -29,11 +29,11 @@ import kotlin.test.assertEquals
  * The relay set the pool keeps open must track what is actually pending.
  *
  * Additions are exact and immediate — a publish unions in its own relays.
- * Removals are swept in batches (see `PoolEventOutbox.pendingSweep`), because
- * retiring a relay means asking whether ANY remaining entry still wants it,
- * which is O(outbox); holding a connection slightly too long is cheaper than
- * scanning the whole backlog on every ack. Emptying the outbox forces the
- * sweep, so a finished push never strands a connection open.
+ * Removals are counted per relay and published in batches (see
+ * `PoolEventOutbox.publishRelays`), because each publish copies the set and an
+ * event's OKs can retire thousands of relays; holding a connection slightly too
+ * long is cheaper. Emptying the outbox always publishes, so a finished push
+ * never strands a connection open.
  *
  * Pure bookkeeping, identical on every target — the per-publish cost curve
  * that motivated the batching is pinned separately in PoolEventOutboxScaleTest

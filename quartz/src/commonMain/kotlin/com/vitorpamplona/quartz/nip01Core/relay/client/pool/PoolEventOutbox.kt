@@ -29,9 +29,9 @@ import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.utils.TimeUtils
 import com.vitorpamplona.quartz.utils.cache.LargeCache
+import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
+import com.vitorpamplona.quartz.utils.concurrent.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
-import kotlin.concurrent.Volatile
 
 class PoolEventOutbox {
     /**
@@ -54,40 +54,62 @@ class PoolEventOutbox {
     val relays = MutableStateFlow(setOf<NormalizedRelayUrl>())
 
     /**
-     * Removals since the relay set was last rebuilt.
-     *
-     * Deciding whether a relay may leave [relays] means asking whether ANY
-     * remaining entry still wants it — O(outbox), and doing that per publish
-     * is the second half of the quadratic. Additions stay exact and cheap (a
-     * union of the event's own relays); removals are swept in batches, because
-     * keeping a relay in the set slightly too long only means holding a
-     * connection a little longer, while scanning a million entries to retire
-     * it promptly costs the whole push.
+     * Orders what leaves the outbox against what joins it: an entry's creation, the relays added
+     * to it and its removal, together with [owedPerRelay] and [relays]. Unordered, two threads
+     * publishing one event each created its entry and the second lost the first's relays, and a
+     * publish could add relays to an entry its last OK was just removing: either way the event was
+     * no longer re-sent there after a dropped connection. No send or callback runs under it.
      */
-    @Volatile
-    private var pendingSweep = 0
-
-    companion object {
-        /** Removals between full relay-set rebuilds — see [pendingSweep]. */
-        private const val SWEEP_EVERY = 256
-    }
-
-    /** Every relay some pending event is still owed: what [relays] should be. One pass over the outbox. */
-    private fun wantedRelays(): Set<NormalizedRelayUrl> {
-        val wanted = HashSet<NormalizedRelayUrl>()
-        eventOutbox.forEach { _, outboxState -> outboxState.addRemainingTo(wanted) }
-        return wanted
-    }
-
-    fun needsToUpdateRelays(): Boolean = wantedRelays() != relays.value
+    private val lock = PlatformLock()
 
     /**
-     * Rebuilds [relays] from the outbox in one pass. It used to walk the outbox once per relay in
-     * the set, twice over (to decide, then to update): relays x outbox per sweep.
+     * How many pending events each relay is owed; its keys are what [relays] should be. Under
+     * [lock]. Kept as events come and go, so nothing scans the outbox to learn whether a relay is
+     * still wanted: a scan could also miss an event published while it ran, and the pool then
+     * dropped that event's relay, socket included, before its OK.
      */
-    fun updateRelays() {
-        val wanted = wantedRelays()
-        relays.update { current -> if (current == wanted) current else wanted }
+    private val owedPerRelay = HashMap<NormalizedRelayUrl, Int>()
+
+    /**
+     * Relays still in [relays] that are owed nothing anymore. Under [lock]. Joining [relays] is
+     * immediate; leaving waits until a quarter of the set is done with, since each change copies
+     * the set: one event's OKs from thousands of relays would each have copied all that are left.
+     * Keeping a relay slightly too long only holds its connection a little longer.
+     */
+    private var doneRelays = 0
+
+    companion object
+
+    fun needsToUpdateRelays(): Boolean = lock.withLock { owedPerRelay.keys != relays.value }
+
+    /** Sets [relays] to every relay some pending event is still owed. Publishes and OKs keep it so already. */
+    fun updateRelays() = lock.withLock { publishRelays() }
+
+    /** Under [lock]. */
+    private fun publishRelays() {
+        doneRelays = 0
+        relays.value = owedPerRelay.keys.toSet()
+    }
+
+    /**
+     * [relay] is no longer owed [waiting]: takes it off [relay]'s count and, once no relay is owed
+     * it, out of the outbox (unless a publish has just added one).
+     */
+    private fun noLongerOwed(
+        waiting: PoolEventOutboxState,
+        relay: NormalizedRelayUrl,
+    ) = lock.withLock {
+        val id = waiting.event.id
+        if (waiting.isDone() && eventOutbox.get(id) === waiting) eventOutbox.remove(id)
+        // Absent only after [destroy].
+        val left = (owedPerRelay[relay] ?: return@withLock) - 1
+        if (left > 0) {
+            owedPerRelay[relay] = left
+        } else {
+            owedPerRelay.remove(relay)
+            doneRelays++
+            if (doneRelays * 4 >= relays.value.size) publishRelays()
+        }
     }
 
     fun activeOutboxCacheFor(url: NormalizedRelayUrl): Set<HexKey> {
@@ -128,41 +150,34 @@ class PoolEventOutbox {
         relays: Set<NormalizedRelayUrl>,
         eventJson: String? = null,
     ): Set<NormalizedRelayUrl> {
-        val currentOutbox = eventOutbox.get(event.id)
-        if (currentOutbox == null) {
-            eventOutbox.put(event.id, PoolEventOutboxState(event, relays, eventJson))
-        } else {
-            // A union: publishing an event again to some relays (a retry after an AUTH, say)
-            // must not drop the relays an earlier publish still waits on. Replacing the set did,
-            // and their answer, when it came, no longer counted.
-            currentOutbox.addRelays(relays)
-            if (eventJson != null) currentOutbox.eventJson = eventJson
+        // Owed to no relay, no OK would ever take it out of the outbox.
+        if (relays.isEmpty()) return relays
+        lock.withLock {
+            val current = eventOutbox.get(event.id)
+            val added =
+                if (current == null) {
+                    eventOutbox.put(event.id, PoolEventOutboxState(event, relays, eventJson))
+                    relays
+                } else {
+                    // A union: publishing an event again to some relays (a retry after an AUTH, say)
+                    // must not drop the relays an earlier publish still waits on. Replacing the set did,
+                    // and their answer, when it came, no longer counted.
+                    if (eventJson != null) current.eventJson = eventJson
+                    current.addOwed(relays)
+                }
+            var newRelay = false
+            for (relay in added) {
+                val owed = owedPerRelay[relay] ?: 0
+                owedPerRelay[relay] = owed + 1
+                if (owed == 0) {
+                    if (relay in this.relays.value) doneRelays-- else newRelay = true
+                }
+            }
+            if (newRelay) publishRelays()
         }
-        // Additions only, and only what is genuinely new: the union is over
-        // this event's relays, never over the whole outbox.
-        addRelays(relays)
         // Sent to the relays asked for now, not to every relay still owed it: each send spends a
         // try of that relay's retry budget.
         return relays
-    }
-
-    /** Union [wanted] into [relays], touching the flow only when it actually changes. */
-    private fun addRelays(wanted: Set<NormalizedRelayUrl>) {
-        val missing = wanted - relays.value
-        if (missing.isNotEmpty()) relays.update { it + missing }
-    }
-
-    /**
-     * An entry left the outbox. Retiring its relays needs a full scan, so that
-     * is amortised across [SWEEP_EVERY] removals — and always run once the
-     * outbox empties, which is the case that must not linger.
-     */
-    private fun onRemoved() {
-        pendingSweep++
-        if (pendingSweep >= SWEEP_EVERY || eventOutbox.isEmpty()) {
-            pendingSweep = 0
-            updateRelays()
-        }
     }
 
     /** Records a send attempt. Returns the event if this attempt exhausted its retry budget for
@@ -172,12 +187,9 @@ class PoolEventOutbox {
         url: NormalizedRelayUrl,
     ): Event? {
         val waiting = eventOutbox.get(id) ?: return null
-        val gaveUp = waiting.newTry(url)
-        if (waiting.isDone()) {
-            eventOutbox.remove(waiting.event.id)
-            onRemoved()
-        }
-        return if (gaveUp) waiting.event else null
+        if (!waiting.newTry(url)) return null
+        noLongerOwed(waiting, url)
+        return waiting.event
     }
 
     fun newResponse(
@@ -190,11 +202,7 @@ class PoolEventOutbox {
     ) {
         val waiting = eventOutbox.get(id)
         if (waiting != null) {
-            waiting.newResponse(url, success, message, retryAfterMs, authMayLand)
-            if (waiting.isDone()) {
-                eventOutbox.remove(waiting.event.id)
-                onRemoved()
-            }
+            if (waiting.answered(url, success, message, retryAfterMs, authMayLand)) noLongerOwed(waiting, url)
         }
     }
 
@@ -290,49 +298,30 @@ class PoolEventOutbox {
      * connects again ([PoolEventOutboxState.cannotConnect]); returns the events given up on at
      * [relay] because it has been unreachable too long, which the client reports as gave-ups.
      *
-     * When that leaves [relay] owed nothing, it leaves [relays] now rather than at the next sweep:
-     * a relay stays in the pool, and is redialled, for as long as it is in that set, and this one
-     * just proved it cannot be reached. The walk already saw every entry, so that costs nothing.
+     * When that leaves [relay] owed nothing, it leaves [relays] at once: a relay stays in the pool,
+     * and is redialled, for as long as it is in that set, and this one just proved it cannot be
+     * reached.
      */
     fun onCannotConnect(
         relay: NormalizedRelayUrl,
         now: Long = TimeUtils.now(),
     ): List<Event> {
         var gaveUp: MutableList<PoolEventOutboxState>? = null
-        var stillOwed = false
         eventOutbox.forEach { _, outboxCache ->
-            when (outboxCache.cannotConnect(relay, now)) {
-                PoolEventOutboxState.ConnectFailure.GAVE_UP -> {
-                    (gaveUp ?: ArrayList<PoolEventOutboxState>().also { gaveUp = it }).add(outboxCache)
-                }
-
-                PoolEventOutboxState.ConnectFailure.KEPT -> {
-                    stillOwed = true
-                }
-
-                PoolEventOutboxState.ConnectFailure.NOT_OWED -> {}
+            if (outboxCache.cannotConnect(relay, now) == PoolEventOutboxState.ConnectFailure.GAVE_UP) {
+                (gaveUp ?: ArrayList<PoolEventOutboxState>().also { gaveUp = it }).add(outboxCache)
             }
         }
         val given = gaveUp ?: return emptyList()
-        given.forEach { waiting ->
-            if (waiting.isDone()) {
-                eventOutbox.remove(waiting.event.id)
-                onRemoved()
-            }
-        }
-        // Re-checked inside the update, as the sweep does, for a publish to [relay] that landed
-        // after the walk passed it.
-        if (!stillOwed) {
-            relays.update { current ->
-                if (relay in current && eventOutbox.values().none { it.isSupposedToGo(relay) }) current - relay else current
-            }
-        }
+        given.forEach { noLongerOwed(it, relay) }
+        lock.withLock { if (relay !in owedPerRelay && relay in relays.value) publishRelays() }
         return given.map { it.event }
     }
 
-    fun destroy() {
-        eventOutbox.clear()
-        pendingSweep = 0
-        relays.tryEmit(emptySet())
-    }
+    fun destroy() =
+        lock.withLock {
+            eventOutbox.clear()
+            owedPerRelay.clear()
+            publishRelays()
+        }
 }

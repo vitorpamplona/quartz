@@ -49,7 +49,6 @@ import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
 import com.vitorpamplona.quartz.utils.cache.LargeCache
 import com.vitorpamplona.quartz.utils.concurrent.ioDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -58,14 +57,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
+import kotlin.time.TimeSource
 
 /**
  * The INostrClient manages Nostr relay operations, subscriptions, and event delivery. It maintains:
@@ -280,11 +280,32 @@ class NostrClient(
      */
     private val pendingReconnect = MutableStateFlow<Reconnect?>(null)
 
-    @OptIn(FlowPreview::class)
+    /** The last request [settleReconnects] saw, whose own emission has nothing left to do. */
+    private var settledReconnect: Reconnect? = null
+
+    /**
+     * Waits for a quiet [RECONNECT_QUIET_MS] after [first], for at most [RECONNECT_MAX_WAIT_MS].
+     *
+     * Every subscribe, count and publish asks for a reconnect, and a plain `debounce` starts over on
+     * each: a client doing one of them more often than every 200 ms never reconnected a relay that
+     * had dropped, until the keep-alive sweep up to a minute later.
+     */
+    private suspend fun settleReconnects(first: Reconnect) {
+        val started = TimeSource.Monotonic.markNow()
+        var last = first
+        while (true) {
+            val left = RECONNECT_MAX_WAIT_MS - started.elapsedNow().inWholeMilliseconds
+            if (left <= 0) break
+            last = withTimeoutOrNull(minOf(left, RECONNECT_QUIET_MS)) { refreshConnection.first { it !== last } } ?: break
+        }
+        settledReconnect = last
+    }
+
     val debouncingConnection =
         refreshConnection
-            .debounce(200)
             .onEach { emitted ->
+                if (emitted === settledReconnect) return@onEach
+                settleReconnects(emitted)
                 val request = pendingReconnect.getAndUpdate { null } ?: emitted
                 // A reconnect asked for just before the host called disconnect() (a subscribe as
                 // the app backgrounds) must not dial once the client is inactive.
@@ -378,6 +399,10 @@ class NostrClient(
         private const val KEEP_ALIVE_INTERVAL_MS = 60_000L
         private const val DECODER_AGE_OUT_MS = 30_000L
         private const val RELAY_SET_COALESCE_MS = 300L
+
+        /** Silence that ends a burst of [reconnect] calls, and the longest a burst can hold them back. */
+        private const val RECONNECT_QUIET_MS = 200L
+        private const val RECONNECT_MAX_WAIT_MS = 1_000L
     }
 
     override fun reconnect(

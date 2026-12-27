@@ -620,7 +620,7 @@ class PoolRequests(
 
                 // send a newer version when done
                 if (cmd != null) {
-                    relay.sendOrConnectAndSync(cmd)
+                    answerWith(relay, cmd)
                 }
             }
 
@@ -656,7 +656,7 @@ class PoolRequests(
                 // Every part is decided (and pre-marked) before any goes out, so a fast relay's
                 // EOSE for the first finds the others in flight.
                 resplit.forEach { parent -> resend.addAll(siblingCommands(parent, relay.url)) }
-                resend.forEach(relay::sendOrConnectAndSync)
+                resend.forEach { answerWith(relay, it) }
             }
 
             is LimitsMessage -> {
@@ -733,9 +733,9 @@ class PoolRequests(
 
                 // send a newer version when done, but don't send a close if just closed
                 if (cmd != null && cmd !is CloseCmd) {
-                    relay.sendOrConnectAndSync(cmd)
+                    answerWith(relay, cmd)
                 }
-                siblings.forEach(relay::sendOrConnectAndSync)
+                siblings.forEach { answerWith(relay, it) }
             }
         }
     }
@@ -1071,9 +1071,9 @@ class PoolRequests(
             // EOSE for it finds the others in flight rather than a subscription in one REQ.
             val siblings = siblingCommands(subId, relay)
             if (cmd != null) {
-                sync(relay, cmd)
+                sendAndSettle(relay, cmd) { sync(relay, it) }
             }
-            siblings.forEach { sync(relay, it) }
+            siblings.forEach { sibling -> sendAndSettle(relay, sibling) { sync(relay, it) } }
         }
 
         // The sub is gone and every affected relay has now been told. Drop the row so
@@ -1089,6 +1089,37 @@ class PoolRequests(
             if (desiredSubs.containsKey(subId)) subState(subId)
         }
     }
+
+    /**
+     * Sends [cmd], just decided, then checks that [relay] was left with what the subscription wants
+     * now. Commands are decided under the sub's lock but written outside it, so another thread
+     * changing the same sub meanwhile can have its command written on the other side of this one:
+     *  - this CLOSE ended a REQ that is wanted again: a subscribe found the old REQ still open and
+     *    sent nothing, or its REQ went out ahead of the CLOSE. The REQ is decided again after it;
+     *  - this REQ reopened a sub whose CLOSE went out ahead of it: closed again, or the relay would
+     *    stream it to nobody for the life of the connection.
+     */
+    private inline fun sendAndSettle(
+        relay: NormalizedRelayUrl,
+        cmd: Command,
+        send: (Command) -> Unit,
+    ) {
+        send(cmd)
+        if (cmd is CloseCmd) {
+            if (desiredFor(cmd.subId, relay).isNullOrEmpty()) return
+            val state = relayState.get(cmd.subId) ?: return
+            val again = state.withLock(relay) { decideCommandLocked(state, cmd.subId, relay) }
+            if (again is ReqCmd) send(again)
+        } else if (cmd is ReqCmd && desiredFor(cmd.subId, relay).isNullOrEmpty()) {
+            send(CloseCmd(cmd.subId))
+        }
+    }
+
+    /** [sendAndSettle] on a relay that just answered: a CLOSE never dials it again. */
+    private fun answerWith(
+        relay: IRelayClient,
+        cmd: Command,
+    ) = sendAndSettle(relay.url, cmd) { if (it is CloseCmd) relay.sendIfConnected(it) else relay.sendOrConnectAndSync(it) }
 
     /**
      * Decides which command (if any) must be sent to [relay] to bring it in line
