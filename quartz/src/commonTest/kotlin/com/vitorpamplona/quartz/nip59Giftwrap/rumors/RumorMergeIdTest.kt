@@ -49,6 +49,15 @@ class RumorMergeIdTest {
         assertEquals(honestId(), merged.id)
     }
 
+    /** A seal another client tagged (`client`, or anything else) says nothing about the rumor. */
+    @Test
+    fun onlyTheSealsExpirationReachesTheRumor() {
+        val sealTags = arrayOf(arrayOf("client", "Other"), arrayOf("expiration", "1800000000"), arrayOf("p", "9".repeat(64)))
+        val merged = Rumor(honestId(), author, 1_700_000_100, 14, tags, "hi").mergeWith(seal(sealTags))
+
+        assertEquals(listOf(listOf("p", other), listOf("expiration", "1800000000")), merged.tags.map { it.toList() })
+    }
+
     @Test
     fun missingIdIsComputed() {
         val merged = Rumor(null, author, 1_700_000_100, 14, tags, "hi").mergeWith(seal())

@@ -31,6 +31,7 @@ import com.vitorpamplona.quartz.nip44Encryption.Nip44
 import com.vitorpamplona.quartz.nip44Encryption.Nip44v1
 import com.vitorpamplona.quartz.nip59Giftwrap.HasInnerEvent
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.Rumor
+import com.vitorpamplona.quartz.nip89AppHandlers.clientTag.withoutClientTag
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.currentCoroutineContext
@@ -128,6 +129,9 @@ class SealEvent(
          * The unsigned seal: [rumor] NIP-44 encrypted by [signer] (the author, who signs it) to
          * [encryptTo]. [expirationDelta] adds an `expiration` that far past the (randomized)
          * [createdAt], plus two days so the randomization never expires the seal before it arrives.
+         *
+         * NIP-59 seals say nothing about who wrote them or with what, so sign the result with a
+         * signer that adds no client tag ([withoutClientTag]), as [create] does.
          */
         suspend fun build(
             rumor: Rumor,
@@ -147,7 +151,7 @@ class SealEvent(
             signer: NostrSigner,
             expirationDelta: Long? = null,
             createdAt: Long = TimeUtils.randomWithTwoDays(),
-        ): SealEvent = signer.sign(build(rumor, encryptTo, signer, expirationDelta, createdAt))
+        ): SealEvent = signer.withoutClientTag().sign(build(rumor, encryptTo, signer, expirationDelta, createdAt))
     }
 }
 
