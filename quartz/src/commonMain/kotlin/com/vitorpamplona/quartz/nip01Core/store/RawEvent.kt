@@ -116,6 +116,7 @@ class RawEvent(
          * Appends [value] as a JSON string literal, quotes included.
          * Minimal spec-compliant escaping (RFC 8259 §7): `"`, `\`, the
          * short control escapes, and `\u00xx` (lowercase, like Kite) for the rest of C0.
+         * An unpaired surrogate, which UTF-8 cannot carry, is escaped the same way.
          * Everything else — including non-ASCII — passes through raw,
          * which is valid JSON and preserves the exact code points the
          * event id was hashed over.
@@ -125,7 +126,8 @@ class RawEvent(
             value: String,
         ) {
             builder.append('"')
-            for (ch in value) {
+            for (i in value.indices) {
+                val ch = value[i]
                 when {
                     ch == '"' -> {
                         builder.append("\\\"")
@@ -155,7 +157,7 @@ class RawEvent(
                         builder.append("\\f")
                     }
 
-                    ch < ' ' -> {
+                    ch < ' ' || (ch.isSurrogate() && !isPaired(value, i)) -> {
                         builder.append("\\u")
                         val hex = ch.code.toString(16)
                         repeat(4 - hex.length) { builder.append('0') }
@@ -169,5 +171,16 @@ class RawEvent(
             }
             builder.append('"')
         }
+
+        /** Whether the surrogate at [i] is half of a pair. */
+        private fun isPaired(
+            value: String,
+            i: Int,
+        ): Boolean =
+            if (value[i].isHighSurrogate()) {
+                i + 1 < value.length && value[i + 1].isLowSurrogate()
+            } else {
+                i > 0 && value[i - 1].isHighSurrogate()
+            }
     }
 }

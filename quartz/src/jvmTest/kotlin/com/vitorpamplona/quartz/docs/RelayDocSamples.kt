@@ -83,12 +83,13 @@ import io.ktor.server.websocket.WebSockets
 import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
-import io.netty.channel.Channel
 import io.netty.channel.EventLoop
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlin.test.assertTrue
+import io.netty.channel.Channel as NettyChannel
 
 /**
  * The code blocks of quartz/RELAY.md, compiled. DocSnippetsTest fails when a RELAY.md block is
@@ -108,15 +109,18 @@ private object RelayDocSamples {
 
                 routing {
                     webSocket("/") {
-                        server.serve(
-                            send = { json -> launch { send(Frame.Text(json)) } },
-                        ) { session ->
+                        // One queue and one writer per connection: clients rely on the order of the frames.
+                        val outgoingFrames = Channel<String>(Channel.UNLIMITED)
+                        launch { for (json in outgoingFrames) send(Frame.Text(json)) }
+
+                        server.serve(send = { json -> outgoingFrames.trySend(json) }) { session ->
                             for (frame in incoming) {
                                 if (frame is Frame.Text) {
                                     session.receive(frame.readText())
                                 }
                             }
                         }
+                        outgoingFrames.close()
                     }
                 }
             }.start(wait = true)
@@ -130,7 +134,7 @@ private object RelayDocSamples {
     }
 
     class SocketSink(
-        private val channel: Channel,
+        private val channel: NettyChannel,
         override val liveExecutor: LoopSessions,
     ) : LiveFrameSink {
         override fun liveEvent(
@@ -216,11 +220,15 @@ private object RelayDocSamples {
                 install(WebSockets)
                 routing {
                     webSocket("/") {
-                        server.serve(send = { json -> launch { send(Frame.Text(json)) } }) { session ->
+                        val outgoingFrames = Channel<String>(Channel.UNLIMITED)
+                        launch { for (json in outgoingFrames) send(Frame.Text(json)) }
+
+                        server.serve(send = { json -> outgoingFrames.trySend(json) }) { session ->
                             for (frame in incoming) {
                                 if (frame is Frame.Text) session.receive(frame.readText())
                             }
                         }
+                        outgoingFrames.close()
                     }
                 }
             }.start(wait = true)

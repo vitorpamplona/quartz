@@ -49,6 +49,25 @@ internal sealed interface FtsQuery {
     ) : FtsQuery
 
     companion object {
+        /**
+         * Whether FTS5's `unicode61` makes the character at [i] of [text] part of a word: letters, any
+         * kind of number, private use. Of a character past 16 bits only its first half answers.
+         */
+        fun isIndexed(
+            text: String,
+            i: Int,
+        ): Boolean {
+            val c = text[i]
+            return when {
+                // Past 16 bits there are letters (𝓈, 𠀀) and emoji, which start at U+1F000 or are tags at U+E0000.
+                c.isHighSurrogate() -> text.getOrNull(i + 1)?.isLowSurrogate() == true && c !in '\uD83C'..'\uD83E' && c != '\uDB40'
+
+                c.isLowSurrogate() -> false
+
+                else -> c.isLetterOrDigit() || c.category == CharCategory.LETTER_NUMBER || c.category == CharCategory.OTHER_NUMBER || c.category == CharCategory.PRIVATE_USE
+            }
+        }
+
         /** An expression that matches no event. */
         private const val NOTHING = "\"\""
 
@@ -369,22 +388,7 @@ private class FtsQueryParser(
         prefix: Boolean,
     ): FtsQuery.Words? = if (hasIndexed(text)) FtsQuery.Words(text, prefix && (text.length > 1 || text[0].code > 127)) else null
 
-    /** Whether FTS5's `unicode61` keeps anything of [text]: letters, any kind of number, private use. */
-    private fun hasIndexed(text: String): Boolean {
-        text.forEachIndexed { i, c ->
-            val kept =
-                when {
-                    // Past 16 bits there are letters (𝓈, 𠀀) and emoji, which start at U+1F000 or are tags at U+E0000.
-                    c.isHighSurrogate() -> text.getOrNull(i + 1)?.isLowSurrogate() == true && c !in '\uD83C'..'\uD83E' && c != '\uDB40'
-
-                    c.isLowSurrogate() -> false
-
-                    else -> c.isLetterOrDigit() || c.category == CharCategory.LETTER_NUMBER || c.category == CharCategory.OTHER_NUMBER || c.category == CharCategory.PRIVATE_USE
-                }
-            if (kept) return true
-        }
-        return false
-    }
+    private fun hasIndexed(text: String): Boolean = text.indices.any { FtsQuery.isIndexed(text, it) }
 
     private companion object {
         const val MAX_TERMS = 128

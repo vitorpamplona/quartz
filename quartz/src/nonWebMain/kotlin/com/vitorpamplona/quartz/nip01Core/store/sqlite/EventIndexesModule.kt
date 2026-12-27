@@ -348,7 +348,7 @@ class EventIndexesModule(
         INSERT INTO event_headers
             (id, pubkey, created_at, kind, tags, content, sig, d_tag, pubkey_owner_hash, etag_hash, atag_hash)
         VALUES
-            (?, ?, ?, ?, ?, CAST(? AS TEXT), ?, ?, ?, ?, ?)
+            (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """.trimIndent()
 
     val sqlInsertTags =
@@ -378,13 +378,8 @@ class EventIndexesModule(
             stmt.bindText(2, event.pubKey)
             stmt.bindLong(3, event.createdAt)
             stmt.bindLong(4, kindLong)
-            stmt.bindText(5, OptimizedJsonMapper.toJson(event.tags))
-            // Bound as text, SQLite takes a leading byte order mark off, and the content no longer matches the id.
-            if (event.content.startsWith('\uFEFF') || event.content.startsWith('\uFFFE')) {
-                stmt.bindBlob(6, event.content.encodeToByteArray())
-            } else {
-                stmt.bindText(6, event.content)
-            }
+            stmt.bindText(5, tagsColumnJson(event.tags))
+            stmt.bindContent(6, event.content)
             stmt.bindText(7, event.sig)
             // By kind, not by class: a replaceable Quartz has no class for is one all the same.
             val dTag = event.addressOrNull()?.dTag ?: (event as? AddressableEvent)?.dTag()

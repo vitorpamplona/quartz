@@ -213,6 +213,39 @@ class FullTextSearchModule(
         }
     }
 
+    /** The text [insert] would index for [event], or null when it would index nothing. */
+    internal fun textOf(event: Event): String? = if (enabled && !deferIndexing && event is SearchableEvent) event.indexableContent() else null
+
+    /**
+     * Indexes [texts] (by header row id) late in the transaction that inserted their events, less
+     * the rows it displaced or deleted since, and empties it.
+     *
+     * FTS5 gathers inserts in memory and writes them out as one segment, but it has to write what it
+     * gathered whenever a savepoint opens, and every event's insert opens one. Indexed row by row, a
+     * batch paid for a segment per event; indexed together it pays for one.
+     */
+    internal fun flush(
+        texts: MutableMap<Long, String>,
+        db: SQLiteConnection,
+    ) {
+        if (texts.isEmpty()) return
+        db.prepare("SELECT 1 FROM event_headers WHERE row_id = ?").use { find ->
+            db.prepare(insertFTS).use { write ->
+                for ((headerId, text) in texts) {
+                    find.bindLong(1, headerId)
+                    val stillThere = find.step()
+                    find.reset()
+                    if (!stillThere) continue
+                    write.bindLong(1, headerId)
+                    write.bindText(2, text)
+                    write.step()
+                    write.reset()
+                }
+            }
+        }
+        texts.clear()
+    }
+
     fun versionFinder(db: SQLiteConnection): Int {
         // Defensive cleanup in case a previous probe left these behind
         // (e.g. a partial create() during an upgrade) — without this,
@@ -295,7 +328,7 @@ class FullTextSearchModule(
                             read.getLong(3),
                             read.getInt(4),
                             OptimizedJsonMapper.fromJsonToTagArray(read.getText(5)),
-                            read.getText(6),
+                            read.getContent(6),
                             read.getText(7),
                         )
                     if (event is SearchableEvent) {
@@ -417,7 +450,7 @@ class FullTextSearchModule(
                                 read.getLong(3),
                                 read.getInt(4),
                                 OptimizedJsonMapper.fromJsonToTagArray(read.getText(5)),
-                                read.getText(6),
+                                read.getContent(6),
                                 read.getText(7),
                             )
                         if (event is SearchableEvent) {
@@ -491,7 +524,7 @@ class FullTextSearchModule(
                                 read.getLong(3),
                                 read.getInt(4),
                                 OptimizedJsonMapper.fromJsonToTagArray(read.getText(5)),
-                                read.getText(6),
+                                read.getContent(6),
                                 read.getText(7),
                             )
                         if (event is SearchableEvent) {

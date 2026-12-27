@@ -66,15 +66,16 @@ class ConnectionRegistry(
 
     /**
      * Cancels every still-open connection's subscriptions and fires
-     * [RelayServerListener.onDisconnect] for each, then resets the registry.
-     * Used by the server's `close()`.
+     * [RelayServerListener.onDisconnect] once for each. Used by the server's `close()`.
      */
     fun closeAll() {
-        connections.forEach { _, session ->
+        // Through [unregister], as the host's own close goes: whichever of the two removes the
+        // connection is the one that fires the listener and counts it out.
+        val open = ArrayList<RelaySession>()
+        connections.forEach { _, session -> open.add(session) }
+        open.forEach { session ->
             session.end()
-            listener.onDisconnect(session.id)
+            unregister(session.id)
         }
-        connections.clear()
-        activeCount.store(0L)
     }
 }

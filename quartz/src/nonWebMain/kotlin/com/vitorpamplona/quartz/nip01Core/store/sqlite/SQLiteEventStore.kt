@@ -82,6 +82,9 @@ class SQLiteEventStore(
 
         /** Rows one kind 5 or vanish may delete and still be removed from the live index one by one. */
         private const val ITEMIZE_LIMIT = 1024
+
+        /** Events whose text a [Transaction] gathers before it indexes them; see [FullTextSearchModule.flush]. */
+        private const val MAX_PENDING_TEXT = 1024
     }
 
     val seedModule = SeedModule()
@@ -594,6 +597,7 @@ class SQLiteEventStore(
         event: Event,
         db: SQLiteConnection,
         delta: LiveIndexDelta? = null,
+        pendingText: MutableMap<Long, String>? = null,
     ) {
         val displaced = if (delta != null) displacedBy(event, db) else null
         val headerId = eventIndexModule.insert(event, db)
@@ -601,12 +605,17 @@ class SQLiteEventStore(
         val deleting = if (delta != null) deletionModule.rowsDeletedBy(event, db, ITEMIZE_LIMIT) else emptySet()
         val deletedRows = deletionModule.insert(event, db)
         expirationModule.insert(event, headerId, db)
-        fullTextSearchModule.insert(event, headerId, db)
+        // Read here, so an event whose text cannot be read fails alone and not the batch it came in.
+        val text = if (pendingText == null) null else fullTextSearchModule.textOf(event)
+        if (pendingText == null) fullTextSearchModule.insert(event, headerId, db)
         // Likewise what a vanish will delete: one row is enough to know it deletes anything.
         val vanishing = rightToVanishModule.rowsVanishedBy(event, relay, db, if (delta != null) ITEMIZE_LIMIT + 1 else 1)
         rightToVanishModule.insert(event, relay, headerId, db)
         // Published after the commit; conservative on a rollback: a stale "something was removed" only costs one rescan.
         if (deletedRows > 0 || vanishing.isNotEmpty()) removalPending = true
+        // After the last statement that can fail, so a row rolled back leaves no text behind.
+        // A row rolled back hands its id to the next one, whose text, or lack of one, replaces it.
+        if (text != null) pendingText?.put(headerId, text) else pendingText?.remove(headerId)
         if (delta != null) {
             val removed =
                 when {
@@ -656,6 +665,9 @@ class SQLiteEventStore(
      *    stream still surfaces them; persistence is intentionally a
      *    no-op per NIP-01.
      *
+     * Text is indexed once for the whole batch, after its last row
+     * ([FullTextSearchModule.flush]); a failure there fails the batch.
+     *
      * Outer-commit failure throws; per the IEventStore contract a
      * throw means "nothing in this batch was written", and the
      * IngestQueue converts it to per-event `Failed`.
@@ -666,10 +678,12 @@ class SQLiteEventStore(
         pool.useWriter { db ->
             val delta = newDeltaOrNull()
             try {
+                val pendingText = LinkedHashMap<Long, String>()
                 db.transaction {
-                    events.forEachIndexed { i, event ->
-                        outcomes.add(insertWithSavepoint(event, i, this, delta))
+                    events.forEach { event ->
+                        outcomes.add(insertWithSavepoint(event, this, delta, pendingText))
                     }
+                    fullTextSearchModule.flush(pendingText, this)
                 }
             } finally {
                 publishRemovals()
@@ -682,9 +696,9 @@ class SQLiteEventStore(
 
     private fun insertWithSavepoint(
         event: Event,
-        index: Int,
         db: SQLiteConnection,
         delta: LiveIndexDelta?,
+        pendingText: MutableMap<Long, String>,
     ): IEventStore.InsertOutcome {
         if (event.isExpired()) {
             return IEventStore.InsertOutcome.Rejected(RejectionReason.EXPIRED)
@@ -695,7 +709,7 @@ class SQLiteEventStore(
         // succeeded (last step of innerInsertEvent), so a savepoint
         // rollback leaves the pending delta untouched.
         return db.atomically(onFailure = { classifyRowError(it, event, db) }) {
-            innerInsertEvent(event, db, delta)
+            innerInsertEvent(event, db, delta, pendingText)
             IEventStore.InsertOutcome.Accepted
         }
     }
@@ -883,6 +897,8 @@ class SQLiteEventStore(
         val db: SQLiteConnection,
         private val delta: LiveIndexDelta?,
     ) : IEventStore.ITransaction {
+        private val pendingText = LinkedHashMap<Long, String>()
+
         override fun insert(event: Event) {
             check(!ended) { "The transaction has ended" }
             if (event.isExpired()) throw SQLiteException(RejectionReason.EXPIRED)
@@ -893,7 +909,7 @@ class SQLiteEventStore(
             val failure =
                 try {
                     db.atomically<Throwable?>(onFailure = { it }) {
-                        innerInsertEvent(event, db, delta)
+                        innerInsertEvent(event, db, delta, pendingText)
                         null
                     }
                 } catch (e: TransactionLostException) {
@@ -901,12 +917,23 @@ class SQLiteEventStore(
                     e
                 }
             if (failure != null) throw failure
+            // An import can put a whole archive in one transaction: keep the text it holds bounded.
+            if (pendingText.size >= MAX_PENDING_TEXT) flushText()
         }
+
+        /** Failing part way it leaves events stored that no search finds, so the transaction must not commit. */
+        internal fun flushText() =
+            try {
+                fullTextSearchModule.flush(pendingText, db)
+            } catch (e: Throwable) {
+                lost = e
+                throw e
+            }
 
         /** One kept past its body would write with no transaction, on a connection someone else is using. */
         internal var ended = false
 
-        /** Set once SQLite ended the transaction under [body][transaction]: nothing more may be written, nor reported as committed. */
+        /** Set once the transaction can't be committed whatever [body][transaction] does: SQLite ended it, or [flushText] failed. */
         internal var lost: Throwable? = null
             private set
     }
@@ -923,6 +950,7 @@ class SQLiteEventStore(
                         tx.ended = true
                     }
                     tx.lost?.let { throw it }
+                    tx.flushText()
                 }
             } finally {
                 publishRemovals()

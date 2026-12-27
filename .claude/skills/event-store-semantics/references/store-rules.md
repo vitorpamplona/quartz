@@ -101,7 +101,8 @@ limit (`defaultLimit`, else `maxLimit`), and drops it from a COUNT.
 **STORE-F13 — the in-memory matcher is a separate (simpler) implementation.**
 `Filter.match(event)` (`FilterMatcher`) is used for live-stream matching, not storage queries;
 it checks ids/authors/kinds/tags/tagsAll/since/until but not `search` or `limit`. Parity work
-targets the SQL semantics above, not `FilterMatcher`.
+targets the SQL semantics above, not `FilterMatcher`. The relay's live tail adds `search` on top
+of it for Quartz's SQLite store (STORE-S07).
 
 ---
 
@@ -178,6 +179,11 @@ the bundled JVM driver writes `UNIQUE constraint failed: event_headers.id`, Andr
 replaceable/addressable event **byte-for-byte** is `DUPLICATE` (`OK true`: it is stored), not
 `REPLACED` (it violates both indexes and only the id answer is driver-independent); a stale
 *different* version is `REPLACED` (`OK false`: it is not).
+
+**STORE-W10 — text comes back char for char.** An event's id and signature cover its text, and
+SQLite's UTF-16 conversion drops a leading U+FEFF and turns U+FFFE, U+FFFF and unpaired surrogates
+into U+FFFD; the native driver ends text at its first NUL. `content` holding one is stored as a blob of JSON (`bindContent` / `getContent` in
+`EventText.kt`; read the column through them), and the `tags` JSON escapes them as `\uXXXX`.
 
 ---
 
@@ -289,6 +295,13 @@ tokenization moves off the insert path to a watermark-driven catch-up
 (`needsFtsCatchUp`/`ftsCatchUp`), and search queries drain the backlog first — so NIP-50
 results are exactly as fresh as the synchronous path.
 
+**STORE-S07 — a live event is held to the REQ's `search` too.** After EOSE, `LiveEventStore` over
+Quartz's SQLite store forwards an event to a search filter only when its indexed text answers the
+search (`LiveSearch`: the same `FtsQuery` as S04, over the same words). Common code cannot fold every
+accent, so where one letter may be another it lets the event through: it may forward an event the
+store would not find, never keep back one it would (`LiveSearchAgreesWithStoreTest`). Any other
+store's reading of a search is its own, so its live events are not judged.
+
 ---
 
 ## Negentropy / NIP-77 (STORE-N)
@@ -347,6 +360,10 @@ use): fall back to an operator default, or no gate.
 
 Add one line per behavior change, newest first: `YYYY-MM-DD <short sha> <rule id> — what changed`.
 
+- 2026-12-27 (pending) STORE-S07 — live events are held to a filter's `search` on the SQLite store.
+  Before, a search REQ received every new event of its other fields after EOSE.
+- 2026-12-27 (pending) STORE-W10 — text SQLite would alter is stored losslessly. Before, an event with
+  one was answered `OK true` and served with a signature that no longer verified.
 - 2026-12-27 (pending) STORE-F03 — any number of `tagsAll` values works; the 65th failed the REQ.
 - 2026-12-27 (pending) STORE-S03, F10, D04 — the filesystem store applies a `search` next to `ids`
   (a delete removed the rest too), deletes nothing for a blank search (it deleted everything), and

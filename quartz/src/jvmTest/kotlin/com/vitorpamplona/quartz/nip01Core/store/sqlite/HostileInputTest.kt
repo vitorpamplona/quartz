@@ -148,17 +148,13 @@ class HostileInputTest {
     @Test
     fun contentComesBackAsItWas() =
         runBlocking {
-            for (content in listOf("\uFEFFbom", "\uFEFF", "\uFEFF\uFEFF", "a\uFEFF", "a\u0000b", "\u0000", "", "😀")) {
+            for (content in listOf("\uFEFFbom", "\uFEFF", "\uFEFF\uFEFF", "a\uFEFF", "a\u0000b", "\u0000", "", "😀", "\uFFFEab", "a\uFFFF")) {
                 val e = ev(10, 1, content, arrayOf("t", content))
                 store.insert(e)
                 val f = Filter(ids = listOf(e.id))
                 assertEquals(content, store.query<Event>(f).single().content)
                 assertEquals(content, store.query<Event>(f).single().tags[0][1])
             }
-            // SQLite reads U+FFFE and U+FFFF as U+FFFD. The rest of the text must survive.
-            val e = ev(10, 1, "\uFFFEab")
-            store.insert(e)
-            assertEquals("\uFFFDab", store.query<Event>(Filter(ids = listOf(e.id))).single().content)
         }
 
     @Test

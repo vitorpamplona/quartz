@@ -33,15 +33,18 @@ fun main() {
 
         routing {
             webSocket("/") {
-                server.serve(
-                    send = { json -> launch { send(Frame.Text(json)) } },
-                ) { session ->
+                // One queue and one writer per connection: clients rely on the order of the frames.
+                val outgoingFrames = Channel<String>(Channel.UNLIMITED)
+                launch { for (json in outgoingFrames) send(Frame.Text(json)) }
+
+                server.serve(send = { json -> outgoingFrames.trySend(json) }) { session ->
                     for (frame in incoming) {
                         if (frame is Frame.Text) {
                             session.receive(frame.readText())
                         }
                     }
                 }
+                outgoingFrames.close()
             }
         }
     }.start(wait = true)
@@ -49,6 +52,12 @@ fun main() {
 ```
 
 That's it. You now have a NIP-01 compliant relay running on `ws://localhost:7777`.
+
+`send` is called in the order the frames must reach the client, from more than one thread, and must
+not block. Hand each frame to a per-connection queue with one writer, as above: a `launch` per frame
+lets them overtake each other, and a client that gets an `EOSE` before the events it closes takes
+the answer as finished without them. An unlimited queue keeps everything a client is too slow to
+read in memory; a public relay bounds it and drops the connection when `trySend` fails.
 
 ### Sinks
 
@@ -80,7 +89,7 @@ class LoopSessions(
 }
 
 class SocketSink(
-    private val channel: Channel,
+    private val channel: NettyChannel,
     override val liveExecutor: LoopSessions,
 ) : LiveFrameSink {
     override fun liveEvent(
@@ -181,11 +190,15 @@ fun main() {
         install(WebSockets)
         routing {
             webSocket("/") {
-                server.serve(send = { json -> launch { send(Frame.Text(json)) } }) { session ->
+                val outgoingFrames = Channel<String>(Channel.UNLIMITED)
+                launch { for (json in outgoingFrames) send(Frame.Text(json)) }
+
+                server.serve(send = { json -> outgoingFrames.trySend(json) }) { session ->
                     for (frame in incoming) {
                         if (frame is Frame.Text) session.receive(frame.readText())
                     }
                 }
+                outgoingFrames.close()
             }
         }
     }.start(wait = true)
@@ -411,6 +424,12 @@ and an extensions-only query collapses to an empty search, which imposes no
 constraint. Relays like geode therefore comply out of the box, and
 `EventSource` backends likewise get the raw string.
 
+The SQLite store reads any string as a search: words, `"a phrase"`, `prefix*`, `AND`, `OR`, `NOT`,
+parentheses and `-word`, with other punctuation (`what's`, `c++`) never an error. Over that
+store `NostrServer` also holds live events to a REQ's `search` after EOSE. Over any other store a
+search REQ keeps receiving every new event its other fields match: what a search means is the
+store's to say.
+
 Observer-relative stores (web-of-trust ranking, "for-you" relevance) read the
 caller's NIP-42-authenticated pubkeys from the coroutine context via
 `StoreQueryContext` — `LiveEventStore` installs it around every REQ/COUNT store
@@ -567,7 +586,7 @@ like any other policy — you can also split them across several policies:
 - **Per-command** (`accept(...)`): rejects EVENTs over `maxContentLength` /
   `maxEventTags` / outside the `createdAt` bounds; rejects REQ/COUNT with too
   many filters or an over-long sub id; and **clamps** each filter's `limit` to
-  `maxLimit` (substituting `defaultLimit` when none is given). Rejections use
+  `maxLimit` (a REQ that gives none gets `defaultLimit`, or `maxLimit` without one). Rejections use
   the `invalid:` machine-readable prefix.
 - **Per-connection** (the `acceptMessage` / `acceptSubscription` policy hooks):
   oversized frames (`maxMessageLength`) are answered by the id they carry, as a
