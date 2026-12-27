@@ -548,6 +548,7 @@ class SQLiteEventStore(
         event: Event,
         db: SQLiteConnection,
         delta: LiveIndexDelta? = null,
+        pendingText: MutableMap<Long, Event>? = null,
     ) {
         val displaced = if (delta != null) displacedBy(event, db) else null
         val headerId = eventIndexModule.insert(event, db)
@@ -555,12 +556,14 @@ class SQLiteEventStore(
         val deleting = if (delta != null) deletionModule.rowsDeletedBy(event, db, ITEMIZE_LIMIT) else emptySet()
         val deletedRows = deletionModule.insert(event, db)
         expirationModule.insert(event, headerId, db)
-        fullTextSearchModule.insert(event, headerId, db)
+        if (pendingText == null) fullTextSearchModule.insert(event, headerId, db)
         // Likewise what a vanish will delete: one row is enough to know it deletes anything.
         val vanishing = rightToVanishModule.rowsVanishedBy(event, relay, db, if (delta != null) ITEMIZE_LIMIT + 1 else 1)
         rightToVanishModule.insert(event, relay, headerId, db)
         // Published after the commit; conservative on a rollback: a stale "something was removed" only costs one rescan.
         if (deletedRows > 0 || vanishing.isNotEmpty()) removalPending = true
+        // After the last statement that can fail, so a row rolled back leaves no text behind.
+        if (pendingText != null) pendingText[headerId] = event
         if (delta != null) {
             val removed =
                 when {
@@ -608,6 +611,9 @@ class SQLiteEventStore(
      *    stream still surfaces them; persistence is intentionally a
      *    no-op per NIP-01.
      *
+     * Text is indexed once for the whole batch, after its last row
+     * ([FullTextSearchModule.insertAll]); a failure there fails the batch.
+     *
      * Outer-commit failure throws; per the IEventStore contract a
      * throw means "nothing in this batch was written", and the
      * IngestQueue converts it to per-event `Failed`.
@@ -618,10 +624,12 @@ class SQLiteEventStore(
         pool.useWriter { db ->
             val delta = newDeltaOrNull()
             try {
+                val pendingText = LinkedHashMap<Long, Event>()
                 db.transaction {
-                    events.forEachIndexed { i, event ->
-                        outcomes.add(insertWithSavepoint(event, i, this, delta))
+                    events.forEach { event ->
+                        outcomes.add(insertWithSavepoint(event, this, delta, pendingText))
                     }
+                    fullTextSearchModule.insertAll(pendingText, this)
                 }
             } finally {
                 publishRemovals()
@@ -634,9 +642,9 @@ class SQLiteEventStore(
 
     private fun insertWithSavepoint(
         event: Event,
-        index: Int,
         db: SQLiteConnection,
         delta: LiveIndexDelta?,
+        pendingText: MutableMap<Long, Event>,
     ): IEventStore.InsertOutcome {
         if (event.isExpired()) {
             return IEventStore.InsertOutcome.Rejected(RejectionReason.EXPIRED)
@@ -651,7 +659,7 @@ class SQLiteEventStore(
             // The delta records this row only after every module insert
             // succeeded (last step of innerInsertEvent), so a savepoint
             // rollback below leaves the pending delta untouched.
-            innerInsertEvent(event, db, delta)
+            innerInsertEvent(event, db, delta, pendingText)
             db.execSQL("RELEASE SAVEPOINT $sp")
             IEventStore.InsertOutcome.Accepted
         } catch (e: Throwable) {
@@ -845,41 +853,52 @@ class SQLiteEventStore(
     // Stores that DO interpret extensions receive the raw string from the
     // relay layer and make their own call (see the IEventStore contract).
 
-    suspend fun <T : Event> query(filter: Filter): List<T> = pool.useReader { queryBuilder.query(filter.strippingSearchExtensions(), it) }
+    private fun Filter.asSqlite(db: SQLiteConnection): Filter {
+        val stripped = strippingSearchExtensions()
+        val search = stripped.search
+        if (search.isNullOrBlank() || !fullTextSearchModule.enabled) return stripped
+        val expression = fullTextSearchModule.matchExpression(search, db)
+        return if (expression == search) stripped else stripped.copy(search = expression)
+    }
 
-    suspend fun <T : Event> query(filters: List<Filter>): List<T> = pool.useReader { queryBuilder.query(filters.strippingSearchExtensions(), it) }
+    /** The same list when no filter needs a change, as [strippingSearchExtensions] returns it. */
+    private fun List<Filter>.asSqlite(db: SQLiteConnection): List<Filter> = if (none { it.search != null }) this else map { it.asSqlite(db) }
+
+    suspend fun <T : Event> query(filter: Filter): List<T> = pool.useReader { queryBuilder.query(filter.asSqlite(it), it) }
+
+    suspend fun <T : Event> query(filters: List<Filter>): List<T> = pool.useReader { queryBuilder.query(filters.asSqlite(it), it) }
 
     suspend fun <T : Event> query(
         filter: Filter,
         onEach: (T) -> Unit,
-    ) = pool.useReader { queryBuilder.query(filter.strippingSearchExtensions(), it, onEach) }
+    ) = pool.useReader { queryBuilder.query(filter.asSqlite(it), it, onEach) }
 
     suspend fun <T : Event> query(
         filters: List<Filter>,
         onEach: (T) -> Unit,
-    ) = pool.useReader { queryBuilder.query(filters.strippingSearchExtensions(), it, onEach) }
+    ) = pool.useReader { queryBuilder.query(filters.asSqlite(it), it, onEach) }
 
-    suspend fun rawQuery(filter: Filter): List<RawEvent> = pool.useReader { queryBuilder.rawQuery(filter.strippingSearchExtensions(), it) }
+    suspend fun rawQuery(filter: Filter): List<RawEvent> = pool.useReader { queryBuilder.rawQuery(filter.asSqlite(it), it) }
 
-    suspend fun rawQuery(filters: List<Filter>): List<RawEvent> = pool.useReader { queryBuilder.rawQuery(filters.strippingSearchExtensions(), it) }
+    suspend fun rawQuery(filters: List<Filter>): List<RawEvent> = pool.useReader { queryBuilder.rawQuery(filters.asSqlite(it), it) }
 
     suspend fun rawQuery(
         filter: Filter,
         onEach: (RawEvent) -> Unit,
-    ) = pool.useReader { queryBuilder.rawQuery(filter.strippingSearchExtensions(), it, onEach) }
+    ) = pool.useReader { queryBuilder.rawQuery(filter.asSqlite(it), it, onEach) }
 
     suspend fun rawQuery(
         filters: List<Filter>,
         onEach: (RawEvent) -> Unit,
-    ) = pool.useReader { queryBuilder.rawQuery(filters.strippingSearchExtensions(), it, onEach) }
+    ) = pool.useReader { queryBuilder.rawQuery(filters.asSqlite(it), it, onEach) }
 
-    suspend fun planQuery(filter: Filter) = pool.useReader { queryBuilder.planQuery(filter.strippingSearchExtensions(), seedModule.hasher(it), it) }
+    suspend fun planQuery(filter: Filter) = pool.useReader { queryBuilder.planQuery(filter.asSqlite(it), seedModule.hasher(it), it) }
 
-    suspend fun planQuery(filters: List<Filter>) = pool.useReader { queryBuilder.planQuery(filters.strippingSearchExtensions(), seedModule.hasher(it), it) }
+    suspend fun planQuery(filters: List<Filter>) = pool.useReader { queryBuilder.planQuery(filters.asSqlite(it), seedModule.hasher(it), it) }
 
-    suspend fun count(filter: Filter): Int = pool.useReader { queryBuilder.count(filter.strippingSearchExtensions(), it) }
+    suspend fun count(filter: Filter): Int = pool.useReader { queryBuilder.count(filter.asSqlite(it), it) }
 
-    suspend fun count(filters: List<Filter>): Int = pool.useReader { queryBuilder.count(filters.strippingSearchExtensions(), it) }
+    suspend fun count(filters: List<Filter>): Int = pool.useReader { queryBuilder.count(filters.asSqlite(it), it) }
 
     suspend fun authorsMissingOutbox(): List<HexKey> = pool.useReader { queryBuilder.authorsMissingKind(AdvertisedRelayListEvent.KIND, it) }
 
@@ -887,7 +906,7 @@ class SQLiteEventStore(
         filters: List<Filter>,
         maxEntries: Int? = null,
         onProgress: ((collected: Int) -> Unit)? = null,
-    ): List<IdAndTime> = pool.useReader { queryBuilder.snapshotIdsForNegentropy(filters.strippingSearchExtensions(), it, maxEntries, onProgress) }
+    ): List<IdAndTime> = pool.useReader { queryBuilder.snapshotIdsForNegentropy(filters.asSqlite(it), it, maxEntries, onProgress) }
 
     // The invalidate() calls below run INSIDE useWriter: dropping the
     // index while still holding the mutex means no NEG-OPEN can seal a
@@ -897,7 +916,7 @@ class SQLiteEventStore(
 
     suspend fun delete(filter: Filter) {
         pool.useWriter {
-            queryBuilder.delete(filter.strippingSearchExtensions(), it)
+            queryBuilder.delete(filter.asSqlite(it), it)
             // Delete-by-filter can't itemize what it removed; drop the
             // live index and let the next NEG-OPEN rebuild from one scan.
             invalidateLiveIndex()
@@ -906,7 +925,7 @@ class SQLiteEventStore(
 
     suspend fun delete(filters: List<Filter>) {
         pool.useWriter {
-            queryBuilder.delete(filters.strippingSearchExtensions(), it)
+            queryBuilder.delete(filters.asSqlite(it), it)
             invalidateLiveIndex()
         }
     }
@@ -944,7 +963,7 @@ class SQLiteEventStore(
         var seen = 0
         val rows =
             pool.useReader {
-                queryBuilder.snapshotIdsForNegentropy(filters.strippingSearchExtensions(), it, maxEntries) { createdAt, id ->
+                queryBuilder.snapshotIdsForNegentropy(filters.asSqlite(it), it, maxEntries) { createdAt, id ->
                     if (seen++ % IEventStore.NEGENTROPY_PROGRESS_EVERY == 0) job?.ensureActive()
                     storage.insert(createdAt, id)
                 }

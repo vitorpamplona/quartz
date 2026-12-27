@@ -595,7 +595,7 @@ class QueryBuilder(
             getLong(2),
             getInt(3),
             OptimizedJsonMapper.fromJsonToTagArray(getText(4)),
-            getText(5),
+            getContent(5),
             getText(6),
         )
 
@@ -606,7 +606,7 @@ class QueryBuilder(
             getLong(2),
             getInt(3),
             getText(4),
-            getText(5),
+            getContent(5),
             getText(6),
         )
 

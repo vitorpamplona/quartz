@@ -24,7 +24,6 @@ import androidx.sqlite.SQLiteConnection
 import com.vitorpamplona.quartz.nip01Core.core.AddressSerializer
 import com.vitorpamplona.quartz.nip01Core.core.AddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
-import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.store.owner
 
 class EventIndexesModule(
@@ -216,8 +215,8 @@ class EventIndexesModule(
             stmt.bindText(2, event.pubKey)
             stmt.bindLong(3, event.createdAt)
             stmt.bindLong(4, kindLong)
-            stmt.bindText(5, OptimizedJsonMapper.toJson(event.tags))
-            stmt.bindText(6, event.content)
+            stmt.bindText(5, tagsColumnJson(event.tags))
+            stmt.bindContent(6, event.content)
             stmt.bindText(7, event.sig)
             if (event is AddressableEvent) {
                 val dTag = event.dTag()
