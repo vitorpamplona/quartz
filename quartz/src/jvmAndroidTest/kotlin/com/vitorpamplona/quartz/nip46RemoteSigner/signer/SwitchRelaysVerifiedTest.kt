@@ -25,6 +25,8 @@ import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.EoseMessage
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
@@ -37,8 +39,12 @@ import com.vitorpamplona.quartz.nip46RemoteSigner.server.Nip46ConnectDecision
 import com.vitorpamplona.quartz.nip46RemoteSigner.server.Nip46RequestAuthorizer
 import com.vitorpamplona.quartz.nip46RemoteSigner.server.NostrConnectSignerService
 import com.vitorpamplona.quartz.testing.RelayClientTest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Test
 import java.util.concurrent.CopyOnWriteArrayList
@@ -68,10 +74,27 @@ class SwitchRelaysVerifiedTest : RelayClientTest() {
         ) = true
     }
 
-    /** Starts a signer listening on [listeningOn] that tells its client to move to [newRelay]. */
-    private fun remoteSigner(listeningOn: Set<NormalizedRelayUrl>): NostrSignerRemote {
+    /**
+     * Starts a signer that tells its client to move to [newRelay], and waits until it listens on
+     * [listeningOn]: kind 24133 is ephemeral, so a request sent before that reaches nobody, and the
+     * retry a minute later is older than the signer accepts.
+     */
+    private suspend fun remoteSigner(listeningOn: Set<NormalizedRelayUrl>): NostrSignerRemote {
+        val listening = MutableStateFlow(emptySet<NormalizedRelayUrl>())
+        signerClient.addConnectionListener(
+            object : RelayConnectionListener {
+                override suspend fun onIncomingMessage(
+                    relay: IRelayClient,
+                    msgStr: String,
+                    msg: Message,
+                ) {
+                    if (msg is EoseMessage) listening.update { it + relay.url }
+                }
+            },
+        )
         val processor = BunkerRequestProcessor(bunkerKeys, { listeningOn }, EveryoneIsPaired) { setOf(newRelay) }
         scope.launch { NostrConnectSignerService(signerClient, bunkerKeys, processor, listeningOn).run() }
+        withTimeout(30_000) { listening.first { it.containsAll(listeningOn) } }
         return NostrSignerRemote(NostrSignerInternal(KeyPair()), bunkerKeys.pubKey, setOf(oldRelay), client, onRelaysSwitched = { switched += it })
             .also { it.openSubscription() }
     }
