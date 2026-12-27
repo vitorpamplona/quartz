@@ -85,4 +85,13 @@ class RelayUrlNormalizerIdempotenceTest {
         assertNull(RelayUrlNormalizer.normalizeOrNull("relay.example.com//x"))
         assertNull(RelayUrlNormalizer.normalizeOrNull("[2001:db8::1]//x"))
     }
+
+    @Test
+    fun everyTrailingEncodedSpaceIsTrimmed() {
+        // Long enough that trimming one at a time, a copy of the url each, would take minutes.
+        assertEquals("wss://nostr.mom", RelayUrlNormalizer.fix("wss://nostr.mom" + "%20".repeat(1_000_000)))
+        assertEquals("wss://nostr.mom:3020", RelayUrlNormalizer.fix("wss://nostr.mom:3020%20%20"))
+        assertNull(RelayUrlNormalizer.fix("%20%20"))
+        assertNull(RelayUrlNormalizer.fix("%20%20%20%20"))
+    }
 }

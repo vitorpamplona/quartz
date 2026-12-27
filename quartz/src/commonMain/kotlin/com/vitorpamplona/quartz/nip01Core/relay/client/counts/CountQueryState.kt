@@ -79,8 +79,12 @@ class CountQueryState<T> {
         }
     }
 
+    /** Its CLOSE went out: the filters are forgotten, so asking the same again sends a COUNT. */
     fun onCloseQuery(reference: T) {
-        lock.withLock { queryStates.put(reference, CountQueryStatus.CLOSED) }
+        lock.withLock {
+            queryStates.put(reference, CountQueryStatus.CLOSED)
+            filterStates.remove(reference)
+        }
     }
 
     fun connecting(reference: T) {

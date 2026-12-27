@@ -234,7 +234,15 @@ class PoolCounts {
         relaysToUpdate.forEach { relay ->
             // sending multiple COUNTs triggers multiple answers back and we then don't know which
             // one is which: one in flight holds the change until it is answered.
-            decide(queryId, relay, skipIfInFlight = true)?.let { sync(relay, it) }
+            decide(queryId, relay, skipIfInFlight = true)?.let { cmd ->
+                sync(relay, cmd)
+                // Asked again while its CLOSE was being written: that count() found the old COUNT
+                // still there and sent nothing, or its COUNT went out ahead of the CLOSE.
+                if (cmd is CloseCmd) {
+                    val again = decide(queryId, relay, skipIfInFlight = false)
+                    if (again is CountCmd) sync(relay, again)
+                }
+            }
         }
 
         // Query is gone and every relay has been told: drop the row (see [relayState]).

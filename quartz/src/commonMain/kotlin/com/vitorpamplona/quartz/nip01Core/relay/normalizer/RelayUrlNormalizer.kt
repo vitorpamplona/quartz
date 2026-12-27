@@ -466,8 +466,10 @@ class RelayUrlNormalizer {
             // Trim trailing %20 (percent-encoded spaces from malformed event data), whole ones
             // only: trimming the characters '%', '2' and '0' also ate the end of a port or path
             // ("wss://host:3020%20" became port 3).
-            var url = rawUrl
-            while (url.endsWith("%20")) url = url.dropLast(3)
+            // One copy however many there are: the url comes from events anyone can write.
+            var end = rawUrl.length
+            while (end >= 3 && rawUrl.startsWith("%20", end - 3)) end -= 3
+            val url = rawUrl.substring(0, end)
             if (url.length < 4) return null
 
             // Reject URLs with %20 in the middle — these are garbage

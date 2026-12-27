@@ -30,12 +30,16 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.single.SentFrames
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.basic.BasicRelayClient.Companion.DELAY_TO_RECONNECT_IN_SECS
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.AuthMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CachingEventDecoder
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.ClosedMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MessageDecoder
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.OkMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CloseCmd
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.CountCmd
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd
+import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocket
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
@@ -170,12 +174,14 @@ open class BasicRelayClient(
     private val heldDuringReplay = ArrayList<Command>()
 
     /**
-     * What the replay running now has sent: each REQ by its sub id, and the ids of its EVENTs. A
-     * subscribe or publish made as the socket opens is registered in time for the replay and then
-     * sends its command as well, which is held here: sent after the replay, the relay served the
-     * whole REQ (or was sent the EVENT) a second time. Under [replayGate]; empty between replays.
+     * What the replay running now has sent: each REQ and COUNT by its id, and the ids of its
+     * EVENTs. A subscribe, count or publish made as the socket opens is registered in time for the
+     * replay and then sends its command as well, which is held here: sent after the replay, the
+     * relay served the whole REQ (or was sent the EVENT) a second time. One the relay has refused
+     * is taken out ([forgetAnswered]). Under [replayGate]; empty between replays.
      */
-    private val replayedReqs = HashMap<String, ReqCmd>()
+    private val replayedReqs = HashMap<String, List<Filter>>()
+    private val replayedCounts = HashMap<String, List<Filter>>()
     private val replayedEvents = HashSet<HexKey>()
 
     // NIP-42: a relay whose NIP-11 document says `auth_required` sends its challenge as soon as the
@@ -349,6 +355,7 @@ open class BasicRelayClient(
             val msg = decodeOrNull(text) ?: return
             // Before the listener: a refusal's back-off must hold what the listener re-sends.
             rateLimits?.onIncoming(msg)
+            if (replaying) forgetAnswered(msg)
             if (awaitingChallenge && msg is AuthMessage) endChallengeWait()
             return listener.onIncomingMessage(this@BasicRelayClient, text, msg)
         }
@@ -650,7 +657,16 @@ open class BasicRelayClient(
         replayGate.withLock {
             when (cmd) {
                 is ReqCmd -> {
-                    replayedReqs[cmd.subId] = cmd
+                    replayedReqs[cmd.subId] = cmd.filters
+                }
+
+                is CountCmd -> {
+                    replayedCounts[cmd.queryId] = cmd.filters
+                }
+
+                is CloseCmd -> {
+                    replayedReqs.remove(cmd.subId)
+                    replayedCounts.remove(cmd.subId)
                 }
 
                 is EventCmd -> {
@@ -669,14 +685,16 @@ open class BasicRelayClient(
     private fun wasReplayed(held: Command): Boolean =
         when (held) {
             is ReqCmd -> {
-                val replayed = replayedReqs[held.subId]
-                val same = replayed != null && !FiltersChanged.needsToResendRequest(replayed.filters, held.filters)
-                if (!same) replayedReqs.remove(held.subId)
-                same
+                replayedReqs.stillSays(held.subId, held.filters)
+            }
+
+            is CountCmd -> {
+                replayedCounts.stillSays(held.queryId, held.filters)
             }
 
             is CloseCmd -> {
                 replayedReqs.remove(held.subId)
+                replayedCounts.remove(held.subId)
                 false
             }
 
@@ -689,9 +707,43 @@ open class BasicRelayClient(
             }
         }
 
+    /** Whether the replay's command for [id] asked [filters]; forgets it if not. */
+    private fun HashMap<String, List<Filter>>.stillSays(
+        id: String,
+        filters: List<Filter>,
+    ): Boolean {
+        val replayed = this[id] ?: return false
+        if (!FiltersChanged.needsToResendRequest(replayed, filters)) return true
+        remove(id)
+        return false
+    }
+
+    /**
+     * [msg] ended something the replay sent, while the replay still runs: the same command again is
+     * a retry (after a `rate-limited:` back-off, or the app's own) and has to go out. Skipped as a
+     * copy of the replay's, it left a subscription marked in flight that the relay never saw.
+     */
+    private fun forgetAnswered(msg: Message) {
+        when (msg) {
+            is ClosedMessage -> {
+                replayGate.withLock {
+                    replayedReqs.remove(msg.subId)
+                    replayedCounts.remove(msg.subId)
+                }
+            }
+
+            is OkMessage -> {
+                replayGate.withLock { replayedEvents.remove(msg.eventId) }
+            }
+
+            else -> {}
+        }
+    }
+
     /** Under [replayGate]. */
     private fun forgetReplayed() {
         replayedReqs.clear()
+        replayedCounts.clear()
         replayedEvents.clear()
     }
 
