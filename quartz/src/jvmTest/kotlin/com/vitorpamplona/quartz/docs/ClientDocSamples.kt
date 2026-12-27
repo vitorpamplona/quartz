@@ -48,7 +48,12 @@ import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.BasicOkHttpWebSocket
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.SurgeDns
+import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
+import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
+import com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Bridge
+import com.vitorpamplona.quartz.nip07BrowserSigner.NostrSignerNip07
+import com.vitorpamplona.quartz.nip07BrowserSigner.awaitAvailable
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fClientHello
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission
@@ -419,6 +424,25 @@ private object ClientDocSamples {
             )
         val pubKey = client.getPublicKey(listOf(Nip5fPermission("sign_event", 1)))
         val localSigner = NostrSignerSocket(pubKey, client)
+    }
+
+    suspend fun browserExtension(
+        bridge: Nip07Bridge,
+        savedPubKey: String,
+        onLogin: (NostrSigner) -> Unit,
+    ) {
+        // `bridge` is WindowNostrBridge, the page's window.nostr
+        if (bridge.awaitAvailable()) { // extensions inject late: waits up to 3 s, never prompts
+            try {
+                val extensionSigner = NostrSignerNip07.connect(bridge) // asks the user, returns the account
+                onLogin(extensionSigner)
+            } catch (e: SignerExceptions.ManuallyUnauthorizedException) {
+                // the user said no
+            }
+        }
+
+        // Next visit: the saved key, no prompt
+        val restored = NostrSignerNip07(savedPubKey, bridge)
     }
 
     fun multiRelay(

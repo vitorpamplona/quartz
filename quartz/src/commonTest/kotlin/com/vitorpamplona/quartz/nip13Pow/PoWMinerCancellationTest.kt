@@ -27,6 +27,8 @@ import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
 import com.vitorpamplona.quartz.nip13Pow.miner.PoWMiner
 import com.vitorpamplona.quartz.nip13Pow.miner.PoWRankEvaluator
 import com.vitorpamplona.quartz.nip13Pow.tags.PoWTag
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
@@ -57,10 +59,28 @@ class PoWMinerCancellationTest {
     }
 
     @Test
-    fun activeMinerStillFindsPoW() {
-        val desiredPoW = 12
-        val mined = PoWMiner.run(baseTemplate, pubKey, desiredPoW, isActive = { true })
+    fun anotherCoroutineCanStopASlicedSearch() =
+        runTest {
+            var active = true
+            // On this same thread: it only gets to run when the search pauses.
+            launch { active = false }
+            assertFailsWith<CancellationException> { PoWMiner.mineInSlices(baseTemplate, pubKey, 256, isActive = { active }) }
+        }
 
+    @Test
+    fun aSlicedSearchFindsPoW() =
+        runTest {
+            // Around 2^17 hashes: several slices.
+            assertReaches(17, PoWMiner.mineInSlices(baseTemplate, pubKey, 17))
+        }
+
+    @Test
+    fun activeMinerStillFindsPoW() = assertReaches(12, PoWMiner.run(baseTemplate, pubKey, 12, isActive = { true }))
+
+    private fun assertReaches(
+        desiredPoW: Int,
+        mined: EventTemplate<TextNoteEvent>,
+    ) {
         val powTag = mined.tags.firstNotNullOfOrNull { PoWTag.parse(it) }
         assertNotNull(powTag, "mined template must carry a nonce tag")
 

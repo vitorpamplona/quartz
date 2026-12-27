@@ -26,6 +26,7 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.isAddressable
 import com.vitorpamplona.quartz.nip01Core.core.isEphemeral
 import com.vitorpamplona.quartz.nip01Core.core.isReplaceable
+import com.vitorpamplona.quartz.nip01Core.core.supersedes
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.store.FtsReindexProgress
@@ -34,15 +35,20 @@ import com.vitorpamplona.quartz.nip01Core.store.RejectionReason
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.DefaultIndexingStrategy
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.IndexingStrategy
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.TagNameValueHasher
+import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent
 import com.vitorpamplona.quartz.nip40Expiration.expiration
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip50Search.deletesNothing
 import com.vitorpamplona.quartz.nip50Search.strippingSearchExtensions
 import com.vitorpamplona.quartz.nip62RequestToVanish.RequestToVanishEvent
 import com.vitorpamplona.quartz.utils.EventFactory
+import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.CancellationException
-import java.nio.file.FileAlreadyExistsException
+import java.io.IOException
+import java.nio.channels.NonWritableChannelException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -50,7 +56,6 @@ import java.nio.file.attribute.FileTime
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.exists
-import kotlin.io.path.readText
 
 /**
  * Filesystem-backed `IEventStore`. Each event is stored as a JSON file at
@@ -91,14 +96,78 @@ open class FsEventStore(
     private val lockManager: FsLockManager
 
     init {
-        layout.ensureSkeleton()
-        cleanStaging()
+        Files.createDirectories(root)
         lockManager = FsLockManager(root)
+        if (!layout.idx.exists() || !layout.idxFts.exists() || !root.resolve(FsLayout.SEED_FILE).exists()) {
+            lockManager.withWriteLock {
+                finishSwap()
+                layout.ensureSkeleton()
+                val _ = layout.readOrCreateSeed()
+            }
+        } else {
+            layout.ensureSkeleton()
+        }
         hasher = TagNameValueHasher(layout.readOrCreateSeed())
         indexer = FsIndexer(layout, hasher, indexingStrategy)
         slots = FsSlots(layout, indexer)
         tombstones = FsTombstones(layout)
-        planner = FsQueryPlanner(layout, hasher)
+        planner = FsQueryPlanner(layout, hasher, slots)
+        // Neither may keep the store from opening: it can still be read on a full disk, or a read-only one.
+        try {
+            finishWrites()
+            slotKindsWithoutAClass()
+        } catch (e: IOException) {
+            Log.w("FsEventStore", "Could not finish what an earlier run left in $root", e)
+        } catch (e: NonWritableChannelException) {
+            Log.w("FsEventStore", "Could not finish what an earlier run left in $root", e)
+        }
+    }
+
+    /**
+     * Finishes the writes a killed process, a full disk or an I/O error cut short: [insertLocked]
+     * keeps the event in `.staging/` until everything it does is done. One whose event was never
+     * committed is undone. Under the lock, so what another process is writing now is not touched.
+     */
+    private fun finishWrites() {
+        if (FsLayout.listing(layout.staging).isEmpty()) return
+        lockManager.withWriteLock {
+            // Events before the ones they evict (`.evicted`): those only go if the new one is in.
+            val (evicted, written) = FsLayout.listing(layout.staging).partition { it.fileName.toString().endsWith(FsSlots.EVICTED) }
+            for (file in written) {
+                val event = slots.readSlot(file)
+                if (event != null && FsLayout.isId(event.id)) {
+                    if (readEvent(event.id) != null) finish(event) else indexer.unlink(event)
+                }
+                file.deleteIfExists()
+            }
+            for (file in evicted) {
+                val event = slots.readSlot(file)
+                val winner = event?.let { slots.slotPathFor(it) }?.let { slots.winner(it) }
+                if (event != null && winner != null && winner.id != event.id) slots.remove(event)
+                file.deleteIfExists()
+            }
+        }
+    }
+
+    /**
+     * Once per store: addressable events of a kind Quartz has no class for were stored without a
+     * slot, so no version replaced another and no address deletion found them (STORE-W02). Gives
+     * each address its newest version and removes the rest, as SQLite's v8 migration does.
+     */
+    private fun slotKindsWithoutAClass() {
+        val done = root.resolve(".slots-by-kind")
+        if (done.exists()) return
+        lockManager.withWriteLock {
+            for (dir in FsLayout.listing(layout.idxKind)) {
+                val kind = dir.fileName.toString().toIntOrNull() ?: continue
+                if (!kind.isAddressable() || EventFactory.probe(kind) is AddressableEvent) continue
+                for (entry in FsLayout.listing(dir)) {
+                    val event = FsLayout.parseEntry(entry.fileName.toString())?.let { readEvent(it.second) } ?: continue
+                    if (tombstoneRejection(event) == null) settle(event) else deleteLocked(event.id)
+                }
+            }
+            Files.writeString(done, "")
+        }
     }
 
     // ------------------------------------------------------------------
@@ -129,7 +198,7 @@ open class FsEventStore(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    IEventStore.InsertOutcome.Failed(e.message ?: e::class.simpleName ?: RejectionReason.INSERT_FAILED)
+                    IEventStore.InsertOutcome.Failed((if (e is FileSystemException) e.reason else e.message) ?: e::class.simpleName ?: RejectionReason.INSERT_FAILED)
                 }
             }
         }
@@ -141,7 +210,7 @@ open class FsEventStore(
         tombstoneRejection(event)?.let { return IEventStore.InsertOutcome.Rejected(it) }
 
         val slot = slots.slotPathFor(event)
-        val existingSlot = slot?.let { slots.readSlot(it) }
+        val existingSlot = slot?.let { slots.winner(it) }
         if (existingSlot != null &&
             (
                 existingSlot.createdAt > event.createdAt ||
@@ -161,41 +230,70 @@ open class FsEventStore(
 
         val canonical = layout.canonical(event.id)
         if (canonical.exists()) {
-            // Same id already written. If this event is a replaceable /
-            // addressable whose slot points somewhere else, still install
-            // the slot so the winner is consistent.
-            if (slot != null && existingSlot?.id != event.id) {
-                slots.install(slot, canonical, event, existingSlot)
+            if (readEvent(event.id) != null) {
+                // Already written, perhaps by an insert that failed after that.
+                finish(event)
+                return IEventStore.InsertOutcome.Rejected(RejectionReason.DUPLICATE)
             }
-            if (event is DeletionRequestEvent) processDeletion(event, canonical)
-            if (event is RequestToVanishEvent) processVanish(event, canonical)
-            return IEventStore.InsertOutcome.Rejected(RejectionReason.DUPLICATE)
+            // Damaged: no query finds it, so it is not stored.
+            canonical.deleteIfExists()
         }
 
-        Files.createDirectories(canonical.parent)
+        // Its own file comes last: until then no query finds the event, and a retry starts over. The
+        // staged one stays until the rest is done too, for [finishWrites].
         val tmp = Files.createTempFile(layout.staging, event.id, FsLayout.JSON_EXT)
         try {
             Files.writeString(tmp, eventToJson(event))
-            try {
-                Files.move(tmp, canonical, StandardCopyOption.ATOMIC_MOVE)
-            } catch (_: FileAlreadyExistsException) {
-                // A concurrent writer won the race. Canonical is immutable
-                // so the other copy is equivalent — drop our tmp and return.
-                Files.deleteIfExists(tmp)
-                return IEventStore.InsertOutcome.Rejected(RejectionReason.DUPLICATE)
-            }
-            Files.setLastModifiedTime(canonical, FileTime.from(event.createdAt, TimeUnit.SECONDS))
-            indexer.link(event, canonical)
-            if (slot != null) {
-                slots.install(slot, canonical, event, existingSlot)
-            }
-            if (event is DeletionRequestEvent) processDeletion(event, canonical)
-            if (event is RequestToVanishEvent) processVanish(event, canonical)
+            Files.setLastModifiedTime(tmp, FileTime.from(event.createdAt, TimeUnit.SECONDS))
+            indexer.link(event, tmp)
+            Files.createDirectories(canonical.parent)
+            commit(tmp, canonical)
         } catch (t: Throwable) {
-            Files.deleteIfExists(tmp)
+            val _ = runCatching { tmp.deleteIfExists() }
+            val _ = runCatching { indexer.unlink(event) }
             throw t
         }
+        finish(event)
+        tmp.deleteIfExists()
         return IEventStore.InsertOutcome.Accepted
+    }
+
+    private fun commit(
+        tmp: Path,
+        canonical: Path,
+    ) {
+        try {
+            Files.createLink(canonical, tmp)
+        } catch (_: FileSystemException) {
+            // No room for one more link, or no links here: the event is still written whole, or not at all.
+            Files.move(tmp, canonical, StandardCopyOption.ATOMIC_MOVE)
+        } catch (_: UnsupportedOperationException) {
+            Files.move(tmp, canonical, StandardCopyOption.ATOMIC_MOVE)
+        }
+    }
+
+    /** What a stored [event] does to others. Can be done again. */
+    private fun finish(event: Event) {
+        settle(event)
+        if (event is DeletionRequestEvent) processDeletion(event, layout.canonical(event.id))
+        if (event is RequestToVanishEvent) processVanish(event, layout.canonical(event.id))
+    }
+
+    /** Leaves one version at the address of a stored [event]: it, or the one that outranks it. */
+    private fun settle(event: Event) {
+        val slot = slots.slotPathFor(event) ?: return
+        val winner = slots.winner(slot)
+        when {
+            winner?.id == event.id -> {}
+
+            winner == null || event.supersedes(winner) -> {
+                slots.install(slot, layout.canonical(event.id), event, winner)
+            }
+
+            else -> {
+                deleteLocked(event.id)
+            }
+        }
     }
 
     /**
@@ -232,11 +330,10 @@ open class FsEventStore(
         // A kind 5 against a kind 5 or a kind 62 has no effect (NIP-09, NIP-62), so an id
         // tombstone never blocks one; the vanish horizon below still does (NIP-62 deletes them).
         if (!event.isImmuneToDeletionRequests()) {
-            val tombstoneAuthor = tombstones.idTombstoneOwnerPubKey(event.id)
-            if (tombstoneAuthor != null && tombstoneAuthor == ownerPubKey) return RejectionReason.DELETED
+            if (tombstones.isDeletedBy(event.id, ownerPubKey)) return RejectionReason.DELETED
         }
-        if (event is AddressableEvent && event.kind.isAddressable()) {
-            val cutoff = tombstones.addrTombstoneCutoff(event.kind, event.pubKey, event.dTag())
+        if (event.kind.isAddressable()) {
+            val cutoff = tombstones.addrTombstoneCutoff(event.kind, event.pubKey, event.tags.dTag())
             if (cutoff != null && event.createdAt <= cutoff) return RejectionReason.DELETED
         }
         if (event.kind.isReplaceable()) {
@@ -265,20 +362,15 @@ open class FsEventStore(
         val ownerHashOfDeletion = hasher.hash(deletion.pubKey)
 
         for (targetId in deletion.deleteEventIds()) {
+            // Whatever 64 characters the sender wrote: only an id names an event, and a file.
+            if (!FsLayout.isId(targetId)) continue
             val targetEvent = readEvent(targetId)
             // Deleting a deletion or a vanish request has no effect: no cascade, no tombstone.
             // A target not stored yet still gets its tombstone; [tombstoneRejection] ignores it
             // for those kinds when the target arrives.
             if (targetEvent != null && targetEvent.isImmuneToDeletionRequests()) continue
-            if (targetEvent != null && indexer.ownerHash(targetEvent) == ownerHashOfDeletion) {
-                indexer.unlink(targetEvent)
-                val targetSlot = slots.slotPathFor(targetEvent)
-                if (targetSlot != null && slots.readSlot(targetSlot)?.id == targetId) {
-                    slots.clear(targetSlot)
-                }
-                layout.canonical(targetId).deleteIfExists()
-            }
-            tombstones.installId(targetId, deletionCanonical)
+            if (targetEvent != null && indexer.ownerHash(targetEvent) == ownerHashOfDeletion) deleteLocked(targetId)
+            tombstones.installId(targetId, deletion.pubKey, deletionCanonical)
         }
 
         for (addr in deletion.deleteAddresses()) {
@@ -291,15 +383,14 @@ open class FsEventStore(
 
             val slot =
                 when {
-                    addr.kind.isReplaceable() -> layout.replaceableSlot(addr.kind, addr.pubKeyHex)
+                    addr.kind.isReplaceable() && addr.dTag.isEmpty() -> layout.replaceableSlot(addr.kind, addr.pubKeyHex)
                     addr.kind.isAddressable() -> layout.addressableSlot(addr.kind, addr.pubKeyHex, addr.dTag)
                     else -> null
                 }
             if (slot != null) {
                 val winner = slots.readSlot(slot)
                 if (winner != null && winner.createdAt <= deletion.createdAt) {
-                    indexer.unlink(winner)
-                    layout.canonical(winner.id).deleteIfExists()
+                    slots.remove(winner)
                     slots.clear(slot)
                 }
             }
@@ -309,13 +400,19 @@ open class FsEventStore(
 
     override suspend fun transaction(body: IEventStore.ITransaction.() -> Unit) =
         lockManager.withWriteLock {
+            var ended = false
             val txn =
                 object : IEventStore.ITransaction {
                     override fun insert(event: Event) {
+                        check(!ended) { "The transaction has ended" }
                         insertLocked(event)
                     }
                 }
-            txn.body()
+            try {
+                txn.body()
+            } finally {
+                ended = true
+            }
         }
 
     // ------------------------------------------------------------------
@@ -362,11 +459,14 @@ open class FsEventStore(
         if (limit <= 0) return
         var emitted = 0
         val seenIds = HashSet<HexKey>()
+        val seenSlots = HashSet<Path>()
         for (candidate in planner.plan(stripped)) {
             if (emitted >= limit) break
             if (!seenIds.add(candidate.id)) continue
-            val event = readEvent(candidate.id) ?: continue
+            val event = candidate.event ?: readEvent(candidate.id) ?: continue
             if (!stripped.match(event)) continue
+            // Newest first: a second version is one being replaced right now.
+            if (slots.slotPathFor(event)?.let(seenSlots::add) == false) continue
             @Suppress("UNCHECKED_CAST")
             onEach(event as T)
             emitted++
@@ -409,7 +509,7 @@ open class FsEventStore(
             // The emptiness check runs on the STRIPPED filter: an
             // extensions-only search (`search = "language:en"`) strips to
             // an empty filter, which must delete nothing — not everything.
-            if (filter.strippingSearchExtensions().isEmpty()) return@withWriteLock
+            if (filter.deletesNothing()) return@withWriteLock
             val ids = ArrayList<HexKey>()
             query<Event>(filter) { ids.add(it.id) }
             ids.forEach { deleteLocked(it) }
@@ -418,7 +518,7 @@ open class FsEventStore(
     /** See [delete] for the empty-filter contract. */
     override suspend fun delete(filters: List<Filter>) =
         lockManager.withWriteLock {
-            val nonEmpty = filters.filterNot { it.strippingSearchExtensions().isEmpty() }
+            val nonEmpty = filters.filterNot { it.deletesNothing() }
             if (nonEmpty.isEmpty()) return@withWriteLock
             val ids = HashSet<HexKey>()
             query<Event>(nonEmpty) { ids.add(it.id) }
@@ -432,17 +532,13 @@ open class FsEventStore(
         }
 
     private fun deleteLocked(id: HexKey): Int {
-        val canonical = layout.canonical(id)
-        val event = readEvent(id) // need tags to know which index links to remove
-        if (event != null) {
-            indexer.unlink(event)
-            val slot = slots.slotPathFor(event)
-            if (slot != null) {
-                val winner = slots.readSlot(slot)
-                if (winner?.id == id) slots.clear(slot)
-            }
-        }
-        return if (canonical.deleteIfExists()) 1 else 0
+        if (!FsLayout.isId(id)) return 0
+        // Without its tags the index links can't be found: they stay, skipped, until [compact].
+        val event = readEvent(id) ?: return if (layout.canonical(id).deleteIfExists()) 1 else 0
+        val removed = slots.remove(event)
+        val slot = slots.slotPathFor(event)
+        if (slot != null && slots.readSlot(slot)?.id == id) slots.clear(slot)
+        return if (removed) 1 else 0
     }
 
     /**
@@ -464,13 +560,10 @@ open class FsEventStore(
         // ts < vanish.createdAt. The vanish event's own ts equals
         // vanish.createdAt so it survives.
         val ownerDir = layout.idxOwner.resolve(FsLayout.hashHex(ownerHash))
-        if (!Files.isDirectory(ownerDir)) return
         val toDelete = ArrayList<HexKey>()
-        Files.list(ownerDir).use { stream ->
-            for (entry in stream) {
-                val parsed = FsLayout.parseEntry(entry.fileName.toString()) ?: continue
-                if (parsed.first < event.createdAt) toDelete.add(parsed.second)
-            }
+        for (entry in FsLayout.listing(ownerDir)) {
+            val parsed = FsLayout.parseEntry(entry.fileName.toString()) ?: continue
+            if (parsed.first < event.createdAt) toDelete.add(parsed.second)
         }
         // Already inside the writer lock (insertLocked → processVanish);
         // call the locked variant to avoid trying to re-suspend on the
@@ -485,16 +578,13 @@ open class FsEventStore(
      */
     override suspend fun deleteExpiredEvents() =
         lockManager.withWriteLock {
-            if (!Files.isDirectory(layout.idxExpiresAt)) return@withWriteLock
             val now = now()
-            val toDelete = ArrayList<HexKey>()
-            Files.list(layout.idxExpiresAt).use { stream ->
-                for (entry in stream) {
-                    val parsed = FsLayout.parseEntry(entry.fileName.toString()) ?: continue
-                    if (parsed.first < now) toDelete.add(parsed.second)
-                }
+            for (entry in FsLayout.listing(layout.idxExpiresAt)) {
+                val (expiration, id) = FsLayout.parseEntry(entry.fileName.toString()) ?: continue
+                if (expiration >= now) continue
+                deleteLocked(id)
+                entry.deleteIfExists()
             }
-            toDelete.forEach { deleteLocked(it) }
         }
 
     override fun close() {
@@ -507,41 +597,67 @@ open class FsEventStore(
 
     /**
      * Rebuild every `idx/` entry from the canonical events. Safe to run
-     * after external edits or to recover from a partial-write crash.
-     * Tombstones, replaceable / addressable slots, and the seed file are
-     * left untouched — slot-only-pinned events stay reachable, and
-     * tombstone removal is treated as a deliberate "un-forget" by the
-     * user.
+     * after external edits, or on a store an older version left half
+     * written: it also leaves one version per address, and applies stored
+     * vanish requests again. Tombstones and the seed file are left
+     * untouched — tombstone removal is treated as a deliberate "un-forget"
+     * by the user.
+     *
+     * Built beside the old index and swapped in, so queries keep their
+     * answers meanwhile.
      */
     fun scrub() =
         lockManager.withWriteLock {
-            cleanStaging()
-            // Wipe and recreate idx/.
-            deleteRecursively(layout.idx)
-            layout.ensureSkeleton()
-
-            if (!Files.isDirectory(layout.events)) return@withWriteLock
+            finishWrites()
+            deleteRecursively(root.resolve(NEW_IDX))
+            val fresh = FsLayout(root, NEW_IDX).also { it.ensureSkeleton() }
+            val freshIndexer = indexer.over(fresh)
+            val versions = ArrayList<HexKey>()
             Files.walk(layout.events).use { stream ->
                 for (path in stream) {
-                    if (!Files.isRegularFile(path)) continue
                     if (!path.fileName.toString().endsWith(FsLayout.JSON_EXT)) continue
-                    val event =
-                        try {
-                            Event.fromJson(Files.readString(path))
-                        } catch (_: java.io.IOException) {
-                            continue
-                        } catch (_: IllegalArgumentException) {
-                            continue
-                        }
-                    indexer.link(event, path)
+                    val event = slots.readSlot(path) ?: continue
+                    freshIndexer.link(event, path)
+                    if (slots.slotPathFor(event) != null) versions.add(event.id)
                 }
             }
+            swap(layout.idx, fresh.idx)
+            for (id in versions) readEvent(id)?.let(::settle)
+            for (tombstone in FsLayout.listing(layout.tombstonesVanish)) {
+                val event = slots.readSlot(tombstone)
+                if (event is RequestToVanishEvent) processVanish(event, tombstone)
+            }
         }
+
+    /** Puts [fresh] where [current] is, which is gone for an instant: [finishSwap] if killed in it. */
+    private fun swap(
+        current: Path,
+        fresh: Path,
+    ) {
+        val old = root.resolve(OLD_IDX)
+        deleteRecursively(old)
+        if (current.exists()) Files.move(current, old, StandardCopyOption.ATOMIC_MOVE)
+        Files.move(fresh, current, StandardCopyOption.ATOMIC_MOVE)
+        deleteRecursively(old)
+        deleteRecursively(root.resolve(NEW_IDX))
+    }
+
+    private fun finishSwap() {
+        val fresh = root.resolve(NEW_IDX)
+        val freshFts = fresh.resolve(FsLayout.IDX_FTS)
+        if (!root.resolve(OLD_IDX).exists()) return
+        if (!layout.idx.exists() && fresh.exists()) {
+            Files.move(fresh, layout.idx, StandardCopyOption.ATOMIC_MOVE)
+        } else if (layout.idx.exists() && !layout.idxFts.exists() && freshFts.exists()) {
+            Files.move(freshFts, layout.idxFts, StandardCopyOption.ATOMIC_MOVE)
+        }
+    }
 
     /**
      * Drop dangling `idx/` entries whose canonical no longer exists.
      * Cheaper than [scrub] because it never opens an event JSON; it just
      * stats the canonical path encoded in the index entry filename.
+     * Then removes the directories left empty: nothing else does.
      */
     fun compact() =
         lockManager.withWriteLock {
@@ -554,6 +670,11 @@ open class FsEventStore(
                         Files.deleteIfExists(path)
                     }
                 }
+            }
+            val trees = setOf(layout.idxKind, layout.idxAuthor, layout.idxOwner, layout.idxTag, layout.idxExpiresAt, layout.idxFts)
+            val dirs = Files.walk(layout.idx).use { stream -> stream.filter { Files.isDirectory(it) }.toList() }
+            for (dir in dirs.asReversed()) {
+                if (dir != layout.idx && dir !in trees && FsLayout.listing(dir).isEmpty()) dir.deleteIfExists()
             }
         }
 
@@ -571,23 +692,21 @@ open class FsEventStore(
      */
     override suspend fun reindexFullTextSearch() =
         lockManager.withWriteLock {
-            deleteRecursively(layout.idxFts)
-            Files.createDirectories(layout.idxFts)
+            deleteRecursively(root.resolve(NEW_IDX))
+            val fresh = FsLayout(root, NEW_IDX)
+            Files.createDirectories(fresh.idxFts)
+            val freshIndexer = indexer.over(fresh)
 
-            if (!Files.isDirectory(layout.idxKind)) return@withWriteLock
-            Files.list(layout.idxKind).use { kindDirs ->
-                for (kindDir in kindDirs) {
-                    val kind = kindDir.fileName.toString().toIntOrNull() ?: continue
-                    if (!isSearchableKind(kind)) continue
-                    Files.list(kindDir).use { entries ->
-                        for (entry in entries) {
-                            val id = FsLayout.parseEntry(entry.fileName.toString())?.second ?: continue
-                            val event = readEvent(id) ?: continue
-                            indexer.linkFts(event, layout.canonical(id))
-                        }
-                    }
+            for (kindDir in FsLayout.listing(layout.idxKind)) {
+                val kind = kindDir.fileName.toString().toIntOrNull() ?: continue
+                if (!isSearchableKind(kind)) continue
+                for (entry in FsLayout.listing(kindDir)) {
+                    val id = FsLayout.parseEntry(entry.fileName.toString())?.second ?: continue
+                    val event = readEvent(id) ?: continue
+                    freshIndexer.linkFts(event, layout.canonical(id))
                 }
             }
+            swap(layout.idxFts, fresh.idxFts)
         }
 
     /**
@@ -667,20 +786,12 @@ open class FsEventStore(
     // Internals
     // ------------------------------------------------------------------
 
-    private fun readEvent(id: HexKey): Event? {
-        val p = layout.canonical(id)
-        if (!p.exists()) return null
-        return try {
-            Event.fromJson(p.readText())
-        } catch (_: java.nio.file.NoSuchFileException) {
-            null
-        }
-    }
+    /** Null for one that is not there, and for a damaged one: it failed every query that came across it. */
+    private fun readEvent(id: HexKey): Event? = if (FsLayout.isId(id)) slots.readSlot(layout.canonical(id)) else null
 
-    private fun cleanStaging() {
-        Files.list(layout.staging).use { stream ->
-            stream.forEach { Files.deleteIfExists(it) }
-        }
+    private companion object {
+        const val NEW_IDX = "idx.new"
+        const val OLD_IDX = "idx.old"
     }
 }
 

@@ -251,7 +251,7 @@ class DeletionTest : BaseDBTest() {
                 ├── SEARCH event_headers USING INDEX event_headers_id (id=?)
                 ├── SEARCH event_vanish USING INTEGER PRIMARY KEY (rowid=?)
                 ├── SEARCH event_expirations USING INTEGER PRIMARY KEY (rowid=?)
-                └── SEARCH event_tags USING COVERING INDEX fk_event_tags_header_id (event_header_row_id=?)
+                └── SEARCH event_tags USING PRIMARY KEY (event_header_row_id=?)
                 """.trimIndent(),
                 db.store.explainQuery(sql.sql, sql.args),
             )
@@ -316,7 +316,7 @@ class DeletionTest : BaseDBTest() {
                 ├── SEARCH event_headers USING INDEX addressable_idx (kind=? AND pubkey=? AND d_tag=?)
                 ├── SEARCH event_vanish USING INTEGER PRIMARY KEY (rowid=?)
                 ├── SEARCH event_expirations USING INTEGER PRIMARY KEY (rowid=?)
-                └── SEARCH event_tags USING COVERING INDEX fk_event_tags_header_id (event_header_row_id=?)
+                └── SEARCH event_tags USING PRIMARY KEY (event_header_row_id=?)
                 """.trimIndent(),
                 db.store.explainQuery(sql.sql, sql.args),
             )
@@ -355,7 +355,7 @@ class DeletionTest : BaseDBTest() {
                 ├── SEARCH event_headers USING INDEX addressable_idx (kind=? AND pubkey=? AND d_tag=?)
                 ├── SEARCH event_vanish USING INTEGER PRIMARY KEY (rowid=?)
                 ├── SEARCH event_expirations USING INTEGER PRIMARY KEY (rowid=?)
-                └── SEARCH event_tags USING COVERING INDEX fk_event_tags_header_id (event_header_row_id=?)
+                └── SEARCH event_tags USING PRIMARY KEY (event_header_row_id=?)
                 """.trimIndent(),
                 db.store.explainQuery(sql.sql, sql.args),
             )
@@ -402,7 +402,7 @@ class DeletionTest : BaseDBTest() {
                 │       └── SEARCH event_headers USING INDEX addressable_idx (kind=? AND pubkey=? AND d_tag=?)
                 ├── SEARCH event_vanish USING INTEGER PRIMARY KEY (rowid=?)
                 ├── SEARCH event_expirations USING INTEGER PRIMARY KEY (rowid=?)
-                └── SEARCH event_tags USING COVERING INDEX fk_event_tags_header_id (event_header_row_id=?)
+                └── SEARCH event_tags USING PRIMARY KEY (event_header_row_id=?)
                 """.trimIndent(),
                 db.store.explainQuery(sql.sql, sql.args),
             )
@@ -443,7 +443,7 @@ class DeletionTest : BaseDBTest() {
                 ├── SEARCH event_headers USING COVERING INDEX query_by_kind_pubkey_created (kind=? AND pubkey=? AND created_at<?)
                 ├── SEARCH event_vanish USING INTEGER PRIMARY KEY (rowid=?)
                 ├── SEARCH event_expirations USING INTEGER PRIMARY KEY (rowid=?)
-                └── SEARCH event_tags USING COVERING INDEX fk_event_tags_header_id (event_header_row_id=?)
+                └── SEARCH event_tags USING PRIMARY KEY (event_header_row_id=?)
                 """.trimIndent(),
                 db.store.explainQuery(sql.sql, sql.args),
             )

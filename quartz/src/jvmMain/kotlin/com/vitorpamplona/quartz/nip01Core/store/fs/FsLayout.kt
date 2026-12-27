@@ -25,9 +25,13 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.Kind
 import com.vitorpamplona.quartz.utils.Hex
 import java.nio.ByteBuffer
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
+import java.nio.file.InvalidPathException
+import java.nio.file.NoSuchFileException
+import java.nio.file.NotDirectoryException
 import java.nio.file.Path
-import java.nio.file.StandardOpenOption
 import java.security.SecureRandom
 import kotlin.io.path.exists
 
@@ -38,10 +42,11 @@ import kotlin.io.path.exists
  */
 internal class FsLayout(
     val root: Path,
+    idxDir: String = IDX_DIR,
 ) {
     val events: Path = root.resolve(EVENTS_DIR)
     val staging: Path = root.resolve(STAGING_DIR)
-    val idx: Path = root.resolve(IDX_DIR)
+    val idx: Path = root.resolve(idxDir)
     val idxKind: Path = idx.resolve(IDX_KIND)
     val idxAuthor: Path = idx.resolve(IDX_AUTHOR)
     val idxOwner: Path = idx.resolve(IDX_OWNER)
@@ -56,7 +61,7 @@ internal class FsLayout(
     val tombstonesVanish: Path = tombstones.resolve(TOMB_VANISH)
 
     fun canonical(id: HexKey): Path {
-        require(id.length >= 4) { "event id must be at least 4 hex chars, got '$id'" }
+        require(isId(id)) { "not an event id" }
         return events.resolve(id.substring(0, 2)).resolve(id.substring(2, 4)).resolve("$id$JSON_EXT")
     }
 
@@ -70,7 +75,7 @@ internal class FsLayout(
         pubkey: HexKey,
         ts: Long,
         id: HexKey,
-    ): Path = idxAuthor.resolve(pubkey).resolve(entryName(ts, id))
+    ): Path = authorDir(pubkey).resolve(entryName(ts, id))
 
     fun ownerEntry(
         ownerHash: Long,
@@ -96,7 +101,7 @@ internal class FsLayout(
         valueHash: Long,
         ts: Long,
         id: HexKey,
-    ): Path = idxTag.resolve(name).resolve(tagValueDirName(value, valueHash)).resolve(entryName(ts, id))
+    ): Path = tagValueDir(name, value, valueHash).resolve(entryName(ts, id))
 
     /** NIP-40 expiration index entry. `exp` is unix seconds, padded for sort order. */
     fun expirationEntry(
@@ -109,12 +114,23 @@ internal class FsLayout(
         token: String,
         ts: Long,
         id: HexKey,
-    ): Path = idxFts.resolve(token).resolve(entryName(ts, id))
+    ): Path = ftsTokenDir(token).resolve(entryName(ts, id))
 
-    fun ftsTokenDir(token: String): Path = idxFts.resolve(token)
+    /** Named by the word, or by its bytes where the JVM's locale can't write it (`LC_ALL=C`). */
+    fun ftsTokenDir(token: String): Path =
+        try {
+            idxFts.resolve(token)
+        } catch (_: InvalidPathException) {
+            ftsHexDir(token)
+        }
+
+    /** The directories a word may be in: a store is not always run under one locale. */
+    fun ftsTokenDirs(token: String): List<Path> = if (token.all { it.code < 0x80 }) listOf(ftsTokenDir(token)) else listOf(ftsTokenDir(token), ftsHexDir(token)).distinct()
+
+    private fun ftsHexDir(token: String): Path = idxFts.resolve(ftsHexName(token).take(MAX_NAME))
 
     /** Directory that holds every indexed value for a tag name. */
-    fun tagDir(name: String): Path = idxTag.resolve(name)
+    fun tagDir(name: String): Path = idxTag.resolve(safeName(name))
 
     /**
      * Directory that holds every entry for a specific (tag name, value).
@@ -124,27 +140,33 @@ internal class FsLayout(
         name: String,
         value: String,
         valueHash: Long,
-    ): Path = idxTag.resolve(name).resolve(tagValueDirName(value, valueHash))
+    ): Path = tagDir(name).resolve(tagValueDirName(value, valueHash))
 
     fun kindDir(kind: Kind): Path = idxKind.resolve(kind.toString())
 
-    fun authorDir(pubkey: HexKey): Path = idxAuthor.resolve(pubkey)
+    fun authorDir(pubkey: HexKey): Path = idxAuthor.resolve(safeName(pubkey))
 
     /** Slot path for a replaceable event (kinds 0, 3, 10000-19999). */
     fun replaceableSlot(
         kind: Kind,
         pubkey: HexKey,
-    ): Path = replaceable.resolve(kind.toString()).resolve("$pubkey$JSON_EXT")
+    ): Path = replaceable.resolve(kind.toString()).resolve("${safeName(pubkey)}$JSON_EXT")
 
     /** Slot path for an addressable event (kinds 30000-39999). */
     fun addressableSlot(
         kind: Kind,
         pubkey: HexKey,
         dTag: String,
-    ): Path = addressable.resolve(kind.toString()).resolve(pubkey).resolve("${sha256Hex(dTag)}$JSON_EXT")
+    ): Path = addressable.resolve(kind.toString()).resolve(safeName(pubkey)).resolve("${sha256Hex(dTag)}$JSON_EXT")
 
-    /** NIP-09 tombstone path keyed by target event id. */
-    fun idTombstonePath(id: HexKey): Path = tombstonesId.resolve("$id$JSON_EXT")
+    /** NIP-09 tombstone of [id] by [author]: one each, or a stranger's would take the place of the author's own. */
+    fun idTombstonePath(
+        id: HexKey,
+        author: HexKey,
+    ): Path = tombstonesId.resolve("$id-${safeName(author)}$JSON_EXT")
+
+    /** As written before: one per target, by whoever deleted it first. */
+    fun oldIdTombstonePath(id: HexKey): Path = tombstonesId.resolve("$id$JSON_EXT")
 
     /**
      * NIP-09 tombstone path keyed by address. `dTag` may be empty — used
@@ -154,7 +176,7 @@ internal class FsLayout(
         kind: Kind,
         pubkey: HexKey,
         dTag: String,
-    ): Path = tombstonesAddr.resolve(kind.toString()).resolve(pubkey).resolve("${sha256Hex(dTag)}$JSON_EXT")
+    ): Path = tombstonesAddr.resolve(kind.toString()).resolve(safeName(pubkey)).resolve("${sha256Hex(dTag)}$JSON_EXT")
 
     /** NIP-62 vanish tombstone keyed by owner hash (matches `pubkey_owner_hash`). */
     fun vanishTombstonePath(ownerHash: Long): Path = tombstonesVanish.resolve("${hashHex(ownerHash)}$JSON_EXT")
@@ -182,25 +204,30 @@ internal class FsLayout(
      *
      * Concurrent first-open: two processes opening the same fresh
      * directory simultaneously must not both write-then-use their own
-     * random seed. We use `CREATE_NEW` so exactly one process creates
-     * the file; any loser catches `FileAlreadyExistsException` and
-     * falls through to read the winner's bytes.
+     * random seed. It is written aside and linked into place, so exactly
+     * one process creates the file, whole, and any loser reads the
+     * winner's. A process killed while writing it in place left a store
+     * that never opened again: a short one is replaced, if no event was
+     * stored with it.
      */
     fun readOrCreateSeed(): Long {
         val f = root.resolve(SEED_FILE)
+        if (f.exists() && Files.size(f) < 8 && listing(events).isEmpty()) Files.deleteIfExists(f)
         if (!f.exists()) {
             val bytes = ByteArray(8)
             SecureRandom().nextBytes(bytes)
+            val tmp = Files.createTempFile(root, SEED_FILE, null)
             try {
-                Files
-                    .newByteChannel(
-                        f,
-                        setOf(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE),
-                    ).use { ch ->
-                        ch.write(ByteBuffer.wrap(bytes))
-                    }
-            } catch (_: java.nio.file.FileAlreadyExistsException) {
-                // Another process won the race; fall through to read theirs.
+                Files.write(tmp, bytes)
+                try {
+                    Files.createLink(f, tmp)
+                } catch (_: FileAlreadyExistsException) {
+                    // Another process won the race; fall through to read theirs.
+                } catch (_: UnsupportedOperationException) {
+                    Files.move(tmp, f)
+                }
+            } finally {
+                Files.deleteIfExists(tmp)
             }
         }
         val bytes = Files.readAllBytes(f)
@@ -294,8 +321,57 @@ internal class FsLayout(
 
         private val UNSAFE_TAG_VALUE_CHARS = setOf('/', '\\', ':', '*', '?', '"', '<', '>', '|')
 
-        /** zero-padded to 10 digits so lex order == chronological order through year 2286. */
-        fun tsPad(ts: Long): String = ts.toString().padStart(TS_PAD_WIDTH, '0')
+        /** An event id, or a short stand-in for one: never a path. A deletion's `e` tag holds whatever its sender wrote. */
+        fun isId(id: String): Boolean = id.length in 4..MAX_NAME && id.all { it in '0'..'9' || it in 'a'..'z' || it in 'A'..'Z' }
+
+        /**
+         * [raw] as one file name. Tag names, pubkeys and what a filter asks for come from outside:
+         * `/`, `..` or an absolute path named files out of the store.
+         */
+        fun safeName(raw: String): String = if (isFsSafeTagValue(raw)) raw else HASH_PREFIX + sha256Hex(raw)
+
+        /** Longest name written, of the 255 bytes a file system takes. */
+        const val MAX_NAME = 240
+
+        private const val HEX_PREFIX = "_x_"
+
+        /** A word by its UTF-8 bytes: a prefix of the word is a prefix of this. */
+        fun ftsHexName(token: String): String = HEX_PREFIX + Hex.encode(token.encodeToByteArray())
+
+        /** What [dir] holds now; nothing if it is not there, or no longer. */
+        fun listing(dir: Path): List<Path> =
+            try {
+                Files.list(dir).use { it.toList() }
+            } catch (_: NoSuchFileException) {
+                emptyList()
+            } catch (_: NotDirectoryException) {
+                emptyList()
+            }
+
+        /**
+         * Hardlinks [target] at [link], or copies it where that can't be: a file system without
+         * them, or a file with all the links it may have (65,000 on ext4; a kind 5 takes two per id).
+         */
+        fun linkOrCopy(
+            link: Path,
+            target: Path,
+        ) {
+            try {
+                Files.createLink(link, target)
+            } catch (e: FileAlreadyExistsException) {
+                throw e
+            } catch (_: FileSystemException) {
+                Files.copy(target, link)
+            } catch (_: UnsupportedOperationException) {
+                Files.copy(target, link)
+            }
+        }
+
+        /** zero-padded to 10 digits so lex order == chronological order from 1970 through year 2286. */
+        fun tsPad(ts: Long): String = if (ts < 0) ts.toString() else ts.toString().padStart(TS_PAD_WIDTH, '0')
+
+        /** Whether an entry's name sorts by time: not before 1970, nor with more digits (milliseconds, say). */
+        fun sortsByName(name: String): Boolean = name.length > TS_PAD_WIDTH && name[TS_PAD_WIDTH] == '-' && name[0] != '-'
 
         /** 16-hex of a Long, zero-padded. */
         fun hashHex(h: Long): String =
@@ -313,10 +389,11 @@ internal class FsLayout(
          * filename does not match — lets scrubs tolerate garbage.
          */
         fun parseEntry(name: String): Pair<Long, HexKey>? {
-            if (name.length < TS_PAD_WIDTH + 1 + 1) return null
-            if (name[TS_PAD_WIDTH] != '-') return null
-            val ts = name.substring(0, TS_PAD_WIDTH).toLongOrNull() ?: return null
-            val id = name.substring(TS_PAD_WIDTH + 1)
+            val dash = name.lastIndexOf('-')
+            if (dash < 1 || dash == name.length - 1) return null
+            val ts = name.substring(0, dash).toLongOrNull() ?: return null
+            val id = name.substring(dash + 1)
+            if (!isId(id)) return null
             return ts to id
         }
 

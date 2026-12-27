@@ -35,8 +35,10 @@ import com.vitorpamplona.quartz.utils.concurrent.PlatformLock
 import com.vitorpamplona.quartz.utils.concurrent.withLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicBoolean
@@ -144,6 +146,13 @@ class LiveEventStore(
     private val searchIsFilterLocal: (Filter) -> Boolean = searchIsFilterLocal ?: if (isQuartzSqliteStore(store)) EVERY_SEARCH else NO_SEARCH
 
     /**
+     * Whether a live event is held to a filter's `search` here. Only for Quartz's SQLite store,
+     * whose reading of a search is known; any other store's is its own (it may rank by meaning, not
+     * words), so its searches keep receiving every event the filter's other fields match.
+     */
+    private val searchesLiveText = isQuartzSqliteStore(store)
+
+    /**
      * Subscriptions whose connection declares no [FanoutExecutor]: matched and delivered on
      * the thread that accepted the event, as before executors existed.
      */
@@ -218,6 +227,26 @@ class LiveEventStore(
          */
         @Volatile
         var active = true
+
+        /** Each filter's `search` as asked of a live event, by index; null when no filter has one to ask. */
+        private val searches: Array<LiveSearch?>? =
+            if (!searchesLiveText || filters.none { it.search != null }) {
+                null
+            } else {
+                Array(filters.size) { LiveSearch.of(filters[it].search) }
+            }
+
+        /**
+         * Whether a filter matches the event of [body], its `search` included: `Filter.match` reads
+         * every other field, so alone it sent a search REQ each new event of its kinds.
+         */
+        fun matches(body: SharedBody): Boolean {
+            val searches = searches ?: return filters.any { it.match(body.event) }
+            for (i in filters.indices) {
+                if (filters[i].match(body.event) && searches[i]?.matches(body.words) != false) return true
+            }
+            return false
+        }
 
         /** Guards [gate] and [held]: claimed by the delivery thread and, without an executor, the replay's. */
         private val holdLock = SpinLock()
@@ -340,8 +369,9 @@ class LiveEventStore(
         override suspend fun replayRaw(
             onEachStored: (RawEvent) -> Unit,
             onEose: () -> Unit,
-        ) = replayWith(onEose) { seen ->
+        ) = replayWith(onEose) { seen, job ->
             store.rawQuery(filters) { raw ->
+                stopIfClosed(job)
                 if (seen.firstSighting(raw.id)) onEachStored(raw)
             }
         }
@@ -349,10 +379,21 @@ class LiveEventStore(
         override suspend fun replay(
             onEach: (Event) -> Unit,
             onEose: () -> Unit,
-        ) = replayWith(onEose) { seen ->
+        ) = replayWith(onEose) { seen, job ->
             store.query<Event>(filters) { event ->
+                stopIfClosed(job)
                 if (seen.firstSighting(event.id)) onEach(event)
             }
+        }
+
+        /**
+         * Ends the replay at this row when the subscription was cancelled or its coroutine was: a
+         * store's cursor loop has no suspension point of its own, so a closed `{}` REQ would
+         * otherwise hold a reader connection for a scan of the whole database.
+         */
+        private fun stopIfClosed(job: Job?) {
+            if (!active) throw ReplayStopped()
+            job?.ensureActive()
         }
 
         /**
@@ -369,20 +410,23 @@ class LiveEventStore(
          */
         private suspend inline fun replayWith(
             onEose: () -> Unit,
-            crossinline rows: suspend (SeenIds) -> Unit,
+            crossinline rows: suspend (SeenIds, Job?) -> Unit,
         ) {
             val ctx = ctx ?: throw IllegalStateException("a subscription replays once")
             this.ctx = null
             try {
                 drainFtsIfSearching(filters)
                 val seen = seen ?: throw IllegalStateException("a subscription replays once")
-                withCallerIdentity(ctx.authenticatedUsers) { rows(seen) }
+                val job = currentCoroutineContext()[Job]
+                withCallerIdentity(ctx.authenticatedUsers) { rows(seen, job) }
                 onEose()
                 if (!openIfNothingHeld()) {
                     val executor = partition.executor
                     if (executor == null || !post(executor) { openGate() }) openGate()
                 }
                 settle(this)
+            } catch (_: ReplayStopped) {
+                // [cancel] already unregistered it, and nobody is left to send an EOSE to.
             } catch (e: Throwable) {
                 cancel()
                 throw e
@@ -391,6 +435,9 @@ class LiveEventStore(
 
         override fun cancel() = unregister(this)
     }
+
+    /** Unwinds a store's row loop once its subscription is cancelled; a cancellation, so a store does not report it as its failure. */
+    private class ReplayStopped : CancellationException("the subscription was closed")
 
     /**
      * An event's wire JSON, serialized at most once per fan-out by whichever delivery
@@ -402,6 +449,9 @@ class LiveEventStore(
         val event: Event,
     ) {
         private val json = AtomicReference<String?>(null)
+
+        /** The words a live `search` is asked of, split at most a few times per fan-out; see [LiveSearch.wordsOf]. */
+        val words: List<String>? by lazy(LazyThreadSafetyMode.PUBLICATION) { LiveSearch.wordsOf(event) }
 
         fun get(): String = json.load() ?: event.toJson().let { if (json.compareAndSet(null, it)) it else json.load()!! }
     }
@@ -777,7 +827,7 @@ class LiveEventStore(
         body: SharedBody,
     ) {
         for (sub in candidates) {
-            if (sub.active && sub.filters.any { it.match(event) }) {
+            if (sub.active && sub.matches(body)) {
                 // One failing listener must not cost the rest of the fan-out the event.
                 try {
                     sub.offer(body)

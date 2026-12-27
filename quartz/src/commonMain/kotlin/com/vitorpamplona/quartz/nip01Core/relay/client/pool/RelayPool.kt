@@ -70,6 +70,13 @@ class RelayPool(
 ) : RelayConnectionListener {
     private val relays = LargeCache<NormalizedRelayUrl, IRelayClient>()
 
+    /**
+     * Orders a relay leaving [relays] against one joining, so that [removeRelayInner] can take a
+     * relay out, look again whether it is wanted and put it back with nobody creating a second
+     * client in between. No I/O or listener runs under it.
+     */
+    private val membersLock = PlatformLock()
+
     /** Holds what a new connection sends until the relay's NIP-42 challenge, on the relays it says promise one. */
     internal var challengeWait: AuthChallengeWait? = null
 
@@ -254,10 +261,10 @@ class RelayPool(
         relays.get(relay)?.let { return it }
         if (createRelayIfAbsent(relay)) publishMembers()
         // Created here or by a racing caller; recreated if a pool update dropped it in between.
-        return relays.getOrCreate(relay, ::createNewRelay)
+        return membersLock.withLock { relays.getOrCreate(relay, ::createNewRelay) }
     }
 
-    fun createRelayIfAbsent(relay: NormalizedRelayUrl): Boolean = relays.createIfAbsent(relay, ::createNewRelay)
+    fun createRelayIfAbsent(relay: NormalizedRelayUrl): Boolean = relays.get(relay) == null && membersLock.withLock { relays.createIfAbsent(relay, ::createNewRelay) }
 
     /**
      * Updates the pool of relays without disconnecting the existing ones. Returns whether it
@@ -283,7 +290,7 @@ class RelayPool(
         }
 
         toRemove.forEach { relay ->
-            if (!stillWanted(relay) && removeRelayInner(relay)) {
+            if (!stillWanted(relay) && removeRelayInner(relay, stillWanted)) {
                 removed = true
             }
         }
@@ -323,8 +330,32 @@ class RelayPool(
         }
     }
 
-    private fun removeRelayInner(relay: NormalizedRelayUrl): Boolean {
-        val relayInPool = relays.remove(relay)
+    /**
+     * Drops [relay], unless [stillWanted] says otherwise once it is out of [relays]. A sender says
+     * it wants a relay before it looks the relay up, so one that found this client is seen by that
+     * second look, and one that comes later doesn't find it. Asked only before the removal, a
+     * publish between the two sent its EVENT on the socket about to be closed.
+     */
+    private fun removeRelayInner(
+        relay: NormalizedRelayUrl,
+        stillWanted: (NormalizedRelayUrl) -> Boolean = { false },
+    ): Boolean {
+        var kept = false
+        val relayInPool =
+            membersLock.withLock {
+                relays.remove(relay)?.also {
+                    if (stillWanted(relay)) {
+                        relays.put(relay, it)
+                        kept = true
+                    }
+                }
+            }
+        if (kept) {
+            // Snapshots taken while it was out missed it.
+            publishMembers()
+            publishConnected()
+            return false
+        }
         if (relayInPool != null) {
             relayInPool.disconnect("removed from the pool")
             // A relay that is no longer a member cannot be connected, whatever its socket

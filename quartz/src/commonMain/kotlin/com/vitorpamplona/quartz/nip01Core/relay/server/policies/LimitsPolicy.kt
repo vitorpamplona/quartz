@@ -33,7 +33,8 @@ import com.vitorpamplona.quartz.nip77Negentropy.NegOpenCmd
  * content/tags/created_at fall outside the configured bounds, rejects REQ/COUNT
  * with too many filters or an over-long subscription id, and clamps each
  * filter's `limit` to [RelayLimits.maxLimit] (substituting
- * [RelayLimits.defaultLimit] when the client gives none, or a negative one).
+ * [RelayLimits.defaultLimit], or the max without one, when the client gives none
+ * or a negative one).
  *
  * Compose it ahead of your own policy so requests are clamped/rejected before
  * the application logic runs — `LimitsPolicy(limits) + myPolicy`. The server
@@ -161,16 +162,21 @@ class LimitsPolicy(
     }
 
     /**
-     * A negative limit is no page size: it is served like an absent one (the default),
-     * or capped at the max when there is no default. Passed through, the SQLite store
-     * read `LIMIT -1` as "no limit", so `"limit":-1` walked past [RelayLimits.maxLimit]
-     * and dumped the whole relay.
+     * The page a REQ is served: the limit it named, or [RelayLimits.defaultLimit] when it named
+     * none, never above [RelayLimits.maxLimit], which bounds every REQ filter (NIP-11), one that
+     * names no limit on a relay without a default included.
+     *
+     * A negative limit is no page size, so it is served like an absent one. Passed through, the
+     * SQLite store read `LIMIT -1` as "no limit", so `"limit":-1` walked past the max and dumped
+     * the whole relay, as leaving `limit` out did.
      */
-    private fun targetLimit(current: Int?): Int? =
-        when {
-            current != null && current < 0 -> limits.defaultLimit ?: limits.maxLimit ?: current
-            current != null && limits.maxLimit != null && current > limits.maxLimit -> limits.maxLimit
-            current == null && limits.defaultLimit != null -> limits.defaultLimit
-            else -> current
+    private fun targetLimit(current: Int?): Int? {
+        val asked = current?.takeIf { it >= 0 } ?: limits.defaultLimit
+        val max = limits.maxLimit
+        return when {
+            asked == null -> max ?: current
+            max != null && asked > max -> max
+            else -> asked
         }
+    }
 }

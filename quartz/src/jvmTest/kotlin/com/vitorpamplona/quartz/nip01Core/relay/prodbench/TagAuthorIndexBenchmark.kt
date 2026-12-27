@@ -47,7 +47,7 @@ import kotlin.test.Test
  *    off `(tag_hash, kind, created_at)`, but their union does not, so SQLite
  *    collects every matching row and TEMP-B-TREE sorts to the limit — the
  *    tag-index analogue of the follow-feed regression
- *    [MergeQueryExecutor] fixed for author streams. Reported with and
+ *    author streams had. Reported with and
  *    without a `since` bound to show what EOSE-warm steady state hides.
  *
  * Size the seed with `-DtagBenchScale=N` (default 1 ≈ ~200k events).

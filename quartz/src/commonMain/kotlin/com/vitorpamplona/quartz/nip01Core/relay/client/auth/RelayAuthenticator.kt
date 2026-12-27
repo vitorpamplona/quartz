@@ -172,6 +172,9 @@ class RelayAuthenticator(
             }
 
             override fun onDisconnected(relay: IRelayClient) {
+                // The late end of a client the pool already replaced: the login below is its successor's.
+                val current = connections.get(relay.url)
+                if (current != null && current !== relay) return
                 connections.remove(relay.url)
                 authStatus.remove(relay.url)
                 authHintRetried.remove(relay.url)

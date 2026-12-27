@@ -21,12 +21,24 @@
 package com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay
 
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
+import kotlin.concurrent.Volatile
 
 class ReqCmd(
     val subId: String,
     val filters: List<Filter>,
 ) : Command {
     override fun label(): String = LABEL
+
+    /**
+     * Keeps the JSON once written: set when the same command goes to more relays, each of which
+     * would otherwise serialize the same filters again. Off by default, or every REQ waiting to go
+     * out would hold its JSON as well.
+     */
+    @Volatile internal var keepsJson = false
+
+    @Volatile private var json: String? = null
+
+    override fun toJson(): String = json ?: super.toJson().also { if (keepsJson) json = it }
 
     override fun isValid() = subId.isNotEmpty() && filters.isNotEmpty()
 

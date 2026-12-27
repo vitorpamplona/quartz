@@ -38,8 +38,14 @@ class PoolCounts {
     private var queries = LargeCache<String, Map<NormalizedRelayUrl, List<Filter>>>()
     val relays = MutableStateFlow(setOf<NormalizedRelayUrl>())
 
-    /** Serializes [updateRelays]' read-compute-emit, as in [PoolRequests]: the last emit has seen every change. */
+    /** Serializes [updateRelaysOf]' read-compute-emit, as in [PoolRequests]: the last emit has seen every change. */
     private val relaysLock = PlatformLock()
+
+    /** Per query, the relays it is counted under in [relayRefs]. Under [relaysLock]. */
+    private val relaysByQuery = HashMap<String, Set<NormalizedRelayUrl>>()
+
+    /** Per relay, how many queries ask it; its keys are [relays]. Under [relaysLock]. */
+    private val relayRefs = HashMap<NormalizedRelayUrl, Int>()
 
     /**
      * **Invariant: LIVE queries only** -- a row exists only while [queries] still wants
@@ -62,17 +68,38 @@ class PoolCounts {
     /** Live query count. Exposed so a host can alarm on registry growth. */
     fun activeQueryCount(): Int = relayState.size()
 
-    private fun updateRelays() {
+    /**
+     * Moves only [queryId]'s own relays' counts, so a COUNT costs its relays and not a rescan of
+     * every live query. Reads the query under the lock: whichever call runs last has seen its
+     * latest change.
+     */
+    private fun updateRelaysOf(queryId: String) {
         relaysLock.lock()
         try {
-            val myRelays = mutableSetOf<NormalizedRelayUrl>()
-            queries.forEach { queryId, perRelayFilters ->
-                myRelays.addAll(perRelayFilters.keys)
+            val now = queries.get(queryId)?.keys?.toSet() ?: emptySet()
+            val before = relaysByQuery[queryId] ?: emptySet()
+            if (now == before) return
+            var changed = false
+            before.forEach { relay ->
+                if (relay !in now) {
+                    val left = (relayRefs[relay] ?: 1) - 1
+                    if (left <= 0) {
+                        relayRefs.remove(relay)
+                        changed = true
+                    } else {
+                        relayRefs[relay] = left
+                    }
+                }
             }
-
-            if (relays.value != myRelays) {
-                relays.tryEmit(myRelays)
+            now.forEach { relay ->
+                if (relay !in before) {
+                    val refs = relayRefs[relay] ?: 0
+                    relayRefs[relay] = refs + 1
+                    if (refs == 0) changed = true
+                }
             }
+            if (now.isEmpty()) relaysByQuery.remove(queryId) else relaysByQuery[queryId] = now
+            if (changed) relays.value = relayRefs.keys.toSet()
         } finally {
             relaysLock.unlock()
         }
@@ -98,7 +125,7 @@ class PoolCounts {
     ): Set<NormalizedRelayUrl> {
         val oldRelays = queries.get(subscriptionId)?.keys ?: emptySet()
         queries.put(subscriptionId, filters)
-        updateRelays()
+        updateRelaysOf(subscriptionId)
         return oldRelays + filters.keys
     }
 
@@ -109,7 +136,7 @@ class PoolCounts {
         if (queries.containsKey(queryId)) {
             val oldRelays = queries.get(queryId)?.keys ?: emptySet()
             queries.remove(queryId)
-            updateRelays()
+            updateRelaysOf(queryId)
             // The state row survives until [sendToRelayIfChanged] flushes the CLOSE --
             // that decision compares against the filters this relay still has in flight.
             oldRelays
@@ -207,7 +234,15 @@ class PoolCounts {
         relaysToUpdate.forEach { relay ->
             // sending multiple COUNTs triggers multiple answers back and we then don't know which
             // one is which: one in flight holds the change until it is answered.
-            decide(queryId, relay, skipIfInFlight = true)?.let { sync(relay, it) }
+            decide(queryId, relay, skipIfInFlight = true)?.let { cmd ->
+                sync(relay, cmd)
+                // Asked again while its CLOSE was being written: that count() found the old COUNT
+                // still there and sent nothing, or its COUNT went out ahead of the CLOSE.
+                if (cmd is CloseCmd) {
+                    val again = decide(queryId, relay, skipIfInFlight = false)
+                    if (again is CountCmd) sync(relay, again)
+                }
+            }
         }
 
         // Query is gone and every relay has been told: drop the row (see [relayState]).
@@ -273,7 +308,14 @@ class PoolCounts {
 
     fun destroy() {
         relayState.clear()
-        queries.clear()
-        updateRelays()
+        relaysLock.lock()
+        try {
+            queries.clear()
+            relaysByQuery.clear()
+            relayRefs.clear()
+            relays.value = emptySet()
+        } finally {
+            relaysLock.unlock()
+        }
     }
 }

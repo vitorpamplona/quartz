@@ -765,6 +765,32 @@ The signer side is `Nip5fSignerServer` over a `UnixSocketListener`, with the app
 (which account, when to ask) in a `Nip5fSignerHost`. `UnixSocketListener.bind` refuses to take
 over a socket another signer listens on (`Nip5fSocketInUseException`).
 
+In a browser (js and wasmJs), a NIP-07 extension signs through `WindowNostrBridge`, its
+`window.nostr`:
+
+```kotlin
+// `bridge` is WindowNostrBridge, the page's window.nostr
+if (bridge.awaitAvailable()) { // extensions inject late: waits up to 3 s, never prompts
+    try {
+        val extensionSigner = NostrSignerNip07.connect(bridge) // asks the user, returns the account
+        onLogin(extensionSigner)
+    } catch (e: SignerExceptions.ManuallyUnauthorizedException) {
+        // the user said no
+    }
+}
+
+// Next visit: the saved key, no prompt
+val restored = NostrSignerNip07(savedPubKey, bridge)
+```
+
+NIP-07 requests don't name an account, so `NostrSignerNip07` checks the answers: a signed event must
+be valid, by `pubKey` and exactly the template asked for, and an encryption is only returned while
+the extension is still on that account (one more `getPublicKey`). When the user switched accounts,
+the `CouldNotPerformException` has a `Nip07Exception.AccountChanged` as its cause. NIP-04 and NIP-44
+are optional in NIP-07: `bridge.supports(Nip07Method.NIP44_ENCRYPT)` says whether they are there, and
+without them the call fails with `UnsupportedMethodException`. A prompt left open fails with
+`TimedOutException` after two minutes. Private zaps can be read, not sent.
+
 ## Event Kinds
 
 Common event kinds you'll work with:

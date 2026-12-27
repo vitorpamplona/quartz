@@ -290,7 +290,7 @@ suspend fun INostrClient.publishAndCollectResults(
                         // receivedResults and end the wait loop before every listed relay
                         // answered — misreporting the missing ones as NO_RESPONSE.
                         if (msg.eventId == event.id && relay.url in relayList) {
-                            resultChannel.trySend(DetailedResult(relay.url, msg.success, msg.message, mark.elapsedNow().inWholeMilliseconds, msg.retryAfterMs))
+                            resultChannel.trySend(DetailedResult(relay.url, msg.success, msg.message, mark.elapsedNow().inWholeMilliseconds, msg.retryAfterMs, isAnswer = true))
                             Log.d("publishAndConfirm") { "onSendResponse Received response for ${msg.eventId} from relay ${relay.url} message ${msg.message} success ${msg.success}" }
                         } else {
                             authBlocks.onOk(relay.url, msg)?.let(::reportAuthBlocked)
@@ -373,7 +373,12 @@ suspend fun INostrClient.publishAndCollectResults(
                                     if (result.isConnectError) lastConnectError[result.relay] = result.message
                                     val retried = awaitingReconnect[result.relay]
                                     if (retried != null) {
-                                        if (retried.isConnectError && result.isConnectError && result.dial > retried.dial) {
+                                        if (result.isAnswer) {
+                                            // An OK is never an echo: the drop reported may be of a socket
+                                            // the pool had already replaced, whose late end comes after the
+                                            // EVENT went out on the new one. That OK is the only one coming.
+                                            awaitingReconnect.remove(result.relay)
+                                        } else if (retried.isConnectError && result.isConnectError && result.dial > retried.dial) {
                                             // Two dials in a row could not connect: that is the
                                             // relay's verdict. (A relay that was up and hung up is
                                             // likely restarting, so a refused redial keeps waiting.)
@@ -506,6 +511,8 @@ private class DetailedResult(
     val retryAfterMs: Long? = null,
     /** An `OK false "blocked: …"` to an AUTH we sent this relay, not to the event. */
     val authBlocked: Boolean = false,
+    /** The relay's `OK` for the event, true or false, not something that happened to the connection. */
+    val isAnswer: Boolean = false,
     /** For a transport failure, how many times this call had seen the relay dialed by then. */
     val dial: Int = 0,
 ) {

@@ -70,7 +70,8 @@ needs a benchmark in this repo before it lands.
 
 ### Store (largest remaining wins)
 
-1. **Covering tag index.** `event_tags` is a rowid table, and `query_by_tags_hash_kind
+1. **Covering tag index.** *Done 2026-12-26 (schema v8, clustered by event instead:
+   `archive/2026-12-26-sqlite-store-stress.md`).* `event_tags` is a rowid table, and `query_by_tags_hash_kind
    (tag_hash, kind, created_at DESC)` leaves out `event_header_row_id`, so every `#e/#p/#t` hit
    pays a table seek. The repo's own plan assertions say `USING INDEX`, not `COVERING`.
    - Reported, with a SQLite model at 2M tag rows: REQ 0.70 → 0.16 ms, COUNT 3.6 → 0.73 ms,
@@ -78,7 +79,8 @@ needs a benchmark in this repo before it lands.
    - Fix: a `WITHOUT ROWID` table keyed on `(tag_hash, kind, created_at DESC,
      event_header_row_id)`, and dedup repeated tags before insert.
    - Needs a schema migration.
-2. **Multi-filter REQs skip the merge executor and the profiles pin.** `QueryBuilder` routes
+2. **Multi-filter REQs skip the merge executor and the profiles pin.** *Done 2026-12-26: the
+   executor is gone and every filter gets the same plan.* `QueryBuilder` routes
    only `filters.size == 1` to `MergeQueryExecutor`, so a follow feed inside a multi-filter REQ
    is back on the 97 ms plan (vs 18.8 ms). Fix: run each filter on its own path and k-way merge
    the results, as `FsEventStore` does.
@@ -90,7 +92,7 @@ needs a benchmark in this repo before it lands.
    - recompute the id, which is cheap;
    - skip the Schnorr check and the write when that id is already stored;
    - verify the rest in parallel and insert them as one batch.
-5. `MergeQueryExecutor` reads full rows for every stream head and picks the winner by a linear
+5. *Done 2026-12-26, in SQL.* `MergeQueryExecutor` reads full rows for every stream head and picks the winner by a linear
    scan over k streams. Fix: project `(created_at, id, row_id)`, keep the heads in a heap, and
    fetch only the winners.
 6. Smaller items:

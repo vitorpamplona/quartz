@@ -33,7 +33,7 @@ classes that drift from it; fix what it lists in the package you touch.
 
 Every event class has `const val KIND` and a companion `build(...)` returning an unsigned
 `EventTemplate<T>`; a `NostrSigner` signs it (`nip01Core/signers/NostrSigner.kt`:
-`NostrSignerInternal` holds a local key; NIP-46's `NostrSignerRemote` and NIP-55's
+`NostrSignerInternal` holds a local key; NIP-46's `NostrSignerRemote`, NIP-07's `NostrSignerNip07` and NIP-55's
 `NostrSignerExternal` implement the same interface).
 `references/event-hierarchy.md` covers the base classes.
 

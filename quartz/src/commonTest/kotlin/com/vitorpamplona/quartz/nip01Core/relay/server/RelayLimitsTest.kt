@@ -320,4 +320,28 @@ class RelayLimitsTest {
         // No clamp needed -> the same command instance is returned.
         assertTrue(result.cmd === req)
     }
+
+    private fun servedLimit(
+        limits: RelayLimits,
+        asked: Int?,
+    ): Int? =
+        (LimitsPolicy(limits).accept(ReqCmd("s", listOf(Filter(kinds = listOf(1), limit = asked)))) as PolicyResult.Accepted)
+            .cmd.filters
+            .single()
+            .limit
+
+    @Test
+    fun aReqWithoutALimitIsStillBoundByMaxLimit() {
+        // NIP-11: the relay clamps each filter's limit to max_limit. Without a default_limit, a
+        // REQ that named none was served the whole relay.
+        assertEquals(100, servedLimit(RelayLimits(maxLimit = 100), null))
+    }
+
+    @Test
+    fun aDefaultLimitAboveMaxLimitIsClampedToo() {
+        val limits = RelayLimits(defaultLimit = 500, maxLimit = 100)
+        assertEquals(100, servedLimit(limits, null))
+        assertEquals(100, servedLimit(limits, -1))
+        assertEquals(10, servedLimit(limits, 10))
+    }
 }

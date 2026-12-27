@@ -26,6 +26,7 @@ import java.nio.channels.FileLock
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantLock
 
 /**
@@ -53,7 +54,7 @@ internal class FsLockManager(
     root: Path,
 ) : AutoCloseable {
     private val lockPath: Path = root.resolve(LOCK_FILE)
-    private val inProcessLock = ReentrantLock()
+    private val inProcessLock: ReentrantLock
 
     /** Held only while this JVM owns the file lock (depth ≥ 1). Guarded by [inProcessLock]. */
     private var channel: FileChannel? = null
@@ -65,6 +66,8 @@ internal class FsLockManager(
         } catch (_: java.nio.file.FileAlreadyExistsException) {
             // existing lock file from a previous run — fine
         }
+        // One per folder, not per store: a JVM that holds the file lock is refused it a second time.
+        inProcessLock = locks.computeIfAbsent(lockPath.toRealPath()) { ReentrantLock() }
     }
 
     fun acquireWriteLock() {
@@ -139,5 +142,7 @@ internal class FsLockManager(
 
     companion object {
         const val LOCK_FILE = ".lock"
+
+        private val locks = ConcurrentHashMap<Path, ReentrantLock>()
     }
 }

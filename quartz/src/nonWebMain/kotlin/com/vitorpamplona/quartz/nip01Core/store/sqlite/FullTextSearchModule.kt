@@ -189,7 +189,7 @@ class FullTextSearchModule(
 
     val insertFTS =
         """
-        INSERT OR ROLLBACK INTO $tableName (rowid, $contentName)
+        INSERT INTO $tableName (rowid, $contentName)
         VALUES (?, ?)
         """.trimIndent()
 
@@ -211,6 +211,39 @@ class FullTextSearchModule(
                 stmt.step()
             }
         }
+    }
+
+    /** The text [insert] would index for [event], or null when it would index nothing. */
+    internal fun textOf(event: Event): String? = if (enabled && !deferIndexing && event is SearchableEvent) event.indexableContent() else null
+
+    /**
+     * Indexes [texts] (by header row id) late in the transaction that inserted their events, less
+     * the rows it displaced or deleted since, and empties it.
+     *
+     * FTS5 gathers inserts in memory and writes them out as one segment, but it has to write what it
+     * gathered whenever a savepoint opens, and every event's insert opens one. Indexed row by row, a
+     * batch paid for a segment per event; indexed together it pays for one.
+     */
+    internal fun flush(
+        texts: MutableMap<Long, String>,
+        db: SQLiteConnection,
+    ) {
+        if (texts.isEmpty()) return
+        db.prepare("SELECT 1 FROM event_headers WHERE row_id = ?").use { find ->
+            db.prepare(insertFTS).use { write ->
+                for ((headerId, text) in texts) {
+                    find.bindLong(1, headerId)
+                    val stillThere = find.step()
+                    find.reset()
+                    if (!stillThere) continue
+                    write.bindLong(1, headerId)
+                    write.bindText(2, text)
+                    write.step()
+                    write.reset()
+                }
+            }
+        }
+        texts.clear()
     }
 
     fun versionFinder(db: SQLiteConnection): Int {
@@ -266,6 +299,8 @@ class FullTextSearchModule(
         drop(db)
         create(db)
         populateAll(db)
+        // All of it is indexed: a deferred store's catch-up would add every event a second time.
+        moveWatermark(db, 0, maxRowId(db))
         // The rebuild just wrote every row as its own tiny segment; compact
         // them into one so the first search after a reindex isn't a scan over
         // hundreds of segments.
@@ -293,7 +328,7 @@ class FullTextSearchModule(
                             read.getLong(3),
                             read.getInt(4),
                             OptimizedJsonMapper.fromJsonToTagArray(read.getText(5)),
-                            read.getText(6),
+                            read.getContent(6),
                             read.getText(7),
                         )
                     if (event is SearchableEvent) {
@@ -319,9 +354,10 @@ class FullTextSearchModule(
      *    background worker repopulates without a long migration transaction.
      */
     fun migrateV4ToContentless(db: SQLiteConnection) {
-        if (!enabled) return
         dropTrigger(db)
         drop(db)
+        // Also with search off: kept, a store opened with it on later found the wrong events in it.
+        if (!enabled) return
         create(db)
         if (deferIndexing) {
             db.prepare("UPDATE $stateTableName SET last_row_id = 0 WHERE id = 1").use { it.step() }
@@ -414,7 +450,7 @@ class FullTextSearchModule(
                                 read.getLong(3),
                                 read.getInt(4),
                                 OptimizedJsonMapper.fromJsonToTagArray(read.getText(5)),
-                                read.getText(6),
+                                read.getContent(6),
                                 read.getText(7),
                             )
                         if (event is SearchableEvent) {
@@ -430,6 +466,7 @@ class FullTextSearchModule(
 
         // Fewer than a full page came back ⇒ we hit the end of the table.
         val done = processed < limit
+        moveWatermark(db, afterRowId, last)
         return FtsReindexProgress(
             cursor = if (done) null else last.toString(),
             processedThisBatch = processed,
@@ -487,7 +524,7 @@ class FullTextSearchModule(
                                 read.getLong(3),
                                 read.getInt(4),
                                 OptimizedJsonMapper.fromJsonToTagArray(read.getText(5)),
-                                read.getText(6),
+                                read.getContent(6),
                                 read.getText(7),
                             )
                         if (event is SearchableEvent) {
@@ -506,10 +543,7 @@ class FullTextSearchModule(
             if (done) {
                 // Scan reached the end of the table: everything visible in
                 // this snapshot is indexed.
-                db.prepare("SELECT COALESCE(MAX(row_id), 0) FROM event_headers").use { stmt ->
-                    stmt.step()
-                    stmt.getLong(0)
-                }
+                maxRowId(db)
             } else {
                 last
             }
@@ -521,6 +555,24 @@ class FullTextSearchModule(
             }
         }
         return done
+    }
+
+    private fun maxRowId(db: SQLiteConnection): Long =
+        db.prepare("SELECT COALESCE(MAX(row_id), 0) FROM event_headers").use { stmt ->
+            stmt.step()
+            stmt.getLong(0)
+        }
+
+    /** Tells a deferred store's catch-up that the rows after [from] up to [to] are indexed, if it had reached [from]. */
+    private fun moveWatermark(
+        db: SQLiteConnection,
+        from: Long,
+        to: Long,
+    ) = db.prepare("UPDATE $stateTableName SET last_row_id = ? WHERE id = 1 AND last_row_id >= ? AND last_row_id < ?").use { stmt ->
+        stmt.bindLong(1, to)
+        stmt.bindLong(2, from)
+        stmt.bindLong(3, to)
+        stmt.step()
     }
 
     /**
