@@ -38,7 +38,10 @@ fun TagArray.networkTypes() = mapNotNull(NetworkTypeTag::parse)
 
 fun TagArray.relayTypes() = mapNotNull(RelayTypeTag::parse)
 
+/** Only the NIPs with a plain number; [supportedNipIds] has the rest (`5A`, `FE`) too. */
 fun TagArray.supportedNips() = mapNotNull(SupportedNipTag::parse)
+
+fun TagArray.supportedNipIds() = mapNotNull(SupportedNipTag::parseId)
 
 fun TagArray.requirements() = mapNotNull(RequirementTag::parse)
 
