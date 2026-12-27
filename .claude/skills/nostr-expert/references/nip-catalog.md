@@ -26,6 +26,7 @@ grep the class. `ls` of the package root stays the ground truth, and
 | `nip04Dm/` | EncryptedDmEvent 4 |
 | `nip05DnsIdentifiers/` | (no event kinds: tags/utilities) |
 | `nip06KeyDerivation/` | (no event kinds: tags/utilities) |
+| `nip07BrowserSigner/` | (no event kinds: tags/utilities) |
 | `nip09Deletions/` | DeletionRequestEvent 5 |
 | `nip10Notes/` | TextNoteEvent 1 |
 | `nip11RelayInfo/` | (no event kinds: tags/utilities) |

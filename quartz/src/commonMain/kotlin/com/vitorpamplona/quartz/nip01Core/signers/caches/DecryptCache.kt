@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip01Core.signers.caches
 
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
+import com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Exception
 import com.vitorpamplona.quartz.utils.Log
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.CancellationException
@@ -84,8 +85,9 @@ abstract class DecryptCache<I : Any, T : Any>(
             cache = CacheResults.CanTryAgain<T>(TimeUtils.tenSecondsFromNow())
         } catch (e: SignerExceptions.CouldNotPerformException) {
             // Log.w("DecryptCache", "CouldNotPerformException", e)
-            // Decryption failed. This key might not be able to decrypt anything. Don't try again.
-            cache = dontTryAgain
+            // Decryption failed. This key might not be able to decrypt anything. Don't try again,
+            // unless it was another key: the user can switch their browser extension back.
+            cache = if (e.cause is Nip07Exception.AccountChanged) CacheResults.CanTryAgain(TimeUtils.tenSecondsFromNow()) else dontTryAgain
         } catch (e: SignerExceptions.SignerNotFoundException) {
             Log.w("DecryptCache", "SignerNotFoundException", e)
             // Signer app was deleted. Not sure what to to. It should probably log off.
