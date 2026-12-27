@@ -128,6 +128,7 @@ pins this). The accessories already wait for the first challenge to resolve, so
 | `fetchAllWithHooks(filters, ...)` | `NostrClientFetchAllWithHooksExt` | `fetchAll` with a suspending per-`(relay, event)` accept hook (verify+store as events arrive), returning a `FetchAllResult` — events plus per-relay terminal reasons, the stalled set, and derived `dead` / `anyRelayServed` / `authRefused` views. Also keeps a relay pending on an `auth-required` CLOSED, bounded by the AUTH's own outcome (NIP-42, above). |
 | `fetchAllPagesFromPoolWithHooks(filters, ...)` | `NostrClientFetchAllWithHooksExt` | `fetchAllPagesFromPool` with the same suspending accept hook, run single-threaded in one consumer; deduped across relays by `SeenIds` before the hook. |
 | `streamAllPagesFromPoolWithHooks(filters, ...)` | `NostrClientFetchAllWithHooksExt` | The same, without the result list: memory is the dedup ids, events reach the hook in arrival order. For walks too large to hold. |
+| `withContext(PageInterval(500.milliseconds)) { … }` | `PageInterval` | A pause between two pages of the same relay, for any of the paged walks above. Not counted against the idle timeout. |
 
 ## Streaming (`Flow`)
 
@@ -148,6 +149,7 @@ pins this). The accessories already wait for the first challenge to resolve, so
 | `publishAndConfirmDetailed(event, relays, timeout)` | `NostrClientPublishExt` | Same, but returns the per-relay accepted/rejected map. |
 | `publishAndCollectResults(event, relays, timeout)` | `NostrClientPublishExt` | Per-relay `PublishResult` with the relay's reason. A relay that refuses our AUTH `blocked:` (a banned key) answers with that at once. |
 | `publishAwaitingOkThroughAuth(event, relays, timeout, warmUp)` | `NostrClientPublishThroughAuthExt` | Publish across a NIP-42 challenge and keep the relay's **real** OK: the one to the pool's post-AUTH re-send, which a publish-again-after-AUTH loop misses (it gets `duplicate:`). Use it when the OK carries data (a Buzz DM command's channel id) or the caller needs one verdict through AUTH. Holds each relay's socket (`keepConnected`) until it returns, so the retry and a late OK use the authenticated socket. |
+| `awaitAuthenticated(relays, timeoutMs, challengeWaitMs)` | `NostrClientAwaitAuthenticatedExt` | Connect and log in (NIP-42) before the first REQ, for a relay that serves a stranger less without saying so. Returns a `PreAuthResult` per relay; hold the relays with `keepConnected` or the login goes with the socket. |
 | `publishStream(relay, events, maxInFlight, idleTimeoutMs, onResult)` | `NostrClientPublishStreamExt` | Bulk publish of a `Flow<Event>` to one relay with a bounded window of unanswered EVENTs; each verdict reaches `onResult` as its OK lands. One listener for the whole stream, so millions of events cost a map lookup per OK. Its wait is an idle window over the relay's answers, not a deadline. |
 | `publishRawStream(relay, events, maxInFlight, idleTimeoutMs, onResult)` | `NostrClientPublishStreamExt` | `publishStream` for `EventWithJson` items: each event's JSON as read (an export line) goes on the wire verbatim, through `INostrClient.publishRaw`, and the byte window counts it exactly. |
 
@@ -157,6 +159,7 @@ pins this). The accessories already wait for the first challenge to resolve, so
 | --- | --- | --- |
 | `count(relay, filter, idleTimeoutMs)` | `NostrClientCountExt` | NIP-45 `COUNT` against one relay (`null` on timeout / no support / an auth wall it could not get over). A COUNT is NIP-42-gated exactly like a REQ. |
 | `countMerged(relays, filter, ...)` | `NostrClientCountExt` | Merged count across relays. |
+| `countDetailed(filters, idleTimeoutMs)` | `NostrClientCountExt` | Per-relay counts plus why each other relay gave none (`CountFailure`: closed, notice, AUTH refused, not reached, silent). |
 
 ## Negentropy (NIP-77)
 
