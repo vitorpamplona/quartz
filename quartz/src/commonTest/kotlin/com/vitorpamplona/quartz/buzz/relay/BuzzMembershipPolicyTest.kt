@@ -36,6 +36,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.server.policies.PolicyResult
 import com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -162,4 +163,11 @@ class BuzzMembershipPolicyTest {
             assertFalse(admitted(2000), "the upper bound is strict")
             assertFalse(admitted(1000), "the lower bound is strict")
         }
+
+    @Test
+    fun aWorkspaceCanAnswerAtSeveralAddresses() {
+        val onion = RelayUrlNormalizer.normalizeOrNull("ws://127.0.0.1:7447")!!
+        assertEquals(setOf(relay, onion), BuzzMembershipPolicy(setOf(relay, onion), members = setOf(ownerPub)).relays)
+        assertEquals(setOf(relay), BuzzMembershipPolicy(relay, setOf(ownerPub)).relays)
+    }
 }
