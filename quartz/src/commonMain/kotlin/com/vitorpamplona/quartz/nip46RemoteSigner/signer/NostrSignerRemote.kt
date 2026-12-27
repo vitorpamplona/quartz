@@ -52,7 +52,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -93,6 +95,10 @@ class NostrSignerRemote(
      */
     @Volatile
     private var drainingRelays: Set<NormalizedRelayUrl> = emptySet()
+
+    /** Relays [switchRelaysVerified] is trying, listened on so the answer to its ping is heard. */
+    @Volatile
+    private var trialRelays: Set<NormalizedRelayUrl> = emptySet()
 
     // The user's real identity, resolved from the bunker via `get_public_key`. The constructor
     // `signer` is the ephemeral NIP-46 TRANSPORT keypair, NOT the user — so until this is bound,
@@ -138,7 +144,7 @@ class NostrSignerRemote(
         DynamicSubscription(
             client,
             {
-                (this.relays + drainingRelays).associateWith {
+                (this.relays + drainingRelays + trialRelays).associateWith {
                     listOf(
                         Filter(
                             kinds = listOf(NostrConnectEvent.KIND),
@@ -323,7 +329,48 @@ class NostrSignerRemote(
      * the signer did not move. Throws like the other requests when it refuses or never answers
      * (a signer from before `switch_relays` rejects it as an unknown method).
      */
-    suspend fun switchRelays(): Set<NormalizedRelayUrl>? {
+    suspend fun switchRelays(): Set<NormalizedRelayUrl>? = askForNewRelays()?.also { moveTo(it) }
+
+    /**
+     * [switchRelays] that moves only to relays the signer answers on. A signer may name relays this
+     * client cannot reach (one on its own network, a dead one), and moving there would cut the
+     * account off for good, since the caller saves the new list. So the new relays are tried first
+     * with a `ping`, sent only there and waited for [timeoutMs]; any answer, a refusal included,
+     * proves them. Until then every other request keeps using the current relays, and
+     * [onRelaysSwitched] hears nothing.
+     *
+     * Returns the new relays, or null when the signer did not move or did not answer there: then
+     * nothing changed. Throws as [switchRelays] does when the question itself fails.
+     */
+    suspend fun switchRelaysVerified(timeoutMs: Long = 15_000): Set<NormalizedRelayUrl>? {
+        val newRelays = askForNewRelays() ?: return null
+        trialRelays = newRelays
+        try {
+            subscription.refresh()
+            val answer =
+                withTimeoutOrNull(timeoutMs) {
+                    manager.launchWaitAndParse(
+                        bunkerRequestBuilder = { BunkerRequestPing() },
+                        parser = PingResponse::parse,
+                        // Sent twice: a relay just dialed can lose an answer to its own late REQ.
+                        attemptTimeout = timeoutMs / 2,
+                    ) { newRelays }
+                }
+            if (answer == null || answer is SignerResult.RequestAddressed.TimedOut) {
+                Log.w("NostrSignerRemote") { "The signer moved to ${newRelays.joinToString { it.url }} but does not answer there; staying on ${relays.joinToString { it.url }}" }
+                return null
+            }
+            moveTo(newRelays)
+            return newRelays
+        } finally {
+            trialRelays = emptySet()
+            // Not after [closeSubscription], which would open it again for good.
+            if (scope.isActive) subscription.refresh()
+        }
+    }
+
+    /** The signer's relays when it names others than the current ones, else null. */
+    private suspend fun askForNewRelays(): Set<NormalizedRelayUrl>? {
         val result =
             manager.launchWaitAndParse(
                 bunkerRequestBuilder = { BunkerRequestSwitchRelays() },
@@ -334,9 +381,10 @@ class NostrSignerRemote(
             throw convertExceptions("Could not switch relays", result)
         }
 
-        val newRelays = result.result.relays ?: return null
-        if (newRelays == relays) return null
+        return result.result.relays?.takeIf { it != relays }
+    }
 
+    private fun moveTo(newRelays: Set<NormalizedRelayUrl>) {
         drainingRelays = relays - newRelays
         relays = newRelays
         manager.relayList = newRelays
@@ -349,7 +397,6 @@ class NostrSignerRemote(
                 subscription.refresh()
             }
         }
-        return newRelays
     }
 
     /**

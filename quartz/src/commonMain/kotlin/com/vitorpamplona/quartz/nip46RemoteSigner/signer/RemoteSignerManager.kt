@@ -95,6 +95,14 @@ class RemoteSignerManager(
     suspend fun <T : IResult> launchWaitAndParse(
         bunkerRequestBuilder: () -> BunkerRequest,
         parser: (response: BunkerResponse) -> SignerResult.RequestAddressed<T>,
+    ): SignerResult.RequestAddressed<T> = launchWaitAndParse(bunkerRequestBuilder, parser, timeout) { relayList }
+
+    /** [launchWaitAndParse] over the relays of [relays], waiting [attemptTimeout] for each attempt. */
+    internal suspend fun <T : IResult> launchWaitAndParse(
+        bunkerRequestBuilder: () -> BunkerRequest,
+        parser: (response: BunkerResponse) -> SignerResult.RequestAddressed<T>,
+        attemptTimeout: Long,
+        relays: () -> Set<NormalizedRelayUrl>,
     ): SignerResult.RequestAddressed<T> {
         val template = bunkerRequestBuilder()
         val request =
@@ -120,9 +128,9 @@ class RemoteSignerManager(
         try {
             var attempt = 0
             while (true) {
-                client.publish(event, relayList = relayList)
+                client.publish(event, relayList = relays())
                 val response =
-                    withTimeoutOrNull(timeout) {
+                    withTimeoutOrNull(attemptTimeout) {
                         var real: BunkerResponse? = null
                         while (real == null) {
                             val r = channel.receive()
