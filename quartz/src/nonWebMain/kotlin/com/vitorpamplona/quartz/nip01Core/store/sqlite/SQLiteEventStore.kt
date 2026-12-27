@@ -43,6 +43,7 @@ import com.vitorpamplona.quartz.nip40Expiration.isExpired
 import com.vitorpamplona.quartz.nip50Search.strippingSearchExtensions
 import com.vitorpamplona.quartz.nip65RelayList.AdvertisedRelayListEvent
 import com.vitorpamplona.quartz.nip77Negentropy.LiveNegentropyIndex
+import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -208,7 +209,23 @@ class SQLiteEventStore(
             fullTextSearchModule,
         )
 
-    val pool: SQLiteConnectionPool by lazy {
+    @Volatile
+    private var closed = false
+
+    private val lazyPool = lazy { openPool() }
+    val pool: SQLiteConnectionPool by lazyPool
+
+    private fun openPool(): SQLiteConnectionPool {
+        check(!closed) { "The event store is closed" }
+        val pool = newPool()
+        if (closed) {
+            pool.close()
+            error("The event store is closed")
+        }
+        return pool
+    }
+
+    private fun newPool() =
         SQLiteConnectionPool(
             driver = driver,
             dbName = dbName,
@@ -255,26 +272,18 @@ class SQLiteEventStore(
             // is the supported deployment.
             onMigrate = { db ->
                 val foundVersion = getUserVersion(db)
+                checkIsAStore(db, foundVersion)
                 if (foundVersion < DATABASE_VERSION) {
-                    // An upgrade sorts whole tables to index them. Kept in memory (geode's
-                    // temp_store_memory), that is ~75 bytes per tag: gigabytes on a large relay,
-                    // which would be killed halfway each time it starts. Can't change in a transaction.
-                    val tempStore = db.queryInt("PRAGMA temp_store")
-                    if (foundVersion > 0) db.execSQL("PRAGMA temp_store = FILE")
-                    try {
-                        db.transaction {
-                            // Asked again under the write lock: a second process opening the same new
-                            // file may have created or upgraded it while this one waited.
-                            val currentVersion = getUserVersion(this)
-                            if (currentVersion == 0) {
-                                onCreate(this)
-                            } else {
-                                onUpgrade(this, currentVersion, DATABASE_VERSION)
-                            }
-                            if (currentVersion < DATABASE_VERSION) setUserVersion(this, DATABASE_VERSION)
+                    db.transaction {
+                        // Asked again under the write lock: a second process opening the same new
+                        // file may have created or upgraded it while this one waited.
+                        val currentVersion = getUserVersion(this)
+                        if (currentVersion == 0) {
+                            onCreate(this)
+                        } else {
+                            onUpgrade(this, currentVersion, DATABASE_VERSION)
                         }
-                    } finally {
-                        if (foundVersion > 0) db.execSQL("PRAGMA temp_store = $tempStore")
+                        if (currentVersion < DATABASE_VERSION) setUserVersion(this, DATABASE_VERSION)
                     }
                 }
                 // Flag-gated indexes are runtime config, not schema: a
@@ -284,6 +293,21 @@ class SQLiteEventStore(
                 eventIndexModule.ensureOptionalIndexes(db)
             },
         )
+
+    /**
+     * Refuses a file these tables can't be made or read in, saying why: it failed on the first
+     * `CREATE TABLE` or on every query instead.
+     */
+    private fun checkIsAStore(
+        db: SQLiteConnection,
+        version: Int,
+    ) {
+        val hasEvents = db.queryInt("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'event_headers'") > 0
+        check(version == 0 || hasEvents) { "$dbName is a database of version $version with no events table: not an event store" }
+        check(version > 0 || !hasEvents) {
+            "$dbName has an events table but no version, as `sqlite3 .dump` leaves it. Run `PRAGMA user_version = N` on it, with the N the original had ($DATABASE_VERSION is the current one)"
+        }
+        if (version > DATABASE_VERSION) Log.w("SQLiteEventStore") { "$dbName is version $version, from a newer release than this one, which knows $DATABASE_VERSION" }
     }
 
     private fun getUserVersion(db: SQLiteConnection): Int = db.queryInt("PRAGMA user_version")
@@ -356,7 +380,7 @@ class SQLiteEventStore(
                 7 -> {
                     // Upgrade from version 7 to 8: event_tags clustered by event, and an
                     // address for the kinds Quartz has no class for.
-                    deletionModule.withoutRejectTrigger(db) { eventIndexModule.migrateV7ClusterTags(db) }
+                    eventIndexModule.migrateV7ClusterTags(db)
                     eventIndexModule.migrateV7AddressUnknownKinds(db)
                 }
             }
@@ -365,7 +389,7 @@ class SQLiteEventStore(
 
     suspend fun clearDB() {
         pool.useWriter { db ->
-            modules.reversed().forEach { it.deleteAll(db) }
+            db.transaction { modules.reversed().forEach { it.deleteAll(this) } }
             invalidateLiveIndex()
         }
     }
@@ -513,8 +537,7 @@ class SQLiteEventStore(
         index: LiveNegentropyIndex,
         delta: LiveIndexDelta,
     ) {
-        delta.removed.forEach(index::remove)
-        delta.added.forEach(index::insert)
+        index.apply(delta.removed, delta.added)
     }
 
     /**
@@ -861,6 +884,7 @@ class SQLiteEventStore(
         private val delta: LiveIndexDelta?,
     ) : IEventStore.ITransaction {
         override fun insert(event: Event) {
+            check(!ended) { "The transaction has ended" }
             if (event.isExpired()) throw SQLiteException(RejectionReason.EXPIRED)
             if (event.kind.isEphemeral()) return
 
@@ -879,6 +903,9 @@ class SQLiteEventStore(
             if (failure != null) throw failure
         }
 
+        /** One kept past its body would write with no transaction, on a connection someone else is using. */
+        internal var ended = false
+
         /** Set once SQLite ended the transaction under [body][transaction]: nothing more may be written, nor reported as committed. */
         internal var lost: Throwable? = null
             private set
@@ -890,7 +917,11 @@ class SQLiteEventStore(
             try {
                 db.transaction {
                     val tx = Transaction(this, delta)
-                    tx.body()
+                    try {
+                        tx.body()
+                    } finally {
+                        tx.ended = true
+                    }
                     tx.lost?.let { throw it }
                 }
             } finally {
@@ -984,11 +1015,14 @@ class SQLiteEventStore(
             changes
         }
 
+    /** In batches, each its own transaction, so writes go on in between: a first sweep can be of millions. */
     suspend fun deleteExpiredEvents() {
-        pool.useWriter { db ->
-            expirationModule.deleteExpiredEvents(db)
-            if (db.changes() > 0) invalidateLiveIndex()
-        }
+        do {
+            val deleted =
+                pool.useWriter { db ->
+                    expirationModule.deleteExpiredBatch(db).also { if (it > 0) invalidateLiveIndex() }
+                }
+        } while (deleted >= ExpirationModule.SWEEP_BATCH)
     }
 
     /**
@@ -1118,5 +1152,9 @@ class SQLiteEventStore(
             }
         }
 
-    fun close() = pool.close()
+    /** One that was never used stays unopened: opening it here could create the file, or upgrade it. */
+    fun close() {
+        closed = true
+        if (lazyPool.isInitialized()) pool.close()
+    }
 }

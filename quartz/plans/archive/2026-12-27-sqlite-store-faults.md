@@ -56,8 +56,7 @@ Two reviews of the branch, each finding reproduced or traced before it was fixed
 | negentropy snapshot, one author, no kinds, client indexes | 31 ms | 0.4 ms |
 
 Also fixed: `-(group)` required the group; `NOT` chains and nested groups still failed the REQ; a
-removed extension reordered the search; a failed open left its connection; the v8 migration sorted in
-memory under `temp_store = MEMORY`, and dropped an operator's indexes and the `ANALYZE` statistics of
+removed extension reordered the search; a failed open left its connection; the v8 migration dropped an operator's indexes and the `ANALYZE` statistics of
 `event_tags`.
 
 Left as they are: live events are not matched against a `search` (STORE-F13); `d` tags that start

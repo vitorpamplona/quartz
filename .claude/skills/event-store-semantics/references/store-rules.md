@@ -25,8 +25,8 @@ and this file has a bug.
 
 **STORE-F02 — `ids` and `authors` are exact-match only.** They compile to `=`/`IN` against the
 full 64-char hex columns. **NIP-01 prefix matching is NOT supported** anywhere in the store.
-(`Filter`'s constructor logs an error for non-64-char ids/authors but still sends them; they
-simply never match.)
+(`Filter`'s constructor logs one line for the first non-64-char id or author but still sends them;
+they simply never match.)
 
 **STORE-F03 — tag filter combination.** Within one tag name, values are **OR**
 (`tag_hash IN (…)`). Across different tag names in the same filter, conditions are **AND**
@@ -44,7 +44,8 @@ single-letter-only.
 **STORE-F05 — `d` is special-cased out of the tag index.** `#d` values are matched against the
 `event_headers.d_tag` column, not `event_tags` (`Filter.toFilterWithDTags()`). Consequences:
 `#d` works on addressable events (which populate `d_tag`); when all `kinds` are addressable the
-query adds `kind >= 30000 AND kind < 40000` to pin the addressable index. **Only use `#d` via
+query adds `kind >= 30000 AND kind < 40000` to pin the addressable index. A non-empty value also
+leaves out the `kinds` that aren't addressable, as none of their events can match. **Only use `#d` via
 plain `tags`.** A `#d` under `tagsAll` is folded into the same `d_tag` condition on every path
 (simple, tag-join, union, count, delete — `Filter.dTagValues()`), with OR semantics, and is
 dropped when `tags["d"]` is also present. (An event has one d-tag, so AND-across-values could
@@ -346,6 +347,13 @@ use): fall back to an operator default, or no gate.
 
 Add one line per behavior change, newest first: `YYYY-MM-DD <short sha> <rule id> — what changed`.
 
+- 2026-12-27 (pending) STORE-F03 — any number of `tagsAll` values works; the 65th failed the REQ.
+- 2026-12-27 (pending) STORE-S03, F10, D04 — the filesystem store applies a `search` next to `ids`
+  (a delete removed the rest too), deletes nothing for a blank search (it deleted everything), and
+  keeps an author's deletion of an event that a stranger's kind 5 named first.
+- 2026-12-27 (pending) `ObservableEventStore` announces changes in the order they were made, and only
+  what the store did: a delete by `search` or `limit` names the ids it removed, and an insert the store
+  dropped is not announced. A slow collector no longer holds up writes; it costs memory instead.
 - 2026-12-27 (pending) STORE-W02, D02 — a replaceable or addressable kind Quartz has no class for is
   replaced, found by `#d`, and deleted and blocked by address. The v8 migration gives stored ones
   their address and keeps the winner of each. `10002:<pubkey>:x` no longer deletes the 10002 (it

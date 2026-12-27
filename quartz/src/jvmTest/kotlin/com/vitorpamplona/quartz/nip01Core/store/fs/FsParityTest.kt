@@ -398,7 +398,7 @@ class FsParityTest {
                 forgetSlots()
             }
             val all = Filter(kinds = listOf(39_997))
-            assertEquals(4, fs.count(all))
+            assertEquals(4, Files.list(fsRoot.resolve("idx/kind/39997")).use { it.count() })
             fs.close()
 
             fs = FsEventStore(fsRoot)

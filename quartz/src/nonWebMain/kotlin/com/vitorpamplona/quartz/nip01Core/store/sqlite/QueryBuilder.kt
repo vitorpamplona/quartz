@@ -31,6 +31,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.store.IEventStore
 import com.vitorpamplona.quartz.nip01Core.store.IdAndTime
 import com.vitorpamplona.quartz.nip01Core.store.RawEvent
+import com.vitorpamplona.quartz.nip01Core.store.sqlite.sql.WhereClauseBuilder
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.sql.where
 import com.vitorpamplona.quartz.nip59Giftwrap.wraps.GiftWrapEvent
 import com.vitorpamplona.quartz.utils.EventFactory
@@ -391,6 +392,7 @@ class QueryBuilder(
                         raw("(kind >= 30000 AND kind < 40000)")
                     }
                 }
+                addressableKinds(ids, kinds, dTags)
             }
 
         val sql =
@@ -445,8 +447,8 @@ class QueryBuilder(
 
         val sql =
             buildString {
-                append("SELECT event_headers.id, event_headers.created_at FROM event_headers")
-                append("\nINNER JOIN ${fts.tableName} ON event_headers.row_id = ${fts.tableName}.rowid")
+                append("SELECT event_headers.id, event_headers.created_at FROM ${fts.tableName}")
+                append(searchThenHeaders)
                 if (clause.conditions.isNotEmpty()) {
                     append("\nWHERE ${clause.conditions}")
                 }
@@ -798,6 +800,7 @@ class QueryBuilder(
         }
     }
 
+    /** No longer used here: kept because it is public. */
     sealed class TagNameForQuery {
         class InTags(
             val tagName: String,
@@ -861,6 +864,7 @@ class QueryBuilder(
         // from the tag-join/union/count/delete paths, so a delete whose only
         // field was tagsAll d deleted every row.
         val dTags = filter.dTagValues()
+        val kinds = kindsWithAddress(filter.kinds, dTags)
 
         val needHeaders =
             with(filter) {
@@ -871,14 +875,20 @@ class QueryBuilder(
             with(filter) {
                 (ids != null) ||
                     (authors != null && authors.isNotEmpty()) ||
-                    (kinds != null && kinds.isNotEmpty()) ||
+                    (kinds != null) ||
                     (dTags != null) ||
                     (since != null) ||
                     (until != null) ||
                     (limit != null)
             }
 
-        var defaultTagKey: TagNameForQuery? = null
+        // One value of each `tags` entry, and every value of `tagsAll`.
+        val anyOf = nonDTagsIn.map { (name, values) -> values.map { hasher.hash(name, it) } }
+        val allOf = nonDTagsAll.flatMap { (name, values) -> values.map { hasher.hash(name, it) } }.distinct()
+        val tagJoins =
+            (anyOf + allOf.map { listOf(it) })
+                .take(MAX_TAG_JOINS)
+                .mapIndexed { i, hashes -> Pair(if (i == 0) "event_tags" else "event_tags$i", hashes) }
 
         val projection =
             buildString {
@@ -888,33 +898,19 @@ class QueryBuilder(
                     // rank is functionally determined by the row_id (one FTS
                     // row per event), so it doesn't change what DISTINCT folds.
                     if (emitRank) append(", ${fts.tableName}.rank as rank")
-                    append(" FROM event_tags")
-
-                    // it's quite rare to have 2 tags in the filter, but possible
-                    nonDTagsIn.keys.forEachIndexed { index, tagName ->
-                        if (defaultTagKey != null) {
-                            append(" INNER JOIN event_tags as event_tagsIn$index ON event_tagsIn$index.event_header_row_id = event_tags.event_header_row_id AND event_tagsIn$index.created_at = event_tags.created_at")
-                        } else {
-                            defaultTagKey = TagNameForQuery.InTags(tagName)
-                        }
+                    if (mustJoinSearch) {
+                        append(" FROM ${fts.tableName} CROSS JOIN event_tags ON event_tags.event_header_row_id = ${fts.tableName}.rowid")
+                    } else {
+                        append(" FROM event_tags")
                     }
 
-                    nonDTagsAll.keys.forEachIndexed { index, tagName ->
-                        nonDTagsAll[tagName]!!.forEachIndexed { valueIndex, tagValue ->
-                            if (defaultTagKey != null) {
-                                append(" INNER JOIN event_tags as event_tagsAll${index}_$valueIndex ON event_tagsAll${index}_$valueIndex.event_header_row_id = event_tags.event_header_row_id AND event_tagsAll${index}_$valueIndex.created_at = event_tags.created_at")
-                            } else {
-                                defaultTagKey = TagNameForQuery.AllTags(tagName, valueIndex)
-                            }
-                        }
+                    // it's quite rare to have 2 tags in the filter, but possible
+                    tagJoins.drop(1).forEach { (table) ->
+                        append(" INNER JOIN event_tags as $table ON $table.event_header_row_id = event_tags.event_header_row_id AND $table.created_at = event_tags.created_at")
                     }
 
                     if (needHeaders) {
                         append(" INNER JOIN event_headers ON event_headers.row_id = event_tags.event_header_row_id")
-                    }
-
-                    if (mustJoinSearch) {
-                        append(" INNER JOIN ${fts.tableName} ON ${fts.tableName}.rowid = event_tags.event_header_row_id")
                     }
                 } else if (mustJoinSearch) {
                     append("SELECT ${fts.tableName}.rowid as row_id")
@@ -922,12 +918,12 @@ class QueryBuilder(
                     append(" FROM ${fts.tableName}")
 
                     if (hasHeaders) {
-                        append(" INNER JOIN event_headers ON event_headers.row_id = ${fts.tableName}.rowid")
+                        append(searchThenHeaders)
                     }
                 } else {
                     // no tags and no search.
                     append("SELECT event_headers.row_id as row_id FROM event_headers")
-                    append(headerIndexPin(filter.ids, filter.authors, filter.kinds, dTags, filter.since, filter.until, filter.limit))
+                    append(headerIndexPin(filter.ids, filter.authors, kinds, dTags, filter.since, filter.until, filter.limit))
                 }
             }
 
@@ -939,39 +935,19 @@ class QueryBuilder(
                     equalsOrIn("event_headers.id", it)
                 }
 
-                // it's quite rare to have 2 tags in the filter, but possible
-                nonDTagsIn.keys.forEachIndexed { index, tagName ->
-                    val column =
-                        if (defaultTagKey == null || (defaultTagKey is TagNameForQuery.InTags && defaultTagKey.tagName == tagName)) {
-                            "event_tags.tag_hash"
-                        } else {
-                            "event_tagsIn$index.tag_hash"
-                        }
-
-                    equalsOrIn(
-                        column,
-                        nonDTagsIn[tagName]!!.map {
-                            hasher.hash(tagName, it)
-                        },
-                    )
+                tagJoins.forEach { (table, hashes) -> equalsOrIn("$table.tag_hash", hashes) }
+                anyOf.drop(tagJoins.size).forEach { hashes ->
+                    raw("EXISTS (SELECT 1 FROM event_tags AS more WHERE more.event_header_row_id = event_tags.event_header_row_id AND more.tag_hash IN (${hashes.joinToString(",")}))")
                 }
-
-                // there are indexes for these, starting with tags.
-                nonDTagsAll.keys.forEachIndexed { index, tagName ->
-                    nonDTagsAll[tagName]!!.forEachIndexed { valueIndex, tagValue ->
-                        val column =
-                            if (defaultTagKey == null || (defaultTagKey is TagNameForQuery.AllTags && defaultTagKey.tagName == tagName && defaultTagKey.tagValueIndex == valueIndex)) {
-                                "event_tags.tag_hash"
-                            } else {
-                                "event_tagsAll${index}_$valueIndex.tag_hash"
-                            }
-                        equals(column, hasher.hash(tagName, tagValue))
-                    }
+                val restOfAll = allOf.drop((tagJoins.size - anyOf.size).coerceAtLeast(0))
+                if (restOfAll.isNotEmpty()) {
+                    // The table holds a tag once per event.
+                    raw("(SELECT COUNT(*) FROM event_tags AS more WHERE more.event_header_row_id = event_tags.event_header_row_id AND more.tag_hash IN (${restOfAll.joinToString(",")})) = ${restOfAll.size}")
                 }
 
                 // range search is bad but most of the time these are up the top with few elements.
                 if (reverseLookup) {
-                    filter.kinds?.let {
+                    kinds?.let {
                         equalsOrIn("event_tags.kind", it)
                     } ?: singleTagKinds(filter, nonDTagsIn, nonDTagsAll, hasher)?.let {
                         raw(it.sql, it.args)
@@ -992,10 +968,10 @@ class QueryBuilder(
                         equalsOrIn("event_headers.d_tag", it)
                     }
                 } else {
-                    filter.kinds?.let {
+                    kinds?.let {
                         equalsOrIn("event_headers.kind", it)
                     }
-                    if (!mustJoinSearch && mustListKinds(filter.ids, filter.authors, filter.kinds, dTags, filter.since, filter.until, filter.limit)) {
+                    if (!mustJoinSearch && mustListKinds(filter.ids, filter.authors, kinds, dTags, filter.since, filter.until, filter.limit)) {
                         raw("event_headers.kind IN ($STORED_KINDS)")
                     }
                     filter.authors?.let {
@@ -1014,15 +990,16 @@ class QueryBuilder(
                         lessThanOrEquals("event_headers.created_at", it)
                     }
 
+                    if (!mustJoinSearch) addressableKinds(filter.ids, kinds, dTags)
+
                     // no need to add the replaceable because query_by_kind_pubkey_created already covers it
-                    val isAllAddressable = filter.kinds?.all { it.isAddressable() } ?: false
+                    val isAllAddressable = kinds?.all { it.isAddressable() } ?: false
                     if (isAllAddressable) {
                         // matches unique index kind >= 30000 AND kind < 40000
                         raw("(event_headers.kind >= 30000 AND event_headers.kind < 40000)")
                     }
                 }
 
-                // if search is included, SQLLite will always start here.
                 filter.search?.let {
                     if (it.isNotBlank()) {
                         match(fts.tableName, FtsQuery.of(it))
@@ -1108,8 +1085,8 @@ class QueryBuilder(
 
         val sql =
             buildString {
-                append("SELECT event_headers.id, event_headers.pubkey, event_headers.created_at, event_headers.kind, event_headers.tags, event_headers.content, event_headers.sig FROM event_headers")
-                append("\nINNER JOIN ${fts.tableName} ON event_headers.row_id = ${fts.tableName}.rowid")
+                append("SELECT event_headers.id, event_headers.pubkey, event_headers.created_at, event_headers.kind, event_headers.tags, event_headers.content, event_headers.sig FROM ${fts.tableName}")
+                append(searchThenHeaders)
                 if (clause.conditions.isNotEmpty()) {
                     append("\nWHERE ${clause.conditions}")
                 }
@@ -1182,6 +1159,7 @@ class QueryBuilder(
                         raw("(kind >= 30000 AND kind < 40000)")
                     }
                 }
+                addressableKinds(ids, kinds, dTags)
             }
 
         val orderBy = "created_at DESC" + if (indexStrategy.useAndIndexIdOnOrderBy) ", id ASC" else ""
@@ -1237,8 +1215,9 @@ class QueryBuilder(
      *    instead of one seek per author. ~100x slower for `profiles` at 1M events
      *    (quartz/plans/archive/2026-07-04-profiles-query-plan.md).
      *  - a time window over the listed kinds ([mustListKinds]): with statistics, back to the scan.
-     *  - one author and no limit is always costed right and stays unpinned, as do ids and `#d`,
-     *    which have their own indexes.
+     *  - ids: with statistics and `kinds`, it read the whole kind for a hundred ids.
+     *  - `#d`: it read every addressable event of the kind to look at its `d`.
+     *  - one author and no limit is always costed right and stays unpinned.
      */
     private fun headerIndexPin(
         ids: List<HexKey>?,
@@ -1250,7 +1229,10 @@ class QueryBuilder(
         limit: Int?,
     ): String =
         when {
-            ids != null || dTags != null -> ""
+            ids != null -> if (ids.isEmpty()) "" else " INDEXED BY event_headers_id"
+
+            // Its `kind` range is in the query then (addressableKinds)
+            dTags != null -> if (onlyAddressable(dTags) && kinds?.isEmpty() != true) " INDEXED BY addressable_idx" else ""
 
             authors == null -> if (mustListKinds(ids, authors, kinds, dTags, since, until, limit)) " INDEXED BY query_by_kind_created" else ""
 
@@ -1312,7 +1294,40 @@ class QueryBuilder(
         return QuerySpec("event_tags.kind IN ($KINDS_OF_TAG)", listOf(hash, hash))
     }
 
+    /**
+     * The headers of what a search found, in this order: `CROSS JOIN` keeps SQLite from reading the
+     * headers first and starting the search over for each, which took a time window over a common
+     * word from 80 ms to minutes. Every search starts from its hits, tags or not.
+     */
+    private val searchThenHeaders = " CROSS JOIN event_headers ON event_headers.row_id = ${fts.tableName}.rowid"
+
+    /**
+     * The kinds that can have one of [dTags]: only addressable events carry a non-empty one
+     * (STORE-F05), so the others are left out, and with them a walk through all their events.
+     */
+    private fun kindsWithAddress(
+        kinds: List<Kind>?,
+        dTags: List<String>?,
+    ): List<Kind>? = if (kinds == null || !onlyAddressable(dTags)) kinds else kinds.filter { it.isAddressable() }
+
+    private fun onlyAddressable(dTags: List<String>?) = dTags != null && dTags.none { it.isEmpty() }
+
+    /** `#d` with no `kinds`: naming the addressable ones lets SQLite use `addressable_idx`, not read every event. */
+    private fun WhereClauseBuilder.addressableKinds(
+        ids: List<HexKey>?,
+        kinds: List<Kind>?,
+        dTags: List<String>?,
+    ) {
+        if (ids == null && kinds == null && onlyAddressable(dTags)) {
+            raw("(event_headers.kind >= 30000 AND event_headers.kind < 40000)")
+            raw("event_headers.kind IN ($STORED_KINDS)")
+        }
+    }
+
     private companion object {
+        /** SQLite joins at most 64 tables. A condition on one more tag than this is looked up per event. */
+        private const val MAX_TAG_JOINS = 16
+
         /** Past this many authors, a seek per author and stored kind can cost more than the scan it replaces. */
         private const val MAX_AUTHORS_TO_LIST_KINDS = 500
 
@@ -1361,7 +1376,7 @@ class QueryBuilder(
         FilterWithDTags(
             ids = ids,
             authors = authors,
-            kinds = kinds,
+            kinds = kindsWithAddress(kinds, dTagValues()),
             dTags = dTagValues(),
             nonDTagsIn = tags?.filter { it.key != "d" }?.ifEmpty { null },
             nonDTagsAll = tagsAll?.filter { it.key != "d" && it.value.isNotEmpty() }?.ifEmpty { null },

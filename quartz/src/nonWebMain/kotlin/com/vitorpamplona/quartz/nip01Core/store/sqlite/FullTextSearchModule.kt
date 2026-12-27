@@ -266,6 +266,8 @@ class FullTextSearchModule(
         drop(db)
         create(db)
         populateAll(db)
+        // All of it is indexed: a deferred store's catch-up would add every event a second time.
+        moveWatermark(db, 0, maxRowId(db))
         // The rebuild just wrote every row as its own tiny segment; compact
         // them into one so the first search after a reindex isn't a scan over
         // hundreds of segments.
@@ -319,9 +321,10 @@ class FullTextSearchModule(
      *    background worker repopulates without a long migration transaction.
      */
     fun migrateV4ToContentless(db: SQLiteConnection) {
-        if (!enabled) return
         dropTrigger(db)
         drop(db)
+        // Also with search off: kept, a store opened with it on later found the wrong events in it.
+        if (!enabled) return
         create(db)
         if (deferIndexing) {
             db.prepare("UPDATE $stateTableName SET last_row_id = 0 WHERE id = 1").use { it.step() }
@@ -430,6 +433,7 @@ class FullTextSearchModule(
 
         // Fewer than a full page came back ⇒ we hit the end of the table.
         val done = processed < limit
+        moveWatermark(db, afterRowId, last)
         return FtsReindexProgress(
             cursor = if (done) null else last.toString(),
             processedThisBatch = processed,
@@ -506,10 +510,7 @@ class FullTextSearchModule(
             if (done) {
                 // Scan reached the end of the table: everything visible in
                 // this snapshot is indexed.
-                db.prepare("SELECT COALESCE(MAX(row_id), 0) FROM event_headers").use { stmt ->
-                    stmt.step()
-                    stmt.getLong(0)
-                }
+                maxRowId(db)
             } else {
                 last
             }
@@ -521,6 +522,24 @@ class FullTextSearchModule(
             }
         }
         return done
+    }
+
+    private fun maxRowId(db: SQLiteConnection): Long =
+        db.prepare("SELECT COALESCE(MAX(row_id), 0) FROM event_headers").use { stmt ->
+            stmt.step()
+            stmt.getLong(0)
+        }
+
+    /** Tells a deferred store's catch-up that the rows after [from] up to [to] are indexed, if it had reached [from]. */
+    private fun moveWatermark(
+        db: SQLiteConnection,
+        from: Long,
+        to: Long,
+    ) = db.prepare("UPDATE $stateTableName SET last_row_id = ? WHERE id = 1 AND last_row_id >= ? AND last_row_id < ?").use { stmt ->
+        stmt.bindLong(1, to)
+        stmt.bindLong(2, from)
+        stmt.bindLong(3, to)
+        stmt.step()
     }
 
     /**

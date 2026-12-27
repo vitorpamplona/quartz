@@ -39,6 +39,7 @@ _Indexed 2026-11-30: 41 plans, 25 open (queued, in progress, drafts and decision
 ## Archived (shipped)
 | Plan | Summary |
 | ---- | ------- |
+| [archive/2026-12-27-sqlite-store-surroundings.md](archive/2026-12-27-sqlite-store-surroundings.md) | Nine more stress tests around both stores: upgrades, power cuts, slow search plans, `close()`, the ingest queue, change announcements, and a filesystem store that a stranger's kind 5 could write out of. |
 | [archive/2026-12-27-sqlite-store-faults.md](archive/2026-12-27-sqlite-store-faults.md) | Model-based fuzzing, fault injection and hostile input: reader connections lost on cancel, events lost on a full disk, searches with punctuation, kinds without a class, two processes on one file. |
 | [archive/2026-12-26-sqlite-store-stress.md](archive/2026-12-26-sqlite-store-stress.md) | SQLite store stress test at 1M events: clustered `event_tags` (schema v8), row ids picked off covering indexes instead of the k-way merge, no full scan without `kinds`, a bounded write-ahead log; numbers and what is left. |
 | [archive/2026-08-04-yggdrasil-ipv6-relays.md](archive/2026-08-04-yggdrasil-ipv6-relays.md) | Relays over Yggdrasil (IPv6 overlay): the four gaps found are closed. |

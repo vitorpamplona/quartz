@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip01Core.store.fs
 
+import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.isAddressable
 import com.vitorpamplona.quartz.nip01Core.core.isReplaceable
@@ -28,6 +29,8 @@ import com.vitorpamplona.quartz.nip01Core.store.sqlite.FtsQuery
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.TagNameValueHasher
 import java.nio.file.DirectoryStream
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
+import java.nio.file.NotDirectoryException
 import java.nio.file.Path
 import kotlin.io.path.exists
 
@@ -59,13 +62,24 @@ import kotlin.io.path.exists
 internal class FsQueryPlanner(
     private val layout: FsLayout,
     private val hasher: TagNameValueHasher,
+    private val slots: FsSlots,
 ) {
     data class Candidate(
         val createdAt: Long,
         val id: HexKey,
+        /** Already read, from its slot. */
+        val event: Event? = null,
     )
 
     fun plan(filter: Filter): Sequence<Candidate> {
+        // NIP-50 search drives by FTS first when present so the AND
+        // intersection of token sets is the smallest possible candidate
+        // pool. All other predicates are post-filtered via Filter.match,
+        // which knows nothing of the search: only this driver applies it.
+        filter.search?.takeIf { it.isNotBlank() }?.let { search ->
+            return ftsDriver(search, filter)
+        }
+
         filter.ids?.let { ids ->
             return idsDriver(ids)
         }
@@ -76,17 +90,10 @@ internal class FsQueryPlanner(
         // per (kind, pubkey[, d]) triple — no directory walk, no sort.
         slotShortcut(filter)?.let { return it }
 
-        // NIP-50 search drives by FTS first when present so the AND
-        // intersection of token sets is the smallest possible candidate
-        // pool. All other predicates are post-filtered via Filter.match.
-        filter.search?.takeIf { it.isNotBlank() }?.let { search ->
-            return ftsDriver(search)
-        }
-
         val candidates = driverCandidates(filter)
-        if (candidates.isEmpty()) return allKindsDriver()
+        if (candidates.isEmpty()) return allKindsDriver(filter)
 
-        return mergeDesc(cheapestDriver(candidates).map { walkDir(it) })
+        return mergeDesc(cheapestDriver(candidates).map { walkDir(it, filter) })
     }
 
     /**
@@ -165,8 +172,14 @@ internal class FsQueryPlanner(
                 }
                 close()
                 val dir = remaining.removeFirstOrNull() ?: return false
-                if (!Files.isDirectory(dir)) continue
-                stream = Files.newDirectoryStream(dir)
+                stream =
+                    try {
+                        Files.newDirectoryStream(dir)
+                    } catch (_: NoSuchFileException) {
+                        continue
+                    } catch (_: NotDirectoryException) {
+                        continue
+                    }
                 iter = stream!!.iterator()
             }
             return true
@@ -230,25 +243,8 @@ internal class FsQueryPlanner(
         }
     }
 
-    /**
-     * Read a slot file into a `Candidate`. Parses enough of the JSON to
-     * extract `id` and `createdAt`. Returns null for missing slots or
-     * unreadable files — stale/corrupt slots are dropped silently, same
-     * behaviour as the directory walkers.
-     */
-    private fun readSlot(path: Path): Candidate? {
-        if (!Files.exists(path)) return null
-        return try {
-            val event =
-                com.vitorpamplona.quartz.nip01Core.core.Event
-                    .fromJson(Files.readString(path))
-            Candidate(event.createdAt, event.id)
-        } catch (_: java.io.IOException) {
-            null
-        } catch (_: IllegalArgumentException) {
-            null
-        }
-    }
+    /** The event itself, as read from the slot: by the time its own file is opened, it may have been replaced. */
+    private fun readSlot(path: Path): Candidate? = slots.winner(path)?.let { Candidate(it.createdAt, it.id, it) }
 
     // ---- drivers ------------------------------------------------------
 
@@ -262,6 +258,7 @@ internal class FsQueryPlanner(
         sequence {
             val out = ArrayList<Candidate>(ids.size)
             for (id in ids) {
+                if (!FsLayout.isId(id)) continue
                 val p = layout.canonical(id)
                 if (!p.exists()) continue
                 val ts =
@@ -276,11 +273,9 @@ internal class FsQueryPlanner(
             yieldAll(out)
         }
 
-    private fun allKindsDriver(): Sequence<Candidate> =
+    private fun allKindsDriver(filter: Filter): Sequence<Candidate> =
         sequence {
-            if (!Files.isDirectory(layout.idxKind)) return@sequence
-            val subs = Files.list(layout.idxKind).use { it.toList() }
-            yieldAll(mergeDesc(subs.map { walkDir(it) }))
+            yieldAll(mergeDesc(FsLayout.listing(layout.idxKind).map { walkDir(it, filter) }))
         }
 
     /**
@@ -294,9 +289,12 @@ internal class FsQueryPlanner(
      * The directories know which words an event has, not where: a phrase is all of its words,
      * anywhere.
      */
-    private fun ftsDriver(search: String): Sequence<Candidate> {
+    private fun ftsDriver(
+        search: String,
+        filter: Filter,
+    ): Sequence<Candidate> {
         val plan = FtsQuery.parse(search)?.let(::ftsPlan) ?: return emptySequence()
-        return mergeDesc(plan.drivers.map { walkDir(it) }).filter { plan.holds(FsLayout.entryName(it.createdAt, it.id)) }
+        return mergeDesc(plan.drivers.map { walkDir(it, filter) }).filter { plan.holds(FsLayout.entryName(it.createdAt, it.id)) }
     }
 
     /** [drivers] together list every event that can match, [size] of them; [holds] says which do, by entry name. */
@@ -310,7 +308,7 @@ internal class FsQueryPlanner(
         when (query) {
             is FtsQuery.Words -> {
                 val tokens = FsSearchTokenizer.words(query.text)
-                val parts = tokens.mapIndexed { i, token -> if (query.prefix && i == tokens.lastIndex) prefixPlan(token) else dirsPlan(listOf(layout.ftsTokenDir(token))) }
+                val parts = tokens.mapIndexed { i, token -> if (query.prefix && i == tokens.lastIndex) prefixPlan(token) else dirsPlan(layout.ftsTokenDirs(token)) }
                 allOf(parts)
             }
 
@@ -332,15 +330,20 @@ internal class FsQueryPlanner(
     }
 
     private fun prefixPlan(prefix: String): FtsPlan {
-        if (!Files.isDirectory(layout.idxFts)) return dirsPlan(emptyList())
-        return dirsPlan(Files.list(layout.idxFts).use { dirs -> dirs.filter { it.fileName.toString().startsWith(prefix) }.toList() })
+        val byBytes = FsLayout.ftsHexName(prefix)
+        return dirsPlan(
+            FsLayout.listing(layout.idxFts).filter {
+                val name = it.fileName.toString()
+                name.startsWith(prefix) || name.startsWith(byBytes)
+            },
+        )
     }
 
     /** Counting reads filenames only, not event JSON: cheap. */
     private fun dirsPlan(dirs: List<Path>): FtsPlan {
-        val present = dirs.filter { Files.isDirectory(it) }
-        val size = present.sumOf { dir -> Files.list(dir).use { it.count() } }
-        return FtsPlan(present, size) { name -> present.any { Files.exists(it.resolve(name)) } }
+        val sizes = dirs.associateWith { FsLayout.listing(it).size.toLong() }.filterValues { it > 0 }
+        val present = sizes.keys.toList()
+        return FtsPlan(present, sizes.values.sum()) { name -> present.any { Files.exists(it.resolve(name)) } }
     }
 
     // ---- index directory walker --------------------------------------
@@ -349,17 +352,26 @@ internal class FsQueryPlanner(
      * Yields the contents of [dir] as `Candidate`s in `createdAt` DESC
      * order. Relies on the `<padded_ts>-<id>` filename convention: lex-
      * reverse sort of filenames == chronological DESC, so we sort name
-     * strings (cheap) instead of `Candidate` objects (bigger).
+     * strings (cheap) instead of `Candidate` objects (bigger). Entries
+     * outside [filter]'s `since` and `until` are left out by their name:
+     * its event would have to be opened to find that out.
      */
-    private fun walkDir(dir: Path): Sequence<Candidate> =
+    private fun walkDir(
+        dir: Path,
+        filter: Filter,
+    ): Sequence<Candidate> =
         sequence {
-            if (!Files.isDirectory(dir)) return@sequence
+            val names = FsLayout.listing(dir).map { it.fileName.toString() }
             val sortedNames =
-                Files.list(dir).use { stream ->
-                    stream.map { it.fileName.toString() }.sorted(Comparator.reverseOrder()).toList()
+                if (names.all(FsLayout::sortsByName)) {
+                    names.sortedDescending()
+                } else {
+                    names.sortedWith(compareByDescending<String> { FsLayout.parseEntry(it)?.first ?: Long.MIN_VALUE }.thenDescending(naturalOrder()))
                 }
             for (name in sortedNames) {
                 val parsed = FsLayout.parseEntry(name) ?: continue
+                if (filter.until != null && parsed.first > filter.until) continue
+                if (filter.since != null && parsed.first < filter.since) break
                 yield(Candidate(parsed.first, parsed.second))
             }
         }

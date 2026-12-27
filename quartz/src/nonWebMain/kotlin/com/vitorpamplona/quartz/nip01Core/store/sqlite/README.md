@@ -3,7 +3,12 @@
 This module implements an **Event Store** with nostr-native queries.
 
 The goal was not to make the fastest database, since there could be multiple optimizations made if
-consistency can be sacrificed, but a database that will never crash and never go corrupt.
+consistency can be sacrificed, but a database that a crash of the app never corrupts.
+
+A power cut or a crash of the system can: the store runs with `PRAGMA synchronous = OFF`. In a
+simulation 130 of 200 power cuts left a file that didn't open. Pass `extraPragmas =
+listOf("PRAGMA synchronous = NORMAL")` where the events can't be fetched again: 0 of 400, at about
+1.7 times the insert time.
 
 ## Features
 

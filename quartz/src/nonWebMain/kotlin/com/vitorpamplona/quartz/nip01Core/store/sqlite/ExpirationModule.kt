@@ -86,11 +86,27 @@ class ExpirationModule : IModule {
         );
         """.trimIndent()
 
+    private val deleteExpiredBatchSQL = deleteExpiredEventsSQL.replace("unixepoch()", "unixepoch()\n    LIMIT ?")
+
     fun deleteExpiredEvents(db: SQLiteConnection) {
         db.prepare(deleteExpiredEventsSQL).use { it.step() }
     }
 
+    /** Deletes up to [SWEEP_BATCH] expired events and returns how many there were. */
+    internal fun deleteExpiredBatch(db: SQLiteConnection): Int {
+        db.prepare(deleteExpiredBatchSQL).use {
+            it.bindLong(1, SWEEP_BATCH.toLong())
+            it.step()
+        }
+        return db.changes()
+    }
+
     override fun deleteAll(db: SQLiteConnection) {
         db.execSQL("DELETE FROM event_expirations")
+    }
+
+    internal companion object {
+        /** Up to 0.1 s of the writer, instead of ~50 µs per event for as many as have expired. */
+        const val SWEEP_BATCH = 1_000
     }
 }

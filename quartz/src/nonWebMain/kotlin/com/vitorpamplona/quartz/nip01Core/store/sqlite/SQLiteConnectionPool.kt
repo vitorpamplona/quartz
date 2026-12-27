@@ -24,12 +24,15 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.SQLiteException
 import com.vitorpamplona.quartz.utils.Log
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
@@ -119,7 +122,14 @@ class SQLiteConnectionPool(
             // Readers replay the same filter shapes all day (feeds, threads,
             // profile hydrations) — caching their prepared statements pays
             // the parse/plan cost once per shape per connection.
-            readers = List(numReaders) { StatementCachingConnection(openConnection()) }
+            val opened = ArrayList<SQLiteConnection>(numReaders)
+            try {
+                repeat(numReaders) { opened.add(StatementCachingConnection(openConnection())) }
+            } catch (e: Throwable) {
+                (opened + writer).forEach { val _ = runCatching { it.close() } }
+                throw e
+            }
+            readers = opened
             idleReaders = Channel(numReaders)
             readers.forEach { idleReaders.trySend(it) }
         }
@@ -144,10 +154,11 @@ class SQLiteConnectionPool(
      */
     suspend fun <T> useWriter(block: (SQLiteConnection) -> T): T =
         writerMutex.withLock {
-            ensureOpen()
-            val result = block(writer)
-            resetWalIfLarge()
-            result
+            running {
+                val result = block(writer)
+                resetWalIfLarge()
+                result
+            }
         }
 
     // Under the writer mutex, like the writer itself.
@@ -208,28 +219,42 @@ class SQLiteConnectionPool(
      * DB up to [numReaders] readers run in parallel with the writer
      * (WAL). With an in-memory DB this falls back to the writer mutex
      * because each `:memory:` connection would be a separate database.
+     *
+     * A cancelled caller stops at the next row its [block] reads ([CancellableConnection]).
      */
     suspend fun <T> useReader(block: (SQLiteConnection) -> T): T {
+        val job = currentCoroutineContext()[Job]
+
+        fun read(conn: SQLiteConnection) = block(if (job == null) conn else CancellableConnection(conn, job))
         val idle =
             idleReaders
-                ?: return writerMutex.withLock {
-                    ensureOpen()
-                    block(writer)
-                }
+                ?: return writerMutex.withLock { running { read(writer) } }
         return readerPermits.withPermit {
-            ensureOpen()
-            // A permit means a connection is idle: each one goes back before its permit does.
-            val conn = idle.tryReceive().getOrThrow()
-            try {
-                block(conn)
-            } finally {
-                idle.trySend(conn)
+            running {
+                // A permit means a connection is idle: each one goes back before its permit does.
+                val conn = idle.tryReceive().getOrThrow()
+                try {
+                    read(conn)
+                } finally {
+                    idle.trySend(conn)
+                }
             }
         }
     }
 
-    /** Callers still waiting when the store closes fail here, instead of taking a connection [close] is reclaiming. */
-    private fun ensureOpen() = check(!closed.load()) { "The event store is closed" }
+    /** Blocks on a connection right now, for [close] to wait for. */
+    private val runningBlocks = AtomicInt(0)
+
+    /** Counted before [closed] is read, as [close] sets it before it reads the count: one of the two sees the other. */
+    private inline fun <T> running(block: () -> T): T {
+        val _ = runningBlocks.fetchAndAdd(1)
+        try {
+            check(!closed.load()) { "The event store is closed" }
+            return block()
+        } finally {
+            val _ = runningBlocks.fetchAndAdd(-1)
+        }
+    }
 
     internal companion object {
         /**
@@ -250,35 +275,23 @@ class SQLiteConnectionPool(
         private const val WAL_CHECK_CHANGES = 2_000
     }
 
+    /**
+     * Waits for the running blocks, then closes every connection. Callers still in line fail with
+     * "The event store is closed". Not from inside a block (a query's callback): it would wait for itself.
+     */
     override fun close() {
         if (!closed.compareAndSet(expectedValue = false, newValue = true)) return
 
-        // Reclaim every connection before freeing its native handle. A
-        // concurrent [useWriter]/[useReader] block may still be running on
-        // another thread (e.g. the relay's deferred-FTS catch-up worker,
-        // whose scope is cancelled but whose current batch is mid-flight) —
-        // closing a `sqlite3*` out from under sqlite3_prepare corrupts the
-        // native heap and SIGSEGVs instead of throwing. Spinning is safe:
-        // blocks are synchronous and short, and this only runs at shutdown.
-        repeat(readers.size) {
-            while (!readerPermits.tryAcquire()) {
-                // A read is finishing. One that starts now fails in [ensureOpen].
-            }
+        // A block may still be running on another thread (e.g. the relay's deferred-FTS catch-up
+        // worker, whose scope is cancelled but whose current batch is mid-flight): closing a
+        // `sqlite3*` out from under sqlite3_prepare corrupts the native heap and SIGSEGVs instead
+        // of throwing. Spinning is safe: blocks are synchronous, and this only runs at shutdown.
+        //
+        // It waits for blocks, not for the mutex and the permits: those are handed to the next
+        // caller in line before it runs, and one whose dispatcher is this very thread never would.
+        while (runningBlocks.load() > 0) {
+            // One that starts now fails in [running].
         }
-        readers.forEach { val _ = runCatching { it.close() } }
-        // The callers still waiting for a permit get one, and [ensureOpen]'s exception.
-        repeat(readers.size) { readerPermits.release() }
-
-        while (!writerMutex.tryLock()) {
-            // An in-flight writer block is finishing; wait it out.
-        }
-        try {
-            val _ = runCatching { writer.close() }
-        } finally {
-            // Release so a straggler lands on the closed connection's
-            // managed "connection is closed" exception instead of
-            // suspending forever on the mutex.
-            writerMutex.unlock()
-        }
+        (readers + writer).forEach { val _ = runCatching { it.close() } }
     }
 }

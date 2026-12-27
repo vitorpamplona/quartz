@@ -27,6 +27,7 @@ import com.vitorpamplona.quartz.nip01Core.store.IEventStore
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -92,6 +93,26 @@ class StoreFaultTest {
 
             assertNotNull(withTimeoutOrNull(5_000) { pool.useReader { } }, "no connection left to read with")
             pool.close()
+        }
+
+    /** Four clients that asked for everything and left held every reader until the last row. */
+    @Test
+    fun aCancelledReadStopsReading() =
+        runBlocking {
+            for (file in listOf(path(), null)) {
+                val store = EventStore(file)
+                store.batchInsert(List(1_000) { note(it, 0) })
+                var rows = 0
+                launch {
+                    store.query<Event>(Filter()) {
+                        rows++
+                        cancel()
+                    }
+                }.join()
+                assertTrue(rows in 1..64, "read $rows rows after it was cancelled")
+                assertEquals(1_000, store.query<Event>(Filter()).size)
+                store.close()
+            }
         }
 
     /** Whatever the statement the disk fills up under, an event reported stored is stored. */

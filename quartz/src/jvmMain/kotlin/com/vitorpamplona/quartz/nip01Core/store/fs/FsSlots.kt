@@ -78,17 +78,15 @@ internal class FsSlots(
         }
 
     /**
-     * Pre-insert check. Returns true when the existing slot winner
-     * outranks the incoming event. NIP-01 ranking is `(createdAt DESC, id ASC)` —
-     * later timestamp wins, and on a tie the lexicographically smaller id wins.
+     * The stored event that holds [slot], or null. A slot can outlive its event: one deleted by hand,
+     * or by a delete cut short. Read twice when the event is gone, as it may just have been replaced.
      */
-    fun shouldBlock(
-        event: Event,
-        slot: Path,
-    ): Boolean {
-        val existing = readSlot(slot) ?: return false
-        return existing.createdAt > event.createdAt ||
-            (existing.createdAt == event.createdAt && existing.id <= event.id)
+    fun winner(slot: Path): Event? {
+        repeat(2) {
+            val event = readSlot(slot) ?: return null
+            if (FsLayout.isId(event.id) && layout.canonical(event.id).exists()) return event
+        }
+        return null
     }
 
     fun readSlot(slot: Path): Event? {
@@ -104,9 +102,11 @@ internal class FsSlots(
 
     /**
      * Install [canonical] at [slot] atomically, evicting [evicting] if
-     * present and distinct from the new event. The old canonical and all
-     * its index hardlinks are removed; the slot itself is swapped in via
-     * `rename(2)` (REPLACE_EXISTING + ATOMIC_MOVE).
+     * present and distinct from the new event. The slot is swapped in via
+     * `rename(2)` (REPLACE_EXISTING + ATOMIC_MOVE); then the old canonical
+     * and all its index hardlinks are removed. A marker in `.staging/`
+     * keeps the old event known until it is gone, for [FsEventStore] to
+     * finish if this is cut short.
      */
     fun install(
         slot: Path,
@@ -114,23 +114,35 @@ internal class FsSlots(
         newEvent: Event,
         evicting: Event?,
     ) {
+        val old = evicting?.takeIf { it.id != newEvent.id }
+        val marker = old?.let { layout.staging.resolve(it.id + EVICTED) }
+        if (marker != null && !marker.exists()) FsLayout.linkOrCopy(marker, layout.canonical(old.id))
+
         Files.createDirectories(slot.parent)
         val tmp = slot.resolveSibling("${slot.fileName}.tmp.${UUID.randomUUID()}")
         try {
-            Files.createLink(tmp, canonical)
+            FsLayout.linkOrCopy(tmp, canonical)
             Files.move(tmp, slot, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-        } catch (t: Throwable) {
+        } finally {
             Files.deleteIfExists(tmp)
-            throw t
         }
-        if (evicting != null && evicting.id != newEvent.id) {
-            indexer.unlink(evicting)
-            layout.canonical(evicting.id).deleteIfExists()
-        }
+        if (old != null) remove(old)
+        marker?.deleteIfExists()
+    }
+
+    /** The event first: links to an event that is gone are skipped, one without its links is half found. */
+    fun remove(event: Event): Boolean {
+        val removed = layout.canonical(event.id).deleteIfExists()
+        indexer.unlink(event)
+        return removed
     }
 
     /** Remove a slot without installing a replacement. Used by NIP-09 cascades. */
     fun clear(slot: Path) {
         Files.deleteIfExists(slot)
+    }
+
+    companion object {
+        const val EVICTED = ".evicted"
     }
 }

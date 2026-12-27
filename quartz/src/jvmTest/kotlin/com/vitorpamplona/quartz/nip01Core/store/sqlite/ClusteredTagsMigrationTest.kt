@@ -121,38 +121,41 @@ class ClusteredTagsMigrationTest {
     @Test
     fun upgradeKeepsEveryTagAndEveryRule() =
         runBlocking {
-            for (strategy in listOf(DefaultIndexingStrategy(), DefaultIndexingStrategy(indexTagsWithKindAndPubkey = true))) {
-                tearDown()
-                EventStore(dbName = path(), indexStrategy = strategy).also {
-                    it.batchInsert(listOf(note) + reactions + deletion)
-                    assertServes(it)
-                    it.close()
-                }
-                downgradeToV7(strategy)
+            for (big in listOf(false, true)) {
+                for (strategy in listOf(DefaultIndexingStrategy(), DefaultIndexingStrategy(indexTagsWithKindAndPubkey = true))) {
+                    tearDown()
+                    EventStore(dbName = path(), indexStrategy = strategy).also {
+                        it.batchInsert(listOf(note) + reactions + deletion)
+                        assertServes(it)
+                        it.close()
+                    }
+                    downgradeToV7(strategy)
 
-                val store = EventStore(dbName = path(), indexStrategy = strategy)
-                try {
-                    assertServes(store)
-                    assertTrue("COVERING INDEX" in store.store.planQuery(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))), limit = 10)))
+                    val store = EventStore(dbName = path(), indexStrategy = strategy)
+                    if (big) store.store.eventIndexModule.maxTagsToSort = 0
+                    try {
+                        assertServes(store)
+                        assertTrue("COVERING INDEX" in store.store.planQuery(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))), limit = 10)))
 
-                    // NIP-09 blocking reads event_tags from a trigger the migration had to rebuild.
-                    val blocked = assertIs<IEventStore.InsertOutcome.Rejected>(store.batchInsert(listOf(deleted)).single())
-                    assertTrue("deletion" in blocked.reason, blocked.reason)
+                        // NIP-09 blocking reads event_tags from a trigger the migration had to rebuild.
+                        val blocked = assertIs<IEventStore.InsertOutcome.Rejected>(store.batchInsert(listOf(deleted)).single())
+                        assertTrue("deletion" in blocked.reason, blocked.reason)
 
-                    // The cascade still finds an event's tags, and new events still get theirs.
-                    store.delete(Filter(ids = listOf(hex(1000))))
-                    assertEquals(49, store.count(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))))))
-                    val again = ev(4, 100, 40, 1, arrayOf("t", "b"), arrayOf("t", "b"), arrayOf("t", "c"))
-                    assertIs<IEventStore.InsertOutcome.Accepted>(store.batchInsert(listOf(again)).single())
-                    assertEquals(RejectionReason.DUPLICATE, assertIs<IEventStore.InsertOutcome.Rejected>(store.batchInsert(listOf(again)).single()).reason)
-                    assertEquals(listOf(again.id), store.query<Event>(Filter(tags = mapOf("t" to listOf("b")))).map { it.id })
-                } finally {
-                    store.close()
-                }
-                // A second open has nothing left to upgrade.
-                EventStore(dbName = path(), indexStrategy = strategy).also {
-                    assertEquals(49, it.count(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))))))
-                    it.close()
+                        // The cascade still finds an event's tags, and new events still get theirs.
+                        store.delete(Filter(ids = listOf(hex(1000))))
+                        assertEquals(49, store.count(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))))))
+                        val again = ev(4, 100, 40, 1, arrayOf("t", "b"), arrayOf("t", "b"), arrayOf("t", "c"))
+                        assertIs<IEventStore.InsertOutcome.Accepted>(store.batchInsert(listOf(again)).single())
+                        assertEquals(RejectionReason.DUPLICATE, assertIs<IEventStore.InsertOutcome.Rejected>(store.batchInsert(listOf(again)).single()).reason)
+                        assertEquals(listOf(again.id), store.query<Event>(Filter(tags = mapOf("t" to listOf("b")))).map { it.id })
+                    } finally {
+                        store.close()
+                    }
+                    // A second open has nothing left to upgrade.
+                    EventStore(dbName = path(), indexStrategy = strategy).also {
+                        assertEquals(49, it.count(Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex(1))))))
+                        it.close()
+                    }
                 }
             }
         }
@@ -170,6 +173,12 @@ class ClusteredTagsMigrationTest {
             downgradeToV7(DefaultIndexingStrategy())
             BundledSQLiteDriver().open(path()).use { db ->
                 db.exec("CREATE INDEX my_tags ON event_tags (created_at)")
+                // None of these may keep the store from opening.
+                db.exec("CREATE VIEW my_view AS SELECT tag_hash FROM event_tags")
+                db.exec("CREATE TABLE gone (x)")
+                db.exec("CREATE VIEW broken AS SELECT x FROM gone")
+                db.exec("DROP TABLE gone")
+                db.exec("CREATE TRIGGER my_trigger AFTER INSERT ON event_tags BEGIN SELECT 1; END")
                 db.exec("ANALYZE")
             }
             EventStore(path()).run {
@@ -182,7 +191,8 @@ class ClusteredTagsMigrationTest {
                         it.step()
                         it.getInt(0)
                     }
-                assertEquals(1, count("SELECT COUNT(*) FROM sqlite_master WHERE name = 'my_tags'"))
+                assertEquals(2, count("SELECT COUNT(*) FROM sqlite_master WHERE name IN ('my_tags', 'my_trigger')"))
+                assertTrue(count("SELECT COUNT(*) FROM my_view") > 0)
                 assertTrue(count("SELECT COUNT(*) FROM sqlite_stat1 WHERE tbl = 'event_tags'") > 0)
             }
         }

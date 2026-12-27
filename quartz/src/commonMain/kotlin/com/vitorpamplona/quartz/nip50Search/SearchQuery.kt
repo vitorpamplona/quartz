@@ -360,6 +360,12 @@ fun Filter.strippingSearchExtensions(): Filter {
 }
 
 /**
+ * Whether a store deletes nothing for this filter: it is empty (STORE-F10), or a blank search is
+ * all it has, as an extensions-only one is once stripped. That matches every event (STORE-S01).
+ */
+internal fun Filter.deletesNothing(): Boolean = (if (strippingSearchExtensions().search.isNullOrBlank()) copy(search = null) else this).isEmpty()
+
+/**
  * Applies [strippingSearchExtensions] to every filter, returning this
  * same list when no filter carried extension tokens.
  *

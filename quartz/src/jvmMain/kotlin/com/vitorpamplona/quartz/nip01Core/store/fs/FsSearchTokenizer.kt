@@ -60,16 +60,13 @@ internal object FsSearchTokenizer {
         sb: StringBuilder,
         out: MutableCollection<String>,
     ) {
-        val token = if (sb.length <= MAX_TOKEN_LEN) sb.toString() else sb.substring(0, MAX_TOKEN_LEN)
-        out.add(token)
+        if (sb.length > MAX_TOKEN_LEN) sb.setLength(MAX_TOKEN_LEN)
+        // A letter may take three bytes, and 86 CJK ones without a space made a name no file system takes.
+        while (sb.length * 3 > FsLayout.MAX_NAME && sb.toString().encodeToByteArray().size > FsLayout.MAX_NAME) sb.setLength(sb.length - 1)
+        out.add(sb.toString())
         sb.setLength(0)
     }
 
-    /**
-     * Cap on token length. UTF-8 of an all-ASCII string at this length is
-     * 200 bytes — well under the 255-byte path-component limit common to
-     * ext4, APFS and NTFS even when wrapped in the `<ts>-<id>` filename
-     * pattern (76 extra bytes).
-     */
+    /** Cap on a token's letters; [FsLayout.MAX_NAME] caps its bytes. */
     private const val MAX_TOKEN_LEN = 100
 }

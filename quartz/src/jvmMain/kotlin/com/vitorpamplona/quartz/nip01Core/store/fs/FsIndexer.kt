@@ -53,6 +53,9 @@ internal class FsIndexer(
     private val hasher: TagNameValueHasher,
     private val indexingStrategy: IndexingStrategy = DefaultIndexingStrategy(),
 ) {
+    /** The same index, in [other]. */
+    fun over(other: FsLayout) = FsIndexer(other, hasher, indexingStrategy)
+
     /** Paths every index link lives at for a given event. */
     fun pathsFor(event: Event): List<Path> {
         val out = ArrayList<Path>(8 + event.tags.size)
@@ -127,7 +130,7 @@ internal class FsIndexer(
     ) {
         Files.createDirectories(link.parent)
         try {
-            Files.createLink(link, target)
+            FsLayout.linkOrCopy(link, target)
         } catch (_: FileAlreadyExistsException) {
             // Another insert raced us to the same (ts, id) slot. Since
             // filenames are canonical and events are immutable, the
