@@ -39,6 +39,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import java.net.ConnectException
 import java.net.UnknownHostException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -333,4 +334,61 @@ class PublishRetriesTransportFailureTest {
             assertEquals(1, builder.eventFramesSeen.get())
             client.disconnect()
         }
+
+    /** A socket whose dial fails with [error], as OkHttp reports it: no open, one `onFailure`. */
+    private class RefusesEveryDial(
+        private val out: WebSocketListener,
+        private val error: () -> Throwable,
+    ) : WebSocket {
+        override fun needsReconnect() = false
+
+        override fun connect() = out.onFailure(error(), null, null)
+
+        override fun disconnect() {}
+
+        override fun send(msg: String) = false
+    }
+
+    /**
+     * The first failed dial is retried, and the retry's own failure was taken for an echo of the
+     * first: the publish sat out its whole timeout plus the retry's grace for a relay that had
+     * answered twice, and then reported a disconnect instead of why.
+     */
+    private fun assertDeadRelayFailsFast(error: () -> Throwable) =
+        runBlocking {
+            val dead = RelayUrlNormalizer.normalize("ws://127.0.0.1:7779/")
+            val dials = AtomicInteger(0)
+            val builder =
+                object : WebsocketBuilder {
+                    override fun build(
+                        url: NormalizedRelayUrl,
+                        out: WebSocketListener,
+                    ): WebSocket {
+                        if (url != dead) return hub.build(url, out)
+                        dials.incrementAndGet()
+                        return RefusesEveryDial(out, error)
+                    }
+                }
+            val client = NostrClient(builder, scope)
+            val event = NostrSignerInternal(KeyPair()).sign(TextNoteEvent.build("one relay is down"))
+
+            val started = System.nanoTime()
+            val results = client.publishAndCollectResults(event, setOf(InProcessRelays.DEFAULT_URL, dead), timeoutInSeconds = 15)
+            val tookMs = (System.nanoTime() - started) / 1_000_000
+
+            assertTrue(results.getValue(InProcessRelays.DEFAULT_URL).accepted)
+            val down = results.getValue(dead)
+            assertTrue(down.message.startsWith(PublishResult.CANNOT_CONNECT_PREFIX), "says why it failed (got \"${down.message}\")")
+            assertTrue(down.isTransportFailure)
+            assertTrue(dials.get() >= 2, "still retried once")
+            assertTrue(tookMs < 5_000, "took $tookMs ms")
+            client.disconnect()
+        }
+
+    @Test
+    fun aRelayThatRefusesTheRetryTooIsReportedAtOnce() = assertDeadRelayFailsFast { ConnectException("Connection refused") }
+
+    /** An unresolved host is parked for minutes after its failure is reported, which undid the retry's reset. */
+    @Test
+    fun anUnresolvedHostIsReportedAtOnce() = assertDeadRelayFailsFast { UnknownHostException("gone.example.com") }
 }
