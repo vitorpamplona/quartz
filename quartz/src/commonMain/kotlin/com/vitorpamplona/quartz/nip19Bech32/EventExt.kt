@@ -22,6 +22,8 @@ package com.vitorpamplona.quartz.nip19Bech32
 
 import com.vitorpamplona.quartz.nip01Core.core.AddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.firstTagValue
+import com.vitorpamplona.quartz.nip01Core.core.isAddressable
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip19Bech32.entities.NAddress
 import com.vitorpamplona.quartz.nip19Bech32.entities.NEvent
@@ -34,3 +36,16 @@ import com.vitorpamplona.quartz.nip19Bech32.entities.NEvent
 fun Event.toNIP19(relayHint: NormalizedRelayUrl? = null): String =
     (if (this is AddressableEvent) NAddress.createOrNull(kind, pubKey, dTag(), relayHint) else null)
         ?: NEvent.create(id, pubKey, kind, relayHint)
+
+/**
+ * The NIP-19 reference to this event with several [relays] as hints, chosen by its kind alone: an
+ * `naddr` when the kind is in NIP-01's addressable range (30000-39999), else an `nevent`. Unlike the
+ * single-hint overload it does not depend on Quartz knowing the kind, so an event of any app gets
+ * the right one. An addressable event whose `d` tag is missing, empty or too long for an naddr (over
+ * 255 bytes) is cited by its `nevent`.
+ */
+fun Event.toNIP19(relays: List<NormalizedRelayUrl>): String {
+    val dTag = if (kind.isAddressable()) tags.firstTagValue("d") else null
+    return dTag?.ifEmpty { null }?.let { NAddress.createOrNull(kind, pubKey, it, relays) }
+        ?: NEvent.create(id, pubKey, kind, relays)
+}
