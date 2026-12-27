@@ -22,7 +22,6 @@ package com.vitorpamplona.quartz.nip01Core.relay.client.accessories
 
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient
-import com.vitorpamplona.quartz.nip01Core.relay.client.auth.AuthOutcome
 import com.vitorpamplona.quartz.nip01Core.relay.client.auth.RelayAuthSnapshot
 import com.vitorpamplona.quartz.nip01Core.relay.client.auth.authSuccessMark
 import com.vitorpamplona.quartz.nip01Core.relay.client.auth.awaitAuthOutcome
@@ -100,9 +99,11 @@ suspend fun INostrClient.awaitAuthenticated(
 ): Map<NormalizedRelayUrl, PreAuthResult> {
     if (!hasAuthResponder()) return relays.associateWith { PreAuthResult(PreAuthResult.Outcome.NO_RESPONDER) }
 
-    val watcher = PreAuthWatcher(relays, connectedRelaysFlow().value)
+    val watcher = PreAuthWatcher(relays)
     val start = TimeSource.Monotonic.markNow()
     addConnectionListener(watcher)
+    // After the listener: a relay that opens in between is seen by one of the two.
+    watcher.alreadyConnected(connectedRelaysFlow().value)
     relays.forEach(::keepConnected)
     try {
         return coroutineScope {
@@ -132,13 +133,15 @@ private suspend fun INostrClient.awaitAuthenticated(
 
     // A connection from before this call may have had its challenge refused already, and gets no other.
     val failedBefore = authResponders().any { it.authSnapshot(relay).phase == RelayAuthSnapshot.Phase.AUTH_FAILED }
-    if (!failedBefore && awaitAuthOutcome(relay, since = 0, graceMs = minOf(challengeWaitMs, leftMs()), settleMs = leftMs()) == AuthOutcome.AUTHENTICATED) {
-        return PreAuthResult(PreAuthResult.Outcome.AUTHENTICATED)
-    }
+    // One timeout around both of its stages: a challenge late in the first would get the second's in full.
+    if (!failedBefore) withTimeoutOrNull(leftMs()) { awaitAuthOutcome(relay, since = 0, graceMs = challengeWaitMs) }
+    if (authSuccessMark(relay) > 0) return PreAuthResult(PreAuthResult.Outcome.AUTHENTICATED)
 
     val state = watcher.states.value[relay]
     return if (failedBefore || state?.challenged == true) {
         PreAuthResult(PreAuthResult.Outcome.REFUSED, state?.refusal)
+    } else if (state?.connected != true) {
+        PreAuthResult(PreAuthResult.Outcome.CANNOT_CONNECT, state?.connectError)
     } else {
         PreAuthResult(PreAuthResult.Outcome.NO_CHALLENGE)
     }
@@ -146,7 +149,6 @@ private suspend fun INostrClient.awaitAuthenticated(
 
 private class PreAuthWatcher(
     private val relays: Set<NormalizedRelayUrl>,
-    connected: Set<NormalizedRelayUrl>,
 ) : RelayConnectionListener {
     data class State(
         val connected: Boolean = false,
@@ -158,7 +160,10 @@ private class PreAuthWatcher(
         val sentAuths: Set<HexKey> = emptySet(),
     )
 
-    val states = MutableStateFlow(relays.filter { it in connected }.associateWith { State(connected = true) })
+    val states = MutableStateFlow<Map<NormalizedRelayUrl, State>>(emptyMap())
+
+    /** Records [connected], except where a callback already said more. */
+    fun alreadyConnected(connected: Set<NormalizedRelayUrl>) = states.update { known -> relays.filter { it in connected }.associateWith { State(connected = true) } + known }
 
     private inline fun change(
         relay: IRelayClient,
@@ -171,12 +176,17 @@ private class PreAuthWatcher(
         relay: IRelayClient,
         pingMillis: Int,
         compressed: Boolean,
-    ) = change(relay) { it.copy(connected = true, connectError = null) }
+    ) {
+        // A socket that hangs up while the pool is still syncing reports its end first and this second.
+        if (relay.isConnected()) change(relay) { it.copy(connected = true, connectError = null) }
+    }
 
     override fun onCannotConnect(
         relay: IRelayClient,
         errorMessage: String,
-    ) = change(relay) { if (it.connected) it else it.copy(connectError = errorMessage) }
+    ) = change(relay) { it.copy(connected = false, connectError = errorMessage) }
+
+    override fun onDisconnected(relay: IRelayClient) = change(relay) { it.copy(connected = false, connectError = it.connectError ?: "the relay hung up") }
 
     override fun onSent(
         relay: IRelayClient,

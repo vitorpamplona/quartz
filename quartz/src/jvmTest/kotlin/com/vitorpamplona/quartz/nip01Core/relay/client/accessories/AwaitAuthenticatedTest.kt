@@ -20,12 +20,19 @@
  */
 package com.vitorpamplona.quartz.nip01Core.relay.client.accessories
 
+import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.auth.RelayAuthenticator
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocket
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
 import com.vitorpamplona.quartz.testing.RelayClientTest
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicInteger
@@ -90,5 +97,68 @@ class AwaitAuthenticatedTest : RelayClientTest() {
             val result = client.awaitAuthenticated(setOf(defaultRelayUrl), timeoutMs = 10_000, challengeWaitMs = 300)
             assertEquals(PreAuthResult.Outcome.NO_CHALLENGE, result.getValue(defaultRelayUrl).outcome)
             authenticator.destroy()
+        }
+
+    /** A relay that opens and then does what [afterOpen] says, on a socket of its own. */
+    private fun scripted(afterOpen: suspend (WebSocketListener) -> Unit) =
+        object : WebsocketBuilder {
+            override fun build(
+                url: NormalizedRelayUrl,
+                out: WebSocketListener,
+            ) = object : WebSocket {
+                override fun needsReconnect() = false
+
+                override fun connect() {
+                    out.onOpen(1, false)
+                    scope.launch { afterOpen(out) }
+                }
+
+                override fun disconnect() {}
+
+                override fun send(msg: String) = true
+            }
+        }
+
+    /** The time left when the challenge comes is what remains of the timeout, not another full one. */
+    @Test
+    fun aLateChallengeDoesNotStretchTheTimeout() =
+        runBlocking {
+            val client =
+                NostrClient(
+                    scripted {
+                        delay(900)
+                        it.onMessage("""["AUTH","late"]""")
+                    },
+                    scope,
+                )
+            val authenticator =
+                RelayAuthenticator(client, scope) { _, _, _ ->
+                    delay(10_000)
+                    emptyList()
+                }
+            val (result, took) = measureTimedValue { client.awaitAuthenticated(setOf(defaultRelayUrl), timeoutMs = 1_200, challengeWaitMs = 1_200) }
+            assertEquals(PreAuthResult.Outcome.REFUSED, result.getValue(defaultRelayUrl).outcome)
+            assertTrue(took.inWholeMilliseconds < 1_700, "took $took")
+            authenticator.destroy()
+            client.disconnect()
+        }
+
+    /** A relay that opens and hangs up before a challenge is not one that wants no login. */
+    @Test
+    fun aRelayThatHangsUpIsNotAnOpenRelay() =
+        runBlocking {
+            val hangsUp =
+                NostrClient(
+                    scripted {
+                        delay(100)
+                        it.onClosed(1001, "going away")
+                    },
+                    scope,
+                )
+            val authenticator = RelayAuthenticator(hangsUp, scope) { _, _, _ -> emptyList() }
+            val result = hangsUp.awaitAuthenticated(setOf(defaultRelayUrl), timeoutMs = 5_000, challengeWaitMs = 500).getValue(defaultRelayUrl)
+            assertEquals(PreAuthResult.Outcome.CANNOT_CONNECT, result.outcome)
+            authenticator.destroy()
+            hangsUp.disconnect()
         }
 }

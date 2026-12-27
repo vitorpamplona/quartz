@@ -23,6 +23,7 @@ package com.vitorpamplona.quartz.nip01Core.store
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
+import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.DefaultIndexingStrategy
 import com.vitorpamplona.quartz.nip01Core.store.sqlite.EventStore
@@ -139,5 +140,17 @@ class NdjsonImportExportTest {
             assertEquals(5L, realStats.read)
             assertEquals(0L, realStats.invalid, "correctly-signed events must not be flagged invalid")
             assertEquals(5L, realStats.imported, "valid events must be admitted under verify")
+        }
+
+    /** Batches are parsed in parts, on several cores: nothing may be lost, doubled or counted twice between them. */
+    @Test
+    fun severalBatchesKeepEveryCount() =
+        runBlocking {
+            val lines = (1..2_500).asSequence().map { if (it % 100 == 0) "broken" else fake(it).toJson() }
+            val stats = NdjsonImportExport.import(store, lines, verify = false, batchSize = 700)
+            assertEquals(2_500L, stats.read)
+            assertEquals(25L, stats.malformed)
+            assertEquals(2_475L, stats.imported)
+            assertEquals(2_475, store.count(Filter()))
         }
 }

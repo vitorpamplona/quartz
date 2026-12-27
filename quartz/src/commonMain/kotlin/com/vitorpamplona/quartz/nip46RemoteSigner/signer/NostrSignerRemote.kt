@@ -353,7 +353,9 @@ class NostrSignerRemote(
                         bunkerRequestBuilder = { BunkerRequestPing() },
                         parser = PingResponse::parse,
                         // Sent twice: a relay just dialed can lose an answer to its own late REQ.
+                        // The pause is a share of the timeout too, or a short one would end inside it.
                         attemptTimeout = timeoutMs / 2,
+                        retryDelay = minOf(2_000L, timeoutMs / 8),
                     ) { newRelays }
                 }
             if (answer == null || answer is SignerResult.RequestAddressed.TimedOut) {

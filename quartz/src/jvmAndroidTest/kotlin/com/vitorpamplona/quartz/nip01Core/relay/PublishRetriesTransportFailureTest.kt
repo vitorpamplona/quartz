@@ -37,8 +37,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import java.io.IOException
 import java.net.ConnectException
 import java.net.UnknownHostException
 import java.util.concurrent.ConcurrentHashMap
@@ -391,4 +393,80 @@ class PublishRetriesTransportFailureTest {
     /** An unresolved host is parked for minutes after its failure is reported, which undid the retry's reset. */
     @Test
     fun anUnresolvedHostIsReportedAtOnce() = assertDeadRelayFailsFast { UnknownHostException("gone.example.com") }
+
+    /** A relay that opens and says nothing. With [resets] its socket breaks on the first `EVENT`, with no close frame. */
+    private inner class SilentSocket(
+        private val out: WebSocketListener,
+        private val events: AtomicInteger,
+        private val resets: Boolean,
+    ) : WebSocket {
+        override fun needsReconnect() = false
+
+        override fun connect() = out.onOpen(1, false)
+
+        override fun disconnect() {}
+
+        override fun send(msg: String): Boolean {
+            if (msg.startsWith("[\"EVENT\"")) {
+                events.incrementAndGet()
+                // On another thread, as a real socket reports its end.
+                if (resets) scope.launch { out.onFailure(IOException("Connection reset"), null, null) }
+            }
+            return true
+        }
+    }
+
+    /** Publishes to one relay whose nth socket is `sockets(n)`; returns its result and the EVENTs it was sent. */
+    private fun publishOver(sockets: (dial: Int, out: WebSocketListener, events: AtomicInteger) -> WebSocket): Pair<PublishResult, Int> =
+        runBlocking {
+            val dials = AtomicInteger(0)
+            val events = AtomicInteger(0)
+            val builder =
+                object : WebsocketBuilder {
+                    override fun build(
+                        url: NormalizedRelayUrl,
+                        out: WebSocketListener,
+                    ) = sockets(dials.getAndIncrement(), out, events)
+                }
+            val client = NostrClient(builder, scope)
+            val event = NostrSignerInternal(KeyPair()).sign(TextNoteEvent.build("may have landed"))
+            val result = client.publishAndCollectResults(event, setOf(InProcessRelays.DEFAULT_URL), timeoutInSeconds = 5).values.single()
+            client.disconnect()
+            result to events.get()
+        }
+
+    /** A payment request the relay took must never read as undelivered: the caller would send it again. */
+    @Test
+    fun anEventThatWentOutIsNeverReportedAsCannotConnect() {
+        val (result, events) =
+            publishOver { dial, out, events ->
+                if (dial == 0) SilentSocket(out, events, resets = true) else RefusesEveryDial(out) { ConnectException("Connection refused") }
+            }
+        assertEquals(1, events)
+        assertEquals(PublishResult.DISCONNECTED, result.message)
+    }
+
+    @Test
+    fun aRetryThatConnectsForgetsWhyTheFirstDialFailed() {
+        val (result, events) =
+            publishOver { dial, out, events ->
+                if (dial == 0) RefusesEveryDial(out) { IOException("Connection reset") } else SilentSocket(out, events, resets = false)
+            }
+        assertEquals(1, events)
+        assertEquals(PublishResult.DISCONNECTED, result.message)
+    }
+
+    /** The broken socket and the refused redial after it are not two failed dials: the relay is restarting. */
+    @Test
+    fun aRelayThatRestartsMidPublishIsWaitedFor() {
+        val (result, _) =
+            publishOver { dial, out, events ->
+                when (dial) {
+                    0 -> SilentSocket(out, events, resets = true)
+                    1 -> RefusesEveryDial(out) { ConnectException("Connection refused") }
+                    else -> hub.build(InProcessRelays.DEFAULT_URL, out)
+                }
+            }
+        assertTrue(result.accepted, "got \"${result.message}\"")
+    }
 }

@@ -27,6 +27,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.OkMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.async
@@ -34,6 +35,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.UNLIMITED
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.incrementAndFetch
@@ -164,7 +166,9 @@ suspend fun INostrClient.publishAndConfirmDetailed(
  * not answered by then are reported as `no response within timeout`.
  *
  * A relay that can't be reached is dialed once more ([transportRetries]) and reported as
- * `cannot connect: …` as soon as that dial fails too, without waiting out the timeout.
+ * `cannot connect: …` as soon as that dial fails too, without waiting out the timeout. That
+ * message is a promise that the event never went out to the relay in this call: one that may have
+ * received it is reported as `disconnected before OK`, whatever its later dials do.
  */
 @OptIn(ExperimentalAtomicApi::class)
 suspend fun INostrClient.publishAndCollectResults(
@@ -194,6 +198,18 @@ suspend fun INostrClient.publishAndCollectResults(
     // tells the retry's own failure from another echo of the failure it answers.
     val dials = relayList.associateWith { AtomicInt(0) }
 
+    // The last dial that opened. An open socket that breaks reports itself through the same
+    // onCannotConnect as a dial that failed, and only this tells the two apart.
+    val openedDial = relayList.associateWith { AtomicInt(0) }
+
+    // Whether the event went out: from then on the relay may hold it, answer or no answer.
+    val eventSent = relayList.associateWith { AtomicBoolean(false) }
+
+    fun markOpened(relay: NormalizedRelayUrl) {
+        val dial = dials[relay]?.load() ?: return
+        openedDial.getValue(relay).store(dial)
+    }
+
     val subscription =
         object : RelayConnectionListener {
             override fun onConnecting(relay: IRelayClient) {
@@ -206,6 +222,11 @@ suspend fun INostrClient.publishAndCollectResults(
                 cmd: Command,
                 success: Boolean,
             ) {
+                if (success) {
+                    // The pool sends what it owes a relay before it announces the connection.
+                    markOpened(relay.url)
+                    if (cmd is EventCmd && cmd.event.id == event.id) eventSent[relay.url]?.store(true)
+                }
                 authBlocks.onSent(relay.url, cmd)?.let(::reportAuthBlocked)
             }
 
@@ -214,7 +235,11 @@ suspend fun INostrClient.publishAndCollectResults(
                 errorMessage: String,
             ) {
                 if (relay.url in relayList) {
-                    resultChannel.trySend(DetailedResult(relay.url, false, PublishResult.CANNOT_CONNECT_PREFIX + errorMessage, dial = dials.getValue(relay.url).load()))
+                    val dial = dials.getValue(relay.url).load()
+                    // Dial 0 is a socket that was already open when this call began.
+                    val wasOpen = openedDial.getValue(relay.url).load() == dial
+                    val message = if (wasOpen) PublishResult.DISCONNECTED else PublishResult.CANNOT_CONNECT_PREFIX + errorMessage
+                    resultChannel.trySend(DetailedResult(relay.url, false, message, dial = dial))
                     Log.d("publishAndConfirm") { "Error from relay ${relay.url}: $errorMessage" }
                 }
             }
@@ -244,6 +269,7 @@ suspend fun INostrClient.publishAndCollectResults(
                 pingMillis: Int,
                 compressed: Boolean,
             ) {
+                markOpened(relay.url)
                 if (relay.url in relayList && relay.isConnected()) {
                     resultChannel.trySend(DetailedResult(relay.url, false, RECONNECTED))
                 }
@@ -336,6 +362,7 @@ suspend fun INostrClient.publishAndCollectResults(
                                         // coming back up, so there is nothing to re-send here —
                                         // this only reopens the relay to a fresh verdict.
                                         awaitingReconnect.remove(result.relay)
+                                        lastConnectError.remove(result.relay)
                                         continue
                                     }
 
@@ -463,8 +490,12 @@ suspend fun INostrClient.publishAndCollectResults(
     Log.d("publishAndConfirm") { "Finished with ${receivedResults.size} results" }
 
     // Pure construction of the promised invariant: the result covers the
-    // full relayList, with never-answered relays reported as NO_RESPONSE.
-    return relayList.associateWith { receivedResults[it] ?: PublishResult(false, PublishResult.NO_RESPONSE) }
+    // full relayList, with never-answered relays reported as NO_RESPONSE. A failed redial does not
+    // undo a send: callers read "cannot connect" as "never delivered, safe to ask again".
+    return relayList.associateWith {
+        val result = receivedResults[it] ?: PublishResult(false, PublishResult.NO_RESPONSE)
+        if (result.isConnectError && eventSent.getValue(it).load()) PublishResult(false, PublishResult.DISCONNECTED) else result
+    }
 }
 
 private class DetailedResult(
