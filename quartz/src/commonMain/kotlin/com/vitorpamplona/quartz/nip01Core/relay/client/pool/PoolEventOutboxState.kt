@@ -81,6 +81,14 @@ class PoolEventOutboxState(
         }
     }
 
+    /** [addRelays], returning the ones that were not owed it already. */
+    internal fun addOwed(more: Set<NormalizedRelayUrl>): List<NormalizedRelayUrl> =
+        lock.withLock {
+            val added = more.filter { remaining.add(it) }
+            remainingCount = remaining.size
+            added
+        }
+
     /** Adds every relay still owed this event to [into]. */
     fun addRemainingTo(into: MutableSet<NormalizedRelayUrl>) {
         lock.withLock { into.addAll(remaining) }
@@ -107,8 +115,10 @@ class PoolEventOutboxState(
     fun remainingRelays() = relaysLeft()
 
     // Under [lock].
-    private fun drop(url: NormalizedRelayUrl) {
-        if (remaining.remove(url)) remainingCount = remaining.size
+    private fun drop(url: NormalizedRelayUrl): Boolean {
+        if (!remaining.remove(url)) return false
+        remainingCount = remaining.size
+        return true
     }
 
     // Under [lock].
@@ -123,9 +133,8 @@ class PoolEventOutboxState(
             if (currentTries != null) {
                 currentTries.addTriedTime(TimeUtils.now())
                 if (currentTries.isDone()) {
-                    drop(url)
                     f.remove(url)
-                    return@withLock true
+                    return@withLock drop(url)
                 }
             } else {
                 f[url] = Tries(listOf(TimeUtils.now()))
@@ -157,6 +166,17 @@ class PoolEventOutboxState(
         retryAfterMs: Long? = null,
         authMayLand: () -> Boolean = { true },
     ) {
+        answered(url, success, message, retryAfterMs, authMayLand)
+    }
+
+    /** [newResponse], returning whether it ended delivery to [url], which was still owed this event. */
+    internal fun answered(
+        url: NormalizedRelayUrl,
+        success: Boolean,
+        message: String,
+        retryAfterMs: Long?,
+        authMayLand: () -> Boolean,
+    ): Boolean =
         lock.withLock {
             if (!success && retryAfterMs != null && (backOffs?.get(url) ?: 0) < MAX_BACK_OFFS) {
                 // NIP-01 `rate-limited:` with a back-off: the relay is up and will take the event
@@ -167,6 +187,7 @@ class PoolEventOutboxState(
                 val b = backOffs ?: HashMap<NormalizedRelayUrl, Int>(2).also { backOffs = it }
                 b[url] = (b[url] ?: 0) + 1
                 failures?.remove(url)
+                false
             } else if (!success && message.isAuthRequired() && (authWaits?.get(url) ?: 0) < MAX_AUTH_WAITS && authMayLand()) {
                 // NIP-42 AUTH challenge in flight. The relay responded, so it's up and simply wants
                 // auth first: RelayAuthenticator signs, the relay re-issues OK, and syncFilters()
@@ -178,15 +199,15 @@ class PoolEventOutboxState(
                 val w = authWaits ?: HashMap<NormalizedRelayUrl, Int>(2).also { authWaits = it }
                 w[url] = (w[url] ?: 0) + 1
                 failures?.remove(url)
+                false
             } else {
-                drop(url)
                 failures?.remove(url)
                 backOffs?.remove(url)
                 authWaits?.remove(url)
                 unreachableSince?.remove(url)
+                drop(url)
             }
         }
-    }
 
     /**
      * A connection to [url] failed, while connecting or under a socket that was open: the relay said

@@ -85,4 +85,40 @@ class NostrClientReplayOrderTest {
         assertTrue(published, "the replay sent the first REQ: $wire")
         assertTrue(firstEvent > wire.indexOf("REQ:second"), "the publish waited for the replay: $wire")
     }
+
+    /** Registered while the replay runs, so the replay sends it: the subscribe's own REQ, and the publish's own EVENT, must not follow. */
+    @Test
+    fun whatTheReplaySentIsNotSentAgain() {
+        val sockets = RecordingSockets(openOnConnect = true)
+        val client = NostrClient(sockets, CoroutineScope(StandardTestDispatcher()))
+        sockets.onSend = {
+            sockets.onSend = {}
+            client.subscribe("b", mapOf(url to listOf(Filter(kinds = listOf(7)))), null)
+            client.publish(note, setOf(url))
+        }
+
+        client.subscribe("a", mapOf(url to listOf(Filter(kinds = listOf(1)))), null)
+
+        assertEquals(listOf("REQ:a", "REQ:b", "EVENT:id"), sockets.kinds())
+    }
+
+    /** A change made during the replay is not what the replay sent, whatever it sent last for that id. */
+    @Test
+    fun aChangeMadeDuringTheReplayIsSentAfterIt() {
+        val sockets = RecordingSockets(openOnConnect = true)
+        val client = NostrClient(sockets, CoroutineScope(StandardTestDispatcher()))
+        sockets.onSend = { sent ->
+            if ("\"b\"" in sent) {
+                sockets.onSend = {}
+                client.unsubscribe("b")
+                client.subscribe("b", mapOf(url to listOf(Filter(kinds = listOf(7)))), null)
+            } else {
+                client.subscribe("b", mapOf(url to listOf(Filter(kinds = listOf(7)))), null)
+            }
+        }
+
+        client.subscribe("a", mapOf(url to listOf(Filter(kinds = listOf(1)))), null)
+
+        assertEquals(listOf("REQ:a", "REQ:b", "CLOSE:b", "REQ:b"), sockets.kinds())
+    }
 }
