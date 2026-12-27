@@ -20,9 +20,13 @@
  */
 package com.vitorpamplona.quartz.nip34Git
 
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
+import com.vitorpamplona.quartz.nip19Bech32.entities.NAddress
 import com.vitorpamplona.quartz.nip34Git.repository.NostrCloneUrl
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 /** The `nostr://` clone URL forms of NIP-34, checked against the spec's own examples. */
 class NostrCloneUrlTest {
@@ -45,5 +49,40 @@ class NostrCloneUrlTest {
             "nostr://$npub/ws%3A%2F%2Flocalhost%3A7334/my-local-only-repo",
             NostrCloneUrl.build(npub, "my-local-only-repo", "ws://localhost:7334"),
         )
+    }
+
+    private fun parsed(url: String) = assertNotNull(NostrCloneUrl.parse(url), url).let { Triple(it.owner, it.identifier, it.relays.map { r -> r.url }) }
+
+    @Test
+    fun readsTheSpecsExamples() {
+        assertEquals(Triple(npub, "ngit", listOf("wss://relay.ngit.dev/")), parsed("nostr://$npub/relay.ngit.dev/ngit"))
+        assertEquals(Triple(npub, "my \uD83D\uDE80 repo", emptyList()), parsed("nostr://$npub/my%20%F0%9F%9A%80%20repo"))
+        assertEquals(
+            Triple("danconwaydev.com", "my-local-only-repo", listOf("ws://localhost:7334/")),
+            parsed("nostr://danconwaydev.com/ws%3A%2F%2Flocalhost%3A7334/my-local-only-repo"),
+        )
+        assertEquals(Triple("danconwaydev.com", "ngit", listOf("wss://relay.ngit.dev/")), parsed("nostr://danconwaydev.com/relay.ngit.dev/ngit"))
+    }
+
+    @Test
+    fun readsAnNaddrOfARepositoryOnly() {
+        val author = "0".repeat(63) + "1"
+        val relay = RelayUrlNormalizer.normalize("wss://relay.ngit.dev/")
+        assertEquals(Triple(author, "a/b", listOf(relay.url)), parsed("nostr://" + NAddress.create(30617, author, "a/b", relay)))
+        assertNull(NostrCloneUrl.parse("nostr://" + NAddress.create(30023, author, "a", relay)))
+    }
+
+    @Test
+    fun whatIsBuiltReadsBack() {
+        val identifier = "team/repo 100%"
+        assertEquals(Triple(npub, identifier, listOf("wss://relay.ngit.dev/git")), parsed(NostrCloneUrl.build(npub, identifier, "wss://relay.ngit.dev/git")))
+        assertEquals(Triple(npub, identifier, emptyList()), parsed(NostrCloneUrl.build(npub, identifier)))
+    }
+
+    @Test
+    fun refusesWhatIsNotOne() {
+        listOf("https://a/b", "nostr://", "nostr://$npub", "nostr://$npub/", "nostr://$npub/%zz", "nostr://$npub/%F0", "nostr://$npub/a/b/c", "nostr:///a").forEach {
+            assertNull(NostrCloneUrl.parse(it), it)
+        }
     }
 }
