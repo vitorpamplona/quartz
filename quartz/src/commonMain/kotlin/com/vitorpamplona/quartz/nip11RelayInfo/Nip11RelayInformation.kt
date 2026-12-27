@@ -159,6 +159,7 @@ data class Nip11RelayInformation(
         // document, not just this field.
         val amount: Long? = null,
         val unit: String? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val period: Int? = null,
         val kinds: List<Int>? = null,
     )
@@ -171,23 +172,36 @@ data class Nip11RelayInformation(
         val publication: List<RelayInformationFee>? = null,
     )
 
+    /** A number no `Int` holds is read as the nearest one that does (see [FlexibleIntSerializer]). */
     @Stable
     @Serializable
     data class RelayInformationLimitation(
+        @Serializable(with = FlexibleIntSerializer::class)
         val max_message_length: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val max_subscriptions: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val max_filters: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val max_limit: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val default_limit: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val max_subid_length: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val min_prefix: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val max_event_tags: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val max_content_length: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val min_pow_difficulty: Int? = null,
         val auth_required: Boolean? = null,
         val payment_required: Boolean? = null,
         val restricted_writes: Boolean? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val created_at_lower_limit: Int? = null,
+        @Serializable(with = FlexibleIntSerializer::class)
         val created_at_upper_limit: Int? = null,
     )
 

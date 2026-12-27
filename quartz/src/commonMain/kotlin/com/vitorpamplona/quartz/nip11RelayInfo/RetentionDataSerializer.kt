@@ -72,8 +72,8 @@ object RetentionDataSerializer : KSerializer<RelayInformationRetentionData> {
         return RelayInformationRetentionData(
             // An absent `kinds` stays null; a present one keeps its plain kinds even when empty.
             kinds = if (array != null) kinds else null,
-            time = obj["time"].asIntOrNull(),
-            count = obj["count"].asIntOrNull(),
+            time = FlexibleIntSerializer.parse(obj["time"]),
+            count = FlexibleIntSerializer.parse(obj["count"]),
             kindRanges = ranges.ifEmpty { null },
         )
     }
