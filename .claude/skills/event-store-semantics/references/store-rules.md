@@ -123,11 +123,10 @@ version stored; newest wins; ties broken by lowest id; older re-inserts blocked 
 such.
 
 **STORE-W02 — addressable supersession.** Same as W01 with unique index
-`(kind, pubkey, d_tag)` over `30000 ≤ kind < 40000`. Nuance: `d_tag` is populated from the
-*parsed* event class (`AddressableEvent.dTag()`); an addressable-range kind whose class doesn't
-parse as `AddressableEvent` stores `d_tag NULL`, and SQLite treats NULLs as distinct in unique
-indexes — such events don't supersede each other. An event with no `d` tag parses as `dTag() = ""`
-(empty string), which *does* dedupe normally.
+`(kind, pubkey, d_tag)` over `30000 ≤ kind < 40000`. The address comes from the **kind number**
+(`Event.addressOrNull()`), never from the parsed class, so kinds Quartz has no class for are
+replaced, found by `#d` and deleted by address like any other. An event with no `d` tag has the
+address of `d = ""`.
 
 **STORE-W03 — ephemeral events are never stored but are acked as accepted.**
 `insert()` returns silently and `batchInsert` reports `Accepted` for `20000 ≤ kind < 30000`
@@ -160,7 +159,10 @@ are also excluded from `authorsMissingOutbox()`.)
 **STORE-W08 — batch insert.** One outer transaction, one SAVEPOINT per row: a bad row rolls
 back alone and reports `Rejected(reason)`; the rest commit. If the **outer commit** fails, every
 entry is treated as `Rejected` (the `IEventStore.batchInsert` contract). Outcomes are returned
-in input order; OK frames pair by event id, not order.
+in input order; OK frames pair by event id, not order. On a full disk or an I/O error SQLite may
+end the whole transaction in the middle of a row: the batch then **throws** and nothing of it is
+stored, so an event reported `Accepted` always is. `transaction { }` puts each insert in a savepoint
+too: a refused insert the body catches leaves nothing behind, and a lost transaction fails whole.
 
 **STORE-W09 — a failed row is classified against the database, not against the driver's
 exception text.** `SQLiteEventStore.classifyRowError` rolls the row's savepoint back and then
@@ -189,7 +191,8 @@ The id path has **no timestamp condition**: it deletes the target regardless of 
 `(kind, pubkey, d_tag)` coordinate with `created_at <= deletion.created_at` — **inclusive**; a
 version newer than the deletion survives. Only coordinates whose pubkey equals the kind-5's
 author are honored. Replaceable coordinates (`kind:pubkey:` with no d-tag) get the same
-`created_at <=` treatment against `(kind, pubkey)`.
+`created_at <=` treatment against `(kind, pubkey)`; one with a d (`10002:<pubkey>:x`) is no
+replaceable's address and deletes nothing. A kind-5 may name any number of ids and addresses.
 
 **STORE-D03 — cross-author kind-5s are stored but inert.** A deletion naming someone else's
 events is inserted like any regular event (it may be useful to other relays/clients) but its
@@ -264,8 +267,13 @@ falls back to `created_at DESC`.
 **STORE-S03 — search combines by AND with the structural parts** (ids/authors/kinds/tags/
 since/until) of the same filter — an FTS `MATCH` join on top of the normal conditions.
 
-**STORE-S04 — search grammar is SQLite FTS5 `MATCH`.** The raw (post-strip) string is passed to
-FTS5, so implicit-AND terms, `"phrase queries"`, `OR`, and `prefix*` follow FTS5 semantics.
+**STORE-S04 — any string is a search.** `FtsQuery` turns the (post-strip) string into an FTS5
+`MATCH` that always parses; a raw one failed the REQ on `it's`, `#bitcoin` or `vitor.com`. Words are
+ANDed; one with punctuation matches as its parts in a row (`foo-bar` = `"foo bar"`). `"phrases"`,
+`prefix*`, `AND`/`OR`/`NOT` and parentheses work where they form an expression, else they are words.
+`-word` and `-"a phrase"` exclude, and match nothing alone. A word with nothing to index (`!`, `⚡`)
+is no condition next to others, and matches nothing alone. FTS5's `NEAR()`, `^` and column filters
+are not reachable.
 Tokenization details live in `FullTextSearchModule` (see SKILL.md › How the stores index).
 
 **STORE-S05 — FTS off.** With `IndexingStrategy.indexFullTextSearch = false`: a filter with a
@@ -335,6 +343,15 @@ use): fall back to an operator default, or no gate.
 
 Add one line per behavior change, newest first: `YYYY-MM-DD <short sha> <rule id> — what changed`.
 
+- 2026-12-27 (pending) STORE-W02, D02 — a replaceable or addressable kind Quartz has no class for is
+  replaced, found by `#d`, and deleted and blocked by address. The v8 migration gives stored ones
+  their address and keeps the winner of each. `10002:<pubkey>:x` no longer deletes the 10002 (it
+  never blocked it). Both stores.
+- 2026-12-27 (pending) STORE-D02 — a kind 5 naming over 32,766 ids or 1,000 kinds is stored and
+  applied; it was `Failed`, which clients retry.
+- 2026-12-27 (pending) STORE-S04 — punctuation in a search no longer fails the REQ, and `-word` excludes.
+- 2026-12-27 (pending) STORE-W08 — a batch whose transaction SQLite ended (full disk, I/O error)
+  throws. It reported rows as `Accepted` that were rolled back.
 - 2026-12-26 (pending) STORE-F08, F09 — `MergeQueryExecutor` is gone and schema v8 clusters
   `event_tags` by event. The same rows match; among events of the same second, others may make the
   cut at a `limit`, and with `useAndIndexIdOnOrderBy` tag results are now `id ASC` within a second.

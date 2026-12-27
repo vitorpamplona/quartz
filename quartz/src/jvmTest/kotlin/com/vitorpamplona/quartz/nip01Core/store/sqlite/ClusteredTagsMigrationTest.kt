@@ -158,4 +158,42 @@ class ClusteredTagsMigrationTest {
         }
 
     private fun SQLiteConnection.exec(sql: String) = prepare(sql).use { it.step() }
+
+    /** Before v8 a kind Quartz has no class for was stored without its address: every version was kept, and none deleted by it. */
+    @Test
+    fun kindsWithoutAClassGetTheirAddress() =
+        runBlocking {
+            val kept = ev(10, 100, 20, 39_997, arrayOf("d", "x"))
+            val tie = ev(11, 100, 20, 39_997, arrayOf("d", "x"))
+            val older = ev(12, 100, 15, 39_997, arrayOf("d", "x"))
+            val other = ev(13, 100, 15, 39_997, arrayOf("d", "y"))
+            val gone = ev(14, 100, 15, 10_500)
+            val newer = ev(15, 101, 40, 10_500)
+            val deletions = listOf(ev(16, 100, 30, 5, arrayOf("a", "10500:${hex(100)}:")), ev(17, 101, 30, 5, arrayOf("a", "10500:${hex(101)}:")))
+            // Stored as other kinds, then given the kind and no address, as v7 had them.
+            val before = listOf(older, tie, kept, other, gone, newer)
+            EventStore(path()).run {
+                batchInsert(before.map { Event(it.id, it.pubKey, it.createdAt, 1, it.tags, it.content, it.sig) } + deletions)
+                close()
+            }
+            BundledSQLiteDriver().open(path()).use { db ->
+                val guard =
+                    db.prepare("SELECT sql FROM sqlite_master WHERE name = 'event_headers_prevent_update'").use {
+                        it.step()
+                        it.getText(0)
+                    }
+                db.exec("DROP TRIGGER event_headers_prevent_update")
+                before.forEach { db.exec("UPDATE event_headers SET kind = ${it.kind} WHERE id = '${it.id}'") }
+                db.exec(guard)
+            }
+            downgradeToV7(DefaultIndexingStrategy())
+
+            val store = EventStore(path())
+            assertEquals(listOf(newer.id, kept.id, other.id), store.query<Event>(Filter(kinds = listOf(10_500, 39_997))).map { it.id })
+            assertEquals(listOf(kept.id), store.query<Event>(Filter(kinds = listOf(39_997), tags = mapOf("d" to listOf("x")))).map { it.id })
+            assertIs<IEventStore.InsertOutcome.Rejected>(store.batchInsert(listOf(older)).single())
+            store.insert(ev(18, 100, 50, 5, arrayOf("a", "39997:${hex(100)}:x")))
+            assertEquals(listOf(other.id), store.query<Event>(Filter(kinds = listOf(39_997))).map { it.id })
+            store.close()
+        }
 }

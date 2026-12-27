@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip01Core.store.sqlite
 
 import androidx.sqlite.SQLiteConnection
 import com.vitorpamplona.quartz.nip01Core.core.Address
+import com.vitorpamplona.quartz.nip01Core.core.BaseReplaceableEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.isAddressable
@@ -113,11 +114,8 @@ class DeletionRequestModule(
     ): Int {
         if (event !is DeletionRequestEvent) return 0
 
-        val idValues = event.deleteEventIds()
-        val addresses = event.deleteAddresses()
-
         var deletedRows = 0
-        deleteSQL(event.pubKey, event.createdAt, idValues, addresses, hasher(db)).forEach { delete ->
+        deleteSQL(event, hasher(db)).forEach { delete ->
             db.execSQL(delete.sql, delete.args)
             deletedRows += db.changes()
         }
@@ -137,7 +135,7 @@ class DeletionRequestModule(
     ): Set<IdAndTime>? {
         if (event !is DeletionRequestEvent) return emptySet()
         val rows = LinkedHashSet<IdAndTime>()
-        deleteSQL(event.pubKey, event.createdAt, event.deleteEventIds(), event.deleteAddresses(), hasher(db)).forEach { delete ->
+        deleteSQL(event, hasher(db)).forEach { delete ->
             db.prepare(selectSQL(delete, limit + 1)).use { stmt ->
                 delete.args.forEachIndexed { i, arg -> stmt.bindAny(i + 1, arg) }
                 while (stmt.step()) rows.add(IdAndTime(stmt.getLong(0), stmt.getText(1)))
@@ -154,6 +152,17 @@ class DeletionRequestModule(
     ): String = "SELECT created_at, id FROM event_headers" + delete.sql.substringAfter("DELETE FROM event_headers") + " LIMIT $limit"
 
     /**
+     * [deleteSQL] in as many statements as it takes: SQLite refuses one with over 32,766 values or
+     * 1,000 `OR`s, and the kind 5 with it.
+     */
+    private fun deleteSQL(
+        event: DeletionRequestEvent,
+        hasher: TagNameValueHasher,
+    ): List<SqlArgs> =
+        event.deleteEventIds().chunked(MAX_IDS).flatMap { deleteSQL(event.pubKey, event.createdAt, it, emptyList(), hasher) } +
+            event.deleteAddresses().chunked(MAX_ADDRESSES).flatMap { deleteSQL(event.pubKey, event.createdAt, emptyList(), it, hasher) }
+
+    /**
      * Creates a Delete statement that correctly deletes by id,
      * by address and by replaceable (no d-tag) using each index
      * appropriately, including GiftWraps where the owner is the
@@ -167,7 +176,7 @@ class DeletionRequestModule(
         createdAt: Long,
         idValues: List<String>,
         addresses: List<Address>,
-        hasher: com.vitorpamplona.quartz.nip01Core.store.sqlite.TagNameValueHasher,
+        hasher: TagNameValueHasher,
     ): List<SqlArgs> {
         val owner = hasher.hash(pubkey)
         val idParams = idValues.joinToString(",") { "?" }
@@ -175,7 +184,8 @@ class DeletionRequestModule(
         // aligns each type of param with the need to filter d-tag
         // and thus each index type
         val addressablesByKind = addresses.filter { it.kind.isAddressable() && it.pubKeyHex == pubkey }.groupBy { it.kind }
-        val replaceablesByKind = addresses.filter { it.kind.isReplaceable() && it.pubKeyHex == pubkey }.groupBy { it.kind }
+        // `10002:<pubkey>:x` is no replaceable's address, so the reject trigger never blocks by it either.
+        val replaceablesByKind = addresses.filter { it.kind.isReplaceable() && it.pubKeyHex == pubkey && it.dTag == BaseReplaceableEvent.FIXED_D_TAG }.groupBy { it.kind }
 
         val addressableParams =
             addressablesByKind.keys.joinToString("\n                    OR\n                        ") {
@@ -255,6 +265,9 @@ class DeletionRequestModule(
     }
 
     companion object {
+        private const val MAX_IDS = 10_000
+        private const val MAX_ADDRESSES = 500
+
         /**
          * The kinds a kind 5 cannot delete or block: deletion requests (NIP-09, "Deletion
          * Request of a Deletion Request") and vanish requests (NIP-62). Only the id path

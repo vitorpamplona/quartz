@@ -1,6 +1,6 @@
 # quartz plans
 
-_Indexed 2026-11-30: 40 plans, 25 open (queued, in progress, drafts and decisions), 15 archived. A plan whose status says shipped or done goes to `archive/`; add a row here when you add a plan, and move its row when you archive it._
+_Indexed 2026-11-30: 41 plans, 25 open (queued, in progress, drafts and decisions), 16 archived. A plan whose status says shipped or done goes to `archive/`; add a row here when you add a plan, and move its row when you archive it._
 
 ## Queued
 | Plan | Summary |
@@ -39,6 +39,7 @@ _Indexed 2026-11-30: 40 plans, 25 open (queued, in progress, drafts and decision
 ## Archived (shipped)
 | Plan | Summary |
 | ---- | ------- |
+| [archive/2026-12-27-sqlite-store-faults.md](archive/2026-12-27-sqlite-store-faults.md) | Model-based fuzzing, fault injection and hostile input: reader connections lost on cancel, events lost on a full disk, searches with punctuation, kinds without a class, two processes on one file. |
 | [archive/2026-12-26-sqlite-store-stress.md](archive/2026-12-26-sqlite-store-stress.md) | SQLite store stress test at 1M events: clustered `event_tags` (schema v8), row ids picked off covering indexes instead of the k-way merge, no full scan without `kinds`, a bounded write-ahead log; numbers and what is left. |
 | [archive/2026-08-04-yggdrasil-ipv6-relays.md](archive/2026-08-04-yggdrasil-ipv6-relays.md) | Relays over Yggdrasil (IPv6 overlay): the four gaps found are closed. |
 | [archive/2026-07-27-negentropy-notice-rejection-stall.md](archive/2026-07-27-negentropy-notice-rejection-stall.md) | NIP-77 client stalled against relays that refuse negentropy via NOTICE: root-caused, fixed, regression-tested. |

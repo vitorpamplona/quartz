@@ -426,7 +426,7 @@ class QueryBuilder(
         val clause =
             where {
                 ids?.let { equalsOrIn("event_headers.id", it) }
-                match(fts.tableName, search)
+                match(fts.tableName, FtsQuery.of(search))
                 kinds?.let { equalsOrIn("event_headers.kind", it) }
                 authors?.let { equalsOrIn("event_headers.pubkey", it) }
                 dTags?.let { equalsOrIn("event_headers.d_tag", it) }
@@ -1021,7 +1021,7 @@ class QueryBuilder(
                 // if search is included, SQLLite will always start here.
                 filter.search?.let {
                     if (it.isNotBlank()) {
-                        match(fts.tableName, it)
+                        match(fts.tableName, FtsQuery.of(it))
                     }
                 }
             }
@@ -1071,7 +1071,7 @@ class QueryBuilder(
                     equalsOrIn("event_headers.id", it)
                 }
 
-                match(fts.tableName, search)
+                match(fts.tableName, FtsQuery.of(search))
 
                 kinds?.let {
                     equalsOrIn("event_headers.kind", it)

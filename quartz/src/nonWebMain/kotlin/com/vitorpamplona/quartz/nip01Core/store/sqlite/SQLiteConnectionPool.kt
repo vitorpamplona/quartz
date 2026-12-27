@@ -26,7 +26,9 @@ import androidx.sqlite.SQLiteException
 import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
@@ -46,8 +48,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  *    only allows a single writer at the file level anyway, so serialising
  *    writes here costs nothing — it just queues callers cooperatively
  *    instead of crashing them.
- *  - **N reader connections**, handed out from a [Channel] that doubles
- *    as a semaphore. Under WAL (`PRAGMA journal_mode = WAL`) readers run
+ *  - **N reader connections**, one per permit of a [Semaphore]. Under WAL (`PRAGMA journal_mode = WAL`) readers run
  *    in parallel with the writer and with each other.
  *
  * For in-memory databases (`dbName == null`) every fresh `:memory:`
@@ -62,7 +63,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  *  2. Readers are opened next and each gets [onConfigure] (PRAGMAs are
  *     per-connection in SQLite — `journal_mode=WAL` is the only
  *     database-wide one; subsequent connections inherit it).
- *  3. [close] drains the reader channel and closes every connection.
+ *  3. [close] waits for the running blocks and closes every connection.
  *
  * Reentrancy: [Mutex] is **not** reentrant — calling [useWriter] (or, on
  * an in-memory DB, [useReader]) from inside an already-acquired
@@ -86,7 +87,16 @@ class SQLiteConnectionPool(
     val writer: SQLiteConnection
 
     private val readers: List<SQLiteConnection>
-    private val readerChannel: Channel<SQLiteConnection>?
+
+    /**
+     * Callers wait for a permit, never for the channel, which only holds the connections no one is
+     * using. A `receive()` cancelled in the instant it is handed a connection drops it: every such
+     * cancel took a reader out of the pool for good, and after [numReaders] of them (a relay
+     * cancels a REQ each time a client closes one) no read ever ran again. A semaphore takes the
+     * permit back.
+     */
+    private val readerPermits = Semaphore(numReaders.coerceAtLeast(1))
+    private val idleReaders: Channel<SQLiteConnection>?
 
     init {
         // The writer replays the same INSERT statements for every event —
@@ -98,14 +108,14 @@ class SQLiteConnectionPool(
 
         if (isInMemory) {
             readers = emptyList()
-            readerChannel = null
+            idleReaders = null
         } else {
             // Readers replay the same filter shapes all day (feeds, threads,
             // profile hydrations) — caching their prepared statements pays
             // the parse/plan cost once per shape per connection.
             readers = List(numReaders) { StatementCachingConnection(openConnection()) }
-            readerChannel = Channel(numReaders)
-            readers.forEach { readerChannel.trySend(it) }
+            idleReaders = Channel(numReaders)
+            readers.forEach { idleReaders.trySend(it) }
         }
     }
 
@@ -123,6 +133,7 @@ class SQLiteConnectionPool(
      */
     suspend fun <T> useWriter(block: (SQLiteConnection) -> T): T =
         writerMutex.withLock {
+            ensureOpen()
             val result = block(writer)
             resetWalIfLarge()
             result
@@ -188,19 +199,26 @@ class SQLiteConnectionPool(
      * because each `:memory:` connection would be a separate database.
      */
     suspend fun <T> useReader(block: (SQLiteConnection) -> T): T {
-        val ch =
-            readerChannel
-                ?: return writerMutex.withLock { block(writer) }
-        val conn = ch.receive()
-        try {
-            return block(conn)
-        } finally {
-            // Capacity == numReaders and we own the conn we received, so
-            // trySend never fails unless the channel was closed mid-flight
-            // (in which case the connection is being torn down anyway).
-            ch.trySend(conn)
+        val idle =
+            idleReaders
+                ?: return writerMutex.withLock {
+                    ensureOpen()
+                    block(writer)
+                }
+        return readerPermits.withPermit {
+            ensureOpen()
+            // A permit means a connection is idle: each one goes back before its permit does.
+            val conn = idle.tryReceive().getOrThrow()
+            try {
+                block(conn)
+            } finally {
+                idle.trySend(conn)
+            }
         }
     }
+
+    /** Callers still waiting when the store closes fail here, instead of taking a connection [close] is reclaiming. */
+    private fun ensureOpen() = check(!closed.load()) { "The event store is closed" }
 
     internal companion object {
         /**
@@ -231,14 +249,14 @@ class SQLiteConnectionPool(
         // closing a `sqlite3*` out from under sqlite3_prepare corrupts the
         // native heap and SIGSEGVs instead of throwing. Spinning is safe:
         // blocks are synchronous and short, and this only runs at shutdown.
-        if (readerChannel != null) {
-            var reclaimed = 0
-            while (reclaimed < readers.size) {
-                if (readerChannel.tryReceive().isSuccess) reclaimed++
+        repeat(readers.size) {
+            while (!readerPermits.tryAcquire()) {
+                // A read is finishing. One that starts now fails in [ensureOpen].
             }
-            readerChannel.close()
         }
         readers.forEach { val _ = runCatching { it.close() } }
+        // The callers still waiting for a permit get one, and [ensureOpen]'s exception.
+        repeat(readers.size) { readerPermits.release() }
 
         while (!writerMutex.tryLock()) {
             // An in-flight writer block is finishing; wait it out.

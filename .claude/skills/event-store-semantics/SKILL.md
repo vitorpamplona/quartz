@@ -58,7 +58,7 @@ beats a rule; fix the rule.
   · **D08** manual deletes create no blocking.
 - **C01** count = deduped match set honoring per-filter limits.
 - **S01** search extensions stripped before FTS · **S02** bm25 relevance order · **S03** search
-  ANDs with structure · **S04** FTS5 `MATCH` grammar · **S05** FTS off → search matches nothing
+  ANDs with structure · **S04** any string searches (`FtsQuery`) · **S05** FTS off → search matches nothing
   · **S06** deferred FTS catches up before a search.
 - **N01** negentropy snapshots use query semantics.
 - **O01** `StoreQueryContext` observer may rank and gate (subset of the filter's match set,
@@ -118,7 +118,7 @@ profile fields space-joined; kind 30063 indexes release notes only for NIP-82 re
 
 - **SQLite** (`FullTextSearchModule.kt`): contentless FTS5 table `event_fts`, `rowid` =
   `event_headers.row_id`, kept in sync by a delete trigger; default `unicode61` tokenizer;
-  queries are always a bound `event_fts MATCH ?`, ordered by bm25 `rank` then `created_at DESC`
+  queries are always a bound `event_fts MATCH ?` built by `FtsQuery`, ordered by bm25 `rank` then `created_at DESC`
   (rules S01–S06).
 - **Filesystem** (`jvmMain/.../store/fs/FsIndexer.kt`, `FsSearchTokenizer.kt`): tokenizes
   `indexableContent()` itself, approximating `unicode61`; the same tokenizer runs on queries.

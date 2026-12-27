@@ -23,9 +23,13 @@ package com.vitorpamplona.quartz.nip01Core.store.sqlite
 import androidx.sqlite.SQLiteConnection
 import com.vitorpamplona.quartz.nip01Core.core.AddressSerializer
 import com.vitorpamplona.quartz.nip01Core.core.AddressableEvent
+import com.vitorpamplona.quartz.nip01Core.core.BaseReplaceableEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
+import com.vitorpamplona.quartz.nip01Core.core.addressOrNull
+import com.vitorpamplona.quartz.nip01Core.core.isAddressable
 import com.vitorpamplona.quartz.nip01Core.store.owner
+import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 
 class EventIndexesModule(
     val hasher: (db: SQLiteConnection) -> TagNameValueHasher,
@@ -83,7 +87,12 @@ class EventIndexesModule(
 
         createTagIndexes(db)
 
-        // Prevent updates to maintain immutability
+        createHeadersUpdateGuard(db)
+        createTagsUpdateGuard(db)
+    }
+
+    /** Prevent updates to maintain immutability */
+    private fun createHeadersUpdateGuard(db: SQLiteConnection) =
         db.execSQL(
             """
             CREATE TRIGGER event_headers_prevent_update
@@ -94,9 +103,6 @@ class EventIndexesModule(
             END;
             """.trimIndent(),
         )
-
-        createTagsUpdateGuard(db)
-    }
 
     /**
      * One row per event and distinct indexable tag, clustered by event. `WITHOUT ROWID` makes the
@@ -177,6 +183,68 @@ class EventIndexesModule(
         createTagsUpdateGuard(db)
     }
 
+    /**
+     * v7 → v8 migration, second part: gives replaceable and addressable events of a kind Quartz had
+     * no class for the `d_tag` and `atag_hash` that [insert] now stores by kind. Without them every
+     * version was kept, `#d` missed them and a deletion by address neither removed nor blocked them.
+     * Only the version that wins at each address (NIP-01) stays, unless a stored kind 5 deletes it.
+     */
+    internal fun migrateV7AddressUnknownKinds(db: SQLiteConnection) {
+        class Row(
+            val rowId: Long,
+            val id: String,
+            val pubkey: String,
+            val createdAt: Long,
+            val kind: Int,
+            val dTag: String,
+        )
+        val rows = ArrayList<Row>()
+        db
+            .prepare(
+                """
+                SELECT row_id, id, pubkey, created_at, kind, tags FROM event_headers
+                WHERE ((kind >= 10000 AND kind < 20000) OR (kind >= 30000 AND kind < 40000)) AND atag_hash IS NULL
+                """.trimIndent(),
+            ).use { stmt ->
+                while (stmt.step()) {
+                    val kind = stmt.getInt(4)
+                    val dTag = if (kind.isAddressable()) OptimizedJsonMapper.fromJsonToTagArray(stmt.getText(5)).dTag() else BaseReplaceableEvent.FIXED_D_TAG
+                    rows.add(Row(stmt.getLong(0), stmt.getText(1), stmt.getText(2), stmt.getLong(3), kind, dTag))
+                }
+            }
+        if (rows.isEmpty()) return
+
+        val hasher = hasher(db)
+        val here = "kind = ? AND pubkey = ? AND d_tag = ?"
+        db.execSQL("DROP TRIGGER event_headers_prevent_update")
+        for (row in rows) {
+            val address = arrayOf<Any>(row.kind, row.pubkey, row.dTag)
+            val atagHash = hasher.hashATag(AddressSerializer.assemble(row.kind, row.pubkey, row.dTag))
+            db.execSQL("DELETE FROM event_headers WHERE $here AND (created_at < ? OR (created_at = ? AND id > ?))", arrayOf<Any>(*address, row.createdAt, row.createdAt, row.id))
+            val gone =
+                db.exists("SELECT 1 FROM event_headers WHERE $here", address) ||
+                    db.exists(
+                        "SELECT 1 FROM event_tags WHERE tag_hash = ? AND kind = 5 AND created_at >= ? AND pubkey_hash = ?",
+                        arrayOf<Any>(atagHash, row.createdAt, hasher.hash(row.pubkey)),
+                    )
+            if (gone) {
+                db.execSQL("DELETE FROM event_headers WHERE row_id = ?", arrayOf(row.rowId))
+            } else {
+                db.execSQL("UPDATE event_headers SET d_tag = ?, atag_hash = ? WHERE row_id = ?", arrayOf<Any>(row.dTag, atagHash, row.rowId))
+            }
+        }
+        createHeadersUpdateGuard(db)
+    }
+
+    private fun SQLiteConnection.exists(
+        sql: String,
+        args: Array<Any>,
+    ): Boolean =
+        prepare(sql).use { stmt ->
+            args.forEachIndexed { i, arg -> stmt.bindAny(i + 1, arg) }
+            stmt.step()
+        }
+
     override fun drop(db: SQLiteConnection) {
         db.execSQL("DROP TABLE IF EXISTS event_tags")
         db.execSQL("DROP TABLE IF EXISTS event_headers")
@@ -228,7 +296,7 @@ class EventIndexesModule(
         INSERT INTO event_headers
             (id, pubkey, created_at, kind, tags, content, sig, d_tag, pubkey_owner_hash, etag_hash, atag_hash)
         VALUES
-            (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (?, ?, ?, ?, ?, CAST(? AS TEXT), ?, ?, ?, ?, ?)
         """.trimIndent()
 
     val sqlInsertTags =
@@ -259,10 +327,16 @@ class EventIndexesModule(
             stmt.bindLong(3, event.createdAt)
             stmt.bindLong(4, kindLong)
             stmt.bindText(5, OptimizedJsonMapper.toJson(event.tags))
-            stmt.bindText(6, event.content)
+            // Bound as text, SQLite takes a leading byte order mark off, and the content no longer matches the id.
+            if (event.content.startsWith('\uFEFF') || event.content.startsWith('\uFFFE')) {
+                stmt.bindBlob(6, event.content.encodeToByteArray())
+            } else {
+                stmt.bindText(6, event.content)
+            }
             stmt.bindText(7, event.sig)
-            if (event is AddressableEvent) {
-                val dTag = event.dTag()
+            // By kind, not by class: a replaceable Quartz has no class for is one all the same.
+            val dTag = event.addressOrNull()?.dTag ?: (event as? AddressableEvent)?.dTag()
+            if (dTag != null) {
                 stmt.bindText(8, dTag)
                 stmt.bindLong(9, eventOwnerHash)
                 stmt.bindLong(10, eTagHash)
