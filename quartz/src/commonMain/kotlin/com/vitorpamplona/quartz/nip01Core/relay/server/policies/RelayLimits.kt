@@ -51,7 +51,7 @@ class RelayLimits(
     val maxSubscriptions: Int? = null,
     /** Max number of filters allowed in one REQ/COUNT. */
     val maxFilters: Int? = null,
-    /** Upper bound for a filter's `limit`; larger values are clamped down. */
+    /** Upper bound for a filter's `limit`; larger values, and a REQ that names none, are clamped to it. */
     val maxLimit: Int? = null,
     /** `limit` substituted into a filter that doesn't specify one. */
     val defaultLimit: Int? = null,

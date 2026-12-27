@@ -29,11 +29,12 @@ import com.vitorpamplona.quartz.utils.forEachIndexInParallel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.launch
+import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -137,7 +138,7 @@ class IngestQueue(
 
     /**
      * One outstanding ingest request: the event to insert plus the
-     * callback the writer fires once the row's outcome is known.
+     * callback fired once the row's outcome is known.
      * [skipVerify] exempts this row from the [verify] hook — the
      * relay-to-relay trust model: set by local ingestion paths for
      * events streamed from an explicitly configured upstream relay
@@ -160,6 +161,10 @@ class IngestQueue(
     private val incoming = Channel<Submission>(capacity) { pending -= 1 }
     private val scope = CoroutineScope(parentContext + SupervisorJob())
 
+    /** Set by [close]: whatever has not reached the store by now is answered [shuttingDown]. */
+    @Volatile
+    private var closing = false
+
     /**
      * True while publishes are queued or mid-batch. Deferred maintenance
      * (the FTS catch-up) checks this to yield the writer connection to
@@ -179,10 +184,14 @@ class IngestQueue(
      */
     private val writerStarted = AtomicBoolean(false)
 
+    @Volatile
+    private var writer: Job? = null
+
     /**
      * Hand off [event] for insertion. [onComplete] is invoked once
-     * with the per-row outcome from the writer batch — exactly once,
-     * unless the queue closes mid-flight.
+     * with the per-row outcome from the writer batch, exactly once. A
+     * submission the queue took before it closed, and did not store, is
+     * answered `Failed`; one it refuses, closed already, throws.
      *
      * Suspends only when [incoming] is full (writer fell behind by
      * [DEFAULT_CAPACITY] events). Otherwise this returns as fast as a
@@ -205,17 +214,22 @@ class IngestQueue(
     private fun ensureWriterStarted() {
         if (writerStarted.compareAndSet(expectedValue = false, newValue = true)) {
             scope.launch { verifierLoop() }
-            scope.launch { writerLoop() }
+            val job = scope.launch { writerLoop() }
+            writer = job
+            // A close() that ran before this saw no writer to cancel.
+            if (closing) job.cancel()
         }
     }
 
     /**
      * One verified batch handed from the verifier stage to the writer
-     * stage. `results == null` means no verify hook is configured.
+     * stage. `refusals == null` means no verify hook is configured;
+     * otherwise a row's entry is what the hook answered it with, null
+     * when it passed.
      */
     private class VerifiedBatch(
         val batch: List<Submission>,
-        val results: BooleanArray?,
+        val refusals: Array<IEventStore.InsertOutcome?>?,
     )
 
     /**
@@ -227,12 +241,17 @@ class IngestQueue(
      * strfry gets the same overlap from its ingester/writer thread
      * split; this closes a measured chunk of the ingest gap against it.
      */
-    private val verified = Channel<VerifiedBatch>(1)
+    private val verified = Channel<VerifiedBatch>(1) { dispatchOutcomes(it.batch, shuttingDown) }
 
     /**
      * Stage 1: collect + verify. Blocks for the first submission,
      * drains greedily up to [maxBatch] so back-to-back publishes
      * coalesce, verifies across cores, and hands the batch downstream.
+     *
+     * [close] does not cancel it: it takes what is left in [incoming],
+     * which also lets go of the publishers suspended on a full queue
+     * (closing a channel does not resume its waiting senders), and
+     * answers it all, then ends when the closed channel is empty.
      */
     private suspend fun verifierLoop() {
         try {
@@ -243,7 +262,16 @@ class IngestQueue(
                     val next = incoming.tryReceive().getOrNull() ?: break
                     batch.add(next)
                 }
-                verified.send(VerifiedBatch(batch, verifyBatch(batch)))
+                if (closing) {
+                    dispatchOutcomes(batch, shuttingDown)
+                    continue
+                }
+                val checked = VerifiedBatch(batch, verifyBatch(batch))
+                try {
+                    verified.send(checked)
+                } catch (_: CancellationException) {
+                    // [close] cancelled the hand-off, whose undelivered handler answered the batch.
+                }
             }
         } catch (_: ClosedReceiveChannelException) {
             // Normal shutdown via close().
@@ -256,8 +284,14 @@ class IngestQueue(
         try {
             while (true) {
                 val next = verified.receive()
-                val finalOutcomes = runInsertStage(next.batch, next.results)
-                dispatchOutcomes(next.batch, finalOutcomes)
+                val outcomes =
+                    try {
+                        runInsertStage(next.batch, next.refusals)
+                    } catch (e: CancellationException) {
+                        dispatchOutcomes(next.batch, shuttingDown)
+                        throw e
+                    }
+                dispatchOutcomes(next.batch) { outcomes[it] ?: missingOutcome }
                 onBatchCommitted?.invoke()
             }
         } catch (_: ClosedReceiveChannelException) {
@@ -272,21 +306,33 @@ class IngestQueue(
      * ([forEachIndexInParallel]); single-event batches short-circuit to a
      * direct call to avoid coroutine-scope overhead. Rows flagged
      * [Submission.skipVerify] (trusted publishers) pass without
-     * invoking the hook.
+     * invoking the hook. A hook that throws fails its own row: let out,
+     * it would end the verifier stage, and with it every later publish.
      */
-    private suspend fun verifyBatch(batch: List<Submission>): BooleanArray? {
+    private suspend fun verifyBatch(batch: List<Submission>): Array<IEventStore.InsertOutcome?>? {
         val hook = verify ?: return null
+        val refusals = arrayOfNulls<IEventStore.InsertOutcome>(batch.size)
         if (batch.size == 1) {
-            val sub = batch[0]
-            return BooleanArray(1) { sub.skipVerify || hook(sub.event) }
+            refusals[0] = refusalOf(batch[0], hook)
+        } else if (!batch.all { it.skipVerify }) {
+            forEachIndexInParallel(batch.size, availableProcessors(), verifyDispatcher) { i ->
+                // Once closing, nothing checked here is stored.
+                if (!closing) refusals[i] = refusalOf(batch[i], hook)
+            }
         }
-        val results = BooleanArray(batch.size) { batch[it].skipVerify }
-        if (results.all { it }) return results
-        forEachIndexInParallel(batch.size, availableProcessors(), verifyDispatcher) { i ->
-            if (!results[i]) results[i] = hook(batch[i].event)
-        }
-        return results
+        return refusals
     }
+
+    private fun refusalOf(
+        sub: Submission,
+        hook: (Event) -> Boolean,
+    ): IEventStore.InsertOutcome? =
+        try {
+            if (sub.skipVerify || hook(sub.event)) null else IEventStore.InsertOutcome.Rejected(verifyRejectionReason)
+        } catch (e: Throwable) {
+            Log.w("IngestQueue", "the verify hook threw for ${sub.event.id}", e)
+            IEventStore.InsertOutcome.Failed(e.message ?: e::class.simpleName ?: "verification failed")
+        }
 
     /**
      * Run the SQLite transaction for the verified subset of [batch]
@@ -297,12 +343,12 @@ class IngestQueue(
      */
     private suspend fun runInsertStage(
         batch: List<Submission>,
-        verifyResults: BooleanArray?,
+        refusals: Array<IEventStore.InsertOutcome?>?,
     ): Array<IEventStore.InsertOutcome?> {
         val toInsert = ArrayList<Event>(batch.size)
         val insertIndices = ArrayList<Int>(batch.size)
         for (i in batch.indices) {
-            if (verifyResults == null || verifyResults[i]) {
+            if (refusals == null || refusals[i] == null) {
                 toInsert.add(batch[i].event)
                 insertIndices.add(i)
             }
@@ -331,25 +377,20 @@ class IngestQueue(
             finalOutcomes[insertIndices[j]] =
                 insertOutcomes.getOrNull(j) ?: missingOutcome
         }
-        if (verifyResults != null) {
-            for (i in batch.indices) {
-                if (!verifyResults[i]) {
-                    finalOutcomes[i] = IEventStore.InsertOutcome.Rejected(verifyRejectionReason)
-                }
-            }
+        if (refusals != null) {
+            for (i in batch.indices) refusals[i]?.let { finalOutcomes[i] = it }
         }
         return finalOutcomes
     }
 
-    private fun dispatchOutcomes(
+    private inline fun dispatchOutcomes(
         batch: List<Submission>,
-        outcomes: Array<IEventStore.InsertOutcome?>,
+        outcomeOf: (Int) -> IEventStore.InsertOutcome,
     ) {
         for (i in batch.indices) {
             val sub = batch[i]
-            val outcome = outcomes[i] ?: missingOutcome
             try {
-                sub.onComplete(outcome)
+                sub.onComplete(outcomeOf(i))
             } catch (e: Throwable) {
                 // A misbehaving callback must not poison the writer
                 // loop; the outcome is delivered best-effort.
@@ -360,15 +401,17 @@ class IngestQueue(
     }
 
     /**
-     * Stop accepting new submissions and cancel the writer.
-     * In-flight submissions whose batch hadn't started yet may never
-     * receive their callback — the WebSocket on the other side is
-     * also being torn down in that case, so the OK reply has nowhere
-     * to go anyway.
+     * Stop accepting new submissions and cancel the writer. What the
+     * queue took and has not stored is answered `Failed`, shortly after
+     * this returns, so nobody waits on it for good: a publisher
+     * suspended on a full queue, or a [LiveEventStore.insert] awaiting
+     * its verdict. Idempotent.
      */
     override fun close() {
+        closing = true
         incoming.close()
-        scope.cancel()
+        writer?.cancel()
+        verified.cancel()
     }
 
     companion object {
@@ -379,6 +422,9 @@ class IngestQueue(
          */
         private val missingOutcome =
             IEventStore.InsertOutcome.Failed("internal error: missing outcome")
+
+        /** The answer to whatever [close] left unstored. */
+        private val shuttingDown: (Int) -> IEventStore.InsertOutcome = { IEventStore.InsertOutcome.Failed("the relay is shutting down") }
 
         /**
          * Cap per batch. Sized to keep per-batch latency low (each
