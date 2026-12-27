@@ -101,7 +101,11 @@ class Nip86Request(
             params = roleParams(id, label, description, color, order),
         )
 
-        /** NIP-86 `editrole`: same `[id, label, description, color, order]` shape as [createRole]. */
+        /**
+         * NIP-86 `editrole`: same `[id, label, description, color, order]` shape as [createRole].
+         * It replaces the role: a field left null is cleared, so pass the current value of each
+         * one that should stay.
+         */
         fun editRole(
             id: String,
             label: String? = null,
@@ -253,6 +257,60 @@ class Nip86Request(
                 params = buildJsonArray { add(JsonPrimitive(ip)) },
             )
 
+        /**
+         * [unblockIp] with a [reason]. NIP-86 lists only the ip for `unblockip`; khatru relays read
+         * a reason after it, and others ignore the extra parameter.
+         */
+        fun unblockIp(
+            ip: String,
+            reason: String?,
+        ) = Nip86Request(
+            method = Nip86Method.UNBLOCK_IP,
+            params = buildParams(ip, reason),
+        )
+
+        /** `stats`, a khatru extension (see [Nip86Method.STATS]). */
+        fun stats() =
+            Nip86Request(
+                method = Nip86Method.STATS,
+            )
+
+        /** `grantadmin`, a khatru extension: `[pubkey, [method, ...]]` (see [Nip86Method.GRANT_ADMIN]). */
+        fun grantAdmin(
+            pubkey: String,
+            methods: List<String>,
+        ) = Nip86Request(
+            method = Nip86Method.GRANT_ADMIN,
+            params = adminParams(pubkey, methods),
+        )
+
+        /** `revokeadmin`, a khatru extension: `[pubkey, [method, ...]]` (see [Nip86Method.REVOKE_ADMIN]). */
+        fun revokeAdmin(
+            pubkey: String,
+            methods: List<String>,
+        ) = Nip86Request(
+            method = Nip86Method.REVOKE_ADMIN,
+            params = adminParams(pubkey, methods),
+        )
+
+        /** `assignmethod`, a khatru extension: `[pubkey, method]` (see [Nip86Method.ASSIGN_METHOD]). */
+        fun assignMethod(
+            pubkey: String,
+            method: String,
+        ) = Nip86Request(
+            method = Nip86Method.ASSIGN_METHOD,
+            params = buildParams(pubkey, method),
+        )
+
+        /** `unassignmethod`, a khatru extension: `[pubkey, method]` (see [Nip86Method.UNASSIGN_METHOD]). */
+        fun unassignMethod(
+            pubkey: String,
+            method: String,
+        ) = Nip86Request(
+            method = Nip86Method.UNASSIGN_METHOD,
+            params = buildParams(pubkey, method),
+        )
+
         fun listBlockedIps() =
             Nip86Request(
                 method = Nip86Method.LIST_BLOCKED_IPS,
@@ -271,6 +329,15 @@ class Nip86Request(
                 add(description?.let { JsonPrimitive(it) } ?: JsonNull)
                 add(color?.let { JsonPrimitive(it) } ?: JsonNull)
                 add(order?.let { JsonPrimitive(it) } ?: JsonNull)
+            }
+
+        private fun adminParams(
+            pubkey: String,
+            methods: List<String>,
+        ): JsonArray =
+            buildJsonArray {
+                add(JsonPrimitive(pubkey))
+                add(JsonArray(methods.map { JsonPrimitive(it) }))
             }
 
         private fun buildParams(

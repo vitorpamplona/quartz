@@ -61,4 +61,22 @@ object Nip86Method {
     const val BLOCK_IP = "blockip"
     const val UNBLOCK_IP = "unblockip"
     const val LIST_BLOCKED_IPS = "listblockedips"
+
+    // Not in NIP-86: extensions of the khatru relay framework. A relay lists the ones it answers in
+    // its `supportedmethods` reply.
+
+    /** khatru extension: the relay's own statistics, in a shape of its choosing. */
+    const val STATS = "stats"
+
+    /** khatru extension: lets a pubkey call the listed management methods. */
+    const val GRANT_ADMIN = "grantadmin"
+
+    /** khatru extension: takes the listed management methods away from a pubkey. */
+    const val REVOKE_ADMIN = "revokeadmin"
+
+    /** khatru extension: lets a pubkey call one more management method. */
+    const val ASSIGN_METHOD = "assignmethod"
+
+    /** khatru extension: takes one management method away from a pubkey. */
+    const val UNASSIGN_METHOD = "unassignmethod"
 }

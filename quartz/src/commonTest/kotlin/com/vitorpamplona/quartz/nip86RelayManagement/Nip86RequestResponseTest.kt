@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Method
 import com.vitorpamplona.quartz.nip86RelayManagement.rpc.Nip86Request
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class Nip86RequestResponseTest {
     private val client = Nip86Client(RelayUrlNormalizer.normalize("wss://relay.example.com"), NostrSignerInternal(KeyPair()))
@@ -74,5 +75,29 @@ class Nip86RequestResponseTest {
         assertEquals(listOf(4, 1059), client.parseDisallowedKinds(client.parseResponse("""{"result":[4,1059]}""")))
         assertEquals(listOf("a", "b"), client.parseClaims(client.parseResponse("""{"result":["a","b"]}""")))
         assertEquals(true, client.parseBooleanResult(client.parseResponse("""{"result":true}""")))
+    }
+
+    @Test
+    fun aBlankErrorIsNoError() {
+        assertNull(client.parseResponse("""{"result":true,"error":""}""").error)
+        assertEquals(true, client.parseBooleanResult(client.parseResponse("""{"result":true,"error":" "}""")))
+        assertEquals("nope", client.parseResponse("""{"result":true,"error":"nope"}""").error)
+        assertNull(client.parseResponse("""{"result":true}""").error)
+    }
+
+    @Test
+    fun unblockIpCarriesAReasonWhenGivenOne() {
+        assertEquals("""{"method":"unblockip","params":["1.2.3.4"]}""", json(client.unblockIpRequest("1.2.3.4")))
+        assertEquals("""{"method":"unblockip","params":["1.2.3.4"]}""", json(client.unblockIpRequest("1.2.3.4", null)))
+        assertEquals("""{"method":"unblockip","params":["1.2.3.4","appeal"]}""", json(client.unblockIpRequest("1.2.3.4", "appeal")))
+    }
+
+    @Test
+    fun khatruExtensions() {
+        assertEquals("""{"method":"stats","params":[]}""", json(client.statsRequest()))
+        assertEquals("""{"method":"grantadmin","params":["$pk",["banpubkey","allowpubkey"]]}""", json(client.grantAdminRequest(pk, listOf("banpubkey", "allowpubkey"))))
+        assertEquals("""{"method":"revokeadmin","params":["$pk",["banpubkey"]]}""", json(client.revokeAdminRequest(pk, listOf("banpubkey"))))
+        assertEquals("""{"method":"assignmethod","params":["$pk","banpubkey"]}""", json(client.assignMethodRequest(pk, "banpubkey")))
+        assertEquals("""{"method":"unassignmethod","params":["$pk","banpubkey"]}""", json(client.unassignMethodRequest(pk, "banpubkey")))
     }
 }
