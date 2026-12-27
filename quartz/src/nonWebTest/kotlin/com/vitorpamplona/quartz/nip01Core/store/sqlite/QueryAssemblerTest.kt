@@ -81,15 +81,13 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.indexTagsWithKindAndPubkey) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                         SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "2657743813502222172") AND (event_tags.kind = "5") AND (event_tags.pubkey_hash = "1730514094536529999") AND (event_tags.created_at >= "1750889190")
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind_pubkey (tag_hash=? AND kind=? AND pubkey_hash=? AND created_at>?)
-                    │   └── USE TEMP B-TREE FOR DISTINCT
+                    │   └── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind_pubkey (tag_hash=? AND kind=? AND pubkey_hash=? AND created_at>?)
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
@@ -99,15 +97,13 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                         SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "2657743813502222172") AND (event_tags.kind = "5") AND (event_tags.pubkey_hash = "1730514094536529999") AND (event_tags.created_at >= "1750889190")
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=? AND created_at>?)
-                    │   └── USE TEMP B-TREE FOR DISTINCT
+                    │   └── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=? AND created_at>?)
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
@@ -136,10 +132,26 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (SELECT row_id FROM event_headers INDEXED BY query_by_kind_created
+                    WHERE kind IN (WITH RECURSIVE stored(k) AS (SELECT MIN(kind) FROM event_headers UNION ALL SELECT (SELECT MIN(kind) FROM event_headers WHERE kind > stored.k) FROM stored WHERE stored.k IS NOT NULL) SELECT k FROM stored WHERE k IS NOT NULL)
                     ORDER BY $orderBy
-                    LIMIT 10
-                    ├── SCAN event_headers
+                    LIMIT 10) AS filtered CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
+                    ORDER BY $orderBy
+                    ├── CO-ROUTINE filtered
+                    │   ├── SEARCH event_headers USING COVERING INDEX query_by_kind_created (kind=?)
+                    │   ├── LIST SUBQUERY 4
+                    │   │   ├── MATERIALIZE stored
+                    │   │   │   ├── SETUP
+                    │   │   │   │   └── SEARCH event_headers USING COVERING INDEX query_by_kind_created
+                    │   │   │   └── RECURSIVE STEP
+                    │   │   │       ├── SCAN stored
+                    │   │   │       └── CORRELATED SCALAR SUBQUERY 2
+                    │   │   │           └── SEARCH event_headers USING COVERING INDEX query_by_kind_created (kind>?)
+                    │   │   ├── SCAN stored
+                    │   │   └── CREATE BLOOM FILTER
+                    │   └── USE TEMP B-TREE FOR ORDER BY
+                    ├── SCAN filtered
+                    ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
                     """.trimIndent(),
                     db.explain(filter),
@@ -160,13 +172,12 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.indexEventsByCreatedAtAlone) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                         SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers ORDER BY event_headers.created_at DESC LIMIT 10)
                         UNION
                         SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers ORDER BY event_headers.created_at DESC LIMIT 30)
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
                     │   └── COMPOUND QUERY
@@ -187,26 +198,45 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
-                        SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers ORDER BY event_headers.created_at DESC LIMIT 10)
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
+                        SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers INDEXED BY query_by_kind_created WHERE event_headers.kind IN (WITH RECURSIVE stored(k) AS (SELECT MIN(kind) FROM event_headers UNION ALL SELECT (SELECT MIN(kind) FROM event_headers WHERE kind > stored.k) FROM stored WHERE stored.k IS NOT NULL) SELECT k FROM stored WHERE k IS NOT NULL) ORDER BY event_headers.created_at DESC LIMIT 10)
                         UNION
-                        SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers ORDER BY event_headers.created_at DESC LIMIT 30)
+                        SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers INDEXED BY query_by_kind_created WHERE event_headers.kind IN (WITH RECURSIVE stored(k) AS (SELECT MIN(kind) FROM event_headers UNION ALL SELECT (SELECT MIN(kind) FROM event_headers WHERE kind > stored.k) FROM stored WHERE stored.k IS NOT NULL) SELECT k FROM stored WHERE k IS NOT NULL) ORDER BY event_headers.created_at DESC LIMIT 30)
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
                     │   └── COMPOUND QUERY
                     │       ├── LEFT-MOST SUBQUERY
-                    │       │   ├── CO-ROUTINE (subquery-1)
-                    │       │   │   ├── SCAN event_headers USING COVERING INDEX query_by_owner_created
+                    │       │   ├── CO-ROUTINE (subquery-5)
+                    │       │   │   ├── SEARCH event_headers USING COVERING INDEX query_by_kind_created (kind=?)
+                    │       │   │   ├── LIST SUBQUERY 4
+                    │       │   │   │   ├── MATERIALIZE stored
+                    │       │   │   │   │   ├── SETUP
+                    │       │   │   │   │   │   └── SEARCH event_headers USING COVERING INDEX query_by_kind_created
+                    │       │   │   │   │   └── RECURSIVE STEP
+                    │       │   │   │   │       ├── SCAN stored
+                    │       │   │   │   │       └── CORRELATED SCALAR SUBQUERY 2
+                    │       │   │   │   │           └── SEARCH event_headers USING COVERING INDEX query_by_kind_created (kind>?)
+                    │       │   │   │   ├── SCAN stored
+                    │       │   │   │   └── CREATE BLOOM FILTER
                     │       │   │   └── USE TEMP B-TREE FOR ORDER BY
-                    │       │   └── SCAN (subquery-1)
+                    │       │   └── SCAN (subquery-5)
                     │       └── UNION USING TEMP B-TREE
-                    │           ├── CO-ROUTINE (subquery-3)
-                    │           │   ├── SCAN event_headers USING COVERING INDEX query_by_owner_created
+                    │           ├── CO-ROUTINE (subquery-11)
+                    │           │   ├── SEARCH event_headers USING COVERING INDEX query_by_kind_created (kind=?)
+                    │           │   ├── LIST SUBQUERY 10
+                    │           │   │   ├── MATERIALIZE stored
+                    │           │   │   │   ├── SETUP
+                    │           │   │   │   │   └── SEARCH event_headers USING COVERING INDEX query_by_kind_created
+                    │           │   │   │   └── RECURSIVE STEP
+                    │           │   │   │       ├── SCAN stored
+                    │           │   │   │       └── CORRELATED SCALAR SUBQUERY 8
+                    │           │   │   │           └── SEARCH event_headers USING COVERING INDEX query_by_kind_created (kind>?)
+                    │           │   │   ├── SCAN stored
+                    │           │   │   └── CREATE BLOOM FILTER
                     │           │   └── USE TEMP B-TREE FOR ORDER BY
-                    │           └── SCAN (subquery-3)
+                    │           └── SCAN (subquery-11)
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
@@ -234,15 +264,14 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.indexEventsByCreatedAtAlone) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                         SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers ORDER BY event_headers.created_at DESC LIMIT 10)
                         UNION
-                        SELECT row_id FROM (SELECT event_fts.rowid as row_id FROM event_fts INNER JOIN event_headers ON event_headers.row_id = event_fts.rowid WHERE (event_headers.kind IN ("1", "1111")) AND (event_headers.pubkey = "7c5eb72a4584fdaaeaa145b25c92ea9917704224951219dbd43acef9e91fb88d") AND (event_fts MATCH "keywords") ORDER BY event_headers.created_at DESC LIMIT 100)
+                        SELECT row_id FROM (SELECT event_fts.rowid as row_id FROM event_fts CROSS JOIN event_headers ON event_headers.row_id = event_fts.rowid WHERE (event_headers.kind IN ("1", "1111")) AND (event_headers.pubkey = "7c5eb72a4584fdaaeaa145b25c92ea9917704224951219dbd43acef9e91fb88d") AND (event_fts MATCH "keywords") ORDER BY event_headers.created_at DESC LIMIT 100)
                         UNION
-                        SELECT row_id FROM (SELECT event_fts.rowid as row_id FROM event_fts INNER JOIN event_headers ON event_headers.row_id = event_fts.rowid WHERE (event_headers.kind = "20") AND (event_fts MATCH "cats") ORDER BY event_headers.created_at DESC LIMIT 30)
+                        SELECT row_id FROM (SELECT event_fts.rowid as row_id FROM event_fts CROSS JOIN event_headers ON event_headers.row_id = event_fts.rowid WHERE (event_headers.kind = "20") AND (event_fts MATCH "cats") ORDER BY event_headers.created_at DESC LIMIT 30)
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
                     │   └── COMPOUND QUERY
@@ -271,35 +300,44 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
-                        SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers ORDER BY event_headers.created_at DESC LIMIT 10)
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
+                        SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers INDEXED BY query_by_kind_created WHERE event_headers.kind IN (WITH RECURSIVE stored(k) AS (SELECT MIN(kind) FROM event_headers UNION ALL SELECT (SELECT MIN(kind) FROM event_headers WHERE kind > stored.k) FROM stored WHERE stored.k IS NOT NULL) SELECT k FROM stored WHERE k IS NOT NULL) ORDER BY event_headers.created_at DESC LIMIT 10)
                         UNION
-                        SELECT row_id FROM (SELECT event_fts.rowid as row_id FROM event_fts INNER JOIN event_headers ON event_headers.row_id = event_fts.rowid WHERE (event_headers.kind IN ("1", "1111")) AND (event_headers.pubkey = "7c5eb72a4584fdaaeaa145b25c92ea9917704224951219dbd43acef9e91fb88d") AND (event_fts MATCH "keywords") ORDER BY event_headers.created_at DESC LIMIT 100)
+                        SELECT row_id FROM (SELECT event_fts.rowid as row_id FROM event_fts CROSS JOIN event_headers ON event_headers.row_id = event_fts.rowid WHERE (event_headers.kind IN ("1", "1111")) AND (event_headers.pubkey = "7c5eb72a4584fdaaeaa145b25c92ea9917704224951219dbd43acef9e91fb88d") AND (event_fts MATCH "keywords") ORDER BY event_headers.created_at DESC LIMIT 100)
                         UNION
-                        SELECT row_id FROM (SELECT event_fts.rowid as row_id FROM event_fts INNER JOIN event_headers ON event_headers.row_id = event_fts.rowid WHERE (event_headers.kind = "20") AND (event_fts MATCH "cats") ORDER BY event_headers.created_at DESC LIMIT 30)
+                        SELECT row_id FROM (SELECT event_fts.rowid as row_id FROM event_fts CROSS JOIN event_headers ON event_headers.row_id = event_fts.rowid WHERE (event_headers.kind = "20") AND (event_fts MATCH "cats") ORDER BY event_headers.created_at DESC LIMIT 30)
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
                     │   └── COMPOUND QUERY
                     │       ├── LEFT-MOST SUBQUERY
-                    │       │   ├── CO-ROUTINE (subquery-1)
-                    │       │   │   ├── SCAN event_headers USING COVERING INDEX query_by_owner_created
+                    │       │   ├── CO-ROUTINE (subquery-5)
+                    │       │   │   ├── SEARCH event_headers USING COVERING INDEX query_by_kind_created (kind=?)
+                    │       │   │   ├── LIST SUBQUERY 4
+                    │       │   │   │   ├── MATERIALIZE stored
+                    │       │   │   │   │   ├── SETUP
+                    │       │   │   │   │   │   └── SEARCH event_headers USING COVERING INDEX query_by_kind_created
+                    │       │   │   │   │   └── RECURSIVE STEP
+                    │       │   │   │   │       ├── SCAN stored
+                    │       │   │   │   │       └── CORRELATED SCALAR SUBQUERY 2
+                    │       │   │   │   │           └── SEARCH event_headers USING COVERING INDEX query_by_kind_created (kind>?)
+                    │       │   │   │   ├── SCAN stored
+                    │       │   │   │   └── CREATE BLOOM FILTER
                     │       │   │   └── USE TEMP B-TREE FOR ORDER BY
-                    │       │   └── SCAN (subquery-1)
+                    │       │   └── SCAN (subquery-5)
                     │       ├── UNION USING TEMP B-TREE
-                    │       │   ├── CO-ROUTINE (subquery-3)
+                    │       │   ├── CO-ROUTINE (subquery-7)
                     │       │   │   ├── SCAN event_fts VIRTUAL TABLE INDEX 0:M1
                     │       │   │   ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     │       │   │   └── USE TEMP B-TREE FOR ORDER BY
-                    │       │   └── SCAN (subquery-3)
+                    │       │   └── SCAN (subquery-7)
                     │       └── UNION USING TEMP B-TREE
-                    │           ├── CO-ROUTINE (subquery-5)
+                    │           ├── CO-ROUTINE (subquery-9)
                     │           │   ├── SCAN event_fts VIRTUAL TABLE INDEX 0:M1
                     │           │   ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     │           │   └── USE TEMP B-TREE FOR ORDER BY
-                    │           └── SCAN (subquery-5)
+                    │           └── SCAN (subquery-9)
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
@@ -362,13 +400,12 @@ class QueryAssemblerTest : BaseDBTest() {
 
             assertEquals(
                 """
-                SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                INNER JOIN (
+                SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                     SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers WHERE event_headers.kind = "3" ORDER BY event_headers.created_at DESC LIMIT 30)
                     UNION
                     SELECT row_id FROM (SELECT event_headers.row_id as row_id FROM event_headers WHERE event_headers.kind = "1" ORDER BY event_headers.created_at DESC LIMIT 30)
                 ) AS filtered
-                ON event_headers.row_id = filtered.row_id
+                CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                 ORDER BY $orderBy
                 ├── CO-ROUTINE filtered
                 │   └── COMPOUND QUERY
@@ -438,15 +475,13 @@ class QueryAssemblerTest : BaseDBTest() {
             val orderBy = if (db.indexStrategy.useAndIndexIdOnOrderBy) "created_at DESC, id ASC" else "created_at DESC"
             assertEquals(
                 """
-                SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                INNER JOIN (
+                SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                     SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags.kind = "3") ORDER BY event_tags.created_at DESC LIMIT 30
                 ) AS filtered
-                ON event_headers.row_id = filtered.row_id
+                CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                 ORDER BY $orderBy
                 ├── CO-ROUTINE filtered
-                │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
-                │   └── USE TEMP B-TREE FOR DISTINCT
+                │   └── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
                 ├── SCAN filtered
                 ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                 └── USE TEMP B-TREE FOR ORDER BY
@@ -469,15 +504,13 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.indexTagsByCreatedAtAlone) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                         SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE event_tags.tag_hash = "-4551135004136952885" ORDER BY event_tags.created_at DESC LIMIT 30
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash (tag_hash=?)
-                    │   └── USE TEMP B-TREE FOR DISTINCT
+                    │   └── SEARCH event_tags USING COVERING INDEX query_by_tags_hash (tag_hash=?)
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
@@ -487,15 +520,23 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
-                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE event_tags.tag_hash = "-4551135004136952885" ORDER BY event_tags.created_at DESC LIMIT 30
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
+                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags.kind IN (WITH RECURSIVE tagged(k) AS (SELECT MIN(kind) FROM event_tags WHERE tag_hash = "-4551135004136952885" UNION ALL SELECT (SELECT MIN(kind) FROM event_tags WHERE tag_hash = "-4551135004136952885" AND kind > tagged.k) FROM tagged WHERE tagged.k IS NOT NULL) SELECT k FROM tagged WHERE k IS NOT NULL)) ORDER BY event_tags.created_at DESC LIMIT 30
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=?)
-                    │   ├── USE TEMP B-TREE FOR DISTINCT
+                    │   ├── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
+                    │   ├── LIST SUBQUERY 4
+                    │   │   ├── MATERIALIZE tagged
+                    │   │   │   ├── SETUP
+                    │   │   │   │   └── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind (tag_hash=?)
+                    │   │   │   └── RECURSIVE STEP
+                    │   │   │       ├── SCAN tagged
+                    │   │   │       └── CORRELATED SCALAR SUBQUERY 2
+                    │   │   │           └── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind (tag_hash=? AND kind>?)
+                    │   │   ├── SCAN tagged
+                    │   │   └── CREATE BLOOM FILTER
                     │   └── USE TEMP B-TREE FOR ORDER BY
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
@@ -520,15 +561,13 @@ class QueryAssemblerTest : BaseDBTest() {
             val orderBy = if (db.indexStrategy.useAndIndexIdOnOrderBy) "created_at DESC, id ASC" else "created_at DESC"
             assertEquals(
                 """
-                SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                INNER JOIN (
+                SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                     SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags.kind = "3") ORDER BY event_tags.created_at DESC LIMIT 30
                 ) AS filtered
-                ON event_headers.row_id = filtered.row_id
+                CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                 ORDER BY $orderBy
                 ├── CO-ROUTINE filtered
-                │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
-                │   └── USE TEMP B-TREE FOR DISTINCT
+                │   └── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
                 ├── SCAN filtered
                 ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                 └── USE TEMP B-TREE FOR ORDER BY
@@ -552,15 +591,13 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.indexTagsByCreatedAtAlone) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                         SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags.pubkey_hash = "1730514094536529999") ORDER BY event_tags.created_at DESC LIMIT 30
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash (tag_hash=?)
-                    │   └── USE TEMP B-TREE FOR DISTINCT
+                    │   └── SEARCH event_tags USING INDEX query_by_tags_hash (tag_hash=?)
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
@@ -568,17 +605,16 @@ class QueryAssemblerTest : BaseDBTest() {
                     db.explain(filter),
                 )
             } else {
+                val index = if (db.indexStrategy.indexTagsWithKindAndPubkey) "COVERING INDEX query_by_tags_hash_kind_pubkey" else "INDEX query_by_tags_hash_kind"
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                         SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags.pubkey_hash = "1730514094536529999") ORDER BY event_tags.created_at DESC LIMIT 30
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=?)
-                    │   ├── USE TEMP B-TREE FOR DISTINCT
+                    │   ├── SEARCH event_tags USING $index (tag_hash=?)
                     │   └── USE TEMP B-TREE FOR ORDER BY
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
@@ -608,15 +644,14 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.indexTagsByCreatedAtAlone) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
-                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags INNER JOIN event_tags as event_tagsIn1 ON event_tagsIn1.event_header_row_id = event_tags.event_header_row_id AND event_tagsIn1.created_at = event_tags.created_at WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tagsIn1.tag_hash = "-6379614208644810021") AND (event_tags.kind = "1") ORDER BY event_tags.created_at DESC LIMIT 30
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
+                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags INNER JOIN event_tags as event_tags1 ON event_tags1.event_header_row_id = event_tags.event_header_row_id AND event_tags1.created_at = event_tags.created_at WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags1.tag_hash = "-6379614208644810021") AND (event_tags.kind = "1") ORDER BY event_tags.created_at DESC LIMIT 30
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
-                    │   ├── SEARCH event_tagsIn1 USING INDEX query_by_tags_hash (tag_hash=? AND created_at=?)
+                    │   ├── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
+                    │   ├── SEARCH event_tags1 USING COVERING INDEX query_by_tags_hash (tag_hash=? AND created_at=? AND event_header_row_id=?)
                     │   └── USE TEMP B-TREE FOR DISTINCT
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
@@ -627,15 +662,14 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
-                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags INNER JOIN event_tags as event_tagsIn1 ON event_tagsIn1.event_header_row_id = event_tags.event_header_row_id AND event_tagsIn1.created_at = event_tags.created_at WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tagsIn1.tag_hash = "-6379614208644810021") AND (event_tags.kind = "1") ORDER BY event_tags.created_at DESC LIMIT 30
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
+                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags INNER JOIN event_tags as event_tags1 ON event_tags1.event_header_row_id = event_tags.event_header_row_id AND event_tags1.created_at = event_tags.created_at WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags1.tag_hash = "-6379614208644810021") AND (event_tags.kind = "1") ORDER BY event_tags.created_at DESC LIMIT 30
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
-                    │   ├── SEARCH event_tagsIn1 USING INDEX fk_event_tags_header_id (event_header_row_id=?)
+                    │   ├── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
+                    │   ├── SEARCH event_tags1 USING PRIMARY KEY (event_header_row_id=? AND tag_hash=?)
                     │   └── USE TEMP B-TREE FOR DISTINCT
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
@@ -653,7 +687,7 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.useAndIndexIdOnOrderBy) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers INDEXED BY event_headers_id
                     WHERE id = "7c5eb72a4584fdaaeaa145b25c92ea9917704224951219dbd43acef9e91fb88d"
                     ORDER BY created_at DESC, id ASC
                     └── SEARCH event_headers USING INDEX event_headers_id (id=?)
@@ -663,7 +697,7 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers INDEXED BY event_headers_id
                     WHERE id = "7c5eb72a4584fdaaeaa145b25c92ea9917704224951219dbd43acef9e91fb88d"
                     ORDER BY created_at DESC
                     └── SEARCH event_headers USING INDEX event_headers_id (id=?)
@@ -692,11 +726,16 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (SELECT row_id FROM event_headers INDEXED BY query_by_kind_pubkey_created
                     WHERE (kind IN ("1", "30023")) AND (pubkey IN ("7c5eb72a4584fdaaeaa145b25c92ea9917704224951219dbd43acef9e91fb88d", "f3ac434d61bc0f491a814782ccfdf9c439dae1f0bde9097ad4a245f4c495cd14"))
                     ORDER BY created_at DESC
-                    LIMIT 300
-                    ├── SEARCH event_headers USING INDEX query_by_kind_pubkey_created (kind=? AND pubkey=?)
+                    LIMIT 300) AS filtered CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
+                    ORDER BY created_at DESC
+                    ├── CO-ROUTINE filtered
+                    │   ├── SEARCH event_headers USING COVERING INDEX query_by_kind_pubkey_created (kind=? AND pubkey=?)
+                    │   └── USE TEMP B-TREE FOR ORDER BY
+                    ├── SCAN filtered
+                    ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
                     """.trimIndent(),
                     db.explain(filter),
@@ -711,8 +750,7 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.useAndIndexIdOnOrderBy) {
                 assertEquals(
                     """
-                    SELECT event_headers.id, event_headers.pubkey, event_headers.created_at, event_headers.kind, event_headers.tags, event_headers.content, event_headers.sig FROM event_headers
-                    INNER JOIN event_fts ON event_headers.row_id = event_fts.rowid
+                    SELECT event_headers.id, event_headers.pubkey, event_headers.created_at, event_headers.kind, event_headers.tags, event_headers.content, event_headers.sig FROM event_fts CROSS JOIN event_headers ON event_headers.row_id = event_fts.rowid
                     WHERE (event_fts MATCH "keywords") AND (event_headers.pubkey IN ("7c5eb72a4584fdaaeaa145b25c92ea9917704224951219dbd43acef9e91fb88d", "f3ac434d61bc0f491a814782ccfdf9c439dae1f0bde9097ad4a245f4c495cd14", "12ae0fd81c85e1e7d9ed096397dc3129849425fe6f8afce7213ebf38ddfc6ca9"))
                     ORDER BY event_fts.rank, event_headers.created_at DESC, event_headers.id ASC
                     ├── SCAN event_fts VIRTUAL TABLE INDEX 0:M1
@@ -724,8 +762,7 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT event_headers.id, event_headers.pubkey, event_headers.created_at, event_headers.kind, event_headers.tags, event_headers.content, event_headers.sig FROM event_headers
-                    INNER JOIN event_fts ON event_headers.row_id = event_fts.rowid
+                    SELECT event_headers.id, event_headers.pubkey, event_headers.created_at, event_headers.kind, event_headers.tags, event_headers.content, event_headers.sig FROM event_fts CROSS JOIN event_headers ON event_headers.row_id = event_fts.rowid
                     WHERE (event_fts MATCH "keywords") AND (event_headers.pubkey IN ("7c5eb72a4584fdaaeaa145b25c92ea9917704224951219dbd43acef9e91fb88d", "f3ac434d61bc0f491a814782ccfdf9c439dae1f0bde9097ad4a245f4c495cd14", "12ae0fd81c85e1e7d9ed096397dc3129849425fe6f8afce7213ebf38ddfc6ca9"))
                     ORDER BY event_fts.rank, event_headers.created_at DESC
                     ├── SCAN event_fts VIRTUAL TABLE INDEX 0:M1
@@ -744,8 +781,7 @@ class QueryAssemblerTest : BaseDBTest() {
             val orderBy = if (db.indexStrategy.useAndIndexIdOnOrderBy) "event_fts.rank, event_headers.created_at DESC, event_headers.id ASC" else "event_fts.rank, event_headers.created_at DESC"
             assertEquals(
                 """
-                SELECT event_headers.id, event_headers.pubkey, event_headers.created_at, event_headers.kind, event_headers.tags, event_headers.content, event_headers.sig FROM event_headers
-                INNER JOIN event_fts ON event_headers.row_id = event_fts.rowid
+                SELECT event_headers.id, event_headers.pubkey, event_headers.created_at, event_headers.kind, event_headers.tags, event_headers.content, event_headers.sig FROM event_fts CROSS JOIN event_headers ON event_headers.row_id = event_fts.rowid
                 WHERE (event_fts MATCH "keywords") AND (event_headers.kind IN ("1", "1111", "10000"))
                 ORDER BY $orderBy
                 ├── SCAN event_fts VIRTUAL TABLE INDEX 0:M1
@@ -764,15 +800,14 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.indexTagsByCreatedAtAlone) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
-                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags INNER JOIN event_tags as event_tagsAll0_1 ON event_tagsAll0_1.event_header_row_id = event_tags.event_header_row_id AND event_tagsAll0_1.created_at = event_tags.created_at WHERE (event_tags.tag_hash = "884286737453847614") AND (event_tagsAll0_1.tag_hash = "-4988851810256311323")
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
+                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags INNER JOIN event_tags as event_tags1 ON event_tags1.event_header_row_id = event_tags.event_header_row_id AND event_tags1.created_at = event_tags.created_at WHERE (event_tags.tag_hash = "884286737453847614") AND (event_tags1.tag_hash = "-4988851810256311323")
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tagsAll0_1 USING INDEX query_by_tags_hash_kind (tag_hash=?)
-                    │   ├── SEARCH event_tags USING INDEX fk_event_tags_header_id (event_header_row_id=?)
+                    │   ├── SEARCH event_tags USING COVERING INDEX query_by_tags_hash (tag_hash=?)
+                    │   ├── SEARCH event_tags1 USING COVERING INDEX query_by_tags_hash (tag_hash=? AND created_at=? AND event_header_row_id=?)
                     │   └── USE TEMP B-TREE FOR DISTINCT
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
@@ -783,15 +818,14 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
-                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags INNER JOIN event_tags as event_tagsAll0_1 ON event_tagsAll0_1.event_header_row_id = event_tags.event_header_row_id AND event_tagsAll0_1.created_at = event_tags.created_at WHERE (event_tags.tag_hash = "884286737453847614") AND (event_tagsAll0_1.tag_hash = "-4988851810256311323")
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
+                        SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags INNER JOIN event_tags as event_tags1 ON event_tags1.event_header_row_id = event_tags.event_header_row_id AND event_tags1.created_at = event_tags.created_at WHERE (event_tags.tag_hash = "884286737453847614") AND (event_tags1.tag_hash = "-4988851810256311323")
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=?)
-                    │   ├── SEARCH event_tagsAll0_1 USING INDEX fk_event_tags_header_id (event_header_row_id=?)
+                    │   ├── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind (tag_hash=?)
+                    │   ├── SEARCH event_tags1 USING PRIMARY KEY (event_header_row_id=? AND tag_hash=?)
                     │   └── USE TEMP B-TREE FOR DISTINCT
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
@@ -819,15 +853,13 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.indexTagsWithKindAndPubkey) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                         SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags.kind = "3") AND (event_tags.pubkey_hash = "5446767199141196776") ORDER BY event_tags.created_at DESC LIMIT 500
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind_pubkey (tag_hash=? AND kind=? AND pubkey_hash=?)
-                    │   └── USE TEMP B-TREE FOR DISTINCT
+                    │   └── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind_pubkey (tag_hash=? AND kind=? AND pubkey_hash=?)
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
@@ -837,15 +869,13 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                    INNER JOIN (
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                         SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags.kind = "3") AND (event_tags.pubkey_hash = "5446767199141196776") ORDER BY event_tags.created_at DESC LIMIT 500
                     ) AS filtered
-                    ON event_headers.row_id = filtered.row_id
+                    CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                     ORDER BY $orderBy
                     ├── CO-ROUTINE filtered
-                    │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
-                    │   └── USE TEMP B-TREE FOR DISTINCT
+                    │   └── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=?)
                     ├── SCAN filtered
                     ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
@@ -870,15 +900,13 @@ class QueryAssemblerTest : BaseDBTest() {
             val orderBy = if (db.indexStrategy.useAndIndexIdOnOrderBy) "created_at DESC, id ASC" else "created_at DESC"
             assertEquals(
                 """
-                SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
-                INNER JOIN (
+                SELECT id, pubkey, created_at, kind, tags, content, sig FROM (
                     SELECT DISTINCT(event_tags.event_header_row_id) as row_id FROM event_tags WHERE (event_tags.tag_hash = "-4551135004136952885") AND (event_tags.kind = "3") AND (event_tags.created_at >= "1764553447")
                 ) AS filtered
-                ON event_headers.row_id = filtered.row_id
+                CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
                 ORDER BY $orderBy
                 ├── CO-ROUTINE filtered
-                │   ├── SEARCH event_tags USING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=? AND created_at>?)
-                │   └── USE TEMP B-TREE FOR DISTINCT
+                │   └── SEARCH event_tags USING COVERING INDEX query_by_tags_hash_kind (tag_hash=? AND kind=? AND created_at>?)
                 ├── SCAN filtered
                 ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                 └── USE TEMP B-TREE FOR ORDER BY
@@ -933,11 +961,16 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM (SELECT row_id FROM event_headers INDEXED BY query_by_kind_pubkey_created
                     WHERE (kind IN ("0", "10007", "10002")) AND (pubkey = "460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c") AND (created_at >= "1764553447")
                     ORDER BY created_at DESC
-                    LIMIT 20
-                    ├── SEARCH event_headers USING INDEX query_by_kind_pubkey_created (kind=? AND pubkey=? AND created_at>?)
+                    LIMIT 20) AS filtered CROSS JOIN event_headers ON event_headers.row_id = filtered.row_id
+                    ORDER BY created_at DESC
+                    ├── CO-ROUTINE filtered
+                    │   ├── SEARCH event_headers USING COVERING INDEX query_by_kind_pubkey_created (kind=? AND pubkey=? AND created_at>?)
+                    │   └── USE TEMP B-TREE FOR ORDER BY
+                    ├── SCAN filtered
+                    ├── SEARCH event_headers USING INTEGER PRIMARY KEY (rowid=?)
                     └── USE TEMP B-TREE FOR ORDER BY
                     """.trimIndent(),
                     db.explain(filter),
@@ -996,7 +1029,7 @@ class QueryAssemblerTest : BaseDBTest() {
             if (db.indexStrategy.useAndIndexIdOnOrderBy) {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers INDEXED BY addressable_idx
                     WHERE (kind = "30382") AND (pubkey = "460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c") AND (d_tag = "460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c") AND (created_at >= "1764553447") AND ((kind >= 30000 AND kind < 40000))
                     ORDER BY created_at DESC, id ASC
                     └── SEARCH event_headers USING INDEX addressable_idx (kind=? AND pubkey=? AND d_tag=?)
@@ -1006,7 +1039,7 @@ class QueryAssemblerTest : BaseDBTest() {
             } else {
                 assertEquals(
                     """
-                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers
+                    SELECT id, pubkey, created_at, kind, tags, content, sig FROM event_headers INDEXED BY addressable_idx
                     WHERE (kind = "30382") AND (pubkey = "460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c") AND (d_tag = "460c25e682fda7832b52d1f22d3d22b3176d972f60dcdc3212ed8c92ef85065c") AND (created_at >= "1764553447") AND ((kind >= 30000 AND kind < 40000))
                     ORDER BY created_at DESC
                     └── SEARCH event_headers USING INDEX addressable_idx (kind=? AND pubkey=? AND d_tag=?)

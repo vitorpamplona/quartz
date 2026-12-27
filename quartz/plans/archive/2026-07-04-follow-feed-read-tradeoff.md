@@ -1,5 +1,8 @@
 # follow-feed: measured read/write/size tradeoff — shipped the k-way merge
 
+> Superseded by [2026-12-26-sqlite-store-stress.md](2026-12-26-sqlite-store-stress.md): the merge and
+> `FollowFeedReadBenchmark` are gone, and one SQL statement serves this shape faster.
+
 **Status: shipped.** The 1M run showed geode's `follow-feed` (`kinds=[1,6] AND
 authors=[150] ORDER BY created_at DESC LIMIT 500`) at 97.7 ms vs strfry 17.6 ms.
 This measured whether any change is worth it, deliberately across **read**,

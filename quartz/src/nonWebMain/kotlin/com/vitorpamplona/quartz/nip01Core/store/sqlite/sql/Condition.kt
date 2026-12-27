@@ -88,3 +88,9 @@ sealed interface Condition {
 
     class Empty : Condition
 }
+
+/** [condition] with its own `?`, bound to [values] in order. */
+internal data class RawWithArgs(
+    val condition: String,
+    val values: List<Any>,
+) : Condition

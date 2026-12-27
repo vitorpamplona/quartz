@@ -203,7 +203,7 @@ class FsMaintenanceTest {
 
             store.compact()
 
-            assertEquals(0, kindDir.listDirectoryEntries().size, "dangling entry dropped post-compact")
+            assertTrue(!kindDir.exists(), "dangling entry, and the directory it was in, dropped post-compact")
         }
 
     @Test
