@@ -25,7 +25,6 @@ import androidx.sqlite.SQLiteException
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.store.FtsReindexProgress
-import com.vitorpamplona.quartz.nip50Search.SearchQuery
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.utils.EventFactory
 
@@ -190,7 +189,7 @@ class FullTextSearchModule(
 
     val insertFTS =
         """
-        INSERT OR ROLLBACK INTO $tableName (rowid, $contentName)
+        INSERT INTO $tableName (rowid, $contentName)
         VALUES (?, ?)
         """.trimIndent()
 
@@ -247,79 +246,6 @@ class FullTextSearchModule(
         texts.clear()
     }
 
-    /**
-     * [search] as a `MATCH` expression FTS5 accepts.
-     *
-     * A person's search is rarely valid FTS5 syntax: `what's`, `c++`, `hello, world!` and
-     * `user@example.com` are syntax errors, which reached the client as a CLOSED instead of
-     * results. An expression FTS5 parses is used as is, operators included; any other is read as
-     * [SearchQuery] reads it, with every term and phrase quoted (FTS5 then splits it into the
-     * words it indexed) and `-word` as `NOT`.
-     */
-    internal fun matchExpression(
-        search: String,
-        db: SQLiteConnection,
-    ): String {
-        if (isPlainWords(search)) return search
-        // FTS5 reads the expression as a C string: a NUL ends it, inside a quote or not.
-        val text = search.replace('\u0000', ' ')
-        if (parses(text, db)) return text
-        val query = SearchQuery.parse(text)
-        return buildString {
-            // Side by side is FTS5's implicit AND, which passes over a phrase with no word in it (a
-            // dash, an emoji); an explicit AND would find nothing. It binds tighter than NOT.
-            for (term in query.terms.split(' ') + query.phrases) {
-                if (term.isEmpty()) continue
-                if (isNotEmpty()) append(' ')
-                appendQuoted(term)
-            }
-            // Nothing required leaves an empty phrase, which matches nothing: FTS5 has no way to
-            // ask for every row but some.
-            if (isEmpty()) append("\"\"")
-            for (term in query.notTerms + query.notPhrases) {
-                append(" NOT ")
-                appendQuoted(term)
-            }
-        }
-    }
-
-    /**
-     * Whether [search] is only words, some of them a `prefix*`, which needs no asking: FTS5 accepts
-     * it, and [parses] on a prefix costs a tenth of the search itself.
-     */
-    private fun isPlainWords(search: String): Boolean {
-        for (i in search.indices) {
-            val c = search[i]
-            val plain =
-                when (c) {
-                    ' ', in 'a'..'z', in '0'..'9' -> true
-                    '*' -> i > 0 && search[i - 1] != ' ' && search[i - 1] != '*' && (i == search.lastIndex || search[i + 1] == ' ')
-                    else -> false
-                }
-            if (!plain) return false
-        }
-        return true
-    }
-
-    private fun StringBuilder.appendQuoted(text: String) {
-        append('"').append(text.replace("\"", "\"\"")).append('"')
-    }
-
-    /** Whether FTS5 accepts [expression]. Asked of one row that never exists, so it scores nothing. */
-    private fun parses(
-        expression: String,
-        db: SQLiteConnection,
-    ): Boolean =
-        try {
-            db.prepare("SELECT 1 FROM $tableName WHERE $tableName MATCH ? AND rowid = -1").use { stmt ->
-                stmt.bindText(1, expression)
-                stmt.step()
-            }
-            true
-        } catch (_: SQLiteException) {
-            false
-        }
-
     fun versionFinder(db: SQLiteConnection): Int {
         // Defensive cleanup in case a previous probe left these behind
         // (e.g. a partial create() during an upgrade) — without this,
@@ -373,6 +299,8 @@ class FullTextSearchModule(
         drop(db)
         create(db)
         populateAll(db)
+        // All of it is indexed: a deferred store's catch-up would add every event a second time.
+        moveWatermark(db, 0, maxRowId(db))
         // The rebuild just wrote every row as its own tiny segment; compact
         // them into one so the first search after a reindex isn't a scan over
         // hundreds of segments.
@@ -426,9 +354,10 @@ class FullTextSearchModule(
      *    background worker repopulates without a long migration transaction.
      */
     fun migrateV4ToContentless(db: SQLiteConnection) {
-        if (!enabled) return
         dropTrigger(db)
         drop(db)
+        // Also with search off: kept, a store opened with it on later found the wrong events in it.
+        if (!enabled) return
         create(db)
         if (deferIndexing) {
             db.prepare("UPDATE $stateTableName SET last_row_id = 0 WHERE id = 1").use { it.step() }
@@ -537,6 +466,7 @@ class FullTextSearchModule(
 
         // Fewer than a full page came back ⇒ we hit the end of the table.
         val done = processed < limit
+        moveWatermark(db, afterRowId, last)
         return FtsReindexProgress(
             cursor = if (done) null else last.toString(),
             processedThisBatch = processed,
@@ -613,10 +543,7 @@ class FullTextSearchModule(
             if (done) {
                 // Scan reached the end of the table: everything visible in
                 // this snapshot is indexed.
-                db.prepare("SELECT COALESCE(MAX(row_id), 0) FROM event_headers").use { stmt ->
-                    stmt.step()
-                    stmt.getLong(0)
-                }
+                maxRowId(db)
             } else {
                 last
             }
@@ -628,6 +555,24 @@ class FullTextSearchModule(
             }
         }
         return done
+    }
+
+    private fun maxRowId(db: SQLiteConnection): Long =
+        db.prepare("SELECT COALESCE(MAX(row_id), 0) FROM event_headers").use { stmt ->
+            stmt.step()
+            stmt.getLong(0)
+        }
+
+    /** Tells a deferred store's catch-up that the rows after [from] up to [to] are indexed, if it had reached [from]. */
+    private fun moveWatermark(
+        db: SQLiteConnection,
+        from: Long,
+        to: Long,
+    ) = db.prepare("UPDATE $stateTableName SET last_row_id = ? WHERE id = 1 AND last_row_id >= ? AND last_row_id < ?").use { stmt ->
+        stmt.bindLong(1, to)
+        stmt.bindLong(2, from)
+        stmt.bindLong(3, to)
+        stmt.step()
     }
 
     /**

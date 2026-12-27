@@ -108,7 +108,7 @@ class IngestQueueShutdownTest {
                 Thread.sleep(200)
             }
             done.await(5, TimeUnit.SECONDS)
-            assertIs<IEventStore.InsertOutcome.Failed>(outcomes[0])
+            assertIs<IEventStore.InsertOutcome.Rejected>(outcomes[0])
             assertEquals(IEventStore.InsertOutcome.Accepted, outcomes[1])
             queue.close()
             store.close()

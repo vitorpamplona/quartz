@@ -424,8 +424,8 @@ and an extensions-only query collapses to an empty search, which imposes no
 constraint. Relays like geode therefore comply out of the box, and
 `EventSource` backends likewise get the raw string.
 
-The SQLite store takes FTS5 syntax (`"a phrase"`, `OR`, `prefix*`) and reads anything else, such as
-`what's`, `c++` or `bitcoin -spam`, as plain text, so no search fails on its punctuation. Over that
+The SQLite store reads any string as a search: words, `"a phrase"`, `prefix*`, `AND`, `OR`, `NOT`,
+parentheses and `-word`, with other punctuation (`what's`, `c++`) never an error. Over that
 store `NostrServer` also holds live events to a REQ's `search` after EOSE. Over any other store a
 search REQ keeps receiving every new event its other fields match: what a search means is the
 store's to say.

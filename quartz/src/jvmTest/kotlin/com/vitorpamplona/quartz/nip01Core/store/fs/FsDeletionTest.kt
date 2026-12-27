@@ -364,7 +364,7 @@ class FsDeletionTest {
             val del = signer.sign<DeletionRequestEvent>(DeletionRequestEvent.build(listOf(n), createdAt = 20))
             store.insert(del)
 
-            val tomb = root.resolve("tombstones/id/${n.id}.json")
+            val tomb = root.resolve("tombstones/id/${n.id}-${signer.pubKey}.json")
             assertTrue(tomb.exists())
             val canonical = root.resolve("events/${del.id.substring(0, 2)}/${del.id.substring(2, 4)}/${del.id}.json")
             assertEquals(

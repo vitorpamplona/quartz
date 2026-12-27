@@ -21,10 +21,9 @@
 package com.vitorpamplona.quartz.nip01Core.cache.projection
 
 import com.vitorpamplona.quartz.nip01Core.core.Address
-import com.vitorpamplona.quartz.nip01Core.core.AddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
-import com.vitorpamplona.quartz.nip01Core.core.isReplaceable
+import com.vitorpamplona.quartz.nip01Core.core.addressOrNull
 import com.vitorpamplona.quartz.nip01Core.core.supersedes
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.store.ObservableEventStore
@@ -103,7 +102,8 @@ class EventStoreProjection<T : Event>(
         val now = nowProvider()
         for (event in store.query<T>(filters)) {
             if (event.isExpirationBefore(now)) continue
-            applyInsert(event)
+            // Not its effects, if it deletes: the store has applied them, and may hold an event they don't reach.
+            handleInsert(event)
             yield()
         }
     }
@@ -267,6 +267,8 @@ class EventStoreProjection<T : Event>(
         // For GiftWrap, the owner is the p-tag recipient.
         for (id in deletion.deleteEventIds()) {
             val slot = byId[id] ?: continue
+            // Nothing undoes a deletion or a vanish request (STORE-D05).
+            if (slot.flow.value.kind == DeletionRequestEvent.KIND || slot.flow.value.kind == RequestToVanishEvent.KIND) continue
             if (ownerOf(slot.flow.value) == deletion.pubKey && removeSlot(slot)) changed = true
         }
 
@@ -328,12 +330,7 @@ class EventStoreProjection<T : Event>(
 
     companion object {
         /** [Address] for replaceable / addressable supersession; `null` for regular events. */
-        private fun addressOf(event: Event): Address? =
-            when {
-                event is AddressableEvent -> event.address()
-                event.kind.isReplaceable() -> Address(event.kind, event.pubKey, "")
-                else -> null
-            }
+        private fun addressOf(event: Event): Address? = event.addressOrNull()
 
         /**
          * NIP-01 supersession tiebreaker. The new event wins iff its

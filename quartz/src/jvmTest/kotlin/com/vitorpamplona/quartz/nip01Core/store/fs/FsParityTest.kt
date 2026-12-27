@@ -29,6 +29,7 @@ import com.vitorpamplona.quartz.nip01Core.store.sqlite.EventStore
 import com.vitorpamplona.quartz.nip09Deletions.DeletionRequestEvent
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
 import com.vitorpamplona.quartz.nip23LongContent.LongFormContentEvent
+import com.vitorpamplona.quartz.utils.EventFactory
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
@@ -348,6 +349,75 @@ class FsParityTest {
     // ------------------------------------------------------------------
     // Expiration (NIP-40)
     // ------------------------------------------------------------------
+
+    @Test
+    fun `a kind with no class is replaced and deleted parity (STORE-W02)`() =
+        runBlocking {
+            fun unknown(
+                id: Int,
+                createdAt: Long,
+                kind: Int,
+                vararg tags: Array<String>,
+            ) = EventFactory.create<Event>(id.toString(16).padStart(64, '0'), "a".repeat(64), createdAt, kind, arrayOf(*tags), "", "0".repeat(128))
+
+            val newest = unknown(3, 20, 39_997, arrayOf("d", "x"))
+            listOf(
+                unknown(1, 10, 39_997, arrayOf("d", "x")),
+                newest,
+                unknown(4, 15, 39_997, arrayOf("d", "x")),
+                unknown(5, 15, 39_997, arrayOf("d", "y")),
+                unknown(6, 15, 10_500),
+                unknown(7, 16, 10_002),
+            ).forEach { insertBoth(it) }
+            assertParity(Filter(kinds = listOf(39_997)))
+            assertEquals(2, sqlite.count(Filter(kinds = listOf(39_997))))
+            // The last one is no replaceable's address: it deletes nothing.
+            insertBoth(unknown(8, 30, 5, arrayOf("a", "39997:${"a".repeat(64)}:x"), arrayOf("a", "10500:${"a".repeat(64)}:"), arrayOf("a", "10002:${"a".repeat(64)}:z")))
+            insertBoth(newest)
+            assertParity(Filter(kinds = listOf(39_997, 10_500, 10_002)))
+            assertEquals(2, sqlite.count(Filter(kinds = listOf(39_997, 10_500, 10_002))))
+        }
+
+    /** Stores written before the rule have such events without a slot, every version of them. */
+    @Test
+    fun `opening an old store gives a kind with no class its addresses (STORE-W02)`() =
+        runBlocking {
+            fun unknown(
+                ts: Long,
+                d: String,
+            ) = signer.sign<Event>(ts, 39_997, arrayOf(arrayOf("d", d)), "v$ts")
+
+            fun forgetSlots() {
+                Files.walk(fsRoot.resolve("addressable")).use { files -> files.filter { Files.isRegularFile(it) }.forEach { Files.delete(it) } }
+                Files.deleteIfExists(fsRoot.resolve(".slots-by-kind"))
+            }
+
+            val versions = listOf(unknown(10, "x"), unknown(30, "x"), unknown(20, "x"), unknown(15, "y"))
+            versions.forEach {
+                fs.insert(it)
+                forgetSlots()
+            }
+            val all = Filter(kinds = listOf(39_997))
+            assertEquals(4, Files.list(fsRoot.resolve("idx/kind/39997")).use { it.count() })
+            fs.close()
+
+            fs = FsEventStore(fsRoot)
+            assertEquals(listOf(versions[1].id, versions[3].id), fs.query<Event>(all).map { it.id })
+            fs.insert(versions[2])
+            assertEquals(2, fs.count(all))
+            fs.insert(signer.sign<Event>(40, 5, arrayOf(arrayOf("a", "39997:${signer.pubKey}:x")), ""))
+            assertEquals(listOf(versions[3].id), fs.query<Event>(all).map { it.id })
+        }
+
+    @Test
+    fun `search expression parity (STORE-S04)`() =
+        runBlocking {
+            listOf("alpha beta", "alpha gamma", "beta gamma", "alphabet soup", "delta", "it's gm").forEachIndexed { i, text -> insertBoth(note(text, 100L + i)) }
+            for (s in listOf("alpha", "alpha -beta", "alpha OR delta", "alph*", "(alpha OR beta) NOT gamma", "gamma -(alpha OR soup)", "-alpha", "alpha !", "it's", "!", "\"alpha beta\"", "alpha AND (beta OR gamma)", "alp* -beta -gamma")) {
+                assertParityOrdered(Filter(search = s), s)
+            }
+            assertEquals(3, fs.count(Filter(search = "alph*")))
+        }
 
     @Test
     fun `expiration sweep parity`() =

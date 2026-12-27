@@ -30,7 +30,8 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArray
  *
  * The drivers pass text as UTF-16, and SQLite's conversion is not lossless: it takes a leading
  * U+FEFF for a byte order mark and drops it, and turns U+FFFE, U+FFFF and unpaired surrogates into
- * U+FFFD. An event holding one was answered OK, then served with a signature that no longer verified.
+ * U+FFFD. The native driver ends the text it reads at its first NUL. An event holding one was
+ * answered OK, then served with a signature that no longer verified.
  */
 
 private const val BYTE_ORDER_MARK = '\uFEFF'
@@ -44,7 +45,8 @@ private fun survivesSqliteText(text: String): Boolean {
     var i = 0
     while (i < text.length) {
         val c = text[i]
-        // Every char SQLite changes is a surrogate or above them.
+        if (c == '\u0000') return false
+        // Every other char SQLite changes is a surrogate or above them.
         if (c >= Char.MIN_SURROGATE) {
             if (c.isNoncharacter()) return false
             if (c.isSurrogate()) {

@@ -28,6 +28,13 @@ class WhereClauseBuilder {
             conditions.add(Condition.Raw(condition))
         }
 
+    internal fun raw(
+        condition: String,
+        values: List<Any>,
+    ) = apply {
+        conditions.add(RawWithArgs(condition, values))
+    }
+
     fun equals(
         column: String,
         value: Any?,

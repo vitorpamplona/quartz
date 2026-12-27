@@ -37,7 +37,8 @@ import kotlin.io.path.readText
  * the deletion event, just indexed by what it targets.
  *
  * Two tombstone kinds:
- *   tombstones/id/<target_id>.json                  (NIP-09 by `e`-tag)
+ *   tombstones/id/<target_id>-<author>.json         (NIP-09 by `e`-tag; also read as
+ *                                                    <target_id>.json, by its content)
  *   tombstones/addr/<kind>/<pubkey>/<sha256(d)>.json (NIP-09 by `a`-tag;
  *                                                    empty d for replaceables)
  *
@@ -45,10 +46,9 @@ import kotlin.io.path.readText
  *   - An `id` tombstone blocks re-insertion of the exact event id only
  *     when the deletion's author matches the candidate event's owner —
  *     matching SQLite's `event_tags.pubkey_hash = NEW.pubkey_owner_hash`
- *     condition in `reject_deleted_events`. The id tombstone is therefore
- *     stored unconditionally (so the check survives "deletion arrives
- *     before its target") and authority is checked at lookup time via
- *     [idTombstoneOwnerPubKey].
+ *     condition in `reject_deleted_events`. The tombstone is named by both,
+ *     so it is stored for any author (the deletion may arrive before its
+ *     target) and only the owner's is looked up ([isDeletedBy]).
  *   - An `addr` tombstone holds the kind-5 `createdAt` as a cutoff. An
  *     insert is blocked iff `event.createdAt <= tombstone.createdAt`.
  *     Newer events at the same address may pass (matching SQLite's
@@ -66,23 +66,20 @@ import kotlin.io.path.readText
 internal class FsTombstones(
     private val layout: FsLayout,
 ) {
-    /**
-     * Returns the kind-5 deletion's author pubkey for an id tombstone, or
-     * null if there is no tombstone (or it can't be parsed). The caller
-     * must compare this against the candidate event's owner pubkey to
-     * decide whether to honour the tombstone — a stranger's kind-5 with
-     * an `e`-tag pointing at someone else's event MUST NOT block that
-     * event from being (re-)inserted.
-     */
-    fun idTombstoneOwnerPubKey(id: HexKey): HexKey? {
-        val path = layout.idTombstonePath(id)
-        if (!path.exists()) return null
+    /** Whether [owner] deleted the event [id]. Anyone may ask for it, and only the owner's request counts. */
+    fun isDeletedBy(
+        id: HexKey,
+        owner: HexKey,
+    ): Boolean {
+        if (layout.idTombstonePath(id, owner).exists()) return true
+        val path = layout.oldIdTombstonePath(id)
+        if (!path.exists()) return false
         return try {
-            Event.fromJson(path.readText()).pubKey
+            Event.fromJson(path.readText()).pubKey == owner
         } catch (_: java.io.IOException) {
-            null
+            false
         } catch (_: IllegalArgumentException) {
-            null
+            false
         }
     }
 
@@ -105,13 +102,14 @@ internal class FsTombstones(
 
     fun installId(
         targetId: HexKey,
+        author: HexKey,
         deletionCanonical: Path,
     ) {
-        val path = layout.idTombstonePath(targetId)
+        val path = layout.idTombstonePath(targetId, author)
         if (path.exists()) return
         Files.createDirectories(path.parent)
         try {
-            Files.createLink(path, deletionCanonical)
+            FsLayout.linkOrCopy(path, deletionCanonical)
         } catch (_: FileAlreadyExistsException) {
             // Concurrent writer installed first — fine, either copy is equivalent.
         }
@@ -131,16 +129,12 @@ internal class FsTombstones(
         Files.createDirectories(path.parent)
         val tmp = path.resolveSibling("${path.fileName}.tmp.${UUID.randomUUID()}")
         try {
-            Files.createLink(tmp, deletionCanonical)
+            FsLayout.linkOrCopy(tmp, deletionCanonical)
             Files.move(tmp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } catch (t: Throwable) {
             Files.deleteIfExists(tmp)
             throw t
         }
-    }
-
-    fun clearId(id: HexKey) {
-        Files.deleteIfExists(layout.idTombstonePath(id))
     }
 
     fun clearAddr(
@@ -171,7 +165,8 @@ internal class FsTombstones(
     /**
      * Install a vanish tombstone, atomically replacing any existing one
      * with a strictly older `createdAt`. Returns true when this call
-     * actually installed a new (or stronger) tombstone — the caller
+     * actually installed a new (or stronger) tombstone, or it is this
+     * one's already (its cascade may have been cut short) — the caller
      * should run the cascade only when this is true.
      */
     fun installVanish(
@@ -181,12 +176,12 @@ internal class FsTombstones(
     ): Boolean {
         val path = layout.vanishTombstonePath(ownerHash)
         val existing = vanishCutoff(ownerHash)
-        if (existing != null && existing >= vanishEvent.createdAt) return false
+        if (existing != null && existing >= vanishEvent.createdAt) return existing == vanishEvent.createdAt
 
         Files.createDirectories(path.parent)
         val tmp = path.resolveSibling("${path.fileName}.tmp.${UUID.randomUUID()}")
         try {
-            Files.createLink(tmp, canonical)
+            FsLayout.linkOrCopy(tmp, canonical)
             Files.move(tmp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } catch (t: Throwable) {
             Files.deleteIfExists(tmp)

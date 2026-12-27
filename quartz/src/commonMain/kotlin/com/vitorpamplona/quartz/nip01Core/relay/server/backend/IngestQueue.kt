@@ -33,6 +33,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicBoolean
@@ -341,8 +343,8 @@ class IngestQueue(
         try {
             if (sub.skipVerify || hook(sub.event)) null else IEventStore.InsertOutcome.Rejected(verifyRejectionReason)
         } catch (e: Throwable) {
-            Log.w("IngestQueue", "the verify hook threw for ${sub.event.id}", e)
-            IEventStore.InsertOutcome.Failed(e.message ?: e::class.simpleName ?: "verification failed")
+            Log.w("IngestQueue", "The verify hook threw for ${sub.event.id}", e)
+            IEventStore.InsertOutcome.Rejected(verifyRejectionReason)
         }
 
     /**
@@ -371,12 +373,11 @@ class IngestQueue(
             } else {
                 try {
                     store.batchInsert(toInsert)
-                } catch (e: CancellationException) {
-                    // Shutdown, not a store failure: rethrow so the loop
-                    // stops instead of stamping the batch Failed and
-                    // carrying on while cancelled.
-                    throw e
                 } catch (e: Throwable) {
+                    // Shutdown, not a store failure: stop the loop instead of stamping the batch
+                    // Failed and carrying on while cancelled. A store's own timeout is a
+                    // CancellationException too, and ended the loop, and every publish, for good.
+                    currentCoroutineContext().ensureActive()
                     Log.w("IngestQueue") { "batchInsert failed for ${toInsert.size} events: ${e.message}" }
                     val reason = e.message ?: e::class.simpleName ?: RejectionReason.INSERT_FAILED
                     List(toInsert.size) { IEventStore.InsertOutcome.Failed(reason) }

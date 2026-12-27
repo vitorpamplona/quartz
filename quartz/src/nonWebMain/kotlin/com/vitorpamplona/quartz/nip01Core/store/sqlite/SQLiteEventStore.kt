@@ -26,9 +26,9 @@ import androidx.sqlite.SQLiteException
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.vitorpamplona.negentropy.storage.IStorage
 import com.vitorpamplona.negentropy.storage.PrefixSumStorageVector
-import com.vitorpamplona.quartz.nip01Core.core.AddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.core.addressOrNull
 import com.vitorpamplona.quartz.nip01Core.core.isAddressable
 import com.vitorpamplona.quartz.nip01Core.core.isEphemeral
 import com.vitorpamplona.quartz.nip01Core.core.isReplaceable
@@ -43,6 +43,7 @@ import com.vitorpamplona.quartz.nip40Expiration.isExpired
 import com.vitorpamplona.quartz.nip50Search.strippingSearchExtensions
 import com.vitorpamplona.quartz.nip65RelayList.AdvertisedRelayListEvent
 import com.vitorpamplona.quartz.nip77Negentropy.LiveNegentropyIndex
+import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -77,7 +78,7 @@ class SQLiteEventStore(
          * `addressable_idx` (`kind, pubkey, d_tag`) — both start with these two columns.
          */
         private const val SUPERSEDED_CONSTRAINT = "UNIQUE constraint failed: event_headers.kind, event_headers.pubkey"
-        const val DATABASE_VERSION = 7
+        const val DATABASE_VERSION = 8
 
         /** Rows one kind 5 or vanish may delete and still be removed from the live index one by one. */
         private const val ITEMIZE_LIMIT = 1024
@@ -211,12 +212,37 @@ class SQLiteEventStore(
             fullTextSearchModule,
         )
 
-    val pool: SQLiteConnectionPool by lazy {
+    @Volatile
+    private var closed = false
+
+    private val lazyPool = lazy { openPool() }
+    val pool: SQLiteConnectionPool by lazyPool
+
+    private fun openPool(): SQLiteConnectionPool {
+        check(!closed) { "The event store is closed" }
+        val pool = newPool()
+        if (closed) {
+            pool.close()
+            error("The event store is closed")
+        }
+        return pool
+    }
+
+    private fun newPool() =
         SQLiteConnectionPool(
             driver = driver,
             dbName = dbName,
             numReaders = numReaders,
             onConfigure = { db ->
+                // Without busy_timeout, BEGIN IMMEDIATE returns SQLITE_BUSY
+                // the instant another connection holds a conflicting lock —
+                // e.g. a WAL auto-checkpoint or a reader transiently
+                // upgrading its snapshot. With it, SQLite retries internally
+                // for up to N ms before giving up. Matches Room's default.
+                // First of all: the pragmas below read the file, which a
+                // second process may be creating right now.
+                db.execSQL("PRAGMA busy_timeout = 5000;")
+
                 // 32MB memory cache (per-connection).
                 db.execSQL("PRAGMA cache_size=-32000;")
 
@@ -234,12 +260,10 @@ class SQLiteEventStore(
                 // sync, which generally doesn't happen on Android.
                 db.execSQL("PRAGMA synchronous = OFF;")
 
-                // Without busy_timeout, BEGIN IMMEDIATE returns SQLITE_BUSY
-                // the instant another connection holds a conflicting lock —
-                // e.g. a WAL auto-checkpoint or a reader transiently
-                // upgrading its snapshot. With it, SQLite retries internally
-                // for up to N ms before giving up. Matches Room's default.
-                db.execSQL("PRAGMA busy_timeout = 5000;")
+                // A reset log keeps its largest size on disk for good otherwise: one
+                // vanish or migration left hundreds of MB behind. See
+                // SQLiteConnectionPool.resetWalIfLarge.
+                db.execSQL("PRAGMA journal_size_limit = ${SQLiteConnectionPool.WAL_KEPT_BYTES};")
 
                 // Deployment overrides last, so they win over the defaults.
                 extraPragmas.forEach { db.execSQL(it) }
@@ -250,16 +274,19 @@ class SQLiteEventStore(
             // SQLITE_BUSY on a large database; it opens fine once retried. One process per file
             // is the supported deployment.
             onMigrate = { db ->
-                val currentVersion = getUserVersion(db)
-                if (currentVersion == 0) {
+                val foundVersion = getUserVersion(db)
+                checkIsAStore(db, foundVersion)
+                if (foundVersion < DATABASE_VERSION) {
                     db.transaction {
-                        onCreate(this)
-                        setUserVersion(this, DATABASE_VERSION)
-                    }
-                } else if (currentVersion < DATABASE_VERSION) {
-                    db.transaction {
-                        onUpgrade(this, currentVersion, DATABASE_VERSION)
-                        setUserVersion(this, DATABASE_VERSION)
+                        // Asked again under the write lock: a second process opening the same new
+                        // file may have created or upgraded it while this one waited.
+                        val currentVersion = getUserVersion(this)
+                        if (currentVersion == 0) {
+                            onCreate(this)
+                        } else {
+                            onUpgrade(this, currentVersion, DATABASE_VERSION)
+                        }
+                        if (currentVersion < DATABASE_VERSION) setUserVersion(this, DATABASE_VERSION)
                     }
                 }
                 // Flag-gated indexes are runtime config, not schema: a
@@ -269,10 +296,27 @@ class SQLiteEventStore(
                 eventIndexModule.ensureOptionalIndexes(db)
             },
         )
+
+    /**
+     * Refuses a file these tables can't be made or read in, saying why: it failed on the first
+     * `CREATE TABLE` or on every query instead.
+     */
+    private fun checkIsAStore(
+        db: SQLiteConnection,
+        version: Int,
+    ) {
+        val hasEvents = db.queryInt("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'event_headers'") > 0
+        check(version == 0 || hasEvents) { "$dbName is a database of version $version with no events table: not an event store" }
+        check(version > 0 || !hasEvents) {
+            "$dbName has an events table but no version, as `sqlite3 .dump` leaves it. Run `PRAGMA user_version = N` on it, with the N the original had ($DATABASE_VERSION is the current one)"
+        }
+        if (version > DATABASE_VERSION) Log.w("SQLiteEventStore") { "$dbName is version $version, from a newer release than this one, which knows $DATABASE_VERSION" }
     }
 
-    private fun getUserVersion(db: SQLiteConnection): Int =
-        db.prepare("PRAGMA user_version").use { stmt ->
+    private fun getUserVersion(db: SQLiteConnection): Int = db.queryInt("PRAGMA user_version")
+
+    private fun SQLiteConnection.queryInt(sql: String): Int =
+        prepare(sql).use { stmt ->
             stmt.step()
             stmt.getInt(0)
         }
@@ -335,13 +379,20 @@ class SQLiteEventStore(
                     // Upgrade from version 6 to 7: the index the vanish trigger's delete walks.
                     rightToVanishModule.migrateV6AddOwnerIndex(db)
                 }
+
+                7 -> {
+                    // Upgrade from version 7 to 8: event_tags clustered by event, and an
+                    // address for the kinds Quartz has no class for.
+                    eventIndexModule.migrateV7ClusterTags(db)
+                    eventIndexModule.migrateV7AddressUnknownKinds(db)
+                }
             }
         }
     }
 
     suspend fun clearDB() {
         pool.useWriter { db ->
-            modules.reversed().forEach { it.deleteAll(db) }
+            db.transaction { modules.reversed().forEach { it.deleteAll(this) } }
             invalidateLiveIndex()
         }
     }
@@ -489,8 +540,7 @@ class SQLiteEventStore(
         index: LiveNegentropyIndex,
         delta: LiveIndexDelta,
     ) {
-        delta.removed.forEach(index::remove)
-        delta.added.forEach(index::insert)
+        index.apply(delta.removed, delta.added)
     }
 
     /**
@@ -506,11 +556,7 @@ class SQLiteEventStore(
         event: Event,
         db: SQLiteConnection,
     ): IdAndTime? {
-        // The addressable branch requires the parsed class to carry a
-        // d-tag, mirroring the header insert: events without one store
-        // d_tag NULL, and the trigger's `d_tag = NEW.d_tag` never
-        // matches NULL — so nothing gets displaced.
-        val addressable = event.kind.isAddressable() && event is AddressableEvent
+        val addressable = event.kind.isAddressable()
         val sql =
             when {
                 event.kind.isReplaceable() -> {
@@ -538,7 +584,7 @@ class SQLiteEventStore(
             var i = 1
             stmt.bindLong(i++, event.kind.toLong())
             stmt.bindText(i++, event.pubKey)
-            if (addressable) stmt.bindText(i++, (event as AddressableEvent).dTag())
+            if (addressable) stmt.bindText(i++, event.addressOrNull()!!.dTag)
             stmt.bindLong(i++, event.createdAt)
             stmt.bindLong(i++, event.createdAt)
             stmt.bindText(i, event.id)
@@ -613,6 +659,8 @@ class SQLiteEventStore(
      *  - Validation errors (expired) and per-row INSERT failures
      *    (UNIQUE constraint, etc.) ROLLBACK only that row's savepoint;
      *    other rows commit.
+     *  - A failure that ended the whole transaction (see [atomically])
+     *    throws: the rows before it are gone too.
      *  - Ephemeral kinds are accepted without writing — the live
      *    stream still surfaces them; persistence is intentionally a
      *    no-op per NIP-01.
@@ -657,27 +705,51 @@ class SQLiteEventStore(
         }
         if (event.kind.isEphemeral()) return IEventStore.InsertOutcome.Accepted
 
-        // One name for every row: each savepoint is released before the next opens, and a
-        // per-row name would put two new SQL strings in the statement cache per row.
-        val sp = "ev"
-        db.execSQL("SAVEPOINT $sp")
-        return try {
-            // The delta records this row only after every module insert
-            // succeeded (last step of innerInsertEvent), so a savepoint
-            // rollback below leaves the pending delta untouched.
+        // The delta records this row only after every module insert
+        // succeeded (last step of innerInsertEvent), so a savepoint
+        // rollback leaves the pending delta untouched.
+        return db.atomically(onFailure = { classifyRowError(it, event, db) }) {
             innerInsertEvent(event, db, delta, pendingText)
-            db.execSQL("RELEASE SAVEPOINT $sp")
             IEventStore.InsertOutcome.Accepted
-        } catch (e: Throwable) {
-            // Roll back just this row, then release the (now empty)
-            // savepoint frame so the next iteration's BEGIN works.
-            // Both calls are individually try/catch'd because a failed
-            // ROLLBACK shouldn't mask the original cause.
-            val _ = runCatching { db.execSQL("ROLLBACK TRANSACTION TO SAVEPOINT $sp") }
-            val _ = runCatching { db.execSQL("RELEASE SAVEPOINT $sp") }
-            classifyRowError(e, event, db)
         }
     }
+
+    /**
+     * Runs [body] so that a failure undoes [body] alone, by a SAVEPOINT, and is then answered by
+     * [onFailure], which may read the database: what it reads can end the transaction too.
+     *
+     * On a full disk or an I/O error SQLite may end the whole transaction instead, and with it every
+     * savepoint. Nothing said so: the batch went on outside any transaction, each later row
+     * committed by itself, and the rows before the error, reported as stored, were gone. The
+     * savepoint missing is how it shows, on every driver: then this throws [TransactionLostException].
+     */
+    private inline fun <T> SQLiteConnection.atomically(
+        onFailure: (Throwable) -> T,
+        body: () -> T,
+    ): T {
+        // One name for every row: each savepoint is released before the next opens, and a
+        // per-row name would put two new SQL strings in the statement cache per row.
+        execSQL("SAVEPOINT ev")
+        try {
+            val result = body()
+            execSQL("RELEASE SAVEPOINT ev")
+            return result
+        } catch (e: Throwable) {
+            try {
+                execSQL("ROLLBACK TRANSACTION TO SAVEPOINT ev")
+                val answer = onFailure(e)
+                execSQL("RELEASE SAVEPOINT ev")
+                return answer
+            } catch (rollbackError: Throwable) {
+                e.addSuppressed(rollbackError)
+                throw TransactionLostException(e)
+            }
+        }
+    }
+
+    private class TransactionLostException(
+        cause: Throwable,
+    ) : IllegalStateException("The transaction was rolled back: ${cause.message}", cause)
 
     /**
      * Which side failed decides whether the caller may drop the event.
@@ -781,7 +853,7 @@ class SQLiteEventStore(
         event: Event,
         db: SQLiteConnection,
     ): Boolean {
-        val addressable = event.kind.isAddressable() && event is AddressableEvent
+        val addressable = event.kind.isAddressable()
         val sql =
             when {
                 event.kind.isReplaceable() -> {
@@ -812,7 +884,7 @@ class SQLiteEventStore(
                 var i = 1
                 stmt.bindLong(i++, event.kind.toLong())
                 stmt.bindText(i++, event.pubKey)
-                if (addressable) stmt.bindText(i++, (event as AddressableEvent).dTag())
+                if (addressable) stmt.bindText(i++, event.addressOrNull()!!.dTag)
                 stmt.bindLong(i++, event.createdAt)
                 stmt.bindLong(i++, event.createdAt)
                 stmt.bindText(i, event.id)
@@ -828,15 +900,42 @@ class SQLiteEventStore(
         private val pendingText = LinkedHashMap<Long, String>()
 
         override fun insert(event: Event) {
+            check(!ended) { "The transaction has ended" }
             if (event.isExpired()) throw SQLiteException(RejectionReason.EXPIRED)
             if (event.kind.isEphemeral()) return
 
-            innerInsertEvent(event, db, delta, pendingText)
+            lost?.let { throw it }
+            // The body may catch a failure and carry on: nothing of the event may stay behind then.
+            val failure =
+                try {
+                    db.atomically<Throwable?>(onFailure = { it }) {
+                        innerInsertEvent(event, db, delta, pendingText)
+                        null
+                    }
+                } catch (e: TransactionLostException) {
+                    lost = e
+                    e
+                }
+            if (failure != null) throw failure
             // An import can put a whole archive in one transaction: keep the text it holds bounded.
             if (pendingText.size >= MAX_PENDING_TEXT) flushText()
         }
 
-        internal fun flushText() = fullTextSearchModule.flush(pendingText, db)
+        /** Failing part way it leaves events stored that no search finds, so the transaction must not commit. */
+        internal fun flushText() =
+            try {
+                fullTextSearchModule.flush(pendingText, db)
+            } catch (e: Throwable) {
+                lost = e
+                throw e
+            }
+
+        /** One kept past its body would write with no transaction, on a connection someone else is using. */
+        internal var ended = false
+
+        /** Set once the transaction can't be committed whatever [body][transaction] does: SQLite ended it, or [flushText] failed. */
+        internal var lost: Throwable? = null
+            private set
     }
 
     suspend fun transaction(body: Transaction.() -> Unit) {
@@ -844,10 +943,14 @@ class SQLiteEventStore(
             val delta = newDeltaOrNull()
             try {
                 db.transaction {
-                    with(Transaction(this, delta)) {
-                        body()
-                        flushText()
+                    val tx = Transaction(this, delta)
+                    try {
+                        tx.body()
+                    } finally {
+                        tx.ended = true
                     }
+                    tx.lost?.let { throw it }
+                    tx.flushText()
                 }
             } finally {
                 publishRemovals()
@@ -866,52 +969,41 @@ class SQLiteEventStore(
     // Stores that DO interpret extensions receive the raw string from the
     // relay layer and make their own call (see the IEventStore contract).
 
-    private fun Filter.asSqlite(db: SQLiteConnection): Filter {
-        val stripped = strippingSearchExtensions()
-        val search = stripped.search
-        if (search.isNullOrBlank() || !fullTextSearchModule.enabled) return stripped
-        val expression = fullTextSearchModule.matchExpression(search, db)
-        return if (expression == search) stripped else stripped.copy(search = expression)
-    }
+    suspend fun <T : Event> query(filter: Filter): List<T> = pool.useReader { queryBuilder.query(filter.strippingSearchExtensions(), it) }
 
-    /** The same list when no filter needs a change, as [strippingSearchExtensions] returns it. */
-    private fun List<Filter>.asSqlite(db: SQLiteConnection): List<Filter> = if (none { it.search != null }) this else map { it.asSqlite(db) }
-
-    suspend fun <T : Event> query(filter: Filter): List<T> = pool.useReader { queryBuilder.query(filter.asSqlite(it), it) }
-
-    suspend fun <T : Event> query(filters: List<Filter>): List<T> = pool.useReader { queryBuilder.query(filters.asSqlite(it), it) }
+    suspend fun <T : Event> query(filters: List<Filter>): List<T> = pool.useReader { queryBuilder.query(filters.strippingSearchExtensions(), it) }
 
     suspend fun <T : Event> query(
         filter: Filter,
         onEach: (T) -> Unit,
-    ) = pool.useReader { queryBuilder.query(filter.asSqlite(it), it, onEach) }
+    ) = pool.useReader { queryBuilder.query(filter.strippingSearchExtensions(), it, onEach) }
 
     suspend fun <T : Event> query(
         filters: List<Filter>,
         onEach: (T) -> Unit,
-    ) = pool.useReader { queryBuilder.query(filters.asSqlite(it), it, onEach) }
+    ) = pool.useReader { queryBuilder.query(filters.strippingSearchExtensions(), it, onEach) }
 
-    suspend fun rawQuery(filter: Filter): List<RawEvent> = pool.useReader { queryBuilder.rawQuery(filter.asSqlite(it), it) }
+    suspend fun rawQuery(filter: Filter): List<RawEvent> = pool.useReader { queryBuilder.rawQuery(filter.strippingSearchExtensions(), it) }
 
-    suspend fun rawQuery(filters: List<Filter>): List<RawEvent> = pool.useReader { queryBuilder.rawQuery(filters.asSqlite(it), it) }
+    suspend fun rawQuery(filters: List<Filter>): List<RawEvent> = pool.useReader { queryBuilder.rawQuery(filters.strippingSearchExtensions(), it) }
 
     suspend fun rawQuery(
         filter: Filter,
         onEach: (RawEvent) -> Unit,
-    ) = pool.useReader { queryBuilder.rawQuery(filter.asSqlite(it), it, onEach) }
+    ) = pool.useReader { queryBuilder.rawQuery(filter.strippingSearchExtensions(), it, onEach) }
 
     suspend fun rawQuery(
         filters: List<Filter>,
         onEach: (RawEvent) -> Unit,
-    ) = pool.useReader { queryBuilder.rawQuery(filters.asSqlite(it), it, onEach) }
+    ) = pool.useReader { queryBuilder.rawQuery(filters.strippingSearchExtensions(), it, onEach) }
 
-    suspend fun planQuery(filter: Filter) = pool.useReader { queryBuilder.planQuery(filter.asSqlite(it), seedModule.hasher(it), it) }
+    suspend fun planQuery(filter: Filter) = pool.useReader { queryBuilder.planQuery(filter.strippingSearchExtensions(), seedModule.hasher(it), it) }
 
-    suspend fun planQuery(filters: List<Filter>) = pool.useReader { queryBuilder.planQuery(filters.asSqlite(it), seedModule.hasher(it), it) }
+    suspend fun planQuery(filters: List<Filter>) = pool.useReader { queryBuilder.planQuery(filters.strippingSearchExtensions(), seedModule.hasher(it), it) }
 
-    suspend fun count(filter: Filter): Int = pool.useReader { queryBuilder.count(filter.asSqlite(it), it) }
+    suspend fun count(filter: Filter): Int = pool.useReader { queryBuilder.count(filter.strippingSearchExtensions(), it) }
 
-    suspend fun count(filters: List<Filter>): Int = pool.useReader { queryBuilder.count(filters.asSqlite(it), it) }
+    suspend fun count(filters: List<Filter>): Int = pool.useReader { queryBuilder.count(filters.strippingSearchExtensions(), it) }
 
     suspend fun authorsMissingOutbox(): List<HexKey> = pool.useReader { queryBuilder.authorsMissingKind(AdvertisedRelayListEvent.KIND, it) }
 
@@ -919,7 +1011,7 @@ class SQLiteEventStore(
         filters: List<Filter>,
         maxEntries: Int? = null,
         onProgress: ((collected: Int) -> Unit)? = null,
-    ): List<IdAndTime> = pool.useReader { queryBuilder.snapshotIdsForNegentropy(filters.asSqlite(it), it, maxEntries, onProgress) }
+    ): List<IdAndTime> = pool.useReader { queryBuilder.snapshotIdsForNegentropy(filters.strippingSearchExtensions(), it, maxEntries, onProgress) }
 
     // The invalidate() calls below run INSIDE useWriter: dropping the
     // index while still holding the mutex means no NEG-OPEN can seal a
@@ -929,7 +1021,7 @@ class SQLiteEventStore(
 
     suspend fun delete(filter: Filter) {
         pool.useWriter {
-            queryBuilder.delete(filter.asSqlite(it), it)
+            queryBuilder.delete(filter.strippingSearchExtensions(), it)
             // Delete-by-filter can't itemize what it removed; drop the
             // live index and let the next NEG-OPEN rebuild from one scan.
             invalidateLiveIndex()
@@ -938,7 +1030,7 @@ class SQLiteEventStore(
 
     suspend fun delete(filters: List<Filter>) {
         pool.useWriter {
-            queryBuilder.delete(filters.asSqlite(it), it)
+            queryBuilder.delete(filters.strippingSearchExtensions(), it)
             invalidateLiveIndex()
         }
     }
@@ -951,11 +1043,14 @@ class SQLiteEventStore(
             changes
         }
 
+    /** In batches, each its own transaction, so writes go on in between: a first sweep can be of millions. */
     suspend fun deleteExpiredEvents() {
-        pool.useWriter { db ->
-            expirationModule.deleteExpiredEvents(db)
-            if (db.changes() > 0) invalidateLiveIndex()
-        }
+        do {
+            val deleted =
+                pool.useWriter { db ->
+                    expirationModule.deleteExpiredBatch(db).also { if (it > 0) invalidateLiveIndex() }
+                }
+        } while (deleted >= ExpirationModule.SWEEP_BATCH)
     }
 
     /**
@@ -976,7 +1071,7 @@ class SQLiteEventStore(
         var seen = 0
         val rows =
             pool.useReader {
-                queryBuilder.snapshotIdsForNegentropy(filters.asSqlite(it), it, maxEntries) { createdAt, id ->
+                queryBuilder.snapshotIdsForNegentropy(filters.strippingSearchExtensions(), it, maxEntries) { createdAt, id ->
                     if (seen++ % IEventStore.NEGENTROPY_PROGRESS_EVERY == 0) job?.ensureActive()
                     storage.insert(createdAt, id)
                 }
@@ -1085,5 +1180,9 @@ class SQLiteEventStore(
             }
         }
 
-    fun close() = pool.close()
+    /** One that was never used stays unopened: opening it here could create the file, or upgrade it. */
+    fun close() {
+        closed = true
+        if (lazyPool.isInitialized()) pool.close()
+    }
 }

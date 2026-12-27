@@ -26,22 +26,17 @@ import com.vitorpamplona.quartz.utils.EventFactory
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Correctness guard for the tag-stream path of [MergeQueryExecutor]: the
- * `#<x>=[values] (+ kinds) [+ since/until] limit=N` watcher shape
- * (reactions/replies). The merge must return the same newest-N a
- * `SELECT DISTINCT … ORDER BY created_at DESC LIMIT N` would, deduping events
- * that carry several of the queried tag values.
+ * Correctness guard for the tag-watcher shape: `#<x>=[values] (+ kinds) [+ since/until] limit=N`
+ * (reactions, replies). It returns the newest N, an event carrying several of the values once.
  *
- * Where `created_at` is distinct the order is fully determined and asserted
- * against a Kotlin reference. Where it ties, the tag cursors can only order by
- * `created_at` (event_tags has no id column), so the result is a valid
- * newest-N but not id-exact — those cases assert set + size instead.
+ * Where `created_at` is distinct the order is fully determined and asserted against a Kotlin
+ * reference. Where it ties, the tag index can only order by `created_at` (`event_tags` has no id
+ * column), so the result is a valid newest N but not id-exact: those cases assert set and size.
  */
-class TagMergeCorrectnessTest {
+class TagWatcherCorrectnessTest {
     private val hex = "0123456789abcdef"
 
     private fun mix(seed: Long): Long {
@@ -110,15 +105,6 @@ class TagMergeCorrectnessTest {
             .take(limit)
             .toList()
 
-    private fun mergeEligible(
-        store: EventStore,
-        filter: Filter,
-    ): Boolean =
-        MergeQueryExecutor.streamCount(
-            with(store.store.queryBuilder) { filter.toFilterWithDTags() },
-            store.store.queryBuilder.indexStrategy,
-        ) > 0
-
     private fun newStore() =
         EventStore(
             dbName = null,
@@ -148,10 +134,9 @@ class TagMergeCorrectnessTest {
 
             val queried = notes.take(3)
             val filter = Filter(kinds = listOf(7), tags = mapOf("e" to queried), limit = 25)
-            assertTrue(mergeEligible(store, filter), "tag watcher must be merge-eligible")
 
-            val merged = store.query<Event>(filter).map { it.id }
-            assertEquals(reference(all, queried.toSet(), setOf(7), null, null, 25), merged)
+            val found = store.query<Event>(filter).map { it.id }
+            assertEquals(reference(all, queried.toSet(), setOf(7), null, null, 25), found)
             store.close()
         }
 
@@ -172,12 +157,11 @@ class TagMergeCorrectnessTest {
             store.batchInsert(all)
 
             val filter = Filter(kinds = listOf(1), tags = mapOf("e" to listOf(a, b)), limit = 500)
-            assertTrue(mergeEligible(store, filter))
 
-            val merged = store.query<Event>(filter).map { it.id }
-            assertEquals(merged.size, merged.toSet().size, "no event may be emitted twice")
-            assertEquals(15, merged.size, "5 both + 5 a-only + 5 b-only = 15 distinct")
-            assertEquals(reference(all, setOf(a, b), setOf(1), null, null, 500), merged)
+            val found = store.query<Event>(filter).map { it.id }
+            assertEquals(found.size, found.toSet().size, "no event may be emitted twice")
+            assertEquals(15, found.size, "5 both + 5 a-only + 5 b-only = 15 distinct")
+            assertEquals(reference(all, setOf(a, b), setOf(1), null, null, 500), found)
             store.close()
         }
 
@@ -194,10 +178,9 @@ class TagMergeCorrectnessTest {
 
             val queried = notes.take(3)
             val filter = Filter(tags = mapOf("e" to queried), limit = 20)
-            assertTrue(mergeEligible(store, filter), "no-kind tag watcher must be merge-eligible with the tag index")
 
-            val merged = store.query<Event>(filter).map { it.id }
-            assertEquals(reference(all, queried.toSet(), null, null, null, 20), merged)
+            val found = store.query<Event>(filter).map { it.id }
+            assertEquals(reference(all, queried.toSet(), null, null, null, 20), found)
             store.close()
         }
 
@@ -214,12 +197,11 @@ class TagMergeCorrectnessTest {
             val since = base + 50
             val until = base + 250
             val filter = Filter(kinds = listOf(7), tags = mapOf("e" to notes), since = since, until = until, limit = 500)
-            assertTrue(mergeEligible(store, filter))
 
-            val merged = store.query<Event>(filter).map { it.id }
+            val found = store.query<Event>(filter).map { it.id }
             val ref = reference(all, notes.toSet(), setOf(7), since, until, 500)
-            assertEquals(ref, merged)
-            assertTrue(merged.isNotEmpty() && ref.size < 300)
+            assertEquals(ref, found)
+            assertTrue(found.isNotEmpty() && ref.size < 300)
             store.close()
         }
 
@@ -257,39 +239,18 @@ class TagMergeCorrectnessTest {
             store.batchInsert(all)
 
             val filter = Filter(kinds = listOf(7), tags = mapOf("e" to notes), limit = 22)
-            assertTrue(mergeEligible(store, filter))
 
-            val merged = store.query<Event>(filter).map { it.id }
-            assertEquals(22, merged.size)
-            assertEquals(merged.size, merged.toSet().size)
+            val found = store.query<Event>(filter).map { it.id }
+            assertEquals(22, found.size)
+            assertEquals(found.size, found.toSet().size)
             // The whole result must sit within the newest slice the reference
             // would return once ties are resolved either way: everything in
-            // `merged` must be at or above the created_at cutoff.
-            val ids = merged.toSet()
+            // `found` must be at or above the created_at cutoff.
+            val ids = found.toSet()
             val chosen = all.filter { it.id in ids }
             val cutoff = chosen.minOf { it.createdAt }
             val eligibleAboveCutoff = all.filter { it.createdAt > cutoff }.map { it.id }.toSet()
             assertTrue(eligibleAboveCutoff.all { it in ids }, "every event newer than the cutoff must be included")
-            store.close()
-        }
-
-    @Test
-    fun ineligibleShapesFallThrough() =
-        runBlocking {
-            val store = newStore()
-            store.batchInsert(listOf(ev(1_700_000_000L, 7, listOf(hex64(2, 0)))))
-
-            // Single value → single seek, not a merge.
-            assertFalse(mergeEligible(store, Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex64(2, 0))), limit = 10)))
-            // No limit → not merge-eligible.
-            assertFalse(mergeEligible(store, Filter(kinds = listOf(7), tags = mapOf("e" to listOf(hex64(2, 0), hex64(2, 1))))))
-            // Authors present → covered-index seek shape, not a tag merge.
-            assertFalse(
-                mergeEligible(
-                    store,
-                    Filter(kinds = listOf(7), authors = listOf(hex64(1, 1)), tags = mapOf("e" to listOf(hex64(2, 0), hex64(2, 1))), limit = 10),
-                ),
-            )
             store.close()
         }
 }
