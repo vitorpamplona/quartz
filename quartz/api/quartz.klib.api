@@ -314,6 +314,44 @@ final enum class com.vitorpamplona.quartz.buzz.teamCatalog/AcpSessionPolicy : ko
     }
 }
 
+final enum class com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType : kotlin/Enum<com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType> { // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType|null[0]
+    enum entry CROWDFUNDING // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.CROWDFUNDING|null[0]
+    enum entry SINGLE // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.SINGLE|null[0]
+
+    final val code // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.code|{}code[0]
+        final fun <get-code>(): kotlin/String // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.code.<get-code>|<get-code>(){}[0]
+    final val entries // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType> // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType> // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.values|values#static(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.Companion|null[0]
+        final fun fromCode(kotlin/String): com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType? // com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType.Companion.fromCode|fromCode(kotlin.String){}[0]
+    }
+}
+
+final enum class com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus : kotlin/Enum<com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus> { // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus|null[0]
+    enum entry CONCLUDED // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.CONCLUDED|null[0]
+    enum entry FUNDED // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.FUNDED|null[0]
+    enum entry IN_PROGRESS // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.IN_PROGRESS|null[0]
+    enum entry OPEN // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.OPEN|null[0]
+    enum entry PROPOSED // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.PROPOSED|null[0]
+    enum entry SUBMITTED // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.SUBMITTED|null[0]
+
+    final val code // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.code|{}code[0]
+        final fun <get-code>(): kotlin/String // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.code.<get-code>|<get-code>(){}[0]
+    final val entries // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus> // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus> // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.values|values#static(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.Companion|null[0]
+        final fun fromCode(kotlin/String): com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus? // com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus.Companion.fromCode|fromCode(kotlin.String){}[0]
+    }
+}
+
 final enum class com.vitorpamplona.quartz.concord.cord02Community/GuestbookAction : kotlin/Enum<com.vitorpamplona.quartz.concord.cord02Community/GuestbookAction> { // com.vitorpamplona.quartz.concord.cord02Community/GuestbookAction|null[0]
     enum entry JOIN // com.vitorpamplona.quartz.concord.cord02Community/GuestbookAction.JOIN|null[0]
     enum entry KICK // com.vitorpamplona.quartz.concord.cord02Community/GuestbookAction.KICK|null[0]
@@ -9648,6 +9686,113 @@ final class com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/SetWorkspaceProfile
             final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/SetWorkspaceProfileEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
 
         final fun build(kotlin/String?, kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/SetWorkspaceProfileEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/SetWorkspaceProfileEvent> // com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/SetWorkspaceProfileEvent.Companion.build|build(kotlin.String?;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent>,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.catallax.task.tags/FundingTypeTag { // com.vitorpamplona.quartz.catallax.task.tags/FundingTypeTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.catallax.task.tags/FundingTypeTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.catallax.task.tags/FundingTypeTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.catallax.task.tags/FundingTypeTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.catallax.task.tags/FundingTypeTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.catallax.task.tags/FundingTypeTag.Companion.assemble|assemble(com.vitorpamplona.quartz.catallax.task.tags.CatallaxFundingType){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType? // com.vitorpamplona.quartz.catallax.task.tags/FundingTypeTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.catallax.task.tags/TaskStatusTag { // com.vitorpamplona.quartz.catallax.task.tags/TaskStatusTag|null[0]
+    constructor <init>() // com.vitorpamplona.quartz.catallax.task.tags/TaskStatusTag.<init>|<init>(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.catallax.task.tags/TaskStatusTag.Companion|null[0]
+        final const val TAG_NAME // com.vitorpamplona.quartz.catallax.task.tags/TaskStatusTag.Companion.TAG_NAME|{}TAG_NAME[0]
+            final fun <get-TAG_NAME>(): kotlin/String // com.vitorpamplona.quartz.catallax.task.tags/TaskStatusTag.Companion.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
+
+        final fun assemble(com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus): kotlin/Array<kotlin/String> // com.vitorpamplona.quartz.catallax.task.tags/TaskStatusTag.Companion.assemble|assemble(com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus){}[0]
+        final fun parse(kotlin/Array<kotlin/String>): com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus? // com.vitorpamplona.quartz.catallax.task.tags/TaskStatusTag.Companion.parse|parse(kotlin.Array<kotlin.String>){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent { // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent|null[0]
+    constructor <init>(kotlin/String?, kotlin/String?, kotlin/String?, kotlin/Long?) // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Long?){}[0]
+
+    final val deadline // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.deadline|{}deadline[0]
+        final fun <get-deadline>(): kotlin/Long? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.deadline.<get-deadline>|<get-deadline>(){}[0]
+    final val description // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.description.<get-description>|<get-description>(){}[0]
+    final val requirements // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.requirements|{}requirements[0]
+        final fun <get-requirements>(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.requirements.<get-requirements>|<get-requirements>(){}[0]
+    final val title // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.title.<get-title>|<get-title>(){}[0]
+
+    final fun component1(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.component3|component3(){}[0]
+    final fun component4(): kotlin/Long? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.component4|component4(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Long? = ...): com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.copy|copy(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Long?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.toString|toString(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion|null[0]
+        final const val DEADLINE // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.DEADLINE|{}DEADLINE[0]
+            final fun <get-DEADLINE>(): kotlin/String // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.DEADLINE.<get-DEADLINE>|<get-DEADLINE>(){}[0]
+        final const val DESCRIPTION // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.DESCRIPTION|{}DESCRIPTION[0]
+            final fun <get-DESCRIPTION>(): kotlin/String // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.DESCRIPTION.<get-DESCRIPTION>|<get-DESCRIPTION>(){}[0]
+        final const val REQUIREMENTS // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.REQUIREMENTS|{}REQUIREMENTS[0]
+            final fun <get-REQUIREMENTS>(): kotlin/String // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.REQUIREMENTS.<get-REQUIREMENTS>|<get-REQUIREMENTS>(){}[0]
+        final const val TITLE // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.TITLE|{}TITLE[0]
+            final fun <get-TITLE>(): kotlin/String // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.TITLE.<get-TITLE>|<get-TITLE>(){}[0]
+
+        final val EMPTY // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.EMPTY|{}EMPTY[0]
+            final fun <get-EMPTY>(): com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.EMPTY.<get-EMPTY>|<get-EMPTY>(){}[0]
+
+        final fun assemble(kotlin/String, kotlin/String?, kotlin/String?, kotlin/Long?): kotlin/String // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.assemble|assemble(kotlin.String;kotlin.String?;kotlin.String?;kotlin.Long?){}[0]
+        final fun parse(kotlin/String): com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent // com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
+final class com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent : com.vitorpamplona.quartz.nip01Core.core/BaseAddressableEvent, com.vitorpamplona.quartz.nip01Core.hints/AddressHintProvider, com.vitorpamplona.quartz.nip01Core.hints/EventHintProvider, com.vitorpamplona.quartz.nip01Core.hints/PubKeyHintProvider, com.vitorpamplona.quartz.nip50Search/SearchableEvent { // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Long, kotlin/Array<kotlin/Array<kotlin/String>>, kotlin/String, kotlin/String) // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.<init>|<init>(kotlin.String;kotlin.String;kotlin.Long;kotlin.Array<kotlin.Array<kotlin.String>>;kotlin.String;kotlin.String){}[0]
+
+    final fun addressHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/AddressHint> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.addressHints|addressHints(){}[0]
+    final fun amountInSats(): kotlin/Long? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.amountInSats|amountInSats(){}[0]
+    final fun arbiter(): com.vitorpamplona.quartz.nip01Core.tags.people/PTag? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.arbiter|arbiter(){}[0]
+    final fun arbiterService(): com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.arbiterService|arbiterService(){}[0]
+    final fun arbiterServiceAddressId(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.arbiterServiceAddressId|arbiterServiceAddressId(){}[0]
+    final fun deadline(): kotlin/Long? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.deadline|deadline(){}[0]
+    final fun description(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.description|description(){}[0]
+    final fun eventHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/EventIdHint> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.eventHints|eventHints(){}[0]
+    final fun forEachIndexableField(com.vitorpamplona.quartz.nip50Search/IndexableFieldVisitor) // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.forEachIndexableField|forEachIndexableField(com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor){}[0]
+    final fun fundingReceiptIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.fundingReceiptIds|fundingReceiptIds(){}[0]
+    final fun fundingType(): com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.fundingType|fundingType(){}[0]
+    final fun indexableContent(): kotlin/String // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.indexableContent|indexableContent(){}[0]
+    final fun linkedAddressIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.linkedAddressIds|linkedAddressIds(){}[0]
+    final fun linkedEventIds(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.linkedEventIds|linkedEventIds(){}[0]
+    final fun linkedPubKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.linkedPubKeys|linkedPubKeys(){}[0]
+    final fun participantKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.participantKeys|participantKeys(){}[0]
+    final fun participants(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.tags.people/PTag> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.participants|participants(){}[0]
+    final fun patron(): com.vitorpamplona.quartz.nip01Core.tags.people/PTag? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.patron|patron(){}[0]
+    final fun pubKeyHints(): kotlin.collections/List<com.vitorpamplona.quartz.nip01Core.hints.types/PubKeyHint> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.pubKeyHints|pubKeyHints(){}[0]
+    final fun requirements(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.requirements|requirements(){}[0]
+    final fun status(): com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.status|status(){}[0]
+    final fun taskContent(): com.vitorpamplona.quartz.catallax.task/CatallaxTaskContent // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.taskContent|taskContent(){}[0]
+    final fun title(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.title|title(){}[0]
+    final fun topics(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.topics|topics(){}[0]
+    final fun url(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.url|url(){}[0]
+    final fun worker(): com.vitorpamplona.quartz.nip01Core.tags.people/PTag? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.worker|worker(){}[0]
+    final fun zapGoalId(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.zapGoalId|zapGoalId(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.Companion|null[0]
+        final const val ARBITER_SERVICE_KIND // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.Companion.ARBITER_SERVICE_KIND|{}ARBITER_SERVICE_KIND[0]
+            final fun <get-ARBITER_SERVICE_KIND>(): kotlin/String // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.Companion.ARBITER_SERVICE_KIND.<get-ARBITER_SERVICE_KIND>|<get-ARBITER_SERVICE_KIND>(){}[0]
+        final const val CATALLAX_HASHTAG // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.Companion.CATALLAX_HASHTAG|{}CATALLAX_HASHTAG[0]
+            final fun <get-CATALLAX_HASHTAG>(): kotlin/String // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.Companion.CATALLAX_HASHTAG.<get-CATALLAX_HASHTAG>|<get-CATALLAX_HASHTAG>(){}[0]
+        final const val KIND // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.Companion.KIND|{}KIND[0]
+            final fun <get-KIND>(): kotlin/Int // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.Companion.KIND.<get-KIND>|<get-KIND>(){}[0]
+
+        final fun build(com.vitorpamplona.quartz.nip01Core.tags.people/PTag, kotlin/String, kotlin/Long, kotlin/String? = ..., kotlin/String? = ..., kotlin/Long? = ..., com.vitorpamplona.quartz.nip01Core.tags.people/PTag? = ..., com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag? = ..., com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus = ..., com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ..., kotlin/String = ..., kotlin/Long = ..., kotlin/Function1<com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent>, kotlin/Unit> = ...): com.vitorpamplona.quartz.nip01Core.signers/EventTemplate<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent> // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.Companion.build|build(com.vitorpamplona.quartz.nip01Core.tags.people.PTag;kotlin.String;kotlin.Long;kotlin.String?;kotlin.String?;kotlin.Long?;com.vitorpamplona.quartz.nip01Core.tags.people.PTag?;com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag?;com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus;com.vitorpamplona.quartz.catallax.task.tags.CatallaxFundingType?;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.String?;kotlin.String;kotlin.Long;kotlin.Function1<com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent>,kotlin.Unit>){}[0]
+        final fun isCatallaxTask(kotlin/Array<kotlin/Array<kotlin/String>>): kotlin/Boolean // com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent.Companion.isCatallaxTask|isCatallaxTask(kotlin.Array<kotlin.Array<kotlin.String>>){}[0]
     }
 }
 
@@ -61439,6 +61584,10 @@ final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamp
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.buzz.presence/TypingIndicatorEvent>).com.vitorpamplona.quartz.buzz.presence.typing/threadRoot(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.buzz.presence/TypingIndicatorEvent> // com.vitorpamplona.quartz.buzz.presence.typing/threadRoot|threadRoot@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.buzz.presence.TypingIndicatorEvent>(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.buzz.stream/StreamMessageDiffEvent>).com.vitorpamplona.quartz.buzz.stream/diffMeta(com.vitorpamplona.quartz.buzz.stream/DiffMeta): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.buzz.stream/StreamMessageDiffEvent> // com.vitorpamplona.quartz.buzz.stream/diffMeta|diffMeta@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.buzz.stream.StreamMessageDiffEvent>(com.vitorpamplona.quartz.buzz.stream.DiffMeta){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/SetWorkspaceProfileEvent>).com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/icon(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/SetWorkspaceProfileEvent> // com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/icon|icon@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent>(kotlin.String){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent>).com.vitorpamplona.quartz.catallax.task/amountInSats(kotlin/Long): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent> // com.vitorpamplona.quartz.catallax.task/amountInSats|amountInSats@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent>(kotlin.Long){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent>).com.vitorpamplona.quartz.catallax.task/fundingType(com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent> // com.vitorpamplona.quartz.catallax.task/fundingType|fundingType@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent>(com.vitorpamplona.quartz.catallax.task.tags.CatallaxFundingType){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent>).com.vitorpamplona.quartz.catallax.task/taskStatus(com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent> // com.vitorpamplona.quartz.catallax.task/taskStatus|taskStatus@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent>(com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus){}[0]
+final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent>).com.vitorpamplona.quartz.catallax.task/zapGoal(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.catallax.task/CatallaxTaskEvent> // com.vitorpamplona.quartz.catallax.task/zapGoal|zapGoal@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent>(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.concord.cord03Channels/ConcordChatEditEvent>).com.vitorpamplona.quartz.concord.cord03Channels/editedMessage(kotlin/String): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.concord.cord03Channels/ConcordChatEditEvent> // com.vitorpamplona.quartz.concord.cord03Channels/editedMessage|editedMessage@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent>(kotlin.String){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.concord.cord03Channels/ConcordTimerNoticeEvent>).com.vitorpamplona.quartz.concord.cord03Channels/timer(kotlin/Long): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.concord.cord03Channels/ConcordTimerNoticeEvent> // com.vitorpamplona.quartz.concord.cord03Channels/timer|timer@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.concord.cord03Channels.ConcordTimerNoticeEvent>(kotlin.Long){}[0]
 final fun (com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.concord.cord04Roles.control/ControlEditionEvent>).com.vitorpamplona.quartz.concord.cord04Roles.control/eid(kotlin/ByteArray): com.vitorpamplona.quartz.nip01Core.core/TagArrayBuilder<com.vitorpamplona.quartz.concord.cord04Roles.control/ControlEditionEvent> // com.vitorpamplona.quartz.concord.cord04Roles.control/eid|eid@com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder<com.vitorpamplona.quartz.concord.cord04Roles.control.ControlEditionEvent>(kotlin.ByteArray){}[0]
@@ -63110,6 +63259,13 @@ final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.b
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.buzz.workflow/workflowExpectedRevision(): kotlin/String? // com.vitorpamplona.quartz.buzz.workflow/workflowExpectedRevision|workflowExpectedRevision@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.buzz.workflow/workflowName(): kotlin/String? // com.vitorpamplona.quartz.buzz.workflow/workflowName|workflowName@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/workspaceIcon(): kotlin/String? // com.vitorpamplona.quartz.buzz.wpWorkspaceProfile/workspaceIcon|workspaceIcon@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.catallax.task/amountInSats(): kotlin/Long? // com.vitorpamplona.quartz.catallax.task/amountInSats|amountInSats@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.catallax.task/arbiterService(): com.vitorpamplona.quartz.nip01Core.tags.aTag/ATag? // com.vitorpamplona.quartz.catallax.task/arbiterService|arbiterService@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.catallax.task/fundingType(): com.vitorpamplona.quartz.catallax.task.tags/CatallaxFundingType? // com.vitorpamplona.quartz.catallax.task/fundingType|fundingType@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.catallax.task/hasFundingType(): kotlin/Boolean // com.vitorpamplona.quartz.catallax.task/hasFundingType|hasFundingType@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.catallax.task/hasTaskStatus(): kotlin/Boolean // com.vitorpamplona.quartz.catallax.task/hasTaskStatus|hasTaskStatus@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.catallax.task/taskStatus(): com.vitorpamplona.quartz.catallax.task.tags/CatallaxTaskStatus? // com.vitorpamplona.quartz.catallax.task/taskStatus|taskStatus@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
+final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.catallax.task/zapGoalId(): kotlin/String? // com.vitorpamplona.quartz.catallax.task/zapGoalId|zapGoalId@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.concord.cord03Channels/concordChannel(): kotlin/String? // com.vitorpamplona.quartz.concord.cord03Channels/concordChannel|concordChannel@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.concord.cord03Channels/concordEpoch(): kotlin/Long? // com.vitorpamplona.quartz.concord.cord03Channels/concordEpoch|concordEpoch@kotlin.Array<kotlin.Array<kotlin.String>>(){}[0]
 final fun (kotlin/Array<kotlin/Array<kotlin/String>>).com.vitorpamplona.quartz.concord.cord03Channels/isConcordBoundTo(kotlin/String, kotlin/Long): kotlin/Boolean // com.vitorpamplona.quartz.concord.cord03Channels/isConcordBoundTo|isConcordBoundTo@kotlin.Array<kotlin.Array<kotlin.String>>(kotlin.String;kotlin.Long){}[0]

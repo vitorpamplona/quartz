@@ -111,6 +111,7 @@ import com.vitorpamplona.quartz.buzz.workflow.WorkflowStepStartedEvent
 import com.vitorpamplona.quartz.buzz.workflow.WorkflowTriggerEvent
 import com.vitorpamplona.quartz.buzz.workflow.WorkflowTriggeredEvent
 import com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent
+import com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent
@@ -2833,8 +2834,15 @@ class EventFactory {
                     WorkoutRecordEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
+                // kind:33401 is NIP-101e's exercise template (POWR) and Catallax's task proposal.
+                // Tasks carry a `status`, a `funding_type` or the `catallax` hashtag; the exercise
+                // template reads every tag as optional, so it takes the rest.
                 ExerciseTemplateEvent.KIND -> {
-                    ExerciseTemplateEvent(id, pubKey, createdAt, tags, content, sig)
+                    if (CatallaxTaskEvent.isCatallaxTask(tags)) {
+                        CatallaxTaskEvent(id, pubKey, createdAt, tags, content, sig)
+                    } else {
+                        ExerciseTemplateEvent(id, pubKey, createdAt, tags, content, sig)
+                    }
                 }
 
                 WorkoutTemplateEvent.KIND -> {
