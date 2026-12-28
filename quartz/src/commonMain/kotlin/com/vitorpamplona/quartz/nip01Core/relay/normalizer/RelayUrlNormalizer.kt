@@ -673,7 +673,9 @@ class RelayUrlNormalizer {
          * as no relay. The RFC 3986 parser drops what it can't place, and what is left may be
          * something else: `[::1]:` lost its closing bracket, `/.//x` became a `//x` path, and
          * `host:80'` kept a default port, a second key for the same relay. A url that came out as
-         * written, but for its trailing slash, needs no second look.
+         * written, but for its trailing slash, needs no second look. One that lost its ws(s) scheme
+         * is not read again: `wss://relay..example.com` came out as `https://example.com/`, which
+         * [fix] would take for a relay, and another one than the url named.
          */
         private fun settle(
             first: NormalizedRelayUrl,
@@ -684,6 +686,7 @@ class RelayUrlNormalizer {
             repeat(MAX_READS) {
                 val url = result.url
                 if (url == read || (url.length == read.length + 1 && url.endsWith('/') && url.startsWith(read))) return result
+                if (!isRelaySchemePrefix(url)) return null
                 read = fix(url) ?: return null
                 result = norm(read)
             }

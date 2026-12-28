@@ -87,6 +87,15 @@ class RelayUrlNormalizerIdempotenceTest {
     }
 
     @Test
+    fun aHostThatLosesItsFirstLabelsIsNotAnotherRelay() {
+        // The parser starts over after the empty label and reads `https://example.com/`.
+        for (raw in listOf("wss://relay..example.com", "relay..example.com", "https://relay..example.com", "wss://a.b..c.com", "wss://.example.com")) {
+            assertNull(RelayUrlNormalizer.normalizeOrNull(raw), raw)
+            assertNull(RelayUrlNormalizer.normalizeHintOrNull(raw), raw)
+        }
+    }
+
+    @Test
     fun everyTrailingEncodedSpaceIsTrimmed() {
         // Long enough that trimming one at a time, a copy of the url each, would take minutes.
         assertEquals("wss://nostr.mom", RelayUrlNormalizer.fix("wss://nostr.mom" + "%20".repeat(1_000_000)))
