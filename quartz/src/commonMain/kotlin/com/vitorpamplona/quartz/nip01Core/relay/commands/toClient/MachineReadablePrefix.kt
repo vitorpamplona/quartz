@@ -61,6 +61,9 @@ enum class MachineReadablePrefix(
 
     /** The relay does not support this request (filter shape, feature, or kind). */
     UNSUPPORTED("unsupported"),
+
+    /** NIP-01: an ephemeral event nobody was listening for. The relay took it and dropped it. */
+    MUTE("mute"),
     ;
 
     /** Builds a reason string in the NIP-01 `"<code>: <message>"` form. */

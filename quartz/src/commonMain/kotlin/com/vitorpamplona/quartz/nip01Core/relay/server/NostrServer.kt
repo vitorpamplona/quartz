@@ -103,6 +103,18 @@ class NostrServer(
     override val backend: SessionBackend = liveStore
 
     /**
+     * Tells the sender of an ephemeral event (kinds 20000-29999) whether anyone was listening:
+     * `OK false "mute: …"` (NIP-01) when no open subscription matched it, else `OK true` with the
+     * number that did. Off by default, since clients commonly read `OK false` as a failure to
+     * retry, and a NIP-46 request can legitimately arrive before its listener.
+     */
+    var reportEphemeralListeners: Boolean
+        get() = liveStore.reportEphemeralListeners
+        set(value) {
+            liveStore.reportEphemeralListeners = value
+        }
+
+    /**
      * Local ingestion path for events that did not arrive over a client
      * connection — e.g. a mirror worker streaming a trusted upstream
      * relay, or an import job. Routes through the same group-commit

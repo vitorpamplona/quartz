@@ -28,17 +28,22 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnection
 import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.SubscriptionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.newSubId
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MachineReadablePrefix
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.store.IEventStore
+import com.vitorpamplona.quartz.nip01Core.tags.hashtags.hashtags
+import com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation
 import com.vitorpamplona.quartz.nip65RelayList.AdvertisedRelayListEvent
 import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.RelayDiscoveryEvent
 import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.networkType
 import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.requirement
+import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.requirements
 import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.rtt
+import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.supportedNipIds
 import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.tags.NetworkTypeTag
 import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.tags.RequirementTag
 import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.tags.RttType
@@ -91,7 +96,8 @@ class RelayProber(
     /**
      * One relay's read+write check outcome (see [readWriteCheck]). Latencies are
      * -1 when unobserved; [writeAccepted] is null when the relay never answered
-     * the write with an OK (transport failure or silence).
+     * the write with an OK (transport failure or silence). A `mute:` answer (NIP-01: nobody was
+     * listening for the ephemeral event) counts as accepted: the relay took the write.
      */
     class ReadWriteVerdict(
         val relay: NormalizedRelayUrl,
@@ -197,12 +203,31 @@ class RelayProber(
         waveSize: Int = 1000,
         readLimit: Int = 1,
         readKinds: List<Int>? = listOf(0),
+    ): Map<NormalizedRelayUrl, ReadWriteVerdict> = check(relays, signer, timeoutMs, waveSize, readTestFilter(readLimit, readKinds))
+
+    /**
+     * The WRITE half of [readWriteCheck] alone, for a caller asked not to test reads: no REQ is
+     * sent, and [ReadWriteVerdict.rttReadMs] is always -1. As there, use it on a warm socket.
+     */
+    suspend fun writeCheck(
+        relays: Collection<NormalizedRelayUrl>,
+        signer: NostrSigner,
+        timeoutMs: Long = 15_000,
+        waveSize: Int = 1000,
+    ): Map<NormalizedRelayUrl, ReadWriteVerdict> = check(relays, signer, timeoutMs, waveSize, null)
+
+    private suspend fun check(
+        relays: Collection<NormalizedRelayUrl>,
+        signer: NostrSigner,
+        timeoutMs: Long,
+        waveSize: Int,
+        readFilters: List<Filter>?,
     ): Map<NormalizedRelayUrl, ReadWriteVerdict> {
         val out = HashMap<NormalizedRelayUrl, ReadWriteVerdict>()
         val distinct = relays.toSet()
         for ((waveIndex, wave) in distinct.chunked(waveSize.coerceAtLeast(1)).withIndex()) {
             val reads = HashMap<NormalizedRelayUrl, Long>()
-            probeWave(wave, timeoutMs, readTestFilter(readLimit, readKinds)) { reads[it.relay] = it.rttEoseMs }
+            if (readFilters != null) probeWave(wave, timeoutMs, readFilters) { reads[it.relay] = it.rttEoseMs }
 
             // A distinct event id per wave (createdAt has second granularity, so the
             // content must vary) keeps a straggler OK from an earlier wave's relays
@@ -219,7 +244,7 @@ class RelayProber(
                         relay = relay,
                         rttReadMs = reads[relay] ?: -1,
                         rttWriteMs = answered?.elapsedMs ?: -1,
-                        writeAccepted = answered?.accepted,
+                        writeAccepted = answered?.let { it.accepted || MachineReadablePrefix.parse(it.message) == MachineReadablePrefix.MUTE },
                         writeMessage = answered?.message,
                     )
             }
@@ -449,6 +474,37 @@ fun RelayProber.Verdict.toDiscoveryEventTemplate(
         if (authWalled) requirement(RelayReachabilityStore.AUTH_REQUIREMENT)
         if (readWrite?.writeMessage?.startsWith("pow:") == true) requirement(POW_REQUIREMENT)
     }
+
+/**
+ * This verdict and what the relay says about itself, as one UNSIGNED kind:30166 template: the
+ * description of a relay a person asked about, rather than a monitor's measurements. NIP-66 allows
+ * both sources in one event, and where they disagree the probe wins.
+ *
+ * On top of what the other overload tags: [nip11Json] as the content, exactly as the relay served
+ * it; an `N` for each of its supported NIPs and a `t` for each of its tags; and its `limitation` as
+ * `R` tags ([RequirementTag.fromNip11]), except a subject the probe measured (`R auth`, `R pow`).
+ *
+ * A fresh document: it does not carry over another writer's tags, so to update a record a monitor
+ * already published use the overload with `current`.
+ *
+ * @param nip11 the parsed document, or null when the relay served none or it was not asked for.
+ * @param nip11Json the text [nip11] was parsed from.
+ */
+fun RelayProber.Verdict.toDiscoveryEventTemplate(
+    nip11: Nip11RelayInformation?,
+    nip11Json: String?,
+    readWrite: RelayProber.ReadWriteVerdict? = null,
+    createdAt: Long = TimeUtils.now(),
+): EventTemplate<RelayDiscoveryEvent> {
+    val measured = toDiscoveryEventTemplate(createdAt, readWrite)
+    val walls = measured.tags.mapNotNull(RequirementTag::parse).mapTo(HashSet()) { it.value }
+    return RelayDiscoveryEvent.build(relay, nip11Json ?: "", createdAt) {
+        measured.tags.forEach { if (it.firstOrNull() != "d") add(it) }
+        nip11?.supported_nips?.let { nips -> supportedNipIds(nips.distinct()) }
+        requirements(RequirementTag.fromNip11(nip11?.limitation).filter { it.value !in walls })
+        nip11?.tags?.let { topics -> hashtags(topics.filter { it.isNotBlank() }.distinct()) }
+    }
+}
 
 /** The NIP-66 requirement a write probe can prove, alongside `auth`. */
 private const val POW_REQUIREMENT = RequirementTag.POW

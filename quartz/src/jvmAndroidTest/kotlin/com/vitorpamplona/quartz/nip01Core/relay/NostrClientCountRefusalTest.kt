@@ -21,7 +21,9 @@
 package com.vitorpamplona.quartz.nip01Core.relay
 
 import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.CountFailure
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.count
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.countDetailed
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.ClosedMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CountMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.CountResult
@@ -65,6 +67,10 @@ class NostrClientCountRefusalTest {
 
                 val many = client.count(mapOf(InProcessRelays.DEFAULT_URL to listOf(Filter(kinds = listOf(1)))), idleTimeoutMs = 15_000)
                 assertTrue(many.isEmpty())
+
+                val why = client.countDetailed(mapOf(InProcessRelays.DEFAULT_URL to listOf(Filter(kinds = listOf(1)))), idleTimeoutMs = 15_000)
+                assertTrue(why.results.isEmpty())
+                assertEquals(CountFailure.Reason.CLOSED, why.failures.getValue(InProcessRelays.DEFAULT_URL).reason)
                 assertTrue(System.currentTimeMillis() - started < 10_000)
             } finally {
                 client.disconnect()
@@ -84,6 +90,16 @@ class NostrClientCountRefusalTest {
 
                 assertNull(result)
                 assertTrue(System.currentTimeMillis() - started < 5_000, "took ${System.currentTimeMillis() - started}ms")
+
+                val down = "ws://127.0.0.1:2/".normalizeRelayUrl()
+                val empty = client.countDetailed(mapOf(down to listOf(Filter(kinds = listOf(1)))), idleTimeoutMs = 15_000)
+                assertEquals(CountFailure.Reason.CANNOT_CONNECT, empty.failures.getValue(down).reason)
+                assertTrue(
+                    empty.failures
+                        .getValue(down)
+                        .message
+                        ?.isNotBlank() == true,
+                )
             } finally {
                 client.disconnect()
                 scope.cancel()

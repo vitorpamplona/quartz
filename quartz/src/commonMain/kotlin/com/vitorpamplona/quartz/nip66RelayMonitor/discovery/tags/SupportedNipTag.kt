@@ -37,6 +37,18 @@ class SupportedNipTag {
             return tag[1].toIntOrNull()
         }
 
+        /** The NIP as written, so one with a letter in its number (`5A`, `FE`) is read too. */
+        fun parseId(tag: Array<String>): String? {
+            ensure(tag.has(1)) { return null }
+            ensure(tag[0] == TAG_NAME) { return null }
+            ensure(tag[1].isNotEmpty()) { return null }
+            return tag[1]
+        }
+
+        fun assemble(nip: String) = arrayOf(TAG_NAME, nip)
+
+        fun assembleIds(nips: List<String>) = nips.map { assemble(it) }
+
         fun assemble(nip: Int) = arrayOf(TAG_NAME, nip.toString())
 
         fun assemble(nips: List<Int>) = nips.map { assemble(it) }

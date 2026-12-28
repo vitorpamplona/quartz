@@ -57,10 +57,18 @@ import com.vitorpamplona.quartz.nip42RelayAuth.RelayAuthEvent
  * channel down to the Buzz job + chat + reaction kinds); null accepts any kind.
  */
 open class BuzzMembershipPolicy(
-    relay: NormalizedRelayUrl,
+    /** Every address the workspace answers at; see [FullAuthPolicy.relays]. */
+    relays: Set<NormalizedRelayUrl>,
     private val members: Set<HexKey>,
     private val allowedKinds: Set<Int>? = null,
-) : FullAuthPolicy(relay) {
+) : FullAuthPolicy(relays) {
+    /** A workspace that answers at one address. */
+    constructor(
+        relay: NormalizedRelayUrl,
+        members: Set<HexKey>,
+        allowedKinds: Set<Int>? = null,
+    ) : this(setOf(relay), members, allowedKinds)
+
     /** Agent keys granted virtual membership on THIS connection via a valid NIP-OA `auth` tag. */
     private val authorizedAgents = mutableSetOf<HexKey>()
 

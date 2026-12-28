@@ -392,7 +392,15 @@ class RelayReachabilityStore(
             when {
                 RelayUrlNormalizer.isOnion(relay.url) -> NetworkType.TOR
                 relay.url.contains(".i2p") -> NetworkType.I2P
+                isLoki(relay.url) -> NetworkType.LOKI
                 else -> NetworkType.CLEARNET
             }
+
+        private fun isLoki(url: String): Boolean =
+            url
+                .substringAfter("://")
+                .substringBefore('/')
+                .substringBefore(':')
+                .endsWith(".loki")
     }
 }

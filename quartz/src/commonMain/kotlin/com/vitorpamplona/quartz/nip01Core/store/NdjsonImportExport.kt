@@ -24,6 +24,10 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.crypto.verify
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 /**
  * Bulk NDJSON import/export for any [IEventStore] — one JSON event per line (the
@@ -44,6 +48,9 @@ import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 object NdjsonImportExport {
     /** Events per [IEventStore.batchInsert]; one store transaction per batch. */
     const val BATCH = 10_000
+
+    /** Lines one coroutine parses and verifies: enough that handing them out costs nothing next to the work. */
+    private const val PARSE_CHUNK = 256
 
     class ImportStats(
         /** Non-blank lines read. */
@@ -73,6 +80,9 @@ object NdjsonImportExport {
      * counted ([ImportStats.invalid]) and skipped — so an import upholds a relay's
      * verify-by-default stance rather than trusting the file. Duplicates are dropped
      * by the store's unique-id constraint and counted as [ImportStats.rejected].
+     *
+     * Parsing and verifying is most of the work, so each batch does it on every core. The store still
+     * gets the events in the order of [lines].
      */
     suspend fun import(
         store: IEventStore,
@@ -86,9 +96,8 @@ object NdjsonImportExport {
         var failed = 0L
         var invalid = 0L
         var malformed = 0L
-        val batch = ArrayList<Event>(batchSize)
 
-        suspend fun flush() {
+        suspend fun insert(batch: List<Event>) {
             if (batch.isEmpty()) return
             for (outcome in store.batchInsert(batch)) {
                 when (outcome) {
@@ -97,26 +106,43 @@ object NdjsonImportExport {
                     is IEventStore.InsertOutcome.Failed -> failed++
                 }
             }
-            batch.clear()
         }
 
-        for (line in lines) {
-            if (line.isBlank()) continue
-            read++
-            val event = runCatching { OptimizedJsonMapper.fromJson(line) }.getOrNull()
-            if (event == null) {
-                malformed++
-                continue
-            }
-            if (verify && !event.verify()) {
-                invalid++
-                continue
-            }
-            batch.add(event)
-            if (batch.size >= batchSize) flush()
+        for (batch in lines.filter { it.isNotBlank() }.chunked(batchSize)) {
+            read += batch.size
+            val parts =
+                coroutineScope {
+                    batch.chunked(PARSE_CHUNK).map { part -> async(Dispatchers.Default) { parse(part, verify) } }.awaitAll()
+                }
+            malformed += parts.sumOf { it.malformed }
+            invalid += parts.sumOf { it.invalid }
+            insert(parts.flatMap { it.events })
         }
-        flush()
         return ImportStats(read, imported, rejected, failed, invalid, malformed)
+    }
+
+    private class Parsed(
+        val events: List<Event>,
+        val malformed: Int,
+        val invalid: Int,
+    )
+
+    private fun parse(
+        lines: List<String>,
+        verify: Boolean,
+    ): Parsed {
+        val events = ArrayList<Event>(lines.size)
+        var malformed = 0
+        var invalid = 0
+        for (line in lines) {
+            val event = runCatching { OptimizedJsonMapper.fromJson(line) }.getOrNull()
+            when {
+                event == null -> malformed++
+                verify && !event.verify() -> invalid++
+                else -> events.add(event)
+            }
+        }
+        return Parsed(events, malformed, invalid)
     }
 
     /**

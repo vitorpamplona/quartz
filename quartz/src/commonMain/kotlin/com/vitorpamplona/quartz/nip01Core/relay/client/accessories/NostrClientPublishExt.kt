@@ -27,6 +27,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.OkMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.Command
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.EventCmd
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.async
@@ -34,6 +35,10 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.UNLIMITED
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.incrementAndFetch
 import kotlin.time.TimeSource
 
 /**
@@ -159,7 +164,13 @@ suspend fun INostrClient.publishAndConfirmDetailed(
  *
  * With [untilFirstAccept] the wait ends at the first `OK true`; relays that had
  * not answered by then are reported as `no response within timeout`.
+ *
+ * A relay that can't be reached is dialed once more ([transportRetries]) and reported as
+ * `cannot connect: …` as soon as that dial fails too, without waiting out the timeout. That
+ * message is a promise that the event never went out to the relay in this call: one that may have
+ * received it is reported as `disconnected before OK`, whatever its later dials do.
  */
+@OptIn(ExperimentalAtomicApi::class)
 suspend fun INostrClient.publishAndCollectResults(
     event: Event,
     relayList: Set<NormalizedRelayUrl>,
@@ -183,14 +194,39 @@ suspend fun INostrClient.publishAndCollectResults(
         Log.d("publishAndConfirm") { "Relay ${refusal.relay} refused our AUTH: ${refusal.message}" }
     }
 
+    // Counts each relay's dials. One failed dial reports itself more than once, so only the count
+    // tells the retry's own failure from another echo of the failure it answers.
+    val dials = relayList.associateWith { AtomicInt(0) }
+
+    // The last dial that opened. An open socket that breaks reports itself through the same
+    // onCannotConnect as a dial that failed, and only this tells the two apart.
+    val openedDial = relayList.associateWith { AtomicInt(0) }
+
+    // Whether the event went out: from then on the relay may hold it, answer or no answer.
+    val eventSent = relayList.associateWith { AtomicBoolean(false) }
+
+    fun markOpened(relay: NormalizedRelayUrl) {
+        val dial = dials[relay]?.load() ?: return
+        openedDial.getValue(relay).store(dial)
+    }
+
     val subscription =
         object : RelayConnectionListener {
+            override fun onConnecting(relay: IRelayClient) {
+                val _ = dials[relay.url]?.incrementAndFetch()
+            }
+
             override fun onSent(
                 relay: IRelayClient,
                 cmdStr: String,
                 cmd: Command,
                 success: Boolean,
             ) {
+                if (success) {
+                    // The pool sends what it owes a relay before it announces the connection.
+                    markOpened(relay.url)
+                    if (cmd is EventCmd && cmd.event.id == event.id) eventSent[relay.url]?.store(true)
+                }
                 authBlocks.onSent(relay.url, cmd)?.let(::reportAuthBlocked)
             }
 
@@ -199,14 +235,18 @@ suspend fun INostrClient.publishAndCollectResults(
                 errorMessage: String,
             ) {
                 if (relay.url in relayList) {
-                    resultChannel.trySend(DetailedResult(relay.url, false, PublishResult.CANNOT_CONNECT_PREFIX + errorMessage))
+                    val dial = dials.getValue(relay.url).load()
+                    // Dial 0 is a socket that was already open when this call began.
+                    val wasOpen = openedDial.getValue(relay.url).load() == dial
+                    val message = if (wasOpen) PublishResult.DISCONNECTED else PublishResult.CANNOT_CONNECT_PREFIX + errorMessage
+                    resultChannel.trySend(DetailedResult(relay.url, false, message, dial = dial))
                     Log.d("publishAndConfirm") { "Error from relay ${relay.url}: $errorMessage" }
                 }
             }
 
             override fun onDisconnected(relay: IRelayClient) {
                 if (relay.url in relayList) {
-                    resultChannel.trySend(DetailedResult(relay.url, false, PublishResult.DISCONNECTED))
+                    resultChannel.trySend(DetailedResult(relay.url, false, PublishResult.DISCONNECTED, dial = dials.getValue(relay.url).load()))
                     Log.d("publishAndConfirm") { "Disconnected from relay ${relay.url}" }
                 }
             }
@@ -229,6 +269,7 @@ suspend fun INostrClient.publishAndCollectResults(
                 pingMillis: Int,
                 compressed: Boolean,
             ) {
+                markOpened(relay.url)
                 if (relay.url in relayList && relay.isConnected()) {
                     resultChannel.trySend(DetailedResult(relay.url, false, RECONNECTED))
                 }
@@ -292,8 +333,10 @@ suspend fun INostrClient.publishAndCollectResults(
                             // is unchanged — a relay that simply never answers still falls out at
                             // the caller's timeout.
                             var deadlineMs = timeoutInSeconds * 1000
+                            // Why each relay's last dial failed, for one whose retry gave no verdict.
+                            val lastConnectError = mutableMapOf<NormalizedRelayUrl, String>()
                             run {
-                                val awaitingReconnect = mutableSetOf<NormalizedRelayUrl>()
+                                val awaitingReconnect = mutableMapOf<NormalizedRelayUrl, DetailedResult>()
                                 // Relays that refused our AUTH `blocked:`: their verdict is final.
                                 val authBlocked = mutableSetOf<NormalizedRelayUrl>()
                                 while (receivedResults.size < relayList.size) {
@@ -319,6 +362,7 @@ suspend fun INostrClient.publishAndCollectResults(
                                         // coming back up, so there is nothing to re-send here —
                                         // this only reopens the relay to a fresh verdict.
                                         awaitingReconnect.remove(result.relay)
+                                        lastConnectError.remove(result.relay)
                                         continue
                                     }
 
@@ -326,17 +370,37 @@ suspend fun INostrClient.publishAndCollectResults(
                                     // (the pool's disconnect and the relay client's both land
                                     // here). While a relay is waiting to come back those are
                                     // echoes of the drop we already answered, not new verdicts.
-                                    // An OK is never an echo: the drop reported may be of a socket
-                                    // the pool had already replaced, whose late end comes after the
-                                    // EVENT went out on the new one. That OK is the only one coming.
-                                    if (result.relay in awaitingReconnect) {
-                                        if (!result.isAnswer) continue
-                                        awaitingReconnect.remove(result.relay)
+                                    if (result.isConnectError) lastConnectError[result.relay] = result.message
+                                    val retried = awaitingReconnect[result.relay]
+                                    if (retried != null) {
+                                        if (result.isAnswer) {
+                                            // An OK is never an echo: the drop reported may be of a socket
+                                            // the pool had already replaced, whose late end comes after the
+                                            // EVENT went out on the new one. That OK is the only one coming.
+                                            awaitingReconnect.remove(result.relay)
+                                        } else if (retried.isConnectError && result.isConnectError && result.dial > retried.dial) {
+                                            // Two dials in a row could not connect: that is the
+                                            // relay's verdict. (A relay that was up and hung up is
+                                            // likely restarting, so a refused redial keeps waiting.)
+                                            awaitingReconnect.remove(result.relay)
+                                        } else {
+                                            // The failed session's close comes after its error, and
+                                            // some errors (an unresolved host) park the relay in
+                                            // between, undoing the reset the retry asked for.
+                                            if (result.dial == retried.dial) {
+                                                resetBackoff(result.relay)
+                                                reconnect(onlyIfChanged = true)
+                                            }
+                                            continue
+                                        }
                                     }
 
                                     val currentResult = receivedResults[result.relay]
-                                    // do not override a successful result.
-                                    if (currentResult == null || !currentResult.accepted) {
+                                    // do not override a successful result, nor the reason a dial
+                                    // failed with the close that follows it.
+                                    if (currentResult == null ||
+                                        (!currentResult.accepted && !(currentResult.isConnectError && result.message == PublishResult.DISCONNECTED))
+                                    ) {
                                         receivedResults[result.relay] = PublishResult(result.success, result.message, result.elapsedMs, result.retryAfterMs)
                                     }
 
@@ -363,7 +427,7 @@ suspend fun INostrClient.publishAndCollectResults(
                                         // answer. If the retry also fails we record it again and
                                         // report the transport failure as before.
                                         receivedResults.remove(result.relay)
-                                        awaitingReconnect.add(result.relay)
+                                        awaitingReconnect[result.relay] = result
                                         deadlineMs += TRANSPORT_RETRY_GRACE_MS
                                         Log.d("publishAndConfirm") {
                                             "Retrying ${event.id} on ${result.relay} after ${recorded.message}"
@@ -403,7 +467,7 @@ suspend fun INostrClient.publishAndCollectResults(
                             // is not one.
                             for (relay in relayList) {
                                 if (relay !in receivedResults && retriesLeft.getValue(relay) < transportRetries) {
-                                    receivedResults[relay] = PublishResult(false, PublishResult.DISCONNECTED)
+                                    receivedResults[relay] = PublishResult(false, lastConnectError[relay] ?: PublishResult.DISCONNECTED)
                                 }
                             }
                             // A relay held on a rate-limit back-off whose retry never answered:
@@ -431,8 +495,12 @@ suspend fun INostrClient.publishAndCollectResults(
     Log.d("publishAndConfirm") { "Finished with ${receivedResults.size} results" }
 
     // Pure construction of the promised invariant: the result covers the
-    // full relayList, with never-answered relays reported as NO_RESPONSE.
-    return relayList.associateWith { receivedResults[it] ?: PublishResult(false, PublishResult.NO_RESPONSE) }
+    // full relayList, with never-answered relays reported as NO_RESPONSE. A failed redial does not
+    // undo a send: callers read "cannot connect" as "never delivered, safe to ask again".
+    return relayList.associateWith {
+        val result = receivedResults[it] ?: PublishResult(false, PublishResult.NO_RESPONSE)
+        if (result.isConnectError && eventSent.getValue(it).load()) PublishResult(false, PublishResult.DISCONNECTED) else result
+    }
 }
 
 private class DetailedResult(
@@ -445,4 +513,10 @@ private class DetailedResult(
     val authBlocked: Boolean = false,
     /** The relay's `OK` for the event, true or false, not something that happened to the connection. */
     val isAnswer: Boolean = false,
-)
+    /** For a transport failure, how many times this call had seen the relay dialed by then. */
+    val dial: Int = 0,
+) {
+    val isConnectError: Boolean get() = !success && message.startsWith(PublishResult.CANNOT_CONNECT_PREFIX)
+}
+
+private val PublishResult.isConnectError: Boolean get() = !accepted && message.startsWith(PublishResult.CANNOT_CONNECT_PREFIX)

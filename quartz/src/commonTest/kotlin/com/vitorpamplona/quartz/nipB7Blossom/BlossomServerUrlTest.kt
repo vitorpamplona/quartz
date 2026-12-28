@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nipB7Blossom
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class BlossomServerUrlTest {
     private val sha256 = "b1674191a88ec5cdd733e4240a81803105dc412d6c6708d53ab94fc248f4f553"
@@ -55,5 +56,51 @@ class BlossomServerUrlTest {
         assertEquals("cdn.example.com", BlossomServerUrl.domain("https://CDN.Example.com/"))
         assertEquals("cdn.example.com", BlossomServerUrl.domain("https://cdn.example.com:8443/upload"))
         assertEquals("blossom.band", BlossomServerUrl.domain("https://blossom.band"))
+    }
+
+    @Test
+    fun normalizesWhatAPersonTypes() {
+        val expected =
+            mapOf(
+                "cdn.example.com" to "https://cdn.example.com",
+                " Cdn.Example.com/ " to "https://cdn.example.com",
+                "cdn.example.com:8443/blobs/" to "https://cdn.example.com:8443/blobs",
+                "https://CDN.example.com/Path" to "https://cdn.example.com/Path",
+                "HTTP://cdn.example.com" to "http://cdn.example.com",
+                "wss://relay.example.com" to "https://relay.example.com",
+                "ws://relay.example.com/" to "http://relay.example.com",
+                "localhost:3000" to "http://localhost:3000",
+                "127.0.0.1:3000" to "http://127.0.0.1:3000",
+                "[::1]:3000" to "http://[::1]:3000",
+                "https://localhost" to "https://localhost",
+                "http://nas" to "http://nas",
+                "192.168.1.5:3000" to "https://192.168.1.5:3000",
+            )
+        for ((raw, url) in expected) assertEquals(url, BlossomServerUrl.normalizeOrNull(raw), raw)
+    }
+
+    @Test
+    fun refusesWhatIsNotAnHttpServer() {
+        for (raw in listOf(
+            "",
+            "  ",
+            "nas",
+            "ftp://cdn.example.com",
+            "://cdn.example.com",
+            "https://",
+            "https:///path",
+            "mailto:a@example.com",
+            "https://user:pass@cdn.example.com",
+            "https://cdn.example.com?x=1",
+            "https://cdn.example.com#top",
+            "cdn.example.com:99999",
+            "cdn.example.com:",
+            "cdn.example.com:80x",
+            "cdn..example.com",
+            "cdn.example.com, other.example.com",
+            "[::1",
+        )) {
+            assertNull(BlossomServerUrl.normalizeOrNull(raw), raw)
+        }
     }
 }

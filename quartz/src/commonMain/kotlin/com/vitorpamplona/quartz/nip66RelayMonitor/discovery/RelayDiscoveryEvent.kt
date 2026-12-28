@@ -71,7 +71,10 @@ class RelayDiscoveryEvent(
 
     fun relayTypes() = tags.relayTypes()
 
+    /** Only the NIPs with a plain number; [supportedNipIds] has the rest (`5A`, `FE`) too. */
     fun supportedNips() = tags.supportedNips()
+
+    fun supportedNipIds() = tags.supportedNipIds()
 
     fun requirements() = tags.requirements()
 

@@ -116,6 +116,13 @@ interface SessionBackend {
     }
 
     /**
+     * How many open subscriptions match the ephemeral [event] just accepted, for a relay that tells
+     * its sender whether anyone received it (NIP-01's `mute:`). Null, the default, leaves the `OK`
+     * as it is for every other event. Asked before the fan-out, on [submit]'s callback.
+     */
+    fun ephemeralListeners(event: Event): Int? = null
+
+    /**
      * NIP-77 snapshot of `(created_at, id)` pairs matching [filters]. The
      * default returns nothing, disabling negentropy for backends that have no
      * stored set to reconcile against.

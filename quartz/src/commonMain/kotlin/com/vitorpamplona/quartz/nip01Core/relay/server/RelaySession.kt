@@ -654,7 +654,14 @@ class RelaySession(
             store.submit(cmd.event) { outcome ->
                 when (outcome) {
                     IEventStore.InsertOutcome.Accepted -> {
-                        send(OkMessage(cmd.event.id, true, ""))
+                        val listeners = store.ephemeralListeners(cmd.event)
+                        send(
+                            when (listeners) {
+                                null -> OkMessage(cmd.event.id, true, "")
+                                0 -> OkMessage.rejected(cmd.event.id, MachineReadablePrefix.MUTE, "no one was listening for this")
+                                else -> OkMessage(cmd.event.id, true, "broadcasted to $listeners")
+                            },
+                        )
                     }
 
                     is IEventStore.InsertOutcome.Rejected -> {

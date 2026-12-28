@@ -20,6 +20,11 @@
  */
 package com.vitorpamplona.quartz.nip34Git.repository
 
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
+import com.vitorpamplona.quartz.nip19Bech32.Nip19Parser
+import com.vitorpamplona.quartz.nip19Bech32.entities.NAddress
+
 /**
  * NIP-34 `nostr://` clone URLs, which `git clone` resolves through a git-remote-nostr
  * helper (ngit): `nostr://<npub>/<identifier>` or, with a relay hint,
@@ -46,6 +51,72 @@ object NostrCloneUrl {
         }
     }
 
+    /** The repository a `nostr://` URL names ([parse]). */
+    class Reference(
+        /** Whose announcement it is, as the URL has it: an npub or a NIP-05 address to resolve. The hex pubkey for an naddr. */
+        val owner: String,
+        /** The announcement's `d` tag, decoded. */
+        val identifier: String,
+        /** Where to look for the announcement: the URL's relay hint, or those in its naddr. */
+        val relays: List<NormalizedRelayUrl>,
+    )
+
+    /**
+     * Reads the three forms of NIP-34, `nostr://<naddr>`, `nostr://<owner>/<identifier>` and
+     * `nostr://<owner>/<relay-hint>/<identifier>`, or returns null for anything else, an naddr of
+     * another kind included. A relay hint without a scheme is a `wss://` one; one that is not a
+     * relay URL is left out. The owner is not checked: it may need a NIP-05 lookup.
+     */
+    fun parse(url: String): Reference? {
+        val trimmed = url.trim()
+        if (!trimmed.startsWith(SCHEME, ignoreCase = true)) return null
+        val parts = trimmed.substring(SCHEME.length).removeSuffix("/").split('/')
+        val owner = parts[0]
+        if (owner.isEmpty()) return null
+
+        if (parts.size == 1) {
+            val parsed = Nip19Parser.uriToRoute(owner)?.takeIf { it.nip19raw.length == owner.length }
+            val address = parsed?.entity as? NAddress ?: return null
+            return if (address.kind == GitRepositoryEvent.KIND) Reference(address.author, address.dTag, address.relay) else null
+        }
+        if (parts.size > 3) return null
+
+        val identifier = percentDecode(parts.last())?.ifEmpty { null } ?: return null
+        val relays =
+            if (parts.size == 3) {
+                val hint = percentDecode(parts[1]) ?: return null
+                listOfNotNull(RelayUrlNormalizer.normalizeOrNull(if ("://" in hint) hint else "wss://$hint"))
+            } else {
+                emptyList()
+            }
+        return Reference(owner, identifier, relays)
+    }
+
+    /** Undoes [percentEncode]; null when an escape is malformed or the bytes are not UTF-8. */
+    fun percentDecode(value: String): String? {
+        if ('%' !in value) return value
+        val bytes = value.encodeToByteArray()
+        val out = ByteArray(bytes.size)
+        var size = 0
+        var i = 0
+        while (i < bytes.size) {
+            if (bytes[i] == '%'.code.toByte()) {
+                if (i + 2 >= bytes.size) return null
+                val high = bytes[i + 1].toInt().toChar().digitToIntOrNull(16) ?: return null
+                val low = bytes[i + 2].toInt().toChar().digitToIntOrNull(16) ?: return null
+                out[size++] = ((high shl 4) or low).toByte()
+                i += 3
+            } else {
+                out[size++] = bytes[i++]
+            }
+        }
+        return try {
+            out.decodeToString(0, size, throwOnInvalidSequence = true)
+        } catch (e: CharacterCodingException) {
+            null
+        }
+    }
+
     /** RFC 3986 percent-encoding of everything but the unreserved set (`A-Z a-z 0-9 - . _ ~`). */
     fun percentEncode(value: String): String {
         val out = StringBuilder()
@@ -63,5 +134,6 @@ object NostrCloneUrl {
         return out.toString()
     }
 
+    private const val SCHEME = "nostr://"
     private const val HEX = "0123456789ABCDEF"
 }

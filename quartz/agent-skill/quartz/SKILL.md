@@ -110,7 +110,8 @@ in `NostrClient` completion — import them by name:
 | Live subscription | `subscribeAsFlow(relay, filter)` (a list, for a screen) or `subscribe(relay, filters) { event -> }` (a callback; returns a `DynamicSubscription`), both in `…client.reqs`. Both resume after a reconnect and stay open through a CLOSED, which the client sends again on the next reconnect or AUTH |
 | Live tail for a long-running consumer (indexer, mirror) | `subscribeEvents(relay, filters, resume = CaughtUpResume())`, or `subscribeEvents(mapOf(relay to filters, …))` for several: one `Flow<Event>` with backpressure that, after a reconnect, resumes where its `ResumePolicy` says, per relay (by default from the newest event it delivered; read `resumeFrom(relay, filters)` or watch `CaughtUpResume.caughtUpAtFlow(relay)` to persist for restarts), and ends with `SubscriptionClosedException` naming the relay when one closes it. Writing in batches: `subscribeEventBatches(relay, filters, resume, maxBatch = 500)`, a `Flow<List<Event>>` whose resume point counts only processed batches. It resumes by `created_at`: events a relay stores late are not re-sent |
 | What a relay refuses | `client.disallowedKinds(relay)` (kinds it said it won't serve: stripped from every REQ sent there) and `client.maxFilters(relay)` (its cap on filters per REQ, stated by the relay or guessed from a refused REQ's size and never under what it served, so possibly under its real cap, or stated up front by LIMITS or `client.applyRelayLimits` from NIP-11: past it filters are merged, then sent as sibling REQs `<subId>~N` whose EOSEs reach the listener as one). A listener's `forFilters` are the REQ as that relay was sent it, one list per REQ, so leave `disallowedKinds` out when comparing what an EOSE covered |
-| NIP-45 count | `count(relay, filter)`, `countMerged(relays, filter)` |
+| NIP-45 count | `count(relay, filter)`, `countMerged(relays, filter)`; `countDetailed(filters)` also says why a relay gave none |
+| Log in before the first REQ | `awaitAuthenticated(relays)`, with the relays held by `keepConnected` |
 | NIP-77 sync | `negentropySync`, `negentropySyncOrFetch`; with a `targetWindow` and an empty or small local side, pass `localIndex = index.withRelayCount(client, relay)` so windows split on the relay's count too |
 | Publish and wait for `OK` | `publishAndConfirm(event, relays)`, `publishAndConfirmDetailed` |
 | Publish many events to one relay | `publishStream(relay, events, maxInFlight) { event, ok -> }`; `publishRawStream` for events already held as JSON |
@@ -222,6 +223,7 @@ suspend fun post(client: NostrClient) {
 - **Resolve a user to a pubkey** from hex, npub, nprofile or a NIP-05 `name@domain`:
   `resolveUserHexOrNull(input, nip05Client)` in `nip05DnsIdentifiers`. Pass a
   `Nip05Client` to enable the NIP-05 lookup; without one only key formats resolve.
+  `resolveUserOrNull` also returns the relay hints that came with it.
 - **Find a remote signer for an address**: `Nip05Client.loadRemoteSigner(Nip05Id)` reads the
   domain's NIP-46 `nip46` field (both the `nip46[pubkey]` and the `name=_` shapes) into a
   `Nip05RemoteSigner`; connect to its `signerPubKey` on its `relays`, and check the account the

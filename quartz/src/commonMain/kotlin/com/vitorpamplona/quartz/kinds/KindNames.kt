@@ -110,14 +110,21 @@ import com.vitorpamplona.quartz.buzz.workflow.WorkflowTriggeredEvent
 import com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
+import com.vitorpamplona.quartz.concord.cord02Community.Guestbook
+import com.vitorpamplona.quartz.concord.cord03Channels.ChannelChat
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordChatEditEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordSealPageEvent
 import com.vitorpamplona.quartz.concord.cord03Channels.ConcordTimerNoticeEvent
+import com.vitorpamplona.quartz.concord.cord03Channels.ConcordWebxdc
 import com.vitorpamplona.quartz.concord.cord04Roles.control.ControlEditionEvent
 import com.vitorpamplona.quartz.concord.cord04Roles.nicknames.ConcordNicknameEvent
 import com.vitorpamplona.quartz.concord.cord04Roles.timeouts.ConcordTimeoutEvent
+import com.vitorpamplona.quartz.concord.cord05Invites.ConcordDirectInvite
 import com.vitorpamplona.quartz.concord.cord05Invites.ConcordInviteListEvent
 import com.vitorpamplona.quartz.concord.cord05Invites.bundle.ConcordInviteBundleEvent
+import com.vitorpamplona.quartz.concord.cord06Rekey.ConcordRekey
+import com.vitorpamplona.quartz.concord.cord07Voice.VoicePresence
+import com.vitorpamplona.quartz.concord.envelope.ConcordStreamEnvelope
 import com.vitorpamplona.quartz.contextvm.cep06Announcements.CvmServerAnnouncementEvent
 import com.vitorpamplona.quartz.contextvm.cep06Announcements.CvmToolsListEvent
 import com.vitorpamplona.quartz.cyberspace.CyberspaceBagEvent
@@ -530,6 +537,23 @@ data class KindName(
     val name: String,
     val nip: String?,
 )
+
+/** What [KindNames.resolve] made of a kind's name. */
+sealed class KindResolution {
+    /** [kind] is the one the name stands for. */
+    class Exact(
+        val kind: Int,
+        val info: KindName,
+    ) : KindResolution()
+
+    /** Several kinds fit, or the name is only close to these: the ones to offer, best first. */
+    class Ambiguous(
+        val candidates: List<Pair<Int, KindName>>,
+    ) : KindResolution()
+
+    /** Nothing resembles the name. */
+    data object None : KindResolution()
+}
 
 /**
  * Canonical, **i18n-free** registry mapping event-kind numbers to an English
@@ -1058,6 +1082,24 @@ object KindNames {
             HuddleEndedEvent.KIND to KindName("Huddle Ended", null),
             HuddleLivenessEvent.KIND to KindName("Huddle Liveness", null),
             HuddleGuidelinesEvent.KIND to KindName("Huddle Guidelines", null),
+            // Concord rumors and seals, which only ever travel encrypted inside its stream events.
+            ConcordRekey.KIND to KindName("Concord Rekey", null),
+            Guestbook.KIND_JOIN_LEAVE to KindName("Concord Join or Leave", null),
+            Guestbook.KIND_KICK to KindName("Concord Kick", null),
+            Guestbook.KIND_SNAPSHOT to KindName("Concord Guestbook Snapshot", null),
+            ConcordWebxdc.KIND to KindName("Concord Webxdc Update", null),
+            ConcordDirectInvite.KIND to KindName("Concord Direct Invite", null),
+            ConcordStreamEnvelope.KIND_SEAL_ENCRYPTED to KindName("Concord Encrypted Seal", null),
+            ConcordStreamEnvelope.KIND_SEAL_PLAINTEXT to KindName("Concord Plaintext Seal", null),
+            ChannelChat.KIND_TYPING to KindName("Concord Typing", null),
+            VoicePresence.KIND to KindName("Concord Voice Presence", null),
+            // Kinds without an event class here, named as the NIPs repository names them.
+            1234 to KindName("Draft Checkpoint", "37"),
+            1971 to KindName("Problem Tracker", null),
+            1987 to KindName("AI Embeddings", null),
+            2022 to KindName("Coinjoin Pool", null),
+            30403 to KindName("Draft Classified Listing", "99"),
+            34128 to KindName("Legacy Website Manifest", "5A"),
         )
 
     fun infoFor(kind: Int): KindName? = names[kind]
@@ -1066,16 +1108,86 @@ object KindNames {
 
     fun nipFor(kind: Int): String? = names[kind]?.nip
 
-    /** Case-insensitive substring search by label; returns matching (kind, info) sorted by kind. */
-    fun search(query: String): List<Pair<Int, KindName>> {
-        val q = query.trim().lowercase()
-        if (q.isEmpty()) return emptyList()
-        return names.entries
-            .filter {
-                it.value.name
-                    .lowercase()
-                    .contains(q)
-            }.map { it.key to it.value }
-            .sortedBy { it.first }
+    /**
+     * What the NIPs call this kind ("Short Text Note" for 1), when that differs from the label in
+     * [names], which is worded for a user interface ("Notes").
+     */
+    fun specNameFor(kind: Int): String? = KIND_SPEC_NAMES[kind]
+
+    /**
+     * The kinds whose label or NIP name matches [query], best match first and by kind within a
+     * rank: the whole name, a name that starts with it, one with a word starting with each of its
+     * words ("fav relays" finds "Favorite Relays"), then one that contains it. Only when none does,
+     * the names that have its letters in order. Case, spaces and punctuation don't count.
+     */
+    fun search(query: String): List<Pair<Int, KindName>> = ranked(query).map { (_, kind) -> kind to names.getValue(kind) }
+
+    /**
+     * The one kind [query] names, for a command that takes a kind by name. A name that several
+     * kinds share, or that is only close to one or more, is [KindResolution.Ambiguous] rather than
+     * a guess: signing or fetching the wrong kind is worse than asking.
+     */
+    fun resolve(query: String): KindResolution {
+        val hits = ranked(query)
+        val best = hits.firstOrNull()?.first ?: return KindResolution.None
+        val tied = hits.filter { it.first == best }
+        // A lone hit on whole words is a name typed short. Letters in order are only a suggestion.
+        return if (tied.size == 1 && best <= Rank.WORDS) {
+            tied[0].second.let { KindResolution.Exact(it, names.getValue(it)) }
+        } else {
+            KindResolution.Ambiguous(hits.map { (_, kind) -> kind to names.getValue(kind) })
+        }
     }
+
+    private enum class Rank { WHOLE, PREFIX, WORDS, CONTAINS, LETTERS }
+
+    private fun ranked(query: String): List<Pair<Rank, Int>> {
+        val words = words(query)
+        if (words.isEmpty()) return emptyList()
+        val joined = words.joinToString("")
+        val hits =
+            names.entries
+                .mapNotNull { (kind, info) ->
+                    val rank = listOfNotNull(rank(info.name, words, joined), KIND_SPEC_NAMES[kind]?.let { rank(it, words, joined) }).minOrNull()
+                    rank?.let { it to kind }
+                }.sortedWith(compareBy({ it.first }, { it.second }))
+        return if (hits.firstOrNull()?.first == Rank.LETTERS) hits else hits.filter { it.first != Rank.LETTERS }
+    }
+
+    private fun rank(
+        name: String,
+        words: List<String>,
+        joined: String,
+    ): Rank? {
+        val nameWords = words(name)
+        val nameJoined = nameWords.joinToString("")
+        return when {
+            nameJoined == joined -> Rank.WHOLE
+            nameJoined.startsWith(joined) -> Rank.PREFIX
+            words.all { word -> nameWords.any { it.startsWith(word) } } -> Rank.WORDS
+            joined in nameJoined -> Rank.CONTAINS
+            joined.length >= MIN_LETTERS && hasLettersInOrder(nameJoined, joined) -> Rank.LETTERS
+            else -> null
+        }
+    }
+
+    private fun words(text: String): List<String> =
+        text
+            .lowercase()
+            .map { if (it.isLetterOrDigit()) it else ' ' }
+            .joinToString("")
+            .split(' ')
+            .filter { it.isNotEmpty() }
+
+    private fun hasLettersInOrder(
+        name: String,
+        letters: String,
+    ): Boolean {
+        var next = 0
+        for (char in name) if (next < letters.length && char == letters[next]) next++
+        return next == letters.length
+    }
+
+    /** Fewer letters than this, in order, are in half of all names. */
+    private const val MIN_LETTERS = 4
 }

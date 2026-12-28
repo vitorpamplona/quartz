@@ -666,6 +666,9 @@ internal suspend fun INostrClient.walkPages(
     // of reach, so stop asking past the cap (each ask would be refused again).
     var topUpRefused = false
 
+    // The caller's pause between pages, when it asked for one (see [PageInterval]).
+    val pageInterval = coroutineContext[PageInterval]
+
     // Numbers the REQs of this walk in the debug log, retries included.
     var reqCount = 0
     // Only with [PagingDiagnostics.enabled] (`amy --verbose`): every id handed to [onEvent], to
@@ -745,6 +748,8 @@ internal suspend fun INostrClient.walkPages(
                 throttleBackoff.sleep(paceMs)
                 paceMs = 0
             }
+
+            pageInterval?.beforePage(relay)
 
             // Announce the page only now that we know it will actually be fetched: a
             // search-only filter drops out of activeFilters above and breaks with no
@@ -1110,6 +1115,7 @@ internal suspend fun INostrClient.walkPages(
             busy.withLock { }
 
             totalEvents += delivered
+            pageInterval?.afterPage(relay)
 
             // The relay hung up on a page it was serving: it is up, and closing on its readers
             // (strfry on a slow one, relay.ditto.pub every few hundred thousand events). The pool

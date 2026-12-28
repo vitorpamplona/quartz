@@ -33,7 +33,11 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
+import com.vitorpamplona.quartz.nip11RelayInfo.Nip11RelayInformation
 import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.RelayDiscoveryEvent
+import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.supportedNipIds
+import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.supportedNips
+import com.vitorpamplona.quartz.nip66RelayMonitor.discovery.tags.NetworkType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -507,5 +511,63 @@ class RelayProberFlowTest {
         val template = verdict.toDiscoveryEventTemplate(createdAt = 2_000, current = existing)
 
         assertTrue(template.createdAt > 9_000, "stamped ${template.createdAt}, which cannot replace 9000")
+    }
+
+    @Test
+    fun writeCheckSendsNoReadAndTakesMuteAsAccepted() =
+        runTest {
+            val client = ScriptedClient()
+            var result: Map<NormalizedRelayUrl, RelayProber.ReadWriteVerdict>? = null
+            val check =
+                launch {
+                    result = RelayProber(client).writeCheck(listOf(fast), NostrSignerInternal(KeyPair()), timeoutMs = 5_000)
+                }
+            launch {
+                while (client.published == null) delay(10)
+                client.answerOk(fast, false, "mute: no one was listening to your ephemeral event")
+            }
+            check.join()
+
+            assertNull(client.sentFilters, "no REQ was asked for")
+            val verdict = result!![fast]!!
+            assertEquals(-1, verdict.rttReadMs)
+            assertTrue(verdict.rttWriteMs >= 0)
+            assertEquals(true, verdict.writeAccepted)
+        }
+
+    @Test
+    fun aDescribedRelayCarriesItsClaimsExceptWhereTheProbeDisagrees() {
+        val json =
+            """{"name":"r","supported_nips":[1,11,"FE"],"tags":["art","art",""],"limitation":{"auth_required":false,"payment_required":false,"min_pow_difficulty":0}}"""
+        val verdict = RelayProber.Verdict(fast, reachable = true, rttOpenMs = 12, rttEoseMs = 5, error = "closed:auth-required: log in")
+
+        val template = verdict.toDiscoveryEventTemplate(Nip11RelayInformation.fromJson(json), json, createdAt = 5000)
+
+        assertEquals(json, template.content)
+        assertEquals(5000, template.createdAt)
+        assertEquals(
+            listOf(
+                listOf("d", fast.url),
+                listOf("n", "clearnet"),
+                listOf("rtt-open", "12"),
+                listOf("R", "auth"),
+                listOf("R", "!payment"),
+                listOf("R", "!pow"),
+                listOf("N", "1"),
+                listOf("N", "11"),
+                listOf("N", "FE"),
+                listOf("t", "art"),
+            ),
+            template.tags.map { it.toList() },
+        )
+        assertEquals(listOf("1", "11", "FE"), template.tags.supportedNipIds())
+        assertEquals(listOf(1, 11), template.tags.supportedNips())
+        assertEquals("", verdict.toDiscoveryEventTemplate(null, null).content)
+    }
+
+    @Test
+    fun aLokiAddressIsOnLoki() {
+        assertEquals(NetworkType.LOKI, RelayReachabilityStore.networkTypeOf(RelayUrlNormalizer.normalize("ws://relay.loki:7777/x")))
+        assertEquals(NetworkType.CLEARNET, RelayReachabilityStore.networkTypeOf(RelayUrlNormalizer.normalize("wss://relay.lokinet.org")))
     }
 }

@@ -47,6 +47,10 @@ fun TagArrayBuilder<RelayDiscoveryEvent>.supportedNip(nip: Int) = add(SupportedN
 
 fun TagArrayBuilder<RelayDiscoveryEvent>.supportedNips(nips: List<Int>) = addAll(SupportedNipTag.assemble(nips))
 
+fun TagArrayBuilder<RelayDiscoveryEvent>.supportedNip(nip: String) = add(SupportedNipTag.assemble(nip))
+
+fun TagArrayBuilder<RelayDiscoveryEvent>.supportedNipIds(nips: List<String>) = addAll(SupportedNipTag.assembleIds(nips))
+
 fun TagArrayBuilder<RelayDiscoveryEvent>.requirement(
     value: String,
     negated: Boolean = false,

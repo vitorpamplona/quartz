@@ -306,6 +306,11 @@ publishes it, with `OK false` and `invalid:`, even a copy broken so it no longer
 tags and leaves the content empty, which `RepostEvent.build` and `GenericRepostEvent.build` do.
 `NostrServer.ingest()`, the trusted path for mirrors and imports, checks neither.
 
+`NostrServer.reportEphemeralListeners = true` makes the `OK` of an ephemeral event (kinds
+20000-29999) say whether anyone was listening: `OK false` with `mute:` (NIP-01) when no open
+subscription matched it, else `OK true` with how many did. It is off by default, since many clients
+read `OK false` as a failure to retry.
+
 **`EmptyPolicy`** — Accepts everything. Useful for testing.
 
 ```kotlin

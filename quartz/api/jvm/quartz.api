@@ -3536,6 +3536,8 @@ public final class com/vitorpamplona/quartz/buzz/presence/typing/TagArrayExtKt {
 public class com/vitorpamplona/quartz/buzz/relay/BuzzMembershipPolicy : com/vitorpamplona/quartz/nip01Core/relay/server/policies/FullAuthPolicy {
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/util/Set;Ljava/util/Set;)V
 	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/CountCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/EventCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
 	public fun accept (Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toRelay/ReqCmd;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/PolicyResult;
@@ -19012,7 +19014,30 @@ public final class com/vitorpamplona/quartz/kinds/KindNames {
 	public final fun infoFor (I)Lcom/vitorpamplona/quartz/kinds/KindName;
 	public final fun nameFor (I)Ljava/lang/String;
 	public final fun nipFor (I)Ljava/lang/String;
+	public final fun resolve (Ljava/lang/String;)Lcom/vitorpamplona/quartz/kinds/KindResolution;
 	public final fun search (Ljava/lang/String;)Ljava/util/List;
+	public final fun specNameFor (I)Ljava/lang/String;
+}
+
+public abstract class com/vitorpamplona/quartz/kinds/KindResolution {
+}
+
+public final class com/vitorpamplona/quartz/kinds/KindResolution$Ambiguous : com/vitorpamplona/quartz/kinds/KindResolution {
+	public fun <init> (Ljava/util/List;)V
+	public final fun getCandidates ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/kinds/KindResolution$Exact : com/vitorpamplona/quartz/kinds/KindResolution {
+	public fun <init> (ILcom/vitorpamplona/quartz/kinds/KindName;)V
+	public final fun getInfo ()Lcom/vitorpamplona/quartz/kinds/KindName;
+	public final fun getKind ()I
+}
+
+public final class com/vitorpamplona/quartz/kinds/KindResolution$None : com/vitorpamplona/quartz/kinds/KindResolution {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/kinds/KindResolution$None;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/lightning/LnInvoiceUtil {
@@ -21555,6 +21580,30 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/A
 	public final fun withPermit (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason;Ljava/lang/String;)V
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getReason ()Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason : java/lang/Enum {
+	public static final field AUTH_REFUSED Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason;
+	public static final field CANNOT_CONNECT Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason;
+	public static final field CLOSED Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason;
+	public static final field NOTICE Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason;
+	public static final field NO_RESPONSE Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFailure$Reason;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/CountFanOutResult {
+	public fun <init> (Ljava/util/Map;Ljava/util/Map;)V
+	public final fun getFailures ()Ljava/util/Map;
+	public final fun getResults ()Ljava/util/Map;
+}
+
 public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/DeletionSettleResult {
 	public fun <init> (III)V
 	public final fun getAppliedDown ()I
@@ -21763,11 +21812,18 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/N
 	public final fun getWindows ()I
 }
 
+public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/NostrClientAwaitAuthenticatedExtKt {
+	public static final fun awaitAuthenticated (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/Set;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun awaitAuthenticated$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/Set;JJLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
 public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/NostrClientCountExtKt {
 	public static final fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/Map;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun count$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun count$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/Map;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun countDetailed (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/Map;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun countDetailed$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/Map;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static final fun countMerged (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun countMerged$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
@@ -21946,6 +22002,15 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/N
 	public static synthetic fun subscribeEvents$default (Lcom/vitorpamplona/quartz/nip01Core/relay/client/INostrClient;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip01Core/relay/client/reqs/ResumePolicy;JILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 
+public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/PageInterval : kotlin/coroutines/AbstractCoroutineContextElement {
+	public static final field Key Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PageInterval$Key;
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getInterval-UwyO8pc ()J
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/PageInterval$Key : kotlin/coroutines/CoroutineContext$Key {
+}
+
 public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/PageReport {
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Ljava/util/List;IIIIIJLcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PageReport$Ending;Ljava/lang/String;Ljava/util/List;)V
 	public final fun getAboveUntil ()I
@@ -22038,6 +22103,25 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/P
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/ParallelEventVerifier$Companion {
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getOutcome ()Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome : java/lang/Enum {
+	public static final field AUTHENTICATED Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;
+	public static final field CANNOT_CONNECT Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;
+	public static final field NO_CHALLENGE Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;
+	public static final field NO_RESPONDER Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;
+	public static final field REFUSED Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip01Core/relay/client/accessories/PreAuthResult$Outcome;
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/client/accessories/PublishResult {
@@ -23343,6 +23427,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/commands/toClient/Ma
 	public static final field DUPLICATE Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MachineReadablePrefix;
 	public static final field ERROR Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MachineReadablePrefix;
 	public static final field INVALID Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MachineReadablePrefix;
+	public static final field MUTE Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MachineReadablePrefix;
 	public static final field POW Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MachineReadablePrefix;
 	public static final field RATE_LIMITED Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MachineReadablePrefix;
 	public static final field RESTRICTED Lcom/vitorpamplona/quartz/nip01Core/relay/commands/toClient/MachineReadablePrefix;
@@ -23682,8 +23767,10 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/server/NostrServer :
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;ZLcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;)V
 	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;ZLcom/vitorpamplona/quartz/nip77Negentropy/NegentropySettings;Lcom/vitorpamplona/quartz/nip01Core/relay/server/RelayServerListener;Lcom/vitorpamplona/quartz/nip01Core/relay/server/policies/RelayLimits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun close ()V
+	public final fun getReportEphemeralListeners ()Z
 	public final fun ingest (Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun ingest$default (Lcom/vitorpamplona/quartz/nip01Core/relay/server/NostrServer;Lcom/vitorpamplona/quartz/nip01Core/core/Event;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun setReportEphemeralListeners (Z)V
 	public final fun shutdown ()V
 }
 
@@ -23786,6 +23873,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/Event
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventSource;)V
 	public fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun ephemeralListeners (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/Integer;
 	public fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -23826,14 +23914,17 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveE
 	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/EventIngest;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
 	public fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun ephemeralListeners (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/Integer;
 	public final fun getLiveSubscriptionCount ()I
 	public final fun getMaxHeldBeforeEose ()I
+	public final fun getReportEphemeralListeners ()Z
 	public final fun insert (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun openSubscription (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveListener;)Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscription;
 	public fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun sealedNegentropyStorage (Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setReportEphemeralListeners (Z)V
 	public fun snapshotIdsForNegentropy (Ljava/util/List;Ljava/lang/Integer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun snapshotQuery (Lcom/vitorpamplona/quartz/nip01Core/relay/filters/Filter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun snapshotQuery (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -23860,6 +23951,7 @@ public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend$DefaultImpls {
 	public static fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun ephemeralListeners (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/Integer;
 	public static fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/LiveSubscriptionBackend;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -23883,6 +23975,7 @@ public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/Reque
 public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend {
 	public abstract fun count (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun ephemeralListeners (Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/Integer;
 	public abstract fun query (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -23893,6 +23986,7 @@ public abstract interface class com/vitorpamplona/quartz/nip01Core/relay/server/
 
 public final class com/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend$DefaultImpls {
 	public static fun countResult (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun ephemeralListeners (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/core/Event;)Ljava/lang/Integer;
 	public static fun queryRaw (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/RequestContext;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun sealedNegentropyStorage (Lcom/vitorpamplona/quartz/nip01Core/relay/server/backend/SessionBackend;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -27028,9 +27122,17 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/OkHttpNip05Fetch
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/OkHttpNip05Fetcher$Companion {
 }
 
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/ResolvedUser {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun getPubkey ()Ljava/lang/String;
+	public final fun getRelays ()Ljava/util/List;
+}
+
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/UserHexResolverKt {
 	public static final fun resolveUserHexOrNull (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/INip05Client;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun resolveUserHexOrNull$default (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/INip05Client;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun resolveUserOrNull (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/INip05Client;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun resolveUserOrNull$default (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/INip05Client;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/CachedResult {
@@ -29424,6 +29526,7 @@ public final class com/vitorpamplona/quartz/nip19Bech32/ByteArrayExtKt {
 
 public final class com/vitorpamplona/quartz/nip19Bech32/EventExtKt {
 	public static final fun toNIP19 (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Ljava/lang/String;
+	public static final fun toNIP19 (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Ljava/util/List;)Ljava/lang/String;
 	public static synthetic fun toNIP19$default (Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ILjava/lang/Object;)Ljava/lang/String;
 }
 
@@ -33070,11 +33173,24 @@ public final class com/vitorpamplona/quartz/nip34Git/git/GitReceivePackAdvertise
 }
 
 public final class com/vitorpamplona/quartz/nip34Git/git/GitRef {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getName ()Ljava/lang/String;
 	public final fun getOid ()Ljava/lang/String;
+	public final fun getPeeledOid ()Ljava/lang/String;
 	public final fun getSymrefTarget ()Ljava/lang/String;
+	public final fun getTargetOid ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip34Git/git/GitRefType : java/lang/Enum {
+	public static final field BRANCH Lcom/vitorpamplona/quartz/nip34Git/git/GitRefType;
+	public static final field COMMIT Lcom/vitorpamplona/quartz/nip34Git/git/GitRefType;
+	public static final field TAG Lcom/vitorpamplona/quartz/nip34Git/git/GitRefType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip34Git/git/GitRefType;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip34Git/git/GitRefType;
 }
 
 public final class com/vitorpamplona/quartz/nip34Git/git/GitRefUpdate {
@@ -33086,14 +33202,18 @@ public final class com/vitorpamplona/quartz/nip34Git/git/GitRefUpdate {
 }
 
 public final class com/vitorpamplona/quartz/nip34Git/git/GitRepoSnapshot {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip34Git/git/GitSmartHttpTransport;Lcom/vitorpamplona/quartz/nip34Git/git/GitCapabilities;Lcom/vitorpamplona/quartz/nip34Git/git/GitCommit;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip34Git/git/GitSmartHttpTransport;Lcom/vitorpamplona/quartz/nip34Git/git/GitCapabilities;Lcom/vitorpamplona/quartz/nip34Git/git/GitCommit;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip34Git/git/GitSmartHttpTransport;Lcom/vitorpamplona/quartz/nip34Git/git/GitCapabilities;Lcom/vitorpamplona/quartz/nip34Git/git/GitCommit;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip34Git/git/GitSmartHttpTransport;Lcom/vitorpamplona/quartz/nip34Git/git/GitCapabilities;Lcom/vitorpamplona/quartz/nip34Git/git/GitCommit;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip34Git/git/GitRefType;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip34Git/git/GitSmartHttpTransport;Lcom/vitorpamplona/quartz/nip34Git/git/GitCapabilities;Lcom/vitorpamplona/quartz/nip34Git/git/GitCommit;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip34Git/git/GitRefType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun entriesAt (Ljava/util/List;)Ljava/util/List;
 	public final fun entryAt (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip34Git/git/GitTreeEntry;
 	public final fun getBranch ()Ljava/lang/String;
 	public final fun getBranches ()Ljava/util/List;
 	public final fun getCloneUrl ()Ljava/lang/String;
 	public final fun getHeadCommit ()Ljava/lang/String;
+	public final fun getRefName ()Ljava/lang/String;
+	public final fun getRefType ()Lcom/vitorpamplona/quartz/nip34Git/git/GitRefType;
 	public final fun getTags ()Ljava/util/List;
 	public final fun getTipCommit ()Lcom/vitorpamplona/quartz/nip34Git/git/GitCommit;
 	public final fun hasBlob (Ljava/lang/String;)Z
@@ -33984,7 +34104,16 @@ public final class com/vitorpamplona/quartz/nip34Git/repository/NostrCloneUrl {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip34Git/repository/NostrCloneUrl;
 	public final fun build (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip34Git/repository/NostrCloneUrl;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip34Git/repository/NostrCloneUrl$Reference;
+	public final fun percentDecode (Ljava/lang/String;)Ljava/lang/String;
 	public final fun percentEncode (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip34Git/repository/NostrCloneUrl$Reference {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public final fun getIdentifier ()Ljava/lang/String;
+	public final fun getOwner ()Ljava/lang/String;
+	public final fun getRelays ()Ljava/util/List;
 }
 
 public final class com/vitorpamplona/quartz/nip34Git/repository/RoleState : java/lang/Enum {
@@ -36054,6 +36183,8 @@ public final class com/vitorpamplona/quartz/nip46RemoteSigner/signer/NostrSigner
 	public fun sign (JI[[Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun signPsbt (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun switchRelays (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun switchRelaysVerified (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun switchRelaysVerified$default (Lcom/vitorpamplona/quartz/nip46RemoteSigner/signer/NostrSignerRemote;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/vitorpamplona/quartz/nip46RemoteSigner/signer/NostrSignerRemote$Companion {
@@ -41602,6 +41733,8 @@ public final class com/vitorpamplona/quartz/nip59Giftwrap/HostStub$Companion {
 public final class com/vitorpamplona/quartz/nip59Giftwrap/rumors/Rumor : com/vitorpamplona/quartz/nip01Core/core/OptimizedSerializable {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip59Giftwrap/rumors/Rumor$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;[[Ljava/lang/String;Ljava/lang/String;)V
+	public final fun authoredBy (Ljava/lang/String;J)Lcom/vitorpamplona/quartz/nip59Giftwrap/rumors/Rumor;
+	public static synthetic fun authoredBy$default (Lcom/vitorpamplona/quartz/nip59Giftwrap/rumors/Rumor;Ljava/lang/String;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip59Giftwrap/rumors/Rumor;
 	public final fun getContent ()Ljava/lang/String;
 	public final fun getCreatedAt ()Ljava/lang/Long;
 	public final fun getId ()Ljava/lang/String;
@@ -41732,6 +41865,38 @@ public final class com/vitorpamplona/quartz/nip5aStaticWebsites/NamedSiteEvent$C
 public final class com/vitorpamplona/quartz/nip5aStaticWebsites/NappletIconPath {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip5aStaticWebsites/NappletIconPath;
 	public final fun choose (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip5aStaticWebsites/tags/PathTag;
+}
+
+public abstract class com/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel {
+	public static final field BASE36_KEY_LENGTH I
+	public static final field Companion Lcom/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel$Companion;
+	public abstract fun encode ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel$Companion {
+	public final fun base36ToKeyOrNull (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isValidDTag (Ljava/lang/String;)Z
+	public final fun keyToBase36 (Ljava/lang/String;)Ljava/lang/String;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel;
+}
+
+public final class com/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel$Named : com/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun encode ()Ljava/lang/String;
+	public final fun getDTag ()Ljava/lang/String;
+	public final fun getPubKey ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel$Root : com/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel {
+	public fun <init> (Ljava/lang/String;)V
+	public fun encode ()Ljava/lang/String;
+	public final fun getPubKey ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel$Snapshot : com/vitorpamplona/quartz/nip5aStaticWebsites/NsiteLabel {
+	public fun <init> (Ljava/lang/String;)V
+	public fun encode ()Ljava/lang/String;
+	public final fun getEventId ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip5aStaticWebsites/RootSiteEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
@@ -45961,6 +46126,7 @@ public final class com/vitorpamplona/quartz/nip66RelayMonitor/discovery/RelayDis
 	public final fun rttOpen ()Ljava/lang/Long;
 	public final fun rttRead ()Ljava/lang/Long;
 	public final fun rttWrite ()Ljava/lang/Long;
+	public final fun supportedNipIds ()Ljava/util/List;
 	public final fun supportedNips ()Ljava/util/List;
 	public final fun topics ()Ljava/util/List;
 }
@@ -45987,6 +46153,8 @@ public final class com/vitorpamplona/quartz/nip66RelayMonitor/discovery/TagArray
 	public static final fun requirements (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun rtt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip66RelayMonitor/discovery/tags/RttType;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun supportedNip (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;I)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun supportedNip (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun supportedNipIds (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun supportedNips (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
 
@@ -45997,6 +46165,7 @@ public final class com/vitorpamplona/quartz/nip66RelayMonitor/discovery/TagArray
 	public static final fun requirements ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun rtt ([[Ljava/lang/String;Lcom/vitorpamplona/quartz/nip66RelayMonitor/discovery/tags/RttType;)Ljava/lang/Long;
 	public static final fun rtts ([[Ljava/lang/String;)Ljava/util/List;
+	public static final fun supportedNipIds ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun supportedNips ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun topics ([[Ljava/lang/String;)Ljava/util/List;
 }
@@ -46109,9 +46278,12 @@ public final class com/vitorpamplona/quartz/nip66RelayMonitor/discovery/tags/Sup
 
 public final class com/vitorpamplona/quartz/nip66RelayMonitor/discovery/tags/SupportedNipTag$Companion {
 	public final fun assemble (I)[Ljava/lang/String;
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun assemble (Ljava/util/List;)Ljava/util/List;
+	public final fun assembleIds (Ljava/util/List;)Ljava/util/List;
 	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/Integer;
+	public final fun parseId ([Ljava/lang/String;)Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip66RelayMonitor/monitor/RelayMonitorEvent : com/vitorpamplona/quartz/nip01Core/core/BaseReplaceableEvent {
@@ -46308,6 +46480,8 @@ public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/Relay
 	public static synthetic fun probeFlow$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber;Ljava/util/Collection;JILjava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public final fun readWriteCheck (Ljava/util/Collection;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JIILjava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun readWriteCheck$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber;Ljava/util/Collection;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JIILjava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun writeCheck (Ljava/util/Collection;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun writeCheck$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber;Ljava/util/Collection;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;JILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Companion {
@@ -46348,7 +46522,9 @@ public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/Relay
 
 public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProberKt {
 	public static final fun toDiscoveryEventTemplate (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Verdict;JLcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$ReadWriteVerdict;Lcom/vitorpamplona/quartz/nip66RelayMonitor/discovery/RelayDiscoveryEvent;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static final fun toDiscoveryEventTemplate (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Verdict;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$ReadWriteVerdict;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun toDiscoveryEventTemplate$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Verdict;JLcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$ReadWriteVerdict;Lcom/vitorpamplona/quartz/nip66RelayMonitor/discovery/RelayDiscoveryEvent;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun toDiscoveryEventTemplate$default (Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$Verdict;Lcom/vitorpamplona/quartz/nip11RelayInfo/Nip11RelayInformation;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayProber$ReadWriteVerdict;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
 public final class com/vitorpamplona/quartz/nip66RelayMonitor/reachability/RelayReachabilityStore {
@@ -50480,6 +50656,7 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/Nip86Client {
 	public final fun allowKindRequest (I)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun allowPubkeyRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun allowPubkeyRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun assignMethodRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun assignRoleRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun banEventRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun banEventRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
@@ -50502,6 +50679,7 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/Nip86Client {
 	public final fun getHttpUrl ()Ljava/lang/String;
 	public final fun getRelayUrl ()Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;
 	public final fun getSigner ()Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;
+	public final fun grantAdminRequest (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun listAllowedEventsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun listAllowedKindsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun listAllowedPubkeysRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
@@ -50523,18 +50701,22 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/Nip86Client {
 	public final fun parseEventsNeedingModeration (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
 	public final fun parseResponse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;
 	public final fun parseSupportedMethods (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response;)Ljava/util/List;
+	public final fun revokeAdminRequest (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun serializeRequest (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;)Ljava/lang/String;
+	public final fun statsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun supportedMethodsRequest ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unallowEventRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun unallowEventRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unallowPubkeyRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun unallowPubkeyRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unassignMethodRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unassignRoleRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unbanEventRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun unbanEventRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unbanPubkeyRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun unbanPubkeyRequest$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/Nip86Client;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unblockIpRequest (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unblockIpRequest (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 }
 
 public final class com/vitorpamplona/quartz/nip86RelayManagement/Nip86Client$Companion {
@@ -50683,6 +50865,7 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Method
 	public static final field ALLOW_EVENT Ljava/lang/String;
 	public static final field ALLOW_KIND Ljava/lang/String;
 	public static final field ALLOW_PUBKEY Ljava/lang/String;
+	public static final field ASSIGN_METHOD Ljava/lang/String;
 	public static final field ASSIGN_ROLE Ljava/lang/String;
 	public static final field BAN_EVENT Ljava/lang/String;
 	public static final field BAN_PUBKEY Ljava/lang/String;
@@ -50696,6 +50879,7 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Method
 	public static final field DELETE_ROLE Ljava/lang/String;
 	public static final field DISALLOW_KIND Ljava/lang/String;
 	public static final field EDIT_ROLE Ljava/lang/String;
+	public static final field GRANT_ADMIN Ljava/lang/String;
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Method;
 	public static final field LIST_ALLOWED_EVENTS Ljava/lang/String;
 	public static final field LIST_ALLOWED_KINDS Ljava/lang/String;
@@ -50706,9 +50890,12 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Method
 	public static final field LIST_CLAIMS Ljava/lang/String;
 	public static final field LIST_DISALLOWED_KINDS Ljava/lang/String;
 	public static final field LIST_EVENTS_NEEDING_MODERATION Ljava/lang/String;
+	public static final field REVOKE_ADMIN Ljava/lang/String;
+	public static final field STATS Ljava/lang/String;
 	public static final field SUPPORTED_METHODS Ljava/lang/String;
 	public static final field UNALLOW_EVENT Ljava/lang/String;
 	public static final field UNALLOW_PUBKEY Ljava/lang/String;
+	public static final field UNASSIGN_METHOD Ljava/lang/String;
 	public static final field UNASSIGN_ROLE Ljava/lang/String;
 	public static final field UNBAN_EVENT Ljava/lang/String;
 	public static final field UNBAN_PUBKEY Ljava/lang/String;
@@ -50740,6 +50927,7 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Reques
 	public final fun allowKind (I)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun allowPubkey (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun allowPubkey$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun assignMethod (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun assignRole (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun banEvent (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun banEvent$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
@@ -50758,6 +50946,7 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Reques
 	public final fun disallowKind (I)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun editRole (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun editRole$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun grantAdmin (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun listAllowedEvents ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun listAllowedKinds ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun listAllowedPubkeys ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
@@ -50767,18 +50956,22 @@ public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Reques
 	public final fun listClaims ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun listDisallowedKinds ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun listEventsNeedingModeration ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun revokeAdmin (Ljava/lang/String;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public final fun stats ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun supportedMethods ()Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unallowEvent (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun unallowEvent$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unallowPubkey (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun unallowPubkey$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unassignMethod (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unassignRole (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unbanEvent (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun unbanEvent$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unbanPubkey (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public static synthetic fun unbanPubkey$default (Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 	public final fun unblockIp (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
+	public final fun unblockIp (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Request;
 }
 
 public final class com/vitorpamplona/quartz/nip86RelayManagement/rpc/Nip86Response {
@@ -54748,6 +54941,7 @@ public final class com/vitorpamplona/quartz/nipB7Blossom/BlossomServerUrl {
 	public final fun list (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun media (Ljava/lang/String;)Ljava/lang/String;
 	public final fun mirror (Ljava/lang/String;)Ljava/lang/String;
+	public final fun normalizeOrNull (Ljava/lang/String;)Ljava/lang/String;
 	public final fun report (Ljava/lang/String;)Ljava/lang/String;
 	public final fun upload (Ljava/lang/String;)Ljava/lang/String;
 }
@@ -61080,6 +61274,7 @@ public final class com/vitorpamplona/quartz/utils/Secp256k1Instance {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/utils/Secp256k1Instance;
 	public final fun compressedPubKeyFor ([B)[B
 	public final fun isPrivateKeyValid ([B)Z
+	public final fun isValidXOnlyPubKey ([B)Z
 	public final fun privKeyNegate ([B)[B
 	public final fun privateKeyAdd ([B[B)[B
 	public final fun pubKeyTweakAdd ([B[B)[B

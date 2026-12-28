@@ -23,12 +23,16 @@ package com.vitorpamplona.quartz.nip01Core.relay.client.accessories
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient
+import com.vitorpamplona.quartz.nip01Core.relay.client.auth.AuthOutcome
+import com.vitorpamplona.quartz.nip01Core.relay.client.auth.authSuccessMark
+import com.vitorpamplona.quartz.nip01Core.relay.client.auth.awaitAuthOutcome
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.IRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.RelayDisconnect
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.SentFrames
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.newSubId
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.ClosedMessage
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MachineReadablePrefix
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.NoticeMessage
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
@@ -1159,6 +1163,8 @@ private sealed interface ReconcileOutcome {
         val rounds: Int = 0,
         /** The frames the socket had sent. */
         val sent: SentFrames? = null,
+        /** The relay refused the `NEG-OPEN` itself for want of a NIP-42 AUTH, before any round. */
+        val refusedForAuth: Boolean = false,
     ) : ReconcileOutcome
 }
 
@@ -1373,6 +1379,10 @@ suspend fun INostrClient.negentropyReconcileIds(
  *
  * The ids are streamed, not returned; the result is only the terminal outcome.
  * Always sends `NEG-CLOSE` and removes the listener on the way out.
+ *
+ * A relay that requires NIP-42 refuses a `NEG-OPEN` that beats our AUTH to it. The client re-sends
+ * refused REQs once the AUTH is accepted, but never a `NEG-OPEN`, so that is done here: once, in a
+ * session of its own, after the AUTH landed. The wait for a signer ends with [idleTimeoutMs].
  */
 private suspend fun INostrClient.reconcileStreaming(
     relay: NormalizedRelayUrl,
@@ -1383,6 +1393,28 @@ private suspend fun INostrClient.reconcileStreaming(
     onNeed: (Int) -> Unit,
     onHave: (Int) -> Unit,
     gate: NeedGate? = null,
+    sendNeedBatch: suspend (List<HexKey>) -> Unit,
+    sendHaveBatch: (suspend (List<HexKey>) -> Unit)?,
+): ReconcileOutcome {
+    val authMark = authSuccessMark(relay)
+    val outcome = reconcileOnce(relay, filter, localEntries, idleTimeoutMs, fetchBatch, onNeed, onHave, gate, sendNeedBatch, sendHaveBatch)
+    if (outcome !is ReconcileOutcome.Failed || !outcome.refusedForAuth) return outcome
+
+    val settleMs = if (idleTimeoutMs > 0) idleTimeoutMs else DEFAULT_CONNECT_TIMEOUT_MS
+    if (awaitAuthOutcome(relay, authMark, settleMs = settleMs) != AuthOutcome.AUTHENTICATED) return outcome
+    return reconcileOnce(relay, filter, localEntries, idleTimeoutMs, fetchBatch, onNeed, onHave, gate, sendNeedBatch, sendHaveBatch)
+}
+
+/** One `NEG-OPEN` of [reconcileStreaming], walked to its end. */
+private suspend fun INostrClient.reconcileOnce(
+    relay: NormalizedRelayUrl,
+    filter: Filter,
+    localEntries: List<IdAndTime>,
+    idleTimeoutMs: Long,
+    fetchBatch: Int,
+    onNeed: (Int) -> Unit,
+    onHave: (Int) -> Unit,
+    gate: NeedGate?,
     sendNeedBatch: suspend (List<HexKey>) -> Unit,
     sendHaveBatch: (suspend (List<HexKey>) -> Unit)?,
 ): ReconcileOutcome {
@@ -1441,7 +1473,7 @@ private suspend fun INostrClient.reconcileStreaming(
                         clock.bump()
                         if (msg.subId == subId) {
                             sawNegFrame = true
-                            incoming.trySend(NegFrame.Err(msg.reason, NegentropySyncException.Failure.REFUSED, msg.statedCap))
+                            incoming.trySend(NegFrame.Err(msg.reason, NegentropySyncException.Failure.REFUSED, msg.statedCap, authRequired = isAuthRequired(msg.reason)))
                         }
                     }
 
@@ -1449,7 +1481,7 @@ private suspend fun INostrClient.reconcileStreaming(
                         // A CLOSED addressed to our negentropy subscription is a
                         // terminal rejection of the NEG-OPEN (some relays answer a
                         // refused negentropy session this way instead of NEG-ERR).
-                        if (msg.subId == subId) incoming.trySend(NegFrame.Err("closed: ${msg.message}", NegentropySyncException.Failure.REFUSED))
+                        if (msg.subId == subId) incoming.trySend(NegFrame.Err("closed: ${msg.message}", NegentropySyncException.Failure.REFUSED, authRequired = isAuthRequired(msg.message)))
                     }
 
                     is NoticeMessage -> {
@@ -1499,7 +1531,8 @@ private suspend fun INostrClient.reconcileStreaming(
             detail: String,
             failure: NegentropySyncException.Failure,
             disconnect: RelayDisconnect? = null,
-        ) = ReconcileOutcome.Failed(detail, failure, disconnect, rounds, disconnect?.sent ?: relayClient.sentFrames)
+            refusedForAuth: Boolean = false,
+        ) = ReconcileOutcome.Failed(detail, failure, disconnect, rounds, disconnect?.sent ?: relayClient.sentFrames, refusedForAuth)
 
         relayClient.connect()
         val connectBound = if (idleTimeoutMs > 0) idleTimeoutMs else DEFAULT_CONNECT_TIMEOUT_MS
@@ -1535,7 +1568,7 @@ private suspend fun INostrClient.reconcileStreaming(
                     return if (isOverflow(frame.reason)) {
                         ReconcileOutcome.Overflow(frame.cap)
                     } else {
-                        failed(frame.reason, frame.failure, frame.disconnect)
+                        failed(frame.reason, frame.failure, frame.disconnect, refusedForAuth = rounds == 0 && frame.authRequired)
                     }
                 }
 
@@ -1608,8 +1641,12 @@ private sealed interface NegFrame {
         val cap: Long? = null,
         // How the socket ended, for a disconnect.
         val disconnect: RelayDisconnect? = null,
+        // The refusal asks for a NIP-42 AUTH.
+        val authRequired: Boolean = false,
     ) : NegFrame
 }
+
+private fun isAuthRequired(reason: String) = MachineReadablePrefix.parse(reason) == MachineReadablePrefix.AUTH_REQUIRED
 
 /**
  * Reconcile passes [negentropySync] runs against a relay that reconciles part of its set: a

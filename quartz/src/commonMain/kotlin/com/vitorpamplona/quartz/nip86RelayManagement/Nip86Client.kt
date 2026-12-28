@@ -58,7 +58,14 @@ class Nip86Client(
 
     fun serializeRequest(request: Nip86Request): String = JsonMapper.toJson(request)
 
-    fun parseResponse(json: String): Nip86Response = JsonMapper.fromJson<Nip86Response>(json)
+    /**
+     * The relay's reply. A blank `error` beside a result is no error: some relays always send the
+     * key, and a caller that checks [Nip86Response.error] for null would report a success as failed.
+     */
+    fun parseResponse(json: String): Nip86Response {
+        val response = JsonMapper.fromJson<Nip86Response>(json)
+        return if (response.error != null && response.error.isBlank()) Nip86Response(response.result) else response
+    }
 
     fun parseSupportedMethods(response: Nip86Response): List<String>? {
         val result = response.result ?: return null
@@ -224,7 +231,36 @@ class Nip86Client(
 
     fun unblockIpRequest(ip: String) = Nip86Request.unblockIp(ip)
 
+    fun unblockIpRequest(
+        ip: String,
+        reason: String?,
+    ) = Nip86Request.unblockIp(ip, reason)
+
     fun listBlockedIpsRequest() = Nip86Request.listBlockedIps()
+
+    // khatru extensions, not in NIP-86: see Nip86Method.
+
+    fun statsRequest() = Nip86Request.stats()
+
+    fun grantAdminRequest(
+        pubkey: String,
+        methods: List<String>,
+    ) = Nip86Request.grantAdmin(pubkey, methods)
+
+    fun revokeAdminRequest(
+        pubkey: String,
+        methods: List<String>,
+    ) = Nip86Request.revokeAdmin(pubkey, methods)
+
+    fun assignMethodRequest(
+        pubkey: String,
+        method: String,
+    ) = Nip86Request.assignMethod(pubkey, method)
+
+    fun unassignMethodRequest(
+        pubkey: String,
+        method: String,
+    ) = Nip86Request.unassignMethod(pubkey, method)
 
     companion object {
         fun supportsNip86(supportedNips: List<String>?): Boolean = supportedNips?.any { it == "86" } == true

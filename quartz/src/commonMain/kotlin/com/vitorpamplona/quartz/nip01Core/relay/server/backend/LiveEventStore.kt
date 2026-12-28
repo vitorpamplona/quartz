@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip01Core.relay.server.backend
 
 import com.vitorpamplona.negentropy.storage.IStorage
 import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.isEphemeral
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.filters.FilterIndex
 import com.vitorpamplona.quartz.nip01Core.relay.server.FanoutExecutor
@@ -166,6 +167,13 @@ class LiveEventStore(
 
     /** Ids handed to [ingest] whose fan-out has not been handed out yet; see [settle]. */
     private val inFlight = InFlightIds()
+
+    /**
+     * Whether the `OK` of an ephemeral event (kinds 20000-29999) says how many subscriptions it
+     * matched; see [ephemeralListeners]. Off by default.
+     */
+    @Volatile
+    var reportEphemeralListeners: Boolean = false
 
     /** Live subscriptions registered right now: open REQs, including ones still replaying. */
     val liveSubscriptionCount: Int
@@ -795,6 +803,23 @@ class LiveEventStore(
             post(partition.executor!!) { deliver(snapshot.candidatesFor(event), event, shared) }
         }
     }
+
+    /**
+     * The open REQs whose filters match [event], when [reportEphemeralListeners] is on and it is
+     * ephemeral. Matches, not deliveries: an executor delivers later, and a connection's policy may
+     * still withhold the event.
+     */
+    override fun ephemeralListeners(event: Event): Int? {
+        if (!reportEphemeralListeners || !event.kind.isEphemeral()) return null
+        var listeners = matching(unpartitioned.index.candidatesFor(event), event)
+        for (partition in partitions.load()) listeners += matching(partition.index.candidatesFor(event), event)
+        return listeners
+    }
+
+    private fun matching(
+        candidates: Set<LiveSub>,
+        event: Event,
+    ): Int = candidates.count { sub -> sub.active && sub.filters.any { it.match(event) } }
 
     private fun deliver(
         candidates: Set<LiveSub>,

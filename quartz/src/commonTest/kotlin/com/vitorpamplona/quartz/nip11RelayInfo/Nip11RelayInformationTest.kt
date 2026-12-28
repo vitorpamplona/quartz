@@ -333,4 +333,43 @@ class Nip11RelayInformationTest {
                 ?.kinds,
         )
     }
+
+    @Test
+    fun `A number no Int holds does not fail the document`() {
+        val info =
+            Nip11RelayInformation.fromJson(
+                """
+                {
+                  "name":"big numbers",
+                  "limitation":{"max_limit":9999999999,"max_message_length":5000000000,"max_filters":"20","max_subid_length":64.0,"max_event_tags":"lots","min_pow_difficulty":null,"created_at_lower_limit":-99999999999999999999,"auth_required":true},
+                  "fees":{"subscription":[{"amount":1,"unit":"msats","period":99999999999}]},
+                  "retention":[{"time":9999999999,"count":5}]
+                }
+                """.trimIndent(),
+            )
+
+        assertEquals("big numbers", info.name)
+        val limitation = assertNotNull(info.limitation)
+        assertEquals(Int.MAX_VALUE, limitation.max_limit)
+        assertEquals(Int.MAX_VALUE, limitation.max_message_length)
+        assertEquals(20, limitation.max_filters)
+        assertEquals(64, limitation.max_subid_length)
+        assertNull(limitation.max_event_tags)
+        assertNull(limitation.min_pow_difficulty)
+        assertNull(limitation.max_subscriptions)
+        assertEquals(Int.MIN_VALUE, limitation.created_at_lower_limit)
+        assertEquals(true, limitation.auth_required)
+        assertEquals(
+            Int.MAX_VALUE,
+            info.fees
+                ?.subscription
+                ?.single()
+                ?.period,
+        )
+        assertEquals(Int.MAX_VALUE, info.retention?.single()?.time)
+        assertEquals(5, info.retention?.single()?.count)
+
+        val again = Nip11RelayInformation.fromJson(info.toJson())
+        assertEquals(info.limitation, again.limitation)
+    }
 }

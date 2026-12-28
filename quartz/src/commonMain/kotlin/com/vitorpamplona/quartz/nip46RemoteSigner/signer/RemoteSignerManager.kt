@@ -95,6 +95,18 @@ class RemoteSignerManager(
     suspend fun <T : IResult> launchWaitAndParse(
         bunkerRequestBuilder: () -> BunkerRequest,
         parser: (response: BunkerResponse) -> SignerResult.RequestAddressed<T>,
+    ): SignerResult.RequestAddressed<T> = launchWaitAndParse(bunkerRequestBuilder, parser, timeout) { relayList }
+
+    /**
+     * [launchWaitAndParse] over the relays of [relays], waiting [attemptTimeout] for each attempt
+     * and [retryDelay] before the next.
+     */
+    internal suspend fun <T : IResult> launchWaitAndParse(
+        bunkerRequestBuilder: () -> BunkerRequest,
+        parser: (response: BunkerResponse) -> SignerResult.RequestAddressed<T>,
+        attemptTimeout: Long,
+        retryDelay: Long = RETRY_DELAY_MS,
+        relays: () -> Set<NormalizedRelayUrl>,
     ): SignerResult.RequestAddressed<T> {
         val template = bunkerRequestBuilder()
         val request =
@@ -120,9 +132,9 @@ class RemoteSignerManager(
         try {
             var attempt = 0
             while (true) {
-                client.publish(event, relayList = relayList)
+                client.publish(event, relayList = relays())
                 val response =
-                    withTimeoutOrNull(timeout) {
+                    withTimeoutOrNull(attemptTimeout) {
                         var real: BunkerResponse? = null
                         while (real == null) {
                             val r = channel.receive()
@@ -151,7 +163,7 @@ class RemoteSignerManager(
 
                     else -> {
                         attempt++
-                        delay(2_000L)
+                        delay(retryDelay)
                     }
                 }
             }
@@ -160,5 +172,9 @@ class RemoteSignerManager(
             channel.close()
             announcedAuthUrls.forEach { onAuthUrlSettled?.invoke(it) }
         }
+    }
+
+    private companion object {
+        const val RETRY_DELAY_MS = 2_000L
     }
 }

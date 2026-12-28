@@ -26,9 +26,11 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable
 import com.vitorpamplona.quartz.nip01Core.crypto.EventHasher
+import com.vitorpamplona.quartz.nip40Expiration.ExpirationTag
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.kotlinSerialization.RumorKSerializer
 import com.vitorpamplona.quartz.nip59Giftwrap.seals.SealEvent
 import com.vitorpamplona.quartz.utils.EventFactory
+import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.serialization.Serializable
 
 @Immutable
@@ -43,9 +45,11 @@ class Rumor(
 ) : OptimizedSerializable {
     fun mergeWith(event: SealEvent): Event {
         val newPubKey = event.pubKey // forces to be the pubkey of the seal to make sure impersonators don't impersonate
-        val newCreatedAt = if (createdAt != null && createdAt > 1000) createdAt else event.createdAt
+        val newCreatedAt = if (createdAt != null && createdAt > MIN_CREATED_AT) createdAt else event.createdAt
         val newKind = kind ?: -1
-        val newTags = (tags ?: emptyArray()).plus(event.tags)
+        // Only the seal's `expiration` speaks for the rumor (it expires with its seal). Any other tag
+        // on a seal is a leak from the client that sealed it, not something the author wrote.
+        val newTags = (tags ?: emptyArray()) + event.tags.filter { it.size > 1 && it[0] == ExpirationTag.TAG_NAME }
         val newContent = content ?: ""
         // Always computed, never taken from the rumor: it is unsigned, so a claimed id could be any
         // public event's, and the rumor would then shadow that event in the cache. Hashed over the
@@ -56,7 +60,31 @@ class Rumor(
         return EventFactory.create(newID, newPubKey, newCreatedAt, newKind, newTags, newContent, sig)
     }
 
+    /**
+     * This rumor as [pubKey]'s own, ready for [SealEvent.create]: the author becomes [pubKey] and
+     * the id is computed again. For an unsigned event from outside (a template, another author's
+     * event): a seal proves only its own author, so a receiver reads whatever it carries as
+     * written by them, and an id or `pubkey` that says otherwise is dropped as a forgery.
+     *
+     * A missing [createdAt] becomes [defaultCreatedAt], missing tags and content are empty.
+     *
+     * @throws IllegalArgumentException when the rumor has no kind.
+     */
+    fun authoredBy(
+        pubKey: HexKey,
+        defaultCreatedAt: Long = TimeUtils.now(),
+    ): Rumor {
+        val kind = requireNotNull(kind) { "A rumor needs a kind" }
+        val createdAt = createdAt?.takeIf { it > MIN_CREATED_AT } ?: defaultCreatedAt
+        val tags = tags ?: emptyArray()
+        val content = content ?: ""
+        return Rumor(EventHasher.hashId(pubKey, createdAt, kind, tags, content), pubKey, createdAt, kind, tags, content)
+    }
+
     companion object {
+        /** A `created_at` up to here is a placeholder, not a date. */
+        private const val MIN_CREATED_AT = 1000L
+
         fun fromJson(json: String): Rumor = OptimizedJsonMapper.fromJsonToRumor(json)
 
         fun toJson(event: Rumor): String = OptimizedJsonMapper.toJson(event)
