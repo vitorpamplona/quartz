@@ -6,25 +6,30 @@ name: Release
 #
 # Don't push the tag by hand. Swift Package Manager reads Package.swift at the release tag, so
 # that file must already name the release's QuartzKit.xcframework.zip and its checksum when the
-# tag is cut. The release job therefore runs the Apple tests, builds the framework and every
-# publication, and waits for Test/Build's Linux jobs (build.yml) to pass on the same commit; then
-# it commits Package.swift (and VERSION_NAME, for a run from the Actions tab), tags that commit
-# v<version>, pushes both, creates the GitHub release with the zip, and publishes to Nostr + Blossom
-# through Magpie.
+# tag is cut. So the release goes through three jobs, each handing its files to the next:
 #
-# All of it is one job on one macOS runner. The iOS targets have cinterops, which only an Apple
-# host builds, so the framework and the publications need a Mac, and a macOS runner can take
-# hours to start: every macOS job is another wait, and a chain of them (links, then the
-# XCFramework, then the Nostr publish) waited once per link. Once this job holds a runner it
-# doesn't let go until the release is out.
+#   build (macOS)    runs the Apple tests, builds the framework and every publication, and keeps
+#                    both as artifacts of the run. Nothing is public yet.
+#   tag (Linux)      waits for Test/Build's Linux jobs (build.yml) to pass on the same commit,
+#                    commits Package.swift (and VERSION_NAME, for a run from the Actions tab), tags
+#                    that commit v<version>, creates the GitHub release with the zip, and merges
+#                    the commit into main.
+#   publish (Linux)  signs and uploads the publications the Mac built to Nostr + Blossom, through
+#                    Magpie. It compiles nothing.
+#
+# When a job fails, use "Re-run failed jobs": the jobs before it stay done and their artifacts are
+# still there. A signature request nobody answered costs a few minutes on a Linux runner, not a new
+# macOS one, which can take hours to start. "Re-run all jobs" does not finish a tagged release:
+# check-version finds the tag and stops.
+#
+# Only the build needs a Mac: the iOS targets have cinterops, which only an Apple host builds. It
+# is one macOS job, not one per link, because every macOS job is another wait for a runner.
 #
 # The tag sits on the release commit, a child of the commit Test/Build tested, so a PR merged
 # while the release builds can't end up in it; that commit is then merged into wherever main
 # has moved. Pushing to main needs GitHub Actions allowed to push there (a bypass in the branch
 # ruleset when main is protected). That push does not start this workflow again: pushes made
-# with GITHUB_TOKEN start no workflows, and the tag exists by then anyway. If the job fails after
-# the tag is pushed, re-run it: it finds the tag, skips the build and the tests, and finishes the
-# release from that tag.
+# with GITHUB_TOKEN start no workflows, and the tag exists by then anyway.
 on:
   push:
     branches: [main]
@@ -98,22 +103,20 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "release=true" >> "$GITHUB_OUTPUT"
 
-  release:
+  build:
     needs: check-version
     if: needs.check-version.outputs.release == 'true'
     runs-on: macos-latest
     # The Apple tests (~35 min), three optimized framework links (100 to 115 min in all, one after
-    # the other), the publications, and however long the signer takes to approve the Nostr
-    # release. 2.36.0 ran out of 180 minutes twice while building the publications, so this is
-    # GitHub's limit for a hosted runner's job.
+    # the other) and the publications (~30 min). 2.36.0 ran out of 180 minutes twice while building
+    # the publications, so this is GitHub's limit for a hosted runner's job.
     timeout-minutes: 360
     permissions:
-      contents: write
+      contents: read
       actions: read
     env:
       VERSION: ${{ needs.check-version.outputs.version }}
-      # Every Gradle build here, and the Nostr publish after the tag, compiles with the version
-      # it releases, so the publish reuses what the steps before the tag compiled.
+      # The files are built with the version they release, before the release commit sets it.
       ORG_GRADLE_PROJECT_VERSION_NAME: ${{ needs.check-version.outputs.version }}
       # macos-latest is 3 M1 cores and 7 GB of RAM: the daemon gets 4 GB, not gradle.properties'
       # 6. Every build passes the same value, so they all share one daemon.
@@ -123,30 +126,19 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
-      # check-version found v<version> untagged when this run started, and releases run one at a
-      # time, so a tag there now is an earlier attempt's: that attempt failed after pushing it
-      # (the GitHub release, say, or the Nostr publish). This attempt keeps the tag and its zip
-      # and only does what is left; linking again would make a zip with another checksum than
-      # the one the tag's Package.swift names.
-      - name: Find an earlier attempt's tag
-        id: state
+      # Only a re-run of this job by hand gets here with the tag pushed. Linking again would replace
+      # the kept zip with one whose checksum isn't the one the tag's Package.swift names.
+      - name: Stop if the version is already tagged
         run: |
           if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
-            git fetch --quiet --force origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
-            git checkout --quiet --detach "v$VERSION"
-            echo "::notice::v$VERSION was tagged by an earlier attempt: finishing the release from that tag"
-            echo "tagged=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "tagged=false" >> "$GITHUB_OUTPUT"
+            echo "::error::v$VERSION is already tagged and its files are built: re-run the failed tag or publish job, not this one"
+            exit 1
           fi
 
       # Test/Build started on the same push and has usually finished by the time a macOS runner
-      # is free. If it already failed, stop before the slow steps; it is waited for before the tag.
+      # is free. If it already failed, stop before the slow steps; the tag job waits for it.
       - name: Check that Test/Build hasn't failed on this commit
-        if: steps.state.outputs.tagged == 'false'
         run: tools/release/wait-for-test-build.sh "$GITHUB_SHA" --no-wait
 
       - name: Set up JDK 25
@@ -171,13 +163,11 @@ jobs:
       # pick different simulators.
       - name: Boot iOS simulator for tests
         id: boot-simulator
-        if: steps.state.outputs.tagged == 'false'
         run: |
           device_id="$(tools/ci/boot-ios-simulator.sh)"
           echo "device_id=$device_id" >> "$GITHUB_OUTPUT"
 
       - name: Test iOS
-        if: steps.state.outputs.tagged == 'false'
         run: |
           ./gradlew \
             -Dorg.gradle.jvmargs="$GRADLE_JVMARGS" \
@@ -187,7 +177,7 @@ jobs:
 
       - name: iOS Test Report
         uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
-        if: always() && steps.state.outputs.tagged == 'false'
+        if: always()
         with:
           report_paths: 'quartz/build/test-results/iosSimulatorArm64Test/TEST-*.xml'
           annotate_only: true
@@ -196,7 +186,7 @@ jobs:
 
       - name: Upload iOS Test Reports
         uses: actions/upload-artifact@v7
-        if: failure() && steps.state.outputs.tagged == 'false'
+        if: failure()
         with:
           name: Quartz iOS Test Reports
           path: quartz/build/reports
@@ -205,26 +195,30 @@ jobs:
       # The three optimized links (iosArm64, iosSimulatorArm64, macosArm64) and xcodebuild
       # -create-xcframework over them, with their dSYMs.
       - name: Build QuartzKit.xcframework
-        if: steps.state.outputs.tagged == 'false'
         run: ./gradlew -Dorg.gradle.jvmargs="$GRADLE_JVMARGS" :quartz:assembleQuartzKitReleaseXCFramework
 
       - name: Smoke test it from Swift
-        if: steps.state.outputs.tagged == 'false'
         run: |
           cp -R quartz/build/XCFrameworks/release/QuartzKit.xcframework swift/QuartzKitSmoke/
           swift run --package-path swift/QuartzKitSmoke
 
       - name: Zip and checksum
-        if: steps.state.outputs.tagged == 'false'
         run: |
           (cd quartz/build/XCFrameworks/release &&
             ditto -c -k --sequesterRsrc --keepParent QuartzKit.xcframework "$GITHUB_WORKSPACE/QuartzKit.xcframework.zip")
           swift package compute-checksum QuartzKit.xcframework.zip > QuartzKit.xcframework.zip.sha256
           cat QuartzKit.xcframework.zip.sha256
 
-      # Kept for a re-run that finds the tag: it releases this zip, the one the tag names.
-      - name: Keep the zip for a re-run
-        if: steps.state.outputs.tagged == 'false'
+      # Every publication, in quartz/build/magpie-repo: what the publish job signs and uploads. On
+      # macOS because the iOS targets have cinterops (networkReceive, securityTrust, socks5Framer).
+      # Kotlin cross-compiles Apple klibs on Linux, but not cinterops: there it turns the iOS
+      # targets off, yet the root module's metadata still points at their modules, and Magpie
+      # refuses a release whose metadata names files it doesn't publish.
+      - name: Build the publications
+        run: ./gradlew -Dorg.gradle.jvmargs="$GRADLE_JVMARGS" :quartz:publishAllPublicationsToMagpieLocalRepository --no-configuration-cache
+
+      # The next jobs take these, on this attempt or any later one.
+      - name: Keep the framework for the tag job
         uses: actions/upload-artifact@v7
         with:
           name: QuartzKit.xcframework
@@ -234,12 +228,50 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
-      # Compiles every publication before the tag, so a publication that doesn't build stops the
-      # release while nothing is public yet, and the Nostr publish after the tag compiles nothing
-      # new (the release commit only changes Package.swift and VERSION_NAME).
-      - name: Build the publications
-        if: steps.state.outputs.tagged == 'false'
-        run: ./gradlew -Dorg.gradle.jvmargs="$GRADLE_JVMARGS" :quartz:publishAllPublicationsToMagpieLocalRepository --no-configuration-cache
+      - name: Keep the publications for the publish job
+        uses: actions/upload-artifact@v7
+        with:
+          name: magpie-repo
+          path: quartz/build/magpie-repo
+          if-no-files-found: error
+          overwrite: true
+
+  # Makes the release public on GitHub. Safe to re-run: check-version found v<version> untagged when
+  # this run started, and releases run one at a time, so a tag there now is an earlier attempt's,
+  # and this attempt keeps it and does what is left.
+  tag:
+    needs: [check-version, build]
+    runs-on: ubuntu-latest
+    # Test/Build has usually passed long before the build job ends; this leaves room for a re-run.
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      actions: read
+    env:
+      VERSION: ${{ needs.check-version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Get the framework
+        uses: actions/download-artifact@v8
+        with:
+          name: QuartzKit.xcframework
+
+      - name: Find an earlier attempt's tag
+        id: state
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            git fetch --quiet --force origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
+            echo "::notice::v$VERSION was tagged by an earlier attempt: finishing the release from that tag"
+            echo "tagged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tagged=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Wait for Test/Build to pass on this commit
         if: steps.state.outputs.tagged == 'false'
@@ -257,16 +289,10 @@ jobs:
           git tag "v$VERSION"
           git push origin "v$VERSION"
 
-      - name: Get the tagged zip from the earlier attempt
-        if: steps.state.outputs.tagged == 'true'
-        uses: actions/download-artifact@v8
-        with:
-          name: QuartzKit.xcframework
-
       - name: Check that the tag names this zip
-        if: steps.state.outputs.tagged == 'true'
         run: |
           checksum="$(cat QuartzKit.xcframework.zip.sha256)"
+          echo "$checksum  QuartzKit.xcframework.zip" | sha256sum --check
           if ! git show "v$VERSION:Package.swift" | grep -qF "checksum: \"$checksum\""; then
             echo "::error::v$VERSION's Package.swift names another QuartzKit.xcframework.zip checksum than this run built"
             exit 1
@@ -290,8 +316,7 @@ jobs:
       # When the previous release reached main after this one started, main's Package.swift
       # already holds that release's url and checksum, on the lines this release rewrites. That
       # conflict resolves to this release's lines: releases run one at a time, so it is the
-      # newest. Any other conflict is left for a person. The working tree goes back to the tag
-      # for the publish.
+      # newest. Any other conflict is left for a person.
       - name: Bring the release commit into main
         continue-on-error: true
         run: |
@@ -299,7 +324,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           release="v$VERSION^{commit}"
           message="chore(release): merge v$VERSION into main"
-          trap 'git merge --abort 2> /dev/null || true; git checkout --quiet --force --detach "$release"' EXIT
           for attempt in 1 2 3 4 5; do
             git fetch --quiet origin main
             git checkout --quiet --detach origin/main
@@ -322,20 +346,55 @@ jobs:
           echo "::warning::main kept moving; merge v$VERSION's release commit into it by hand"
           exit 1
 
-      # Publishes every publication to Nostr + Blossom, through Magpie's publishToNostr (the
-      # plugin version is in settings.gradle.kts, the relays in gradle.properties): it uploads
-      # every file to the release key's Blossom servers (kind 10063) and signs one release event
-      # (kind 3071) for all of them, sent to the key's own relays (its kind 10002 and nostr.json).
-      # The key never reaches CI: MAGPIE_BUNKER is a NIP-46 bunker URI, so the signer approves the
-      # release (the step waits for it), and vitorpamplona.com/.well-known/nostr.json must name
-      # the key as "releases" or Magpie refuses to sign. A version already on Nostr fails the
-      # step: releases are immutable.
-      #
-      # On macOS because the iOS targets have cinterops (networkReceive, securityTrust,
-      # socks5Framer). Kotlin cross-compiles Apple klibs on Linux, but not cinterops: there it
-      # turns the iOS targets off, yet the root module's metadata still points at their modules,
-      # and Magpie refuses a release whose metadata names files it doesn't publish.
+  # Publishes the files the build job kept to Nostr + Blossom, through Magpie's publishToNostr (the
+  # plugin version is in settings.gradle.kts, the relays in gradle.properties): it uploads every
+  # file to the release key's Blossom servers (kind 10063) and signs one release event (kind 3071)
+  # for all of them, sent to the key's own relays (its kind 10002 and nostr.json).
+  #
+  # The key never reaches CI: MAGPIE_BUNKER is a NIP-46 bunker URI, so the signer approves the
+  # release, and vitorpamplona.com/.well-known/nostr.json must name the key as "releases" or Magpie
+  # refuses to sign. Magpie waits about two minutes for the signer. If nobody answers, this job
+  # fails with nothing published; re-run it when the signer is at hand. A version already on
+  # Nostr fails too: releases are immutable.
+  publish:
+    needs: [check-version, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.check-version.outputs.version }}
+      ORG_GRADLE_PROJECT_VERSION_NAME: ${{ needs.check-version.outputs.version }}
+
+    steps:
+      - name: Checkout the release
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/v${{ env.VERSION }}
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: 25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      - name: Get the publications
+        uses: actions/download-artifact@v8
+        with:
+          name: magpie-repo
+          path: quartz/build/magpie-repo
+
+      # -x leaves out the task that builds the publications and, with it, the one that empties
+      # magpie-repo first: on Linux they would replace the Mac's files with a set that has no iOS.
       - name: Publish to Nostr
-        run: ./gradlew -Dorg.gradle.jvmargs="$GRADLE_JVMARGS" :quartz:publishToNostr --no-configuration-cache
+        run: |
+          ./gradlew :quartz:publishToNostr \
+            -x :quartz:publishAllPublicationsToMagpieLocalRepository \
+            --no-configuration-cache
         env:
           MAGPIE_BUNKER: ${{ secrets.MAGPIE_BUNKER }}

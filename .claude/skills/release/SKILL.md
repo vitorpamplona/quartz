@@ -34,33 +34,41 @@ version.
 **Never push the tag by hand**: Swift Package Manager reads `Package.swift` at the tag, so it must
 already name that release's `QuartzKit.xcframework.zip` and checksum.
 
-What the workflow does, all in one `release` job on one macOS runner (a macOS runner can take
-hours to start, so it never asks for a second one): runs the Apple tests, links the three Apple
-frameworks into the XCFramework and smoke-tests it from Swift, compiles every publication, waits
-for `Test/Build`'s Linux jobs (`build.yml`: `build`, `test-jvm`, `test-linux-native`, through
-`tools/release/wait-for-test-build.sh`) to pass on the same commit, commits `Package.swift` (and
-`VERSION_NAME`) with `tools/release/prepare-release.sh` on that commit, tags it `v<version>`, opens
-the GitHub release with the zip, merges that commit into `main` (which may have moved meanwhile)
-and publishes to Nostr + Blossom from the tag. GitHub Actions must be allowed to push to `main`.
+What the workflow does, in three jobs that hand their files on as artifacts of the run:
+
+1. `build`, the only macOS job (a macOS runner can take hours to start, so it never asks for a
+   second one): runs the Apple tests, links the three Apple frameworks into the XCFramework and
+   smoke-tests it from Swift, builds every publication, and keeps the zip (`QuartzKit.xcframework`)
+   and the publications (`magpie-repo`). Nothing is public yet.
+2. `tag`, on Linux: waits for `Test/Build`'s Linux jobs (`build.yml`: `build`, `test-jvm`,
+   `test-linux-native`, through `tools/release/wait-for-test-build.sh`) to pass on the same commit,
+   commits `Package.swift` (and `VERSION_NAME`) with `tools/release/prepare-release.sh` on that
+   commit, tags it `v<version>`, opens the GitHub release with the zip, and merges that commit into
+   `main` (which may have moved meanwhile). GitHub Actions must be allowed to push to `main`.
+3. `publish`, on Linux: signs and uploads the kept publications to Nostr + Blossom. It compiles
+   nothing.
 
 ## 3. When a job fails
 
-- `Test/Build` failed or was cancelled on that commit: re-run it, then re-run the `release` job.
-- Re-running the `release` job after it pushed the tag (the GitHub release or the Nostr publish
-  failed) keeps that tag: it skips the tests and the links, takes the zip the tag names from the
-  earlier attempt's artifact, and does only the steps after the tag. A release commit that
-  doesn't merge into `main` only warns: merge it by hand.
-- A `release` job that fails or times out before the tag starts over on a re-run (tests, links
-  and all). A re-run also keeps the workflow file its run started with, so after a fix to
-  `release.yml` (a longer `timeout-minutes`, say) run the release again from the Actions tab on
-  `main`, with the version, instead of re-running the old run.
+Use **Re-run failed jobs**, not "Re-run all jobs": the jobs that passed stay done and their artifacts
+are kept (90 days by default). A full re-run of a tagged version stops at `check-version`.
+
+- `publish` failed because nobody answered the signer: re-run it when the signer is at hand. It
+  takes a few minutes on a Linux runner and publishes the files already built.
+- `Test/Build` failed or was cancelled on that commit: re-run it, then the failed `tag` job. If it
+  had already failed when `build` started, `build` stopped before its slow steps: re-run that.
+- `tag` failed after it pushed the tag (the GitHub release, say): the re-run keeps that tag and does
+  what is left. A release commit that doesn't merge into `main` only warns: merge it by hand.
+- `build` failed or timed out: it starts over on a re-run (tests, links and all).
+- A re-run keeps the workflow file its run started with, so after a fix to `release.yml` run the
+  release again from the Actions tab on `main`, with the version, if it isn't tagged yet.
 - Only one release waits behind a running one: a third version bump in that window cancels the
   waiting run, so that version is never released by its push; run it from the Actions tab if it
   should exist.
-- The `Publish to Nostr` step runs Magpie's `publishToNostr` from the tag. It needs
-  `MAGPIE_BUNKER`, a NIP-46 `bunker://` URI for the release key that
+- `publish` runs Magpie's `publishToNostr` from the tag, without the task that builds the
+  publications (`-x`). It needs `MAGPIE_BUNKER`, a NIP-46 `bunker://` URI for the release key that
   `vitorpamplona.com/.well-known/nostr.json` names as `releases` (the signer approves each
-  release, and the step waits for it). A Nostr release is immutable: a version already published
-  there fails the job.
+  release; Magpie waits about two minutes for it). A Nostr release is immutable: a version already
+  published there fails the job.
 - `gradle/magpie.lock` pins the release key and files of crypto-kmp, libschnorr256k1-kotlin and
   negentropy-kmp. A lock failure means a key or a release changed: ask before editing it.

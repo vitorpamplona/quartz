@@ -2,7 +2,7 @@
 # Boots an available iOS simulator and prints its UDID, for iosSimulatorArm64Test's
 # -Pquartz.ios.testSimulator. Non-standalone tests need a normal simulator launchd session for
 # trustd; passing the UDID to Kotlin means boot and test can't pick different simulators.
-# macOS only. Used by test-apple (build.yml) and the release job (release.yml).
+# macOS only. Used by test-apple (build.yml) and the release's build job (release.yml).
 #
 #   device_id="$(tools/ci/boot-ios-simulator.sh)"
 set -euo pipefail

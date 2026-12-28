@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Waits until Test/Build (.github/workflows/build.yml) has passed its Linux jobs on a commit of
 # main: the linters, assemble, the JVM suite and the Linux Native suite. The release tags only a
-# commit they passed on. It doesn't wait for test-apple: the release job runs the Apple tests
-# itself, on the macOS runner it already holds, so a second macOS runner is never on its path.
+# commit they passed on. It doesn't wait for test-apple: the release's build job runs the Apple
+# tests itself, on the macOS runner it already holds, so a second one is never on its path.
 #
 #   tools/release/wait-for-test-build.sh <sha> [--no-wait]
 #
