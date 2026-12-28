@@ -564,6 +564,58 @@ Things worth knowing:
   NIP-77 negentropy sync (`negentropySync`, `negentropySyncOrFetch`). The full catalog is
   the [accessories README](src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md).
 
+## Experimental Namecoin SPV verification
+
+The transport-independent code in `nip05DnsIdentifiers.namecoin.spv` validates a mainnet
+candidate from the pinned height-856800 retarget checkpoint: strict full-header/AuxPoW parsing,
+prevhash linkage, nBits/retargets, proof of work, MTP, cumulative work, and Merkle/name proofs.
+The caller supplies exactly ten pre-checkpoint headers, the anchor, at most 4,032 post-checkpoint
+headers, and an injected clock:
+
+```kotlin
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofVerifier
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NamecoinChainValidator
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NamecoinHeader
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.VerifiedNameProof
+
+    fun namecoinSpv(
+        preCheckpointHeaders: List<NamecoinHeader>,
+        anchorHeader: NamecoinHeader,
+        postCheckpointHeaders: List<NamecoinHeader>,
+        entries: List<NameProofEntry>,
+        nowEpochSeconds: Long,
+    ): VerifiedNameProof {
+        val chain =
+            NamecoinChainValidator.validate(
+                preCheckpointHeaders = preCheckpointHeaders,
+                anchorHeader = anchorHeader,
+                postCheckpointHeaders = postCheckpointHeaders,
+                nowEpochSeconds = nowEpochSeconds,
+            )
+
+        return NameProofVerifier.verify(
+            identifier = "d/alice".encodeToByteArray(),
+            entries = entries,
+            chain = chain.asAuthenticatedChainView(),
+        )
+    }
+
+```
+
+Validate every server's candidate independently. With multiple candidates, use
+`ValidatedNamecoinChain.selectBest(candidates)` to select by cumulative work, then require your
+application's endpoint-agreement policy before resolving. `NameProofWire` strictly parses the
+Electrum responses; sockets, Tor, TLS, certificate pinning, persistence, and server coordination
+remain application responsibilities. Do not use `NamecoinHeader.fromPure80` to authenticate an
+unproven post-checkpoint header: it is only for a pinned checkpoint or a header-tree-proven header.
+
+This is experimental interim SPV, not a Namecoin Core replacement or a zero-trust protocol. A
+verified update proves transaction inclusion and linked name semantics, not latest-ness. Servers
+can withhold later updates or all history, so current-name completeness and nonexistence still
+require server trust. Fail closed on stale checkpoints, invalid proofs, or chain/history
+disagreement; never silently fall back to unverified resolution.
+
 ## How It Works
 
 ### Architecture

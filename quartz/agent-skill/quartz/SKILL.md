@@ -238,6 +238,23 @@ suspend fun post(client: NostrClient) {
   `LnurlEndpointInfo.parse(body)` reads its `allowsNostr` and `nostrPubkey` (`nip57Zaps.validate`).
 - **Encode**: `ByteArray.toNpub()` and the other `to*` helpers in `nip19Bech32`.
 
+### Experimental Namecoin SPV proofs
+
+- **Parse and validate transport-supplied data** with `nip05DnsIdentifiers.namecoin.spv`:
+  `NameProofWire` handles strict Electrum responses; `NamecoinChainValidator.validate(...)`
+  checks the pinned mainnet checkpoint-to-tip chain, full AuxPoW, nBits/retargets, MTP, PoW and
+  cumulative work; `NameProofVerifier.verify(...)` checks transaction inclusion and linked name
+  semantics against `chain.asAuthenticatedChainView()`.
+- **Validate each endpoint independently**, select candidates with
+  `ValidatedNamecoinChain.selectBest(...)`, and enforce endpoint agreement in the application.
+  Quartz does not provide sockets, Tor/TLS, certificate pinning or multi-server policy here.
+  `NamecoinHeader.fromPure80` is only for a pinned or header-tree-proven header, never an
+  unauthenticated post-checkpoint server header.
+- **Keep the trust boundary explicit.** This is experimental interim SPV, not Core equivalence or
+  zero trust. Servers can withhold later updates or all history; latest-name completeness and
+  nonexistence remain server-trusted. Stale checkpoints, invalid proofs and disagreement must fail
+  closed without silent unverified fallback.
+
 ## Running a relay
 
 Quartz also contains a relay server (event stores, policies, NIP-11, NIP-42, NIP-77) and a

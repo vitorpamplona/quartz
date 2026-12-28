@@ -51,6 +51,11 @@ import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.SurgeDns
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofVerifier
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NamecoinChainValidator
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NamecoinHeader
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.VerifiedNameProof
 import com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Bridge
 import com.vitorpamplona.quartz.nip07BrowserSigner.NostrSignerNip07
 import com.vitorpamplona.quartz.nip07BrowserSigner.awaitAvailable
@@ -397,6 +402,28 @@ private object ClientDocSamples {
 
         // Full-text search (NIP-50, relay must support it)
         Filter(kinds = listOf(1), search = "bitcoin", limit = 10)
+    }
+
+    fun namecoinSpv(
+        preCheckpointHeaders: List<NamecoinHeader>,
+        anchorHeader: NamecoinHeader,
+        postCheckpointHeaders: List<NamecoinHeader>,
+        entries: List<NameProofEntry>,
+        nowEpochSeconds: Long,
+    ): VerifiedNameProof {
+        val chain =
+            NamecoinChainValidator.validate(
+                preCheckpointHeaders = preCheckpointHeaders,
+                anchorHeader = anchorHeader,
+                postCheckpointHeaders = postCheckpointHeaders,
+                nowEpochSeconds = nowEpochSeconds,
+            )
+
+        return NameProofVerifier.verify(
+            identifier = "d/alice".encodeToByteArray(),
+            entries = entries,
+            chain = chain.asAuthenticatedChainView(),
+        )
     }
 
     fun keys() {
