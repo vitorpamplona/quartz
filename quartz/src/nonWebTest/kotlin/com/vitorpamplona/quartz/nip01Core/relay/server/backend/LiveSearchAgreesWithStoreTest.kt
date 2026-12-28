@@ -28,6 +28,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * [LiveSearch] against the store it stands in for: whatever search a client sends, the store answers
@@ -102,9 +103,10 @@ class LiveSearchAgreesWithStoreTest {
             }
         }
 
+    // 3 s on the JVM and Linux; CI's iOS simulator runs heavy tests over ten times slower, past runTest's one minute.
     @Test
     fun noSearchFailsAndNoneLosesALiveEvent() =
-        runTest {
+        runTest(timeout = 10.minutes) {
             val random = Random(7)
             val store = EventStore(dbName = null)
             val events = List(400) { EventFactory.create<Event>(it.toString(16).padStart(64, '0'), "a".repeat(64), 1_000L + it, 1, emptyArray(), random.text(), "0".repeat(128)) }
