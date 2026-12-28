@@ -103,10 +103,10 @@ class LiveSearchAgreesWithStoreTest {
             }
         }
 
-    // 3 s on the JVM and Linux; CI's iOS simulator runs heavy tests over ten times slower, past runTest's one minute.
     @Test
     fun noSearchFailsAndNoneLosesALiveEvent() =
-        runTest(timeout = 10.minutes) {
+        // ~2 s on the JVM but about a minute on Kotlin/Native, past runTest's default 60 s on the iOS simulator.
+        runTest(timeout = 5.minutes) {
             val random = Random(7)
             val store = EventStore(dbName = null)
             val events = List(400) { EventFactory.create<Event>(it.toString(16).padStart(64, '0'), "a".repeat(64), 1_000L + it, 1, emptyArray(), random.text(), "0".repeat(128)) }
