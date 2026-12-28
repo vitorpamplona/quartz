@@ -279,7 +279,9 @@ class BasicOkHttpWebSocket(
             if (state.get() != OPEN) {
                 socket = null
                 dialed.cancel()
-                endDelivery()
+                // Only then: a dial refused before this line is DRAINING, and its failure is still in
+                // the queue. Dropped here, the relay client never heard of it, nor dialed again.
+                if (state.get() == CLOSED) endDelivery()
             }
         } catch (e: Throwable) {
             // No session to deliver for: the relay client reports the failed dial itself and
