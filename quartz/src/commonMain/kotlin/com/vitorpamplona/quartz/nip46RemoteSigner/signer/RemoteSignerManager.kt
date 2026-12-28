@@ -58,6 +58,10 @@ class RemoteSignerManager(
 ) {
     private val pending = LargeCache<String, Channel<BunkerResponse>>()
 
+    /** Waits until an answer from these relays can be heard; see [AnswersOpen]. Null when the owner doesn't listen. */
+    @Volatile
+    internal var awaitAnswersOpen: (suspend (Set<NormalizedRelayUrl>) -> Unit)? = null
+
     suspend fun newResponse(responseEvent: NostrConnectEvent) {
         // Only the remote signer answers. Anyone can p-tag us, and re-signing the signer's
         // ciphertext, or echoing our own request back, would otherwise still decrypt.
@@ -132,6 +136,7 @@ class RemoteSignerManager(
         try {
             var attempt = 0
             while (true) {
+                awaitAnswersOpen?.invoke(relays())
                 client.publish(event, relayList = relays())
                 val response =
                     withTimeoutOrNull(attemptTimeout) {

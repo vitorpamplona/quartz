@@ -173,12 +173,17 @@ class NostrSignerRemote(
             }
         }
 
+    private val answersOpen = AnswersOpen(client, subscription.subId)
+
     fun openSubscription() {
+        client.addConnectionListener(answersOpen)
+        manager.awaitAnswersOpen = answersOpen::await
         subscription.refresh()
     }
 
     fun closeSubscription() {
         subscription.close()
+        client.removeConnectionListener(answersOpen)
         scope.cancel()
     }
 
