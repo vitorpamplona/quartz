@@ -362,8 +362,8 @@ class RelayUrlNormalizer {
         /**
          * Scans the authority (host[:port]) that starts at [start] and ends at the first
          * `/`, `?` or `#`. Returns the end index, or -1 when the authority is empty or
-         * contains characters that never appear in a real relay host (`@` userinfo,
-         * percent-encoding, commas).
+         * contains what never appears in a real relay host (`@` userinfo,
+         * percent-encoding, commas, an empty label).
          */
         private fun authorityEnd(
             url: String,
@@ -380,10 +380,22 @@ class RelayUrlNormalizer {
                 val c = url[i]
                 if (c == '/' || c == '?' || c == '#') break
                 if (c == '@' || c == '%' || c == ',') return -1
+                if (c == '.' && startsEmptyLabel(url, i, start)) return -1
                 i++
             }
             return if (i == start) -1 else i
         }
+
+        /**
+         * Whether the dot at [dot] follows nothing: the host starting at [start] begins with it, or
+         * the char before is a dot too. The RFC 3986 parser drops an empty label with all before it,
+         * so `relay..example.com` would become `example.com`, another server.
+         */
+        private fun startsEmptyLabel(
+            url: String,
+            dot: Int,
+            start: Int,
+        ): Boolean = dot == start || url[dot - 1] == '.'
 
         /**
          * Accepts a ws/wss url whose host starts at [hostStart] if the authority is sane
@@ -449,6 +461,8 @@ class RelayUrlNormalizer {
                 } else if (portStart >= 0) {
                     if (c < '0' || c > '9') return false
                 } else if (!c.isLetterOrDigit() && c != '.' && c != '-' && c != '_') {
+                    return false
+                } else if (c == '.' && startsEmptyLabel(url, i, 0)) {
                     return false
                 }
                 i++

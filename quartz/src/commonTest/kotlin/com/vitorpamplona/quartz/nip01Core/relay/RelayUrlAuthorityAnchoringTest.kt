@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.normalizeRelayUrl
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -182,5 +183,17 @@ class RelayUrlAuthorityAnchoringTest {
         assertFalse(RelayUrlNormalizer.isOnion("nos.lol/?u=x://abc.onion"))
         // a real scheme still starts the authority
         assertTrue(RelayUrlNormalizer.isLocalHost("wss://127.0.0.1/x://evil.com"))
+    }
+
+    /** The parser drops an empty label with all before it, which names another server. */
+    @Test
+    fun aHostWithAnEmptyLabelIsNoRelay() {
+        for (host in listOf("relay..example.com", "..example.com", ".example.com", "relay.example.com..", "relay..example.com:80", "a..b.c")) {
+            for (url in listOf("wss://$host", "ws://$host/x", "https://$host", host)) {
+                assertNull(RelayUrlNormalizer.normalizeOrNull(url), url)
+                assertNull(RelayUrlNormalizer.normalizeHintOrNull(url), url)
+            }
+        }
+        assertEquals("wss://relay.example.com/a..b", RelayUrlNormalizer.normalizeOrNull("wss://relay.example.com/a..b")?.url)
     }
 }
