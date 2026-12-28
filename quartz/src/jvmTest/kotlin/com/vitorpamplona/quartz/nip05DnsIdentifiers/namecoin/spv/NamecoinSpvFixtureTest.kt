@@ -194,6 +194,49 @@ class NamecoinSpvFixtureTest {
     }
 
     @Test
+    fun `verifies real checkpoint terminated page against selected chain`() {
+        val entry = realProofEntry()
+        val chain = proofChainView()
+        val height = entry.height
+        val transaction = entry.rawTransaction.toSpvHex()
+        val branch = entry.merkleBranch.joinToString(",") { "\"" + it.reversedArray().toSpvHex() + "\"" }
+        val position = entry.merklePosition
+        val checkpointHeader = entry.checkpointHeader!!.toSpvHex()
+        val checkpointBranch = entry.checkpointHeaderBranch!!.joinToString(",") { "\"" + it.toSpvHex() + "\"" }
+        val checkpointRoot = entry.checkpointHeaderRoot!!.toSpvHex()
+        val checkpointHeight = checkpoint.height
+        val snapshotHeight = chain.tipHeight
+        val snapshotHash = chain.bestBlockHash
+        val raw =
+            """{"jsonrpc":"2.0","id":3,"result":{"version":1,"scripthash":"$scriptHash","cp_height":$checkpointHeight,"cursor":null,"snapshot":{"height":$snapshotHeight,"block_hash":"$snapshotHash"},"updates":[{"height":$height,"tx":"$transaction","tx_merkle":{"merkle":[$branch],"pos":$position},"header":{"header":"$checkpointHeader","branch":[$checkpointBranch],"root":"$checkpointRoot"}}],"complete":true,"terminal":"checkpoint","next_cursor":null}}"""
+        val budget = NameProofPageBudget()
+        val page =
+            NameProofWire.parsePageResponse(
+                raw = raw,
+                expectedId = 3,
+                requestedScriptHash = scriptHash,
+                checkpointHeight = checkpoint.height,
+                cursor = null,
+                maxEntries = 1,
+                maxBytes = raw.encodeToByteArray().size,
+                maxWireBytes = raw.encodeToByteArray().size + 1,
+                maxCursorBytes = NameProofWire.MAX_CURSOR_BYTES,
+                wireBytes = raw.encodeToByteArray().size + 1,
+                budget = budget,
+            )
+        val accumulator = NameProofPageAccumulator(sharedBudget = budget)
+        assertTrue(accumulator.accept(page))
+        val history = accumulator.history()
+        assertEquals(NameProofTerminal.CHECKPOINT, history.terminal)
+
+        val verified = NameProofVerifier.verify("d/domob".encodeToByteArray(), history, chain)
+
+        assertEquals("30eaf0ede954202273fa0f3b48bbbcb1c17afcba648044c2ce03637af110a9e9", verified.txid)
+        assertEquals(846_317, verified.height)
+        assertEquals(25_515, verified.expiresIn)
+    }
+
+    @Test
     fun `rejects wrong returned checkpoint root`() {
         val entry = realProofEntry()
         val root = entry.checkpointHeaderRoot!!.copyOf()

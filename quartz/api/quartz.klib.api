@@ -1001,6 +1001,24 @@ final enum class com.vitorpamplona.quartz.nip01Core.tags.geohash/GeohashPrecisio
     final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip01Core.tags.geohash/GeohashPrecision> // com.vitorpamplona.quartz.nip01Core.tags.geohash/GeohashPrecision.values|values#static(){}[0]
 }
 
+final enum class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal : kotlin/Enum<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal> { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal|null[0]
+    enum entry CHECKPOINT // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.CHECKPOINT|null[0]
+    enum entry EXPIRED_GAP // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.EXPIRED_GAP|null[0]
+    enum entry HISTORY_END // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.HISTORY_END|null[0]
+
+    final val entries // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val wireValue // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.wireValue|{}wireValue[0]
+        final fun <get-wireValue>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.wireValue.<get-wireValue>|<get-wireValue>(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.values|values#static(){}[0]
+
+    final object Companion { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.Companion|null[0]
+        final fun parse(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
 final enum class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NamecoinNetwork : kotlin/Enum<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NamecoinNetwork> { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NamecoinNetwork|null[0]
     enum entry MAINNET // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NamecoinNetwork.MAINNET|null[0]
     enum entry REGTEST // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NamecoinNetwork.REGTEST|null[0]
@@ -25885,6 +25903,179 @@ final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofE
 
 final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofException : kotlin/Exception { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofException|null[0]
     constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory|null[0]
+    constructor <init>(kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry>, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.<init>|<init>(kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry>;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofPageSnapshot;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofTerminal){}[0]
+
+    final val entries // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.entries|{}entries[0]
+        final fun <get-entries>(): kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.entries.<get-entries>|<get-entries>(){}[0]
+    final val snapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.snapshot|{}snapshot[0]
+        final fun <get-snapshot>(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.snapshot.<get-snapshot>|<get-snapshot>(){}[0]
+    final val terminal // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.terminal|{}terminal[0]
+        final fun <get-terminal>(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.terminal.<get-terminal>|<get-terminal>(){}[0]
+
+    final fun component1(): kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.component1|component1(){}[0]
+    final fun component2(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.component2|component2(){}[0]
+    final fun component3(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.component3|component3(){}[0]
+    final fun copy(kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry> = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.copy|copy(kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry>;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofPageSnapshot;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofTerminal){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, kotlin/String?, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot, kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry>, kotlin/Boolean, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal?, kotlin/String?, kotlin/Int, kotlin/Int) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.<init>|<init>(kotlin.String;kotlin.Int;kotlin.String?;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofPageSnapshot;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry>;kotlin.Boolean;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofTerminal?;kotlin.String?;kotlin.Int;kotlin.Int){}[0]
+
+    final val checkpointHeight // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.checkpointHeight|{}checkpointHeight[0]
+        final fun <get-checkpointHeight>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.checkpointHeight.<get-checkpointHeight>|<get-checkpointHeight>(){}[0]
+    final val complete // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.complete|{}complete[0]
+        final fun <get-complete>(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.complete.<get-complete>|<get-complete>(){}[0]
+    final val cursor // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.cursor|{}cursor[0]
+        final fun <get-cursor>(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.cursor.<get-cursor>|<get-cursor>(){}[0]
+    final val encodedBytes // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.encodedBytes|{}encodedBytes[0]
+        final fun <get-encodedBytes>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.encodedBytes.<get-encodedBytes>|<get-encodedBytes>(){}[0]
+    final val nextCursor // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.nextCursor|{}nextCursor[0]
+        final fun <get-nextCursor>(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.nextCursor.<get-nextCursor>|<get-nextCursor>(){}[0]
+    final val scriptHash // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.scriptHash|{}scriptHash[0]
+        final fun <get-scriptHash>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.scriptHash.<get-scriptHash>|<get-scriptHash>(){}[0]
+    final val snapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.snapshot|{}snapshot[0]
+        final fun <get-snapshot>(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.snapshot.<get-snapshot>|<get-snapshot>(){}[0]
+    final val terminal // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.terminal|{}terminal[0]
+        final fun <get-terminal>(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.terminal.<get-terminal>|<get-terminal>(){}[0]
+    final val updates // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.updates|{}updates[0]
+        final fun <get-updates>(): kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.updates.<get-updates>|<get-updates>(){}[0]
+    final val wireBytes // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.wireBytes|{}wireBytes[0]
+        final fun <get-wireBytes>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.wireBytes.<get-wireBytes>|<get-wireBytes>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component1|component1(){}[0]
+    final fun component10(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component10|component10(){}[0]
+    final fun component2(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component3|component3(){}[0]
+    final fun component4(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component6|component6(){}[0]
+    final fun component7(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component7|component7(){}[0]
+    final fun component8(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component8|component8(){}[0]
+    final fun component9(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.component9|component9(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/String? = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry> = ..., kotlin/Boolean = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal? = ..., kotlin/String? = ..., kotlin/Int = ..., kotlin/Int = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.copy|copy(kotlin.String;kotlin.Int;kotlin.String?;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofPageSnapshot;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry>;kotlin.Boolean;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofTerminal?;kotlin.String?;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageAccumulator { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageAccumulator|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget? = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageAccumulator.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Long;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofPageBudget?){}[0]
+
+    final val acceptedPages // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageAccumulator.acceptedPages|{}acceptedPages[0]
+        final fun <get-acceptedPages>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageAccumulator.acceptedPages.<get-acceptedPages>|<get-acceptedPages>(){}[0]
+
+    final fun accept(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageAccumulator.accept|accept(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofPage){}[0]
+    final fun history(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageAccumulator.history|history(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Long){}[0]
+
+    final var bytes // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget.bytes|{}bytes[0]
+        final fun <get-bytes>(): kotlin/Long // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget.bytes.<get-bytes>|<get-bytes>(){}[0]
+    final var entries // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget.entries|{}entries[0]
+        final fun <get-entries>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget.entries.<get-entries>|<get-entries>(){}[0]
+    final var pages // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget.pages|{}pages[0]
+        final fun <get-pages>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget.pages.<get-pages>|<get-pages>(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final val defaultMaxBytes // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.defaultMaxBytes|{}defaultMaxBytes[0]
+        final fun <get-defaultMaxBytes>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.defaultMaxBytes.<get-defaultMaxBytes>|<get-defaultMaxBytes>(){}[0]
+    final val defaultMaxEntries // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.defaultMaxEntries|{}defaultMaxEntries[0]
+        final fun <get-defaultMaxEntries>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.defaultMaxEntries.<get-defaultMaxEntries>|<get-defaultMaxEntries>(){}[0]
+    final val hardMaxBytes // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.hardMaxBytes|{}hardMaxBytes[0]
+        final fun <get-hardMaxBytes>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.hardMaxBytes.<get-hardMaxBytes>|<get-hardMaxBytes>(){}[0]
+    final val hardMaxEntries // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.hardMaxEntries|{}hardMaxEntries[0]
+        final fun <get-hardMaxEntries>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.hardMaxEntries.<get-hardMaxEntries>|<get-hardMaxEntries>(){}[0]
+    final val maxCursorBytes // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.maxCursorBytes|{}maxCursorBytes[0]
+        final fun <get-maxCursorBytes>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.maxCursorBytes.<get-maxCursorBytes>|<get-maxCursorBytes>(){}[0]
+    final val maxRows // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.maxRows|{}maxRows[0]
+        final fun <get-maxRows>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.maxRows.<get-maxRows>|<get-maxRows>(){}[0]
+    final val maxScanned // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.maxScanned|{}maxScanned[0]
+        final fun <get-maxScanned>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.maxScanned.<get-maxScanned>|<get-maxScanned>(){}[0]
+
+    final fun component1(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.component4|component4(){}[0]
+    final fun component5(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.component5|component5(){}[0]
+    final fun component6(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.component6|component6(){}[0]
+    final fun component7(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.component7|component7(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.copy|copy(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.hashCode|hashCode(){}[0]
+    final fun requestLimits(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.requestLimits|requestLimits(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final val maxCompactResultBytes // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.maxCompactResultBytes|{}maxCompactResultBytes[0]
+        final fun <get-maxCompactResultBytes>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.maxCompactResultBytes.<get-maxCompactResultBytes>|<get-maxCompactResultBytes>(){}[0]
+    final val maxCursorBytes // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.maxCursorBytes|{}maxCursorBytes[0]
+        final fun <get-maxCursorBytes>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.maxCursorBytes.<get-maxCursorBytes>|<get-maxCursorBytes>(){}[0]
+    final val maxEntries // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.maxEntries|{}maxEntries[0]
+        final fun <get-maxEntries>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.maxEntries.<get-maxEntries>|<get-maxEntries>(){}[0]
+    final val maxWireBytes // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.maxWireBytes|{}maxWireBytes[0]
+        final fun <get-maxWireBytes>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.maxWireBytes.<get-maxWireBytes>|<get-maxWireBytes>(){}[0]
+
+    final fun component1(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.component4|component4(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.copy|copy(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageRequestLimits.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot|null[0]
+    constructor <init>(kotlin/Int, kotlin/String) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.<init>|<init>(kotlin.Int;kotlin.String){}[0]
+
+    final val blockHash // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.blockHash|{}blockHash[0]
+        final fun <get-blockHash>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.blockHash.<get-blockHash>|<get-blockHash>(){}[0]
+    final val height // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.height.<get-height>|<get-height>(){}[0]
+
+    final fun component1(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.component2|component2(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.copy|copy(kotlin.Int;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata|null[0]
+    constructor <init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.<init>|<init>(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofPageSnapshot;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofTerminal){}[0]
+
+    final val snapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.snapshot|{}snapshot[0]
+        final fun <get-snapshot>(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.snapshot.<get-snapshot>|<get-snapshot>(){}[0]
+    final val terminal // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.terminal|{}terminal[0]
+        final fun <get-terminal>(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.terminal.<get-terminal>|<get-terminal>(){}[0]
+
+    final fun component1(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.component1|component1(){}[0]
+    final fun component2(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.component2|component2(){}[0]
+    final fun copy(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageSnapshot = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofTerminal = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.copy|copy(com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofPageSnapshot;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofTerminal){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPaginationMetadata.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofRpcException : kotlin/Exception { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofRpcException|null[0]
+    constructor <init>(kotlin/Int, kotlin/String) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofRpcException.<init>|<init>(kotlin.Int;kotlin.String){}[0]
+
+    final val code // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofRpcException.code|{}code[0]
+        final fun <get-code>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofRpcException.code.<get-code>|<get-code>(){}[0]
 }
 
 final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NamecoinAuxPow { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NamecoinAuxPow|null[0]
@@ -59380,12 +59571,27 @@ final object com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProof
         final fun <get-MAX_PROOF_ENTRIES>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofVerifier.MAX_PROOF_ENTRIES.<get-MAX_PROOF_ENTRIES>|<get-MAX_PROOF_ENTRIES>(){}[0]
 
     final fun preflight(kotlin/ByteArray, kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry>, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/AuthenticatedChainView): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/VerifiedNameProof // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofVerifier.preflight|preflight(kotlin.ByteArray;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry>;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.AuthenticatedChainView){}[0]
+    final fun preflightTransactionOrdered(kotlin/ByteArray, kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry>, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/AuthenticatedChainView): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/VerifiedNameProof // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofVerifier.preflightTransactionOrdered|preflightTransactionOrdered(kotlin.ByteArray;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry>;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.AuthenticatedChainView){}[0]
+    final fun verify(kotlin/ByteArray, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofHistory, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/AuthenticatedChainView): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/VerifiedNameProof // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofVerifier.verify|verify(kotlin.ByteArray;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofHistory;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.AuthenticatedChainView){}[0]
     final fun verify(kotlin/ByteArray, kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry>, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/AuthenticatedChainView): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/VerifiedNameProof // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofVerifier.verify|verify(kotlin.ByteArray;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry>;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.AuthenticatedChainView){}[0]
+    final fun verifyTransactionOrdered(kotlin/ByteArray, kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry>, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/AuthenticatedChainView): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/VerifiedNameProof // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofVerifier.verifyTransactionOrdered|verifyTransactionOrdered(kotlin.ByteArray;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofEntry>;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.AuthenticatedChainView){}[0]
 }
 
 final object com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire|null[0]
+    final const val JSON_RPC_ENVELOPE_RESERVE_BYTES // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.JSON_RPC_ENVELOPE_RESERVE_BYTES|{}JSON_RPC_ENVELOPE_RESERVE_BYTES[0]
+        final fun <get-JSON_RPC_ENVELOPE_RESERVE_BYTES>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.JSON_RPC_ENVELOPE_RESERVE_BYTES.<get-JSON_RPC_ENVELOPE_RESERVE_BYTES>|<get-JSON_RPC_ENVELOPE_RESERVE_BYTES>(){}[0]
+    final const val MAX_CURSOR_BYTES // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.MAX_CURSOR_BYTES|{}MAX_CURSOR_BYTES[0]
+        final fun <get-MAX_CURSOR_BYTES>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.MAX_CURSOR_BYTES.<get-MAX_CURSOR_BYTES>|<get-MAX_CURSOR_BYTES>(){}[0]
+    final const val MAX_PAGE_ENTRIES // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.MAX_PAGE_ENTRIES|{}MAX_PAGE_ENTRIES[0]
+        final fun <get-MAX_PAGE_ENTRIES>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.MAX_PAGE_ENTRIES.<get-MAX_PAGE_ENTRIES>|<get-MAX_PAGE_ENTRIES>(){}[0]
+    final const val MAX_PAGE_WIRE_BYTES // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.MAX_PAGE_WIRE_BYTES|{}MAX_PAGE_WIRE_BYTES[0]
+        final fun <get-MAX_PAGE_WIRE_BYTES>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.MAX_PAGE_WIRE_BYTES.<get-MAX_PAGE_WIRE_BYTES>|<get-MAX_PAGE_WIRE_BYTES>(){}[0]
+
+    final fun parseFeaturesResponse(kotlin/String, kotlin/Int): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageFeatures? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.parseFeaturesResponse|parseFeaturesResponse(kotlin.String;kotlin.Int){}[0]
     final fun parseHeaderResponse(kotlin/String, kotlin/Int): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NamecoinHeader // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.parseHeaderResponse|parseHeaderResponse(kotlin.String;kotlin.Int){}[0]
     final fun parseHeadersResponse(kotlin/String, kotlin/Int, kotlin/Int? = ..., kotlin/Int = ...): kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NamecoinHeader> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.parseHeadersResponse|parseHeadersResponse(kotlin.String;kotlin.Int;kotlin.Int?;kotlin.Int){}[0]
+    final fun parseNegotiatedVersionResponse(kotlin/String, kotlin/Int): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.parseNegotiatedVersionResponse|parseNegotiatedVersionResponse(kotlin.String;kotlin.Int){}[0]
+    final fun parsePageResponse(kotlin/String, kotlin/Int, kotlin/String, kotlin/Int, kotlin/String?, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPageBudget): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofPage // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.parsePageResponse|parsePageResponse(kotlin.String;kotlin.Int;kotlin.String;kotlin.Int;kotlin.String?;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.NameProofPageBudget){}[0]
     final fun parseProofResponse(kotlin/String, kotlin/Int, kotlin/String): kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofEntry> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.parseProofResponse|parseProofResponse(kotlin.String;kotlin.Int;kotlin.String){}[0]
     final fun parseTipResponse(kotlin/String, kotlin/Int): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/ElectrumChainTip // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.parseTipResponse|parseTipResponse(kotlin.String;kotlin.Int){}[0]
     final fun parseVersionResponse(kotlin/String, kotlin/Int) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv/NameProofWire.parseVersionResponse|parseVersionResponse(kotlin.String;kotlin.Int){}[0]

@@ -69,24 +69,56 @@ object NameProofVerifier {
     private const val COIN = 100_000_000L
     private const val MAX_MONEY = 21_000_000L * COIN
 
+    internal fun transactionId(rawTransaction: ByteArray): String = SpvHash.displayHash(SpvHash.sha256d(parseTransaction(rawTransaction).legacySerialization))
+
     /** Validates transaction/name semantics without claiming any header authentication. */
     fun preflight(
         identifier: ByteArray,
         entries: List<NameProofEntry>,
         chain: AuthenticatedChainView,
-    ): VerifiedNameProof = verifyInternal(identifier, entries, chain, authenticateHeaders = false)
+    ): VerifiedNameProof = verifyInternal(identifier, entries, chain, authenticateHeaders = false, transactionOrdered = false)
 
     fun verify(
         identifier: ByteArray,
         entries: List<NameProofEntry>,
         chain: AuthenticatedChainView,
-    ): VerifiedNameProof = verifyInternal(identifier, entries, chain, authenticateHeaders = true)
+    ): VerifiedNameProof = verifyInternal(identifier, entries, chain, authenticateHeaders = true, transactionOrdered = false)
+
+    /**
+     * Allows equal heights but defers their server-provided Merkle positions until authenticated
+     * verification. Legacy monolithic preflight remains strictly descending by height.
+     */
+    fun preflightTransactionOrdered(
+        identifier: ByteArray,
+        entries: List<NameProofEntry>,
+        chain: AuthenticatedChainView,
+    ): VerifiedNameProof = verifyInternal(identifier, entries, chain, authenticateHeaders = false, transactionOrdered = true)
+
+    /** Verifies inclusion before enforcing strictly decreasing authenticated (height, position) order. */
+    fun verifyTransactionOrdered(
+        identifier: ByteArray,
+        entries: List<NameProofEntry>,
+        chain: AuthenticatedChainView,
+    ): VerifiedNameProof = verifyInternal(identifier, entries, chain, authenticateHeaders = true, transactionOrdered = true)
+
+    /** Binds a complete paginated history to the caller's authenticated, most-work selected chain. */
+    fun verify(
+        identifier: ByteArray,
+        history: NameProofHistory,
+        chain: AuthenticatedChainView,
+    ): VerifiedNameProof {
+        if (history.snapshot.height != chain.tipHeight || !history.snapshot.blockHash.equals(chain.bestBlockHash, ignoreCase = true)) {
+            fail("paginated snapshot does not match the authenticated selected chain")
+        }
+        return verifyTransactionOrdered(identifier, history.entries, chain)
+    }
 
     private fun verifyInternal(
         identifier: ByteArray,
         entries: List<NameProofEntry>,
         chain: AuthenticatedChainView,
         authenticateHeaders: Boolean,
+        transactionOrdered: Boolean,
     ): VerifiedNameProof {
         if (entries.isEmpty()) fail("empty name proof")
         if (entries.size > MAX_PROOF_ENTRIES) fail("name proof exceeds the entry work budget")
@@ -100,7 +132,9 @@ object NameProofVerifier {
 
         for (entry in entries) {
             if (entry.height <= 0 || entry.height > chain.tipHeight) fail("name proof height outside authenticated chain")
-            if (entry.height >= previousHeight) fail("name proof heights are not strictly descending")
+            if (entry.height > previousHeight || (entry.height == previousHeight && !transactionOrdered)) {
+                fail("name proof heights are not strictly descending")
+            }
             previousHeight = entry.height
             if (entry.merklePosition < 0 || entry.merkleBranch.size > 30) fail("invalid Merkle branch")
             if (entry.merkleBranch.any { it.size != 32 }) fail("invalid Merkle node")
@@ -129,7 +163,7 @@ object NameProofVerifier {
             if (!txids.add(txid)) fail("duplicate transaction in name proof")
             if (authenticateHeaders) verifyMerkle(txidInternal, entry, header!!)
             val nameOutput = validateNameOutput(tx, identifier, entry.height, chain.network)
-            updates += VerifiedUpdate(entry.height, tx, txidInternal, txid, nameOutput.first, nameOutput.second)
+            updates += VerifiedUpdate(entry.height, tx, txidInternal, txid, nameOutput.first, nameOutput.second, entry.merklePosition)
         }
 
         for (index in 0 until updates.lastIndex) {
@@ -143,7 +177,19 @@ object NameProofVerifier {
             if (spending != 1) fail("update does not have exactly one previous-name-outpoint input")
             val gap = newer.height.toLong() - older.height
             val expiration = expirationAt(newer.height, chain.network)
-            if (gap <= 0 || gap >= expiration) fail("name update expiration gap is invalid")
+            val sameBlockOrdered =
+                if (gap == 0L && transactionOrdered && authenticateHeaders) {
+                    if (newer.merklePosition <= older.merklePosition) {
+                        fail("same-block name updates are not in strictly decreasing transaction order")
+                    }
+                    true
+                } else {
+                    false
+                }
+            val deferredSameBlock = gap == 0L && transactionOrdered && !authenticateHeaders
+            if (gap < 0 || gap >= expiration || (gap == 0L && !sameBlockOrdered && !deferredSameBlock)) {
+                fail("name update expiration gap is invalid")
+            }
         }
 
         val oldest = updates.last()
@@ -270,6 +316,7 @@ object NameProofVerifier {
         val txid: String,
         val nameVout: Int,
         val nameOutput: ParsedNameOutput,
+        val merklePosition: Int,
     )
 
     private data class ParsedNameOutput(

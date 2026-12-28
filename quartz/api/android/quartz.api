@@ -27677,18 +27677,177 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/Nam
 	public fun <init> (Ljava/lang/String;)V
 }
 
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofHistory {
+	public fun <init> (Ljava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;
+	public final fun component3 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public final fun copy (Ljava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofHistory;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofHistory;Ljava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofHistory;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntries ()Ljava/util/List;
+	public final fun getSnapshot ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;
+	public final fun getTerminal ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPage {
+	public fun <init> (Ljava/lang/String;ILjava/lang/String;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;Ljava/util/List;ZLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;Ljava/lang/String;II)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()I
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Z
+	public final fun component7 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()I
+	public final fun copy (Ljava/lang/String;ILjava/lang/String;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;Ljava/util/List;ZLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;Ljava/lang/String;II)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPage;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPage;Ljava/lang/String;ILjava/lang/String;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;Ljava/util/List;ZLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;Ljava/lang/String;IIILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCheckpointHeight ()I
+	public final fun getComplete ()Z
+	public final fun getCursor ()Ljava/lang/String;
+	public final fun getEncodedBytes ()I
+	public final fun getNextCursor ()Ljava/lang/String;
+	public final fun getScriptHash ()Ljava/lang/String;
+	public final fun getSnapshot ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;
+	public final fun getTerminal ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public final fun getUpdates ()Ljava/util/List;
+	public final fun getWireBytes ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageAccumulator {
+	public fun <init> ()V
+	public fun <init> (IIJLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageBudget;)V
+	public synthetic fun <init> (IIJLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageBudget;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun accept (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPage;)Z
+	public final fun getAcceptedPages ()I
+	public final fun history ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofHistory;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageBudget {
+	public fun <init> ()V
+	public fun <init> (IIJ)V
+	public synthetic fun <init> (IIJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBytes ()J
+	public final fun getEntries ()I
+	public final fun getPages ()I
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageFeatures {
+	public fun <init> (IIIIIII)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun copy (IIIIIII)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageFeatures;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageFeatures;IIIIIIIILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageFeatures;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefaultMaxBytes ()I
+	public final fun getDefaultMaxEntries ()I
+	public final fun getHardMaxBytes ()I
+	public final fun getHardMaxEntries ()I
+	public final fun getMaxCursorBytes ()I
+	public final fun getMaxRows ()I
+	public final fun getMaxScanned ()I
+	public fun hashCode ()I
+	public final fun requestLimits ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageRequestLimits;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageRequestLimits {
+	public fun <init> (IIII)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (IIII)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageRequestLimits;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageRequestLimits;IIIIILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageRequestLimits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxCompactResultBytes ()I
+	public final fun getMaxCursorBytes ()I
+	public final fun getMaxEntries ()I
+	public final fun getMaxWireBytes ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot {
+	public fun <init> (ILjava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;ILjava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlockHash ()Ljava/lang/String;
+	public final fun getHeight ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPaginationMetadata {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;
+	public final fun component2 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public final fun copy (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPaginationMetadata;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPaginationMetadata;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPaginationMetadata;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSnapshot ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageSnapshot;
+	public final fun getTerminal ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofRpcException : java/lang/Exception {
+	public fun <init> (ILjava/lang/String;)V
+	public final fun getCode ()I
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal : java/lang/Enum {
+	public static final field CHECKPOINT Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal$Companion;
+	public static final field EXPIRED_GAP Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public static final field HISTORY_END Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWireValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofTerminal;
+}
+
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofVerifier {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofVerifier;
 	public static final field MAX_PROOF_ENTRIES I
 	public final fun preflight ([BLjava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;
+	public final fun preflightTransactionOrdered ([BLjava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;
+	public final fun verify ([BLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofHistory;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;
 	public final fun verify ([BLjava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;
+	public final fun verifyTransactionOrdered ([BLjava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;
 }
 
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofWire {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofWire;
+	public static final field JSON_RPC_ENVELOPE_RESERVE_BYTES I
+	public static final field MAX_CURSOR_BYTES I
+	public static final field MAX_PAGE_ENTRIES I
+	public static final field MAX_PAGE_WIRE_BYTES I
+	public final fun parseFeaturesResponse (Ljava/lang/String;I)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageFeatures;
 	public final fun parseHeaderResponse (Ljava/lang/String;I)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;
 	public final fun parseHeadersResponse (Ljava/lang/String;ILjava/lang/Integer;I)Ljava/util/List;
 	public static synthetic fun parseHeadersResponse$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofWire;Ljava/lang/String;ILjava/lang/Integer;IILjava/lang/Object;)Ljava/util/List;
+	public final fun parseNegotiatedVersionResponse (Ljava/lang/String;I)Ljava/lang/String;
+	public final fun parsePageResponse (Ljava/lang/String;ILjava/lang/String;ILjava/lang/String;IIIIILcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPageBudget;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofPage;
 	public final fun parseProofResponse (Ljava/lang/String;ILjava/lang/String;)Ljava/util/List;
 	public final fun parseTipResponse (Ljava/lang/String;I)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ElectrumChainTip;
 	public final fun parseVersionResponse (Ljava/lang/String;I)V

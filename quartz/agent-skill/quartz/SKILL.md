@@ -245,6 +245,19 @@ suspend fun post(client: NostrClient) {
   checks the pinned mainnet checkpoint-to-tip chain, full AuxPoW, nBits/retargets, MTP, PoW and
   cumulative work; `NameProofVerifier.verify(...)` checks transaction inclusion and linked name
   semantics against `chain.asAuthenticatedChainView()`.
+- **Keep paginated history socket-pinned and fail closed.** Use `parseNegotiatedVersionResponse`,
+  `parseFeaturesResponse`, `NameProofPageFeatures.requestLimits()`, `parsePageResponse` and one
+  `NameProofPageAccumulator` per connection. Verify the completed `NameProofHistory` against the
+  selected authenticated chain with `NameProofVerifier.verify(identifier, history, chain)`; this
+  binds its snapshot and authenticates same-block transaction positions before ordering them. Pass
+  the same `NameProofPageBudget` to the parser and accumulator throughout the logical operation,
+  including a fresh page-zero retry, never across servers or independent operations. The parser
+  charges every received frame before JSON/RPC classification; use the attempt accumulator's
+  `acceptedPages`, not the shared received-page count, for first-request fallback decisions.
+  Monolithic fallback is limited to an absent capability or first-request RPC `-32601` before any
+  page is accepted; malformed/mixed responses and continuation failures never downgrade. Only
+  empty first-page `history_end` is server-purported absence. A verified result with non-positive
+  `expiresIn` is expired, not a current value.
 - **Validate each endpoint independently**, select candidates with
   `ValidatedNamecoinChain.selectBest(...)`, and enforce endpoint agreement in the application.
   Quartz does not provide sockets, Tor/TLS, certificate pinning or multi-server policy here.

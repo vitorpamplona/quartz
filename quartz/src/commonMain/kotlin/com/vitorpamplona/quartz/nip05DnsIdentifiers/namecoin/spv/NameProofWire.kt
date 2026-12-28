@@ -36,6 +36,10 @@ data class ElectrumChainTip(
 /** Strict Electrum protocol parsing; no unknown fields, duplicate keys or silent count truncation. */
 object NameProofWire {
     private const val MAX_ENTRIES = NameProofVerifier.MAX_PROOF_ENTRIES
+    const val MAX_PAGE_ENTRIES = 100
+    const val MAX_CURSOR_BYTES = 4 * 1024
+    const val MAX_PAGE_WIRE_BYTES = 16 * 1024 * 1024
+    const val JSON_RPC_ENVELOPE_RESERVE_BYTES = 1024
     private const val MAX_TX_BYTES = 1_000_000
     private const val MAX_SERIALIZED_HEADER_BYTES = 1_000_000
     private const val MAX_CONCATENATED_HEADER_BYTES = 32 * 1024 * 1024
@@ -60,6 +64,57 @@ object NameProofWire {
         }
     }
 
+    /** Pagination requires Electrum 1.4.3 or later; the legacy monolithic probe remains pinned to 1.4.3. */
+    fun parseNegotiatedVersionResponse(
+        raw: String,
+        expectedId: Int,
+    ): String {
+        val values = envelope(raw, expectedId) as? JsonArray ?: throw NameProofException("server.version result is not an array")
+        if (values.size != 2 || values.any { it !is JsonPrimitive || !it.isString }) {
+            throw NameProofException("malformed server.version result")
+        }
+        val negotiated = (values[1] as JsonPrimitive).content
+        val parts = negotiated.split('.')
+        if (parts.size != 3 || parts.any { !it.matches(NON_NEGATIVE_INT) }) {
+            throw NameProofException("malformed negotiated protocol version")
+        }
+        val numbers = parts.map { it.toIntOrNull() ?: throw NameProofException("protocol version overflow") }
+        if (numbers[0] < 1 || (numbers[0] == 1 && (numbers[1] < 4 || (numbers[1] == 4 && numbers[2] < 3)))) {
+            throw NameProofException("server did not negotiate Electrum protocol 1.4.3 or later")
+        }
+        return negotiated
+    }
+
+    /** Returns null only when the optional pagination capability is absent. */
+    fun parseFeaturesResponse(
+        raw: String,
+        expectedId: Int,
+    ): NameProofPageFeatures? {
+        val features = envelope(raw, expectedId) as? JsonObject ?: throw NameProofException("server.features result is not an object")
+        val capability = features[PAGE_FEATURE] ?: return null
+        val value = capability as? JsonObject ?: throw NameProofException("name proof page capability is not an object")
+        exactFields(value, FEATURE_FIELDS, emptySet(), "name proof page capability")
+        if (integer(value["version"], positive = true) != 1 || integer(value["cursor_version"], positive = true) != 1) {
+            throw NameProofException("unsupported name proof page capability version")
+        }
+        val parsed = FEATURE_LIMIT_FIELDS.associateWith { field -> integer(value[field], positive = true) }
+        if (parsed.getValue("hard_max_entries") > MAX_PAGE_ENTRIES ||
+            parsed.getValue("default_max_entries") > parsed.getValue("hard_max_entries") ||
+            parsed.getValue("default_max_bytes") > parsed.getValue("hard_max_bytes")
+        ) {
+            throw NameProofException("inconsistent name proof page capability limits")
+        }
+        return NameProofPageFeatures(
+            defaultMaxEntries = parsed.getValue("default_max_entries"),
+            hardMaxEntries = parsed.getValue("hard_max_entries"),
+            defaultMaxBytes = parsed.getValue("default_max_bytes"),
+            hardMaxBytes = parsed.getValue("hard_max_bytes"),
+            maxCursorBytes = parsed.getValue("max_cursor_bytes"),
+            maxScanned = parsed.getValue("max_scanned"),
+            maxRows = parsed.getValue("max_rows"),
+        )
+    }
+
     fun parseProofResponse(
         raw: String,
         expectedId: Int,
@@ -74,28 +129,143 @@ object NameProofWire {
         if (entries.size > MAX_ENTRIES) throw NameProofException("name proof history is too long")
         var previousHeight = Int.MAX_VALUE
         return entries.map { element ->
-            val item = element as? JsonObject ?: throw NameProofException("name proof entry is not an object")
-            exactFields(item, setOf("height", "tx", "tx_merkle"), setOf("header"), "name proof entry")
-            val height = integer(item["height"], positive = true)
-            if (height >= previousHeight) throw NameProofException("name proof heights are not strictly descending")
-            previousHeight = height
-            val tx = hex(item["tx"], maxBytes = MAX_TX_BYTES, nonEmpty = true)
-            val merkle = item["tx_merkle"] as? JsonObject ?: throw NameProofException("tx_merkle is not an object")
-            exactFields(merkle, setOf("merkle", "pos"), emptySet(), "tx_merkle")
-            val position = integer(merkle["pos"], positive = false)
-            val branch = hashArray(merkle["merkle"], 30).map { it.reversedArray() }
-            var checkpointHeader: ByteArray? = null
-            var checkpointBranch: List<ByteArray>? = null
-            var checkpointRoot: ByteArray? = null
-            item["header"]?.let { headerElement ->
-                val header = headerElement as? JsonObject ?: throw NameProofException("checkpoint header is not an object")
-                exactFields(header, setOf("header", "branch", "root"), emptySet(), "checkpoint header")
-                checkpointHeader = serializedPureHeader(header["header"])
-                checkpointBranch = hashArray(header["branch"], 32)
-                checkpointRoot = hash(header["root"])
-            }
-            NameProofEntry(height, tx, branch, position, checkpointHeader, checkpointBranch, checkpointRoot)
+            val entry = parseEntry(element)
+            if (entry.height >= previousHeight) throw NameProofException("name proof heights are not strictly descending")
+            previousHeight = entry.height
+            entry
         }
+    }
+
+    /**
+     * Parses one page and charges two independent limits: the compact result body and the actual
+     * received JSON-RPC frame. The shared [budget] is charged before JSON parsing or RPC error
+     * classification, including malformed and error responses. Equal heights are allowed here;
+     * their positions are authenticated later by [NameProofVerifier.verifyTransactionOrdered].
+     */
+    fun parsePageResponse(
+        raw: String,
+        expectedId: Int,
+        requestedScriptHash: String,
+        checkpointHeight: Int,
+        cursor: String?,
+        maxEntries: Int,
+        maxBytes: Int,
+        maxWireBytes: Int,
+        maxCursorBytes: Int,
+        wireBytes: Int,
+        budget: NameProofPageBudget,
+    ): NameProofPage {
+        val rawBytes = raw.encodeToByteArray().size
+        if (!requestedScriptHash.matches(HASH)) throw NameProofException("invalid requested scripthash")
+        if (checkpointHeight < 0 ||
+            maxEntries !in 1..MAX_PAGE_ENTRIES ||
+            maxBytes <= 0 ||
+            maxWireBytes <= 0 ||
+            maxCursorBytes !in 1..MAX_CURSOR_BYTES ||
+            wireBytes < rawBytes ||
+            wireBytes <= 0
+        ) {
+            throw NameProofException("invalid name proof page parser budget")
+        }
+        validateCursor(cursor, maxCursorBytes, "request cursor")
+        if (wireBytes > maxWireBytes) throw NameProofException("name proof page exceeds its byte budget")
+        budget.chargeResponse(wireBytes)
+        val result = pageEnvelope(raw, expectedId)
+        val page = result as? JsonObject ?: throw NameProofException("name proof page is not an object")
+        exactFields(page, PAGE_FIELDS, emptySet(), "name proof page")
+        if (integer(page["version"], positive = true) != 1) throw NameProofException("unsupported name proof page version")
+        if (string(page["scripthash"]) != requestedScriptHash) throw NameProofException("name proof page scripthash mismatch")
+        if (integer(page["cp_height"], positive = false) != checkpointHeight) throw NameProofException("name proof page checkpoint mismatch")
+        val echoedCursor = nullableString(page["cursor"], maxCursorBytes, "page cursor")
+        if (echoedCursor != cursor) throw NameProofException("name proof page cursor echo mismatch")
+
+        val snapshotObject = page["snapshot"] as? JsonObject ?: throw NameProofException("name proof snapshot is not an object")
+        exactFields(snapshotObject, setOf("height", "block_hash"), emptySet(), "name proof snapshot")
+        val snapshotHeight = integer(snapshotObject["height"], positive = false)
+        if (checkpointHeight > snapshotHeight) throw NameProofException("checkpoint exceeds name proof snapshot")
+        val snapshot =
+            NameProofPageSnapshot(
+                height = snapshotHeight,
+                blockHash = hash(snapshotObject["block_hash"]).toSpvHex(),
+            )
+
+        val updateElements = page["updates"] as? JsonArray ?: throw NameProofException("name proof page updates are not a list")
+        if (updateElements.size > maxEntries) throw NameProofException("name proof page exceeds its entry budget")
+        val updates = mutableListOf<NameProofEntry>()
+        val txids = mutableSetOf<String>()
+        var previousHeight = Int.MAX_VALUE
+        for (element in updateElements) {
+            val entry = parseEntry(element)
+            if (entry.height > snapshotHeight) throw NameProofException("name proof update exceeds snapshot")
+            if (entry.height > previousHeight) throw NameProofException("name proof page heights increased")
+            if (!txids.add(NameProofVerifier.transactionId(entry.rawTransaction))) {
+                throw NameProofException("duplicate txid in name proof page")
+            }
+            previousHeight = entry.height
+            updates += entry
+        }
+
+        val complete = boolean(page["complete"])
+        val terminal =
+            when (val terminalElement = page["terminal"]) {
+                is JsonNull -> null
+                else -> NameProofTerminal.parse(string(terminalElement))
+            }
+        val nextCursor = nullableString(page["next_cursor"], maxCursorBytes, "next cursor")
+        if (complete) {
+            if (terminal == null || nextCursor != null) throw NameProofException("completed page has inconsistent terminal fields")
+        } else if (terminal != null || nextCursor == null || updates.isEmpty()) {
+            throw NameProofException("nonfinal page has inconsistent terminal fields")
+        }
+        if (updates.isEmpty()) {
+            val validEmpty =
+                complete &&
+                    nextCursor == null &&
+                    (
+                        (cursor == null && terminal == NameProofTerminal.HISTORY_END) ||
+                            (cursor != null && terminal == NameProofTerminal.EXPIRED_GAP)
+                    )
+            if (!validEmpty) throw NameProofException("empty page violates terminal invariants")
+        }
+        if (terminal == NameProofTerminal.CHECKPOINT && (updates.isEmpty() || updates.last().checkpointHeader == null)) {
+            throw NameProofException("checkpoint terminal lacks its checkpoint entry and header")
+        }
+        val encodedBytes = result.toString().encodeToByteArray().size
+        if (encodedBytes > maxBytes) throw NameProofException("name proof page exceeds its byte budget")
+        return NameProofPage(
+            scriptHash = requestedScriptHash,
+            checkpointHeight = checkpointHeight,
+            cursor = cursor,
+            snapshot = snapshot,
+            updates = updates.toList(),
+            complete = complete,
+            terminal = terminal,
+            nextCursor = nextCursor,
+            encodedBytes = encodedBytes,
+            wireBytes = wireBytes,
+        )
+    }
+
+    private fun parseEntry(element: JsonElement): NameProofEntry {
+        val item = element as? JsonObject ?: throw NameProofException("name proof entry is not an object")
+        exactFields(item, setOf("height", "tx", "tx_merkle"), setOf("header"), "name proof entry")
+        val height = integer(item["height"], positive = true)
+        val tx = hex(item["tx"], maxBytes = MAX_TX_BYTES, nonEmpty = true)
+        val merkle = item["tx_merkle"] as? JsonObject ?: throw NameProofException("tx_merkle is not an object")
+        exactFields(merkle, setOf("merkle", "pos"), emptySet(), "tx_merkle")
+        val position = integer(merkle["pos"], positive = false)
+        val branch = hashArray(merkle["merkle"], 30).map { it.reversedArray() }
+        var checkpointHeader: ByteArray? = null
+        var checkpointBranch: List<ByteArray>? = null
+        var checkpointRoot: ByteArray? = null
+        item["header"]?.let { headerElement ->
+            val header = headerElement as? JsonObject ?: throw NameProofException("checkpoint header is not an object")
+            exactFields(header, setOf("header", "branch", "root"), emptySet(), "checkpoint header")
+            checkpointHeader = serializedPureHeader(header["header"])
+            checkpointBranch = hashArray(header["branch"], 32)
+            checkpointRoot = hash(header["root"])
+        }
+        return NameProofEntry(height, tx, branch, position, checkpointHeader, checkpointBranch, checkpointRoot)
     }
 
     fun parseTipResponse(
@@ -152,6 +322,73 @@ object NameProofWire {
         }
     }
 
+    private fun pageEnvelope(
+        raw: String,
+        expectedId: Int,
+    ): JsonElement {
+        rejectDuplicateJsonKeys(raw)
+        val root =
+            try {
+                json.parseToJsonElement(raw) as? JsonObject
+            } catch (e: Exception) {
+                throw NameProofException("invalid JSON-RPC response: ${e.message}")
+            } ?: throw NameProofException("JSON-RPC response is not an object")
+        exactFields(root, setOf("id"), setOf("jsonrpc", "result", "error"), "JSON-RPC response")
+        if (integer(root["id"], positive = false) != expectedId) throw NameProofException("JSON-RPC response id mismatch")
+        root["jsonrpc"]?.let {
+            if (it !is JsonPrimitive || !it.isString || it.content != "2.0") throw NameProofException("wrong JSON-RPC version")
+        }
+        val result = root["result"]
+        val error = root["error"]
+        if (result != null && error != null && error !is JsonNull) {
+            throw NameProofException("JSON-RPC response contains both result and error")
+        }
+        if (error != null && error !is JsonNull) {
+            val value = error as? JsonObject ?: throw NameProofException("JSON-RPC error is not an object")
+            exactFields(value, setOf("code", "message"), setOf("data"), "JSON-RPC error")
+            throw NameProofRpcException(signedInteger(value["code"]), string(value["message"]))
+        }
+        return result ?: throw NameProofException("JSON-RPC response has neither result nor error")
+    }
+
+    private fun validateCursor(
+        cursor: String?,
+        maximumBytes: Int,
+        description: String,
+    ) {
+        if (cursor != null && (cursor.isEmpty() || cursor.encodeToByteArray().size > maximumBytes)) {
+            throw NameProofException("$description violates the cursor byte ceiling")
+        }
+    }
+
+    private fun nullableString(
+        value: JsonElement?,
+        maximumBytes: Int,
+        description: String,
+    ): String? =
+        when (value) {
+            is JsonNull -> null
+            else -> string(value).also { validateCursor(it, maximumBytes, description) }
+        }
+
+    private fun string(value: JsonElement?): String {
+        val primitive = value as? JsonPrimitive ?: throw NameProofException("expected string")
+        return if (primitive.isString) primitive.content else throw NameProofException("expected string")
+    }
+
+    private fun boolean(value: JsonElement?): Boolean =
+        when ((value as? JsonPrimitive)?.takeIf { !it.isString }?.content) {
+            "true" -> true
+            "false" -> false
+            else -> throw NameProofException("expected boolean")
+        }
+
+    private fun signedInteger(value: JsonElement?): Int {
+        val primitive = value as? JsonPrimitive ?: throw NameProofException("expected integer")
+        if (primitive.isString || !primitive.content.matches(SIGNED_INT)) throw NameProofException("expected bounded integer")
+        return primitive.content.toIntOrNull() ?: throw NameProofException("integer overflow")
+    }
+
     private fun envelope(
         raw: String,
         expectedId: Int,
@@ -168,8 +405,13 @@ object NameProofWire {
         root["jsonrpc"]?.let {
             if (it !is JsonPrimitive || !it.isString || it.content != "2.0") throw NameProofException("wrong JSON-RPC version")
         }
-        root["error"]?.let { if (it !is JsonNull) throw NameProofException("ElectrumX returned an error") }
-        return root["result"]!!
+        val result = root["result"]!!
+        val error = root["error"]
+        if (result !is JsonNull && error != null && error !is JsonNull) {
+            throw NameProofException("JSON-RPC response contains both result and error")
+        }
+        if (error != null && error !is JsonNull) throw NameProofException("ElectrumX returned an error")
+        return result
     }
 
     private fun exactFields(
@@ -239,6 +481,13 @@ object NameProofWire {
     private val HASH = Regex("[0-9a-fA-F]{64}")
     private val POSITIVE_INT = Regex("[1-9][0-9]*")
     private val NON_NEGATIVE_INT = Regex("0|[1-9][0-9]*")
+    private val SIGNED_INT = Regex("0|-?[1-9][0-9]*")
+    private const val PAGE_FEATURE = "namecoin_name_value_proof_page"
+    private val FEATURE_LIMIT_FIELDS =
+        setOf("default_max_entries", "hard_max_entries", "default_max_bytes", "hard_max_bytes", "max_cursor_bytes", "max_scanned", "max_rows")
+    private val FEATURE_FIELDS = FEATURE_LIMIT_FIELDS + setOf("version", "cursor_version")
+    private val PAGE_FIELDS =
+        setOf("version", "scripthash", "cp_height", "cursor", "snapshot", "updates", "complete", "terminal", "next_cursor")
 }
 
 /** JsonObject collapses duplicate keys, so reject them in a token-level prepass first. */

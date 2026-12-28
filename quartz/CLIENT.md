@@ -603,12 +603,39 @@ import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.spv.VerifiedNamePro
 
 ```
 
+For paginated proofs, negotiate with `NameProofWire.parseNegotiatedVersionResponse`, parse
+`server.features` with `parseFeaturesResponse`, and use `NameProofPageFeatures.requestLimits()`
+for both request options and response budgets. Keep the complete page sequence on one connection:
+create one `NameProofPageBudget` for the logical operation and pass that same object to each
+`parsePageResponse` and `NameProofPageAccumulator`. Pass each frame's actual received byte count to
+the parser: it charges every response frame before JSON parsing or RPC error classification, while
+the accumulator separately counts accepted entries and attempt-local accepted pages. Its history is
+only transport-complete. After selecting the
+authenticated chain, `NameProofVerifier.verify(identifier, history, chain)` binds the page snapshot
+to that chain, verifies every Merkle proof, and enforces descending `(height, transactionPosition)`
+order and previous-name-outpoint linkage. `preflightTransactionOrdered` is the optional early
+semantic check; it deliberately does not authenticate Merkle positions. Only an empty first-page
+`history_end` aggregate is server-purported absence; a continuation-empty `expired_gap` is not.
+
+A compatibility fallback to the monolithic parser is permitted only when the feature is absent or
+the first page request returns numeric RPC `-32601` before any page is accepted. Never downgrade
+for malformed/mixed responses, continuation errors, proof failures, limits, or transport failures.
+Use the current attempt accumulator's `acceptedPages`, not the shared budget's received-page count,
+to distinguish this case: a charged first-request error remains fallback-eligible only when it is
+a pure numeric `-32601` response and no page was accepted.
+A snapshot retry starts again at page zero on a new connection, renegotiates features, and shares
+the original `NameProofPageBudget`; cursors and accumulators never cross connections or servers.
+The application must also check same-session snapshot/tip stability before constructing candidates.
+As with monolithic proofs, a verified result whose `expiresIn` is zero or negative is expired and
+must be reported as such rather than returned as a current value.
+
 Validate every server's candidate independently. With multiple candidates, use
 `ValidatedNamecoinChain.selectBest(candidates)` to select by cumulative work, then require your
 application's endpoint-agreement policy before resolving. `NameProofWire` strictly parses the
-Electrum responses; sockets, Tor, TLS, certificate pinning, persistence, and server coordination
-remain application responsibilities. Do not use `NamecoinHeader.fromPure80` to authenticate an
-unproven post-checkpoint header: it is only for a pinned checkpoint or a header-tree-proven header.
+Electrum responses; sockets, sessions, deadlines, retries, Tor, TLS, certificate pinning,
+persistence, transport fallback, and server coordination remain application responsibilities. Do
+not use `NamecoinHeader.fromPure80` to authenticate an unproven post-checkpoint header: it is only
+for a pinned checkpoint or a header-tree-proven header.
 
 This is experimental interim SPV, not a Namecoin Core replacement or a zero-trust protocol. A
 verified update proves transaction inclusion and linked name semantics, not latest-ness. Servers
