@@ -27630,6 +27630,219 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ServerT
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView {
+	public fun <init> (ILjava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;ILcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;Ljava/lang/String;)V
+	public synthetic fun <init> (ILjava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;ILcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;
+	public final fun component5 ()I
+	public final fun component6 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;ILcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;ILjava/lang/String;Ljava/util/Map;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;ILcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBestBlockHash ()Ljava/lang/String;
+	public final fun getChainWork ()Ljava/lang/String;
+	public final fun getCheckpoint ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;
+	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getMaxCheckpoint ()I
+	public final fun getNetwork ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;
+	public final fun getTipHeight ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedHeader {
+	public fun <init> ([B)V
+	public final fun component1 ()[B
+	public final fun copy ([B)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedHeader;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedHeader;[BILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedHeader;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRaw ()[B
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ElectrumChainTip {
+	public fun <init> (ILcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;
+	public final fun copy (ILcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ElectrumChainTip;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ElectrumChainTip;ILcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ElectrumChainTip;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeader ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;
+	public final fun getHeight ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofEntry {
+	public fun <init> (I[BLjava/util/List;I[BLjava/util/List;[B)V
+	public synthetic fun <init> (I[BLjava/util/List;I[BLjava/util/List;[BILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()[B
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()I
+	public final fun component5 ()[B
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()[B
+	public final fun copy (I[BLjava/util/List;I[BLjava/util/List;[B)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofEntry;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofEntry;I[BLjava/util/List;I[BLjava/util/List;[BILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCheckpointHeader ()[B
+	public final fun getCheckpointHeaderBranch ()Ljava/util/List;
+	public final fun getCheckpointHeaderRoot ()[B
+	public final fun getHeight ()I
+	public final fun getMerkleBranch ()Ljava/util/List;
+	public final fun getMerklePosition ()I
+	public final fun getRawTransaction ()[B
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofException : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofVerifier {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofVerifier;
+	public static final field MAX_PROOF_ENTRIES I
+	public final fun preflight ([BLjava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;
+	public final fun verify ([BLjava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofWire {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofWire;
+	public final fun parseHeaderResponse (Ljava/lang/String;I)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;
+	public final fun parseHeadersResponse (Ljava/lang/String;ILjava/lang/Integer;I)Ljava/util/List;
+	public static synthetic fun parseHeadersResponse$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NameProofWire;Ljava/lang/String;ILjava/lang/Integer;IILjava/lang/Object;)Ljava/util/List;
+	public final fun parseProofResponse (Ljava/lang/String;ILjava/lang/String;)Ljava/util/List;
+	public final fun parseTipResponse (Ljava/lang/String;I)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ElectrumChainTip;
+	public final fun parseVersionResponse (Ljava/lang/String;I)V
+	public final fun scriptHash ([B)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinAuxPow {
+	public final fun getChainIndex ()I
+	public final fun getChainMerkleBranch ()Ljava/util/List;
+	public final fun getCoinbaseMerkleBranch ()Ljava/util/List;
+	public final fun getCoinbaseTransaction ()[B
+	public final fun getParentHeader ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinChainValidator {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinChainValidator;
+	public final fun calculateRetargetBits (JJJ)J
+	public final fun validate (Ljava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;Ljava/util/List;JLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ValidatedNamecoinChain;
+	public static synthetic fun validate$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinChainValidator;Ljava/util/List;Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;Ljava/util/List;JLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ValidatedNamecoinChain;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint$Companion;
+	public static final field MAX_POST_CHECKPOINT_HEADERS I
+	public static final field PRE_CHECKPOINT_HEADERS I
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlockHash ()Ljava/lang/String;
+	public final fun getChainWork ()Ljava/lang/String;
+	public final fun getHeaderTreeRoot ()Ljava/lang/String;
+	public final fun getHeight ()I
+	public final fun getRawHeaderHex ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint$Companion {
+	public final fun getDEFAULT ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;
+	public final fun getMAINNET ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader$Companion;
+	public final fun getAuxPow ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinAuxPow;
+	public final fun getBits ()J
+	public final fun getBlockHash ()Ljava/lang/String;
+	public final fun getChainId ()I
+	public final fun getHasAuxPowVersion ()Z
+	public final fun getHashInternal ()[B
+	public final fun getMerkleRoot ()[B
+	public final fun getNonce ()J
+	public final fun getPreviousBlockHash ()[B
+	public final fun getPure80 ()[B
+	public final fun getSerialized ()[B
+	public final fun getTimestamp ()J
+	public final fun getVersion ()I
+	public final fun isLegacy ()Z
+	public final fun verifyProofOfWork ()V
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader$Companion {
+	public final fun fromPure80 ([B)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;
+	public final fun parse ([B)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader;
+	public final fun parseConcatenated ([BII)Ljava/util/List;
+	public static synthetic fun parseConcatenated$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinHeader$Companion;[BIIILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork : java/lang/Enum {
+	public static final field MAINNET Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;
+	public static final field REGTEST Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;
+	public static final field TESTNET Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinNetwork;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinSpvException : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ValidatedNamecoinChain {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ValidatedNamecoinChain$Companion;
+	public final fun asAuthenticatedChainView ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/AuthenticatedChainView;
+	public final fun getBestBlockHash ()Ljava/lang/String;
+	public final fun getChainWork ()Ljava/lang/String;
+	public final fun getCheckpoint ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/NamecoinCheckpoint;
+	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getTipHeight ()I
+	public final fun hasMoreWorkThan (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ValidatedNamecoinChain;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ValidatedNamecoinChain$Companion {
+	public final fun selectBest (Ljava/util/List;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/ValidatedNamecoinChain;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof {
+	public fun <init> (Ljava/lang/String;II[B[BJI)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()[B
+	public final fun component5 ()[B
+	public final fun component6 ()J
+	public final fun component7 ()I
+	public final fun copy (Ljava/lang/String;II[B[BJI)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;Ljava/lang/String;II[B[BJIILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/spv/VerifiedNameProof;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()J
+	public final fun getExpiresIn ()I
+	public final fun getHeight ()I
+	public final fun getName ()[B
+	public final fun getNameVout ()I
+	public final fun getTxid ()Ljava/lang/String;
+	public final fun getValue ()[B
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/nip06KeyDerivation/Bip32SeedDerivation {
 	public fun <init> ()V
 	public final fun derivePrivateKey (Lcom/vitorpamplona/quartz/nip06KeyDerivation/Bip32SeedDerivation$ExtendedPrivateKey;J)Lcom/vitorpamplona/quartz/nip06KeyDerivation/Bip32SeedDerivation$ExtendedPrivateKey;
