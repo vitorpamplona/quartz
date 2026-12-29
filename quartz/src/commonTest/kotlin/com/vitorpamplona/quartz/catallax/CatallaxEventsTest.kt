@@ -32,6 +32,7 @@ import com.vitorpamplona.quartz.catallax.conclusion.tags.CatallaxResolution
 import com.vitorpamplona.quartz.catallax.tags.CatallaxRole
 import com.vitorpamplona.quartz.catallax.tags.MarkedEventTag
 import com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent
+import com.vitorpamplona.quartz.catallax.task.escrowToArbiter
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTarget
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus
 import com.vitorpamplona.quartz.experimental.fitness.workout.ExerciseTemplateEvent
@@ -177,6 +178,18 @@ class CatallaxEventsTest {
             val unassigned = assertIs<CatallaxTaskEvent>(EventFactory.create<Event>(signed2.id, signed2.pubKey, signed2.createdAt, signed2.kind, signed2.tags, signed2.content, signed2.sig))
             assertNull(unassigned.worker())
             assertEquals(listOf(receipt), unassigned.fundingReceiptIds())
+        }
+
+    @Test
+    fun zapsFundTheEscrowWhenTheyGoToTheArbiter() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val withSplit = signer.sign(CatallaxTaskEvent.build(PTag(signer.pubKey), "Docs", 1000, arbiter = PTag(vinney)) { escrowToArbiter(PTag(vinney)) })
+            assertTrue(assertIs<CatallaxTaskEvent>(EventFactory.create<Event>(withSplit.id, withSplit.pubKey, withSplit.createdAt, withSplit.kind, withSplit.tags, withSplit.content, withSplit.sig)).zapsFundEscrow())
+            val noSplit = signer.sign(CatallaxTaskEvent.build(PTag(signer.pubKey), "Docs", 1000, arbiter = PTag(vinney)))
+            assertFalse(assertIs<CatallaxTaskEvent>(EventFactory.create<Event>(noSplit.id, noSplit.pubKey, noSplit.createdAt, noSplit.kind, noSplit.tags, noSplit.content, noSplit.sig)).zapsFundEscrow())
+            // canvasstr.org: the patron is its own arbiter, so zaps to the author fund it.
+            assertTrue(assertIs<CatallaxTaskEvent>(Event.fromJson(twoTargets)).zapsFundEscrow())
         }
 
     @Test

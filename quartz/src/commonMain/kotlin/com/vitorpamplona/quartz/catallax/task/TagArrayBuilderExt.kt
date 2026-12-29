@@ -38,6 +38,8 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip53LiveActivities.streaming.tags.GoalTag
+import com.vitorpamplona.quartz.nip57Zaps.splits.ZapSplitSetup
+import com.vitorpamplona.quartz.nip57Zaps.splits.zapSplit
 import com.vitorpamplona.quartz.nip75ZapGoals.tags.AmountTag
 
 fun TagArrayBuilder<CatallaxTaskEvent>.taskStatus(status: CatallaxTaskStatus) = addUnique(TaskStatusTag.assemble(status))
@@ -69,3 +71,11 @@ fun TagArrayBuilder<CatallaxTaskEvent>.fundingReceipt(
     receiptId: HexKey,
     relay: NormalizedRelayUrl? = null,
 ) = add(MarkedEventTag.assemble(receiptId, relay, MarkedEventTag.ZAP))
+
+/**
+ * Sends every zap on the task to its arbiter (a NIP-57 zap split of weight 1), so zapping the task
+ * is how the patron, or a crowd, funds the escrow, and each receipt names the task it funds. The
+ * draft only asks that the patron pay the arbiter and cite the receipt; this makes that payment
+ * one a client can find on the task.
+ */
+fun TagArrayBuilder<CatallaxTaskEvent>.escrowToArbiter(arbiter: PTag) = zapSplit(ZapSplitSetup(arbiter.pubKey, arbiter.relayHint, 1.0))

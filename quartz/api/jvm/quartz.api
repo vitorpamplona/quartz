@@ -5492,6 +5492,7 @@ public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent : co
 	public final fun url ()Ljava/lang/String;
 	public final fun worker ()Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;
 	public final fun zapGoalId ()Ljava/lang/String;
+	public final fun zapsFundEscrow ()Z
 }
 
 public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent$Companion {
@@ -5505,6 +5506,7 @@ public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent$Comp
 public final class com/vitorpamplona/quartz/catallax/task/TagArrayBuilderExtKt {
 	public static final fun amountInSats (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun campaign (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun escrowToArbiter (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun fundingReceipt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static synthetic fun fundingReceipt$default (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun fundingType (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;

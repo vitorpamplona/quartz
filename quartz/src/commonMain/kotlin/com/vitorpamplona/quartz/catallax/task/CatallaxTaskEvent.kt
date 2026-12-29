@@ -55,6 +55,8 @@ import com.vitorpamplona.quartz.nip01Core.tags.references.reference
 import com.vitorpamplona.quartz.nip01Core.tags.references.references
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip57Zaps.splits.ZapSplitSetup
+import com.vitorpamplona.quartz.nip57Zaps.splits.zapSplitSetup
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlin.concurrent.Volatile
 import kotlin.uuid.ExperimentalUuidApi
@@ -179,6 +181,18 @@ class CatallaxTaskEvent(
 
     /** When contributions start to count, in Unix seconds (`since`). */
     fun since(): Long? = tags.since()
+
+    /**
+     * Whether a zap on this task pays its arbiter, and so funds the escrow: its zap splits all go
+     * to the arbiter ([escrowToArbiter]), or it has none and the patron who signed it is also
+     * its arbiter, as canvasstr.org's self-arbitrated campaigns are.
+     */
+    fun zapsFundEscrow(): Boolean {
+        val arbiter = arbiter()?.pubKey ?: return false
+        val splits = zapSplitSetup()
+        if (splits.isEmpty()) return arbiter == pubKey
+        return splits.all { it is ZapSplitSetup && it.pubKeyHex == arbiter }
+    }
 
     /** The NIP-75 zap goal (kind 9041) crowdfunding the task (`goal`). */
     fun zapGoalId(): HexKey? = tags.zapGoalId()

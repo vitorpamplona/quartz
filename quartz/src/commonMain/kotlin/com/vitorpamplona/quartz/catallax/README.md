@@ -33,3 +33,7 @@ seen on 2026-12-29 on relay.grantless.org.
   `conclusion/UnrecognizedKind3402Event` otherwise.
 - No app documents the curation-campaign tags; their KDoc gives the meaning inferred from the
   events (`task/tags/CurationTags.kt`, `task/tags/TargetTag.kt`).
+- Funding: the draft has the patron pay the arbiter and cite the zap receipt (`e` marked `zap`).
+  `escrowToArbiter(arbiter)` adds a NIP-57 zap split so every zap on the task pays the arbiter and
+  its receipt names the task; `CatallaxTaskEvent.zapsFundEscrow()` says whether zapping a task
+  funds its escrow (all splits to the arbiter, or no splits and the patron is the arbiter).
