@@ -128,6 +128,15 @@ alongside quartz, build a local checkout: `./gradlew -PcryptoKmpDir=../crypto-km
 Don't assert a diagnosis you haven't reproduced. If a claim is checkable in under a minute, check
 it before stating it: write the failing case first, watch it fail, then explain.
 
+Talk to relays (a query, a publish, a NIP-46 or AUTH probe) only through Amethyst's `amy` CLI,
+never `nak`, `websocat` or a WebSocket script: `amy` runs Quartz's own relay client, so its answer
+is the one Quartz's users get (nostr.wine refuses `nak`'s `Go-http-client` user agent with HTTP 403
+and serves Amethyst). Build it from an Amethyst checkout beside this one (`./gradlew :cli:installDist`
+in `../amethyst`, then `cli/build/install/amy/bin/amy`); without one, ask the human for it rather than
+using the Homebrew `amy`, which is stale. Read-only checks run anonymous (`HOME=<scratch dir> amy
+--json fetch …`), and anything that signs uses a throwaway key unless the human approves a real one.
+Amethyst's `amy-expert` skill has the rest.
+
 ## Build and test
 
 ```bash
