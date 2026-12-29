@@ -20,9 +20,11 @@
  */
 package com.vitorpamplona.quartz.nip46RemoteSigner.signer
 
+import com.vitorpamplona.crypto.random.RandomInstance
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient
+import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.CaughtUpResume
 import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.DynamicSubscription
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
@@ -137,12 +139,20 @@ class NostrSignerRemote(
             onAuthUrlSettled = onAuthUrlSettled,
         )
 
+    private val subId = RandomInstance.randomChars(10)
+
+    // Listening before the subscription, which sends its REQ as it is created: a relay already
+    // connected can answer before [openSubscription], and the first request then waited for an EOSE
+    // that had come and gone.
+    private val answersOpen = AnswersOpen(client, subId).also { client.addConnectionListener(it) }
+
     // Dynamic: each refresh rebuilds the filter from [relays], which a relay switch changes.
     // `this.`: in an initializer the constructor parameter of the same name would win, and the
     // filter would stay on the address's relays forever.
     val subscription =
         DynamicSubscription(
             client,
+            subId,
             {
                 (this.relays + drainingRelays + trialRelays).associateWith {
                     listOf(
@@ -153,6 +163,7 @@ class NostrSignerRemote(
                     )
                 }
             },
+            CaughtUpResume(),
         ) { event ->
             if (event is NostrConnectEvent) {
                 scope.launch {
@@ -173,10 +184,7 @@ class NostrSignerRemote(
             }
         }
 
-    private val answersOpen = AnswersOpen(client, subscription.subId)
-
     fun openSubscription() {
-        client.addConnectionListener(answersOpen)
         manager.awaitAnswersOpen = answersOpen::await
         subscription.refresh()
     }
