@@ -264,7 +264,9 @@ class CatallaxTaskEvent(
          *
          * The `p` tags are rewritten in the draft's order (patron, arbiter, worker) with
          * rfp.land's role markers, which positional readers ignore, so a task without an
-         * arbiter does not read its worker as one. [worker] `null` unassigns.
+         * arbiter does not read its worker as one. [worker] `null` unassigns. A new [arbiter]
+         * takes over the service `a` and, when the old one had it, the escrow zap split; [topics]
+         * replaces the `t` tags (`catallax` is always kept).
          */
         fun update(
             current: CatallaxTaskEvent,
@@ -274,29 +276,40 @@ class CatallaxTaskEvent(
             deadline: Long? = current.deadline(),
             amountInSats: Long? = current.amountInSats(),
             status: CatallaxTaskStatus? = current.status(),
+            arbiter: PTag? = current.arbiter(),
+            arbiterService: ATag? = current.arbiterService(),
             worker: PTag? = current.worker(),
+            topics: List<String>? = null,
             addFundingReceipts: List<HexKey> = emptyList(),
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<CatallaxTaskEvent>.() -> Unit = {},
         ) = eventTemplate<CatallaxTaskEvent>(KIND, CatallaxTaskContent.assemble(title ?: current.dTag(), description, requirements, deadline), createdAt) {
             val patron = current.participant(CatallaxRole.PATRON)
-            val arbiter = current.participant(CatallaxRole.ARBITER)
-            val roleKeys = setOfNotNull(patron?.pubKey, arbiter?.pubKey, current.worker()?.pubKey)
+            val oldArbiter = current.arbiter()?.pubKey
+            val roleKeys = setOfNotNull(patron?.pubKey, oldArbiter, current.worker()?.pubKey)
             val known = current.fundingReceiptIds().toSet()
+            // Zaps that funded the old arbiter's escrow follow the task to the new one.
+            val escrowed = oldArbiter != null && current.zapSplitSetup().any { it is ZapSplitSetup && it.pubKeyHex == oldArbiter }
 
             patron?.let { participant(it.toPTag(), CatallaxRole.PATRON) }
-            arbiter?.let { participant(it.toPTag(), CatallaxRole.ARBITER) }
+            arbiter?.let { participant(it, CatallaxRole.ARBITER) }
             worker?.let { participant(it, CatallaxRole.WORKER) }
 
             current.tags.forEach { tag ->
                 val name = tag.getOrNull(0) ?: return@forEach
-                when (name) {
+                when {
                     // Rewritten below or above.
-                    "status", "amount" -> {}
+                    name == "status" || name == "amount" -> {}
 
-                    "p" -> {
+                    name == "p" -> {
                         if (tag.getOrNull(1) !in roleKeys) add(tag)
                     }
+
+                    name == "t" && topics != null -> {}
+
+                    ATag.isTaggedWithKind(tag, ARBITER_SERVICE_KIND) -> {}
+
+                    name == "zap" && escrowed && tag.getOrNull(1) == oldArbiter -> {}
 
                     else -> {
                         add(tag)
@@ -304,6 +317,9 @@ class CatallaxTaskEvent(
                 }
             }
 
+            arbiterService?.let { aTag(it) }
+            if (escrowed && arbiter != null) escrowToArbiter(arbiter)
+            topics?.let { hashtags(listOf(CATALLAX_HASHTAG) + it.filter { topic -> topic != CATALLAX_HASHTAG }) }
             amountInSats?.let { amountInSats(it) }
             status?.let { taskStatus(it) }
             addFundingReceipts.distinct().filter { it !in known }.forEach { fundingReceipt(it) }

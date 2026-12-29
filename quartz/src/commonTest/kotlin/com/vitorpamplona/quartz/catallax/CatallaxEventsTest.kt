@@ -193,6 +193,24 @@ class CatallaxEventsTest {
         }
 
     @Test
+    fun updateMovesTheTaskToANewArbiter() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val newArbiter = "07f08f055f93d1e0c1d92b6124b21a84009bace125e9ce03559cfa0d200264b0"
+            val service = ATag(CatallaxArbiterEvent.KIND, newArbiter, "default", null)
+            val first = signer.sign(CatallaxTaskEvent.build(PTag(signer.pubKey), "Docs", 1000, arbiter = PTag(vinney), topics = listOf("docs")) { escrowToArbiter(PTag(vinney)) })
+            val task = assertIs<CatallaxTaskEvent>(EventFactory.create<Event>(first.id, first.pubKey, first.createdAt, first.kind, first.tags, first.content, first.sig))
+            val next = signer.sign(CatallaxTaskEvent.update(task, arbiter = PTag(newArbiter), arbiterService = service, topics = listOf("writing")))
+            val moved = assertIs<CatallaxTaskEvent>(EventFactory.create<Event>(next.id, next.pubKey, next.createdAt, next.kind, next.tags, next.content, next.sig))
+            assertEquals(newArbiter, moved.arbiter()?.pubKey)
+            assertEquals(service.toTag(), moved.arbiterServiceAddressId())
+            assertTrue(moved.zapsFundEscrow())
+            assertEquals(1, moved.tags.count { it[0] == "zap" })
+            assertEquals(listOf("catallax", "writing"), moved.topics())
+            assertEquals(listOf(signer.pubKey, newArbiter), moved.participantKeys())
+        }
+
+    @Test
     fun readsRoleMarkersOverPosition() {
         val task = assertIs<CatallaxTaskEvent>(Event.fromJson(rfpTask))
         assertEquals("d0dcc15420b1175773edd172d4bb8c436ec03f54ef78419cb9702a1af9f8d86f", task.patron()?.pubKey)
