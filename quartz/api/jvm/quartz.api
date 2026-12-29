@@ -4994,6 +4994,147 @@ public final class com/vitorpamplona/quartz/buzz/wpWorkspaceProfile/tags/IconTag
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskContent {
+	public static final field Companion Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskContent$Companion;
+	public static final field DEADLINE Ljava/lang/String;
+	public static final field DESCRIPTION Ljava/lang/String;
+	public static final field REQUIREMENTS Ljava/lang/String;
+	public static final field TITLE Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskContent;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskContent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskContent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDeadline ()Ljava/lang/Long;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getRequirements ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskContent$Companion {
+	public final fun assemble (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Ljava/lang/String;
+	public final fun getEMPTY ()Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskContent;
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskContent;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
+	public static final field ARBITER_SERVICE_KIND Ljava/lang/String;
+	public static final field CATALLAX_HASHTAG Ljava/lang/String;
+	public static final field Companion Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun addressHints ()Ljava/util/List;
+	public final fun amountInSats ()Ljava/lang/Long;
+	public final fun arbiter ()Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;
+	public final fun arbiterService ()Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;
+	public final fun arbiterServiceAddressId ()Ljava/lang/String;
+	public final fun deadline ()Ljava/lang/Long;
+	public final fun description ()Ljava/lang/String;
+	public fun eventHints ()Ljava/util/List;
+	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
+	public final fun fundingReceiptIds ()Ljava/util/List;
+	public final fun fundingType ()Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;
+	public fun indexableContent ()Ljava/lang/String;
+	public fun indexableSeparator ()Ljava/lang/String;
+	public fun linkedAddressIds ()Ljava/util/List;
+	public fun linkedEventIds ()Ljava/util/List;
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun participantKeys ()Ljava/util/List;
+	public final fun participants ()Ljava/util/List;
+	public final fun patron ()Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;
+	public fun pubKeyHints ()Ljava/util/List;
+	public final fun requirements ()Ljava/lang/String;
+	public final fun status ()Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+	public final fun taskContent ()Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskContent;
+	public final fun title ()Ljava/lang/String;
+	public final fun topics ()Ljava/util/List;
+	public final fun url ()Ljava/lang/String;
+	public final fun worker ()Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;
+	public final fun zapGoalId ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun isCatallaxTask ([[Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/TagArrayBuilderExtKt {
+	public static final fun amountInSats (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun fundingType (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun taskStatus (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun zapGoal (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/TagArrayExtKt {
+	public static final fun amountInSats ([[Ljava/lang/String;)Ljava/lang/Long;
+	public static final fun arbiterService ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;
+	public static final fun fundingType ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;
+	public static final fun hasFundingType ([[Ljava/lang/String;)Z
+	public static final fun hasTaskStatus ([[Ljava/lang/String;)Z
+	public static final fun taskStatus ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+	public static final fun zapGoalId ([[Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType : java/lang/Enum {
+	public static final field CROWDFUNDING Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;
+	public static final field Companion Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType$Companion;
+	public static final field SINGLE Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;
+	public static fun values ()[Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType$Companion {
+	public final fun fromCode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus : java/lang/Enum {
+	public static final field CONCLUDED Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+	public static final field Companion Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus$Companion;
+	public static final field FUNDED Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+	public static final field IN_PROGRESS Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+	public static final field OPEN Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+	public static final field PROPOSED Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+	public static final field SUBMITTED Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+	public static fun values ()[Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus$Companion {
+	public final fun fromCode (Ljava/lang/String;)Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/tags/FundingTypeTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/catallax/task/tags/FundingTypeTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/tags/FundingTypeTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/tags/TaskStatusTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/catallax/task/tags/TaskStatusTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/catallax/task/tags/TaskStatusTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;
+}
+
 public final class com/vitorpamplona/quartz/concord/cord02Community/ConcordChannel {
 	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;)V
 	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/concord/cord04Roles/ChannelEntity;Ljava/lang/String;Ljava/lang/Long;)V

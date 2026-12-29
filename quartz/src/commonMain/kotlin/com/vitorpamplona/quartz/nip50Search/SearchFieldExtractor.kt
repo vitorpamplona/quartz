@@ -30,6 +30,7 @@ import com.vitorpamplona.quartz.buzz.stream.sidecars.ChannelSummaryEvent
 import com.vitorpamplona.quartz.buzz.teamCatalog.TeamCatalogEvent
 import com.vitorpamplona.quartz.buzz.teams.TeamEvent
 import com.vitorpamplona.quartz.buzz.workflow.WorkflowDefEvent
+import com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent
 import com.vitorpamplona.quartz.contextvm.cep06Announcements.CvmServerAnnouncementEvent
 import com.vitorpamplona.quartz.cyberspace.deck0003Sno.SnoAvatarEvent
 import com.vitorpamplona.quartz.cyberspace.deck0003Sno.SnoObjectEvent
@@ -432,6 +433,10 @@ object SearchFieldExtractor {
 
             is ExerciseTemplateEvent -> {
                 tiers(event, event.title(), null, event.content)
+            }
+
+            is CatallaxTaskEvent -> {
+                tiers(event, event.title(), null, listOfNotNull(event.description(), event.requirements()).joinToString("\n"))
             }
 
             is WorkoutRecordEvent -> {

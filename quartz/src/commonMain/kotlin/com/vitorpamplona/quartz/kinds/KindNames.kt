@@ -926,6 +926,7 @@ object KindNames {
             SlashCommandEvent.KIND to KindName("Slash Command", "CD"),
             InstalledSlashCommandsEvent.KIND to KindName("Installed Slash Commands", "CD"),
             SoftwareApplicationEvent.KIND to KindName("Software Application", "82"),
+            // Shared with Catallax task proposals (CatallaxTaskEvent): EventFactory tells them apart by tags.
             ExerciseTemplateEvent.KIND to KindName("Exercise Template", null),
             WorkoutTemplateEvent.KIND to KindName("Workout Template", null),
             FundraiserEvent.KIND to KindName("Fundraiser", null),
