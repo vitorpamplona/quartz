@@ -42,21 +42,28 @@ import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
  *   unless the relay keeps refusing the same filters. To stop on a CLOSED, or to tail a relay with
  *   backpressure, use `subscribeEvents`.
  */
-class DynamicSubscription(
+class DynamicSubscription internal constructor(
     val client: INostrClient,
+    /** Given by an owner that listens for it on [client] before the REQ is sent, which creating this does. */
+    val subId: String,
     val filter: () -> Map<NormalizedRelayUrl, List<Filter>>,
-    val resume: ResumePolicy? = CaughtUpResume(),
-    val onEvent: (event: Event) -> Unit = {},
+    val resume: ResumePolicy?,
+    val onEvent: (event: Event) -> Unit,
 ) : SubscriptionListener,
     SubscriptionHandle {
+    constructor(
+        client: INostrClient,
+        filter: () -> Map<NormalizedRelayUrl, List<Filter>>,
+        resume: ResumePolicy? = CaughtUpResume(),
+        onEvent: (event: Event) -> Unit = {},
+    ) : this(client, RandomInstance.randomChars(10), filter, resume, onEvent)
+
     @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
     constructor(
         client: INostrClient,
         filter: () -> Map<NormalizedRelayUrl, List<Filter>>,
         onEvent: (event: Event) -> Unit = {},
     ) : this(client, filter, CaughtUpResume(), onEvent)
-
-    val subId = RandomInstance.randomChars(10)
 
     override suspend fun onEvent(
         event: Event,

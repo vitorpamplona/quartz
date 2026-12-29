@@ -94,7 +94,10 @@ class SignerAnswerOnSlowRelayTest : RelayClientTest() {
         ) = true
     }
 
-    private suspend fun remoteSigner(): NostrSignerRemote {
+    private suspend fun remoteSigner(): NostrSignerRemote = newRemoteSigner(slowClient).also { it.openSubscription() }
+
+    /** An app of a signer that listens. The app itself is not told to listen yet. */
+    private suspend fun newRemoteSigner(client: NostrClient): NostrSignerRemote {
         val bunkerKeys = NostrSignerInternal(KeyPair())
         val relays = setOf(defaultRelayUrl)
         val listening = CompletableDeferred<Unit>()
@@ -106,7 +109,7 @@ class SignerAnswerOnSlowRelayTest : RelayClientTest() {
         }
         // The REQ is on the socket once it is connected; the relay runs it in a moment.
         delay(300)
-        return NostrSignerRemote(NostrSignerInternal(KeyPair()), bunkerKeys.pubKey, relays, slowClient).also { it.openSubscription() }
+        return NostrSignerRemote(NostrSignerInternal(KeyPair()), bunkerKeys.pubKey, relays, client)
     }
 
     @After
@@ -134,6 +137,17 @@ class SignerAnswerOnSlowRelayTest : RelayClientTest() {
             withTimeout(10_000) { slowClient.connectedRelaysFlow().first { it.isEmpty() } }
             slowClient.connect()
             withTimeout(10_000) { remote.ping() }
+            remote.closeSubscription()
+        }
+
+    /** The REQ goes out as the signer is created: its EOSE may come before the owner opens it. */
+    @Test
+    fun doesNotWaitForAnEoseThatCameBeforeItWasOpened() =
+        runBlocking {
+            val remote = newRemoteSigner(signerClient)
+            delay(300)
+            remote.openSubscription()
+            assertTrue(measureTime { withTimeout(10_000) { remote.ping() } } < 2_000.milliseconds)
             remote.closeSubscription()
         }
 
