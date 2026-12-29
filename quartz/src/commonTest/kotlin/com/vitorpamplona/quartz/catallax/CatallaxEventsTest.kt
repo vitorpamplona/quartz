@@ -482,4 +482,11 @@ class CatallaxEventsTest {
             assertEquals("${CatallaxTaskEvent.KIND}:${patron.pubKey}:docs", goal.tags.first { it[0] == "a" }[1])
             assertEquals(listOf(vinney), goal.tags.filter { it[0] == "zap" }.map { it[1] })
         }
+
+    @Test
+    fun feeOnATask() {
+        val percent = assertIs<CatallaxArbiterEvent>(Event.fromJson(grantlessArbiter))
+        assertEquals(10_000L, percent.feeInSats(100_000))
+        assertEquals(0L, percent.feeInSats(0))
+    }
 }

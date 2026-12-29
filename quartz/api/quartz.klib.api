@@ -9842,6 +9842,7 @@ final class com.vitorpamplona.quartz.catallax.arbiter/CatallaxArbiterEvent : com
     final fun arbiterKeys(): kotlin.collections/List<kotlin/String> // com.vitorpamplona.quartz.catallax.arbiter/CatallaxArbiterEvent.arbiterKeys|arbiterKeys(){}[0]
     final fun feeAmount(): kotlin/String? // com.vitorpamplona.quartz.catallax.arbiter/CatallaxArbiterEvent.feeAmount|feeAmount(){}[0]
     final fun feeFraction(): kotlin/Double? // com.vitorpamplona.quartz.catallax.arbiter/CatallaxArbiterEvent.feeFraction|feeFraction(){}[0]
+    final fun feeInSats(kotlin/Long): kotlin/Long? // com.vitorpamplona.quartz.catallax.arbiter/CatallaxArbiterEvent.feeInSats|feeInSats(kotlin.Long){}[0]
     final fun feeType(): com.vitorpamplona.quartz.catallax.arbiter.tags/CatallaxFeeType? // com.vitorpamplona.quartz.catallax.arbiter/CatallaxArbiterEvent.feeType|feeType(){}[0]
     final fun flatFeeInSats(): kotlin/Long? // com.vitorpamplona.quartz.catallax.arbiter/CatallaxArbiterEvent.flatFeeInSats|flatFeeInSats(){}[0]
     final fun forEachIndexableField(com.vitorpamplona.quartz.nip50Search/IndexableFieldVisitor) // com.vitorpamplona.quartz.catallax.arbiter/CatallaxArbiterEvent.forEachIndexableField|forEachIndexableField(com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor){}[0]

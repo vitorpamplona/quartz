@@ -5032,6 +5032,7 @@ public final class com/vitorpamplona/quartz/catallax/arbiter/CatallaxArbiterEven
 	public final fun arbiterKeys ()Ljava/util/List;
 	public final fun feeAmount ()Ljava/lang/String;
 	public final fun feeFraction ()Ljava/lang/Double;
+	public final fun feeInSats (J)Ljava/lang/Long;
 	public final fun feeType ()Lcom/vitorpamplona/quartz/catallax/arbiter/tags/CatallaxFeeType;
 	public final fun flatFeeInSats ()Ljava/lang/Long;
 	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V

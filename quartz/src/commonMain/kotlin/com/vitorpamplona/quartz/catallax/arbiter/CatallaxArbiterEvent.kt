@@ -107,6 +107,22 @@ class CatallaxArbiterEvent(
     /** The share of the task's payment, from 0 to 1, when the fee is a percentage. */
     fun feeFraction(): Double? = if (feeType() == CatallaxFeeType.PERCENTAGE) feeAmount()?.toDoubleOrNull()?.takeIf { it in 0.0..1.0 } else null
 
+    /**
+     * The arbiter's fee on a task of [amountInSats], in sats, rounded down and never more than
+     * the task; null when the fee is unreadable. The draft does not say who pays it: Canvasstr
+     * (and Amethyst) take it out of the escrow, so the worker gets the rest; the reference client
+     * pays it on top.
+     */
+    fun feeInSats(amountInSats: Long): Long? {
+        val fee =
+            when (feeType()) {
+                CatallaxFeeType.FLAT -> flatFeeInSats()
+                CatallaxFeeType.PERCENTAGE -> feeFraction()?.let { (amountInSats * it).toLong() }
+                null -> null
+            } ?: return null
+        return fee.coerceIn(0, amountInSats.coerceAtLeast(0))
+    }
+
     fun minAmountInSats(): Long? = tags.minAmountInSats()
 
     fun maxAmountInSats(): Long? = tags.maxAmountInSats()
