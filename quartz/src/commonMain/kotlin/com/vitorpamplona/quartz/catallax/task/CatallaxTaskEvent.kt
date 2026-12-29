@@ -21,16 +21,26 @@
 package com.vitorpamplona.quartz.catallax.task
 
 import androidx.compose.runtime.Immutable
+import com.vitorpamplona.quartz.catallax.tags.CatallaxEventRef
+import com.vitorpamplona.quartz.catallax.tags.CatallaxParticipant
+import com.vitorpamplona.quartz.catallax.tags.CatallaxRole
+import com.vitorpamplona.quartz.catallax.tags.MarkedEventTag
+import com.vitorpamplona.quartz.catallax.tags.eventIdsMarked
+import com.vitorpamplona.quartz.catallax.tags.eventRefs
+import com.vitorpamplona.quartz.catallax.tags.participant
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxFundingType
+import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTarget
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.fastMapNotNull
+import com.vitorpamplona.quartz.nip01Core.core.fastMapNotNullTo
 import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
+import com.vitorpamplona.quartz.nip01Core.hints.types.AddressHint
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.aTag
@@ -39,7 +49,6 @@ import com.vitorpamplona.quartz.nip01Core.tags.events.ETag
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.hashtags
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.isTaggedHash
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
-import com.vitorpamplona.quartz.nip01Core.tags.people.pTag
 import com.vitorpamplona.quartz.nip01Core.tags.people.taggedUserIds
 import com.vitorpamplona.quartz.nip01Core.tags.people.taggedUsers
 import com.vitorpamplona.quartz.nip01Core.tags.references.reference
@@ -58,14 +67,18 @@ import kotlin.uuid.Uuid
  * canvasstr.org and Gleaner publish (relay.grantless.org, 2026-12-28).
  *
  * - `content` = `{"title", "description", "requirements", "deadline"}`, read leniently ([taskContent]).
- * - `p` in order: the patron, the arbiter, and the worker once one takes the task.
+ * - `p`: the patron, the arbiter, and the worker once one takes the task. The draft names them by
+ *   position; rfp.land also writes the role in the fourth slot (`["p", <key>, "", "patron"]`),
+ *   which [patron], [arbiter] and [worker] read first.
  * - `a` = the arbiter's service announcement (`33400:<arbiter>:<d>`).
  * - `amount` = the payment, in **sats** (a NIP-75 goal's `amount` is in millisats).
  * - `status` = [CatallaxTaskStatus]. `t` = categories, `r` = a web page about the task.
- * - `e` = the zap receipts that funded the escrow (marker `zap`).
- * - Not in the draft, written by the apps: `funding_type` ([CatallaxFundingType]) and `goal`, the
- *   NIP-75 zap goal (kind 9041) that crowdfunds the task. They also write `campaign`, `target`,
- *   `rate`, `payout` and `since`, which nothing documents and Quartz does not read yet.
+ * - `e` = the zap receipts that funded the escrow (marker `zap`, or `nutzap`; canvasstr.org writes
+ *   none). rfp.land also links its `bid`s and the `conclusion` this way.
+ * - Not in the draft, written by the apps: `funding_type` ([CatallaxFundingType]); `goal`, the
+ *   NIP-75 zap goal (kind 9041) that crowdfunds the task; and, on canvasstr.org's and Gleaner's
+ *   curation campaigns, `target` (what workers add to, [target]), `campaign`, `rate`, `payout` and
+ *   `since` (see `CurationTags`), which no app documents.
  *
  * Kind 33401 is also NIP-101e's exercise template (POWR). `EventFactory` picks this class when
  * [isCatallaxTask] matches and the exercise template otherwise, since that one reads every tag as
@@ -120,22 +133,52 @@ class CatallaxTaskEvent(
 
     fun participantKeys(): List<HexKey> = tags.taggedUserIds()
 
-    /** Who pays for the task: the first `p`. */
-    fun patron(): PTag? = participants().getOrNull(0)
+    /** The `p` for [role]: marked with it, or at the draft's position when no `p` is marked. */
+    fun participant(role: CatallaxRole): CatallaxParticipant? = tags.participant(role)
 
-    /** Who holds the escrow and judges the work: the second `p`. */
-    fun arbiter(): PTag? = participants().getOrNull(1)
+    /** Who pays for the task. */
+    fun patron(): PTag? = participant(CatallaxRole.PATRON)?.toPTag()
 
-    /** Who took the task: the third `p`, once the task is in progress. */
-    fun worker(): PTag? = participants().getOrNull(2)
+    /** Who holds the escrow and judges the work. */
+    fun arbiter(): PTag? = participant(CatallaxRole.ARBITER)?.toPTag()
+
+    /** Who took the task, once it is in progress. */
+    fun worker(): PTag? = participant(CatallaxRole.WORKER)?.toPTag()
 
     /** The arbiter's service announcement (kind 33400) the task is under. */
     fun arbiterService(): ATag? = tags.arbiterService()
 
     fun arbiterServiceAddressId(): String? = arbiterService()?.toTag()
 
-    /** The zap receipts (kind 9735) that funded the escrow (`e`). */
-    fun fundingReceiptIds(): List<HexKey> = tags.fastMapNotNull(ETag::parseId)
+    /** The payments that funded the escrow: `e` marked `zap` or `nutzap`, or unmarked. */
+    fun fundingReceiptIds(): List<HexKey> = tags.eventIdsMarked(FUNDING_MARKERS)
+
+    /** The bids workers made on the task (`e` marked `bid`, rfp.land). */
+    fun bidIds(): List<HexKey> = tags.eventIdsMarked(BID_MARKERS)
+
+    /** The task's conclusion (kind 3402) (`e` marked `conclusion`, rfp.land). */
+    fun conclusionIds(): List<HexKey> = tags.eventIdsMarked(CONCLUSION_MARKERS)
+
+    /** Every `e`, with the marker the app wrote. */
+    fun eventRefs(): List<CatallaxEventRef> = tags.eventRefs()
+
+    /** What a curation campaign asks workers to add to (`target`), such as a Brainstorm tag. */
+    fun target(): CatallaxTarget? = tags.target()
+
+    /** Every `target`: a campaign may name more than one (a list header and a tag, on canvasstr.org). */
+    fun targets(): List<CatallaxTarget> = tags.targets()
+
+    /** The campaign kind (`campaign`), `curation` in every task seen. */
+    fun campaign(): String? = tags.campaign()
+
+    /** What each accepted contribution pays, in sats (`rate`). */
+    fun rateInSats(): Long? = tags.rateInSats()
+
+    /** How contributions are paid (`payout`): `streaming`, as they are accepted. */
+    fun payout(): String? = tags.payout()
+
+    /** When contributions start to count, in Unix seconds (`since`). */
+    fun since(): Long? = tags.since()
 
     /** The NIP-75 zap goal (kind 9041) crowdfunding the task (`goal`). */
     fun zapGoalId(): HexKey? = tags.zapGoalId()
@@ -147,16 +190,34 @@ class CatallaxTaskEvent(
 
     override fun eventHints() = tags.fastMapNotNull(ETag::parseAsHint)
 
-    /** `GOAL`: the zap goal (`goal`); `FUNDED_BY`: the escrow's zap receipts (`e`). */
+    /**
+     * `GOAL`: the zap goal (`goal`); `FUNDED_BY`, `BID`, `CONCLUSION`: the `e` tags by marker;
+     * `TARGET`: the versions of the targets the task names.
+     */
     override fun linkedEventIds(): List<HexKey> {
-        val goal = zapGoalId() ?: return fundingReceiptIds()
-        return listOf(goal) + fundingReceiptIds()
+        val goal = zapGoalId()
+        val refs = tags.eventRefs()
+        val targets = targets()
+        if (goal == null && refs.isEmpty() && targets.isEmpty()) return emptyList()
+        val out = ArrayList<HexKey>(refs.size + targets.size + 1)
+        goal?.let { out.add(it) }
+        refs.forEach { out.add(it.eventId) }
+        targets.forEach { target -> target.eventId?.let { out.add(it) } }
+        return out
     }
 
-    override fun addressHints() = tags.fastMapNotNull(ATag::parseAsHint)
+    override fun addressHints(): List<AddressHint> {
+        var out: ArrayList<AddressHint>? = null
+        out = tags.fastMapNotNullTo(out, ATag::parseAsHint)
+        targets().forEach { target ->
+            val relay = target.relayHint ?: return@forEach
+            out = (out ?: ArrayList(1)).apply { add(AddressHint(target.addressId(), relay)) }
+        }
+        return out ?: emptyList()
+    }
 
-    /** `ARBITER_SERVICE`: the arbiter's announcement (`a`, kind 33400). */
-    override fun linkedAddressIds() = listOfNotNull(arbiterServiceAddressId())
+    /** `ARBITER_SERVICE`: the arbiter's announcement (`a`, kind 33400); `TARGET`: what a campaign adds to. */
+    override fun linkedAddressIds() = listOfNotNull(arbiterServiceAddressId()) + targets().map { it.addressId() }
 
     override fun indexableContent() = listOfNotNull(title(), description(), requirements()).joinToString("\n")
 
@@ -170,6 +231,10 @@ class CatallaxTaskEvent(
         const val KIND = 33401
         const val ARBITER_SERVICE_KIND = "33400"
         const val CATALLAX_HASHTAG = "catallax"
+
+        private val FUNDING_MARKERS = setOf(MarkedEventTag.ZAP, MarkedEventTag.NUTZAP, null)
+        private val BID_MARKERS = setOf<String?>(MarkedEventTag.BID)
+        private val CONCLUSION_MARKERS = setOf<String?>(MarkedEventTag.CONCLUSION)
 
         /**
          * Whether the tags are a Catallax task's rather than a NIP-101e exercise template's: a
@@ -198,8 +263,8 @@ class CatallaxTaskEvent(
             initializer: TagArrayBuilder<CatallaxTaskEvent>.() -> Unit = {},
         ) = eventTemplate<CatallaxTaskEvent>(KIND, CatallaxTaskContent.assemble(title, description, requirements, deadline), createdAt) {
             dTag(dTag)
-            pTag(patron)
-            arbiter?.let { pTag(it) }
+            participant(patron, CatallaxRole.PATRON)
+            arbiter?.let { participant(it, CatallaxRole.ARBITER) }
             arbiterService?.let { aTag(it) }
             amountInSats(amountInSats)
             hashtags(listOf(CATALLAX_HASHTAG) + topics)

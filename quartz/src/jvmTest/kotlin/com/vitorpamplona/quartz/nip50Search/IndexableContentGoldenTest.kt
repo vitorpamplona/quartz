@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip50Search
 
+import com.vitorpamplona.quartz.catallax.arbiter.CatallaxArbiterEvent
 import com.vitorpamplona.quartz.drss.eventList.DrssEventListEvent
 import com.vitorpamplona.quartz.drss.feedList.DrssFeedListEvent
 import com.vitorpamplona.quartz.drss.listFolder.DrssListFolderEvent
@@ -56,7 +57,7 @@ class IndexableContentGoldenTest {
      * One event per kind, carrying every tag name the accessors read plus a content body, so the
      * recorded string exercises each field a kind joins rather than just its content.
      */
-    private fun sample(kind: Int) = drssSample(kind) ?: routstrSample(kind) ?: sharedSample(kind)
+    private fun sample(kind: Int) = drssSample(kind) ?: routstrSample(kind) ?: catallaxSample(kind) ?: sharedSample(kind)
 
     /**
      * drss.io's feed lists (30100) and event lists (30102) are told apart from the other apps on
@@ -90,6 +91,22 @@ class IndexableContentGoldenTest {
                 kind,
                 arrayOf(arrayOf("d", "the-d-tag"), arrayOf("u", "https://node.example.com"), arrayOf("t", "hashtag1")),
                 """{"name":"The Name","about":"The About"}""",
+                "",
+            )
+        } else {
+            null
+        }
+
+    /** A Catallax arbiter indexes its content JSON's name, about and policy text. */
+    private fun catallaxSample(kind: Int) =
+        if (kind == CatallaxArbiterEvent.KIND) {
+            EventFactory.create<Event>(
+                "9".repeat(64),
+                "a".repeat(64),
+                1700000000L,
+                kind,
+                arrayOf(arrayOf("d", "the-d-tag"), arrayOf("p", "a".repeat(64)), arrayOf("fee_type", "flat"), arrayOf("fee_amount", "100"), arrayOf("t", "hashtag1")),
+                """{"name":"The Name","about":"The About","policy_text":"The Policy","policy_url":"https://example.com/policy"}""",
                 "",
             )
         } else {

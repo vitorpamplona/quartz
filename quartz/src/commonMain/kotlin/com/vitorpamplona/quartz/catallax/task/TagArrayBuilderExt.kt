@@ -20,12 +20,21 @@
  */
 package com.vitorpamplona.quartz.catallax.task
 
+import com.vitorpamplona.quartz.catallax.tags.CatallaxRole
+import com.vitorpamplona.quartz.catallax.tags.ParticipantTag
+import com.vitorpamplona.quartz.catallax.task.tags.CampaignTag
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxFundingType
+import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTarget
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus
 import com.vitorpamplona.quartz.catallax.task.tags.FundingTypeTag
+import com.vitorpamplona.quartz.catallax.task.tags.PayoutTag
+import com.vitorpamplona.quartz.catallax.task.tags.RateTag
+import com.vitorpamplona.quartz.catallax.task.tags.SinceTag
+import com.vitorpamplona.quartz.catallax.task.tags.TargetTag
 import com.vitorpamplona.quartz.catallax.task.tags.TaskStatusTag
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip53LiveActivities.streaming.tags.GoalTag
 import com.vitorpamplona.quartz.nip75ZapGoals.tags.AmountTag
 
@@ -36,3 +45,19 @@ fun TagArrayBuilder<CatallaxTaskEvent>.fundingType(type: CatallaxFundingType) = 
 fun TagArrayBuilder<CatallaxTaskEvent>.amountInSats(sats: Long) = addUnique(AmountTag.assemble(sats))
 
 fun TagArrayBuilder<CatallaxTaskEvent>.zapGoal(goalId: HexKey) = addUnique(GoalTag.assemble(goalId))
+
+/** A `p` for [role], in the draft's patron, arbiter, worker order, with the role in the fourth slot as rfp.land writes it. */
+fun TagArrayBuilder<CatallaxTaskEvent>.participant(
+    user: PTag,
+    role: CatallaxRole,
+) = add(ParticipantTag.assemble(user.pubKey, user.relayHint, role))
+
+fun TagArrayBuilder<CatallaxTaskEvent>.target(target: CatallaxTarget) = addUnique(TargetTag.assemble(target))
+
+fun TagArrayBuilder<CatallaxTaskEvent>.campaign(campaign: String) = addUnique(CampaignTag.assemble(campaign))
+
+fun TagArrayBuilder<CatallaxTaskEvent>.rateInSats(sats: Long) = addUnique(RateTag.assemble(sats))
+
+fun TagArrayBuilder<CatallaxTaskEvent>.payout(payout: String) = addUnique(PayoutTag.assemble(payout))
+
+fun TagArrayBuilder<CatallaxTaskEvent>.since(timestamp: Long) = addUnique(SinceTag.assemble(timestamp))

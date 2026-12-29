@@ -111,6 +111,9 @@ import com.vitorpamplona.quartz.buzz.workflow.WorkflowStepStartedEvent
 import com.vitorpamplona.quartz.buzz.workflow.WorkflowTriggerEvent
 import com.vitorpamplona.quartz.buzz.workflow.WorkflowTriggeredEvent
 import com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent
+import com.vitorpamplona.quartz.catallax.arbiter.CatallaxArbiterEvent
+import com.vitorpamplona.quartz.catallax.conclusion.CatallaxTaskConclusionEvent
+import com.vitorpamplona.quartz.catallax.conclusion.UnrecognizedKind3402Event
 import com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
@@ -2845,6 +2848,20 @@ class EventFactory {
                     }
                 }
 
+                CatallaxArbiterEvent.KIND -> {
+                    CatallaxArbiterEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                // kind:3402 is Catallax's task conclusion and wot-pay's payment request. A
+                // conclusion carries a `resolution` or an `a` to its task; the rest stays unread.
+                CatallaxTaskConclusionEvent.KIND -> {
+                    if (CatallaxTaskConclusionEvent.isCatallaxConclusion(tags)) {
+                        CatallaxTaskConclusionEvent(id, pubKey, createdAt, tags, content, sig)
+                    } else {
+                        UnrecognizedKind3402Event(id, pubKey, createdAt, tags, content, sig)
+                    }
+                }
+
                 WorkoutTemplateEvent.KIND -> {
                     WorkoutTemplateEvent(id, pubKey, createdAt, tags, content, sig)
                 }
@@ -2916,7 +2933,8 @@ class EventFactory {
          * (Shopstr's carts and escrow records on them are the unsearchable fallbacks), 30054 as
          * the Podcasting-2.0 episode, and drss.io's 30100, 30101, 30102, 30104 and 31985 as its feed
          * list, list folder, event list, provenance folder and provenance record, and llama.garden's
-         * 30099 and 30103 as its model torrent and model request. (The other
+         * 30099 and 30103 as its model torrent and model request, and Catallax's 3402 as its task
+         * conclusion (wot-pay's payment requests are the fallback). (The other
          * tag-split kinds, 39005 and 20001, already land on a typed class with no tags.)
          *
          * The id is non-blank so kinds that lazily hash a missing id (NIP-17 chat) skip that work
@@ -2941,6 +2959,7 @@ class EventFactory {
                 DrssEventListEvent.KIND -> DrssEventListEvent(PROBE_ID, PROBE_ID, 0L, emptyArray(), "", "")
                 DrssProvenanceFolderEvent.KIND -> DrssProvenanceFolderEvent(PROBE_ID, PROBE_ID, 0L, emptyArray(), "", "")
                 DrssProvenanceEvent.KIND -> DrssProvenanceEvent(PROBE_ID, PROBE_ID, 0L, emptyArray(), "", "")
+                CatallaxTaskConclusionEvent.KIND -> CatallaxTaskConclusionEvent(PROBE_ID, PROBE_ID, 0L, emptyArray(), "", "")
                 else -> create(PROBE_ID, PROBE_ID, 0L, kind, emptyArray(), "", "")
             }
 

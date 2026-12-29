@@ -108,6 +108,8 @@ import com.vitorpamplona.quartz.buzz.workflow.WorkflowStepStartedEvent
 import com.vitorpamplona.quartz.buzz.workflow.WorkflowTriggerEvent
 import com.vitorpamplona.quartz.buzz.workflow.WorkflowTriggeredEvent
 import com.vitorpamplona.quartz.buzz.wpWorkspaceProfile.SetWorkspaceProfileEvent
+import com.vitorpamplona.quartz.catallax.arbiter.CatallaxArbiterEvent
+import com.vitorpamplona.quartz.catallax.conclusion.CatallaxTaskConclusionEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListEvent
 import com.vitorpamplona.quartz.concord.cord02Community.ConcordCommunityListFragmentEvent
 import com.vitorpamplona.quartz.concord.cord02Community.Guestbook
@@ -928,6 +930,9 @@ object KindNames {
             SoftwareApplicationEvent.KIND to KindName("Software Application", "82"),
             // Shared with Catallax task proposals (CatallaxTaskEvent): EventFactory tells them apart by tags.
             ExerciseTemplateEvent.KIND to KindName("Exercise Template", null),
+            CatallaxArbiterEvent.KIND to KindName("Catallax Arbiter", null),
+            // Shared with wot-pay's payment requests (UnrecognizedKind3402Event).
+            CatallaxTaskConclusionEvent.KIND to KindName("Catallax Task Conclusion", null),
             WorkoutTemplateEvent.KIND to KindName("Workout Template", null),
             FundraiserEvent.KIND to KindName("Fundraiser", null),
             EbookEvent.KIND to KindName("Ebook", null),

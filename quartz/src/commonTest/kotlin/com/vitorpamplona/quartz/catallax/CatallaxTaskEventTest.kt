@@ -23,7 +23,9 @@ package com.vitorpamplona.quartz.catallax
 import com.vitorpamplona.quartz.catallax.task.CatallaxTaskContent
 import com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxFundingType
+import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTarget
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus
+import com.vitorpamplona.quartz.catallax.task.tags.PayoutTag
 import com.vitorpamplona.quartz.experimental.fitness.workout.ExerciseTemplateEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
@@ -76,7 +78,18 @@ class CatallaxTaskEventTest {
         assertNull(task.arbiterService())
         assertEquals("e9cb1989811a767368387b05da4ecc3434e9046feb7ce16dd7e136ca4e57db9c", task.zapGoalId())
         assertEquals(listOf("e9cb1989811a767368387b05da4ecc3434e9046feb7ce16dd7e136ca4e57db9c"), task.linkedEventIds())
-        assertEquals(emptyList(), task.linkedAddressIds())
+        val list = "39998:$vinney:bad-actors-34k8gm"
+        assertEquals(listOf(list), task.linkedAddressIds())
+        val target = task.target()!!
+        assertEquals(list, target.addressId())
+        assertEquals("wss://dcosl.brainstorm.world/relay", target.relayHint?.url)
+        assertEquals(CatallaxTarget.TYPE_ITEM, target.type)
+        assertNull(target.eventId)
+        assertEquals("curation", task.campaign())
+        assertEquals(250L, task.rateInSats())
+        assertEquals(PayoutTag.STREAMING, task.payout())
+        assertEquals(1798489722L, task.since())
+        assertEquals(listOf(list), task.addressHints().map { it.addressId })
         assertEquals(listOf(vinney, vinney), task.linkedPubKeys())
     }
 
@@ -89,9 +102,12 @@ class CatallaxTaskEventTest {
         assertEquals(8000L, task.amountInSats())
         val service = "33400:$vinney:testing-in-prod-arbiter-service"
         assertEquals(service, task.arbiterServiceAddressId())
-        assertEquals(listOf(service), task.linkedAddressIds())
+        val tag = "39999:e5272de914bd301755c439b88e6959a43c9d2664831f093c51e9c799a16a102f:podcaster"
+        assertEquals(listOf(service, tag), task.linkedAddressIds())
         assertNull(task.zapGoalId())
-        assertEquals(emptyList(), task.linkedEventIds())
+        assertEquals(CatallaxTarget.TYPE_PROFILE_TAG, task.target()?.type)
+        // The target's version is the only event the task links to.
+        assertEquals(listOf("2f6a8652bde6fb5a974d6e06e4eae3b4f130140fd170b2686a291463f47a7451"), task.linkedEventIds())
     }
 
     @Test

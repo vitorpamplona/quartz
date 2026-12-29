@@ -3,16 +3,25 @@
 [Catallax](https://catallax.network) is contract work over Nostr: a patron posts a task, an
 arbiter holds the escrow and judges the result, a worker does it. The spec is an unmerged NIP,
 [nostr-protocol/nips#1714](https://github.com/nostr-protocol/nips/pull/1714) ("NIP-3400"). These
-classes follow the draft and what grantless.org, canvasstr.org and Gleaner publish, as seen on
-2026-12-28 on relay.grantless.org.
+classes follow the draft and what grantless.org, canvasstr.org, Gleaner and rfp.land publish, as
+seen on 2026-12-29 on relay.grantless.org.
 
 | Kind | Class | Shape |
 |---|---|---|
-| 33401 | `task/CatallaxTaskEvent` | addressable; content JSON `{title, description, requirements, deadline}`; `p` patron, arbiter, worker; `a` the arbiter's 33400 service; `amount` in sats; `status`; `t`; `r`; `e` escrow zap receipts; and, from the apps, `funding_type` and `goal` (the NIP-75 zap goal that crowdfunds it) |
+| 33400 | `arbiter/CatallaxArbiterEvent` | addressable; content JSON `{name, about, policy_text, policy_url}`; `p` the arbiter; `fee_type` (`flat`, `percentage`) and `fee_amount` (sats, or a fraction from 0 to 1); `min_amount`, `max_amount` in sats; `t`; `r` |
+| 33401 | `task/CatallaxTaskEvent` | addressable; content JSON `{title, description, requirements, deadline}`; `p` patron, arbiter, worker; `a` the arbiter's 33400 service; `amount` in sats; `status`; `t`; `r`; `e` escrow zap receipts, bids and the conclusion; and, from the apps, `funding_type`, `goal` (the NIP-75 zap goal that crowdfunds it) and the curation-campaign tags `target`, `campaign`, `rate`, `payout`, `since` |
+| 3402 | `conclusion/CatallaxTaskConclusionEvent` | regular; content JSON `{resolution_details}`; `resolution` (`successful`, `rejected`, `cancelled`, `abandoned`); `a` the task; `p` patron, arbiter, worker; unmarked `e` the payout's zap receipts and the task version; and, from the apps, `contribution` (with an `e` marked `contribution`), `campaign_final`, `payment`, `amount` |
 
+- `p` roles: the draft names the patron, the arbiter and the worker by position; rfp.land writes
+  the role in the fourth slot (`["p", <key>, "", "patron"]`). `tags/ParticipantTag`'s
+  `participant(role)` reads the marker first and falls back to the position when no `p` is marked.
+- `e` markers (`tags/MarkedEventTag`): `zap`, `nutzap`, `bid`, `conclusion`, `contribution`, or
+  none (canvasstr.org).
 - Kind 33401 is also NIP-101e's exercise template (`experimental/fitness/workout/ExerciseTemplateEvent`).
   `EventFactory` picks `CatallaxTaskEvent` when `CatallaxTaskEvent.isCatallaxTask(tags)` matches
   (a known `status` or `funding_type`, or `t=catallax`) and the exercise template otherwise.
-- The apps also write `campaign`, `target`, `rate`, `payout` and `since`, which nothing documents;
-  they are kept in the tags but not read.
-- Not here yet: the arbiter announcement (33400) and the task conclusion (3402).
+- Kind 3402 is also wot-pay's payment request. `EventFactory` picks `CatallaxTaskConclusionEvent`
+  when `isCatallaxConclusion(tags)` matches (a known `resolution`, or an `a` to a 33401) and
+  `conclusion/UnrecognizedKind3402Event` otherwise.
+- No app documents the curation-campaign tags; their KDoc gives the meaning inferred from the
+  events (`task/tags/CurationTags.kt`, `task/tags/TargetTag.kt`).
