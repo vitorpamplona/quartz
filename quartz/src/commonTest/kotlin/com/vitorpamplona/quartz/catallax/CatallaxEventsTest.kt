@@ -43,6 +43,7 @@ import com.vitorpamplona.quartz.nip01Core.hints.EventHintBundle
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
+import com.vitorpamplona.quartz.nip01Core.tags.references.reference
 import com.vitorpamplona.quartz.nip22Comments.CommentEvent
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlinx.coroutines.test.runTest
@@ -208,6 +209,22 @@ class CatallaxEventsTest {
             assertEquals(1, moved.tags.count { it[0] == "zap" })
             assertEquals(listOf("catallax", "writing"), moved.topics())
             assertEquals(listOf(signer.pubKey, newArbiter), moved.participantKeys())
+        }
+
+    @Test
+    fun updateReplacesTheLinkAndKeepsOtherReferences() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val task = signer.sign(CatallaxTaskEvent.build(PTag(signer.pubKey), "Docs", 1000, url = "https://a.example/") { reference("https://other.example/") })
+            val kept = signer.sign(CatallaxTaskEvent.update(task, title = "Docs 2"))
+            assertEquals("https://a.example/", kept.url())
+            assertEquals(2, kept.tags.count { it[0] == "r" })
+
+            val moved = signer.sign(CatallaxTaskEvent.update(task, url = "https://b.example/"))
+            assertEquals(listOf("https://other.example/", "https://b.example/"), moved.tags.filter { it[0] == "r" }.map { it[1] })
+
+            val cleared = signer.sign(CatallaxTaskEvent.update(task, url = null))
+            assertEquals(listOf("https://other.example/"), cleared.tags.filter { it[0] == "r" }.map { it[1] })
         }
 
     @Test

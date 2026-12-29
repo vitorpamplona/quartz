@@ -280,6 +280,7 @@ class CatallaxTaskEvent(
             arbiterService: ATag? = current.arbiterService(),
             worker: PTag? = current.worker(),
             topics: List<String>? = null,
+            url: String? = current.url(),
             addFundingReceipts: List<HexKey> = emptyList(),
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<CatallaxTaskEvent>.() -> Unit = {},
@@ -289,6 +290,8 @@ class CatallaxTaskEvent(
             val roleKeys = setOfNotNull(patron?.pubKey, oldArbiter, current.worker()?.pubKey)
             val known = current.fundingReceiptIds().toSet()
             // Zaps that funded the old arbiter's escrow follow the task to the new one.
+            val oldUrl = current.url()
+            val urlChanged = url != oldUrl
             val escrowed = oldArbiter != null && current.zapSplitSetup().any { it is ZapSplitSetup && it.pubKeyHex == oldArbiter }
 
             patron?.let { participant(it.toPTag(), CatallaxRole.PATRON) }
@@ -311,6 +314,9 @@ class CatallaxTaskEvent(
 
                     name == "zap" && escrowed && tag.getOrNull(1) == oldArbiter -> {}
 
+                    // The task's link: replaced in place of the first `r`, other `r` tags kept.
+                    name == "r" && urlChanged && tag.getOrNull(1) == oldUrl -> {}
+
                     else -> {
                         add(tag)
                     }
@@ -319,6 +325,7 @@ class CatallaxTaskEvent(
 
             arbiterService?.let { aTag(it) }
             if (escrowed && arbiter != null) escrowToArbiter(arbiter)
+            if (urlChanged) url?.let { reference(it) }
             topics?.let { hashtags(listOf(CATALLAX_HASHTAG) + it.filter { topic -> topic != CATALLAX_HASHTAG }) }
             amountInSats?.let { amountInSats(it) }
             status?.let { taskStatus(it) }
