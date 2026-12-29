@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.catallax.task
 
 import com.vitorpamplona.quartz.catallax.tags.CatallaxRole
+import com.vitorpamplona.quartz.catallax.tags.MarkedEventTag
 import com.vitorpamplona.quartz.catallax.tags.ParticipantTag
 import com.vitorpamplona.quartz.catallax.task.tags.CampaignTag
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxFundingType
@@ -34,6 +35,7 @@ import com.vitorpamplona.quartz.catallax.task.tags.TargetTag
 import com.vitorpamplona.quartz.catallax.task.tags.TaskStatusTag
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip53LiveActivities.streaming.tags.GoalTag
 import com.vitorpamplona.quartz.nip75ZapGoals.tags.AmountTag
@@ -61,3 +63,9 @@ fun TagArrayBuilder<CatallaxTaskEvent>.rateInSats(sats: Long) = addUnique(RateTa
 fun TagArrayBuilder<CatallaxTaskEvent>.payout(payout: String) = addUnique(PayoutTag.assemble(payout))
 
 fun TagArrayBuilder<CatallaxTaskEvent>.since(timestamp: Long) = addUnique(SinceTag.assemble(timestamp))
+
+/** A zap receipt (kind 9735) that funded the escrow: `["e", <id>, <relay>, "zap"]`, as the draft writes it. */
+fun TagArrayBuilder<CatallaxTaskEvent>.fundingReceipt(
+    receiptId: HexKey,
+    relay: NormalizedRelayUrl? = null,
+) = add(MarkedEventTag.assemble(receiptId, relay, MarkedEventTag.ZAP))

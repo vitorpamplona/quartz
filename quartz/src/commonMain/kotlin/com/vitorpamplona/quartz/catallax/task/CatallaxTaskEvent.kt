@@ -80,9 +80,9 @@ import kotlin.uuid.Uuid
  *   curation campaigns, `target` (what workers add to, [target]), `campaign`, `rate`, `payout` and
  *   `since` (see `CurationTags`), which no app documents.
  *
- * Kind 33401 is also NIP-101e's exercise template (POWR). `EventFactory` picks this class when
- * [isCatallaxTask] matches and the exercise template otherwise, since that one reads every tag as
- * optional.
+ * Kind 33401 is also NIP-101e's exercise template (POWR) and onelasttab's game listing.
+ * `EventFactory` picks this class when [isCatallaxTask] matches. Workers bid on a task with a
+ * NIP-22 comment (`CatallaxBid`), and the patron moves it along with [update].
  *
  * Searchable by its title, description and requirements.
  */
@@ -241,6 +241,60 @@ class CatallaxTaskEvent(
          * known `status` or `funding_type`, or the `catallax` hashtag every app writes.
          */
         fun isCatallaxTask(tags: TagArray): Boolean = tags.hasTaskStatus() || tags.hasFundingType() || tags.isTaggedHash(CATALLAX_HASHTAG)
+
+        /**
+         * The next version of [current], the way the draft moves a task along: the patron
+         * replaces it with the new status, the assigned worker and the zap receipts that funded
+         * the escrow. Every tag this does not rewrite (the arbiter service, a zap goal, another
+         * app's campaign tags) is kept as it was.
+         *
+         * The `p` tags are rewritten in the draft's order (patron, arbiter, worker) with
+         * rfp.land's role markers, which positional readers ignore, so a task without an
+         * arbiter does not read its worker as one. [worker] `null` unassigns.
+         */
+        fun update(
+            current: CatallaxTaskEvent,
+            title: String? = current.title(),
+            description: String? = current.description(),
+            requirements: String? = current.requirements(),
+            deadline: Long? = current.deadline(),
+            amountInSats: Long? = current.amountInSats(),
+            status: CatallaxTaskStatus? = current.status(),
+            worker: PTag? = current.worker(),
+            addFundingReceipts: List<HexKey> = emptyList(),
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<CatallaxTaskEvent>.() -> Unit = {},
+        ) = eventTemplate<CatallaxTaskEvent>(KIND, CatallaxTaskContent.assemble(title ?: current.dTag(), description, requirements, deadline), createdAt) {
+            val patron = current.participant(CatallaxRole.PATRON)
+            val arbiter = current.participant(CatallaxRole.ARBITER)
+            val roleKeys = setOfNotNull(patron?.pubKey, arbiter?.pubKey, current.worker()?.pubKey)
+            val known = current.fundingReceiptIds().toSet()
+
+            patron?.let { participant(it.toPTag(), CatallaxRole.PATRON) }
+            arbiter?.let { participant(it.toPTag(), CatallaxRole.ARBITER) }
+            worker?.let { participant(it, CatallaxRole.WORKER) }
+
+            current.tags.forEach { tag ->
+                val name = tag.getOrNull(0) ?: return@forEach
+                when (name) {
+                    // Rewritten below or above.
+                    "status", "amount" -> {}
+
+                    "p" -> {
+                        if (tag.getOrNull(1) !in roleKeys) add(tag)
+                    }
+
+                    else -> {
+                        add(tag)
+                    }
+                }
+            }
+
+            amountInSats?.let { amountInSats(it) }
+            status?.let { taskStatus(it) }
+            addFundingReceipts.distinct().filter { it !in known }.forEach { fundingReceipt(it) }
+            initializer()
+        }
 
         /** A task proposal in the draft NIP's shape, tagged `catallax` as the apps do. */
         @OptIn(ExperimentalUuidApi::class)

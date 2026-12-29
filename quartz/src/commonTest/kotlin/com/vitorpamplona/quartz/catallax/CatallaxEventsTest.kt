@@ -23,6 +23,9 @@ package com.vitorpamplona.quartz.catallax
 import com.vitorpamplona.quartz.catallax.arbiter.CatallaxArbiterContent
 import com.vitorpamplona.quartz.catallax.arbiter.CatallaxArbiterEvent
 import com.vitorpamplona.quartz.catallax.arbiter.tags.CatallaxFeeType
+import com.vitorpamplona.quartz.catallax.bid.CatallaxBid
+import com.vitorpamplona.quartz.catallax.bid.catallaxBid
+import com.vitorpamplona.quartz.catallax.bid.tags.CatallaxBidAmount
 import com.vitorpamplona.quartz.catallax.conclusion.CatallaxTaskConclusionEvent
 import com.vitorpamplona.quartz.catallax.conclusion.UnrecognizedKind3402Event
 import com.vitorpamplona.quartz.catallax.conclusion.tags.CatallaxResolution
@@ -31,11 +34,15 @@ import com.vitorpamplona.quartz.catallax.tags.MarkedEventTag
 import com.vitorpamplona.quartz.catallax.task.CatallaxTaskEvent
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTarget
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus
+import com.vitorpamplona.quartz.experimental.fitness.workout.ExerciseTemplateEvent
+import com.vitorpamplona.quartz.experimental.fitness.workout.UnrecognizedKind33401Event
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
+import com.vitorpamplona.quartz.nip01Core.hints.EventHintBundle
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
+import com.vitorpamplona.quartz.nip22Comments.CommentEvent
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -96,6 +103,81 @@ class CatallaxEventsTest {
     /** Gleaner's relay probe: no tags at all. */
     private val emptyProbe =
         """{"id":"a5e055189152c257398213e42beb1ecdc3b66c7fe26269f428743d126f0abf45","pubkey":"cb485e509e9b9cafea4f8e6276e8e9abe36cc77896f42650adf6c51e448a2880","created_at":1788897792,"kind":3402,"tags":[],"content":"gleaner relay probe","sig":"77c6a59b884cff63fe9abcaab9da794bff6330bcbc51e43ee97c19c012e635f6cb8418c88ae4c9be0ba0c9e070465fe117ea406a9a862d1f2470853de60e9e2d"}"""
+
+    /** onelasttab: a game listing on kind 33401, neither a task nor an exercise template. */
+    private val onelasttabGame =
+        """{"id":"97def527db41dd056902216332d458e64b4894ce1b8954ac7e8c6cdf29f4fb64","pubkey":"97cc446d03d1327c6146a2fe668dc1de344af1d2baf2265158575602b990b90b","created_at":1797961373,"kind":33401,"tags":[["d","prompt-of-war"],["t","onelasttab"],["x","18ada4f0f98a82bf96e618b76494a4cf86019903e94fbef5b777c8562b5f8ef3"],["dev","HQLRW2WySHP4xn3uwwuPnrhmuxmNuGFdAcX9KzXjk5vB"],["title","Prompt of War"],["price","0","USDC"],["r","https://onelasttab.com/blobs/18ada4f0f98a82bf96e618b76494a4cf86019903e94fbef5b777c8562b5f8ef3"],["format","quick"],["t","strategy"],["t","typing"],["t","arcade"]],"content":"{\"id\":\"prompt-of-war\",\"title\":\"Prompt of War\",\"description\":\"Type anything. It gets drawn, walks out of your base and fights for you.\",\"tags\":[\"strategy\",\"typing\",\"arcade\"],\"devWallet\":\"HQLRW2WySHP4xn3uwwuPnrhmuxmNuGFdAcX9KzXjk5vB\",\"creatorName\":\"One Last Tab\",\"format\":\"quick\",\"durationMinutes\":5,\"unlockPriceUsdc\":0,\"bundleSha256\":\"18ada4f0f98a82bf96e618b76494a4cf86019903e94fbef5b777c8562b5f8ef3\",\"mirrors\":[\"https://onelasttab.com/blobs/18ada4f0f98a82bf96e618b76494a4cf86019903e94fbef5b777c8562b5f8ef3\"],\"thumbnailUrl\":\"https://onelasttab.com/blobs/c75f64a9ea93338322ead9cf12d33d655c846181c46131ae96bdc7392e01136a\",\"createdAt\":\"2026-12-22T17:42:44.586Z\",\"signature\":\"iAWMV1DaG7SM66c3hqustEaLPjMTCGuKfBEor2AKyqvB6wRv2SPEgPNT7o9Zc7yxW5fxHTdv9aGzD1b4xKzKD2w\"}","sig":"2e426c2b353062b875b882232c47a92b3b6b5edc9a51a640238dc32f0ae4da2c7244a2c81480bdeedda210c78126c535477db58a019c17a4a64cbab93c02949e"}"""
+
+    /** rfp.land: a worker's bid, a NIP-22 comment on [rfpTask]. */
+    private val rfpBid =
+        """{"id":"91a9958a7f251cbb462e4ed981b05ebe09cd581ae91f63db524a732fb9f9b636","pubkey":"b4383d3e8ffa08eea3ac2dd3108bb326d47ab683e0df4cdf22345851a9f12b2e","created_at":1793593951,"kind":1111,"tags":[["A","33401:d0dcc15420b1175773edd172d4bb8c436ec03f54ef78419cb9702a1af9f8d86f:sample-e2e-f02c0aa7",""],["K","33401"],["P","d0dcc15420b1175773edd172d4bb8c436ec03f54ef78419cb9702a1af9f8d86f"],["a","33401:d0dcc15420b1175773edd172d4bb8c436ec03f54ef78419cb9702a1af9f8d86f:sample-e2e-f02c0aa7",""],["k","33401"],["p","d0dcc15420b1175773edd172d4bb8c436ec03f54ef78419cb9702a1af9f8d86f"],["e","3902a6bb7807526331ccdfe96049fd4bd45323bc7e9bc84745a380596e7844bc"],["bid","21000","sat"],["eta","1794457951"],["client","rfp.land"],["t","rfp-bid"],["L","rfp.land"],["l","demo","rfp.land"],["t","rfp-demo"]],"content":"SAMPLE (e2e): bid from a throwaway key.","sig":"c317a10c6b998e096ad210e5e1ab4ad0df2786d2678674934268e6fc214fd44cf506d67fa562a2f63a3fbc465afbc3d188934226b9048ff4a2245845e4bf3c99"}"""
+
+    @Test
+    fun otherKind33401ShapesStayUnrecognized() {
+        assertIs<UnrecognizedKind33401Event>(Event.fromJson(onelasttabGame))
+        // A kind-level probe answers with the exercise template.
+        assertIs<ExerciseTemplateEvent>(EventFactory.probe(CatallaxTaskEvent.KIND))
+    }
+
+    @Test
+    fun readsBids() {
+        val comment = assertIs<CommentEvent>(Event.fromJson(rfpBid))
+        val bid = comment.catallaxBid()!!
+        assertEquals(21000L, bid.amountInSats())
+        assertEquals(1794457951L, bid.eta)
+        assertEquals("33401:d0dcc15420b1175773edd172d4bb8c436ec03f54ef78419cb9702a1af9f8d86f:sample-e2e-f02c0aa7", comment.replyingToAddressId())
+        assertNull(CatallaxBidAmount(5, "usd").inSats())
+    }
+
+    @Test
+    fun bidBuilderParsesBack() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val task = assertIs<CatallaxTaskEvent>(Event.fromJson(rfpTask))
+            val signed = signer.sign(CatallaxBid.build(EventHintBundle(task), "I can do it", 20000, eta = 1800000000))
+            val comment = assertIs<CommentEvent>(EventFactory.create<Event>(signed.id, signed.pubKey, signed.createdAt, signed.kind, signed.tags, signed.content, signed.sig))
+            assertEquals(CatallaxBid(CatallaxBidAmount(20000, "sat"), 1800000000), comment.catallaxBid())
+            assertEquals(task.addressTag(), comment.replyingToAddressId())
+            assertEquals("I can do it", comment.content)
+        }
+
+    @Test
+    fun updateAssignsAWorkerAndKeepsTheAppsTags() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            // canvasstr.org's unmarked task: patron and arbiter by position, campaign tags.
+            val task = assertIs<CatallaxTaskEvent>(Event.fromJson(twoTargets))
+            val worker = "b4383d3e8ffa08eea3ac2dd3108bb326d47ab683e0df4cdf22345851a9f12b2e"
+            val receipt = "e65fa10c86c2d8c514ce1c2ad02aac52b944a0f534f81f7cad7aa7e70074de0a"
+            val template =
+                CatallaxTaskEvent.update(
+                    task,
+                    status = CatallaxTaskStatus.IN_PROGRESS,
+                    worker = PTag(worker),
+                    addFundingReceipts = listOf(receipt, receipt),
+                )
+            val signed = signer.sign(template)
+            val updated = assertIs<CatallaxTaskEvent>(EventFactory.create<Event>(signed.id, signed.pubKey, signed.createdAt, signed.kind, signed.tags, signed.content, signed.sig))
+            assertEquals(task.dTag(), updated.dTag())
+            assertEquals(task.taskContent(), updated.taskContent())
+            assertEquals(task.patron()?.pubKey, updated.patron()?.pubKey)
+            assertEquals(task.arbiter()?.pubKey, updated.arbiter()?.pubKey)
+            assertEquals(worker, updated.worker()?.pubKey)
+            assertEquals(CatallaxTaskStatus.IN_PROGRESS, updated.status())
+            assertEquals(listOf(receipt), updated.fundingReceiptIds())
+            assertEquals(task.amountInSats(), updated.amountInSats())
+            assertEquals(task.targets(), updated.targets())
+            assertEquals(task.rateInSats(), updated.rateInSats())
+            assertEquals(1, updated.tags.count { it[0] == "status" })
+            // Positional readers still see patron, arbiter, worker.
+            assertEquals(listOf(task.patron()?.pubKey, task.arbiter()?.pubKey, worker), updated.participantKeys())
+
+            // Unassigning drops the worker and keeps the rest.
+            val signed2 = signer.sign(CatallaxTaskEvent.update(updated, status = CatallaxTaskStatus.FUNDED, worker = null))
+            val unassigned = assertIs<CatallaxTaskEvent>(EventFactory.create<Event>(signed2.id, signed2.pubKey, signed2.createdAt, signed2.kind, signed2.tags, signed2.content, signed2.sig))
+            assertNull(unassigned.worker())
+            assertEquals(listOf(receipt), unassigned.fundingReceiptIds())
+        }
 
     @Test
     fun readsRoleMarkersOverPosition() {

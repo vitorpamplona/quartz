@@ -17,9 +17,17 @@ seen on 2026-12-29 on relay.grantless.org.
   `participant(role)` reads the marker first and falls back to the position when no `p` is marked.
 - `e` markers (`tags/MarkedEventTag`): `zap`, `nutzap`, `bid`, `conclusion`, `contribution`, or
   none (canvasstr.org).
-- Kind 33401 is also NIP-101e's exercise template (`experimental/fitness/workout/ExerciseTemplateEvent`).
-  `EventFactory` picks `CatallaxTaskEvent` when `CatallaxTaskEvent.isCatallaxTask(tags)` matches
-  (a known `status` or `funding_type`, or `t=catallax`) and the exercise template otherwise.
+- Kind 33401 is also NIP-101e's exercise template (`experimental/fitness/workout/ExerciseTemplateEvent`)
+  and onelasttab's game listing. `EventFactory` picks `CatallaxTaskEvent` when
+  `CatallaxTaskEvent.isCatallaxTask(tags)` matches (a known `status` or `funding_type`, or
+  `t=catallax`), the exercise template when `ExerciseTemplateEvent.isExerciseTemplate(tags)` does
+  (`format_units` or `equipment`), and `UnrecognizedKind33401Event` otherwise.
+- Bids (`bid/CatallaxBid`): rfp.land's workers bid with a NIP-22 comment (kind 1111) on the task
+  carrying `["bid", <amount>, "sat"]` and `["eta", <unix>]`. `CommentEvent.catallaxBid()` reads
+  them; `CatallaxBid.build` writes one.
+- Moving a task along: `CatallaxTaskEvent.update(current, status, worker, addFundingReceipts, …)`
+  builds the next version, keeping every tag it does not rewrite (another app's campaign tags, a
+  zap goal) and writing the `p` tags with role markers in the draft's order.
 - Kind 3402 is also wot-pay's payment request. `EventFactory` picks `CatallaxTaskConclusionEvent`
   when `isCatallaxConclusion(tags)` matches (a known `resolution`, or an `a` to a 33401) and
   `conclusion/UnrecognizedKind3402Event` otherwise.

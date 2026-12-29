@@ -28,7 +28,9 @@ import com.vitorpamplona.quartz.experimental.fitness.workout.tags.FormatUnitsTag
 import com.vitorpamplona.quartz.experimental.fitness.workout.tags.TitleTag
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip01Core.core.fastAny
 import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
@@ -78,6 +80,14 @@ class ExerciseTemplateEvent(
 
     companion object {
         const val KIND = 33401
+
+        /**
+         * Whether the tags are a NIP-101e exercise template's: every one POWR and workstr publish
+         * carries `format_units` or `equipment`. Kind 33401 is shared with Catallax tasks and
+         * onelasttab's game listings, which carry neither.
+         */
+        fun isExerciseTemplate(tags: TagArray): Boolean = tags.fastAny { FormatUnitsTag.parse(it) != null || EquipmentTag.parse(it) != null }
+
         const val ALT_DESCRIPTION = "Exercise template"
 
         /** An exercise: [instructions] explain it, [format] names what each set records and [formatUnits] its units, one per field. */

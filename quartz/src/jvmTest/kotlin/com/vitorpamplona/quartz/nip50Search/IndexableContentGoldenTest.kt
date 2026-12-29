@@ -26,6 +26,7 @@ import com.vitorpamplona.quartz.drss.feedList.DrssFeedListEvent
 import com.vitorpamplona.quartz.drss.listFolder.DrssListFolderEvent
 import com.vitorpamplona.quartz.drss.provenance.DrssProvenanceEvent
 import com.vitorpamplona.quartz.drss.provenance.DrssProvenanceFolderEvent
+import com.vitorpamplona.quartz.experimental.fitness.workout.ExerciseTemplateEvent
 import com.vitorpamplona.quartz.llamagarden.modelRequest.ModelRequestEvent
 import com.vitorpamplona.quartz.llamagarden.torrent.ModelTorrentEvent
 import com.vitorpamplona.quartz.nip01Core.core.Event
@@ -153,6 +154,10 @@ class IndexableContentGoldenTest {
                     ModelTorrentEvent.KIND -> arrayOf(arrayOf("url", "https://example.com/a.torrent"), arrayOf("model_name", "The Model"), arrayOf("lab", "The Lab"))
 
                     ModelRequestEvent.KIND -> arrayOf(arrayOf("type", "all"), arrayOf("url", "https://huggingface.co/the/model"))
+
+                    // Exercise templates carry `format_units`; without it kind 33401 samples as
+                    // the fallback for onelasttab's game listings.
+                    ExerciseTemplateEvent.KIND -> arrayOf(arrayOf("format_units", "kg", "count"))
 
                     else -> emptyArray()
                 },

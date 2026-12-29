@@ -174,6 +174,7 @@ import com.vitorpamplona.quartz.experimental.edits.TextNoteModificationEvent
 import com.vitorpamplona.quartz.experimental.ephemChat.chat.EphemeralChatEvent
 import com.vitorpamplona.quartz.experimental.ephemChat.list.EphemeralChatListEvent
 import com.vitorpamplona.quartz.experimental.fitness.workout.ExerciseTemplateEvent
+import com.vitorpamplona.quartz.experimental.fitness.workout.UnrecognizedKind33401Event
 import com.vitorpamplona.quartz.experimental.fitness.workout.WorkoutRecordEvent
 import com.vitorpamplona.quartz.experimental.fitness.workout.WorkoutTemplateEvent
 import com.vitorpamplona.quartz.experimental.interactiveStories.InteractiveStoryPrologueEvent
@@ -2837,14 +2838,17 @@ class EventFactory {
                     WorkoutRecordEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
-                // kind:33401 is NIP-101e's exercise template (POWR) and Catallax's task proposal.
-                // Tasks carry a `status`, a `funding_type` or the `catallax` hashtag; the exercise
-                // template reads every tag as optional, so it takes the rest.
+                // kind:33401 is NIP-101e's exercise template (POWR), Catallax's task proposal and
+                // onelasttab's game listing. Tasks carry a `status`, a `funding_type` or the
+                // `catallax` hashtag; exercise templates `format_units` or `equipment`; the rest
+                // stays addressable but unread.
                 ExerciseTemplateEvent.KIND -> {
                     if (CatallaxTaskEvent.isCatallaxTask(tags)) {
                         CatallaxTaskEvent(id, pubKey, createdAt, tags, content, sig)
-                    } else {
+                    } else if (ExerciseTemplateEvent.isExerciseTemplate(tags)) {
                         ExerciseTemplateEvent(id, pubKey, createdAt, tags, content, sig)
+                    } else {
+                        UnrecognizedKind33401Event(id, pubKey, createdAt, tags, content, sig)
                     }
                 }
 
@@ -2934,7 +2938,8 @@ class EventFactory {
          * the Podcasting-2.0 episode, and drss.io's 30100, 30101, 30102, 30104 and 31985 as its feed
          * list, list folder, event list, provenance folder and provenance record, and llama.garden's
          * 30099 and 30103 as its model torrent and model request, and Catallax's 3402 as its task
-         * conclusion (wot-pay's payment requests are the fallback). (The other
+         * conclusion (wot-pay's payment requests are the fallback), and 33401 as the exercise template
+         * (onelasttab's game listings are the fallback; Catallax tasks are searchable too). (The other
          * tag-split kinds, 39005 and 20001, already land on a typed class with no tags.)
          *
          * The id is non-blank so kinds that lazily hash a missing id (NIP-17 chat) skip that work
@@ -2960,6 +2965,7 @@ class EventFactory {
                 DrssProvenanceFolderEvent.KIND -> DrssProvenanceFolderEvent(PROBE_ID, PROBE_ID, 0L, emptyArray(), "", "")
                 DrssProvenanceEvent.KIND -> DrssProvenanceEvent(PROBE_ID, PROBE_ID, 0L, emptyArray(), "", "")
                 CatallaxTaskConclusionEvent.KIND -> CatallaxTaskConclusionEvent(PROBE_ID, PROBE_ID, 0L, emptyArray(), "", "")
+                ExerciseTemplateEvent.KIND -> ExerciseTemplateEvent(PROBE_ID, PROBE_ID, 0L, emptyArray(), "", "")
                 else -> create(PROBE_ID, PROBE_ID, 0L, kind, emptyArray(), "", "")
             }
 
