@@ -33,6 +33,20 @@ seen on 2026-12-29 on relay.grantless.org.
   `conclusion/UnrecognizedKind3402Event` otherwise.
 - No app documents the curation-campaign tags; their KDoc gives the meaning inferred from the
   events (`task/tags/CurationTags.kt`, `task/tags/TargetTag.kt`).
+- Who moves a task: the patron, and the arbiter and the worker it names. They republish the task
+  under the patron's `d` with their own key (the worker marks it `submitted`, the arbiter marks it
+  `funded`, takes the worker off or concludes it), and the apps key the task by
+  `33401:<patron>:<d>`. `CatallaxTaskEvent.patronAddress()` is that address, and
+  `latestAuthorized(versions)` picks the version that counts: from the patron's own copy, each newer
+  one whose signer `canUpdate` allows (neither the arbiter nor the worker can hand the task to
+  someone else).
+- A worker always follows an arbiter in the `p` tags, since the apps read roles by position: a
+  task with no arbiter gets its patron in that slot when `update` assigns a worker.
+- A conclusion's unmarked `e` tags are in the draft's order, which the reference client reads by
+  position: the payout's zap receipts first, then the task version.
+- Crowdfunding: `CatallaxTaskEvent.crowdfundGoal(...)` builds the NIP-75 goal the draft describes
+  (target in millisats, `a` to the task, a zap split to the arbiter); the task carries
+  `funding_type crowdfunding` and `goal <id>`.
 - Funding: the draft has the patron pay the arbiter and cite the zap receipt (`e` marked `zap`).
   `escrowToArbiter(arbiter)` adds a NIP-57 zap split so every zap on the task pays the arbiter and
   its receipt names the task; `CatallaxTaskEvent.zapsFundEscrow()` says whether zapping a task

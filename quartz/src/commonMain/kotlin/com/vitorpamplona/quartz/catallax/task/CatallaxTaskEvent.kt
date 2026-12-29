@@ -31,6 +31,7 @@ import com.vitorpamplona.quartz.catallax.tags.participant
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxFundingType
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTarget
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus
+import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
@@ -41,6 +42,7 @@ import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.PubKeyHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.types.AddressHint
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.aTag
@@ -53,10 +55,13 @@ import com.vitorpamplona.quartz.nip01Core.tags.people.taggedUserIds
 import com.vitorpamplona.quartz.nip01Core.tags.people.taggedUsers
 import com.vitorpamplona.quartz.nip01Core.tags.references.reference
 import com.vitorpamplona.quartz.nip01Core.tags.references.references
+import com.vitorpamplona.quartz.nip31Alts.alt
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip57Zaps.splits.ZapSplitSetup
+import com.vitorpamplona.quartz.nip57Zaps.splits.zapSplit
 import com.vitorpamplona.quartz.nip57Zaps.splits.zapSplitSetup
+import com.vitorpamplona.quartz.nip75ZapGoals.ZapGoalEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlin.concurrent.Volatile
 import kotlin.uuid.ExperimentalUuidApi
@@ -146,6 +151,19 @@ class CatallaxTaskEvent(
 
     /** Who took the task, once it is in progress. */
     fun worker(): PTag? = participant(CatallaxRole.WORKER)?.toPTag()
+
+    /** The patron's key: the `p` in the patron's role, or the signer when no `p` names one. */
+    fun patronKey(): HexKey = patron()?.pubKey ?: pubKey
+
+    /**
+     * The task's address under its patron, `33401:<patron>:<d>`, whoever signed this version. The
+     * apps key a task by it: the arbiter and the worker publish their updates under the patron's
+     * `d` with their own key ([latestAuthorized]), and bids, zaps and conclusions point at it.
+     */
+    fun patronAddress(): Address = Address(KIND, patronKey(), dTag())
+
+    /** Whether the patron signed this version, rather than the arbiter or the worker. */
+    fun isPatronsVersion(): Boolean = pubKey == patronKey()
 
     /** The arbiter's service announcement (kind 33400) the task is under. */
     fun arbiterService(): ATag? = tags.arbiterService()
@@ -257,16 +275,62 @@ class CatallaxTaskEvent(
         fun isCatallaxTask(tags: TagArray): Boolean = tags.hasTaskStatus() || tags.hasFundingType() || tags.isTaggedHash(CATALLAX_HASHTAG)
 
         /**
+         * Whether [next] may replace [previous]: both are the same task (patron and `d`), and its
+         * signer is the patron, or the arbiter or the worker that [previous] names. The apps let
+         * the worker mark the task submitted and the arbiter mark it funded, take the worker off
+         * or conclude it, each by publishing the task under the patron's `d` with their own key.
+         *
+         * Neither may hand the task to someone else: the arbiter's version keeps the patron and
+         * the arbiter, and the worker's keeps them too and names the worker or no one.
+         */
+        fun canUpdate(
+            previous: CatallaxTaskEvent,
+            next: CatallaxTaskEvent,
+        ): Boolean {
+            val patron = previous.patronKey()
+            if (next.patronKey() != patron || next.dTag() != previous.dTag()) return false
+            if (next.pubKey == patron) return true
+            val arbiter = previous.arbiter()?.pubKey
+            val keepsRoles = next.arbiter()?.pubKey == arbiter
+            if (arbiter != null && next.pubKey == arbiter) return keepsRoles
+            val worker = previous.worker()?.pubKey
+            if (worker != null && next.pubKey == worker) {
+                val nextWorker = next.worker()?.pubKey
+                return keepsRoles && (nextWorker == null || nextWorker == worker)
+            }
+            return false
+        }
+
+        /**
+         * The version of one task that counts, from the copies its patron, arbiter and worker
+         * signed: starting from the patron's, each newer copy replaces it when [canUpdate] allows.
+         * Null without the patron's own copy, which is where the roles come from.
+         */
+        fun latestAuthorized(versions: Iterable<CatallaxTaskEvent>): CatallaxTaskEvent? {
+            val sorted = versions.sortedBy { it.createdAt }
+            var current: CatallaxTaskEvent? = null
+            for (version in sorted) {
+                val previous = current
+                if (previous == null) {
+                    if (version.isPatronsVersion()) current = version
+                } else if (version.createdAt >= previous.createdAt && canUpdate(previous, version)) {
+                    current = version
+                }
+            }
+            return current
+        }
+
+        /**
          * The next version of [current], the way the draft moves a task along: the patron
          * replaces it with the new status, the assigned worker and the zap receipts that funded
          * the escrow. Every tag this does not rewrite (the arbiter service, a zap goal, another
          * app's campaign tags) is kept as it was.
          *
          * The `p` tags are rewritten in the draft's order (patron, arbiter, worker) with
-         * rfp.land's role markers, which positional readers ignore, so a task without an
-         * arbiter does not read its worker as one. [worker] `null` unassigns. A new [arbiter]
-         * takes over the service `a` and, when the old one had it, the escrow zap split; [topics]
-         * replaces the `t` tags (`catallax` is always kept).
+         * rfp.land's role markers. Positional readers ignore the markers, so a task without an
+         * arbiter gets its patron in the arbiter's slot when it gets a worker. [worker] `null`
+         * unassigns. A new [arbiter] takes over the service `a` and, when the old one had it, the
+         * escrow zap split; [topics] replaces the `t` tags (`catallax` is always kept).
          */
         fun update(
             current: CatallaxTaskEvent,
@@ -295,7 +359,9 @@ class CatallaxTaskEvent(
             val escrowed = oldArbiter != null && current.zapSplitSetup().any { it is ZapSplitSetup && it.pubKeyHex == oldArbiter }
 
             patron?.let { participant(it.toPTag(), CatallaxRole.PATRON) }
-            arbiter?.let { participant(it, CatallaxRole.ARBITER) }
+            // The draft names the roles by position, so a worker needs an arbiter before it: a
+            // task without one has its patron judge it, as the apps do.
+            (arbiter ?: patron?.toPTag()?.takeIf { worker != null })?.let { participant(it, CatallaxRole.ARBITER) }
             worker?.let { participant(it, CatallaxRole.WORKER) }
 
             current.tags.forEach { tag ->
@@ -331,6 +397,33 @@ class CatallaxTaskEvent(
             status?.let { taskStatus(it) }
             addFundingReceipts.distinct().filter { it !in known }.forEach { fundingReceipt(it) }
             initializer()
+        }
+
+        /**
+         * The NIP-75 zap goal (kind 9041) that crowdfunds the task at [task], in the shape of the
+         * draft's "Crowdfunding" section: the target in millisats, an `a` to the task, and a zap
+         * split that sends every zap to [arbiter], who holds the escrow. Sign it first, then put
+         * its id on the task ([build]'s `zapGoal`, with [CatallaxFundingType.CROWDFUNDING]).
+         */
+        fun crowdfundGoal(
+            task: Address,
+            title: String,
+            amountInSats: Long,
+            arbiter: PTag,
+            relays: List<NormalizedRelayUrl>,
+            closedAt: Long? = null,
+            createdAt: Long = TimeUtils.now(),
+        ) = ZapGoalEvent.build(
+            description = "Crowdfunding goal for: $title",
+            amount = amountInSats * 1000,
+            relays = relays,
+            closedAt = closedAt,
+            summary = title,
+            createdAt = createdAt,
+        ) {
+            aTag(ATag(task.kind, task.pubKeyHex, task.dTag, null))
+            zapSplit(ZapSplitSetup(arbiter.pubKey, arbiter.relayHint, 1.0))
+            alt("Crowdfunding goal for Catallax task: $title")
         }
 
         /** A task proposal in the draft NIP's shape, tagged `catallax` as the apps do. */

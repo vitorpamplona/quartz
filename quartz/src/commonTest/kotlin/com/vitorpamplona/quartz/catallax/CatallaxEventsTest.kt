@@ -37,7 +37,9 @@ import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTarget
 import com.vitorpamplona.quartz.catallax.task.tags.CatallaxTaskStatus
 import com.vitorpamplona.quartz.experimental.fitness.workout.ExerciseTemplateEvent
 import com.vitorpamplona.quartz.experimental.fitness.workout.UnrecognizedKind33401Event
+import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintBundle
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
@@ -404,5 +406,80 @@ class CatallaxEventsTest {
             assertEquals(signer.pubKey, conclusion.arbiter()?.pubKey)
             assertNull(conclusion.worker())
             assertEquals(listOf(receipt), conclusion.referencedEventIds())
+        }
+
+    @Test
+    fun conclusionCitesThePayoutBeforeTheTaskAsTheDraftOrdersThem() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val receipt = "e65fa10c86c2d8c514ce1c2ad02aac52b944a0f534f81f7cad7aa7e70074de0a"
+            val version = "56eb9a1d3d3b23a2a2c5fc42720eeb049637ab10dfe66999c4efd913a7b94665"
+            val signed =
+                signer.sign(
+                    CatallaxTaskConclusionEvent.build(
+                        task = ATag(CatallaxTaskEvent.KIND, vinney, "write-docs", null),
+                        resolution = CatallaxResolution.SUCCESSFUL,
+                        patron = PTag(vinney),
+                        arbiter = PTag(signer.pubKey),
+                        payoutReceiptIds = listOf(receipt),
+                        taskVersionId = version,
+                    ),
+                )
+            // The reference client reads eTags[0] as the payout and eTags[1] as the task.
+            assertEquals(listOf(receipt, version), signed.tags.filter { it[0] == "e" }.map { it[1] })
+        }
+
+    @Test
+    fun aWorkerOnATaskWithoutAnArbiterIsNotReadAsTheArbiter() =
+        runTest {
+            val patron = NostrSignerInternal(KeyPair())
+            val worker = KeyPair().pubKey.toHexKey()
+            val task = patron.sign(CatallaxTaskEvent.build(PTag(patron.pubKey), "Docs", 1000))
+            val assigned = patron.sign(CatallaxTaskEvent.update(task, status = CatallaxTaskStatus.IN_PROGRESS, worker = PTag(worker)))
+            // Positional readers see patron, arbiter (the patron judges it), worker.
+            assertEquals(listOf(patron.pubKey, patron.pubKey, worker), assigned.participantKeys())
+            assertEquals(patron.pubKey, assigned.arbiter()?.pubKey)
+            assertEquals(worker, assigned.worker()?.pubKey)
+        }
+
+    @Test
+    fun theArbiterAndTheWorkerMoveTheTaskUnderThePatronsAddress() =
+        runTest {
+            val patron = NostrSignerInternal(KeyPair())
+            val arbiter = NostrSignerInternal(KeyPair())
+            val worker = NostrSignerInternal(KeyPair())
+            val stranger = NostrSignerInternal(KeyPair())
+
+            val proposed = patron.sign(CatallaxTaskEvent.build(PTag(patron.pubKey), "Docs", 1000, arbiter = PTag(arbiter.pubKey), dTag = "docs", createdAt = 100))
+            val assigned = patron.sign(CatallaxTaskEvent.update(proposed, status = CatallaxTaskStatus.IN_PROGRESS, worker = PTag(worker.pubKey), createdAt = 200))
+            val submitted = worker.sign(CatallaxTaskEvent.update(assigned, status = CatallaxTaskStatus.SUBMITTED, createdAt = 300))
+            assertEquals(assigned.patronAddress(), submitted.patronAddress())
+            assertFalse(submitted.isPatronsVersion())
+
+            // The patron's own copy is where the roles come from; the worker's newer one counts.
+            assertEquals(submitted, CatallaxTaskEvent.latestAuthorized(listOf(submitted, assigned)))
+            assertNull(CatallaxTaskEvent.latestAuthorized(listOf(submitted)))
+
+            // A stranger's copy, or a worker's that hands the task to someone else, does not.
+            val hijack = stranger.sign(CatallaxTaskEvent.update(assigned, status = CatallaxTaskStatus.CONCLUDED, createdAt = 400))
+            val handOff = worker.sign(CatallaxTaskEvent.update(assigned, worker = PTag(stranger.pubKey), createdAt = 400))
+            assertEquals(submitted, CatallaxTaskEvent.latestAuthorized(listOf(assigned, submitted, hijack, handOff)))
+
+            // The arbiter can take the worker off; it cannot swap itself out.
+            val removed = arbiter.sign(CatallaxTaskEvent.update(submitted, status = CatallaxTaskStatus.FUNDED, worker = null, createdAt = 500))
+            val swapped = arbiter.sign(CatallaxTaskEvent.update(submitted, arbiter = PTag(stranger.pubKey), createdAt = 500))
+            assertTrue(CatallaxTaskEvent.canUpdate(submitted, removed))
+            assertFalse(CatallaxTaskEvent.canUpdate(submitted, swapped))
+            assertEquals(removed, CatallaxTaskEvent.latestAuthorized(listOf(assigned, submitted, removed)))
+        }
+
+    @Test
+    fun crowdfundGoalSendsZapsToTheArbiter() =
+        runTest {
+            val patron = NostrSignerInternal(KeyPair())
+            val goal = patron.sign(CatallaxTaskEvent.crowdfundGoal(Address(CatallaxTaskEvent.KIND, patron.pubKey, "docs"), "Docs", 21000, PTag(vinney), emptyList()))
+            assertEquals(21_000_000L, goal.amount())
+            assertEquals("${CatallaxTaskEvent.KIND}:${patron.pubKey}:docs", goal.tags.first { it[0] == "a" }[1])
+            assertEquals(listOf(vinney), goal.tags.filter { it[0] == "zap" }.map { it[1] })
         }
 }

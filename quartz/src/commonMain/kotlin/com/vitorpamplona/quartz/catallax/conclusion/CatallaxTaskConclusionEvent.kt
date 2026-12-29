@@ -170,8 +170,9 @@ class CatallaxTaskConclusionEvent(
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<CatallaxTaskConclusionEvent>.() -> Unit = {},
         ) = eventTemplate<CatallaxTaskConclusionEvent>(KIND, CatallaxConclusionContent.assemble(details), createdAt) {
-            taskVersionId?.let { eventRef(it) }
+            // The draft's order, which the apps read by position: the payout first, then the task.
             payoutReceiptIds.forEach { eventRef(it) }
+            taskVersionId?.let { eventRef(it) }
             participant(patron, CatallaxRole.PATRON)
             participant(arbiter, CatallaxRole.ARBITER)
             worker?.let { participant(it, CatallaxRole.WORKER) }

@@ -5471,6 +5471,7 @@ public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent : co
 	public final fun fundingType ()Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;
 	public fun indexableContent ()Ljava/lang/String;
 	public fun indexableSeparator ()Ljava/lang/String;
+	public final fun isPatronsVersion ()Z
 	public fun linkedAddressIds ()Ljava/util/List;
 	public fun linkedEventIds ()Ljava/util/List;
 	public fun linkedPubKeys ()Ljava/util/List;
@@ -5478,6 +5479,8 @@ public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent : co
 	public final fun participantKeys ()Ljava/util/List;
 	public final fun participants ()Ljava/util/List;
 	public final fun patron ()Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;
+	public final fun patronAddress ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun patronKey ()Ljava/lang/String;
 	public final fun payout ()Ljava/lang/String;
 	public fun pubKeyHints ()Ljava/util/List;
 	public final fun rateInSats ()Ljava/lang/Long;
@@ -5498,7 +5501,11 @@ public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent : co
 public final class com/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent$Companion {
 	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxFundingType;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun canUpdate (Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent;Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent;)Z
+	public final fun crowdfundGoal (Lcom/vitorpamplona/quartz/nip01Core/core/Address;Ljava/lang/String;JLcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/util/List;Ljava/lang/Long;J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun crowdfundGoal$default (Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Ljava/lang/String;JLcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/util/List;Ljava/lang/Long;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun isCatallaxTask ([[Ljava/lang/String;)Z
+	public final fun latestAuthorized (Ljava/lang/Iterable;)Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent;
 	public final fun update (Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/util/List;Ljava/lang/String;Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun update$default (Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent$Companion;Lcom/vitorpamplona/quartz/catallax/task/CatallaxTaskEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Lcom/vitorpamplona/quartz/catallax/task/tags/CatallaxTaskStatus;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Lcom/vitorpamplona/quartz/nip01Core/tags/aTag/ATag;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/util/List;Ljava/lang/String;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
