@@ -162,7 +162,7 @@ object ConcordDirectInvite {
         recipientSigner: NostrSigner,
     ): OpenedDirectInvite? {
         if (wrap.kind != GiftWrapEvent.KIND) return null
-        val plaintext = decryptOrNull { recipientSigner.nip44DecryptOnce(wrap.content, wrap.pubKey) } ?: return null
+        val plaintext = decryptOrNull { recipientSigner.nip44Decrypt(wrap.content, wrap.pubKey) } ?: return null
         val seal =
             try {
                 Event.fromJson(plaintext)
