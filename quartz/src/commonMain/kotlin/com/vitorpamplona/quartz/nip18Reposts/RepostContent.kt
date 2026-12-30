@@ -29,3 +29,9 @@ import com.vitorpamplona.quartz.nip70ProtectedEvts.isProtected
  * one that does; the `e`, `p` and `k` tags still point at it.
  */
 internal fun embeddedContent(reposted: Event): String = if (reposted.isProtected()) "" else reposted.toJson()
+
+/** Whether a repost's [content] can be an event's JSON at all: its first character past any whitespace is `{`. */
+internal fun looksLikeEmbeddedEvent(content: String): Boolean {
+    for (char in content) if (!char.isWhitespace()) return char == '{'
+    return false
+}
