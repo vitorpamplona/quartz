@@ -182,8 +182,9 @@ Separator legend: **NL** = `joinToString("\n")`, **SP** = `joinToString(" ")`.
 | 31992 | SlashCommandEvent | nipCDSlashCommands/definition | `listOfNotNull(title(), command(), description())` NL |
 | 32267 | SoftwareApplicationEvent | experimental/nip82SoftwareApps/application | `listOfNotNull(name(), summary(), content)` NL |
 | 33331 | SnoObjectEvent | cyberspace/deck0003Sno | `nameTag().orEmpty()` — the `name` tag only; `content` is SNO geometry JSON |
+| 33400 | CatallaxArbiterEvent | catallax/arbiter | `listOfNotNull(name(), about(), policyText())` NL, from the JSON content |
 | 33401 | ExerciseTemplateEvent | experimental/fitness/workout | `listOfNotNull(title(), content)` NL |
-| 33401 | CatallaxTaskEvent | catallax/task | `listOfNotNull(title(), description(), requirements())` NL, from the JSON content; shares the kind with ExerciseTemplateEvent (EventFactory splits them by tags) |
+| 33401 | CatallaxTaskEvent | catallax/task | `listOfNotNull(title(), description(), requirements())` NL, from the JSON content; shares the kind with ExerciseTemplateEvent (EventFactory splits them by tags; onelasttab's game listings fall to the unsearchable UnrecognizedKind33401Event) |
 | 33402 | WorkoutTemplateEvent | experimental/fitness/workout | `listOfNotNull(title(), content)` NL |
 | 33534 | RelayRoleEvent | nip43RelayMembers/roles | `listOfNotNull(label(), description())` NL |
 | 33863 | FundraiserEvent | experimental/agora | `listOfNotNull(title(), content)` NL |

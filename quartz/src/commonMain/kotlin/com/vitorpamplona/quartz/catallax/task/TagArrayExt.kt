@@ -20,11 +20,17 @@
  */
 package com.vitorpamplona.quartz.catallax.task
 
+import com.vitorpamplona.quartz.catallax.task.tags.CampaignTag
 import com.vitorpamplona.quartz.catallax.task.tags.FundingTypeTag
+import com.vitorpamplona.quartz.catallax.task.tags.PayoutTag
+import com.vitorpamplona.quartz.catallax.task.tags.RateTag
+import com.vitorpamplona.quartz.catallax.task.tags.SinceTag
+import com.vitorpamplona.quartz.catallax.task.tags.TargetTag
 import com.vitorpamplona.quartz.catallax.task.tags.TaskStatusTag
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.fastAny
 import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
+import com.vitorpamplona.quartz.nip01Core.core.fastMapNotNull
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip53LiveActivities.streaming.tags.GoalTag
 import com.vitorpamplona.quartz.nip75ZapGoals.tags.AmountTag
@@ -42,3 +48,15 @@ fun TagArray.arbiterService() = fastFirstNotNullOfOrNull { ATag.parseIfOfKind(it
 fun TagArray.hasTaskStatus() = fastAny { TaskStatusTag.parse(it) != null }
 
 fun TagArray.hasFundingType() = fastAny { FundingTypeTag.parse(it) != null }
+
+fun TagArray.target() = fastFirstNotNullOfOrNull(TargetTag::parse)
+
+fun TagArray.targets() = fastMapNotNull(TargetTag::parse)
+
+fun TagArray.campaign() = fastFirstNotNullOfOrNull(CampaignTag::parse)
+
+fun TagArray.rateInSats() = fastFirstNotNullOfOrNull(RateTag::parse)
+
+fun TagArray.payout() = fastFirstNotNullOfOrNull(PayoutTag::parse)
+
+fun TagArray.since() = fastFirstNotNullOfOrNull(SinceTag::parse)

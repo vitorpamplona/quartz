@@ -225,6 +225,7 @@ object SearchableKinds {
             32176, // BlossomPieceIndexEvent
             32267, // SoftwareApplicationEvent
             33331, // SnoObjectEvent
+            33400, // CatallaxArbiterEvent
             33401, // ExerciseTemplateEvent, CatallaxTaskEvent
             33402, // WorkoutTemplateEvent
             33534, // RelayRoleEvent
