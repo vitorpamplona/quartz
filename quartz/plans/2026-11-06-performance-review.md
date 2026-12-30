@@ -72,6 +72,7 @@ times before and after, alternating (`VerifyAndInsertBenchmark`: twice, in one J
 |---|---|
 | `verifyAndInsertAll`: parallel verify and one transaction per batch, used by `NegentropyStoreSync` | `VerifyAndInsertBenchmark`, 10,000 new events: 124–132 → 77–79 µs CPU and 117 → 46 µs wall per event. Events already stored: CPU unchanged (every copy is verified), wall 61 → 41 µs. |
 | `PoolRequests` keeps subscription state and listeners in hash maps, not skip lists | `ClientFleetStressBenchmark`, 500 relays, 300 subscriptions, 160,000 frames (each event 8 times): 2.25 → 1.85 µs per EVENT, 0.89 → 0.72 µs per EOSE, 230 → 176 µs per relay connect. |
+| `ConcurrentMap` off the JVM is the striped table `LargeCache` uses, not copy-on-write | `ConcurrentMapBenchmark`, linuxX64, 300 entries: overwrite 26,300 → 67 ns, insert and remove 61,000 → 154 ns. The row above needs it: on copy-on-write maps, opening and closing one subscription with 300 open had gone from 37 to 92 µs; it is back at 33–38 µs. |
 | Id-only thread and comment accessors | `EventAccessorBenchmark`: `replyingTo` 86 → 44 ns, `threadRootIdOrSelf` 52 → 29 ns, `markedReplyTos` 101 → 70 ns. |
 | `containedPost()` returns early when the content is no JSON object | 2,018 → 4 ns. |
 | `Filter` checks the shape of `a` values | 100 of them: 8.5 → 2.6 µs, 26.5 KB → 136 B. |
