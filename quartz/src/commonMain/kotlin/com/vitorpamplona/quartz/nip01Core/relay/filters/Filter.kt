@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip01Core.relay.filters
 
 import androidx.compose.runtime.Stable
 import com.vitorpamplona.quartz.nip01Core.core.Address
+import com.vitorpamplona.quartz.nip01Core.core.AddressSerializer
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.Kind
@@ -149,9 +150,12 @@ open class Filter(
     private fun firstInvalidTag(tags: Map<String, List<String>>): String? =
         tags["p"]?.firstOrNull { it.length != 64 }?.let { "p-tag length $it" }
             ?: tags["e"]?.firstOrNull { it.length != 64 }?.let { "e-tag length $it" }
-            ?: tags["a"]?.firstOrNull { Address.parse(it) == null }?.let { "a-tag $it" }
+            ?: tags["a"]?.firstOrNull { !isValidAddress(it) }?.let { "a-tag $it" }
 
     private companion object {
         const val MAX_LOGGED = 500
+
+        /** The shape check answers for every canonical address without building one; the rest (an `naddr1`) is parsed. */
+        fun isValidAddress(value: String): Boolean = AddressSerializer.isAddressShape(value) || Address.parse(value) != null
     }
 }

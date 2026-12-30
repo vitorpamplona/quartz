@@ -72,6 +72,8 @@ class AddressShapeTest {
     fun shape() {
         valid.forEach { assertTrue(AddressSerializer.isAddressShape(it), it) }
         invalid.forEach { assertFalse(AddressSerializer.isAddressShape(it), it) }
+        // Filter takes the shape for an answer: what has it always parses.
+        (valid + invalid).filter(AddressSerializer::isAddressShape).forEach { assertNotNull(AddressSerializer.parse(it), it) }
     }
 
     @Test
