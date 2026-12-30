@@ -37,11 +37,18 @@ seen on 2026-12-29 on relay.grantless.org.
   under the patron's `d` with their own key (the worker marks it `submitted`, the arbiter marks it
   `funded`, takes the worker off or concludes it), and the apps key the task by
   `33401:<patron>:<d>`. `CatallaxTaskEvent.patronAddress()` is that address, and
-  `latestAuthorized(versions)` picks the version that counts: from the patron's own copy, each newer
-  one whose signer `canUpdate` allows (neither the arbiter nor the worker can hand the task to
-  someone else).
+  `latestAuthorized(address, versions)` picks the version that counts: from the patron's own copy
+  at that address, each newer one whose signer `canUpdate` allows. Only the patron changes the
+  terms: the arbiter's and the worker's versions keep the content, `amount`, `goal`, arbiter
+  service, `rate` and zap splits (they may drop one, as grantless.org drops `zap`, not change or
+  add one). The arbiter may take the worker off but not name one; the worker may only leave, and
+  moves the task to in progress or submitted.
 - A worker always follows an arbiter in the `p` tags, since the apps read roles by position: a
-  task with no arbiter gets its patron in that slot when `update` assigns a worker.
+  task with no arbiter gets its patron in that slot when `update` assigns a worker, and `update`
+  keeps other `p` tags only once all three slots are taken.
+- `update` rewrites only what it is asked to: content fields it doesn't change (another app's
+  keys, a deadline written as a string) stay, a zap split keeps its weight, and a new arbiter
+  drops the old one's service `a` unless given one.
 - A conclusion's unmarked `e` tags are in the draft's order, which the reference client reads by
   position: the payout's zap receipts first, then the task version.
 - Crowdfunding: `CatallaxTaskEvent.crowdfundGoal(...)` builds the NIP-75 goal the draft describes

@@ -83,10 +83,11 @@ class ExerciseTemplateEvent(
 
         /**
          * Whether the tags are a NIP-101e exercise template's: every one POWR and workstr publish
-         * carries `format_units` or `equipment`. Kind 33401 is shared with Catallax tasks and
+         * carries `format_units` or `equipment`, and [build] always writes `format_units`, empty
+         * when the exercise records nothing. Kind 33401 is shared with Catallax tasks and
          * onelasttab's game listings, which carry neither.
          */
-        fun isExerciseTemplate(tags: TagArray): Boolean = tags.fastAny { FormatUnitsTag.parse(it) != null || EquipmentTag.parse(it) != null }
+        fun isExerciseTemplate(tags: TagArray): Boolean = tags.fastAny { it.getOrNull(0) == FormatUnitsTag.TAG_NAME || EquipmentTag.parse(it) != null }
 
         const val ALT_DESCRIPTION = "Exercise template"
 

@@ -30,7 +30,16 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.fastAny
 import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintBundle
+import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip22Comments.CommentEvent
+import com.vitorpamplona.quartz.nip22Comments.replyAddress
+import com.vitorpamplona.quartz.nip22Comments.replyAuthor
+import com.vitorpamplona.quartz.nip22Comments.replyEvent
+import com.vitorpamplona.quartz.nip22Comments.replyKind
+import com.vitorpamplona.quartz.nip22Comments.rootAddress
+import com.vitorpamplona.quartz.nip22Comments.rootAuthor
+import com.vitorpamplona.quartz.nip22Comments.rootEvent
+import com.vitorpamplona.quartz.nip22Comments.rootKind
 import com.vitorpamplona.quartz.utils.TimeUtils
 
 /**
@@ -47,7 +56,11 @@ data class CatallaxBid(
     fun amountInSats(): Long? = amount.inSats()
 
     companion object {
-        /** A bid of [amountInSats] on [task], with [message] as its pitch. */
+        /**
+         * A bid of [amountInSats] on [task], with [message] as its pitch. The bid points at the
+         * task's address under its patron, where the apps look for bids, even when [task] is a
+         * version its arbiter or worker signed; the `E`/`e` cite that version.
+         */
         fun build(
             task: EventHintBundle<CatallaxTaskEvent>,
             message: String,
@@ -55,7 +68,22 @@ data class CatallaxBid(
             eta: Long? = null,
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<CommentEvent>.() -> Unit = {},
-        ) = CommentEvent.replyBuilder(message, task, task, createdAt) {
+        ) = eventTemplate(CommentEvent.KIND, message, createdAt) {
+            val event = task.event
+            val address = event.patronAddress().toValue()
+            val patron = event.patronKey()
+            val patronRelay = task.authorHomeRelay.takeIf { event.isPatronsVersion() }
+
+            rootAddress(address, task.relay)
+            rootEvent(event.id, task.relay, event.pubKey)
+            rootKind(event.kind)
+            rootAuthor(patron, patronRelay)
+
+            replyAddress(address, task.relay)
+            replyEvent(event.id, task.relay, event.pubKey)
+            replyKind(event.kind)
+            replyAuthor(patron, patronRelay)
+
             catallaxBid(CatallaxBidAmount(amountInSats, CatallaxBidAmount.SAT), eta)
             initializer()
         }

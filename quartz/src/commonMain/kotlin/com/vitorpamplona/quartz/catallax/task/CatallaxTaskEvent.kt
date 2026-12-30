@@ -53,6 +53,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.hashtags.isTaggedHash
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip01Core.tags.people.taggedUserIds
 import com.vitorpamplona.quartz.nip01Core.tags.people.taggedUsers
+import com.vitorpamplona.quartz.nip01Core.tags.references.ReferenceTag
 import com.vitorpamplona.quartz.nip01Core.tags.references.reference
 import com.vitorpamplona.quartz.nip01Core.tags.references.references
 import com.vitorpamplona.quartz.nip31Alts.alt
@@ -280,8 +281,13 @@ class CatallaxTaskEvent(
          * the worker mark the task submitted and the arbiter mark it funded, take the worker off
          * or conclude it, each by publishing the task under the patron's `d` with their own key.
          *
-         * Neither may hand the task to someone else: the arbiter's version keeps the patron and
-         * the arbiter, and the worker's keeps them too and names the worker or no one.
+         * Only the patron changes the terms. The arbiter's and the worker's versions keep the
+         * patron, the arbiter, the content, the `amount`, the `goal`, the arbiter service, the
+         * campaign `rate` and the zap splits. Another app may drop a field it does not read when
+         * it republishes (grantless.org writes no `zap`), so a field may go, but not change or
+         * appear. The arbiter may take the worker off but not name one; the worker may only leave.
+         * The worker moves the task to in progress or submitted, or back to before work when it
+         * leaves; the arbiter to anything but submitted.
          */
         fun canUpdate(
             previous: CatallaxTaskEvent,
@@ -290,29 +296,63 @@ class CatallaxTaskEvent(
             val patron = previous.patronKey()
             if (next.patronKey() != patron || next.dTag() != previous.dTag()) return false
             if (next.pubKey == patron) return true
+
             val arbiter = previous.arbiter()?.pubKey
-            val keepsRoles = next.arbiter()?.pubKey == arbiter
-            if (arbiter != null && next.pubKey == arbiter) return keepsRoles
             val worker = previous.worker()?.pubKey
-            if (worker != null && next.pubKey == worker) {
-                val nextWorker = next.worker()?.pubKey
-                return keepsRoles && (nextWorker == null || nextWorker == worker)
+            val isArbiter = arbiter != null && next.pubKey == arbiter
+            val isWorker = worker != null && next.pubKey == worker
+            if (!isArbiter && !isWorker) return false
+            if (next.arbiter()?.pubKey != arbiter) return false
+            if (!keepsTerms(previous, next)) return false
+
+            val nextWorker = next.worker()?.pubKey
+            if (nextWorker != null && nextWorker != worker) return false
+
+            val status = next.status()
+            if (status == previous.status()) return true
+            return when {
+                isArbiter -> status != CatallaxTaskStatus.SUBMITTED
+                nextWorker == null -> status == null || status in BEFORE_WORK
+                else -> status == CatallaxTaskStatus.IN_PROGRESS || status == CatallaxTaskStatus.SUBMITTED
             }
-            return false
+        }
+
+        private val BEFORE_WORK = setOf(CatallaxTaskStatus.PROPOSED, CatallaxTaskStatus.FUNDED, CatallaxTaskStatus.OPEN)
+
+        /** Whether [next] keeps what [previous] offers and where its money goes, dropping a field at most. */
+        private fun keepsTerms(
+            previous: CatallaxTaskEvent,
+            next: CatallaxTaskEvent,
+        ): Boolean {
+            fun <T> keptOrDropped(
+                old: T?,
+                new: T?,
+            ) = new == null || new == old
+            if (next.taskContent() != previous.taskContent()) return false
+            if (!keptOrDropped(previous.amountInSats(), next.amountInSats())) return false
+            if (!keptOrDropped(previous.zapGoalId(), next.zapGoalId())) return false
+            if (!keptOrDropped(previous.arbiterService()?.toTag(), next.arbiterService()?.toTag())) return false
+            if (!keptOrDropped(previous.rateInSats(), next.rateInSats())) return false
+            val oldSplits = previous.zapSplitSetup().toSet()
+            return next.zapSplitSetup().all { it in oldSplits }
         }
 
         /**
-         * The version of one task that counts, from the copies its patron, arbiter and worker
-         * signed: starting from the patron's, each newer copy replaces it when [canUpdate] allows.
-         * Null without the patron's own copy, which is where the roles come from.
+         * The version of the task at [task] (`33401:<patron>:<d>`) that counts, from the copies
+         * its patron, arbiter and worker signed: starting from the patron's own, each newer copy
+         * replaces it when [canUpdate] allows. Copies of other tasks are ignored. Null without
+         * the patron's own copy, which is where the roles come from.
          */
-        fun latestAuthorized(versions: Iterable<CatallaxTaskEvent>): CatallaxTaskEvent? {
-            val sorted = versions.sortedBy { it.createdAt }
+        fun latestAuthorized(
+            task: Address,
+            versions: Iterable<CatallaxTaskEvent>,
+        ): CatallaxTaskEvent? {
+            val sorted = versions.filter { it.dTag() == task.dTag && it.patronKey() == task.pubKeyHex }.sortedBy { it.createdAt }
             var current: CatallaxTaskEvent? = null
             for (version in sorted) {
                 val previous = current
                 if (previous == null) {
-                    if (version.isPatronsVersion()) current = version
+                    if (version.pubKey == task.pubKeyHex) current = version
                 } else if (version.createdAt >= previous.createdAt && canUpdate(previous, version)) {
                     current = version
                 }
@@ -323,14 +363,16 @@ class CatallaxTaskEvent(
         /**
          * The next version of [current], the way the draft moves a task along: the patron
          * replaces it with the new status, the assigned worker and the zap receipts that funded
-         * the escrow. Every tag this does not rewrite (the arbiter service, a zap goal, another
-         * app's campaign tags) is kept as it was.
+         * the escrow. Every tag this does not rewrite (a zap goal, another app's campaign tags) is
+         * kept as it was, and so is every content field it does not change, another app's too.
          *
          * The `p` tags are rewritten in the draft's order (patron, arbiter, worker) with
          * rfp.land's role markers. Positional readers ignore the markers, so a task without an
-         * arbiter gets its patron in the arbiter's slot when it gets a worker. [worker] `null`
-         * unassigns. A new [arbiter] takes over the service `a` and, when the old one had it, the
-         * escrow zap split; [topics] replaces the `t` tags (`catallax` is always kept).
+         * arbiter gets its patron in the arbiter's slot when it gets a worker, and other `p` tags
+         * are kept only once all three slots are taken. [worker] `null` unassigns. A new
+         * [arbiter] drops the old one's service `a` unless [arbiterService] names one, and takes
+         * over the escrow zap split at its weight; [topics] replaces the `t` tags (`catallax` is
+         * always kept); a new [url] becomes the task's link, ahead of any other `r`.
          */
         fun update(
             current: CatallaxTaskEvent,
@@ -341,28 +383,35 @@ class CatallaxTaskEvent(
             amountInSats: Long? = current.amountInSats(),
             status: CatallaxTaskStatus? = current.status(),
             arbiter: PTag? = current.arbiter(),
-            arbiterService: ATag? = current.arbiterService(),
+            arbiterService: ATag? = current.arbiterService()?.takeIf { arbiter?.pubKey == current.arbiter()?.pubKey },
             worker: PTag? = current.worker(),
             topics: List<String>? = null,
             url: String? = current.url(),
             addFundingReceipts: List<HexKey> = emptyList(),
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<CatallaxTaskEvent>.() -> Unit = {},
-        ) = eventTemplate<CatallaxTaskEvent>(KIND, CatallaxTaskContent.assemble(title ?: current.dTag(), description, requirements, deadline), createdAt) {
-            val patron = current.participant(CatallaxRole.PATRON)
+        ) = eventTemplate<CatallaxTaskEvent>(
+            KIND,
+            CatallaxTaskContent.update(current.content, current.taskContent(), title, description, requirements, deadline, current.dTag()),
+            createdAt,
+        ) {
+            val patron = current.participant(CatallaxRole.PATRON)?.toPTag() ?: PTag(current.patronKey())
             val oldArbiter = current.arbiter()?.pubKey
-            val roleKeys = setOfNotNull(patron?.pubKey, oldArbiter, current.worker()?.pubKey)
+            val arbiterChanged = arbiter?.pubKey != oldArbiter
+            val roleKeys = setOfNotNull(patron.pubKey, oldArbiter, current.worker()?.pubKey)
             val known = current.fundingReceiptIds().toSet()
-            // Zaps that funded the old arbiter's escrow follow the task to the new one.
             val oldUrl = current.url()
             val urlChanged = url != oldUrl
-            val escrowed = oldArbiter != null && current.zapSplitSetup().any { it is ZapSplitSetup && it.pubKeyHex == oldArbiter }
+            // Zaps that funded the old arbiter's escrow follow the task to the new one.
+            val escrowSplit = oldArbiter?.let { old -> current.zapSplitSetup().firstOrNull { it is ZapSplitSetup && it.pubKeyHex == old } }
 
-            patron?.let { participant(it.toPTag(), CatallaxRole.PATRON) }
+            participant(patron, CatallaxRole.PATRON)
             // The draft names the roles by position, so a worker needs an arbiter before it: a
             // task without one has its patron judge it, as the apps do.
-            (arbiter ?: patron?.toPTag()?.takeIf { worker != null })?.let { participant(it, CatallaxRole.ARBITER) }
+            val arbiterSlot = arbiter ?: patron.takeIf { worker != null }
+            arbiterSlot?.let { participant(it, CatallaxRole.ARBITER) }
             worker?.let { participant(it, CatallaxRole.WORKER) }
+            val slotsTaken = worker != null
 
             current.tags.forEach { tag ->
                 val name = tag.getOrNull(0) ?: return@forEach
@@ -371,17 +420,18 @@ class CatallaxTaskEvent(
                     name == "status" || name == "amount" -> {}
 
                     name == "p" -> {
-                        if (tag.getOrNull(1) !in roleKeys) add(tag)
+                        // A mention before an empty role slot would read as that role.
+                        if (slotsTaken && tag.getOrNull(1) !in roleKeys) add(tag)
                     }
 
                     name == "t" && topics != null -> {}
 
                     ATag.isTaggedWithKind(tag, ARBITER_SERVICE_KIND) -> {}
 
-                    name == "zap" && escrowed && tag.getOrNull(1) == oldArbiter -> {}
+                    name == "zap" && arbiterChanged && escrowSplit != null && tag.getOrNull(1) == oldArbiter -> {}
 
-                    // The task's link: replaced in place of the first `r`, other `r` tags kept.
-                    name == "r" && urlChanged && tag.getOrNull(1) == oldUrl -> {}
+                    // Without a link, no other `r` may read as one.
+                    name == "r" && urlChanged && (url == null || tag.getOrNull(1) == oldUrl) -> {}
 
                     else -> {
                         add(tag)
@@ -390,8 +440,10 @@ class CatallaxTaskEvent(
             }
 
             arbiterService?.let { aTag(it) }
-            if (escrowed && arbiter != null) escrowToArbiter(arbiter)
-            if (urlChanged) url?.let { reference(it) }
+            if (arbiterChanged && escrowSplit != null && arbiter != null) {
+                zapSplit(ZapSplitSetup(arbiter.pubKey, arbiter.relayHint, (escrowSplit as ZapSplitSetup).weight))
+            }
+            if (urlChanged) url?.let { addFirst(ReferenceTag.assemble(it)) }
             topics?.let { hashtags(listOf(CATALLAX_HASHTAG) + it.filter { topic -> topic != CATALLAX_HASHTAG }) }
             amountInSats?.let { amountInSats(it) }
             status?.let { taskStatus(it) }

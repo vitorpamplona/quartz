@@ -42,11 +42,15 @@ import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.hints.EventHintBundle
+import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip01Core.tags.references.reference
 import com.vitorpamplona.quartz.nip22Comments.CommentEvent
+import com.vitorpamplona.quartz.nip57Zaps.splits.ZapSplitSetup
+import com.vitorpamplona.quartz.nip57Zaps.splits.zapSplit
+import com.vitorpamplona.quartz.nip57Zaps.splits.zapSplitSetup
 import com.vitorpamplona.quartz.utils.EventFactory
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -222,11 +226,13 @@ class CatallaxEventsTest {
             assertEquals("https://a.example/", kept.url())
             assertEquals(2, kept.tags.count { it[0] == "r" })
 
-            val moved = signer.sign(CatallaxTaskEvent.update(task, url = "https://b.example/"))
-            assertEquals(listOf("https://other.example/", "https://b.example/"), moved.tags.filter { it[0] == "r" }.map { it[1] })
+            val moved = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.update(task, url = "https://b.example/"))))
+            assertEquals(listOf("https://b.example/", "https://other.example/"), moved.tags.filter { it[0] == "r" }.map { it[1] })
+            assertEquals("https://b.example/", moved.url())
 
-            val cleared = signer.sign(CatallaxTaskEvent.update(task, url = null))
-            assertEquals(listOf("https://other.example/"), cleared.tags.filter { it[0] == "r" }.map { it[1] })
+            // No link left means no other `r` reads as one.
+            val cleared = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.update(task, url = null))))
+            assertNull(cleared.url())
         }
 
     @Test
@@ -457,20 +463,20 @@ class CatallaxEventsTest {
             assertFalse(submitted.isPatronsVersion())
 
             // The patron's own copy is where the roles come from; the worker's newer one counts.
-            assertEquals(submitted, CatallaxTaskEvent.latestAuthorized(listOf(submitted, assigned)))
-            assertNull(CatallaxTaskEvent.latestAuthorized(listOf(submitted)))
+            assertEquals(submitted, CatallaxTaskEvent.latestAuthorized(proposed.patronAddress(), listOf(submitted, assigned)))
+            assertNull(CatallaxTaskEvent.latestAuthorized(proposed.patronAddress(), listOf(submitted)))
 
             // A stranger's copy, or a worker's that hands the task to someone else, does not.
             val hijack = stranger.sign(CatallaxTaskEvent.update(assigned, status = CatallaxTaskStatus.CONCLUDED, createdAt = 400))
             val handOff = worker.sign(CatallaxTaskEvent.update(assigned, worker = PTag(stranger.pubKey), createdAt = 400))
-            assertEquals(submitted, CatallaxTaskEvent.latestAuthorized(listOf(assigned, submitted, hijack, handOff)))
+            assertEquals(submitted, CatallaxTaskEvent.latestAuthorized(proposed.patronAddress(), listOf(assigned, submitted, hijack, handOff)))
 
             // The arbiter can take the worker off; it cannot swap itself out.
             val removed = arbiter.sign(CatallaxTaskEvent.update(submitted, status = CatallaxTaskStatus.FUNDED, worker = null, createdAt = 500))
             val swapped = arbiter.sign(CatallaxTaskEvent.update(submitted, arbiter = PTag(stranger.pubKey), createdAt = 500))
             assertTrue(CatallaxTaskEvent.canUpdate(submitted, removed))
             assertFalse(CatallaxTaskEvent.canUpdate(submitted, swapped))
-            assertEquals(removed, CatallaxTaskEvent.latestAuthorized(listOf(assigned, submitted, removed)))
+            assertEquals(removed, CatallaxTaskEvent.latestAuthorized(proposed.patronAddress(), listOf(assigned, submitted, removed)))
         }
 
     @Test
@@ -489,4 +495,150 @@ class CatallaxEventsTest {
         assertEquals(10_000L, percent.feeInSats(100_000))
         assertEquals(0L, percent.feeInSats(0))
     }
+
+    private fun reparse(signed: Event): Event = EventFactory.create(signed.id, signed.pubKey, signed.createdAt, signed.kind, signed.tags, signed.content, signed.sig)
+
+    @Test
+    fun onlyThePatronChangesTheTermsOfATask() =
+        runTest {
+            val patron = NostrSignerInternal(KeyPair())
+            val arbiter = NostrSignerInternal(KeyPair())
+            val worker = NostrSignerInternal(KeyPair())
+            val stranger = KeyPair().pubKey.toHexKey()
+            val proposed =
+                patron.sign(
+                    CatallaxTaskEvent.build(PTag(patron.pubKey), "Docs", 1000, arbiter = PTag(arbiter.pubKey), dTag = "docs", createdAt = 100) { escrowToArbiter(PTag(arbiter.pubKey)) },
+                )
+            val assigned = patron.sign(CatallaxTaskEvent.update(proposed, status = CatallaxTaskStatus.IN_PROGRESS, worker = PTag(worker.pubKey), createdAt = 200))
+
+            // The worker can't send the escrow's zaps to itself, raise the amount or conclude the task.
+            val redirect =
+                worker.sign(
+                    CatallaxTaskEvent.update(assigned, createdAt = 300) {
+                        remove("zap")
+                        escrowToArbiter(PTag(worker.pubKey))
+                    },
+                )
+            val raise = worker.sign(CatallaxTaskEvent.update(assigned, amountInSats = 5000, createdAt = 300))
+            val close = worker.sign(CatallaxTaskEvent.update(assigned, status = CatallaxTaskStatus.CONCLUDED, createdAt = 300))
+            val retitle = worker.sign(CatallaxTaskEvent.update(assigned, title = "Mine now", status = CatallaxTaskStatus.SUBMITTED, createdAt = 300))
+            listOf(redirect, raise, close, retitle).forEach { assertFalse(CatallaxTaskEvent.canUpdate(assigned, it)) }
+            assertTrue(CatallaxTaskEvent.canUpdate(assigned, worker.sign(CatallaxTaskEvent.update(assigned, status = CatallaxTaskStatus.SUBMITTED, createdAt = 300))))
+
+            // Another app that writes no zap split may still move it (grantless.org drops it).
+            val dropped = arbiter.sign(CatallaxTaskEvent.update(assigned, status = CatallaxTaskStatus.FUNDED, worker = null, createdAt = 300) { remove("zap") })
+            assertTrue(CatallaxTaskEvent.canUpdate(assigned, dropped))
+
+            // The arbiter takes the worker off, but can't give the task to someone else.
+            val reassign = arbiter.sign(CatallaxTaskEvent.update(assigned, worker = PTag(stranger), createdAt = 300))
+            assertFalse(CatallaxTaskEvent.canUpdate(assigned, reassign))
+            val assignFromNone = arbiter.sign(CatallaxTaskEvent.update(proposed, status = CatallaxTaskStatus.IN_PROGRESS, worker = PTag(stranger), createdAt = 300))
+            assertFalse(CatallaxTaskEvent.canUpdate(proposed, assignFromNone))
+            assertEquals(assigned, CatallaxTaskEvent.latestAuthorized(proposed.patronAddress(), listOf(proposed, assigned, redirect, raise, close, reassign)))
+        }
+
+    @Test
+    fun aStrangersBackdatedCopyIsNotTheTask() =
+        runTest {
+            val patron = NostrSignerInternal(KeyPair())
+            val stranger = NostrSignerInternal(KeyPair())
+            val real = patron.sign(CatallaxTaskEvent.build(PTag(patron.pubKey), "Docs", 1000, dTag = "docs", createdAt = 100))
+            // No `p`: its patron reads as its own signer.
+            val fake = stranger.sign(CatallaxTaskEvent.build(PTag(stranger.pubKey), "Docs", 9000, dTag = "docs", createdAt = 1) { remove("p") })
+            val later = patron.sign(CatallaxTaskEvent.update(real, status = CatallaxTaskStatus.FUNDED, createdAt = 200))
+            assertEquals(later, CatallaxTaskEvent.latestAuthorized(real.patronAddress(), listOf(fake, real, later)))
+        }
+
+    @Test
+    fun aNewArbiterDoesNotInheritTheOldService() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val service = ATag(CatallaxArbiterEvent.KIND, vinney, "svc", null)
+            val task = signer.sign(CatallaxTaskEvent.build(PTag(signer.pubKey), "Docs", 1000, arbiter = PTag(vinney), arbiterService = service))
+            val other = KeyPair().pubKey.toHexKey()
+            assertNull(signer.sign(CatallaxTaskEvent.update(task, arbiter = PTag(other))).let { assertIs<CatallaxTaskEvent>(reparse(it)) }.arbiterService())
+            assertEquals(service.toTag(), assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.update(task, status = CatallaxTaskStatus.FUNDED)))).arbiterServiceAddressId())
+        }
+
+    @Test
+    fun anUpdateKeepsTheZapSplitWeights() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val platform = KeyPair().pubKey.toHexKey()
+            val task =
+                signer.sign(
+                    CatallaxTaskEvent.build(PTag(signer.pubKey), "Docs", 1000, arbiter = PTag(vinney)) {
+                        zapSplit(ZapSplitSetup(vinney, null, 9.0))
+                        zapSplit(ZapSplitSetup(platform, null, 1.0))
+                    },
+                )
+            val parsed = assertIs<CatallaxTaskEvent>(reparse(task))
+            val moved = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.update(parsed, status = CatallaxTaskStatus.IN_PROGRESS))))
+            assertEquals(parsed.zapSplitSetup().toSet(), moved.zapSplitSetup().toSet())
+
+            // A new arbiter takes over the old one's share.
+            val other = KeyPair().pubKey.toHexKey()
+            val handedOver = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.update(parsed, arbiter = PTag(other)))))
+            assertEquals(setOf(ZapSplitSetup(other, null, 9.0), ZapSplitSetup(platform, null, 1.0)), handedOver.zapSplitSetup().toSet())
+        }
+
+    @Test
+    fun mentionsNeverFillAnEmptyRoleSlot() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val mention = KeyPair().pubKey.toHexKey()
+            val task = signer.sign(CatallaxTaskEvent.build(PTag(signer.pubKey), "Docs", 1000, arbiter = PTag(vinney)) { add(arrayOf("p", mention)) })
+            val moved = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.update(task, status = CatallaxTaskStatus.FUNDED))))
+            assertEquals(listOf(signer.pubKey, vinney), moved.participantKeys())
+            assertNull(moved.worker())
+        }
+
+    @Test
+    fun aTaskWithoutAPatronTagKeepsItsPatronFirst() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val worker = KeyPair().pubKey.toHexKey()
+            val task = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.build(PTag(signer.pubKey), "Docs", 1000) { remove("p") })))
+            val assigned = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.update(task, status = CatallaxTaskStatus.IN_PROGRESS, worker = PTag(worker)))))
+            assertEquals(listOf(signer.pubKey, signer.pubKey, worker), assigned.participantKeys())
+        }
+
+    @Test
+    fun anUpdateKeepsTheContentItDoesNotChange() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            val raw = """{"title":"X","deadline":"1794803549","budget_note":"half up front"}"""
+            val task = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.build(PTag(signer.pubKey), "X", 1000).let { EventTemplate<CatallaxTaskEvent>(it.createdAt, it.kind, it.tags, raw) })))
+            val moved = signer.sign(CatallaxTaskEvent.update(task, status = CatallaxTaskStatus.FUNDED))
+            assertEquals(raw, moved.content)
+
+            val retitled = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.update(task, title = "Y"))))
+            assertEquals("Y", retitled.title())
+            assertTrue(retitled.content.contains("budget_note"))
+            assertTrue(retitled.content.contains("\"deadline\":\"1794803549\""))
+
+            val plain = assertIs<CatallaxTaskEvent>(reparse(signer.sign(CatallaxTaskEvent.build(PTag(signer.pubKey), "X", 1000).let { EventTemplate<CatallaxTaskEvent>(it.createdAt, it.kind, it.tags, "Just text") })))
+            assertEquals("Just text", signer.sign(CatallaxTaskEvent.update(plain, status = CatallaxTaskStatus.FUNDED)).content)
+        }
+
+    @Test
+    fun aBidOnTheArbitersCopyPointsAtThePatronsTask() =
+        runTest {
+            val patron = NostrSignerInternal(KeyPair())
+            val arbiter = NostrSignerInternal(KeyPair())
+            val bidder = NostrSignerInternal(KeyPair())
+            val task = patron.sign(CatallaxTaskEvent.build(PTag(patron.pubKey), "Docs", 1000, arbiter = PTag(arbiter.pubKey), dTag = "docs"))
+            val funded = arbiter.sign(CatallaxTaskEvent.update(task, status = CatallaxTaskStatus.FUNDED))
+            val bid = assertIs<CommentEvent>(reparse(bidder.sign(CatallaxBid.build(EventHintBundle(funded), "Me", 900))))
+            assertEquals(task.addressTag(), bid.replyingToAddressId())
+            assertEquals(listOf(task.addressTag()), bid.tags.filter { it[0] == "A" }.map { it[1] })
+            assertEquals(listOf(patron.pubKey), bid.tags.filter { it[0] == "P" }.map { it[1] })
+        }
+
+    @Test
+    fun anExerciseTemplateWithoutUnitsIsStillOne() =
+        runTest {
+            val signer = NostrSignerInternal(KeyPair())
+            assertIs<ExerciseTemplateEvent>(reparse(signer.sign(ExerciseTemplateEvent.build("Plank", "Hold it", emptyList(), emptyList()))))
+        }
 }
