@@ -23,6 +23,9 @@ package com.vitorpamplona.quartz.nip01Core.store
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.crypto.verify
 import com.vitorpamplona.quartz.utils.Log
+import com.vitorpamplona.quartz.utils.availableProcessors
+import com.vitorpamplona.quartz.utils.forEachIndexInParallel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -38,14 +41,62 @@ import kotlinx.coroutines.ensureActive
  * failures (I/O, full disk, corruption) are logged. Persistence is best-effort: an
  * insert error is swallowed, not propagated, so it can't break a live subscription.
  *
+ * An event is verified even when this store holds its id already: a store does not record which
+ * of its rows were checked, and some never were (an import told not to verify, a trusted mirror).
+ *
  * This is the single verify-then-store sink every event-arrival path should funnel
- * through, so the store stays the authoritative cache of what has been seen.
+ * through, so the store stays the authoritative cache of what has been seen. With several
+ * events at hand, [verifyAndInsertAll] costs a fraction of one call each.
  */
 suspend fun IEventStore.verifyAndInsert(event: Event): Boolean {
     if (!event.verify()) {
-        Log.w("EventStore") { "dropped event ${event.id.take(8)} kind=${event.kind} — bad signature" }
+        logBadSignature(event)
         return false
     }
+    insertVerified(event)
+    return true
+}
+
+/**
+ * [verifyAndInsert] for a batch: verified on every core and written in one
+ * [IEventStore.batchInsert], instead of one transaction each. Returns the accepted (verified)
+ * events, in order, whether or not their insert was a no-op.
+ *
+ * The batch is one write transaction: a few hundred events is a good size.
+ */
+suspend fun IEventStore.verifyAndInsertAll(events: List<Event>): List<Event> {
+    if (events.isEmpty()) return emptyList()
+    if (events.size == 1) return if (verifyAndInsert(events[0])) listOf(events[0]) else emptyList()
+
+    val valid = BooleanArray(events.size)
+    forEachIndexInParallel(events.size, availableProcessors(), Dispatchers.Default) { i -> valid[i] = events[i].verify() }
+
+    val accepted = ArrayList<Event>(events.size)
+    for (i in events.indices) if (valid[i]) accepted.add(events[i]) else logBadSignature(events[i])
+    if (accepted.isEmpty()) return accepted
+
+    val outcomes =
+        try {
+            batchInsert(accepted)
+        } catch (t: Throwable) {
+            currentCoroutineContext().ensureActive()
+            // Nothing of the batch was written. One at a time, what broke it costs only itself.
+            Log.w("EventStore") { "store batch insert of ${accepted.size} failed, inserting one by one: ${t.message}" }
+            accepted.forEach { insertVerified(it) }
+            return accepted
+        }
+    for (i in outcomes.indices) {
+        val outcome = outcomes[i]
+        if (outcome is IEventStore.InsertOutcome.Failed) {
+            Log.w("EventStore") { "store insert failed for ${accepted[i].id.take(8)}: ${outcome.reason}" }
+        }
+    }
+    return accepted
+}
+
+private fun logBadSignature(event: Event) = Log.w("EventStore") { "dropped event ${event.id.take(8)} kind=${event.kind} — bad signature" }
+
+private suspend fun IEventStore.insertVerified(event: Event) {
     try {
         insert(event)
     } catch (t: Throwable) {
@@ -54,5 +105,4 @@ suspend fun IEventStore.verifyAndInsert(event: Event): Boolean {
             Log.w("EventStore") { "store insert failed for ${event.id.take(8)}: ${t.message}" }
         }
     }
-    return true
 }
