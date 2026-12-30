@@ -73,7 +73,7 @@ class PoolRequests(
      * to what the app whants to do.
      */
     private val desiredSubs = LargeCache<String, Map<NormalizedRelayUrl, List<Filter>>>()
-    private val desiredSubListeners = LargeCache<String, SubscriptionListener>()
+    private val desiredSubListeners = ConcurrentMap<String, SubscriptionListener>()
     val desiredRelays = MutableStateFlow(setOf<NormalizedRelayUrl>())
 
     /**
@@ -104,10 +104,13 @@ class PoolRequests(
      * every sub id ever used makes each connect O(all subs ever created), and on a
      * server-side pool driving thousands of relays those scans saturate the dispatcher
      * and starve every other plane sharing the client.
+     *
+     * A hash map, like [desiredSubListeners]: both are looked up on every EVENT, where a sorted
+     * map ([LargeCache] on the JVM) compared the id with a dozen others that share its prefix.
      */
-    private val relayState = LargeCache<String, RequestSubscriptionState<NormalizedRelayUrl>>()
+    private val relayState = ConcurrentMap<String, RequestSubscriptionState<NormalizedRelayUrl>>()
 
-    private fun subState(subId: String): RequestSubscriptionState<NormalizedRelayUrl> = relayState.getOrCreate(subId) { RequestSubscriptionState() }
+    private fun subState(subId: String): RequestSubscriptionState<NormalizedRelayUrl> = relayState.getOrPut(subId) { RequestSubscriptionState() }
 
     /*
      * Sibling REQs. A relay that caps the filters of one REQ ([RelayReqRefusals.maxFilters]) gets a
@@ -467,7 +470,7 @@ class PoolRequests(
         desiredSubs.put(subId, filters)
         // update listener
         if (listener != null) {
-            desiredSubListeners.put(subId, listener)
+            desiredSubListeners[subId] = listener
         }
         // create sub state
         subState(subId)
@@ -517,7 +520,7 @@ class PoolRequests(
     fun onConnecting(url: NormalizedRelayUrl) {
         relayRefusals.onDisconnected(url)
         // Change states to connecting. One sub's lock at a time.
-        relayState.forEach { subId, state ->
+        relayState.asMap().values.forEach { state ->
             state.withLock(url) { state.connecting(url) }
         }
     }
@@ -638,7 +641,7 @@ class PoolRequests(
                 // The subscriptions re-sent under the cap, whose filters past it go out as siblings.
                 val resplit = mutableSetOf<String>()
                 val resend = mutableListOf<Command>()
-                relayState.forEach { subId, state ->
+                relayState.asMap().forEach { (subId, state) ->
                     val cmd =
                         state.withLock(relay.url) {
                             val sent = state.currentFilters(relay.url)
@@ -866,7 +869,7 @@ class PoolRequests(
      */
     fun onDisconnected(url: NormalizedRelayUrl) {
         relayRefusals.onDisconnected(url)
-        relayState.forEach { subId, state ->
+        relayState.asMap().values.forEach { state ->
             state.withLock(url) { state.disconnected(url) }
         }
     }
@@ -1033,7 +1036,7 @@ class PoolRequests(
         // Snapshot the affected subs (and their last-known filters) under each
         // sub's own lock, then notify listeners outside it.
         val toNotify = mutableListOf<Pair<String, List<Filter>?>>()
-        relayState.forEach { subId, state ->
+        relayState.asMap().forEach { (subId, state) ->
             // These are all my subs.. need to figure out which relays have them
             val subs = desiredSubs.get(subId)
             if (subs != null && url in subs.keys) {
