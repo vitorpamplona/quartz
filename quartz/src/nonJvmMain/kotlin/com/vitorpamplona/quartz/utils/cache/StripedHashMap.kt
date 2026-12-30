@@ -236,6 +236,30 @@ internal class StripedHashMap<K, V> {
         expected: V,
     ): Boolean = removeEntry(key, expected) != null
 
+    /**
+     * Stores [value] under [key] only while it still maps to [expected] (by identity), and returns
+     * whether it did: the compare-and-set a read-modify-write retries on, with the computing done
+     * outside the lock.
+     */
+    fun replace(
+        key: K,
+        expected: V,
+        value: V,
+    ): Boolean {
+        val hash = hashOf(key)
+        var replaced = false
+        lockFor(hash).withLock {
+            val current = table
+            var node = current.loadAt(hash and (current.size - 1))
+            while (node != null && !(node.hash == hash && node.key == key)) node = node.next
+            if (node != null && node.value === expected) {
+                node.value = value
+                replaced = true
+            }
+        }
+        return replaced
+    }
+
     /** Unlinks [key]'s node, if [expected] is [ANY_VALUE] or the node's value is [expected]. */
     private fun removeEntry(
         key: K,
@@ -295,6 +319,21 @@ internal class StripedHashMap<K, V> {
                 action(node.key, node.value)
                 node = node.next
             }
+        }
+    }
+
+    /**
+     * The entries as they all stood at one moment, in a map of the caller's own. Takes every
+     * stripe, like a resize, and holds them for the O(n) copy: writers wait, readers don't.
+     */
+    fun toHashMap(): HashMap<K, V> {
+        lockAll()
+        try {
+            val copy = HashMap<K, V>(entryCount.load())
+            forEachEntry { key, value -> copy[key] = value }
+            return copy
+        } finally {
+            unlockAll()
         }
     }
 

@@ -107,6 +107,7 @@ class PoolRequests(
      *
      * A hash map, like [desiredSubListeners]: both are looked up on every EVENT, where a sorted
      * map ([LargeCache] on the JVM) compared the id with a dozen others that share its prefix.
+     * Off the JVM both are the same striped hash table.
      */
     private val relayState = ConcurrentMap<String, RequestSubscriptionState<NormalizedRelayUrl>>()
 
@@ -207,7 +208,7 @@ class PoolRequests(
     }
 
     private fun forgetSiblings(parent: String) {
-        splits.asMap().values.forEach { it.remove(parent) }
+        splits.forEachEntry { _, bySub -> bySub.remove(parent) }
         val count = siblingCount.remove(parent) ?: return
         for (i in 1..count) {
             val id = siblingId(parent, i)
@@ -520,7 +521,7 @@ class PoolRequests(
     fun onConnecting(url: NormalizedRelayUrl) {
         relayRefusals.onDisconnected(url)
         // Change states to connecting. One sub's lock at a time.
-        relayState.asMap().values.forEach { state ->
+        relayState.forEachEntry { _, state ->
             state.withLock(url) { state.connecting(url) }
         }
     }
@@ -641,7 +642,7 @@ class PoolRequests(
                 // The subscriptions re-sent under the cap, whose filters past it go out as siblings.
                 val resplit = mutableSetOf<String>()
                 val resend = mutableListOf<Command>()
-                relayState.asMap().forEach { (subId, state) ->
+                relayState.forEachEntry { subId, state ->
                     val cmd =
                         state.withLock(relay.url) {
                             val sent = state.currentFilters(relay.url)
@@ -869,7 +870,7 @@ class PoolRequests(
      */
     fun onDisconnected(url: NormalizedRelayUrl) {
         relayRefusals.onDisconnected(url)
-        relayState.asMap().values.forEach { state ->
+        relayState.forEachEntry { _, state ->
             state.withLock(url) { state.disconnected(url) }
         }
     }
@@ -1036,7 +1037,7 @@ class PoolRequests(
         // Snapshot the affected subs (and their last-known filters) under each
         // sub's own lock, then notify listeners outside it.
         val toNotify = mutableListOf<Pair<String, List<Filter>?>>()
-        relayState.asMap().forEach { (subId, state) ->
+        relayState.forEachEntry { subId, state ->
             // These are all my subs.. need to figure out which relays have them
             val subs = desiredSubs.get(subId)
             if (subs != null && url in subs.keys) {
