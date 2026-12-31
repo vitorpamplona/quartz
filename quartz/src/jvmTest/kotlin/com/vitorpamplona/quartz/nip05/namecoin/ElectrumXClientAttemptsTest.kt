@@ -31,6 +31,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.ServerSocket
+import kotlin.concurrent.thread
 
 /**
  * End-to-end-ish checks that the per-server attempt list ends up on
@@ -156,28 +157,26 @@ class ElectrumXClientAttemptsTest {
     }
 
     @Test
-    fun `definitive negatives short-circuit without producing attempts`() {
-        val client = ElectrumXClient(connectTimeoutMs = 200L, readTimeoutMs = 200L)
-        // Definitive negatives don't go through this path in production
-        // (the resolver catches them earlier), but make sure that if they
-        // bubble up, they're not silently converted into a "servers
-        // unreachable" with an attempt-list, which would mask a real
-        // not-found as a transport failure.
-        val err =
-            try {
-                runBlocking {
-                    client.nameShowWithFallback(
-                        identifier = "d/does-not-exist-anywhere-test-only",
-                        servers = emptyList(),
-                    )
+    fun `read timeout does not report the connect timeout duration`() {
+        ServerSocket(0).use { listener ->
+            val acceptor =
+                thread(isDaemon = true) {
+                    runCatching {
+                        listener.accept().use { Thread.sleep(500) }
+                    }
                 }
-                null
-            } catch (e: NamecoinLookupException.ServersUnreachable) {
-                e
-            }
-        // Empty server list still produces ServersUnreachable; verified above.
-        // Just guard against the attempt list being populated for that case.
-        assertNotNull(err)
-        assertTrue(err!!.attempts.isEmpty())
+            val client = ElectrumXClient(connectTimeoutMs = 5_000L, readTimeoutMs = 100L)
+            val server = ElectrumxServer("127.0.0.1", listener.localPort, useSsl = false)
+
+            val err =
+                assertThrows(NamecoinLookupException.ServersUnreachable::class.java) {
+                    runBlocking { client.nameShowWithFallback("d/example", listOf(server)) }
+                }
+
+            val attempt = err.attempts.single()
+            assertEquals(ElectrumxFailureCategory.Timeout, attempt.category)
+            assertEquals("Timed out communicating with server", attempt.message)
+            acceptor.join(1_000)
+        }
     }
 }

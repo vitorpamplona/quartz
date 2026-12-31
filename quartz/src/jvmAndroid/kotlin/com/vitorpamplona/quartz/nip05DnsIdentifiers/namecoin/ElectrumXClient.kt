@@ -343,7 +343,7 @@ class ElectrumXClient(
 
                 is SocketTimeoutException -> {
                     ElectrumxFailureCategory.Timeout to
-                        "Connection timed out after ${connectTimeoutMs / 1000}s"
+                        "Timed out communicating with server"
                 }
 
                 is UnknownHostException -> {

@@ -265,15 +265,14 @@ class NamecoinCoreRpcClient(
 
     /**
      * Best-effort `host:port` extraction from an RPC URL. Falls back to
-     * the raw URL string + port 0 so we never throw for a malformed
-     * config; the attempt entry is purely a diagnostic and shouldn't
-     * mask the underlying transport failure.
+     * a placeholder so malformed URLs cannot leak credentials or query
+     * parameters into user-facing diagnostics.
      */
     private fun parseHostPort(url: String): Pair<String, Int> {
         if (url.isBlank()) return "<not configured>" to 0
         return try {
             val uri = URI(url)
-            val host = uri.host ?: url
+            val host = uri.host ?: return "<invalid URL>" to 0
             val port =
                 when {
                     uri.port > 0 -> uri.port
@@ -283,7 +282,7 @@ class NamecoinCoreRpcClient(
                 }
             host to port
         } catch (_: Exception) {
-            url to 0
+            "<invalid URL>" to 0
         }
     }
 
@@ -423,40 +422,50 @@ class NamecoinCoreRpcClient(
                     append("]}")
                 }.toRequestBody("text/plain".toMediaType())
 
-            val requestBuilder =
-                Request
-                    .Builder()
-                    .url(cfg.url)
-                    .post(body)
-                    .header("Content-Type", "text/plain")
+            val (client, request) =
+                try {
+                    val requestBuilder =
+                        Request
+                            .Builder()
+                            .url(cfg.url)
+                            .post(body)
+                            .header("Content-Type", "text/plain")
 
-            if (cfg.username.isNotEmpty() || cfg.password.isNotEmpty()) {
-                requestBuilder.header(
-                    "Authorization",
-                    Credentials.basic(cfg.username, cfg.password),
-                )
-            }
+                    if (cfg.username.isNotEmpty() || cfg.password.isNotEmpty()) {
+                        requestBuilder.header(
+                            "Authorization",
+                            Credentials.basic(cfg.username, cfg.password),
+                        )
+                    }
 
-            val builder =
-                httpClientForUrl(cfg.url)
-                    .newBuilder()
-                    .followRedirects(false)
-                    .connectTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
-                    .readTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
-                    .callTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
-            if (cfg.usePinnedTrustStore && cfg.url.startsWith("https://")) {
-                // Route this call through the pinned trust store + a permissive
-                // hostname verifier. We've already vouched for the cert by
-                // pinning it, and Namecoin Core LAN/onion deployments
-                // commonly present certs whose SAN doesn't match the URL
-                // the user typed (e.g. IP-in-SAN vs hostname).
-                val tm = pinnedTrustManager()
-                builder.sslSocketFactory(cachedPinnedSslFactory(), tm)
-                builder.hostnameVerifier { _, _ -> true }
-            }
-            val client = builder.build()
-
-            val request = requestBuilder.build()
+                    val builder =
+                        httpClientForUrl(cfg.url)
+                            .newBuilder()
+                            .followRedirects(false)
+                            .connectTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
+                            .readTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
+                            .callTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
+                    if (cfg.usePinnedTrustStore && cfg.url.startsWith("https://")) {
+                        // Route this call through the pinned trust store + a permissive
+                        // hostname verifier. We've already vouched for the cert by
+                        // pinning it, and Namecoin Core LAN/onion deployments
+                        // commonly present certs whose SAN doesn't match the URL
+                        // the user typed (e.g. IP-in-SAN vs hostname).
+                        val tm = pinnedTrustManager()
+                        builder.sslSocketFactory(cachedPinnedSslFactory(), tm)
+                        builder.hostnameVerifier { _, _ -> true }
+                    }
+                    builder.build() to requestBuilder.build()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // URL, HTTP-client, and TLS setup all happen before transport
+                    // execution. Keep their details in the cause, but do not echo
+                    // arbitrary factory messages that may contain configured URLs.
+                    throw NamecoinLookupException.ServersUnreachable(
+                        lastError = IllegalArgumentException("Core RPC request setup failed", e),
+                    )
+                }
 
             val responseBody: String =
                 try {

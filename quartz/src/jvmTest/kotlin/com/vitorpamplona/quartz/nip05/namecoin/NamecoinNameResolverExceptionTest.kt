@@ -20,7 +20,9 @@
  */
 package com.vitorpamplona.quartz.nip05.namecoin
 
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxFailureCategory
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServer
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServerAttempt
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.IElectrumXClient
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NameShowResult
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinLookupException
@@ -132,6 +134,33 @@ class NamecoinNameResolverExceptionTest {
                 "expected ServersUnreachable, got $outcome",
                 outcome is NamecoinResolveOutcome.ServersUnreachable,
             )
+        }
+
+    @Test
+    fun `resolveDetailed preserves every server attempt`() =
+        runTest {
+            val attempt =
+                ElectrumxServerAttempt(
+                    host = "electrum.example",
+                    port = 50002,
+                    useSsl = true,
+                    category = ElectrumxFailureCategory.Timeout,
+                    message = "Timed out communicating with server",
+                )
+            val resolver =
+                NamecoinNameResolver(
+                    electrumxClient =
+                        throwingClient(
+                            NamecoinLookupException.ServersUnreachable(attempts = listOf(attempt)),
+                        ),
+                    lookupTimeoutMs = 500L,
+                    serverListProvider = { emptyList() },
+                )
+
+            val outcome = resolver.resolveDetailed("dead.bit")
+
+            assertTrue(outcome is NamecoinResolveOutcome.ServersUnreachable)
+            assertEquals(listOf(attempt), (outcome as NamecoinResolveOutcome.ServersUnreachable).attempts)
         }
 
     @Test

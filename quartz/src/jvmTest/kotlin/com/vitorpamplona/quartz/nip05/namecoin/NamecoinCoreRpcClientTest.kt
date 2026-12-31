@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip05.namecoin
 
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxFailureCategory
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinCoreRpcClient
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinCoreRpcConfig
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinLookupException
@@ -120,9 +121,13 @@ class NamecoinCoreRpcClientTest {
             )
         val client = NamecoinCoreRpcClient(httpClientForUrl = { http })
         client.setConfig(NamecoinCoreRpcConfig(url = "http://node/", username = "u", password = "p"))
-        assertThrows(NamecoinLookupException.ServersUnreachable::class.java) {
-            runBlocking { client.nameShow("d/example") }
-        }
+        val err =
+            assertThrows(NamecoinLookupException.ServersUnreachable::class.java) {
+                runBlocking { client.nameShow("d/example") }
+            }
+        assertEquals(1, err.attempts.size)
+        assertEquals("node", err.attempts.single().host)
+        assertEquals(ElectrumxFailureCategory.ProtocolError, err.attempts.single().category)
     }
 
     @Test
@@ -146,6 +151,47 @@ class NamecoinCoreRpcClientTest {
         assertThrows(NamecoinLookupException.ServersUnreachable::class.java) {
             runBlocking { client.nameShow("d/example") }
         }
+    }
+
+    @Test
+    fun `malformed RPC URL records a sanitized setup attempt`() {
+        val client = NamecoinCoreRpcClient(httpClientForUrl = { OkHttpClient() })
+        client.setConfig(NamecoinCoreRpcConfig(url = "http://user:url-secret@"))
+
+        val err =
+            assertThrows(NamecoinLookupException.ServersUnreachable::class.java) {
+                runBlocking { client.nameShow("d/example") }
+            }
+
+        val attempt = err.attempts.single()
+        assertEquals("<invalid URL>", attempt.host)
+        assertEquals(0, attempt.port)
+        assertEquals(ElectrumxFailureCategory.Unknown, attempt.category)
+        assertEquals("Core RPC: Core RPC request setup failed", attempt.message)
+        assertFalse(err.message.orEmpty().contains("url-secret"))
+    }
+
+    @Test
+    fun `HTTP client setup failure records an attempt without URL secrets`() {
+        val url = "http://user:url-secret@node.example:8336/?token=query-secret"
+        val client =
+            NamecoinCoreRpcClient(
+                httpClientForUrl = { throw IllegalStateException("Factory rejected $it") },
+            )
+        client.setConfig(NamecoinCoreRpcConfig(url = url))
+
+        val err =
+            assertThrows(NamecoinLookupException.ServersUnreachable::class.java) {
+                runBlocking { client.nameShow("d/example") }
+            }
+
+        val attempt = err.attempts.single()
+        assertEquals("node.example", attempt.host)
+        assertEquals(8336, attempt.port)
+        assertEquals(ElectrumxFailureCategory.Unknown, attempt.category)
+        assertEquals("Core RPC: Core RPC request setup failed", attempt.message)
+        assertFalse(err.message.orEmpty().contains("url-secret"))
+        assertFalse(err.message.orEmpty().contains("query-secret"))
     }
 
     @Test
