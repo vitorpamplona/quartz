@@ -1129,6 +1129,23 @@ final enum class com.vitorpamplona.quartz.nip01Core.tags.geohash/GeohashPrecisio
     final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip01Core.tags.geohash/GeohashPrecision> // com.vitorpamplona.quartz.nip01Core.tags.geohash/GeohashPrecision.values|values#static(){}[0]
 }
 
+final enum class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory : kotlin/Enum<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory> { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory|null[0]
+    enum entry Cancelled // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.Cancelled|null[0]
+    enum entry ConnectionRefused // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.ConnectionRefused|null[0]
+    enum entry DnsFailure // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.DnsFailure|null[0]
+    enum entry IoError // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.IoError|null[0]
+    enum entry ProtocolError // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.ProtocolError|null[0]
+    enum entry Timeout // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.Timeout|null[0]
+    enum entry TlsHandshake // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.TlsHandshake|null[0]
+    enum entry Unknown // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.Unknown|null[0]
+
+    final val entries // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory.values|values#static(){}[0]
+}
+
 final enum class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend : kotlin/Enum<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend> { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend|null[0]
     enum entry ELECTRUMX // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.ELECTRUMX|null[0]
     enum entry NAMECOIN_CORE_RPC // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinBackend.NAMECOIN_CORE_RPC|null[0]
@@ -26843,6 +26860,33 @@ final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServe
     final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServer.toString|toString(){}[0]
+}
+
+final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, kotlin/Boolean, com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory, kotlin/String) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.<init>|<init>(kotlin.String;kotlin.Int;kotlin.Boolean;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxFailureCategory;kotlin.String){}[0]
+
+    final val category // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.category|{}category[0]
+        final fun <get-category>(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.category.<get-category>|<get-category>(){}[0]
+    final val endpoint // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.endpoint|{}endpoint[0]
+        final fun <get-endpoint>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.endpoint.<get-endpoint>|<get-endpoint>(){}[0]
+    final val host // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.host|{}host[0]
+        final fun <get-host>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.host.<get-host>|<get-host>(){}[0]
+    final val message // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.message.<get-message>|<get-message>(){}[0]
+    final val port // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.port|{}port[0]
+        final fun <get-port>(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.port.<get-port>|<get-port>(){}[0]
+    final val useSsl // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.useSsl|{}useSsl[0]
+        final fun <get-useSsl>(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.useSsl.<get-useSsl>|<get-useSsl>(){}[0]
+
+    final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.component3|component3(){}[0]
+    final fun component4(): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.component4|component4(){}[0]
+    final fun component5(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.component5|component5(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/Boolean = ..., com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxFailureCategory = ..., kotlin/String = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.copy|copy(kotlin.String;kotlin.Int;kotlin.Boolean;com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxFailureCategory;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt.toString|toString(){}[0]
 }
 
 final class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NameShowResult { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NameShowResult|null[0]
@@ -57477,9 +57521,17 @@ sealed class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLooku
 
     final class ServersUnreachable : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable|null[0]
         constructor <init>(kotlin/Throwable? = ...) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable.<init>|<init>(kotlin.Throwable?){}[0]
+        constructor <init>(kotlin/Throwable? = ..., kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt>) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable.<init>|<init>(kotlin.Throwable?;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServerAttempt>){}[0]
 
         final val lastError // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable.lastError|{}lastError[0]
             final fun <get-lastError>(): kotlin/Throwable? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable.lastError.<get-lastError>|<get-lastError>(){}[0]
+        final val message // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable.message|{}message[0]
+            final fun <get-message>(): kotlin/String? // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable.message.<get-message>|<get-message>(){}[0]
+
+        final var attempts // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable.attempts|{}attempts[0]
+            final fun <get-attempts>(): kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable.attempts.<get-attempts>|<get-attempts>(){}[0]
+
+        final object Companion // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinLookupException.ServersUnreachable.Companion|null[0]
     }
 }
 
@@ -57627,9 +57679,13 @@ sealed class com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResol
 
     final class ServersUnreachable : com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome { // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable|null[0]
         constructor <init>(kotlin/String) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable.<init>|<init>(kotlin.String){}[0]
+        constructor <init>(kotlin/String, kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt>) // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable.<init>|<init>(kotlin.String;kotlin.collections.List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServerAttempt>){}[0]
 
         final val message // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable.message|{}message[0]
             final fun <get-message>(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable.message.<get-message>|<get-message>(){}[0]
+
+        final var attempts // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable.attempts|{}attempts[0]
+            final fun <get-attempts>(): kotlin.collections/List<com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/ElectrumxServerAttempt> // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable.attempts.<get-attempts>|<get-attempts>(){}[0]
 
         final fun component1(): kotlin/String // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable.component1|component1(){}[0]
         final fun copy(kotlin/String = ...): com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable // com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin/NamecoinResolveOutcome.ServersUnreachable.copy|copy(kotlin.String){}[0]

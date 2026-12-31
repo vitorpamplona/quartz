@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -36,8 +37,12 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.coroutines.executeAsync
 import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.ConnectException
 import java.net.Socket
 import java.net.URI
+import java.net.UnknownHostException
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -46,6 +51,7 @@ import java.security.cert.X509Certificate
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLException
 import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
@@ -152,7 +158,136 @@ class NamecoinCoreRpcClient(
      * [NamecoinLookupException.ServersUnreachable] for transport / config
      * problems (so the [CompositeNamecoinBackend] can cascade to fallbacks).
      */
-    override suspend fun nameShow(identifier: String): NameShowResult? = callNameShow(config, identifier)
+    override suspend fun nameShow(identifier: String): NameShowResult? =
+        try {
+            callNameShow(config, identifier)
+        } catch (e: NamecoinLookupException.ServersUnreachable) {
+            // Attach a per-server attempt entry so the composite
+            // backend's merged attempt list shows "Core RPC at
+            // <url> failed with <reason>" alongside any ElectrumX
+            // attempts that came after it. Without this the UI
+            // would only see the cascade's last tier.
+            throw enrichWithCoreRpcAttempt(e)
+        }
+
+    /**
+     * Re-throw the original [NamecoinLookupException.ServersUnreachable] with
+     * a [ElectrumxServerAttempt] describing the Core RPC endpoint that
+     * actually failed. We synthesise host/port from the configured URL
+     * so the UI can show the same "host:port, reason" shape it uses
+     * for ElectrumX servers; classification reuses the existing
+     * exception-cause categories so a TLS handshake failure from Core
+     * RPC reads the same as one from an ElectrumX server.
+     */
+    private fun enrichWithCoreRpcAttempt(e: NamecoinLookupException.ServersUnreachable): NamecoinLookupException.ServersUnreachable {
+        val cfg = config
+        val (host, port) = parseHostPort(cfg.url)
+        val (category, message) = classifyRpcFailure(e)
+        val attempt =
+            ElectrumxServerAttempt(
+                host = host,
+                port = port,
+                useSsl = cfg.url.startsWith("https://", ignoreCase = true),
+                category = category,
+                message = "Core RPC: $message",
+            )
+        // Preserve any attempts already on the exception (none today,
+        // but keep the shape forward-compatible) so we don't drop info.
+        return NamecoinLookupException.ServersUnreachable(
+            lastError = e.lastError ?: e.cause,
+            attempts = e.attempts + attempt,
+        )
+    }
+
+    private fun classifyRpcFailure(e: NamecoinLookupException.ServersUnreachable): Pair<ElectrumxFailureCategory, String> {
+        val cause = e.lastError ?: e.cause
+        return when (cause) {
+            is ConnectException -> {
+                ElectrumxFailureCategory.ConnectionRefused to "Connection refused"
+            }
+
+            // SocketTimeoutException (connect/read) and OkHttp's callTimeout,
+            // which throws a plain InterruptedIOException("timeout").
+            is InterruptedIOException -> {
+                ElectrumxFailureCategory.Timeout to "Timed out communicating with server"
+            }
+
+            is UnknownHostException -> {
+                ElectrumxFailureCategory.DnsFailure to
+                    "Server unreachable (DNS resolution failed)"
+            }
+
+            is SSLHandshakeException -> {
+                val msg = cause.message.orEmpty()
+                val detail =
+                    if (msg.contains("self-signed", ignoreCase = true) ||
+                        msg.contains("anchor", ignoreCase = true) ||
+                        msg.contains("trust", ignoreCase = true)
+                    ) {
+                        "TLS handshake failed (untrusted certificate)"
+                    } else {
+                        "TLS handshake failed: ${msg.take(100).ifBlank { "unknown error" }}"
+                    }
+                ElectrumxFailureCategory.TlsHandshake to detail
+            }
+
+            is SSLException -> {
+                ElectrumxFailureCategory.TlsHandshake to
+                    "TLS error: ${cause.message?.take(100) ?: "unknown"}"
+            }
+
+            is IllegalArgumentException -> {
+                // Used by [callRpc] when the URL isn't configured.
+                ElectrumxFailureCategory.Unknown to
+                    (cause.message?.take(150) ?: "RPC not configured")
+            }
+
+            is IllegalStateException -> {
+                // Used by [callRpc] for HTTP-level / RPC-level errors
+                // (HTTP 401, JSON-RPC error code, missing result, etc.).
+                ElectrumxFailureCategory.ProtocolError to
+                    (cause.message?.take(150) ?: "RPC protocol error")
+            }
+
+            is IOException -> {
+                ElectrumxFailureCategory.IoError to
+                    "I/O error: ${cause.message?.take(100) ?: "unknown"}"
+            }
+
+            null -> {
+                ElectrumxFailureCategory.Unknown to
+                    (e.message?.take(150) ?: "RPC unreachable")
+            }
+
+            else -> {
+                ElectrumxFailureCategory.Unknown to
+                    (cause.message?.take(150) ?: cause::class.simpleName ?: "Unknown error")
+            }
+        }
+    }
+
+    /**
+     * Best-effort `host:port` extraction from an RPC URL. Falls back to
+     * a placeholder so malformed URLs cannot leak credentials or query
+     * parameters into user-facing diagnostics.
+     */
+    private fun parseHostPort(url: String): Pair<String, Int> {
+        if (url.isBlank()) return "<not configured>" to 0
+        return try {
+            val uri = URI(url)
+            val host = uri.host ?: return "<invalid URL>" to 0
+            val port =
+                when {
+                    uri.port > 0 -> uri.port
+                    url.startsWith("https://", ignoreCase = true) -> 443
+                    url.startsWith("http://", ignoreCase = true) -> 80
+                    else -> 0
+                }
+            host to port
+        } catch (_: Exception) {
+            "<invalid URL>" to 0
+        }
+    }
 
     /**
      * Public testable form — used by the Settings "Test RPC connection"
@@ -290,40 +425,50 @@ class NamecoinCoreRpcClient(
                     append("]}")
                 }.toRequestBody("text/plain".toMediaType())
 
-            val requestBuilder =
-                Request
-                    .Builder()
-                    .url(cfg.url)
-                    .post(body)
-                    .header("Content-Type", "text/plain")
+            val (client, request) =
+                try {
+                    val requestBuilder =
+                        Request
+                            .Builder()
+                            .url(cfg.url)
+                            .post(body)
+                            .header("Content-Type", "text/plain")
 
-            if (cfg.username.isNotEmpty() || cfg.password.isNotEmpty()) {
-                requestBuilder.header(
-                    "Authorization",
-                    Credentials.basic(cfg.username, cfg.password),
-                )
-            }
+                    if (cfg.username.isNotEmpty() || cfg.password.isNotEmpty()) {
+                        requestBuilder.header(
+                            "Authorization",
+                            Credentials.basic(cfg.username, cfg.password),
+                        )
+                    }
 
-            val builder =
-                httpClientForUrl(cfg.url)
-                    .newBuilder()
-                    .followRedirects(false)
-                    .connectTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
-                    .readTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
-                    .callTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
-            if (cfg.usePinnedTrustStore && cfg.url.startsWith("https://")) {
-                // Route this call through the pinned trust store + a permissive
-                // hostname verifier. We've already vouched for the cert by
-                // pinning it, and Namecoin Core LAN/onion deployments
-                // commonly present certs whose SAN doesn't match the URL
-                // the user typed (e.g. IP-in-SAN vs hostname).
-                val tm = pinnedTrustManager()
-                builder.sslSocketFactory(cachedPinnedSslFactory(), tm)
-                builder.hostnameVerifier { _, _ -> true }
-            }
-            val client = builder.build()
-
-            val request = requestBuilder.build()
+                    val builder =
+                        httpClientForUrl(cfg.url)
+                            .newBuilder()
+                            .followRedirects(false)
+                            .connectTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
+                            .readTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
+                            .callTimeout(cfg.timeoutMs, TimeUnit.MILLISECONDS)
+                    if (cfg.usePinnedTrustStore && cfg.url.startsWith("https://")) {
+                        // Route this call through the pinned trust store + a permissive
+                        // hostname verifier. We've already vouched for the cert by
+                        // pinning it, and Namecoin Core LAN/onion deployments
+                        // commonly present certs whose SAN doesn't match the URL
+                        // the user typed (e.g. IP-in-SAN vs hostname).
+                        val tm = pinnedTrustManager()
+                        builder.sslSocketFactory(cachedPinnedSslFactory(), tm)
+                        builder.hostnameVerifier { _, _ -> true }
+                    }
+                    builder.build() to requestBuilder.build()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // URL, HTTP-client, and TLS setup all happen before transport
+                    // execution. Keep their details in the cause, but do not echo
+                    // arbitrary factory messages that may contain configured URLs.
+                    throw NamecoinLookupException.ServersUnreachable(
+                        lastError = IllegalArgumentException("Core RPC request setup failed", e),
+                    )
+                }
 
             val responseBody: String =
                 try {
@@ -339,7 +484,7 @@ class NamecoinCoreRpcClient(
                     }
                 } catch (e: NamecoinLookupException) {
                     throw e
-                } catch (e: kotlinx.coroutines.CancellationException) {
+                } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     throw NamecoinLookupException.ServersUnreachable(lastError = e)

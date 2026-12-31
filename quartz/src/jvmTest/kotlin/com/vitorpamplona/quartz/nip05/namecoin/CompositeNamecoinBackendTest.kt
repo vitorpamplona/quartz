@@ -21,6 +21,8 @@
 package com.vitorpamplona.quartz.nip05.namecoin
 
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.CompositeNamecoinBackend
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxFailureCategory
+import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.ElectrumxServerAttempt
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NameShowResult
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinFallbackPolicy
 import com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin.NamecoinLookupException
@@ -288,4 +290,130 @@ class CompositeNamecoinBackendTest {
             assertTrue(r != null)
             assertEquals(listOf("primary", "defaults"), calls)
         }
+}
+
+class CompositeNamecoinBackendAttemptsTest {
+    private fun ok(
+        name: String,
+        value: String,
+    ) = NameShowResult(name = name, value = value)
+
+    private fun attempt(
+        host: String,
+        port: Int,
+    ) = ElectrumxServerAttempt(
+        host = host,
+        port = port,
+        useSsl = false,
+        category = ElectrumxFailureCategory.ConnectionRefused,
+        message = "Connection refused",
+    )
+
+    @Test
+    fun `attempts from every tier are merged when the cascade fails`() {
+        runBlocking {
+            val primary =
+                NamecoinNameBackend {
+                    throw NamecoinLookupException.ServersUnreachable(
+                        lastError = null,
+                        attempts = listOf(attempt("primary-host", 1)),
+                    )
+                }
+            val custom =
+                NamecoinNameBackend {
+                    throw NamecoinLookupException.ServersUnreachable(
+                        lastError = null,
+                        attempts = listOf(attempt("custom-host", 2)),
+                    )
+                }
+            val defaults =
+                NamecoinNameBackend {
+                    throw NamecoinLookupException.ServersUnreachable(
+                        lastError = null,
+                        attempts = listOf(attempt("default-host-a", 3), attempt("default-host-b", 4)),
+                    )
+                }
+            val composite =
+                CompositeNamecoinBackend(
+                    primary = primary,
+                    customElectrumx = custom,
+                    defaultElectrumx = defaults,
+                    policy =
+                        NamecoinFallbackPolicy(
+                            fallbackToCustomElectrumx = true,
+                            fallbackToDefaultElectrumx = true,
+                        ),
+                    isPrimaryCoreRpc = true,
+                )
+            val err =
+                assertThrows(NamecoinLookupException.ServersUnreachable::class.java) {
+                    runBlocking { composite.nameShowWithFallback("d/example", emptyList()) }
+                }
+            // Cascade order matters: primary first, then custom, then defaults.
+            assertEquals(4, err.attempts.size)
+            assertEquals("primary-host", err.attempts[0].host)
+            assertEquals("custom-host", err.attempts[1].host)
+            assertEquals("default-host-a", err.attempts[2].host)
+            assertEquals("default-host-b", err.attempts[3].host)
+        }
+    }
+
+    @Test
+    fun `unwrapped exceptions in the cascade do not destroy earlier attempts`() {
+        runBlocking {
+            val primary =
+                NamecoinNameBackend {
+                    throw NamecoinLookupException.ServersUnreachable(
+                        lastError = null,
+                        attempts = listOf(attempt("primary-host", 1)),
+                    )
+                }
+            val defaults =
+                NamecoinNameBackend {
+                    // Raw exception (not wrapped). The composite should still
+                    // cascade past it, and preserve the primary tier's
+                    // attempts so the UI doesn't lose context.
+                    throw RuntimeException("transport boom")
+                }
+            val composite =
+                CompositeNamecoinBackend(
+                    primary = primary,
+                    customElectrumx = null,
+                    defaultElectrumx = defaults,
+                    policy = NamecoinFallbackPolicy(fallbackToDefaultElectrumx = true),
+                    isPrimaryCoreRpc = true,
+                )
+            val err =
+                assertThrows(NamecoinLookupException.ServersUnreachable::class.java) {
+                    runBlocking { composite.nameShowWithFallback("d/example", emptyList()) }
+                }
+            assertEquals(1, err.attempts.size)
+            assertEquals("primary-host", err.attempts[0].host)
+        }
+    }
+
+    @Test
+    fun `successful tier short-circuits and never builds attempts`() {
+        runBlocking {
+            val primary =
+                NamecoinNameBackend {
+                    throw NamecoinLookupException.ServersUnreachable(
+                        lastError = null,
+                        attempts = listOf(attempt("primary-host", 1)),
+                    )
+                }
+            val defaults =
+                NamecoinNameBackend { ok(it, """{"nostr":"de"}""") }
+            val composite =
+                CompositeNamecoinBackend(
+                    primary = primary,
+                    customElectrumx = null,
+                    defaultElectrumx = defaults,
+                    policy = NamecoinFallbackPolicy(fallbackToDefaultElectrumx = true),
+                    isPrimaryCoreRpc = true,
+                )
+            val r = composite.nameShowWithFallback("d/example", emptyList())
+            assertTrue(r != null)
+        }
+    }
 }

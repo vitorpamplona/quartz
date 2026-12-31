@@ -87,6 +87,12 @@ class CompositeNamecoinBackend(
     ): NameShowResult? {
         val chain = buildChain()
         var lastUnreachable: NamecoinLookupException.ServersUnreachable? = null
+        // Preserve every per-server attempt we see across the cascade so
+        // the UI can surface the full breakdown: ElectrumX-server #1 timed
+        // out, ElectrumX-server #2 TLS failed, Core RPC fallback refused,
+        // etc. Without this we'd only show the last tier's attempts and
+        // the user would never see why the first tier gave up.
+        val mergedAttempts = mutableListOf<ElectrumxServerAttempt>()
 
         for (backend in chain) {
             try {
@@ -101,6 +107,7 @@ class CompositeNamecoinBackend(
                 // Authoritative; do NOT cascade.
                 throw e
             } catch (e: NamecoinLookupException.ServersUnreachable) {
+                mergedAttempts += e.attempts
                 lastUnreachable = e
                 // fall through to next tier
             } catch (e: Exception) {
@@ -110,7 +117,15 @@ class CompositeNamecoinBackend(
             }
         }
 
-        // Exhausted the chain without an authoritative answer.
+        // Exhausted the chain without an authoritative answer. Re-emit
+        // with the merged attempt list so the UI gets the full picture,
+        // not just the final tier's.
+        if (lastUnreachable != null && mergedAttempts.isNotEmpty()) {
+            throw NamecoinLookupException.ServersUnreachable(
+                lastError = lastUnreachable.lastError,
+                attempts = mergedAttempts.toList(),
+            )
+        }
         throw lastUnreachable
             ?: NamecoinLookupException.ServersUnreachable(
                 lastError = IllegalStateException("No Namecoin backend configured"),

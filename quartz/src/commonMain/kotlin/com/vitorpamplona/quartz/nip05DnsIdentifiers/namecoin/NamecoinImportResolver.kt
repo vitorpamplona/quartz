@@ -205,6 +205,7 @@ internal class NamecoinImportResolver(
                 failure(
                     NamecoinResolveOutcome.ServersUnreachable(
                         e.message ?: "All ElectrumX servers unreachable",
+                        attempts = e.attempts,
                     ),
                 )
             }

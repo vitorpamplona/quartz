@@ -85,6 +85,66 @@ data class ElectrumxServer(
 }
 
 /**
+ * Classification of a single backend failure during a Namecoin lookup.
+ *
+ * Mirrors the categories already produced by [ElectrumXClient.testServer]
+ * (the Settings "Test connection" flow) so the resolver path and the
+ * settings path describe the same failure with the same words. UI code
+ * groups errors by category to suggest a fix. For example, uniform
+ * TLS failures can point to certificate pinning, and uniform timeouts
+ * can indicate that Tor is not running.
+ */
+enum class ElectrumxFailureCategory {
+    /** TCP `connect()` refused, usually because the port is not listening or the server is down. */
+    ConnectionRefused,
+
+    /** TCP `connect()` or read timed out (network too slow, Tor bridge down, etc.). */
+    Timeout,
+
+    /** DNS lookup failed for the server host. */
+    DnsFailure,
+
+    /** TLS handshake failed, typically because a self-signed cert is not pinned or the SAN mismatches. */
+    TlsHandshake,
+
+    /** Generic I/O error (socket closed, EOF mid-read). */
+    IoError,
+
+    /** Operation explicitly cancelled (coroutine cancellation, not a real failure). */
+    Cancelled,
+
+    /** RPC layer returned a malformed response or the request itself was rejected. */
+    ProtocolError,
+
+    /** Couldn't be classified; falls back to the raw exception text. */
+    Unknown,
+}
+
+/**
+ * Per-server diagnostic captured when [ElectrumXClient.nameShowWithFallback]
+ * walks its server list. One entry per server we tried, in iteration
+ * order, so the UI can show "server #1 timed out, server #2 connection
+ * refused, server #3 TLS handshake failed" and the user knows WHICH
+ * box was the problem.
+ *
+ * [host] / [port] / [useSsl] are stable enough for end-user display
+ * without exposing the full [ElectrumxServer] internals (no pinned
+ * trust-store hints in the UI, etc.). [message] is the short,
+ * human-readable description that already lives in `testServer`'s
+ * result struct, capped so error rows stay one or two lines on phone.
+ */
+data class ElectrumxServerAttempt(
+    val host: String,
+    val port: Int,
+    val useSsl: Boolean,
+    val category: ElectrumxFailureCategory,
+    val message: String,
+) {
+    val endpoint: String
+        get() = "$host:$port"
+}
+
+/**
  * Specific exception types for Namecoin resolution failures.
  * Allows callers to distinguish "name doesn't exist" from "servers unreachable".
  */
@@ -102,10 +162,43 @@ sealed class NamecoinLookupException(
         val name: String,
     ) : NamecoinLookupException("Name expired: $name")
 
-    /** All ElectrumX servers were unreachable or returned errors. */
+    /**
+     * All ElectrumX servers (and any cascade fallbacks) were unreachable.
+     *
+     * [attempts] carries one entry per server we tried, in iteration
+     * order. It's the data backing the per-server breakdown shown to
+     * the user, so they can see WHICH server failed with WHAT instead
+     * of staring at a generic "servers unreachable" line.
+     *
+     * [lastError] is kept for backwards compatibility with existing
+     * callers that just want the most recent root cause (the chain
+     * cascade in [CompositeNamecoinBackend] still uses it).
+     */
     class ServersUnreachable(
         val lastError: Throwable? = null,
-    ) : NamecoinLookupException("All ElectrumX servers unreachable", lastError)
+    ) : NamecoinLookupException("All ElectrumX servers unreachable", lastError) {
+        var attempts: List<ElectrumxServerAttempt> = emptyList()
+            private set
+
+        constructor(
+            lastError: Throwable? = null,
+            attempts: List<ElectrumxServerAttempt>,
+        ) : this(lastError) {
+            this.attempts = attempts
+        }
+
+        override val message: String?
+            get() = buildMessage(attempts)
+
+        companion object {
+            private fun buildMessage(attempts: List<ElectrumxServerAttempt>): String {
+                if (attempts.isEmpty()) return "All ElectrumX servers unreachable"
+                val summary =
+                    attempts.joinToString("; ") { "${it.endpoint} (${it.message})" }
+                return "All ElectrumX servers unreachable: $summary"
+            }
+        }
+    }
 }
 
 /**
