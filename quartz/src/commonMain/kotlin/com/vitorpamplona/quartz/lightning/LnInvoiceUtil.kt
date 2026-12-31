@@ -328,6 +328,7 @@ object LnInvoiceUtil {
         val timestamp: Long,
         val description: String?,
         val expirySeconds: Long?,
+        /** Null without exactly one: BOLT-11 fails the payment then, since two readers could settle on different ones. */
         val paymentHash: HexKey?,
     )
 
@@ -363,6 +364,7 @@ object LnInvoiceUtil {
         var description: String? = null
         var expiry: Long? = null
         var paymentHash: HexKey? = null
+        var paymentHashes = 0
 
         var i = 7
         while (i + 3 <= fieldsEnd) {
@@ -389,7 +391,8 @@ object LnInvoiceUtil {
                 }
 
                 TAG_PAYMENT_HASH -> {
-                    if (paymentHash == null && dataLength == PAYMENT_HASH_VALUES) {
+                    if (dataLength == PAYMENT_HASH_VALUES) {
+                        paymentHashes++
                         paymentHash = fiveBitsToBytes(values, dataStart, dataEnd).toHexKey()
                     }
                 }
@@ -398,7 +401,7 @@ object LnInvoiceUtil {
             i = dataEnd
         }
 
-        return Bolt11Fields(timestamp, description?.takeIf { it.isNotBlank() }, expiry, paymentHash)
+        return Bolt11Fields(timestamp, description?.takeIf { it.isNotBlank() }, expiry, if (paymentHashes == 1) paymentHash else null)
     }
 
     private val hrpPattern = Regex("^ln(bcrt|bc|tbs|tb)(?:([1-9][0-9]*)([munp]?))?$")
@@ -409,7 +412,7 @@ object LnInvoiceUtil {
 
     /**
      * Decodes [invoice] for a payer: its network, amount, payment hash and expiry. Null unless the
-     * whole string is one checksum-valid BOLT-11 invoice with an amount the format allows and a
+     * whole string is one checksum-valid BOLT-11 invoice with an amount the format allows and exactly one
      * payment hash. The signature is not checked.
      */
     fun parseInvoice(invoice: String): Bolt11Invoice? {

@@ -887,12 +887,19 @@ A receipt and its preimage say what the buyer claims: a merchant still checks th
 mint. A payment request's `expiration` is its own deadline, not NIP-40 cleanup, so keep the
 message in the order's history after it passes.
 
-Two readers that were here before answer differently now:
+What was here before and answers differently now:
 
 - `LnInvoiceUtil.parseDetails` keeps the first description and the first expiry of an invoice that
   repeats either, as lnd does, instead of the last.
 - `ClassifiedsEvent.image()` and `images()` follow the seller's sort order when the `image` tags have
   one, instead of the order of the tags.
+- `ProductReviewEvent.build` throws `IllegalArgumentException` for a product that is not a kind-30402
+  address with a `d` and a lower-case key, and a review whose `d` names such a product has no
+  `product()` or `merchant()`: nobody could find it under the listing.
+
+An invoice with more than one payment hash can be shown (`parseDetails`) but is not payable:
+`parseInvoice` answers null and the payment checks say `INVALID_INVOICE`, because a receipt could be
+checked against another hash than the one the wallet paid.
 
 `AppDefinitionEvent.linkTo` opens a listing in the merchant's own shop (NIP-89). It refuses schemes
 that run code, install, call, write or open files and settings; pass a predicate to allow only

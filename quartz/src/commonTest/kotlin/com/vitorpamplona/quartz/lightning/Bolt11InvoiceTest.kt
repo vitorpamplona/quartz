@@ -132,6 +132,18 @@ class Bolt11InvoiceTest {
     }
 
     @Test
+    fun anInvoiceWithTwoPaymentHashesIsNotPayable() {
+        val other = 1 to Bech32.eight2five(ByteArray(32) { 9 }).map { it.toInt() }
+
+        fun invoice(vararg fields: Pair<Int, List<Int>>) = TestInvoices.of("lnbc210u", hash.hexToByteArray(), 1_700_000_000L, 60, extraFields = fields.toList())
+        assertNull(LnInvoiceUtil.parseInvoice(invoice(other)), "nobody can tell which one a wallet pays")
+        assertNull(LnInvoiceUtil.parseInvoice(invoice(1 to Bech32.eight2five(hash.hexToByteArray()).map { it.toInt() })), "the same one twice")
+        assertEquals(60L, LnInvoiceUtil.parseDetails(invoice(other))?.expirySeconds, "it can still be shown")
+        val skipped = invoice(1 to List(51) { 1 }, 1 to List(53) { 1 }, 1 to emptyList())
+        assertEquals(hash, LnInvoiceUtil.parseInvoice(skipped)?.paymentHash, "another length is not a payment hash")
+    }
+
+    @Test
     fun aHugeInvoiceIsAnAnswerNotACrash() {
         for (text in listOf("lnbc" + "9".repeat(100_000), "lnbc" + "9".repeat(100_000) + "1" + "q".repeat(200), "ln" + "bc1".repeat(50_000), "1".repeat(100_000))) {
             assertNull(LnInvoiceUtil.parseInvoice(text))

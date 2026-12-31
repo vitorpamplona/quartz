@@ -24,6 +24,7 @@ import com.vitorpamplona.crypto.sha2.sha256
 import com.vitorpamplona.quartz.lightning.TestInvoices
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
+import com.vitorpamplona.quartz.nip19Bech32.bech32.Bech32
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.RumorAssembler
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentMedium
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentOptionTag
@@ -155,6 +156,18 @@ class PaymentChecksTest {
                 PaymentProofTag(medium, value, value).identity()
                 PaymentProofTag(medium, value, null).identity()
             }
+        }
+    }
+
+    @Test
+    fun anInvoiceWithTwoPaymentHashesIsNeitherPayableNorProof() {
+        val first = ByteArray(32) { 9 }
+        val invoice = TestInvoices.of("lnbc210u", sha256(first), asked, 600, extraFields = listOf(1 to Bech32.eight2five(hash).map { it.toInt() }))
+        assertEquals(setOf(PaymentProblem.INVALID_INVOICE), problems(invoice))
+        for (secret in listOf(first, preimage)) {
+            val proof = PaymentProofTag(PaymentMedium.LIGHTNING, invoice, secret.toHexKey())
+            val receipt = RumorAssembler.assembleRumor(buyer, PaymentReceiptEvent.build(PTag(merchant), "o1", 21_000, listOf(proof)))
+            assertEquals(setOf(PaymentProblem.INVALID_INVOICE), receipt.proofProblems(proof, 21_000))
         }
     }
 
