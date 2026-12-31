@@ -70,4 +70,28 @@ class MerchantShopLinkTest {
         assertNull(handler(arrayOf("web", "https://shop.example/<bech32>")).linkTo("naddr1/../../x"))
         assertNull(handler().linkTo(listing))
     }
+
+    @Test
+    fun refusesSchemesThatInstallCallOrReachIntoTheDevice() {
+        val schemes =
+            listOf("itms-services", "itms-apps", "tel", "TEL", "sms", "smsto", "mms", "mmsto", "facetime", "facetime-audio", "mailto", "resource") +
+                listOf("chrome-extension", "moz-extension", "ms-settings", "search-ms", "smb", "ssh", "ftp")
+        for (scheme in schemes) {
+            for (platform in PlatformType.entries) {
+                assertNull(handler(arrayOf(platform.code, "$scheme:<bech32>")).linkTo(listing, platform), "$scheme on $platform")
+                assertNull(handler(arrayOf(platform.code, "$scheme://x/<bech32>")).linkTo(listing, platform), "$scheme on $platform")
+            }
+        }
+        assertEquals("nostr:$naddr", handler(arrayOf("ios", "nostr:<bech32>")).linkTo(listing, PlatformType.IOS))
+    }
+
+    @Test
+    fun theAppNarrowsTheSchemesAndNeverWidensThem() {
+        val shop = handler(arrayOf("ios", "Shop:<bech32>"), arrayOf("ios", "https://shop.example/<bech32>"), arrayOf("android", "tel:<bech32>"))
+        assertEquals("Shop:$naddr", shop.linkTo(listing, PlatformType.IOS))
+        assertEquals("https://shop.example/$naddr", shop.linkTo(listing, PlatformType.IOS) { it == "https" })
+        assertEquals("Shop:$naddr", shop.linkTo(naddr, PlatformType.IOS) { it == "shop" })
+        assertNull(shop.linkTo(listing, PlatformType.IOS) { false })
+        assertNull(shop.linkTo(listing, PlatformType.ANDROID) { true })
+    }
 }

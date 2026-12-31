@@ -52962,9 +52962,13 @@ public final class com/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefin
 	public fun indexableContent ()Ljava/lang/String;
 	public fun indexableSeparator ()Ljava/lang/String;
 	public final fun linkTo (Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Ljava/lang/String;
+	public final fun linkTo (Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
 	public final fun linkTo (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;)Ljava/lang/String;
+	public final fun linkTo (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
 	public static synthetic fun linkTo$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefinitionEvent;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun linkTo$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefinitionEvent;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
 	public static synthetic fun linkTo$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefinitionEvent;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun linkTo$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefinitionEvent;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
 	public fun linkedAddressIds ()Ljava/util/List;
 	public final fun platformLinks ()Ljava/util/List;
 	public fun publishedAt ()Ljava/lang/Long;
@@ -53070,6 +53074,7 @@ public final class com/vitorpamplona/quartz/nip89AppHandlers/definition/TagArray
 
 public final class com/vitorpamplona/quartz/nip89AppHandlers/definition/TagArrayExtKt {
 	public static final fun linkTo ([[Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;)Ljava/lang/String;
+	public static final fun linkTo ([[Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
 	public static final fun platformLinks ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun supportedNips ([[Ljava/lang/String;)Ljava/util/List;
 }

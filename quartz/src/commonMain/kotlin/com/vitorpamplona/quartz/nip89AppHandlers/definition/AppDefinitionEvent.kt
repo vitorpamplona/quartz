@@ -155,6 +155,21 @@ class AppDefinitionEvent(
         platform: PlatformType = PlatformType.WEB,
     ): String? = tags.linkTo(bech32, platform)
 
+    /** [linkTo], using only links whose scheme (lower case, without the `:`) the app [acceptsScheme]. */
+    fun linkTo(
+        address: Address,
+        platform: PlatformType = PlatformType.WEB,
+        relayHint: NormalizedRelayUrl? = null,
+        acceptsScheme: (String) -> Boolean,
+    ): String? = linkTo(NAddress.create(address.kind, address.pubKeyHex, address.dTag, relayHint), platform, acceptsScheme)
+
+    /** [linkTo], using only links whose scheme (lower case, without the `:`) the app [acceptsScheme]. */
+    fun linkTo(
+        bech32: String,
+        platform: PlatformType = PlatformType.WEB,
+        acceptsScheme: (String) -> Boolean,
+    ): String? = tags.linkTo(bech32, platform, acceptsScheme)
+
     /** Categories the app declares via `t` tags (e.g. "social", "video"). */
     fun categories() = tags.hashtags()
 
