@@ -43,12 +43,15 @@ import com.vitorpamplona.quartz.nip77Negentropy.NegErrMessage
 import com.vitorpamplona.quartz.nip77Negentropy.NegMsgMessage
 import com.vitorpamplona.quartz.nip77Negentropy.NegentropySession
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -127,6 +130,11 @@ class NegentropySyncResult(
  * if a window genuinely cannot be reconciled — a minimal `created_at` window still
  * over the relay's cap, or a relay that does not speak NIP-77 / drops the session /
  * times out — it throws [NegentropySyncException] so the caller chooses what to do.
+ * So does a relay that names ids and then never answers the `REQ`s for them, after
+ * [fetchByIds] re-asked ([NegentropySyncException.Failure.DOWNLOADS_FAILED]). That is thrown last:
+ * the other batches are still downloaded and every event that arrived is delivered first, unless
+ * batch after batch goes unanswered, which ends the sync there ([DownloadPace]). An id the relay
+ * answers `EOSE` without serving (deleted since the reconcile) is not a failure.
  * For the common "try negentropy, else page" shape, use [negentropySyncOrFetch].
  *
  * Scope is controlled entirely by [filter] — narrow it (kinds, authors, `since`,
@@ -137,7 +145,8 @@ class NegentropySyncResult(
  * [NegentropySyncException], all `REQ` subscriptions are unsubscribed and the
  * negentropy session is closed and its listener removed, so nothing leaks.
  *
- * @throws NegentropySyncException when a window cannot be reconciled via NIP-77.
+ * @throws NegentropySyncException when a window cannot be reconciled via NIP-77, or the ids it
+ *   named could not be downloaded.
  *
  * @param relay             the relay to sync from.
  * @param filter            what to download. A single filter (NEG-OPEN is single-filter).
@@ -250,6 +259,8 @@ suspend fun INostrClient.negentropySync(
     // every pass, rather than being learned again through new drops.
     val pace = DownloadPace()
     val cursor = NegentropyPassCursor(filter)
+    val owed = UnansweredIds()
+    var capped = false
 
     suspend fun emitHaves(settled: List<IdAndTime>) {
         if (onHaveIds == null || settled.isEmpty()) return
@@ -300,6 +311,7 @@ suspend fun INostrClient.negentropySync(
                                     },
                                     keepHaves = onHaveIds != null,
                                     pace = pace,
+                                    onUnanswered = owed::add,
                                     onWindow = { windows += 1 },
                                     onPeerCap = { peerCap = it },
                                     // Only accumulate here; progress is reported from the
@@ -318,6 +330,7 @@ suspend fun INostrClient.negentropySync(
                     var capped = false
                     for (event in events) {
                         if (!cursor.accept(event)) continue
+                        owed.arrived(event.id)
                         downloaded++
                         onEvent(event)
                         onProgress?.invoke(need.load(), downloaded)
@@ -338,7 +351,11 @@ suspend fun INostrClient.negentropySync(
             // compared, if the relay cut its set short above them.
             val (settled, unsettled) = passHaves.settledAbove(reach)
             emitHaves(settled)
-            if (reachedCap) break
+            if (reachedCap) {
+                capped = true
+                break
+            }
+            if (pace.gaveUp) break
             val next = cursor.endPass()
             val verdict =
                 if (next == null) {
@@ -373,6 +390,11 @@ suspend fun INostrClient.negentropySync(
     } finally {
         unsubscribe(keepAliveSubId)
     }
+
+    // Last, once all that would come has been delivered: a sync that returned normally would
+    // claim a set it never downloaded.
+    val unanswered = owed.count()
+    if (!capped && (unanswered > 0 || pace.gaveUp)) throw downloadsFailed(relay, filter, unanswered)
 
     return NegentropySyncResult(
         needCount = need.load(),
@@ -744,64 +766,86 @@ private suspend fun INostrClient.syncPipeline(
     onWindowLocal: suspend (matchedOldest: Long?, haves: List<IdAndTime>) -> Unit,
     keepHaves: Boolean,
     pace: DownloadPace,
+    onUnanswered: suspend (List<HexKey>) -> Unit,
     deliver: suspend (Event) -> Unit,
 ) = coroutineScope {
     val idBatches = Channel<List<HexKey>>(idBufferBatches.coerceAtLeast(1))
+    val gaveUp = CompletableDeferred<Unit>()
 
     val workers =
         List(maxConcurrentReqs.coerceAtLeast(1)) {
             launch {
                 for (batch in idBatches) {
                     coroutineContext.ensureActive()
-                    for (event in fetchByIds(relay, batch, idleTimeoutMs, filter, pace)) {
+                    val answer = fetchByIdsAnswered(relay, batch, idleTimeoutMs, filter, pace)
+                    for (event in answer.events) {
                         deliver(event)
                     }
-                    // Fail now, not after the reconcile has named every id left: once the pace
-                    // gives up, each later batch would only be asked once and dropped.
-                    if (pace.gaveUp) throw downloadsGaveUp(relay, filter)
+                    // The relay named these ids and then would not serve them. The caller fails on
+                    // them once everything else is in.
+                    if (answer.unanswered.isNotEmpty()) onUnanswered(answer.unanswered)
+                    if (pace.gaveUp) gaveUp.complete(Unit)
                 }
             }
         }
 
-    reconcileWindows(
-        clients = listOf(this@syncPipeline),
-        relay = relay,
-        filter = filter,
-        local = local,
-        idleTimeoutMs = idleTimeoutMs,
-        batchSize = fetchBatch,
-        reconcileConcurrency = reconcileConcurrency,
-        targetWindow = targetWindow,
-        onWindow = onWindow,
-        onNeed = onNeed,
-        onHave = {},
-        onPeerCap = onPeerCap,
-        onUnreconcilableWindow = onUnreconcilableWindow,
-        // The gate is applied inside the reconcile, before these batches are
-        // cut — see NeedGate — so by here every id is one we want.
-        gate = NeedGate(wantId, onSkipped),
-        onWindowLocal = onWindowLocal,
-        keepHaves = keepHaves,
-        sendNeedBatch = { batch -> idBatches.send(batch) },
-        sendHaveBatch = null,
-    )
+    val reconciling =
+        launch {
+            reconcileWindows(
+                clients = listOf(this@syncPipeline),
+                relay = relay,
+                filter = filter,
+                local = local,
+                idleTimeoutMs = idleTimeoutMs,
+                batchSize = fetchBatch,
+                reconcileConcurrency = reconcileConcurrency,
+                targetWindow = targetWindow,
+                onWindow = onWindow,
+                onNeed = onNeed,
+                onHave = {},
+                onPeerCap = onPeerCap,
+                onUnreconcilableWindow = onUnreconcilableWindow,
+                // The gate is applied inside the reconcile, before these batches are
+                // cut — see NeedGate — so by here every id is one we want.
+                gate = NeedGate(wantId, onSkipped),
+                onWindowLocal = onWindowLocal,
+                keepHaves = keepHaves,
+                sendNeedBatch = { batch -> idBatches.send(batch) },
+                sendHaveBatch = null,
+            )
+        }
+
+    // Ids nobody will download are not worth reconciling.
+    select {
+        reconciling.onJoin { }
+        gaveUp.onAwait { reconciling.cancelAndJoin() }
+    }
 
     idBatches.close()
     workers.joinAll()
-
-    // The relay named these ids and then would not serve them: a sync that returned
-    // normally here would claim a set it never downloaded.
-    if (pace.gaveUp) throw downloadsGaveUp(relay, filter)
 }
 
-internal fun downloadsGaveUp(
+/** The ids of one sync the relay named and never answered for, less those a later pass brought. */
+internal class UnansweredIds {
+    private val lock = Mutex()
+    private val ids = HashSet<HexKey>()
+
+    suspend fun add(unanswered: List<HexKey>) = lock.withLock { ids.addAll(unanswered) }
+
+    suspend fun arrived(id: HexKey) = lock.withLock { ids.remove(id) }
+
+    suspend fun count(): Int = lock.withLock { ids.size }
+}
+
+internal fun downloadsFailed(
     relay: NormalizedRelayUrl,
     filter: Filter,
+    unanswered: Int,
 ) = NegentropySyncException(
     relay = relay,
     window = filter,
     reason = NegentropySyncException.Reason.UNAVAILABLE,
-    detail = "by-id downloads kept failing (DownloadPace gave up: rounds in a row dropped or went silent)",
+    detail = "the relay named $unanswered ids and never answered the by-id downloads for them (refused, dropped or silent)",
     failure = NegentropySyncException.Failure.DOWNLOADS_FAILED,
 )
 
@@ -1646,7 +1690,7 @@ private sealed interface NegFrame {
     ) : NegFrame
 }
 
-private fun isAuthRequired(reason: String) = MachineReadablePrefix.parse(reason) == MachineReadablePrefix.AUTH_REQUIRED
+private fun isAuthRequired(reason: String) = MachineReadablePrefix.asksForLogin(reason)
 
 /**
  * Reconcile passes [negentropySync] runs against a relay that reconciles part of its set: a

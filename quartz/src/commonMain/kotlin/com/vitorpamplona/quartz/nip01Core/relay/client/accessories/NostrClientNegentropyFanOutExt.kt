@@ -68,8 +68,9 @@ import kotlin.coroutines.coroutineContext
  * [negentropySync] behavior. Duplicate clients in the list would just share
  * a connection — use distinct instances.
  *
- * @throws NegentropySyncException when a window cannot be reconciled (same
- *   contract as [negentropySync]); the whole fan-out is cancelled.
+ * @throws NegentropySyncException when a window cannot be reconciled, which cancels the whole
+ *   fan-out, or when ids went unanswered, once the rest was delivered (same contract as
+ *   [negentropySync]).
  */
 @OptIn(ExperimentalAtomicApi::class)
 suspend fun negentropySyncFanOut(
@@ -102,6 +103,8 @@ suspend fun negentropySyncFanOut(
     val windows = AtomicInt(0)
     val used = AtomicInt(0)
     var downloaded = 0
+    val owed = UnansweredIds()
+    var capped = false
 
     // Pin every client's connection open for the whole run: between two
     // batches (or two reconcile windows) a client briefly has no live
@@ -125,29 +128,6 @@ suspend fun negentropySyncFanOut(
 
             // One per connection: a relay that drops one slows only that one's downloads.
             val paces = clients.associateWith { DownloadPace() }
-
-            val workers =
-                clients.flatMap { client ->
-                    List(reqsPerClient.coerceAtLeast(1)) {
-                        launch {
-                            var servedAny = false
-                            for (batch in idBatches) {
-                                coroutineContext.ensureActive()
-                                if (!servedAny) {
-                                    servedAny = true
-                                    used += 1
-                                }
-                                for (event in client.fetchByIds(relay, batch, idleTimeoutMs, filter, paces.getValue(client))) {
-                                    events.send(event)
-                                }
-                                // Once a connection's pace gives up, every later batch it takes is
-                                // asked once and dropped: fail the fan-out rather than return a set
-                                // with silent holes.
-                                if (paces.getValue(client).gaveUp) throw downloadsGaveUp(relay, filter)
-                            }
-                        }
-                    }
-                }
 
             val producer =
                 launch {
@@ -179,6 +159,33 @@ suspend fun negentropySyncFanOut(
                     }
                 }
 
+            val workers =
+                clients.flatMap { client ->
+                    List(reqsPerClient.coerceAtLeast(1)) {
+                        launch {
+                            var servedAny = false
+                            for (batch in idBatches) {
+                                coroutineContext.ensureActive()
+                                if (!servedAny) {
+                                    servedAny = true
+                                    used += 1
+                                }
+                                val answer = client.fetchByIdsAnswered(relay, batch, idleTimeoutMs, filter, paces.getValue(client))
+                                for (event in answer.events) {
+                                    events.send(event)
+                                }
+                                if (answer.unanswered.isNotEmpty()) owed.add(answer.unanswered)
+                                // This connection is done; with none left, nobody downloads what
+                                // the reconcile would still name.
+                                if (paces.getValue(client).gaveUp) {
+                                    if (paces.values.all { it.gaveUp }) producer.cancel()
+                                    break
+                                }
+                            }
+                        }
+                    }
+                }
+
             val closer =
                 launch {
                     producer.join()
@@ -190,7 +197,11 @@ suspend fun negentropySyncFanOut(
                 downloaded++
                 onEvent(event)
                 onProgress?.invoke(need.load(), downloaded)
-                if (maxEvents in 1..downloaded) break
+                owed.arrived(event.id)
+                if (maxEvents in 1..downloaded) {
+                    capped = true
+                    break
+                }
             }
 
             // Cap reached (or producer done): stop everything still running.
@@ -201,6 +212,10 @@ suspend fun negentropySyncFanOut(
     } finally {
         keepAlives.forEach { (client, subId) -> client.unsubscribe(subId) }
     }
+
+    // Fail the fan-out rather than return a set with silent holes, once the rest is delivered.
+    val unanswered = owed.count()
+    if (!capped && unanswered > 0) throw downloadsFailed(relay, filter, unanswered)
 
     return NegentropyFanOutResult(
         needCount = need.load(),
