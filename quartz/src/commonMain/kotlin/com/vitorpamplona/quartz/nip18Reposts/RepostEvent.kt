@@ -86,12 +86,18 @@ class RepostEvent(
 
     override fun originalAuthorKeys() = tags.mapNotNull(PTag::parseKey)
 
-    fun containedPost() =
-        try {
+    /**
+     * The event the repost embeds, or null when it embeds none: a content that is no JSON object
+     * (NIP-18 lets it be empty) is not parsed, which used to throw and catch an exception per call.
+     */
+    fun containedPost(): Event? {
+        if (!looksLikeEmbeddedEvent(content)) return null
+        return try {
             fromJson(content)
         } catch (_: Exception) {
             null
         }
+    }
 
     companion object {
         const val KIND = 6

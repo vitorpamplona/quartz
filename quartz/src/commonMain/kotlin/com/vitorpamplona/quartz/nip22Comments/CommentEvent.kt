@@ -70,6 +70,7 @@ import com.vitorpamplona.quartz.nip72ModCommunities.definition.CommunityDefiniti
 import com.vitorpamplona.quartz.nip73ExternalIds.ExternalId
 import com.vitorpamplona.quartz.nip73ExternalIds.location.GeohashId
 import com.vitorpamplona.quartz.utils.TimeUtils
+import com.vitorpamplona.quartz.utils.lastNotNullOfOrNull
 
 @Immutable
 class CommentEvent(
@@ -240,20 +241,29 @@ class CommentEvent(
      */
     override fun notifies(userHex: HexKey): Boolean = super.notifies(userHex) || rootAuthorKeys().contains(userHex)
 
-    override fun replyingTo(): HexKey? = replyEventIds().lastOrNull() ?: rootEventIds().lastOrNull()
+    override fun replyingTo(): HexKey? = lastReplyEventId() ?: lastRootEventId()
 
     fun rootAddress() = tags.mapNotNull(RootAddressTag::parseAddress)
 
     fun rootAddressId() = tags.mapNotNull(RootAddressTag::parseAddressId)
 
-    fun replyingToAddressId(): String? = replyAddressIds().lastOrNull() ?: rootAddressIds().lastOrNull()
+    fun replyingToAddressId(): String? = lastReplyAddressId() ?: lastRootAddressId()
 
     /** The parent (lowercase `a`, then `e`), else the root (uppercase `A`, then `E`). */
     override fun replyingToAddressOrEvent(): HexKey? =
-        replyAddressIds().lastOrNull()
-            ?: replyEventIds().lastOrNull()
-            ?: rootAddressIds().lastOrNull()
-            ?: rootEventIds().lastOrNull()
+        lastReplyAddressId()
+            ?: lastReplyEventId()
+            ?: lastRootAddressId()
+            ?: lastRootEventId()
+
+    // The last of each list accessor above, without building the list.
+    private fun lastReplyEventId() = tags.lastNotNullOfOrNull(ReplyEventTag::parseKey)
+
+    private fun lastRootEventId() = tags.lastNotNullOfOrNull(RootEventTag::parseKey)
+
+    private fun lastReplyAddressId() = tags.lastNotNullOfOrNull(ReplyAddressTag::parseAddressId)
+
+    private fun lastRootAddressId() = tags.lastNotNullOfOrNull(RootAddressTag::parseAddressId)
 
     override fun tagsWithoutCitations(): List<String> {
         val rootAddress = rootAddressIds()

@@ -27,7 +27,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.store.IEventStore
 import com.vitorpamplona.quartz.nip01Core.store.IdAndTime
-import com.vitorpamplona.quartz.nip01Core.store.verifyAndInsert
+import com.vitorpamplona.quartz.nip01Core.store.verifyAndInsertAll
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -341,9 +341,8 @@ class NegentropyStoreSync(
                         List(config.downloadWorkers.coerceAtLeast(1)) {
                             launch {
                                 for (batch in needBatches) {
-                                    for (event in client.fetchAll(relay, Filter(ids = batch), config.idleTimeoutMs)) {
-                                        if (store.verifyAndInsert(event)) downloaded += 1
-                                    }
+                                    val events = client.fetchAll(relay, Filter(ids = batch), config.idleTimeoutMs)
+                                    downloaded += store.verifyAndInsertAll(events).size
                                 }
                             }
                         }
@@ -508,8 +507,13 @@ class NegentropyStoreSync(
         coroutineScope {
             val inserter =
                 launch {
+                    val batch = ArrayList<Event>(PAGE_INSERT_BATCH)
                     for (event in events) {
-                        if (store.verifyAndInsert(event)) stored += 1
+                        // What arrived while the last batch was stored goes in one transaction too.
+                        batch.add(event)
+                        while (batch.size < PAGE_INSERT_BATCH) batch.add(events.tryReceive().getOrNull() ?: break)
+                        stored += store.verifyAndInsertAll(batch).size
+                        batch.clear()
                     }
                 }
             try {
@@ -535,3 +539,6 @@ class NegentropyStoreSync(
 
 /** Events the paged fallback's walk may run ahead of the store inserter before it waits. */
 private const val PAGE_INSERT_BUFFER = 1024
+
+/** The most of them it verifies and writes at a time. */
+private const val PAGE_INSERT_BATCH = 256

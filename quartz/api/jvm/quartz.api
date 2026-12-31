@@ -25615,6 +25615,7 @@ public final class com/vitorpamplona/quartz/nip01Core/store/StoreQueryContext$Ke
 
 public final class com/vitorpamplona/quartz/nip01Core/store/VerifyAndInsertKt {
 	public static final fun verifyAndInsert (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun verifyAndInsertAll (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/store/conformance/ConformanceCorpus {

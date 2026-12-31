@@ -26,6 +26,7 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerSync
 import com.vitorpamplona.quartz.nip70ProtectedEvts.tags.ProtectedTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class RepostEventTest {
     private val author = NostrSignerSync()
@@ -47,5 +48,22 @@ class RepostEventTest {
         assertEquals("", repost.content)
         assertEquals(listOf(reposted.id), repost.tags.filter { it[0] == "e" }.map { it[1] })
         assertEquals(listOf(reposted.pubKey), repost.tags.filter { it[0] == "p" }.map { it[1] })
+    }
+
+    @Test
+    fun readsTheEmbeddedEventBackAndNothingFromOtherContent() {
+        fun repost(content: String) = RepostEvent(author.pubKey, author.pubKey, 1L, emptyArray(), content, "")
+
+        fun generic(content: String) = GenericRepostEvent(author.pubKey, author.pubKey, 1L, emptyArray(), content, "")
+
+        val reposted = note(protected = false)
+        for (content in listOf(reposted.toJson(), " \n\t" + reposted.toJson())) {
+            assertEquals(reposted.id, repost(content).containedPost()?.id)
+            assertEquals(reposted.id, generic(content).containedPost()?.id)
+        }
+        for (content in listOf("", "  ", "nostr:note1abc", "[]", "null", "{", "{}")) {
+            assertNull(repost(content).containedPost(), content)
+            assertNull(generic(content).containedPost(), content)
+        }
     }
 }

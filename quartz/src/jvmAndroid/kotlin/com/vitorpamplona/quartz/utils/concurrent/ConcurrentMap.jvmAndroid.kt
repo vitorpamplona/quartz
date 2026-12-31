@@ -68,4 +68,8 @@ actual class ConcurrentMap<K : Any, V : Any> {
     actual fun snapshot(): Map<K, V> = HashMap(map)
 
     actual fun asMap(): Map<K, V> = map
+
+    internal actual fun forEachEntry(action: (K, V) -> Unit) {
+        for ((key, value) in map) action(key, value)
+    }
 }
