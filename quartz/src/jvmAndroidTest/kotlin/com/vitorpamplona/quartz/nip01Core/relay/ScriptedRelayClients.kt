@@ -75,6 +75,7 @@ internal class DropsFirst(
     private val corpus: List<Event>,
     private val drops: Int,
     private val extra: List<Event> = emptyList(),
+    private val closesAfterEose: Boolean = false,
 ) : INostrClient by EmptyNostrClient() {
     @Volatile var requests = 0
 
@@ -91,6 +92,7 @@ internal class DropsFirst(
             } else {
                 (corpus.filter { e -> relayFilters.any { it.match(e) } } + extra).forEach { listener?.onEvent(it, false, relay, relayFilters) }
                 listener?.onEose(relay, relayFilters)
+                if (closesAfterEose) listener?.onClosed("", relay, relayFilters)
             }
         }
     }

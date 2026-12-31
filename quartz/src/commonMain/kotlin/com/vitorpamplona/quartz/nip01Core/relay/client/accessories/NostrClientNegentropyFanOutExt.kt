@@ -68,7 +68,7 @@ import kotlin.coroutines.coroutineContext
  * [negentropySync] behavior. Duplicate clients in the list would just share
  * a connection — use distinct instances.
  *
- * @throws NegentropySyncException when a window cannot be reconciled (same
+ * @throws NegentropySyncException when a window cannot be reconciled or its ids downloaded (same
  *   contract as [negentropySync]); the whole fan-out is cancelled.
  */
 @OptIn(ExperimentalAtomicApi::class)
@@ -137,13 +137,12 @@ suspend fun negentropySyncFanOut(
                                     servedAny = true
                                     used += 1
                                 }
-                                for (event in client.fetchByIds(relay, batch, idleTimeoutMs, filter, paces.getValue(client))) {
+                                val answer = client.fetchByIdsAnswered(relay, batch, idleTimeoutMs, filter, paces.getValue(client))
+                                for (event in answer.events) {
                                     events.send(event)
                                 }
-                                // Once a connection's pace gives up, every later batch it takes is
-                                // asked once and dropped: fail the fan-out rather than return a set
-                                // with silent holes.
-                                if (paces.getValue(client).gaveUp) throw downloadsGaveUp(relay, filter)
+                                // Fail the fan-out rather than return a set with silent holes.
+                                if (answer.unanswered > 0) throw downloadsFailed(relay, filter, answer.unanswered)
                             }
                         }
                     }

@@ -94,7 +94,7 @@ class NegentropySyncException(
         /** The window split kept growing without converging, or the relay hands out a sliver per pass. */
         NOT_CONVERGING,
 
-        /** The relay named ids and then would not serve them. */
+        /** The relay named ids and then never answered the `REQ`s for them: refused, dropped or silent. */
         DOWNLOADS_FAILED,
     }
 

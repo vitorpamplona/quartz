@@ -75,7 +75,13 @@ import kotlin.concurrent.atomics.incrementAndFetch
  * A dropped connection is re-asked too, a few times, after a short pause: some relays close
  * the socket once several large downloads stream at once (one `REQ` at a time never trips
  * them), which used to lose every batch in flight. Batches that share a [pace] also stop
- * overlapping from the first drop on; a relay that never drops keeps all of them.
+ * overlapping from the first drop on; a relay that never drops keeps all of them. A batch the
+ * relay closes for good is treated the same way: past its subscription limit a relay refuses
+ * the `REQ`s that overlap and serves them alone. A batch that goes silent is asked once more.
+ *
+ * The list alone does not say whether the relay answered: it is short both when the relay does
+ * not have an id and when it never served the batch. [negentropySync] and
+ * [negentropySyncFanOut] tell the two apart, and fail on the second.
  *
  * Events are deduped across the rounds (a [HashSet] bounded by the batch size, so
  * still O(pipeline) memory). A REQ-by-ids should return each id once, but the client
@@ -89,7 +95,28 @@ suspend fun INostrClient.fetchByIds(
     idleTimeoutMs: Long,
     reconciledFrom: Filter? = null,
     pace: DownloadPace? = null,
-): List<Event> {
+): List<Event> = fetchByIdsAnswered(relay, batch, idleTimeoutMs, reconciledFrom, pace).events
+
+/**
+ * What [fetchByIds] brought.
+ *
+ * @property unanswered how many of the ids the relay neither served nor said it was done with
+ *   (`EOSE`): refused, dropped or silent to the last ask, so it may hold them. An id an `EOSE`
+ *   left out is not one: the relay answered that it has nothing to serve for it.
+ */
+internal class ByIdAnswer(
+    val events: List<Event>,
+    val unanswered: Int,
+)
+
+/** [fetchByIds], also saying how many ids the relay never answered for. */
+internal suspend fun INostrClient.fetchByIdsAnswered(
+    relay: NormalizedRelayUrl,
+    batch: List<HexKey>,
+    idleTimeoutMs: Long,
+    reconciledFrom: Filter?,
+    pace: DownloadPace?,
+): ByIdAnswer {
     val collected = ArrayList<Event>(batch.size)
     // Ids asked for and not yet received. An event the relay sends that we did not ask
     // for is not collected: it would stop the rounds early and skew the caller's walk.
@@ -102,6 +129,8 @@ suspend fun INostrClient.fetchByIds(
     val search = reconciledFrom?.search
     var withSearch = search != null && !SearchQuery.parse(search).hasText
     var drops = 0
+    var silences = 0
+    var answered = false
     // A batch on its own still pauses and gives up the same way; it just learns alone.
     val pacing = pace ?: DownloadPace()
     val batchIdleMs = if (idleTimeoutMs > 0) idleTimeoutMs else DEFAULT_DOWNLOAD_IDLE_MS
@@ -120,7 +149,10 @@ suspend fun INostrClient.fetchByIds(
         Log.d("negentropySync") { "${relay.url} asked for ${missing.size} ids, got ${collected.size - before}: $end" }
         when (end) {
             RoundEnd.EOSE -> {
-                if (collected.size == before) break
+                if (collected.size == before) {
+                    answered = true
+                    break
+                }
             }
 
             RoundEnd.AUTH_REQUIRED -> {
@@ -141,28 +173,32 @@ suspend fun INostrClient.fetchByIds(
             RoundEnd.CLOSED -> {
                 if (search != null && !withSearch) {
                     withSearch = true
-                } else {
-                    if (widened || !reconciledFrom.narrowsBeyondKinds()) break
+                } else if (!widened && reconciledFrom.narrowsBeyondKinds()) {
                     widened = true
+                } else {
+                    pacing.dropped()
+                    if (++drops > MAX_DOWNLOAD_DROPS) break
+                    pacing.pauseAfterDrop(drops)
                 }
             }
 
             RoundEnd.IDLE -> {
-                break
+                if (++silences > MAX_DOWNLOAD_SILENCES) break
             }
         }
         if (collected.size >= batch.size) break
         missing = missing.filter { it !in seen }
         if (missing.isEmpty()) break
     }
-    return collected
+    return ByIdAnswer(collected, if (answered) 0 else batch.count { it !in seen })
 }
 
 private fun Filter?.narrowsBeyondKinds() = this != null && (authors != null || tags != null || tagsAll != null)
 
 /**
  * Shared by the [fetchByIds] batches of one sync against one connection: they run side by
- * side until the relay drops the connection under them, and one at a time from then on.
+ * side until the relay drops the connection under them or refuses one, and one at a time from
+ * then on.
  * After [MAX_FAILED_ROUNDS] rounds in a row, across batches, dropped or went silent with no
  * answered round between them, it gives up: a relay that refuses the connection (an HTTP 503
  * at the upgrade puts it in backoff for minutes) would otherwise cost every queued batch a
@@ -184,7 +220,7 @@ class DownloadPace(
     private val failedInARow = AtomicInt(0)
     private val mutex = Mutex()
 
-    /** False once the relay dropped the connection under overlapping downloads. */
+    /** False once the relay dropped the connection under overlapping downloads, or refused one. */
     val overlapping: Boolean get() = !oneAtATime
 
     /** True once too many rounds in a row failed; later rounds are not asked. */
@@ -224,7 +260,8 @@ private suspend fun INostrClient.fetchByIdsRound(
     collected: ArrayList<Event>,
 ): RoundEnd {
     val subId = newSubId()
-    val done = Channel<RoundEnd>(Channel.CONFLATED)
+    // The first end is the round's: a relay that sends `EOSE` and then `CLOSED` has answered.
+    val done = Channel<RoundEnd>(1)
     val clock = IdleClock()
 
     val listener =
@@ -275,8 +312,11 @@ private suspend fun INostrClient.fetchByIdsRound(
     }
 }
 
-/** Times one [fetchByIds] batch is re-asked after the relay dropped the connection under it. */
+/** Times one [fetchByIds] batch is re-asked after the relay dropped the connection under it or closed it. */
 private const val MAX_DOWNLOAD_DROPS = 3
+
+/** Times one [fetchByIds] batch is re-asked after the relay went silent on it; each costs a full idle window. */
+private const val MAX_DOWNLOAD_SILENCES = 1
 
 /** Pause before re-asking a dropped batch, times the drops so far. */
 private const val DROP_PAUSE_MS = 1_000L

@@ -127,6 +127,10 @@ class NegentropySyncResult(
  * if a window genuinely cannot be reconciled — a minimal `created_at` window still
  * over the relay's cap, or a relay that does not speak NIP-77 / drops the session /
  * times out — it throws [NegentropySyncException] so the caller chooses what to do.
+ * So does a relay that names ids and then never answers the `REQ`s for them, after
+ * [fetchByIds] re-asked ([NegentropySyncException.Failure.DOWNLOADS_FAILED]): the events that
+ * did arrive were delivered, but the set is not complete. An id the relay answers `EOSE`
+ * without serving (deleted since the reconcile) is not a failure.
  * For the common "try negentropy, else page" shape, use [negentropySyncOrFetch].
  *
  * Scope is controlled entirely by [filter] — narrow it (kinds, authors, `since`,
@@ -137,7 +141,8 @@ class NegentropySyncResult(
  * [NegentropySyncException], all `REQ` subscriptions are unsubscribed and the
  * negentropy session is closed and its listener removed, so nothing leaks.
  *
- * @throws NegentropySyncException when a window cannot be reconciled via NIP-77.
+ * @throws NegentropySyncException when a window cannot be reconciled via NIP-77, or the ids it
+ *   named could not be downloaded.
  *
  * @param relay             the relay to sync from.
  * @param filter            what to download. A single filter (NEG-OPEN is single-filter).
@@ -753,12 +758,13 @@ private suspend fun INostrClient.syncPipeline(
             launch {
                 for (batch in idBatches) {
                     coroutineContext.ensureActive()
-                    for (event in fetchByIds(relay, batch, idleTimeoutMs, filter, pace)) {
+                    val answer = fetchByIdsAnswered(relay, batch, idleTimeoutMs, filter, pace)
+                    for (event in answer.events) {
                         deliver(event)
                     }
-                    // Fail now, not after the reconcile has named every id left: once the pace
-                    // gives up, each later batch would only be asked once and dropped.
-                    if (pace.gaveUp) throw downloadsGaveUp(relay, filter)
+                    // The relay named these ids and then would not serve them: a sync that
+                    // returned normally would claim a set it never downloaded.
+                    if (answer.unanswered > 0) throw downloadsFailed(relay, filter, answer.unanswered)
                 }
             }
         }
@@ -788,20 +794,17 @@ private suspend fun INostrClient.syncPipeline(
 
     idBatches.close()
     workers.joinAll()
-
-    // The relay named these ids and then would not serve them: a sync that returned
-    // normally here would claim a set it never downloaded.
-    if (pace.gaveUp) throw downloadsGaveUp(relay, filter)
 }
 
-internal fun downloadsGaveUp(
+internal fun downloadsFailed(
     relay: NormalizedRelayUrl,
     filter: Filter,
+    unanswered: Int,
 ) = NegentropySyncException(
     relay = relay,
     window = filter,
     reason = NegentropySyncException.Reason.UNAVAILABLE,
-    detail = "by-id downloads kept failing (DownloadPace gave up: rounds in a row dropped or went silent)",
+    detail = "the relay named $unanswered ids and never answered the by-id downloads for them (refused, dropped or silent)",
     failure = NegentropySyncException.Failure.DOWNLOADS_FAILED,
 )
 

@@ -23,16 +23,22 @@ package com.vitorpamplona.quartz.nip01Core.relay
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.DownloadPace
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.NegentropySyncException
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.NegentropySyncResult
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.fetchByIds
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.negentropySync
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.negentropySyncFanOut
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.IRelayPolicy
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.LimitsPolicy
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.PassThroughPolicy
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.PolicyResult
 import com.vitorpamplona.quartz.nip01Core.relay.server.policies.RelayLimits
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocket
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebSocketListener
+import com.vitorpamplona.quartz.nip01Core.relay.sockets.WebsocketBuilder
 import com.vitorpamplona.quartz.nip01Core.store.IdAndTime
 import com.vitorpamplona.quartz.nip77Negentropy.NegOpenCmd
 import com.vitorpamplona.quartz.testing.InProcessRelays
@@ -47,6 +53,7 @@ import kotlinx.coroutines.withTimeout
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -316,6 +323,132 @@ class NegentropyDownloadTest {
             assertEquals(4, client.requests, "the first ask and three re-asks")
         }
 
+    /**
+     * Seen in vespa-relay's audits: a by-id `REQ` that went unanswered came back short, the sync
+     * succeeded, and its window was recorded complete up to 500 events short.
+     */
+    @Test
+    fun aBatchTheRelayNeverAnsweredIsAskedForAgain() =
+        runBlocking {
+            val events = SyntheticEvents.batch(30, kind = 1) { author }
+
+            assertEquals(30, syncIgnoring(events, ignored = 1).downloaded)
+        }
+
+    /** Asked twice and never answered: the sync says so instead of returning a set with a hole. */
+    @Test
+    fun aBatchTheRelayNeverAnswersFailsTheSync() =
+        runBlocking {
+            val events = SyntheticEvents.batch(30, kind = 1) { author }
+
+            val e = assertFailsWith<NegentropySyncException> { syncIgnoring(events, ignored = 2) }
+            assertEquals(NegentropySyncException.Failure.DOWNLOADS_FAILED, e.failure)
+        }
+
+    /** As a relay does past its concurrent subscriptions: refused in the crowd, served alone. */
+    @Test
+    fun aBatchTheRelayClosedIsAskedForAgain() =
+        runBlocking {
+            val result = sync(30, Filter(kinds = listOf(1))) { ClosesIds(closed) }
+
+            assertEquals(30, result.downloaded)
+        }
+
+    @Test
+    fun aRelayThatClosesEveryIdsReqFailsTheSync() =
+        runBlocking {
+            closed.set(Int.MAX_VALUE)
+
+            val e = assertFailsWith<NegentropySyncException> { sync(30, Filter(kinds = listOf(1))) { ClosesIds(closed) } }
+            assertEquals(NegentropySyncException.Failure.DOWNLOADS_FAILED, e.failure)
+        }
+
+    /** Named, then deleted before the `REQ`: the relay answered, so nothing is owed. */
+    @Test
+    fun anIdTheRelayAnswersWithoutIsNotAFailure() =
+        runBlocking {
+            val gone = SyntheticEvents.batch(30, kind = 1) { author }[10].id
+            val result = sync(30, Filter(kinds = listOf(1))) { LeavesOut(gone) }
+
+            assertEquals(30, result.needCount)
+            assertEquals(29, result.downloaded)
+        }
+
+    /** `EOSE` then `CLOSED` is an answer: the id it left out is not asked for over and over. */
+    @Test
+    fun aRelayThatClosesAfterItsEoseHasAnswered() =
+        runBlocking {
+            val events = SyntheticEvents.batch(5, kind = 1) { author }
+            val client = DropsFirst(this, events.drop(1), drops = 0, closesAfterEose = true)
+
+            val got = client.fetchByIds(InProcessRelays.DEFAULT_URL, events.map { it.id }, idleTimeoutMs = 5_000, pace = DownloadPace(pause = {}))
+
+            assertEquals(4, got.size)
+            assertEquals(2, client.requests, "the batch, then the one id it left out")
+        }
+
+    @Test
+    fun aFanOutAsksAgainForABatchTheRelayNeverAnswered() =
+        runBlocking {
+            val events = SyntheticEvents.batch(30, kind = 1) { author }
+
+            assertEquals(30, syncIgnoring(events, ignored = 1, fanOut = true).downloaded)
+            val e = assertFailsWith<NegentropySyncException> { syncIgnoring(events, ignored = 2, fanOut = true) }
+            assertEquals(NegentropySyncException.Failure.DOWNLOADS_FAILED, e.failure)
+        }
+
+    /** The by-id `REQ`s [ClosesIds] still refuses. */
+    private val closed = AtomicInteger(1)
+
+    /** What a sync brought, by either entry point. */
+    private class Brought(
+        val downloaded: Int,
+    )
+
+    /** A sync over a socket that loses the first [ignored] by-id `REQ`s. */
+    private suspend fun syncIgnoring(
+        events: List<Event>,
+        ignored: Int,
+        fanOut: Boolean = false,
+    ): Brought {
+        val hub = InProcessRelays()
+        val left = AtomicInteger(ignored)
+        val wanted = events.map { it.id }
+        val lossy =
+            object : WebsocketBuilder {
+                override fun build(
+                    url: NormalizedRelayUrl,
+                    out: WebSocketListener,
+                ): WebSocket {
+                    val socket = hub.build(url, out)
+                    return object : WebSocket by socket {
+                        override fun send(msg: String): Boolean {
+                            val byId = msg.startsWith("[\"REQ\"") && wanted.any { it in msg }
+                            return if (byId && left.getAndDecrement() > 0) true else socket.send(msg)
+                        }
+                    }
+                }
+            }
+        val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        val client = NostrClient(lossy, scope)
+        val url = InProcessRelays.DEFAULT_URL
+        val filter = Filter(kinds = listOf(1))
+        try {
+            hub.getOrCreate(url).preload(events)
+            return withTimeout(20_000) {
+                if (fanOut) {
+                    Brought(negentropySyncFanOut(listOf(client), url, filter, idleTimeoutMs = 1_000) { }.downloaded)
+                } else {
+                    Brought(client.negentropySync(url, filter, idleTimeoutMs = 1_000) { }.downloaded)
+                }
+            }
+        } finally {
+            client.disconnect()
+            scope.cancel()
+            hub.close()
+        }
+    }
+
     private suspend fun sync(
         count: Int,
         filter: Filter,
@@ -426,6 +559,25 @@ class NegentropyDownloadTest {
         override fun accept(cmd: NegOpenCmd): PolicyResult<NegOpenCmd> = PolicyResult.Accepted(NegOpenCmd(cmd.subId, cmd.filter.copy(search = null), cmd.initialMessage))
 
         override fun accept(cmd: ReqCmd): PolicyResult<ReqCmd> = if (cmd.filters.any { it.search != null }) PolicyResult.Rejected("unsupported: search") else PolicyResult.Accepted(cmd)
+    }
+
+    /** Closes the first [left] `REQ`s for events by id; quartz's one-id keep-alive is let through. */
+    private class ClosesIds(
+        private val left: AtomicInteger,
+    ) : PassThroughPolicy() {
+        override fun accept(cmd: ReqCmd): PolicyResult<ReqCmd> =
+            if (cmd.filters.any { (it.ids?.size ?: 0) > 1 } && left.getAndDecrement() > 0) {
+                PolicyResult.Rejected("rate-limited: too many concurrent REQs")
+            } else {
+                PolicyResult.Accepted(cmd)
+            }
+    }
+
+    /** Reconciles [gone] but serves every `REQ` without it. */
+    private class LeavesOut(
+        private val gone: String,
+    ) : PassThroughPolicy() {
+        override fun accept(cmd: ReqCmd): PolicyResult<ReqCmd> = PolicyResult.Accepted(ReqCmd(cmd.subId, cmd.filters.map { f -> f.ids?.let { ids -> f.copy(ids = ids.map { if (it == gone) "0".repeat(64) else it }) } ?: f }))
     }
 
     /** Refuses a `REQ` filter that names ids and nothing else, as conduit does. */
