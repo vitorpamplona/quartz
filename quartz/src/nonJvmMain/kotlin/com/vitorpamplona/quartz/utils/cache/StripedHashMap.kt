@@ -72,7 +72,7 @@ import kotlin.concurrent.atomics.minusAssign
  * re-measured on the shipped code, after the stripe-selection fix and after
  * [INITIAL_CAPACITY] dropped to [STRIPES] — neither moved it out of the noise.
  *
- * An *empty* instance costs ~970 bytes, nearly all of it the 16 [PlatformLock]s (two
+ * An *empty* instance of 16 stripes costs ~970 bytes, nearly all of it the 16 [PlatformLock]s (two
  * objects each). That is well above the ~50 bytes an empty map used to cost, and it is
  * charged to every one of the hundreds of small caches a client holds. Folding the stripe
  * locks into a single `AtomicIntArray` would take it to ~250 bytes and is the obvious next
@@ -96,7 +96,14 @@ import kotlin.concurrent.atomics.minusAssign
  *   the pre-resize table keep walking it safely.
  */
 @OptIn(ExperimentalAtomicApi::class)
-internal class StripedHashMap<K, V> {
+internal class StripedHashMap<K, V>(
+    /** How many locks writers share: a power of two, no larger than [INITIAL_CAPACITY] (see [lockFor]). */
+    private val stripes: Int = STRIPES,
+) {
+    init {
+        require(stripes in 1..INITIAL_CAPACITY && stripes and (stripes - 1) == 0) { "stripes must be a power of two up to $INITIAL_CAPACITY, was $stripes" }
+    }
+
     /**
      * [value] is mutable so that overwriting an existing key allocates nothing; [next]
      * is not, so that a reader walking a chain can never see it change under them.
@@ -109,7 +116,7 @@ internal class StripedHashMap<K, V> {
         val next: Node<K, V>?,
     )
 
-    private val locks = Array(STRIPES) { PlatformLock() }
+    private val locks = Array(stripes) { PlatformLock() }
     private val entryCount = AtomicInt(0)
 
     @Volatile internal var table = AtomicArray<Node<K, V>?>(INITIAL_CAPACITY) { null }
@@ -128,8 +135,8 @@ internal class StripedHashMap<K, V> {
      * different locks, so two writers would read the same chain head and both publish
      * over it, silently dropping one insert.
      *
-     * It is a function of the bucket here because [STRIPES] and every table capacity are
-     * powers of two with `STRIPES <= capacity`, so `hash and (STRIPES - 1)` is exactly the
+     * It is a function of the bucket here because [stripes] and every table capacity are
+     * powers of two with `stripes <= capacity`, so `hash and (stripes - 1)` is exactly the
      * low bits of `hash and (capacity - 1)`. Same bucket therefore implies same stripe, at
      * every size. Using the hash and not the capacity also keeps a key on one stripe
      * across a resize, which is what lets [growTable] exclude writers by taking all of
@@ -139,7 +146,7 @@ internal class StripedHashMap<K, V> {
      * spreads well, which is why it looked right — but it is not derived from the bucket,
      * so it broke the invariant above.
      */
-    private fun lockFor(hash: Int) = locks[hash and (STRIPES - 1)]
+    private fun lockFor(hash: Int) = locks[hash and (stripes - 1)]
 
     fun size(): Int = entryCount.load()
 

@@ -23,6 +23,7 @@ package com.vitorpamplona.quartz.utils.concurrent
 import com.vitorpamplona.quartz.nip01Core.relay.client.pool.PoolRequests
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
+import com.vitorpamplona.quartz.utils.cache.StripedHashMap
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.posix.getenv
 import kotlin.test.Test
@@ -69,6 +70,9 @@ class ConcurrentMapBenchmark {
         }
         measure("get", 1_000_000) { map[ids[it % OPEN]] }
 
+        measure("a new map, 16 stripes", 20_000) { StripedHashMap<String, Any>(stripes = 16).put("one", ids) }
+        measure("a new map, 4 stripes", 20_000) { StripedHashMap<String, Any>(stripes = 4).put("one", ids) }
+
         val pool = PoolRequests()
         val filters = List(RELAYS) { NormalizedRelayUrl("wss://relay-$it.example.com/") }.associateWith { listOf(Filter(kinds = listOf(1))) }
         ids.forEach { pool.addOrUpdate(it, filters, null) }
@@ -76,6 +80,15 @@ class ConcurrentMapBenchmark {
             pool.addOrUpdate("one-more", filters, null)
             val relays = pool.remove("one-more")
             pool.sendToRelayIfChanged("one-more", relays) { _, _ -> }
+        }
+        for (relays in listOf(3, 20, RELAYS)) {
+            val few = filters.entries.take(relays).associate { it.key to it.value }
+            measure("PoolRequests: open, send to $relays relays and close", 2_000) {
+                pool.addOrUpdate("one-more", few, null)
+                pool.sendToRelayIfChanged("one-more", few.keys) { _, _ -> }
+                val asked = pool.remove("one-more")
+                pool.sendToRelayIfChanged("one-more", asked) { _, _ -> }
+            }
         }
         measure("PoolRequests: one relay disconnects", 2_000) { pool.onDisconnected(filters.keys.first()) }
     }

@@ -30,7 +30,10 @@ import com.vitorpamplona.quartz.utils.cache.StripedHashMap
 // No caller's lambda, and no equals() of a value, runs under a stripe lock: the compound
 // operations read, compute, and publish only if what they read is still there, or start over.
 actual class ConcurrentMap<K : Any, V : Any> {
-    private val map = StripedHashMap<K, V>()
+    // Fewer locks than a big cache has: every open subscription holds several of these maps, mostly
+    // of a few relays each, and creating the locks (a Foundation object each on Apple) is most of
+    // what an empty one costs.
+    private val map = StripedHashMap<K, V>(stripes = 4)
 
     actual operator fun get(key: K): V? = map.get(key)
 
