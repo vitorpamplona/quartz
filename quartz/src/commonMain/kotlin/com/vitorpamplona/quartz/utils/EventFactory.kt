@@ -503,6 +503,7 @@ import com.vitorpamplona.quartz.nip94FileMetadata.FileMetadataEvent
 import com.vitorpamplona.quartz.nip96FileStorage.config.FileServersEvent
 import com.vitorpamplona.quartz.nip98HttpAuth.HTTPAuthorizationEvent
 import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
+import com.vitorpamplona.quartz.nip99Classifieds.InactiveClassifiedsEvent
 import com.vitorpamplona.quartz.nip99Classifieds.collection.ProductCollectionEvent
 import com.vitorpamplona.quartz.nip99Classifieds.collection.UnrecognizedKind30405Event
 import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderMessageEvent
@@ -1470,6 +1471,10 @@ class EventFactory {
 
                 ClassifiedsEvent.KIND -> {
                     ClassifiedsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
+                InactiveClassifiedsEvent.KIND -> {
+                    InactiveClassifiedsEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
                 // Open Markets kinds 30405/30406: Shopstr reuses both numbers for encrypted carts and buyer

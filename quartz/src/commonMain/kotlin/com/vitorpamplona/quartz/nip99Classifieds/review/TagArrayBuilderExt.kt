@@ -20,7 +20,10 @@
  */
 package com.vitorpamplona.quartz.nip99Classifieds.review
 
+import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
+import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip99Classifieds.review.tags.ReviewRatingTag
 
 fun TagArrayBuilder<ProductReviewEvent>.thumb(score: Double) = addUnique(ReviewRatingTag.assemble(score, ReviewRatingTag.THUMB))
@@ -31,3 +34,9 @@ fun TagArrayBuilder<ProductReviewEvent>.rating(
 ) = add(ReviewRatingTag.assemble(score, category))
 
 fun TagArrayBuilder<ProductReviewEvent>.ratings(categories: Map<String, Double>) = categories.forEach { (category, score) -> rating(score, category) }
+
+/** Repeats the product of `d` in an `a`, which relays can filter on. */
+fun TagArrayBuilder<ProductReviewEvent>.product(product: Address) = add(ATag.assemble(product, null))
+
+/** Repeats the merchant of `d` in a `p`, which relays can filter on. */
+fun TagArrayBuilder<ProductReviewEvent>.merchant(merchant: PTag) = add(merchant.toTagArray())

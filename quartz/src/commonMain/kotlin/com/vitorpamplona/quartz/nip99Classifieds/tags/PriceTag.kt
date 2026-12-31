@@ -29,9 +29,21 @@ data class PriceTag(
     val currency: String?,
     val frequency: String?,
 ) {
+    /** Whether [amount] is what the spec takes: a non-negative decimal, with no sign, exponent or separator. */
+    fun hasValidAmount(): Boolean = DECIMAL.matches(amount)
+
+    /** How often it is charged; null for a one-time price and for a [frequency] that names no period. */
+    fun recurrence(): PriceRecurrence? = PriceRecurrence.parse(frequency)
+
     fun toTagArray() = assemble(amount, currency, frequency)
 
     companion object {
+        fun recurring(
+            amount: String,
+            currency: String,
+            period: PricePeriod,
+        ) = PriceTag(amount, currency, period.code)
+
         const val TAG_NAME = "price"
 
         fun parse(tag: Array<String>): PriceTag? {

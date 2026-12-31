@@ -38,8 +38,10 @@ import com.vitorpamplona.quartz.nip01Core.hints.types.EventIdHint
 import com.vitorpamplona.quartz.nip01Core.hints.types.PubKeyHint
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
+import com.vitorpamplona.quartz.nip01Core.tags.dTag.DTag
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip01Core.tags.events.ETag
+import com.vitorpamplona.quartz.nip01Core.tags.geohash.GeoHashTag
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.HashtagTag
 import com.vitorpamplona.quartz.nip01Core.tags.hashtags.hashtags
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
@@ -61,12 +63,22 @@ import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip57Zaps.splits.ZapSplitSetupParser
 import com.vitorpamplona.quartz.nip57Zaps.splits.zapSplitPubKeys
+import com.vitorpamplona.quartz.nip89AppHandlers.clientTag.client
 import com.vitorpamplona.quartz.nip92IMeta.imetas
 import com.vitorpamplona.quartz.nip99Classifieds.collection.ProductCollectionEvent
+import com.vitorpamplona.quartz.nip99Classifieds.tags.CollectionReference
 import com.vitorpamplona.quartz.nip99Classifieds.tags.ConditionTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.LocationTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.PackageSizeTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.PriceTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.ProductImageTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.ProductTypeTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.ShippingOptionTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.StatusTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.StockTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.SupersedesTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.VisibilityTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.WeightTag
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlin.concurrent.Volatile
 import kotlin.uuid.ExperimentalUuidApi
@@ -173,13 +185,18 @@ class ClassifiedsEvent(
 
     fun title() = tags.firstNotNullOfOrNull(TitleTag::parse)
 
-    fun image() = tags.firstNotNullOfOrNull(ImageTag::parse)
+    /** The first of [images]. */
+    fun image() = images().firstOrNull()
 
     fun condition() = tags.firstNotNullOfOrNull(ConditionTag::parse)
 
     fun conditionValid() = tags.firstNotNullOfOrNull(ConditionTag::parseCondition)
 
-    fun images() = tags.mapNotNull(ImageTag::parse)
+    /** The gallery's urls, in the seller's sort order when they gave one, else in tag order. */
+    fun images() = tags.productImages().map { it.url }
+
+    /** The gallery with the size and sort order each image declares, in the order of [images]. */
+    fun productImages(): List<ProductImageTag> = tags.productImages()
 
     fun status() = tags.firstNotNullOfOrNull(StatusTag::parse)
 
@@ -187,9 +204,16 @@ class ClassifiedsEvent(
 
     fun price() = tags.firstNotNullOfOrNull(PriceTag::parse)
 
+    /** Where the item is, in words. Null when the listing points at a collection instead: see [locationCollection]. */
     fun location() = tags.firstNotNullOfOrNull(LocationTag::parse)
 
+    /** The kind-30405 collection whose location this listing takes as its own (`location`). */
+    fun locationCollection(): Address? = tags.firstNotNullOfOrNull(CollectionReference::parseLocation)
+
     fun geohash() = tags.geohash()
+
+    /** The kind-30405 collection whose geohash this listing takes as its own (`g`). */
+    fun geohashCollection(): Address? = tags.firstNotNullOfOrNull(CollectionReference::parseGeohash)
 
     // The Open Markets product tags (the e-commerce extension NIP-99 links to).
 
@@ -202,6 +226,23 @@ class ClassifiedsEvent(
     fun stock() = tags.stock()
 
     fun specs() = tags.specs()
+
+    fun weight(): WeightTag? = tags.weight()
+
+    /** The item's own size, for shipping (`dim`). */
+    fun packageSize(): PackageSizeTag? = tags.packageSize()
+
+    /**
+     * The older listing this one says it replaces (`supersedes`); null when it names itself. A claim:
+     * when another author wrote that listing nothing proves it, and following a chain can loop.
+     */
+    fun supersedes(): Address? = tags.supersedes()?.takeIf { it != address() }
+
+    /** [supersedes] as an address id. */
+    fun supersededAddressId(): String? = supersedes()?.toValue()
+
+    /** The software that wrote the listing (NIP-89), when it says. */
+    fun client() = tags.client().firstOrNull()
 
     fun shippingOptions() = tags.shippingOptions()
 
@@ -233,26 +274,88 @@ class ClassifiedsEvent(
 
     fun categories() = tags.hashtags()
 
+    /**
+     * Whether it has a title, a price and a picture, which is what feeds that show pictures want.
+     * Neither NIP-99 nor Open Markets asks for a picture: use [isPurchasable] to decide whether a
+     * listing can be bought and [problems] to check it against the spec.
+     */
     fun isWellFormed() = tags.containsAllTagNamesWithValues(REQUIRED_FIELDS)
 
+    /** Everything about the listing that breaks the Open Markets rules; empty when it is well formed. */
+    fun problems(): List<OpenMarketsProblem> {
+        val collector = ProblemCollector(tags)
+        collector.exactlyOne(DTag.TAG_NAME) { !it.getOrNull(1).isNullOrEmpty() }
+        collector.exactlyOne(TitleTag.TAG_NAME) { TitleTag.parse(it)?.isNotBlank() == true }
+        collector.exactlyOne(PriceTag.TAG_NAME) { PriceTag.parse(it)?.isPayable() == true }
+        collector.atMostOne(SummaryTag.TAG_NAME) { true }
+        collector.atMostOne(PublishedAtTag.TAG_NAME) { PublishedAtTag.parse(it) != null }
+        collector.atMostOne(StatusTag.TAG_NAME) { tag -> StatusTag.STATUS.entries.any { it.value == StatusTag.parse(tag) } }
+        collector.atMostOne(LocationTag.TAG_NAME) { true }
+        collector.atMostOne(GeoHashTag.TAG_NAME) { GeoHashTag.isTagged(it) || CollectionReference.parseGeohash(it) != null }
+        collector.atMostOne(ProductTypeTag.TAG_NAME) { ProductTypeTag.parse(it)?.type != null }
+        collector.atMostOne(VisibilityTag.TAG_NAME) { VisibilityTag.parseVisibility(it) != null }
+        collector.atMostOne(StockTag.TAG_NAME) { it.getOrNull(1)?.toDigitsLongOrNull() != null }
+        collector.atMostOne(WeightTag.TAG_NAME) { WeightTag.parse(it)?.unit != null }
+        collector.atMostOne(PackageSizeTag.TAG_NAME) { PackageSizeTag.parse(it)?.unit != null }
+        collector.atMostOne(SupersedesTag.TAG_NAME) { SupersedesTag.parse(it) != null }
+        collector.each(ProductImageTag.TAG_NAME) { ProductImageTag.parse(it) != null && ProductImageTag.hasValidOrder(it) }
+        collector.each(ShippingOptionTag.TAG_NAME) { ShippingOptionTag.parse(it) != null }
+        collector.each(ATag.TAG_NAME) { ATag.parseAddress(it) != null }
+
+        val self = address()
+        if (tags.supersedes() == self) collector.add(OpenMarketsProblem.SupersedesItself)
+        if (productType()?.isVariation() == true && tags.addressesOfKind(KIND).count { it != self } != 1) {
+            collector.add(OpenMarketsProblem.WrongParentCount)
+        }
+        return collector.problems()
+    }
+
+    /**
+     * Whether a buyer can put it in an order: it has one `d`, one title and one readable price; it is
+     * on sale (or in pre-order), neither hidden, sold nor out of stock; and it is not the `variable`
+     * parent of other listings, which are what is bought. A picture is not needed. Says nothing about
+     * how the seller takes orders. A tag that decides this and appears twice makes it false.
+     */
+    fun isPurchasable(): Boolean {
+        if (dTag().isEmpty() || SINGLE_FOR_PURCHASE.any { tags.countNamed(it) > 1 }) return false
+        if (title().isNullOrBlank() || price()?.isPayable() != true) return false
+        if (isHidden() || stock() == 0L || productType()?.isVariable() == true) return false
+        val status = status()
+        return status == null || status == StatusTag.STATUS.ACTIVE.value
+    }
+
+    private fun PriceTag.isPayable() = hasValidAmount() && !currency.isNullOrBlank()
+
     fun imageMetas(): List<ProductImageMeta> {
-        val images = images()
+        val images = productImages()
         val imetas = imetas()
 
         val imetaSet = imetas.associateBy { it.url }
 
         return images.map {
-            val imeta = imetaSet[it]
+            val imeta = imetaSet[it.url]
             if (imeta != null) {
-                ProductImageMeta.parse(imeta)
+                ProductImageMeta.parse(imeta).let { meta -> if (meta.dimension == null) meta.copy(dimension = it.dimensions) else meta }
             } else {
-                ProductImageMeta(it)
+                ProductImageMeta(it.url, dimension = it.dimensions)
             }
         }
     }
 
     companion object {
         const val KIND = 30402
+
+        /** The tags [isPurchasable] reads, each of which has to say one thing only. */
+        private val SINGLE_FOR_PURCHASE =
+            listOf(
+                DTag.TAG_NAME,
+                TitleTag.TAG_NAME,
+                PriceTag.TAG_NAME,
+                StatusTag.TAG_NAME,
+                VisibilityTag.TAG_NAME,
+                StockTag.TAG_NAME,
+                ProductTypeTag.TAG_NAME,
+            )
 
         val REQUIRED_FIELDS = setOf(TitleTag.TAG_NAME, PriceTag.TAG_NAME, ImageTag.TAG_NAME)
 

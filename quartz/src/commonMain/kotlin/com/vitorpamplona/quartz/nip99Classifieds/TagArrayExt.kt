@@ -24,11 +24,15 @@ import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.geohash.GeoHashTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.PackageSizeTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.ProductImageTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.ProductTypeTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.ShippingOptionTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.SpecTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.StockTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.SupersedesTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.VisibilityTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.WeightTag
 
 // The Open Markets product tags: the e-commerce extension NIP-99 links to.
 
@@ -40,6 +44,18 @@ fun TagArray.visibility() = firstNotNullOfOrNull(VisibilityTag::parseVisibility)
 
 /** True only for an explicit `hidden`: an absent or unknown visibility is on sale. */
 fun TagArray.isHidden() = firstNotNullOfOrNull(VisibilityTag::parse) == VisibilityTag.VISIBILITY.HIDDEN.code
+
+/** The gallery: images with a sort order from low to high, then the ones without, in tag order. */
+fun TagArray.productImages(): List<ProductImageTag> {
+    val images = mapNotNull(ProductImageTag::parse)
+    return if (images.any { it.order != null }) images.sortedBy { it.order ?: Long.MAX_VALUE } else images
+}
+
+fun TagArray.weight() = firstNotNullOfOrNull { WeightTag.parse(it) }
+
+fun TagArray.packageSize() = firstNotNullOfOrNull { PackageSizeTag.parse(it) }
+
+fun TagArray.supersedes() = onlyOne(SupersedesTag.TAG_NAME, SupersedesTag::parse)
 
 fun TagArray.stock() = firstNotNullOfOrNull(StockTag::parse)
 
