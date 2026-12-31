@@ -297,12 +297,14 @@ class RelayAuthenticator(
      * for the connection. Re-run the sign/send pass with that challenge: [saveAuthSubmission]
      * dedups by (pubkey, challenge), so only identities we haven't AUTHed on this challenge
      * yet (the folded-in keys) are actually sent — a no-op once they all are, so no loop.
+     * A relay that asks for the login in words of its own ([MachineReadablePrefix.asksForLogin])
+     * is answered the same way.
      */
     private fun reauthenticateIfAuthRequired(
         relay: IRelayClient,
         msg: ClosedMessage,
     ) {
-        if (MachineReadablePrefix.parse(msg.message) != MachineReadablePrefix.AUTH_REQUIRED) return
+        if (!MachineReadablePrefix.asksForLogin(msg.message)) return
         authStatus.get(relay.url)?.let { oweResyncIfRefusedLate(it, "REQ ${msg.subId}") }
         reauthenticateWithStoredChallenge(relay)
         // Nothing to sign (no round started) and nothing in flight: the re-send goes now.

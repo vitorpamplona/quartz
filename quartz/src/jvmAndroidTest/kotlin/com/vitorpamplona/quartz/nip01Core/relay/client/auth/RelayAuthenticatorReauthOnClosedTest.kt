@@ -143,6 +143,30 @@ class RelayAuthenticatorReauthOnClosedTest {
             )
         }
 
+    /** Declined at the challenge, as an app that signs in only where it is asked to does. */
+    @Test
+    fun aClosedThatAsksForALoginInItsOwnWordsIsAnswered() =
+        runBlocking {
+            val signer = NostrSignerInternal(KeyPair())
+            var approved = false
+            val client = CapturingClient()
+            RelayAuthenticator(
+                client = client,
+                scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()),
+                signWithAllLoggedInUsers = { _, template, _ -> if (approved) listOf(signer.sign(template)) else emptyList() },
+            )
+            val listener = client.captured ?: error("RelayAuthenticator did not register a listener")
+            val relay = FakeRelayClient(NormalizedRelayUrl("wss://relay.example/"))
+            listener.onConnecting(relay)
+            listener.onIncomingMessage(relay, "", AuthMessage("chal-1"))
+            approved = true
+
+            listener.onIncomingMessage(relay, "", ClosedMessage("sub", "blocked: not on the whitelist"))
+            assertEquals(emptyList(), authedPubKeys(relay))
+            listener.onIncomingMessage(relay, "", ClosedMessage("sub", "please authenticate first"))
+            assertEquals(listOf(signer.pubKey), authedPubKeys(relay))
+        }
+
     @Test
     fun burstOfAuthRequiredClosedsWhileAnAuthIsInFlightIsCoalesced() =
         runBlocking {
