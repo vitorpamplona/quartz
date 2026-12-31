@@ -67,9 +67,8 @@ class RelayStats(
         val connected = client.connectedRelaysFlow().value
         var oldest: NormalizedRelayUrl? = null
         var oldestAt = Long.MAX_VALUE
-        for ((url, stat) in innerCache.asMap()) {
-            if (url == keep || url in connected) continue
-            if (stat.touchedAt < oldestAt) {
+        innerCache.forEachEntry { url, stat ->
+            if (url != keep && url !in connected && stat.touchedAt < oldestAt) {
                 oldestAt = stat.touchedAt
                 oldest = url
             }

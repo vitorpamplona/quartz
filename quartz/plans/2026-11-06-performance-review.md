@@ -1,7 +1,7 @@
 # Library-wide performance review
 
 **Date:** 2026-11-06
-**Status:** review + first fixes shipped on this branch; the ranked backlog below is open
+**Status:** three passes shipped; what the backlog below does not mark done or declined is open
 **Harness:** `quartz/src/jvmTest/.../nip01Core/prodbench/StageThroughputBenchmark.kt`
 (`./gradlew :quartz:jvmTest --tests "*.StageThroughputBenchmark" -PstageBench=1 -i`)
 
@@ -63,6 +63,32 @@ listeners that ignore EVENTs. 12 OK-only listeners cost 48 → 34 ns per frame, 
 of verify per unique event, and the app always registers EVENT readers (`RelayStats`,
 `EventCollector`), so the empty-array fast path never runs. Not worth new public API.
 
+## Third pass (2026-12-30)
+
+4-core x86 cloud container, JDK 25, opt-in benchmarks (`-PrunLoadBenchmark=true`), each run three
+times before and after, alternating (`VerifyAndInsertBenchmark`: twice, in one JVM).
+
+| Change | Evidence |
+|---|---|
+| `verifyAndInsertAll`: parallel verify and one transaction per batch, used by `NegentropyStoreSync` | `VerifyAndInsertBenchmark`, 10,000 new events: 124–132 → 77–79 µs CPU and 117 → 46 µs wall per event. Events already stored: CPU unchanged (every copy is verified), wall 61 → 41 µs. |
+| `PoolRequests` keeps subscription state and listeners in hash maps, not skip lists | `ClientFleetStressBenchmark`, 500 relays, 300 subscriptions, 160,000 frames (each event 8 times): 2.25 → 1.85 µs per EVENT, 0.89 → 0.72 µs per EOSE, 230 → 176 µs per relay connect. |
+| `ConcurrentMap` off the JVM is the striped table `LargeCache` uses, not copy-on-write | `ConcurrentMapBenchmark`, linuxX64, 300 entries: overwrite 26,300 → 67 ns, insert and remove 61,000 → 154 ns. The row above needs it: on copy-on-write maps, opening and closing one subscription with 300 open had gone from 37 to 92 µs; it is back at 33–38 µs. With 4 locks per map instead of the 16 a big cache has, creating one takes 0.65 µs, not 1.5, and opening a subscription, REQs sent to 3, 20 or 100 relays, is no slower. All of it on linuxX64 in a debug build: an Apple lock is a Foundation object and costs more to create, and nobody has measured it there. |
+| Id-only thread and comment accessors | `EventAccessorBenchmark`: `replyingTo` 86 → 44 ns, `threadRootIdOrSelf` 52 → 29 ns, `markedReplyTos` 101 → 70 ns. |
+| `containedPost()` returns early when the content is no JSON object | 2,018 → 4 ns. |
+| `Filter` checks the shape of `a` values | 100 of them: 8.5 → 2.6 µs, 26.5 KB → 136 B. |
+
+With signatures verified elsewhere, that client's own work is about 15 µs per unique event (8
+copies), against ~37 µs for its one signature check.
+
+Measured and declined:
+
+- **Relay → subscriptions index, and an incremental `connectedRelays`.** Nearly all of a connect is
+  building and sending its 60 REQs; the connected set took 2 of 55 profile samples. A drop costs
+  ~70 µs, so all 500 relays dropping costs ~35 ms.
+- **One `Mac` per thread for NIP-44.** Building one costs 335 ns and re-keying one 63 ns, of 2.6 µs
+  per decrypt, in a path dominated by a signature check and an ECDH. It would also keep the last
+  message's key in a thread-local.
+
 ## Backlog, ranked
 
 "Reported" means a reviewer read the code and, where noted, measured with a model. Each item
@@ -85,13 +111,17 @@ needs a benchmark in this repo before it lands.
    is back on the 97 ms plan (vs 18.8 ms). Fix: run each filter on its own path and k-way merge
    the results, as `FsEventStore` does.
 3. **Deferred-FTS catch-up runs `SELECT DISTINCT kind FROM event_headers` every batch and before
-   every search REQ**, under the writer lock, even when caught up. Reported: 27 ms at 1M rows
+   every search REQ** (*done*: it pages by `row_id` past the watermark), under the writer lock, even when caught up. Reported: 27 ms at 1M rows
    without `sqlite_stat1`. Fix: check `MAX(row_id) > watermark` first.
 4. **Sync ingest verifies duplicates and commits one event per transaction**
    (`VerifyAndInsert`, `NegentropyStoreSync`). Fix:
    - recompute the id, which is cheap;
    - skip the Schnorr check and the write when that id is already stored;
    - verify the rest in parallel and insert them as one batch.
+
+   *Done 2026-12-30 for the last one (`verifyAndInsertAll`). The skip was declined: a store does
+   not record which rows were verified, and some never were (`import --no-verify`, a mirror's
+   `skipVerify`), so a stored id and signature do not prove a duplicate valid.*
 5. *Done 2026-12-26, in SQL.* `MergeQueryExecutor` reads full rows for every stream head and picks the winner by a linear
    scan over k streams. Fix: project `(created_at, id, row_id)`, keep the heads in a heap, and
    fetch only the winners.
@@ -104,35 +134,37 @@ needs a benchmark in this repo before it lands.
 
 ### Relay client / server
 
-1. `FilterMatcher` checks `ids`, `authors` and tag values with linear `List.contains`, per event
+1. *Done (second pass).* `FilterMatcher` checks `ids`, `authors` and tag values with linear `List.contains`, per event
    per filter, in live fan-out, paging, negentropy and projections. Fix: cache a `HashSet` on
    `Filter` for lists longer than about 16.
-2. Every message reaches `RelayStats` (a synchronized `LruCache` get, one global lock per frame)
+2. *Stats done, marker declined (second pass).* Every message reaches `RelayStats` (a synchronized `LruCache` get, one global lock per frame)
    and `RelayLogger` (builds its tag string before checking the level), even though neither
    reads EVENTs. Fix: an `IgnoresEventMessages` marker, a hash map for stats, and building the
    log tag lazily.
-3. `PoolRequests.updateRelays()` rescans every (sub, relay) pair on every subscribe or
+3. *`updateRelays` done (per-relay counts); the index declined, see the third pass.*
+   `PoolRequests.updateRelays()` rescans every (sub, relay) pair on every subscribe or
    unsubscribe, and the connect, disconnect and cannot-connect handlers walk all subs. Fix: a
    relay → subs index.
-4. `PoolRequests` keeps subscription state in `LargeCache`, which is a `ConcurrentSkipListMap`
+4. *Done 2026-12-30.* `PoolRequests` keeps subscription state in `LargeCache`, which is a `ConcurrentSkipListMap`
    on the JVM, and an EVENT does two O(log S) string-compare walks. This is real but about
    0.1–0.3 µs against 37 µs of verify, so it's low priority.
-5. `_connectedRelays.update { it + url }` copies the whole set on every connect, O(R²) in a
+5. *Declined, see the third pass.* `_connectedRelays.update { it + url }` copies the whole set on every connect, O(R²) in a
    connect storm. Fix: a persistent set.
-6. Every `Filter(...)` or `copy()` validates `a` values by fully parsing them into `Address`.
+6. *Done 2026-12-30.* Every `Filter(...)` or `copy()` validates `a` values by fully parsing them into `Address`.
    Fix: a structural pre-check.
 
 ### Event classes / content
 
-1. Thread accessors build full `MarkedETag` objects, with relay-hint normalisation and interning,
+1. *Done 2026-12-30.* Thread accessors build full `MarkedETag` objects, with relay-hint normalisation and interning,
    just to read an id:
    - `replyingTo()` makes up to three scans, plus `threadRootIdOrSelf`;
    - `CommentEvent.replyingTo*` builds four lists to take the last element of each.
 
    Fix: id-only parsers.
-2. Hint providers build lists with `a + b + c` (41 expressions; kind 1 and kind 1111 are the
+2. *Done for kinds 1 and 1111.* Hint providers build lists with `a + b + c` (41 expressions; kind 1 and kind 1111 are the
    hottest). Fix: fill one `ArrayList`.
-3. `RepostEvent.containedPost()` re-parses the content on every call, and throws and catches an
+3. *Early return done 2026-12-30; no cached field: apps read it about once per repost, and it
+   would hold every reposted event twice.* `RepostEvent.containedPost()` re-parses the content on every call, and throws and catches an
    exception for empty content. Fix: an early return plus a cached field.
 4. Smaller items: `IMetaTag.parse` (`split` per entry, a map copy per URL), bolt11 amounts
    (checksum plus regex plus `BigDecimal`), and the hint bloom filter (10 Murmur3 passes per
@@ -141,11 +173,11 @@ needs a benchmark in this repo before it lands.
 ### Crypto
 
 0. **Open: `Secp256k1.verifySchnorrBatch` (pure Kotlin) sums signatures without random weights.** `(r1, s1+d)` and `(r2, s2-d)` each fail alone but pass together, so a batch that returns true does not prove each signature valid. Nothing in production calls it. A weighted BIP-340 batch was tried on this branch and reverted: it was 2.4–3.4× slower than this unweighted one on the JVM (31.7 vs 9.5 µs/sig at n=200; 24.9 µs with 64-bit weights), against 39 µs for native one-by-one.
-1. Gift-wrap **receive** still inserts each one-shot ephemeral key into the 200-slot
+1. *Done: `nip44DecryptOnce` keeps the wrap's key out of the cache.* Gift-wrap **receive** still inserts each one-shot ephemeral key into the 200-slot
    `SharedKeyCache`, which can evict real peers during a large DM sync and force a second ECDH
    for the seal. Fix: an admission policy (cache on the second sighting). The hit-rate effect is
    unmeasured.
-2. A new JCA `Mac` per NIP-44 message (`MacInstance(...)` in `Nip44MessageKey`). Fix: a
+2. *Declined, see the third pass.* A new JCA `Mac` per NIP-44 message (`MacInstance(...)` in `Nip44MessageKey`). Fix: a
    per-thread instance re-`init`ed per message. Benchmark it first.
 3. Scrypt (NIP-49) allocates two `IntArray(16)` per Salsa round, about 4M per unlock. This is
    login latency, not ingest.

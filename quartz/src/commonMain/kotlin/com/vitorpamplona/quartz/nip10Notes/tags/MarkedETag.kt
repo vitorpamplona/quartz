@@ -261,6 +261,19 @@ data class MarkedETag(
             return tag[1]
         }
 
+        /** The id [parseReply] would return, without building the tag or normalizing its relay hint. */
+        internal fun parseReplyId(tag: Array<String>): HexKey? {
+            ensure(tag.has(3)) { return null }
+            ensure(tag[0] == TAG_NAME) { return null }
+            ensure(tag[1].length == 64) { return null }
+            ensure(pickMarker(tag) == MARKER.REPLY) { return null }
+
+            return tag[1]
+        }
+
+        /** The id [parseUnmarkedRoot] and [parseUnmarkedReply] would return, without building the tag. */
+        internal fun parseUnmarkedId(tag: Array<String>): HexKey? = if (tag.size in 2..3 && tag[0] == TAG_NAME && tag[1].length == 64) tag[1] else null
+
         fun assemble(
             eventId: HexKey,
             relay: NormalizedRelayUrl?,
