@@ -20,6 +20,8 @@
  */
 package com.vitorpamplona.quartz.lightning
 
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.utils.BigDecimal
 
 /** based on litecoinj */
@@ -286,9 +288,13 @@ object LnInvoiceUtil {
     /** Tagged-field types from BOLT-11 (the bech32 value of the tag character). */
     private const val TAG_DESCRIPTION = 13 // 'd'
     private const val TAG_EXPIRY = 6 // 'x'
+    private const val TAG_PAYMENT_HASH = 1 // 'p'
+
+    /** A payment hash is 256 bits, so 52 values of 5 bits; BOLT-11 says to skip one of another length. */
+    private const val PAYMENT_HASH_VALUES = 52
 
     /** Default expiry per BOLT-11 when the `x` field is absent. */
-    private const val DEFAULT_EXPIRY_SECONDS = 3600L
+    internal const val DEFAULT_EXPIRY_SECONDS = 3600L
 
     /**
      * The human-relevant tagged fields of a BOLT-11 invoice: when it was created,
@@ -307,7 +313,16 @@ object LnInvoiceUtil {
      * Parses the data part of a BOLT-11 invoice and returns its timestamp, description
      * and expiry. Returns null if the string is not a checksum-valid invoice.
      */
-    fun parseDetails(invoice: String): Bolt11Details? {
+    fun parseDetails(invoice: String): Bolt11Details? = parseFields(invoice)?.let { Bolt11Details(it.timestamp, it.description, it.expirySeconds) }
+
+    private class Bolt11Fields(
+        val timestamp: Long,
+        val description: String?,
+        val expirySeconds: Long?,
+        val paymentHash: HexKey?,
+    )
+
+    private fun parseFields(invoice: String): Bolt11Fields? {
         try {
             decodeUnlimitedLength(invoice) // checksum must match
         } catch (e: AddressFormatException) {
@@ -336,6 +351,7 @@ object LnInvoiceUtil {
         val fieldsEnd = values.size - 104 - 6
         var description: String? = null
         var expiry: Long? = null
+        var paymentHash: HexKey? = null
 
         var i = 7
         while (i + 3 <= fieldsEnd) {
@@ -357,12 +373,58 @@ object LnInvoiceUtil {
                     }
                     expiry = seconds
                 }
+
+                TAG_PAYMENT_HASH -> {
+                    if (paymentHash == null && dataLength == PAYMENT_HASH_VALUES) {
+                        paymentHash = fiveBitsToBytes(values, dataStart, dataEnd).toHexKey()
+                    }
+                }
             }
 
             i = dataEnd
         }
 
-        return Bolt11Details(timestamp, description?.takeIf { it.isNotBlank() }, expiry)
+        return Bolt11Fields(timestamp, description?.takeIf { it.isNotBlank() }, expiry, paymentHash)
+    }
+
+    private val hrpPattern = Regex("^ln(bcrt|bc|tbs|tb)(?:([1-9][0-9]*)([munp]?))?$")
+
+    /** The most an invoice can ask for: every bitcoin there will be, in millisats. */
+    private const val MAX_MSAT = 2_100_000_000_000_000_000L
+    private const val MSAT_PER_BTC = 100_000_000_000L
+
+    /**
+     * Decodes [invoice] for a payer: its network, amount, payment hash and expiry. Null unless the
+     * whole string is one checksum-valid BOLT-11 invoice with an amount the format allows and a
+     * payment hash. The signature is not checked.
+     */
+    fun parseInvoice(invoice: String): Bolt11Invoice? {
+        val fields = parseFields(invoice) ?: return null
+        val paymentHash = fields.paymentHash ?: return null
+        val hrp = hrpPattern.find(invoice.substring(0, invoice.lastIndexOf('1')).lowercase()) ?: return null
+        val network = Bolt11Network.entries.first { it.prefix == hrp.groupValues[1] }
+        val digits = hrp.groupValues[2]
+        // No amount and an amount that is not valid are different answers: the first leaves it to the payer.
+        val amountMsat = if (digits.isEmpty()) null else amountInMsat(digits, hrp.groupValues[3]) ?: return null
+        return Bolt11Invoice(network, amountMsat, paymentHash, fields.timestamp, fields.description, fields.expirySeconds)
+    }
+
+    /** [digits] of a bitcoin, or of the fraction of one [multiplier] names, in millisats; null past every bitcoin. */
+    private fun amountInMsat(
+        digits: String,
+        multiplier: String,
+    ): Long? {
+        val amount = digits.toLongOrNull() ?: return null
+        // 10 pico-bitcoins are one millisat: BOLT-11 refuses the fractions of one.
+        if (multiplier == "p") return if (amount % 10 == 0L) (amount / 10).takeIf { it <= MAX_MSAT } else null
+        val unit =
+            when (multiplier) {
+                "m" -> MSAT_PER_BTC / 1_000
+                "u" -> MSAT_PER_BTC / 1_000_000
+                "n" -> MSAT_PER_BTC / 1_000_000_000
+                else -> MSAT_PER_BTC
+            }
+        return if (amount <= MAX_MSAT / unit) amount * unit else null
     }
 
     /**

@@ -27,6 +27,7 @@ import com.vitorpamplona.quartz.nip01Core.core.OptimizedJsonMapper
 import com.vitorpamplona.quartz.nip01Core.core.OptimizedSerializable
 import com.vitorpamplona.quartz.nip01Core.crypto.EventHasher
 import com.vitorpamplona.quartz.nip40Expiration.ExpirationTag
+import com.vitorpamplona.quartz.nip40Expiration.expiration
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.kotlinSerialization.RumorKSerializer
 import com.vitorpamplona.quartz.nip59Giftwrap.seals.SealEvent
 import com.vitorpamplona.quartz.utils.EventFactory
@@ -48,8 +49,16 @@ class Rumor(
         val newCreatedAt = if (createdAt != null && createdAt > MIN_CREATED_AT) createdAt else event.createdAt
         val newKind = kind ?: -1
         // Only the seal's `expiration` speaks for the rumor (it expires with its seal). Any other tag
-        // on a seal is a leak from the client that sealed it, not something the author wrote.
-        val newTags = (tags ?: emptyArray()) + event.tags.filter { it.size > 1 && it[0] == ExpirationTag.TAG_NAME }
+        // on a seal is a leak from the client that sealed it, not something the author wrote. A rumor
+        // with its own keeps it alone: that one is read first anyway, and a second one would make a
+        // payment request carry its singleton `expiration` twice.
+        val rumorTags = tags ?: emptyArray()
+        val newTags =
+            if (rumorTags.expiration() != null) {
+                rumorTags
+            } else {
+                rumorTags + event.tags.filter { it.size > 1 && it[0] == ExpirationTag.TAG_NAME }
+            }
         val newContent = content ?: ""
         // Always computed, never taken from the rumor: it is unsigned, so a claimed id could be any
         // public event's, and the rumor would then shadow that event in the cache. Hashed over the
