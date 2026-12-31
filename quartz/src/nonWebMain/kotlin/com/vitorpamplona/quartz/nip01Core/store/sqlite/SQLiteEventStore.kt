@@ -275,12 +275,15 @@ class SQLiteEventStore(
             // is the supported deployment.
             onMigrate = { db ->
                 val foundVersion = getUserVersion(db)
-                checkIsAStore(db, foundVersion)
+                // A version goes in with its tables. With none, a second process may be creating them
+                // right now: only the write lock tells that from tables that never had one.
+                if (foundVersion > 0) checkIsAStore(db, foundVersion)
                 if (foundVersion < DATABASE_VERSION) {
                     db.transaction {
                         // Asked again under the write lock: a second process opening the same new
                         // file may have created or upgraded it while this one waited.
                         val currentVersion = getUserVersion(this)
+                        checkIsAStore(this, currentVersion)
                         if (currentVersion == 0) {
                             onCreate(this)
                         } else {
