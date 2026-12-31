@@ -81,5 +81,19 @@ enum class MachineReadablePrefix(
             if (colon <= 0) return null
             return byCode[reason.substring(0, colon)]
         }
+
+        /**
+         * True when a refusal asks us to sign in (NIP-42): [AUTH_REQUIRED], or the same said in
+         * words, as relays that do not use the prefix do (`please authenticate first`). The words
+         * are a guess, so act on them only in a way a wrong one survives.
+         */
+        internal fun asksForLogin(reason: String): Boolean = parse(reason) == AUTH_REQUIRED || ASKS_FOR_LOGIN.any { it.containsMatchIn(reason) }
+
+        private val ASKS_FOR_LOGIN =
+            listOf(
+                Regex("\\bauth(entication)?[\\s_-]+(is\\s+)?(required|needed)\\b", RegexOption.IGNORE_CASE),
+                Regex("\\b(requires?|needs?)\\s+(nip-?42\\s+)?auth(entication)?\\b", RegexOption.IGNORE_CASE),
+                Regex("\\b(please|must|need\\s+to|have\\s+to)\\s+(first\\s+)?(be\\s+)?(auth|authenticated?|log(ged)?[\\s-]?in|sign(ed)?[\\s-]?in)\\b", RegexOption.IGNORE_CASE),
+            )
     }
 }

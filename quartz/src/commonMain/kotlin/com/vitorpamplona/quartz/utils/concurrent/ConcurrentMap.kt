@@ -30,12 +30,11 @@ package com.vitorpamplona.quartz.utils.concurrent
  * commonMain has no `java.util.concurrent.ConcurrentHashMap`, so this is
  * expect/actual, matching the split already used by [com.vitorpamplona.quartz.utils.cache.ConcurrentHashCache]:
  *  - JVM / Android → `ConcurrentHashMap` (lock-free, true atomic `computeIfAbsent` / `merge`).
- *  - Native (Apple + Linux) → copy-on-write over an atomic reference, with a
- *    CAS retry loop giving the same atomicity. Correct but O(n)-per-write; the
- *    native targets never run the heavy crawl this backs, they only compile it.
+ *  - Everywhere else (Apple, Linux, web) → the striped-lock table that also backs `LargeCache`
+ *    there: O(1) writes, lock-free reads, and a compare-and-set retry loop for the same atomicity.
  *
- * Only the operations the crawl actually uses are exposed — no full [MutableMap]
- * surface — so the native copy-on-write actual stays small and obviously correct.
+ * Only the operations callers actually use are exposed — no full [MutableMap]
+ * surface — so the non-JVM actual stays small and obviously correct.
  */
 expect class ConcurrentMap<K : Any, V : Any>() {
     operator fun get(key: K): V?
@@ -45,7 +44,11 @@ expect class ConcurrentMap<K : Any, V : Any>() {
         value: V,
     )
 
-    /** Atomically return the value for [key], computing and inserting [defaultValue] once if absent. */
+    /**
+     * Atomically return the value for [key], inserting [defaultValue]'s if absent: every caller
+     * racing for one key gets the same value. Off the JVM, a caller that loses the race may have
+     * run [defaultValue] for a value that is dropped, so it must have no other effect.
+     */
     fun getOrPut(
         key: K,
         defaultValue: () -> V,
@@ -53,7 +56,8 @@ expect class ConcurrentMap<K : Any, V : Any>() {
 
     /**
      * Atomically insert [value] if [key] is absent, else replace the existing
-     * value with `remap(existing, value)`. Returns the value now stored.
+     * value with `remap(existing, value)`. Returns the value now stored. [remap] may run more than
+     * once off the JVM, when another write to [key] lands meanwhile.
      */
     fun merge(
         key: K,
@@ -95,11 +99,17 @@ expect class ConcurrentMap<K : Any, V : Any>() {
     fun snapshot(): Map<K, V>
 
     /**
-     * A read-only view to iterate or look up in right away, without copying: the live,
-     * weakly consistent map on JVM/Android (iteration never throws while others write, and may
-     * or may not see those writes), the current immutable copy-on-write state on native. Don't
-     * hold it expecting later writes to show up; use [snapshot] when a caller needs a stable
+     * A read-only map to iterate or look up in right away: on JVM/Android the live, weakly
+     * consistent map, without copying (iteration never throws while others write, and may or may
+     * not see those writes); elsewhere the entries as they stood at the call, which costs a copy.
+     * Don't hold it expecting later writes to show up; use [snapshot] when a caller needs a stable
      * copy it can keep.
      */
     fun asMap(): Map<K, V>
+
+    /**
+     * Runs [action] on every entry without copying or locking, on any target. Weakly consistent:
+     * a write that lands meanwhile, [action]'s own included, may or may not be seen.
+     */
+    internal fun forEachEntry(action: (K, V) -> Unit)
 }

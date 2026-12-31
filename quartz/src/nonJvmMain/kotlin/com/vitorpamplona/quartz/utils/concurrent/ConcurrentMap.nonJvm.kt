@@ -20,45 +20,35 @@
  */
 package com.vitorpamplona.quartz.utils.concurrent
 
-import kotlin.concurrent.atomics.AtomicReference
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import com.vitorpamplona.quartz.utils.cache.StripedHashMap
 
-// Copy-on-write: correct and simple. Unlike LargeCache/ConcurrentHashCache — which
-// back LocalCache and the event decoder and were moved off copy-on-write for exactly
-// this reason — the native targets never run the crawl this backs (it is
-// JVM/Android-only work); they only compile it, so the O(n)-per-write cost is
-// irrelevant. A CAS retry loop gives getOrPut/merge the same atomicity the JVM actual
-// gets for free.
-@OptIn(ExperimentalAtomicApi::class)
+// Over StripedHashMap, the table behind LargeCache and ConcurrentHashCache here: a write costs
+// O(1) and takes one stripe's lock, a read takes none. This used to be copy-on-write, O(n) per
+// write, which the relay client cannot afford: PoolRequests keeps every open subscription in one
+// of these, on iOS as much as on the JVM.
+//
+// No caller's lambda, and no equals() of a value, runs under a stripe lock: the compound
+// operations read, compute, and publish only if what they read is still there, or start over.
 actual class ConcurrentMap<K : Any, V : Any> {
-    private val ref = AtomicReference(HashMap<K, V>())
+    // Fewer locks than a big cache has: every open subscription holds several of these maps, mostly
+    // of a few relays each, and creating the locks (a Foundation object each on Apple) is most of
+    // what an empty one costs.
+    private val map = StripedHashMap<K, V>(stripes = 4)
 
-    actual operator fun get(key: K): V? = ref.load()[key]
+    actual operator fun get(key: K): V? = map.get(key)
 
     actual operator fun set(
         key: K,
         value: V,
-    ) {
-        while (true) {
-            val cur = ref.load()
-            val copy = HashMap(cur)
-            copy[key] = value
-            if (ref.compareAndSet(cur, copy)) return
-        }
-    }
+    ) = map.put(key, value)
 
     actual fun getOrPut(
         key: K,
         defaultValue: () -> V,
     ): V {
-        while (true) {
-            val cur = ref.load()
-            cur[key]?.let { return it }
-            val value = defaultValue()
-            val copy = HashMap(cur)
-            copy[key] = value
-            if (ref.compareAndSet(cur, copy)) return value
-        }
+        map.get(key)?.let { return it }
+        val value = defaultValue()
+        return map.putIfAbsent(key, value) ?: value
     }
 
     actual fun merge(
@@ -67,59 +57,40 @@ actual class ConcurrentMap<K : Any, V : Any> {
         remap: (old: V, new: V) -> V,
     ): V {
         while (true) {
-            val cur = ref.load()
-            val old = cur[key]
-            val merged = if (old == null) value else remap(old, value)
-            val copy = HashMap(cur)
-            copy[key] = merged
-            if (ref.compareAndSet(cur, copy)) return merged
+            val old = map.get(key) ?: map.putIfAbsent(key, value) ?: return value
+            val merged = remap(old, value)
+            if (map.replace(key, old, merged)) return merged
         }
     }
 
-    actual fun remove(key: K): V? {
-        while (true) {
-            val cur = ref.load()
-            val old = cur[key] ?: return null
-            val copy = HashMap(cur)
-            copy.remove(key)
-            if (ref.compareAndSet(cur, copy)) return old
-        }
-    }
+    actual fun remove(key: K): V? = map.remove(key)
 
     actual fun putIfAbsent(
         key: K,
         value: V,
-    ): V? {
-        while (true) {
-            val cur = ref.load()
-            cur[key]?.let { return it }
-            val copy = HashMap(cur)
-            copy[key] = value
-            if (ref.compareAndSet(cur, copy)) return null
-        }
-    }
+    ): V? = map.putIfAbsent(key, value)
 
     actual fun remove(
         key: K,
         value: V,
     ): Boolean {
         while (true) {
-            val cur = ref.load()
-            if (cur[key] != value) return false
-            val copy = HashMap(cur)
-            copy.remove(key)
-            if (ref.compareAndSet(cur, copy)) return true
+            // Equal, as ConcurrentHashMap compares, but the entry removed is the one compared.
+            val current = map.get(key) ?: return false
+            if (current != value) return false
+            if (map.remove(key, current)) return true
         }
     }
 
-    actual fun clear() {
-        ref.store(HashMap())
-    }
+    actual fun clear() = map.clear()
 
-    actual fun size(): Int = ref.load().size
+    actual fun size(): Int = map.size()
 
-    actual fun snapshot(): Map<K, V> = HashMap(ref.load())
+    actual fun snapshot(): Map<K, V> = map.toHashMap()
 
-    // The published map is never mutated after the CAS that installed it, so it is its own view.
-    actual fun asMap(): Map<K, V> = ref.load()
+    // A copy, not a view of the table: Kotlin/Native's toList() and sortedBy() trust a
+    // collection's size while they iterate it, so an entry removed meanwhile would throw.
+    actual fun asMap(): Map<K, V> = map.toHashMap()
+
+    internal actual fun forEachEntry(action: (K, V) -> Unit) = map.forEachEntry(action)
 }

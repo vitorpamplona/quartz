@@ -29,6 +29,8 @@ import com.vitorpamplona.quartz.nip01Core.metadata.tags.Lud06Tag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.Lud16Tag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.NameTag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.Nip05Tag
+import com.vitorpamplona.quartz.nip01Core.metadata.tags.PaymentPreference
+import com.vitorpamplona.quartz.nip01Core.metadata.tags.PaymentPreferenceTag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.PictureTag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.PronounsTag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.WebsiteTag
@@ -54,3 +56,5 @@ fun TagArrayBuilder<MetadataEvent>.banner(banner: String) = addUnique(BannerTag.
 fun TagArrayBuilder<MetadataEvent>.pronouns(pronouns: String) = addUnique(PronounsTag.assemble(pronouns))
 
 fun TagArrayBuilder<MetadataEvent>.clinkOffer(offer: String) = addUnique(ClinkOfferTag.assemble(offer))
+
+fun TagArrayBuilder<MetadataEvent>.paymentPreference(preference: PaymentPreference) = addUnique(PaymentPreferenceTag.assemble(preference))

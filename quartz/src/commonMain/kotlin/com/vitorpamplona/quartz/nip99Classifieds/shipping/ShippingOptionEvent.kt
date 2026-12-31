@@ -27,17 +27,30 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.fastAny
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
+import com.vitorpamplona.quartz.nip01Core.tags.dTag.DTag
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
 import com.vitorpamplona.quartz.nip01Core.tags.geohash.GeoHashTag
 import com.vitorpamplona.quartz.nip23LongContent.tags.TitleTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
+import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem
+import com.vitorpamplona.quartz.nip99Classifieds.ProblemCollector
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.ConduitShippingTable
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.CountryTag
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.ServiceTag
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.ShippingService
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.SizeMaxTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.SizeMinTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.UnitPriceBasis
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.UnitPriceTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.WeightMaxTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.WeightMinTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.LocationTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.PackageSizeTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.PriceTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.WeightTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * An Open Markets shipping option (kind 30406): a `title`, a base `price`, the `country` codes it
@@ -57,6 +70,11 @@ class ShippingOptionEvent(
     sig: HexKey,
 ) : BaseAddressableEvent(id, pubKey, createdAt, KIND, tags, content, sig),
     SearchableEvent {
+    // Up to 100 kB of JSON, read for every listing that names this option.
+    @Volatile private var conduitTableCache: ConduitShippingTable? = null
+
+    @Volatile private var conduitTableParsed = false
+
     // A pickup point is found by where it is, a courier by its name.
     override fun indexableContent() = listOfNotNull(title(), carrier(), content, location()).joinToString("\n")
 
@@ -90,6 +108,52 @@ class ShippingOptionEvent(
     fun location() = tags.firstNotNullOfOrNull(LocationTag::parse)
 
     fun geohash() = tags.firstNotNullOfOrNull(GeoHashTag::parse)
+
+    /** The lightest package it takes. */
+    fun minWeight(): WeightTag? = tags.minWeight()
+
+    /** The heaviest package it takes. */
+    fun maxWeight(): WeightTag? = tags.maxWeight()
+
+    /** The smallest package it takes. */
+    fun minSize(): PackageSizeTag? = tags.minSize()
+
+    /** The largest package it takes. */
+    fun maxSize(): PackageSizeTag? = tags.maxSize()
+
+    /**
+     * What it charges on top of [price] for each unit of weight, volume or distance. A cost that
+     * includes one cannot be known without that measure of the package.
+     */
+    fun unitPrices(): List<UnitPriceTag> = tags.unitPrices(price()?.currency)
+
+    /** Conduit's rates by country and weight, which its merchants publish instead of a [price]. */
+    fun conduitShippingTable(): ConduitShippingTable? {
+        if (conduitTableParsed) return conduitTableCache
+        val table = tags.conduitShippingTable()
+        conduitTableCache = table
+        conduitTableParsed = true
+        return table
+    }
+
+    /** Everything about the option that breaks the Open Markets rules; empty when it is well formed. */
+    fun problems(): List<OpenMarketsProblem> {
+        val collector = ProblemCollector(tags)
+        val currency = price()?.currency
+        collector.exactlyOne(DTag.TAG_NAME) { !it.getOrNull(1).isNullOrEmpty() }
+        collector.exactlyOne(TitleTag.TAG_NAME) { TitleTag.parse(it) != null }
+        collector.exactlyOne(PriceTag.TAG_NAME) { tag -> PriceTag.parse(tag)?.let { it.hasValidAmount() && it.hasValidCurrency() } == true }
+        collector.atLeastOne(CountryTag.TAG_NAME) { CountryTag.parse(it) != null }
+        collector.exactlyOne(ServiceTag.TAG_NAME) { ServiceTag.parseService(it) != null }
+        collector.atMostOne(WeightMinTag.TAG_NAME) { WeightMinTag.parse(it)?.unit != null }
+        collector.atMostOne(WeightMaxTag.TAG_NAME) { WeightMaxTag.parse(it)?.unit != null }
+        collector.atMostOne(SizeMinTag.TAG_NAME) { SizeMinTag.parse(it)?.unit != null }
+        collector.atMostOne(SizeMaxTag.TAG_NAME) { SizeMaxTag.parse(it)?.unit != null }
+        for (basis in UnitPriceBasis.entries) {
+            collector.atMostOne(basis.tagName) { UnitPriceTag.parse(it, currency)?.currency != null }
+        }
+        return collector.problems()
+    }
 
     /**
      * Whether this option serves [countryCode] (ISO 3166-1 alpha-2, compared case-insensitively).

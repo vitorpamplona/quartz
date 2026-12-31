@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.nip89AppHandlers.recommendation
 
 import androidx.compose.runtime.Immutable
+import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
@@ -52,8 +53,23 @@ class AppRecommendationEvent(
 
     fun recommendationAddresses() = tags.mapNotNull(RecommendationTag::parseAddressId)
 
+    /** The event kind these apps are recommended for (`d`); null when it is not a number. */
+    fun supportedKind(): Int? = dTag().toIntOrNull()
+
+    /**
+     * The apps recommended for [platform], or for no platform in particular, in the author's order.
+     * Only kind-31990 handlers: nothing else can be opened.
+     */
+    fun recommendedApps(platform: PlatformType): List<RecommendationTag> = recommendations().filter { it.address.kind == AppDefinitionEvent.KIND && (it.platform.isNullOrEmpty() || it.platform == platform.code) }
+
     companion object {
         const val KIND = 31989
+
+        /** Where [pubKey] recommends apps for [supportedKind]: a merchant's shop is under kind 30402. */
+        fun createAddress(
+            pubKey: HexKey,
+            supportedKind: Int,
+        ): Address = Address(KIND, pubKey, supportedKind.toString())
 
         class AppRecommendationItem(
             val appDefinitionEvent: AppDefinitionEvent,

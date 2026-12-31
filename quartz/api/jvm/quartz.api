@@ -19729,6 +19729,28 @@ public final class com/vitorpamplona/quartz/kinds/KindResolution$None : com/vito
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/lightning/Bolt11Invoice {
+	public fun <init> (Lcom/vitorpamplona/quartz/lightning/Bolt11Network;Ljava/lang/Long;Ljava/lang/String;JLjava/lang/String;Ljava/lang/Long;)V
+	public final fun expiresAt ()J
+	public final fun getAmountMsat ()Ljava/lang/Long;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getExpirySeconds ()Ljava/lang/Long;
+	public final fun getNetwork ()Lcom/vitorpamplona/quartz/lightning/Bolt11Network;
+	public final fun getPaymentHash ()Ljava/lang/String;
+	public final fun getTimestamp ()J
+}
+
+public final class com/vitorpamplona/quartz/lightning/Bolt11Network : java/lang/Enum {
+	public static final field BITCOIN Lcom/vitorpamplona/quartz/lightning/Bolt11Network;
+	public static final field REGTEST Lcom/vitorpamplona/quartz/lightning/Bolt11Network;
+	public static final field SIGNET Lcom/vitorpamplona/quartz/lightning/Bolt11Network;
+	public static final field TESTNET Lcom/vitorpamplona/quartz/lightning/Bolt11Network;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getPrefix ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/lightning/Bolt11Network;
+	public static fun values ()[Lcom/vitorpamplona/quartz/lightning/Bolt11Network;
+}
+
 public final class com/vitorpamplona/quartz/lightning/LnInvoiceUtil {
 	public static final field INSTANCE Lcom/vitorpamplona/quartz/lightning/LnInvoiceUtil;
 	public final fun decodeUnlimitedLength (Ljava/lang/String;)Z
@@ -19743,6 +19765,7 @@ public final class com/vitorpamplona/quartz/lightning/LnInvoiceUtil {
 	public final fun getZero ()Ljava/math/BigDecimal;
 	public final fun locateInvoice (Ljava/lang/String;)Lkotlin/Pair;
 	public final fun parseDetails (Ljava/lang/String;)Lcom/vitorpamplona/quartz/lightning/LnInvoiceUtil$Bolt11Details;
+	public final fun parseInvoice (Ljava/lang/String;)Lcom/vitorpamplona/quartz/lightning/Bolt11Invoice;
 }
 
 public final class com/vitorpamplona/quartz/lightning/LnInvoiceUtil$AddressFormatException : java/lang/Exception {
@@ -21819,6 +21842,8 @@ public final class com/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent : c
 	public fun indexableContent ()Ljava/lang/String;
 	public fun indexableSeparator ()Ljava/lang/String;
 	public fun isContentEncoded ()Z
+	public final fun paymentPreference ()Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;
+	public final fun paymentPreferenceCode ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent$Companion {
@@ -21832,6 +21857,8 @@ public final class com/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent$Com
 	public final fun updateFromPast (Lcom/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip68Picture/PictureMeta;Lcom/vitorpamplona/quartz/nip68Picture/PictureMeta;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun updateFromPast$default (Lcom/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip68Picture/PictureMeta;Lcom/vitorpamplona/quartz/nip68Picture/PictureMeta;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun updateOrDeleteTagNames (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/Map;)V
+	public final fun updatePaymentPreference (Lcom/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent;Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun updatePaymentPreference$default (Lcom/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/metadata/MetadataEvent;Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/metadata/ProfileImageMetas {
@@ -21862,6 +21889,7 @@ public final class com/vitorpamplona/quartz/nip01Core/metadata/TagArrayBuilderEx
 	public static final fun lud16 (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun name (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun nip05 (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun paymentPreference (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun picture (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun pronouns (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun website (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -22033,6 +22061,33 @@ public final class com/vitorpamplona/quartz/nip01Core/metadata/tags/Nip05Tag {
 
 public final class com/vitorpamplona/quartz/nip01Core/metadata/tags/Nip05Tag$Companion {
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference : java/lang/Enum {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference$Companion;
+	public static final field ECASH Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;
+	public static final field LUD16 Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;
+	public static final field MANUAL Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreferenceTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreferenceTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreferenceTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip01Core/metadata/tags/PaymentPreference;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
@@ -25560,6 +25615,7 @@ public final class com/vitorpamplona/quartz/nip01Core/store/StoreQueryContext$Ke
 
 public final class com/vitorpamplona/quartz/nip01Core/store/VerifyAndInsertKt {
 	public static final fun verifyAndInsert (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Lcom/vitorpamplona/quartz/nip01Core/core/Event;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun verifyAndInsertAll (Lcom/vitorpamplona/quartz/nip01Core/store/IEventStore;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/vitorpamplona/quartz/nip01Core/store/conformance/ConformanceCorpus {
@@ -29784,6 +29840,8 @@ public final class com/vitorpamplona/quartz/nip17Dm/NIP17Factory {
 	public static synthetic fun createMessageNIP17$default (Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory;Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun createNoteNIP17 (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun createNoteNIP17$default (Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory;Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun createOrderNIP17 (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun createOrderNIP17$default (Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory;Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun createReactionWithinGroup (Lcom/vitorpamplona/quartz/nip30CustomEmoji/EmojiUrlTag;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun createReactionWithinGroup (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun createReactionWithinGroup$default (Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory;Lcom/vitorpamplona/quartz/nip30CustomEmoji/EmojiUrlTag;Lcom/vitorpamplona/quartz/nip01Core/hints/EventHintBundle;Ljava/util/List;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -29793,6 +29851,8 @@ public final class com/vitorpamplona/quartz/nip17Dm/NIP17Factory {
 	public static synthetic fun wrapEncryptedFileNIP17$default (Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory;Lcom/vitorpamplona/quartz/nip17Dm/files/ChatMessageEncryptedFileHeaderEvent;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun wrapMessageNIP17 (Lcom/vitorpamplona/quartz/nip17Dm/messages/ChatMessageEvent;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun wrapMessageNIP17$default (Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory;Lcom/vitorpamplona/quartz/nip17Dm/messages/ChatMessageEvent;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun wrapOrderNIP17 (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun wrapOrderNIP17$default (Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent;Lcom/vitorpamplona/quartz/nip01Core/signers/NostrSigner;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun wrapSeal (Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory$AddressedSeal;Ljava/lang/Long;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function2;)Lcom/vitorpamplona/quartz/nip59Giftwrap/wraps/GiftWrapEvent;
 	public static synthetic fun wrapSeal$default (Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory;Lcom/vitorpamplona/quartz/nip17Dm/NIP17Factory$AddressedSeal;Ljava/lang/Long;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip59Giftwrap/wraps/GiftWrapEvent;
 }
@@ -52335,6 +52395,14 @@ public final class com/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefin
 	public final fun includeKind (I)Z
 	public fun indexableContent ()Ljava/lang/String;
 	public fun indexableSeparator ()Ljava/lang/String;
+	public final fun linkTo (Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;)Ljava/lang/String;
+	public final fun linkTo (Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public final fun linkTo (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;)Ljava/lang/String;
+	public final fun linkTo (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public static synthetic fun linkTo$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefinitionEvent;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun linkTo$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefinitionEvent;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lcom/vitorpamplona/quartz/nip01Core/relay/normalizer/NormalizedRelayUrl;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun linkTo$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefinitionEvent;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun linkTo$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/definition/AppDefinitionEvent;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
 	public fun linkedAddressIds ()Ljava/util/List;
 	public final fun platformLinks ()Ljava/util/List;
 	public fun publishedAt ()Ljava/lang/Long;
@@ -52439,12 +52507,15 @@ public final class com/vitorpamplona/quartz/nip89AppHandlers/definition/TagArray
 }
 
 public final class com/vitorpamplona/quartz/nip89AppHandlers/definition/TagArrayExtKt {
+	public static final fun linkTo ([[Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;)Ljava/lang/String;
+	public static final fun linkTo ([[Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
 	public static final fun platformLinks ([[Ljava/lang/String;)Ljava/util/List;
 	public static final fun supportedNips ([[Ljava/lang/String;)Ljava/util/List;
 }
 
 public final class com/vitorpamplona/quartz/nip89AppHandlers/definition/tags/PlatformLinkTag {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip89AppHandlers/definition/tags/PlatformLinkTag$Companion;
+	public static final field PLACEHOLDER Ljava/lang/String;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun getEntityType ()Ljava/lang/String;
 	public final fun getPlatform ()Ljava/lang/String;
@@ -52481,6 +52552,8 @@ public final class com/vitorpamplona/quartz/nip89AppHandlers/recommendation/AppR
 	public fun linkedAddressIds ()Ljava/util/List;
 	public final fun recommendationAddresses ()Ljava/util/List;
 	public final fun recommendations ()Ljava/util/List;
+	public final fun recommendedApps (Lcom/vitorpamplona/quartz/nip89AppHandlers/PlatformType;)Ljava/util/List;
+	public final fun supportedKind ()Ljava/lang/Integer;
 }
 
 public final class com/vitorpamplona/quartz/nip89AppHandlers/recommendation/AppRecommendationEvent$Companion {
@@ -52488,6 +52561,7 @@ public final class com/vitorpamplona/quartz/nip89AppHandlers/recommendation/AppR
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/recommendation/AppRecommendationEvent$Companion;Ljava/lang/String;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun buildFromTags (Ljava/lang/String;Ljava/util/List;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun buildFromTags$default (Lcom/vitorpamplona/quartz/nip89AppHandlers/recommendation/AppRecommendationEvent$Companion;Ljava/lang/String;Ljava/util/List;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun createAddress (Ljava/lang/String;I)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 }
 
 public final class com/vitorpamplona/quartz/nip89AppHandlers/recommendation/AppRecommendationEvent$Companion$AppRecommendationItem {
@@ -53919,6 +53993,7 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/ClassifiedsEvent : 
 	public fun addressHints ()Ljava/util/List;
 	public final fun categories ()Ljava/util/List;
 	public final fun citedNIP19 ()Ljava/util/List;
+	public final fun client ()Lcom/vitorpamplona/quartz/nip89AppHandlers/clientTag/ClientTag;
 	public final fun collections ()Ljava/util/List;
 	public final fun condition ()Ljava/lang/String;
 	public final fun conditionValid ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ConditionTag$CONDITION;
@@ -53926,21 +54001,27 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/ClassifiedsEvent : 
 	public fun eventHints ()Ljava/util/List;
 	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
 	public final fun geohash ()Ljava/lang/String;
+	public final fun geohashCollection ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 	public final fun image ()Ljava/lang/String;
 	public final fun imageMetas ()Ljava/util/List;
 	public final fun images ()Ljava/util/List;
 	public fun indexableContent ()Ljava/lang/String;
 	public fun indexableSeparator ()Ljava/lang/String;
 	public final fun isHidden ()Z
+	public final fun isPurchasable ()Z
 	public final fun isWellFormed ()Z
 	public fun linkedAddressIds ()Ljava/util/List;
 	public fun linkedEventIds ()Ljava/util/List;
 	public fun linkedPubKeys ()Ljava/util/List;
 	public final fun location ()Ljava/lang/String;
+	public final fun locationCollection ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 	public final fun mentionKeys ()Ljava/util/List;
 	public final fun mentions ()Ljava/util/List;
+	public final fun packageSize ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;
 	public final fun parentProduct ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 	public final fun price ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;
+	public final fun problems ()Ljava/util/List;
+	public final fun productImages ()Ljava/util/List;
 	public final fun productType ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ProductTypeTag;
 	public fun pubKeyHints ()Ljava/util/List;
 	public fun publishedAt ()Ljava/lang/Long;
@@ -53949,14 +54030,107 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/ClassifiedsEvent : 
 	public final fun status ()Ljava/lang/String;
 	public final fun stock ()Ljava/lang/Long;
 	public final fun summary ()Ljava/lang/String;
+	public final fun supersededAddressId ()Ljava/lang/String;
+	public final fun supersedes ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 	public final fun title ()Ljava/lang/String;
 	public final fun visibility ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/VisibilityTag$VISIBILITY;
+	public final fun weight ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/ClassifiedsEvent$Companion {
 	public final fun build (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ConditionTag$CONDITION;Ljava/util/List;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/StatusTag$STATUS;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/ClassifiedsEvent$Companion;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ConditionTag$CONDITION;Ljava/util/List;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/StatusTag$STATUS;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun getREQUIRED_FIELDS ()Ljava/util/Set;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/InactiveClassifiedsEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/kinds/FormattedContentEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/EventHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/InactiveClassifiedsEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun activate (J)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public fun addressHints ()Ljava/util/List;
+	public fun contentFormat ()Lcom/vitorpamplona/quartz/kinds/ContentFormat;
+	public fun eventHints ()Ljava/util/List;
+	public fun linkedAddressIds ()Ljava/util/List;
+	public fun linkedEventIds ()Ljava/util/List;
+	public fun linkedPubKeys ()Ljava/util/List;
+	public final fun listing ()Lcom/vitorpamplona/quartz/nip99Classifieds/ClassifiedsEvent;
+	public fun pubKeyHints ()Ljava/util/List;
+	public final fun title ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/InactiveClassifiedsEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem {
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$ItemFromAnotherMerchant : com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/core/Address;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun copy (Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$ItemFromAnotherMerchant;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$ItemFromAnotherMerchant;Lcom/vitorpamplona/quartz/nip01Core/core/Address;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$ItemFromAnotherMerchant;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getItem ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Malformed : com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Malformed;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Malformed;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Malformed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTagName ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Missing : com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Missing;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Missing;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Missing;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTagName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Repeated : com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Repeated;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Repeated;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$Repeated;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTagName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$SubjectMismatch : com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$SubjectMismatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$SupersedesItself : com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$SupersedesItself;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$WrongParentCount : com/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/OpenMarketsProblem$WrongParentCount;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/ProductImageMeta {
@@ -53993,12 +54167,18 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/ProductImageMeta$Co
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/TagArrayBuilderExtKt {
+	public static final fun collections (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun condition (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ConditionTag$CONDITION;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun geohash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun geohashOf (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun image (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun images (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun location (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun locationOf (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun packageSize (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun parentProduct (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun price (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun productImages (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun productType (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ProductType;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ProductFormat;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun publishedAt (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun shippingOptions (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -54006,8 +54186,10 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/TagArrayBuilderExtK
 	public static final fun status (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/StatusTag$STATUS;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun stock (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun summary (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun supersedes (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun title (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun visibility (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/VisibilityTag$VISIBILITY;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun weight (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/TagArrayExtKt {
@@ -54042,7 +54224,9 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/collection/ProductC
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/collection/ProductCollectionEvent$Companion {
-	public final fun build (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun build (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final synthetic fun build (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/collection/ProductCollectionEvent$Companion;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/collection/ProductCollectionEvent$Companion;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun isProductCollection ([[Ljava/lang/String;)Z
 }
@@ -54065,32 +54249,560 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/collection/Unrecogn
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 }
 
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderCreationEvent : com/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderCreationEvent$Companion;
+	public static final field TYPE Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun address ()Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAddress;
+	public fun addressHints ()Ljava/util/List;
+	public final fun amountInSats ()Ljava/lang/Long;
+	public final fun buyer ()Ljava/lang/String;
+	public final fun email ()Ljava/lang/String;
+	public final fun freeFormAddress ()Ljava/lang/String;
+	public final fun itemAddressIds ()Ljava/util/List;
+	public final fun items ()Ljava/util/List;
+	public fun linkedAddressIds ()Ljava/util/List;
+	public final fun merchant ()Ljava/lang/String;
+	public fun orderKeys ()Ljava/util/List;
+	public final fun phone ()Ljava/lang/String;
+	public final fun shippingOption ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun shippingOptionId ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderCreationEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/util/List;JLjava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAddress;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderCreationEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/util/List;JLjava/lang/String;Lcom/vitorpamplona/quartz/nip01Core/core/Address;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAddress;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;
+	public final fun counterpartOf (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBuyer ()Ljava/lang/String;
+	public final fun getMerchant ()Ljava/lang/String;
+	public final fun getOrderId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun roleOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderRole;
+	public final fun swapped ()Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;
+	public fun toString ()Ljava/lang/String;
+	public final fun toValue ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderKeyKt {
+	public static final fun newOrderId ()Ljava/lang/String;
+}
+
+public abstract class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent : com/vitorpamplona/quartz/nip17Dm/base/BaseDMGroupEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent$Companion;
+	public static final field KIND I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JI[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun client ()Lcom/vitorpamplona/quartz/nip89AppHandlers/clientTag/ClientTag;
+	public fun isAuthorizedIn (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;)Z
+	public final fun isBetweenPartiesOf (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;)Z
+	public final fun orderId ()Ljava/lang/String;
+	public final fun orderKey ()Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;
+	public final fun orderKeyIn (Lkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;
+	public fun orderKeys ()Ljava/util/List;
+	public final fun orderKeysIn (Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public final fun problems ()Ljava/util/List;
+	public final fun recipient ()Ljava/lang/String;
+	public final fun subject ()Ljava/lang/String;
+	protected abstract fun usualAuthor ()Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderRole;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent$Companion {
+	public final fun isOrderMessage ([[Ljava/lang/String;)Z
+	public final fun isPaymentReceipt ([[Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderRole : java/lang/Enum {
+	public static final field BUYER Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderRole;
+	public static final field MERCHANT Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderRole;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderRole;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderRole;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderStatusEvent : com/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderStatusEvent$Companion;
+	public static final field SUBJECT Ljava/lang/String;
+	public static final field TYPE Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun isAuthorizedIn (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;)Z
+	public final fun isCancellation ()Z
+	public final fun status ()Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;
+	public final fun statusCode ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/OrderStatusEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderStatusEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/PaymentChecksKt {
+	public static final fun checkInvoice (Ljava/lang/String;Ljava/lang/Long;JLjava/lang/Long;)Ljava/util/Set;
+	public static synthetic fun checkInvoice$default (Ljava/lang/String;Ljava/lang/Long;JLjava/lang/Long;ILjava/lang/Object;)Ljava/util/Set;
+	public static final fun isPreimageOf (Ljava/lang/String;Ljava/lang/String;)Z
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem : java/lang/Enum {
+	public static final field AMOUNT_DIFFERS Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field AMOUNT_NOT_PROVEN Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field EXPIRED Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field INVALID_ADDRESS Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field INVALID_EXPIRATION Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field INVALID_INVOICE Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field NOT_CHECKABLE Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field NO_AMOUNT Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field NO_PROOF Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field PREIMAGE_DIFFERS Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field RECEIPT_AMOUNT_DIFFERS Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static final field WRONG_NETWORK Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentProblem;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/PaymentReceiptEvent : com/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentReceiptEvent$Companion;
+	public static final field KIND I
+	public static final field SUBJECT Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun amountInSats ()Ljava/lang/Long;
+	public final fun paymentProofs ()Ljava/util/List;
+	public final fun proofProblems (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentProofTag;J)Ljava/util/Set;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/PaymentReceiptEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentReceiptEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;JLjava/util/List;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/PaymentRequestEvent : com/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentRequestEvent$Companion;
+	public static final field SUBJECT Ljava/lang/String;
+	public static final field TYPE Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun amountInSats ()Ljava/lang/Long;
+	public final fun expiresAt (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentOptionTag;)Ljava/lang/Long;
+	public final fun hasInvalidExpiration ()Z
+	public final fun isExpired (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentOptionTag;J)Z
+	public static synthetic fun isExpired$default (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentRequestEvent;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentOptionTag;JILjava/lang/Object;)Z
+	public final fun isServiceAssistedIn (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;)Z
+	public final fun optionProblems (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentOptionTag;J)Ljava/util/Set;
+	public static synthetic fun optionProblems$default (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentRequestEvent;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentOptionTag;JILjava/lang/Object;)Ljava/util/Set;
+	public final fun paymentOptions ()Ljava/util/List;
+	public final fun requestExpiration ()Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/PaymentRequestEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;JLjava/util/List;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/PaymentRequestEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;JLjava/util/List;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/ShippingUpdateEvent : com/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/ShippingUpdateEvent$Companion;
+	public static final field SUBJECT Ljava/lang/String;
+	public static final field TYPE Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun carrier ()Ljava/lang/String;
+	public final fun eta ()Ljava/lang/Long;
+	public final fun status ()Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;
+	public final fun statusCode ()Ljava/lang/String;
+	public final fun tracking ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/ShippingUpdateEvent$Companion {
+	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/ShippingUpdateEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/TagArrayBuilderExtKt {
+	public static final fun address (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAddress;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun amount (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun carrier (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun email (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun eta (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun freeFormAddress (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun items (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun messageType (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun orderId (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun paymentOptions (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun paymentProofs (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun phone (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun recipient (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun requestExpiration (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;J)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun shippingOption (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun status (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun status (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun subject (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun tracking (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/UnrecognizedOrderMessageEvent : com/vitorpamplona/quartz/nip99Classifieds/orders/OrderMessageEvent, com/vitorpamplona/quartz/nip01Core/core/UnrecognizedShape {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun isAuthorizedIn (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/OrderKey;)Z
+	public final fun types ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/EmailTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/EmailTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/EmailTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/EtaTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/EtaTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/EtaTag$Companion {
+	public final fun assemble (J)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/FreeFormAddressTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/FreeFormAddressTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/FreeFormAddressTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/MessageTypeTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/MessageTypeTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/MessageTypeTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAddress {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAddress$Companion;
+	public static final field TAG_PREFIX Ljava/lang/String;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCity ()Ljava/lang/String;
+	public final fun getCountry ()Ljava/lang/String;
+	public final fun getLine1 ()Ljava/lang/String;
+	public final fun getLine2 ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNote ()Ljava/lang/String;
+	public final fun getOther ()Ljava/util/Map;
+	public final fun getPostal ()Ljava/lang/String;
+	public final fun getRegion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun toOneLine ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun toTags ()Ljava/util/List;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAddress$Companion {
+	public final fun parse ([[Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAddress;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAmountTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAmountTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderAmountTag$Companion {
+	public final fun assemble (J)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderItemTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderItemTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/core/Address;J)V
+	public synthetic fun <init> (Lcom/vitorpamplona/quartz/nip01Core/core/Address;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun component2 ()J
+	public final fun copy (Lcom/vitorpamplona/quartz/nip01Core/core/Address;J)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderItemTag;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderItemTag;Lcom/vitorpamplona/quartz/nip01Core/core/Address;JILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderItemTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun getQuantity ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderItemTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip01Core/core/Address;J)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderItemTag;
+	public final fun parseAddressId ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus : java/lang/Enum {
+	public static final field CANCELLED Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;
+	public static final field COMPLETED Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;
+	public static final field CONFIRMED Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus$Companion;
+	public static final field PENDING Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;
+	public static final field PROCESSING Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatusTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatusTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatusTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderStatus;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/OrderTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium : java/lang/Enum {
+	public static final field BITCOIN Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium$Companion;
+	public static final field ECASH Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+	public static final field FIAT Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+	public static final field LIGHTNING Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+	public static final field LNURLCASH Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentOptionTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentOptionTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun bolt11 ()Ljava/lang/String;
+	public final fun bolt12Offer ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMedium ()Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+	public final fun getMediumCode ()Ljava/lang/String;
+	public final fun getRequest ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun invoice ()Lcom/vitorpamplona/quartz/lightning/Bolt11Invoice;
+	public final fun lightningAddress ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentOptionTag$Companion {
+	public final fun assemble (Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentOptionTag;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentProofTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentProofTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMedium ()Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentMedium;
+	public final fun getMediumCode ()Ljava/lang/String;
+	public final fun getProof ()Ljava/lang/String;
+	public final fun getReference ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun identity ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentProofTag$Companion {
+	public final fun assemble (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PaymentProofTag;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/PhoneTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/PhoneTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/PhoneTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus : java/lang/Enum {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus$Companion;
+	public static final field DELIVERED Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;
+	public static final field EXCEPTION Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;
+	public static final field PROCESSING Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;
+	public static final field SHIPPED Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatusTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatusTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatusTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingStatus;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/ShippingTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip01Core/core/Address;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun parseAddressId ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/TrackingTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/orders/tags/TrackingTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/orders/tags/TrackingTag$Companion {
+	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/nip99Classifieds/review/ProductReviewEvent : com/vitorpamplona/quartz/nip01Core/core/BaseAddressableEvent, com/vitorpamplona/quartz/nip01Core/hints/AddressHintProvider, com/vitorpamplona/quartz/nip01Core/hints/PubKeyHintProvider, com/vitorpamplona/quartz/nip50Search/SearchableEvent {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/review/ProductReviewEvent$Companion;
 	public static final field KIND I
+	public static final field MERCHANT_PREFIX Ljava/lang/String;
 	public static final field PRODUCT_PREFIX Ljava/lang/String;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public fun addressHints ()Ljava/util/List;
 	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
 	public fun indexableContent ()Ljava/lang/String;
 	public fun indexableSeparator ()Ljava/lang/String;
+	public final fun isMerchantReview ()Z
 	public fun linkedAddressIds ()Ljava/util/List;
 	public fun linkedPubKeys ()Ljava/util/List;
 	public final fun merchant ()Ljava/lang/String;
+	public final fun problems ()Ljava/util/List;
 	public final fun product ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 	public fun pubKeyHints ()Ljava/util/List;
 	public final fun ratings ()Ljava/util/List;
 	public final fun score ()Ljava/lang/Double;
+	public final fun subject ()Lcom/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject;
 	public final fun thumb ()Ljava/lang/Double;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/review/ProductReviewEvent$Companion {
 	public final fun build (Lcom/vitorpamplona/quartz/nip01Core/core/Address;DLjava/lang/String;Ljava/util/Map;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public static synthetic fun build$default (Lcom/vitorpamplona/quartz/nip99Classifieds/review/ProductReviewEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/core/Address;DLjava/lang/String;Ljava/util/Map;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public final fun buildForMerchant (Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;DLjava/lang/String;Ljava/util/Map;JLkotlin/jvm/functions/Function1;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
+	public static synthetic fun buildForMerchant$default (Lcom/vitorpamplona/quartz/nip99Classifieds/review/ProductReviewEvent$Companion;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;DLjava/lang/String;Ljava/util/Map;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip01Core/signers/EventTemplate;
 	public final fun dTagFor (Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Ljava/lang/String;
+	public final fun dTagForMerchant (Ljava/lang/String;)Ljava/lang/String;
+	public final fun scoreOf (Ljava/util/List;)Ljava/lang/Double;
+}
+
+public abstract interface class com/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Companion;
+	public abstract fun toDTag ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Merchant : com/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Merchant;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Merchant;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Merchant;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPubKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toDTag ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Product : com/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject {
+	public fun <init> (Lcom/vitorpamplona/quartz/nip01Core/core/Address;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun copy (Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Lcom/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Product;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Product;Lcom/vitorpamplona/quartz/nip01Core/core/Address;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/review/ReviewSubject$Product;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public fun hashCode ()I
+	public fun toDTag ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/review/TagArrayBuilderExtKt {
+	public static final fun merchant (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/tags/people/PTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun product (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip01Core/core/Address;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun rating (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;DLjava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun ratings (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/Map;)V
 	public static final fun thumb (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;D)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
@@ -54134,6 +54846,7 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/ShippingOp
 	public static final field KIND I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;J[[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun carrier ()Ljava/lang/String;
+	public final fun conduitShippingTable ()Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ConduitShippingTable;
 	public final fun countries ()Ljava/util/List;
 	public final fun duration ()Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/DurationTag;
 	public fun forEachIndexableField (Lcom/vitorpamplona/quartz/nip50Search/IndexableFieldVisitor;)V
@@ -54142,12 +54855,18 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/ShippingOp
 	public fun indexableSeparator ()Ljava/lang/String;
 	public final fun isPickup ()Z
 	public final fun location ()Ljava/lang/String;
+	public final fun maxSize ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;
+	public final fun maxWeight ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;
+	public final fun minSize ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;
+	public final fun minWeight ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;
 	public final fun price ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;
+	public final fun problems ()Ljava/util/List;
 	public final fun regions ()Ljava/util/List;
 	public final fun service ()Ljava/lang/String;
 	public final fun serviceType ()Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingService;
 	public final fun shipsTo (Ljava/lang/String;)Z
 	public final fun title ()Ljava/lang/String;
+	public final fun unitPrices ()Ljava/util/List;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/ShippingOptionEvent$Companion {
@@ -54162,10 +54881,15 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/TagArrayBu
 	public static final fun duration (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/DurationTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun geohash (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun location (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun maxSize (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun maxWeight (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun minSize (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun minWeight (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun price (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun regions (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/util/List;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun service (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingService;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 	public static final fun title (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
+	public static final fun unitPrice (Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceTag;)Lcom/vitorpamplona/quartz/nip01Core/core/TagArrayBuilder;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/TagArrayExtKt {
@@ -54191,6 +54915,31 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/Carri
 	public final fun assemble (Ljava/lang/String;)[Ljava/lang/String;
 	public final fun isTag ([Ljava/lang/String;)Z
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ConduitShippingTable {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingZone;Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingZone;Ljava/lang/Long;)V
+	public final fun countries ()Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCurrency ()Ljava/lang/String;
+	public final fun getDomestic ()Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingZone;
+	public final fun getInternational ()Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingZone;
+	public final fun getOriginCountry ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public final fun priceMinor (Ljava/lang/String;JLjava/lang/Long;)Ljava/lang/Long;
+	public static synthetic fun priceMinor$default (Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ConduitShippingTable;Ljava/lang/String;JLjava/lang/Long;ILjava/lang/Object;)Ljava/lang/Long;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ConduitShippingTableTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ConduitShippingTableTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ConduitShippingTableTag$Companion {
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ConduitShippingTable;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/CountryTag {
@@ -54254,6 +55003,22 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/Servi
 	public final fun parseService ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingService;
 }
 
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingBand {
+	public fun <init> (JJ)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxWeightGrams ()J
+	public final fun getPriceMinor ()J
+	public fun hashCode ()I
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingRule {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBands ()Ljava/util/List;
+	public final fun getCountry ()Ljava/lang/String;
+	public fun hashCode ()I
+}
+
 public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingService : java/lang/Enum {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingService$Companion;
 	public static final field EXPRESS Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingService;
@@ -54268,6 +55033,84 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/Shipp
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingService$Companion {
 	public final fun of (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingService;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/ShippingZone {
+	public fun <init> (Ljava/util/List;Ljava/lang/Long;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFreeShippingThresholdMinor ()Ljava/lang/Long;
+	public final fun getRules ()Ljava/util/List;
+	public fun hashCode ()I
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/SizeMaxTag {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/SizeMaxTag;
+	public static final field TAG_NAME Ljava/lang/String;
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/SizeMinTag {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/SizeMinTag;
+	public static final field TAG_NAME Ljava/lang/String;
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis : java/lang/Enum {
+	public static final field DISTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;
+	public static final field VOLUME Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;
+	public static final field WEIGHT Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getTagName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceTag$Companion;
+	public fun <init> (Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceTag;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceTag;Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()Ljava/lang/String;
+	public final fun getBasis ()Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceBasis;
+	public final fun getCurrency ()Ljava/lang/String;
+	public final fun getUnit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceTag$Companion {
+	public final fun parse ([Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/UnitPriceTag;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/WeightMaxTag {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/WeightMaxTag;
+	public static final field TAG_NAME Ljava/lang/String;
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/shipping/tags/WeightMinTag {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/shipping/tags/WeightMinTag;
+	public static final field TAG_NAME Ljava/lang/String;
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;)[Ljava/lang/String;
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/CollectionReference {
+	public static final field INSTANCE Lcom/vitorpamplona/quartz/nip99Classifieds/tags/CollectionReference;
+	public final fun assembleGeohash (Lcom/vitorpamplona/quartz/nip01Core/core/Address;)[Ljava/lang/String;
+	public final fun assembleLocation (Lcom/vitorpamplona/quartz/nip01Core/core/Address;)[Ljava/lang/String;
+	public final fun isReference (Ljava/lang/String;)Z
+	public final fun parseGeohash ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun parseLocation ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/tags/ConditionTag {
@@ -54310,6 +55153,62 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/tags/LocationTag$Co
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDimensions ()Ljava/lang/String;
+	public final fun getUnit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun sides ()Ljava/util/List;
+	public final fun sidesInCentimeters ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+	public final fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag$Companion {
+	public final fun assemble (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	public static synthetic fun assemble$default (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;
+	public static synthetic fun parse$default (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag$Companion;[Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PackageSizeTag;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod : java/lang/Enum {
+	public static final field DAY Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;
+	public static final field HOUR Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;
+	public static final field MONTH Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;
+	public static final field WEEK Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;
+	public static final field YEAR Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/PriceRecurrence {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceRecurrence$Companion;
+	public fun <init> (ILcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;
+	public final fun copy (ILcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceRecurrence;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceRecurrence;ILcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceRecurrence;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getPeriod ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/PriceRecurrence$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceRecurrence;
+}
+
 public final class com/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag$Companion;
 	public static final field TAG_NAME Ljava/lang/String;
@@ -54323,7 +55222,10 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag {
 	public final fun getAmount ()Ljava/lang/String;
 	public final fun getCurrency ()Ljava/lang/String;
 	public final fun getFrequency ()Ljava/lang/String;
+	public final fun hasValidAmount ()Z
+	public final fun hasValidCurrency ()Z
 	public fun hashCode ()I
+	public final fun recurrence ()Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceRecurrence;
 	public fun toString ()Ljava/lang/String;
 	public final fun toTagArray ()[Ljava/lang/String;
 }
@@ -54331,6 +55233,7 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag {
 public final class com/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag$Companion {
 	public final fun assemble (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
 	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;
+	public final fun recurring (Ljava/lang/String;Ljava/lang/String;Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PricePeriod;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/PriceTag;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/tags/ProductFormat : java/lang/Enum {
@@ -54345,6 +55248,24 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/tags/ProductFormat 
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/tags/ProductFormat$Companion {
 	public final fun of (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ProductFormat;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/ProductImageTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ProductImageTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip94FileMetadata/tags/DimensionTag;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip94FileMetadata/tags/DimensionTag;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDimensions ()Lcom/vitorpamplona/quartz/nip94FileMetadata/tags/DimensionTag;
+	public final fun getOrder ()Ljava/lang/Long;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/ProductImageTag$Companion {
+	public final fun assemble (Ljava/lang/String;Lcom/vitorpamplona/quartz/nip94FileMetadata/tags/DimensionTag;Ljava/lang/Long;)[Ljava/lang/String;
+	public final fun hasValidOrder ([Ljava/lang/String;)Z
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/ProductImageTag;
 }
 
 public final class com/vitorpamplona/quartz/nip99Classifieds/tags/ProductType : java/lang/Enum {
@@ -54465,6 +55386,19 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/tags/StockTag$Compa
 	public final fun parse ([Ljava/lang/String;)Ljava/lang/Long;
 }
 
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/SupersedesTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/tags/SupersedesTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> ()V
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/SupersedesTag$Companion {
+	public final fun assemble (Lcom/vitorpamplona/quartz/nip01Core/core/Address;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip01Core/core/Address;
+	public final fun parseAddressId ([Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class com/vitorpamplona/quartz/nip99Classifieds/tags/VisibilityTag {
 	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/tags/VisibilityTag$Companion;
 	public static final field TAG_NAME Ljava/lang/String;
@@ -54487,6 +55421,31 @@ public final class com/vitorpamplona/quartz/nip99Classifieds/tags/VisibilityTag$
 	public final fun toTagArray ()[Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/VisibilityTag$VISIBILITY;
 	public static fun values ()[Lcom/vitorpamplona/quartz/nip99Classifieds/tags/VisibilityTag$VISIBILITY;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag$Companion;
+	public static final field TAG_NAME Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUnit ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun inGrams ()Ljava/lang/Double;
+	public fun toString ()Ljava/lang/String;
+	public final fun toTagArray ()[Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag$Companion {
+	public final fun assemble (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	public static synthetic fun assemble$default (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)[Ljava/lang/String;
+	public final fun isTag ([Ljava/lang/String;)Z
+	public final fun parse ([Ljava/lang/String;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;
+	public static synthetic fun parse$default (Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag$Companion;[Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip99Classifieds/tags/WeightTag;
 }
 
 public final class com/vitorpamplona/quartz/nipA0VoiceMessages/AudioMeta {

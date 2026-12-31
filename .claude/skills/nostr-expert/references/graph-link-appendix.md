@@ -1119,3 +1119,18 @@ New relations, for the maintainer's review:
 | 1578 | `FuelKeyMoveEvent` | p[to] -> MOVED_TO (U); p[from] -> MOVED_FROM (U) | newKey()/oldKey() (KeyMoveTag) | One half of an account move. Read only when the event has exactly one `p`, marked, naming a key other than the signer's. |
 | 1579 | `ChargingPriceReportEvent` | g -> TAG (T) | geohash() | Charging price; `cost`, `speed` are values. |
 | 31573 | `FuelStationPriceEvent` | price[6] -> SOURCE (E); g -> TAG (T) | reportIds() (StationPriceTag::parseReportId) | Scorer-signed current prices, `d` = station id. The report id sits in each `price` tag, with no relay slot (no hint). |
+
+### Rows added 2026-12-31 (Open Markets orders, inactive listings, reviews)
+
+The order messages are unsigned rumors inside gift wraps: like kind 14 they reach a store only unwrapped. A signed 16 or 17, or one without the order tags, keeps its row above.
+
+| Kind | Class | Links | Built from | Notes |
+|---|---|---|---|---|
+| 16 | `OrderCreationEvent` | p -> RECIPIENT (U); item -> MENTION (A); shipping -> MENTION (A) | merchant(), items(), shippingOption() | `type` 1. The `order` id is not a link: it is a key together with buyer and merchant (`OrderKey`). |
+| 16 | `PaymentRequestEvent` | p -> RECIPIENT (U) | recipient() | `type` 2. `expiration` is the request's own deadline and never goes on the seal or wrap. |
+| 16 | `OrderStatusEvent` | p -> RECIPIENT (U) | recipient() | `type` 3. |
+| 16 | `ShippingUpdateEvent` | p -> RECIPIENT (U) | recipient() | `type` 4. |
+| 16 | `UnrecognizedOrderMessageEvent` | p -> RECIPIENT (U) | recipient() | Any other `type`, or a repeated one. |
+| 17 | `PaymentReceiptEvent` | p -> RECIPIENT (U) | recipient() | The proofs are bearer secrets or payment references: not modelled. |
+| 30403 | `InactiveClassifiedsEvent` | as 30402 | listing() | A listing off sale; same tags as `ClassifiedsEvent`. |
+| 31555 | `ProductReviewEvent` | d, a -> SUBJECT (A); d, p -> SUBJECT (U) | subject(), product(), merchant() | None when `a` or `p` names another subject than `d`. |

@@ -804,6 +804,107 @@ Common event kinds you'll work with:
 | 7 | NIP-25 | `ReactionEvent` | Reaction (like, emoji) |
 | 30023 | NIP-23 | `LongFormContentEvent` | Long-form content (articles) |
 
+## Open Markets Orders
+
+Listings (30402), collections, shipping options and reviews are public events in
+`nip99Classifieds/`. Orders are not: they are unsigned kind-16 and kind-17 rumors inside NIP-17 gift
+wraps, and only an unsigned one with the order tags parses as an `OrderMessageEvent`.
+
+```kotlin
+import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
+import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
+import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
+import com.vitorpamplona.quartz.nip17Dm.NIP17Factory
+import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderCreationEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderKey
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderMessageEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderStatusEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.PaymentReceiptEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.PaymentRequestEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.ShippingUpdateEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderAddress
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderItemTag
+
+suspend fun placeOrder(
+    client: NostrClient,
+    signer: NostrSigner,
+    listing: ClassifiedsEvent,
+    totalInSats: Long,
+    dmRelays: suspend (HexKey) -> Set<NormalizedRelayUrl>,
+) {
+    if (!listing.isPurchasable()) return
+
+    val order =
+        OrderCreationEvent.build(
+            merchant = PTag(listing.pubKey),
+            items = listOf(OrderItemTag(listing.address(), 1)),
+            amountInSats = totalInSats,
+            address = OrderAddress(name = "Ada Lovelace", line1 = "12 Market St", city = "Miami", country = "US"),
+        )
+
+    // One copy for the merchant and one for the buyer. Never `signer.sign(order)`: a signed kind 16 is a repost.
+    val sent = NIP17Factory().createOrderNIP17(order, signer)
+    sent.wraps.forEach { wrap ->
+        wrap.recipientPubKey()?.let { client.publish(wrap, dmRelays(it)) }
+    }
+}
+
+fun onOrderMessage(
+    rumor: Event,
+    amountsAsked: Map<OrderKey, Long>,
+) {
+    if (rumor !is OrderMessageEvent) return
+    // An order is buyer + merchant + id: an id alone proves nothing about who is writing.
+    // Two matches mean both parties used the same id: that message changes neither order.
+    val order = rumor.orderKeysIn { it in amountsAsked }.singleOrNull() ?: return
+    if (!rumor.isAuthorizedIn(order) || rumor.problems().isNotEmpty()) return
+
+    when (rumor) {
+        is PaymentRequestEvent -> rumor.paymentOptions().forEach { println("${it.mediumCode}: ${rumor.optionProblems(it)}") }
+
+        is OrderStatusEvent -> println(rumor.status())
+
+        is ShippingUpdateEvent -> println(rumor.tracking())
+
+        // Against what the merchant asked, never the amount the buyer wrote.
+        is PaymentReceiptEvent -> rumor.paymentProofs().forEach { println(rumor.proofProblems(it, amountsAsked.getValue(order))) }
+
+        else -> println(rumor.content)
+    }
+}
+```
+
+Offer to pay only an option with no `optionProblems`, and pay it only once the user approves;
+`NOT_CHECKABLE` means Quartz could not tell. Unsealing throws when an order's `pubkey` is not the
+seal's. Refuse a new order when you already know its `orderKey()?.swapped()`: the same id both ways
+would make later messages ambiguous.
+
+A receipt and its preimage say what the buyer claims: a merchant still checks their own wallet or
+mint. A payment request's `expiration` is its own deadline, not NIP-40 cleanup, so keep the
+message in the order's history after it passes.
+
+What was here before and answers differently now:
+
+- `LnInvoiceUtil.parseDetails` keeps the first description and the first expiry of an invoice that
+  repeats either, as lnd does, instead of the last, and answers null for one over 7089 characters.
+- `ClassifiedsEvent.image()` and `images()` follow the seller's sort order when the `image` tags have
+  one, instead of the order of the tags.
+- `ProductReviewEvent.build` throws `IllegalArgumentException` for a product that is not a kind-30402
+  address with a `d` and a lower-case key, and a review whose `d` names such a product has no
+  `product()` or `merchant()`: nobody could find it under the listing.
+
+An invoice with more than one payment hash can be shown (`parseDetails`) but is not payable:
+`parseInvoice` answers null and the payment checks say `INVALID_INVOICE`, because a receipt could be
+checked against another hash than the one the wallet paid.
+
+`AppDefinitionEvent.linkTo` opens a listing in the merchant's own shop (NIP-89). It refuses schemes
+that run code, install, call, write or open files and settings; pass a predicate to allow only
+those your app opens: `linkTo(address, PlatformType.IOS) { it == "https" }`.
+
 ## Multi-Relay Subscriptions
 
 Subscribe to different filters on different relays:

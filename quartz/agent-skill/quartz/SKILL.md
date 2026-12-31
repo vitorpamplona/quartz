@@ -18,13 +18,15 @@ The full guides live in the repo:
 - [One-shot relay operations](https://github.com/vitorpamplona/quartz/blob/main/quartz/src/commonMain/kotlin/com/vitorpamplona/quartz/nip01Core/relay/client/accessories/README.md) —
   the catalog of `fetch*`, `count`, publish and negentropy helpers.
 
-Two references beside this file go deeper, read them when the task touches them:
+Three references beside this file go deeper, read them when the task touches them:
 
 - `references/nip85-trusted-assertions.md` — kind 10040 provider lists and 30382–30385
   assertions: subjects, `providerFor`, rank readings, building and downloading cards.
 - `references/search-and-stores.md` — running your own `IEventStore` or search engine: the
   conformance battery, `StoreQueryContext`, the `SearchQuery` grammar, `EventSearchMatcher`,
   which text each kind indexes, `SubjectReferences`.
+- `references/open-markets-orders.md` — NIP-99 listings and Open Markets orders: placing one,
+  payment requests and receipts, `optionProblems`, `proofProblems`, and what must stay private.
 
 ## Setup
 

@@ -28,7 +28,7 @@ battery diffs sets, newest-first order and COUNTs, and each mismatch names its r
 - NIP-09: a kind 5 deletes and blocks only its author's events; a kind 5 against a kind 5 or a
   kind 62 has no effect (STORE-D05). `deletionsCovering(...)` (`nip01Core.store`) finds the
   deletions that apply to a set of events.
-- Stores never verify signatures; `verifyAndInsert` is the ingress helper.
+- Stores never verify signatures; `verifyAndInsert` is the ingress helper, `verifyAndInsertAll` the one for a batch (parallel verify, one transaction).
 
 ## Who is asking: `StoreQueryContext`
 

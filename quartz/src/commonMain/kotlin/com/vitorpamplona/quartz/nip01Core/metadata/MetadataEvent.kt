@@ -38,6 +38,8 @@ import com.vitorpamplona.quartz.nip01Core.metadata.tags.Lud06Tag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.Lud16Tag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.NameTag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.Nip05Tag
+import com.vitorpamplona.quartz.nip01Core.metadata.tags.PaymentPreference
+import com.vitorpamplona.quartz.nip01Core.metadata.tags.PaymentPreferenceTag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.PictureTag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.PronounsTag
 import com.vitorpamplona.quartz.nip01Core.metadata.tags.WebsiteTag
@@ -204,6 +206,30 @@ class MetadataEvent(
             }
         }
 
+    /**
+     * How this user wants to be paid as an Open Markets merchant. [PaymentPreference.MANUAL] when they
+     * do not say, and when they say something the spec does not have: [paymentPreferenceCode] tells
+     * those apart.
+     */
+    fun paymentPreference(): PaymentPreference = PaymentPreference.of(paymentPreferenceCode()) ?: PaymentPreference.MANUAL
+
+    /**
+     * The `payment_preference` as written, null when there is none: the tag the spec asks for, or the
+     * field of the same name that several clients put in the profile's JSON instead.
+     */
+    fun paymentPreferenceCode(): String? =
+        tags.firstNotNullOfOrNull(PaymentPreferenceTag::parse)
+            ?: if (mayNamePaymentPreference()) {
+                (contactMetadataJson()?.get(PaymentPreferenceTag.TAG_NAME) as? JsonPrimitive)
+                    ?.takeIf { it.isString && it.content.isNotBlank() }
+                    ?.content
+            } else {
+                null
+            }
+
+    /** False for most profiles, which spares them the parse. A `\u` escape can spell the field's name another way. */
+    private fun mayNamePaymentPreference() = PaymentPreferenceTag.TAG_NAME in content || "\\u" in content
+
     companion object {
         const val KIND = 0
         const val FIXED_D_TAG = ""
@@ -364,6 +390,40 @@ class MetadataEvent(
                         bannerMeta = bannerMeta,
                     )
 
+                    initializer()
+                }
+
+            return EventTemplate(createdAt, KIND, tags, content)
+        }
+
+        /**
+         * [latest] with its `payment_preference` set to [preference], or taken off when null, and
+         * everything else as it was. A profile that also has it in its JSON gets both changed, so
+         * the two never disagree.
+         */
+        fun updatePaymentPreference(
+            latest: MetadataEvent,
+            preference: PaymentPreference?,
+            createdAt: Long = TimeUtils.now(),
+            initializer: TagArrayBuilder<MetadataEvent>.() -> Unit = {},
+        ): EventTemplate<MetadataEvent> {
+            val metadata = latest.contactMetadataJson()
+            val content =
+                if (metadata != null && PaymentPreferenceTag.TAG_NAME in metadata) {
+                    val updated = metadata.toMutableMap()
+                    if (preference == null) {
+                        updated.remove(PaymentPreferenceTag.TAG_NAME)
+                    } else {
+                        updated[PaymentPreferenceTag.TAG_NAME] = JsonPrimitive(preference.code)
+                    }
+                    Json.encodeToString(JsonObject.serializer(), JsonObject(updated))
+                } else {
+                    latest.content
+                }
+
+            val tags =
+                latest.tags.builder<MetadataEvent> {
+                    if (preference == null) remove(PaymentPreferenceTag.TAG_NAME) else paymentPreference(preference)
                     initializer()
                 }
 

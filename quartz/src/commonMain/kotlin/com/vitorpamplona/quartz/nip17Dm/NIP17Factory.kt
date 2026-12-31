@@ -35,9 +35,11 @@ import com.vitorpamplona.quartz.nip25Reactions.ReactionEvent
 import com.vitorpamplona.quartz.nip30CustomEmoji.EmojiUrlTag
 import com.vitorpamplona.quartz.nip40Expiration.expiration
 import com.vitorpamplona.quartz.nip46RemoteSigner.signer.NostrSignerRemote
+import com.vitorpamplona.quartz.nip59Giftwrap.rumors.RumorAssembler
 import com.vitorpamplona.quartz.nip59Giftwrap.seals.SealEvent
 import com.vitorpamplona.quartz.nip59Giftwrap.wraps.GiftWrapEvent
 import com.vitorpamplona.quartz.nip59Giftwrap.wraps.GiftWrapTemplateConversion
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderMessageEvent
 import com.vitorpamplona.quartz.utils.TimeUtils
 import com.vitorpamplona.quartz.utils.mapNotNullAsync
 import kotlinx.coroutines.sync.Semaphore
@@ -73,14 +75,7 @@ class NIP17Factory {
         to: Set<HexKey>,
         signer: NostrSigner,
     ): SealsForWrapping {
-        val innerExpDelta =
-            event.expiration()?.let {
-                if (it > event.createdAt) {
-                    it - event.createdAt
-                } else {
-                    null
-                }
-            }
+        val innerExpDelta = expirationDelta(event)
 
         val bunkerLimiter = if (signer is NostrSignerRemote) Semaphore(BUNKER_PARALLELISM) else null
 
@@ -158,14 +153,7 @@ class NIP17Factory {
         recipientRelayHints: (HexKey) -> NormalizedRelayUrl? = { null },
         wrapTemplateConversion: GiftWrapTemplateConversion = { template, _ -> template },
     ): List<GiftWrapEvent> {
-        val innerExpDelta =
-            event.expiration()?.let {
-                if (it > event.createdAt) {
-                    it - event.createdAt
-                } else {
-                    null
-                }
-            }
+        val innerExpDelta = expirationDelta(event)
 
         val bunkerLimiter = if (signer is NostrSignerRemote) Semaphore(BUNKER_PARALLELISM) else null
 
@@ -191,6 +179,18 @@ class NIP17Factory {
             bunkerLimiter?.withPermit { build() } ?: build()
         }
     }
+
+    /**
+     * How long the seal and the wrap should outlive [event]'s creation, from its own `expiration`.
+     * Null for an order message: a payment request's `expiration` is when it stops being payable,
+     * not when relays should drop the record of it before the buyer ever reads it.
+     */
+    private fun expirationDelta(event: Event): Long? =
+        if (event is OrderMessageEvent) {
+            null
+        } else {
+            event.expiration()?.let { if (it > event.createdAt) it - event.createdAt else null }
+        }
 
     companion object {
         /**
@@ -245,6 +245,40 @@ class NIP17Factory {
             msg = rumor,
             wraps = createWraps(checkedRumor(rumor, signer), rumor.groupMembers(), signer, recipientRelayHints, wrapTemplateConversion),
         )
+
+    /**
+     * Seals and gift-wraps an Open Markets order message (`nip99Classifieds/orders/`: an order, a
+     * payment request, a status, a shipping update or a receipt) to its one recipient and to the
+     * sender. Nothing is signed but the seals: kinds 16 and 17 are orders only as unsigned rumors, so
+     * a signature would turn the message into a repost or a reaction. [Result.msg] is the rumor.
+     *
+     * @throws IllegalArgumentException when the template is not an order message to exactly one user.
+     */
+    suspend fun <T : OrderMessageEvent> createOrderNIP17(
+        template: EventTemplate<T>,
+        signer: NostrSigner,
+        recipientRelayHints: (HexKey) -> NormalizedRelayUrl? = { null },
+        wrapTemplateConversion: GiftWrapTemplateConversion = { template2, _ -> template2 },
+    ): Result {
+        val rumor: Event = RumorAssembler.assembleRumor(signer.pubKey, template.createdAt, template.kind, signer.finalTags(template.tags), template.content)
+        require(rumor is OrderMessageEvent) { "Not an order message: kind ${template.kind}" }
+        return wrapOrderNIP17(rumor, signer, recipientRelayHints, wrapTemplateConversion)
+    }
+
+    /** [createOrderNIP17] for a [rumor] already assembled, so a client can show it under its final id first. */
+    suspend fun wrapOrderNIP17(
+        rumor: OrderMessageEvent,
+        signer: NostrSigner,
+        recipientRelayHints: (HexKey) -> NormalizedRelayUrl? = { null },
+        wrapTemplateConversion: GiftWrapTemplateConversion = { template2, _ -> template2 },
+    ): Result {
+        // An order holds a home address and spendable proofs: it goes to one user, never to a group.
+        requireNotNull(rumor.recipient()) { "An order message goes to exactly one user" }
+        return Result(
+            msg = rumor,
+            wraps = createWraps(checkedRumor(rumor, signer), rumor.groupMembers(), signer, recipientRelayHints, wrapTemplateConversion),
+        )
+    }
 
     /** A rumor sealed by another key, or whose id is not its hash, would not reach anyone as itself. */
     private fun <T : Event> checkedRumor(

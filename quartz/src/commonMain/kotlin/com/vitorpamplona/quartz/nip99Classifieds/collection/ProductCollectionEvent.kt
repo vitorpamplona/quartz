@@ -29,6 +29,7 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.fastAny
 import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.types.AddressHint
+import com.vitorpamplona.quartz.nip01Core.signers.EventTemplate
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.dTag.dTag
@@ -42,6 +43,7 @@ import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip99Classifieds.shippingOptions
 import com.vitorpamplona.quartz.nip99Classifieds.tags.LocationTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.ShippingOptionTag
 import com.vitorpamplona.quartz.utils.TimeUtils
 
 /**
@@ -119,6 +121,7 @@ class ProductCollectionEvent(
 
         private const val PRODUCT_ADDRESS = "30402:"
 
+        @Deprecated("Kept for compiled callers. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
         fun build(
             title: String,
             products: List<Address>,
@@ -126,11 +129,32 @@ class ProductCollectionEvent(
             dTag: String,
             createdAt: Long = TimeUtils.now(),
             initializer: TagArrayBuilder<ProductCollectionEvent>.() -> Unit = {},
-        ) = eventTemplate(KIND, description, createdAt) {
-            dTag(dTag)
-            title(title)
-            products(products)
-            initializer()
-        }
+        ): EventTemplate<ProductCollectionEvent> = build(title, products, description, dTag, createdAt, image = null, initializer = initializer)
+
+        /** [shippingOptions] are kind-30406 options. A product uses them, or the [location], only by pointing at this collection. */
+        fun build(
+            title: String,
+            products: List<Address>,
+            description: String = "",
+            dTag: String,
+            createdAt: Long = TimeUtils.now(),
+            image: String? = null,
+            summary: String? = null,
+            shippingOptions: List<Address> = emptyList(),
+            location: String? = null,
+            geohash: String? = null,
+            initializer: TagArrayBuilder<ProductCollectionEvent>.() -> Unit = {},
+        ): EventTemplate<ProductCollectionEvent> =
+            eventTemplate(KIND, description, createdAt) {
+                dTag(dTag)
+                title(title)
+                products(products)
+                image?.let { image(it) }
+                summary?.let { summary(it) }
+                shippingOptions(shippingOptions.map { ShippingOptionTag(it, null) })
+                location?.let { location(it) }
+                geohash?.let { geohash(it) }
+                initializer()
+            }
     }
 }

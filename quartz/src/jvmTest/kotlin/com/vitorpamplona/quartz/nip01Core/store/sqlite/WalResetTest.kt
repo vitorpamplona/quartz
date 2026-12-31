@@ -53,6 +53,10 @@ class WalResetTest {
 
     private val limit = 64L * 1024 * 1024
 
+    // The size is looked at every 2,000 rows, 40 batches of 2.2 MB: a log just under the limit at one
+    // look (SQLite started it over by itself a moment before) grows by that much until the next.
+    private val bound = limit + 100L * 1024 * 1024
+
     @Test
     fun staysBoundedWhileReadersNeverPause() =
         runBlocking {
@@ -75,7 +79,7 @@ class WalResetTest {
                 done.set(true)
                 readers.awaitAll()
                 // 300 MB went through it.
-                assertTrue(largest < limit * 2, "the log reached ${largest / 1_000_000} MB")
+                assertTrue(largest < bound, "the log reached ${largest / 1_000_000} MB")
                 assertEquals(151 * 50, store.count(Filter(kinds = listOf(1))))
             } finally {
                 store.close()
@@ -117,7 +121,7 @@ class WalResetTest {
                 assertEquals(50, stuck.await(), "the reader keeps its own snapshot")
 
                 for (n in 101..200) store.batchInsert(batch(n))
-                assertTrue(wal.length() < limit * 2, "the log is still ${wal.length() / 1_000_000} MB")
+                assertTrue(wal.length() < bound, "the log is still ${wal.length() / 1_000_000} MB")
             } finally {
                 store.close()
                 dir.deleteRecursively()

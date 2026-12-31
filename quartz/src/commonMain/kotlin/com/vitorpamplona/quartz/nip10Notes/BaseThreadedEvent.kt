@@ -25,6 +25,7 @@ import com.vitorpamplona.quartz.experimental.nipsOnNostr.NipTextEvent
 import com.vitorpamplona.quartz.nip01Core.core.AddressSerializer
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.core.fastFirstNotNullOfOrNull
 import com.vitorpamplona.quartz.nip01Core.core.fastMapNotNull
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.taggedATags
@@ -40,10 +41,10 @@ import com.vitorpamplona.quartz.utils.lastNotNullOfOrNull
 
 fun Event.threadRootIdOrSelf(): HexKey {
     val threaded = this as? BaseThreadedEvent ?: return id
-    threaded.root()?.eventId?.let { return it }
+    threaded.rootId()?.let { return it }
     // NIP-10 legacy single-level form: when only a "reply"-marked e-tag is
     // present (no "root" marker), the reply target IS the conversation root.
-    threaded.markedReply()?.eventId?.let { return it }
+    threaded.markedReplyId()?.let { return it }
     return id
 }
 
@@ -86,6 +87,16 @@ open class BaseThreadedEvent(
 
     fun reply() = markedReply() ?: unmarkedReply()
 
+    // The ids of the tags above, without building them: a tag's relay hint is normalized and
+    // interned each time, and most callers (threading, mutes, notifications) read only the id.
+    private fun markedRootId(): HexKey? = tags.fastFirstNotNullOfOrNull(MarkedETag::parseRootId)
+
+    /** The id of [root]. */
+    internal fun rootId(): HexKey? = markedRootId() ?: tags.fastFirstNotNullOfOrNull(MarkedETag::parseUnmarkedId)
+
+    /** The id of [markedReply]. */
+    internal fun markedReplyId(): HexKey? = tags.lastNotNullOfOrNull(MarkedETag::parseReplyId)
+
     fun threadTags() = tags.mapNotNull(MarkedETag::parseAllThreadTags)
 
     /** The ids of [threadTags]: every well-formed `e` id (root, reply, mention, fork or positional), in tag order. */
@@ -104,14 +115,14 @@ open class BaseThreadedEvent(
             }
         }
 
-    open fun markedReplyTos() = listOfNotNull(markedRoot()?.eventId, markedReply()?.eventId)
+    open fun markedReplyTos() = listOfNotNull(markedRootId(), markedReplyId())
 
     open fun unmarkedReplyTos(): List<HexKey> = tags.mapNotNull(MarkedETag::parseOnlyPositionalThreadTagsIds)
 
     open fun replyingTo() =
-        markedReply()?.eventId
-            ?: markedRoot()?.eventId
-            ?: unmarkedReply()?.eventId
+        markedReplyId()
+            ?: markedRootId()
+            ?: tags.lastNotNullOfOrNull(MarkedETag::parseUnmarkedId)
 
     open fun replyingToAddressOrEvent(): String? {
         val oldStylePositional = tags.lastOrNull { it.size > 1 && it.size <= 3 && (it[0] == "e" || it[0] == "a") }?.get(1)
