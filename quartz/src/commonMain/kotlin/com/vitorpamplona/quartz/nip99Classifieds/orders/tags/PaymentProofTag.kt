@@ -22,6 +22,8 @@ package com.vitorpamplona.quartz.nip99Classifieds.orders.tags
 
 import androidx.compose.runtime.Stable
 import com.vitorpamplona.quartz.nip01Core.core.has
+import com.vitorpamplona.quartz.nip99Classifieds.orders.stripLightningScheme
+import com.vitorpamplona.quartz.nipBCOnchainZaps.address.BitcoinUri
 import com.vitorpamplona.quartz.utils.arrayOfNotNull
 import com.vitorpamplona.quartz.utils.ensure
 
@@ -31,7 +33,7 @@ import com.vitorpamplona.quartz.utils.ensure
  * provider reference and proof. [proof] is null when the sender left it out.
  */
 @Stable
-data class PaymentProofTag(
+class PaymentProofTag(
     val mediumCode: String,
     val reference: String,
     val proof: String?,
@@ -42,15 +44,48 @@ data class PaymentProofTag(
     val medium: PaymentMedium? get() = PaymentMedium.of(mediumCode)
 
     /**
-     * What makes two proofs the same payment: the medium and the proof (the reference, without one).
-     * A payment counts once however many receipts, for however many orders, repeat it.
+     * What makes two proofs the same payment, to count it once however many receipts, for however
+     * many orders, repeat it: the medium in one spelling and the proof (the reference, without one).
+     * A Bitcoin transaction can pay several addresses, so there it is the transaction and the address.
      */
-    fun identity(): String = if (proof != null) "$mediumCode:proof:${proof.trim().normalized()}" else "$mediumCode:reference:${reference.trim().normalized()}"
+    fun identity(): String {
+        val code = medium?.code ?: mediumCode.trim().lowercase()
+        if (proof == null) return "$code:reference:${normalizedReference()}"
+        // A preimage and a txid are hex, in either case; a Cashu token is case-sensitive.
+        return when (medium) {
+            PaymentMedium.LIGHTNING -> "$code:proof:${proof.trim().lowercase()}"
+            PaymentMedium.BITCOIN -> "$code:proof:${proof.trim().lowercase()}:${normalizedReference()}"
+            else -> "$code:proof:${proof.trim()}"
+        }
+    }
 
-    // A preimage and a txid are hex and an invoice bech32, in either case; a Cashu token is case-sensitive.
-    private fun String.normalized() = if (medium == PaymentMedium.LIGHTNING || medium == PaymentMedium.BITCOIN) lowercase() else this
+    private fun normalizedReference(): String =
+        when (medium) {
+            PaymentMedium.LIGHTNING -> stripLightningScheme(reference).lowercase()
+
+            // The same address as a `bitcoin:` URI, or in capitals, is the same address.
+            PaymentMedium.BITCOIN -> BitcoinUri.parseAddressOrUri(reference)?.address?.address ?: reference.trim()
+
+            else -> reference.trim()
+        }
 
     fun toTagArray() = assemble(mediumCode, reference, proof)
+
+    override fun equals(other: Any?): Boolean =
+        this === other ||
+            (
+                other is PaymentProofTag &&
+                    mediumCode == other.mediumCode &&
+                    reference == other.reference &&
+                    proof == other.proof
+            )
+
+    override fun hashCode(): Int {
+        var result = mediumCode.hashCode()
+        result = 31 * result + reference.hashCode()
+        result = 31 * result + proof.hashCode()
+        return result
+    }
 
     /** Without the proof, which may be spendable money. */
     override fun toString(): String = "PaymentProofTag($mediumCode, proof ${if (proof == null) "missing" else "hidden"})"

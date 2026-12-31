@@ -57,12 +57,30 @@ class PaymentReceiptEvent(
     fun paymentProofs(): List<PaymentProofTag> = tags.paymentProofs()
 
     /**
-     * What is wrong with [proof], as far as it can be checked with no network: a Lightning proof's
-     * invoice must be a mainnet one for [amountInSats] and its preimage must hash to the invoice's
-     * payment hash. Nothing wrong is not settlement: the merchant still has to find that invoice
-     * among their own. [PaymentProblem.NOT_CHECKABLE] is every other medium.
+     * What is wrong with [proof] of a payment of [expectedSats], as far as it can be checked with no
+     * network: a Lightning proof's invoice must be a mainnet one for exactly that amount and its
+     * preimage must hash to the invoice's payment hash. Nothing wrong is not settlement: the
+     * merchant still has to find that invoice among their own. [PaymentProblem.NOT_CHECKABLE] is
+     * every other medium.
+     *
+     * [expectedSats] is what the reader knows was asked, from the payment request they sent. Never
+     * [amountInSats]: the buyer writes that, and a smaller one would make a smaller invoice pass. It is
+     * only compared: [PaymentProblem.RECEIPT_AMOUNT_DIFFERS], or [PaymentProblem.NO_AMOUNT].
      */
-    fun proofProblems(proof: PaymentProofTag): Set<PaymentProblem> = checkProof(proof, amountInSats())
+    fun proofProblems(
+        proof: PaymentProofTag,
+        expectedSats: Long,
+    ): Set<PaymentProblem> {
+        val problems = LinkedHashSet<PaymentProblem>()
+        val claimed = amountInSats()
+        if (claimed == null) {
+            problems.add(PaymentProblem.NO_AMOUNT)
+        } else if (claimed != expectedSats) {
+            problems.add(PaymentProblem.RECEIPT_AMOUNT_DIFFERS)
+        }
+        problems.addAll(checkProof(proof, expectedSats))
+        return problems
+    }
 
     override fun collectProblems(collector: ProblemCollector) {
         collector.exactlyOne(OrderAmountTag.TAG_NAME) { OrderAmountTag.parse(it) != null }

@@ -46,16 +46,16 @@ fun TagArray.visibility() = firstNotNullOfOrNull(VisibilityTag::parseVisibility)
 fun TagArray.isHidden() = firstNotNullOfOrNull(VisibilityTag::parse) == VisibilityTag.VISIBILITY.HIDDEN.code
 
 /** The gallery: images with a sort order from low to high, then the ones without, in tag order. */
-fun TagArray.productImages(): List<ProductImageTag> {
+internal fun TagArray.productImages(): List<ProductImageTag> {
     val images = mapNotNull(ProductImageTag::parse)
     return if (images.any { it.order != null }) images.sortedBy { it.order ?: Long.MAX_VALUE } else images
 }
 
-fun TagArray.weight() = firstNotNullOfOrNull { WeightTag.parse(it) }
+internal fun TagArray.weight() = firstNotNullOfOrNull { WeightTag.parse(it) }
 
-fun TagArray.packageSize() = firstNotNullOfOrNull { PackageSizeTag.parse(it) }
+internal fun TagArray.packageSize() = firstNotNullOfOrNull { PackageSizeTag.parse(it) }
 
-fun TagArray.supersedes() = onlyOne(SupersedesTag.TAG_NAME, SupersedesTag::parse)
+internal fun TagArray.supersedes() = onlyOne(SupersedesTag.TAG_NAME, SupersedesTag::parse)
 
 fun TagArray.stock() = firstNotNullOfOrNull(StockTag::parse)
 

@@ -30,6 +30,7 @@ import com.vitorpamplona.quartz.nip40Expiration.ExpirationTag
 import com.vitorpamplona.quartz.nip40Expiration.expiration
 import com.vitorpamplona.quartz.nip59Giftwrap.rumors.kotlinSerialization.RumorKSerializer
 import com.vitorpamplona.quartz.nip59Giftwrap.seals.SealEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderMessageEvent
 import com.vitorpamplona.quartz.utils.EventFactory
 import com.vitorpamplona.quartz.utils.TimeUtils
 import kotlinx.serialization.Serializable
@@ -44,6 +45,12 @@ class Rumor(
     val tags: Array<Array<String>>?,
     val content: String?,
 ) : OptimizedSerializable {
+    /**
+     * This rumor as the event its [event] seal proves: by the seal's author, with a recomputed id.
+     *
+     * @throws IllegalArgumentException for an Open Markets order message whose `pubkey` is missing
+     * or not the seal's: money and addresses are not worth guessing over.
+     */
     fun mergeWith(event: SealEvent): Event {
         val newPubKey = event.pubKey // forces to be the pubkey of the seal to make sure impersonators don't impersonate
         val newCreatedAt = if (createdAt != null && createdAt > MIN_CREATED_AT) createdAt else event.createdAt
@@ -52,9 +59,14 @@ class Rumor(
         // on a seal is a leak from the client that sealed it, not something the author wrote. A rumor
         // with its own keeps it alone: that one is read first anyway, and a second one would make a
         // payment request carry its singleton `expiration` twice.
+        // An order message never takes it: there it is when a payment stops being possible, which the
+        // merchant did not say.
         val rumorTags = tags ?: emptyArray()
+        val isOrder = OrderMessageEvent.isOrderRumor(newKind, rumorTags)
+        // Reading it as the seal's author would turn somebody else's words into that author's order.
+        require(!isOrder || pubKey == newPubKey) { "An order message by $pubKey in a seal by $newPubKey" }
         val newTags =
-            if (rumorTags.expiration() != null) {
+            if (isOrder || rumorTags.expiration() != null) {
                 rumorTags
             } else {
                 rumorTags + event.tags.filter { it.size > 1 && it[0] == ExpirationTag.TAG_NAME }

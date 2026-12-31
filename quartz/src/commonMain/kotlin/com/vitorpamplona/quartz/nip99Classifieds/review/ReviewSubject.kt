@@ -25,7 +25,7 @@ import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.AddressSerializer
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
-import com.vitorpamplona.quartz.utils.Hex
+import com.vitorpamplona.quartz.nip99Classifieds.orders.isPubKey
 
 /** What a kind-31555 review is about, as its `d` spells it. */
 @Immutable
@@ -48,16 +48,16 @@ sealed interface ReviewSubject {
     }
 
     companion object {
-        /** Null for a `d` that names neither, such as another app's reviews on the same kind. */
+        /** Null for a `d` that names neither, or whose key is not 64 lower-case hex digits, such as another app's reviews on the same kind. */
         fun parse(dTag: String): ReviewSubject? {
             if (dTag.startsWith(ProductReviewEvent.PRODUCT_PREFIX)) {
                 val id = dTag.substring(ProductReviewEvent.PRODUCT_PREFIX.length)
                 if (!AddressSerializer.isAddressShape(id)) return null
-                return Address.parse(id)?.takeIf { it.kind == ClassifiedsEvent.KIND }?.let(::Product)
+                return Address.parse(id)?.takeIf { it.kind == ClassifiedsEvent.KIND && isPubKey(it.pubKeyHex) }?.let(::Product)
             }
             if (dTag.startsWith(ProductReviewEvent.MERCHANT_PREFIX)) {
                 val key = dTag.substring(ProductReviewEvent.MERCHANT_PREFIX.length)
-                return if (Hex.isHex64(key)) Merchant(key) else null
+                return if (isPubKey(key)) Merchant(key) else null
             }
             return null
         }

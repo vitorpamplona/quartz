@@ -286,7 +286,7 @@ class ClassifiedsEvent(
         val collector = ProblemCollector(tags)
         collector.exactlyOne(DTag.TAG_NAME) { !it.getOrNull(1).isNullOrEmpty() }
         collector.exactlyOne(TitleTag.TAG_NAME) { TitleTag.parse(it)?.isNotBlank() == true }
-        collector.exactlyOne(PriceTag.TAG_NAME) { PriceTag.parse(it)?.isPayable() == true }
+        collector.exactlyOne(PriceTag.TAG_NAME) { PriceTag.parse(it)?.let { price -> price.hasValidAmount() && price.hasValidCurrency() } == true }
         collector.atMostOne(SummaryTag.TAG_NAME) { true }
         collector.atMostOne(PublishedAtTag.TAG_NAME) { PublishedAtTag.parse(it) != null }
         collector.atMostOne(StatusTag.TAG_NAME) { tag -> StatusTag.STATUS.entries.any { it.value == StatusTag.parse(tag) } }

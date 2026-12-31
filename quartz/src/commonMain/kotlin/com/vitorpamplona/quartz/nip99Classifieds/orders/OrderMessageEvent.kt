@@ -32,7 +32,7 @@ import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem
 import com.vitorpamplona.quartz.nip99Classifieds.ProblemCollector
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.MessageTypeTag
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderTag
-import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentOptionTag
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentProofTag
 
 /**
  * A private message about an Open Markets order: kind 16, told apart by its `type` tag, or a
@@ -43,6 +43,10 @@ import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentOptionTag
  * Kinds 16 and 17 belong to NIP-18 and NIP-25 on relays: only an event with no signature and the
  * tags of [isOrderMessage] or [isPaymentReceipt] parses as one of these classes. Everything else
  * stays a `GenericRepostEvent` or an `ExternalReactionEvent`.
+ *
+ * Its author is proven by the seal alone. `SealEvent.unsealThrowing` and `Rumor.mergeWith` refuse an
+ * order rumor whose own `pubkey` is not the seal's, with an [IllegalArgumentException]
+ * (`unsealOrNull` answers null): it is a forgery, or another client's mistake, and not an order.
  *
  * Not searchable: they hold names, addresses, invoices and bearer money.
  */
@@ -80,14 +84,28 @@ abstract class OrderMessageEvent(
     /**
      * Every order this message may be about: [orderKey] first, then the same id with the two roles
      * swapped. The message alone cannot say which: a buyer's cancellation and a merchant's look alike.
-     * Only the order's creation settles it, so look these up in order ([orderKeyIn]).
+     * Only the order's creation settles it, so look these up ([orderKeysIn]).
+     *
+     * An id is unique among one buyer's orders with one merchant, and the other party can reuse it:
+     * after `buyer:merchant:id`, a creation for `merchant:buyer:id` ([OrderKey.swapped]) would make
+     * every later cancellation between them name two orders. Refuse such a creation.
      */
     open fun orderKeys(): List<OrderKey> {
         val usual = orderKey() ?: return emptyList()
         return listOf(usual, OrderKey(usual.merchant, usual.buyer, usual.orderId)).distinct()
     }
 
-    /** The order among [orderKeys] that [isKnown], or [orderKey] when none is. */
+    /**
+     * Every order among [orderKeys] that [isKnown], the author's usual role first. Two when both
+     * parties created an order with the same id: then the message does not say which one it is about,
+     * and must not change either without asking. Empty when none is known.
+     */
+    inline fun orderKeysIn(isKnown: (OrderKey) -> Boolean): List<OrderKey> = orderKeys().filter(isKnown)
+
+    /**
+     * The first of [orderKeysIn], or [orderKey] when none is known. It hides an ambiguous message: a
+     * client that does not refuse an order whose [OrderKey.swapped] key it knows needs [orderKeysIn].
+     */
     inline fun orderKeyIn(isKnown: (OrderKey) -> Boolean): OrderKey? = orderKeys().firstOrNull(isKnown) ?: orderKey()
 
     private fun keyWithAuthorAs(role: OrderRole): OrderKey? {
@@ -130,7 +148,18 @@ abstract class OrderMessageEvent(
         fun isOrderMessage(tags: TagArray): Boolean = tags.fastAny(MessageTypeTag::isTag) && tags.fastAny(OrderTag::isTag)
 
         /** The tags that make an unsigned kind 17 a receipt: an `order` and a `payment`. */
-        fun isPaymentReceipt(tags: TagArray): Boolean = tags.fastAny(OrderTag::isTag) && tags.fastAny(PaymentOptionTag::isTag)
+        fun isPaymentReceipt(tags: TagArray): Boolean = tags.fastAny(OrderTag::isTag) && tags.fastAny(PaymentProofTag::isTag)
+
+        /** Whether an unsigned event of this [kind] and [tags] is one of these messages. */
+        internal fun isOrderRumor(
+            kind: Int,
+            tags: TagArray,
+        ): Boolean =
+            when (kind) {
+                KIND -> isOrderMessage(tags)
+                PaymentReceiptEvent.KIND -> isPaymentReceipt(tags)
+                else -> false
+            }
 
         /** The class for a kind-16 rumor [isOrderMessage] accepted, by its `type`. */
         internal fun ofType(

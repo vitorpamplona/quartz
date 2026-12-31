@@ -47,6 +47,8 @@ import com.vitorpamplona.quartz.utils.TimeUtils
  * the shipping option and where to send it. A proposal, not a purchase: the merchant recalculates
  * the total and answers with a [PaymentRequestEvent]. `content` holds the buyer's notes.
  *
+ * Refuse one whose [orderKey], [OrderKey.swapped], is an order already known: see [orderKeys].
+ *
  * Not searchable: see [OrderMessageEvent].
  */
 @Immutable

@@ -30,6 +30,7 @@ import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem.ItemFromAnot
 import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem.Malformed
 import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem.Missing
 import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem.Repeated
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderAddress
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderItemTag
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderStatus
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentMedium
@@ -222,8 +223,8 @@ class OrderMessagesTest {
         assertFalse("cashuAbc" in ecash.toString(), "bearer money stays out of logs")
         assertNull(fiat.proof)
         assertEquals(listOf<OpenMarketsProblem>(Malformed("payment", "fiat")), event.problems())
-        assertEquals(setOf(PaymentProblem.NOT_CHECKABLE), event.proofProblems(ecash))
-        assertEquals(setOf(PaymentProblem.NO_PROOF), event.proofProblems(fiat))
+        assertEquals(setOf(PaymentProblem.NOT_CHECKABLE), event.proofProblems(ecash, 21_000))
+        assertEquals(setOf(PaymentProblem.NO_PROOF), event.proofProblems(fiat, 21_000))
     }
 
     @Test
@@ -288,6 +289,10 @@ class OrderMessagesTest {
     fun unknownAddressPartsAreKept() {
         val event = rumor(buyer, 16, *specOrder, arrayOf("address_block", "7"), arrayOf("address_", "x"), arrayOf("address_line2", " ")) as OrderCreationEvent
         assertEquals(mapOf("block" to "7"), event.address()?.other)
+        assertEquals(OrderAddress.parse(event.tags), event.address())
+        assertEquals(OrderAddress.parse(event.tags).hashCode(), event.address().hashCode())
+        assertNotEquals(OrderAddress(city = "Miami"), OrderAddress(city = "Miami", other = mapOf("block" to "7")))
+        assertNotEquals(OrderAddress(city = "Miami"), OrderAddress(name = "Miami"))
         assertNull(event.address()?.line2)
     }
 

@@ -294,7 +294,16 @@ object LnInvoiceUtil {
     private const val PAYMENT_HASH_VALUES = 52
 
     /** Default expiry per BOLT-11 when the `x` field is absent. */
-    internal const val DEFAULT_EXPIRY_SECONDS = 3600L
+    private const val DEFAULT_EXPIRY_SECONDS = 3600L
+
+    /** The end of an invoice in Unix seconds, or the largest Long for one that says a time past it. */
+    internal fun expiryOf(
+        timestamp: Long,
+        expirySeconds: Long?,
+    ): Long {
+        val seconds = expirySeconds ?: DEFAULT_EXPIRY_SECONDS
+        return if (seconds > Long.MAX_VALUE - timestamp) Long.MAX_VALUE else timestamp + seconds
+    }
 
     /**
      * The human-relevant tagged fields of a BOLT-11 invoice: when it was created,
@@ -306,7 +315,7 @@ object LnInvoiceUtil {
         val description: String?,
         val expirySeconds: Long?,
     ) {
-        fun expiresAt(): Long = timestamp + (expirySeconds ?: DEFAULT_EXPIRY_SECONDS)
+        fun expiresAt(): Long = expiryOf(timestamp, expirySeconds)
     }
 
     /**
@@ -369,7 +378,8 @@ object LnInvoiceUtil {
                 TAG_EXPIRY -> {
                     var seconds = 0L
                     for (j in dataStart until dataEnd) {
-                        seconds = (seconds shl 5) or values[j].toLong()
+                        // A field can be longer than a Long: what does not fit is as good as never.
+                        seconds = if (seconds > (Long.MAX_VALUE shr 5)) Long.MAX_VALUE else (seconds shl 5) or values[j].toLong()
                     }
                     expiry = seconds
                 }

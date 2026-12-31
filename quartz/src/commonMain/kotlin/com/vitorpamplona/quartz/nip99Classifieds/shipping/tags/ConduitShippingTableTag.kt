@@ -31,25 +31,67 @@ import kotlinx.serialization.json.longOrNull
 
 /** Up to [maxWeightGrams], shipping costs [priceMinor]. */
 @Immutable
-data class ShippingBand(
+class ShippingBand(
     val maxWeightGrams: Long,
     val priceMinor: Long,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        this === other ||
+            (
+                other is ShippingBand &&
+                    maxWeightGrams == other.maxWeightGrams &&
+                    priceMinor == other.priceMinor
+            )
+
+    override fun hashCode(): Int {
+        var result = maxWeightGrams.hashCode()
+        result = 31 * result + priceMinor.hashCode()
+        return result
+    }
+}
 
 /** The bands for one [country] (ISO 3166-1 alpha-2, upper case), lightest first. */
 @Immutable
-data class ShippingRule(
+class ShippingRule(
     val country: String,
     val bands: List<ShippingBand>,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        this === other ||
+            (
+                other is ShippingRule &&
+                    country == other.country &&
+                    bands == other.bands
+            )
+
+    override fun hashCode(): Int {
+        var result = country.hashCode()
+        result = 31 * result + bands.hashCode()
+        return result
+    }
+}
 
 /** The rules of the seller's own country, or of the rest of the world. */
 @Immutable
-data class ShippingZone(
+class ShippingZone(
     val rules: List<ShippingRule>,
     /** Orders from this much ship free in the zone. Null when it is not set; Conduit also writes 0 for that. */
     val freeShippingThresholdMinor: Long?,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        this === other ||
+            (
+                other is ShippingZone &&
+                    rules == other.rules &&
+                    freeShippingThresholdMinor == other.freeShippingThresholdMinor
+            )
+
+    override fun hashCode(): Int {
+        var result = rules.hashCode()
+        result = 31 * result + freeShippingThresholdMinor.hashCode()
+        return result
+    }
+}
 
 /**
  * Conduit's own shipping rates, `["conduit_shipping_table", <version>, <json>]` on a kind 30406.
@@ -59,7 +101,7 @@ data class ShippingZone(
  * Prices are in the minor unit of [currency]: cents for USD, whole sats for SATS.
  */
 @Immutable
-data class ConduitShippingTable(
+class ConduitShippingTable(
     val currency: String,
     val originCountry: String?,
     val domestic: ShippingZone?,
@@ -87,6 +129,26 @@ data class ConduitShippingTable(
             return if (free != null && subtotalMinor != null && subtotalMinor >= free) 0 else band.priceMinor
         }
         return null
+    }
+
+    override fun equals(other: Any?): Boolean =
+        this === other ||
+            (
+                other is ConduitShippingTable &&
+                    currency == other.currency &&
+                    originCountry == other.originCountry &&
+                    domestic == other.domestic &&
+                    international == other.international &&
+                    version == other.version
+            )
+
+    override fun hashCode(): Int {
+        var result = currency.hashCode()
+        result = 31 * result + originCountry.hashCode()
+        result = 31 * result + domestic.hashCode()
+        result = 31 * result + international.hashCode()
+        result = 31 * result + version.hashCode()
+        return result
     }
 }
 

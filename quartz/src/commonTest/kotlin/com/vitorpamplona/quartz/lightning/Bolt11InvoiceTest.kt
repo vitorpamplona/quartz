@@ -36,6 +36,7 @@ object TestInvoices {
         paymentHash: ByteArray,
         timestamp: Long,
         expirySeconds: Long? = null,
+        expiryGroups: List<Int>? = expirySeconds?.let { seconds -> (3 downTo 0).map { ((seconds shr (5 * it)) and 31).toInt() } },
     ): String {
         val data = ArrayList<Byte>()
         for (i in 6 downTo 0) data.add(((timestamp shr (5 * i)) and 31).toByte())
@@ -43,11 +44,11 @@ object TestInvoices {
         data.add(1) // 52 = 1 * 32 + 20
         data.add(20)
         data.addAll(Bech32.eight2five(paymentHash))
-        if (expirySeconds != null) {
+        if (expiryGroups != null) {
             data.add(6) // x
             data.add(0)
-            data.add(4)
-            for (i in 3 downTo 0) data.add(((expirySeconds shr (5 * i)) and 31).toByte())
+            data.add(expiryGroups.size.toByte())
+            expiryGroups.forEach { data.add(it.toByte()) }
         }
         repeat(104) { data.add(0) }
         return Bech32.encode(hrp, data, Bech32.Encoding.Bech32)

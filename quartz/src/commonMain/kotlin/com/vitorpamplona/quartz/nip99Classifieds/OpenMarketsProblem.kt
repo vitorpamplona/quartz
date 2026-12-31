@@ -28,7 +28,8 @@ import com.vitorpamplona.quartz.nip01Core.core.fastForEach
 /**
  * One way an Open Markets event breaks the spec, as the `problems()` of the listing, review and
  * order classes report it. Tags are named by their tag name. A reader decides which ones matter to
- * it: a missing `subject` stops nothing, two `price` tags do.
+ * it: a missing `subject` stops nothing, two `price` tags do. Kinds of problem may be added, so a
+ * `when` over them needs an `else`.
  */
 @Immutable
 sealed interface OpenMarketsProblem {

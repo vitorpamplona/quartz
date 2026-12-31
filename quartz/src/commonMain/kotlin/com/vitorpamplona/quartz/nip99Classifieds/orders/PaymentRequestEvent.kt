@@ -27,8 +27,9 @@ import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip40Expiration.ExpirationTag
-import com.vitorpamplona.quartz.nip40Expiration.expiration
 import com.vitorpamplona.quartz.nip99Classifieds.ProblemCollector
+import com.vitorpamplona.quartz.nip99Classifieds.countNamed
+import com.vitorpamplona.quartz.nip99Classifieds.onlyOne
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.MessageTypeTag
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderAmountTag
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentOptionTag
@@ -66,8 +67,14 @@ class PaymentRequestEvent(
     /** The ways to pay, in the merchant's order, media Quartz does not know included. */
     fun paymentOptions(): List<PaymentOptionTag> = tags.paymentOptions()
 
-    /** The request's own expiry, in Unix seconds. An invoice in it may end sooner: see [expiresAt]. */
-    fun requestExpiration(): Long? = tags.expiration()
+    /**
+     * The request's own expiry, in Unix seconds. An invoice in it may end sooner: see [expiresAt].
+     * Null when it has none, and when it is repeated or not a time ([hasInvalidExpiration]).
+     */
+    fun requestExpiration(): Long? = tags.onlyOne(ExpirationTag.TAG_NAME, ExpirationTag::parse)
+
+    /** Whether it says when it ends in a way nobody can read: twice, or not as a time. It must not be paid. */
+    fun hasInvalidExpiration(): Boolean = requestExpiration() == null && tags.countNamed(ExpirationTag.TAG_NAME) > 0
 
     /** When [option] stops being payable: the earliest of the request's expiry and its invoice's own. */
     fun expiresAt(option: PaymentOptionTag): Long? {
@@ -76,24 +83,37 @@ class PaymentRequestEvent(
         return if (request != null && invoice != null) minOf(request, invoice) else request ?: invoice
     }
 
+    /** Whether [option] has ended. False also when nobody can tell: [optionProblems] says so. */
     fun isExpired(
         option: PaymentOptionTag,
         now: Long = TimeUtils.now(),
     ): Boolean = expiresAt(option)?.let { it <= now } ?: false
 
     /**
-     * Why [option] must not be paid for this request, or nothing. An invoice has to be a Bitcoin
-     * mainnet BOLT11 one, for exactly [amountInSats], still payable. A Lightning address, a Bitcoin
-     * address and a Cashu request are destinations: only their expiry is checked here, and the
-     * invoice a Lightning address returns goes through [checkInvoice].
+     * Why [option] must not be paid for this request, or nothing. The request needs one readable
+     * amount and must not have ended. An invoice has to be a Bitcoin mainnet BOLT11 one, for exactly
+     * [amountInSats], still payable; a Bitcoin address, a mainnet one. A Lightning address is only
+     * well formed here: the invoice it returns goes through [checkInvoice].
+     *
+     * What Quartz cannot check (ecash, fiat, LNURL, BOLT12, media it does not know) is never
+     * empty: it has [PaymentProblem.NOT_CHECKABLE], and the user decides.
      */
     fun optionProblems(
         option: PaymentOptionTag,
         now: Long = TimeUtils.now(),
     ): Set<PaymentProblem> {
+        val amount = amountInSats()
+        val problems = LinkedHashSet<PaymentProblem>()
+        if (hasInvalidExpiration()) problems.add(PaymentProblem.INVALID_EXPIRATION)
         val invoice = option.bolt11()
-        if (invoice != null) return checkInvoice(invoice, amountInSats(), now, requestExpiration())
-        return if (isExpired(option, now)) setOf(PaymentProblem.EXPIRED) else emptySet()
+        if (invoice != null) {
+            problems.addAll(checkInvoice(invoice, amount, now, requestExpiration()))
+        } else {
+            if (amount == null) problems.add(PaymentProblem.NO_AMOUNT)
+            if (isExpired(option, now)) problems.add(PaymentProblem.EXPIRED)
+            problems.addAll(checkDestination(option, amount))
+        }
+        return problems
     }
 
     override fun collectProblems(collector: ProblemCollector) {

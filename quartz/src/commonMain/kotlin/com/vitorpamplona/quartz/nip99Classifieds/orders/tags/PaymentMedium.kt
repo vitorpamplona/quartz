@@ -32,6 +32,7 @@ enum class PaymentMedium(
     ;
 
     companion object {
-        fun of(code: String?) = entries.firstOrNull { it.code == code }
+        /** The medium [code] names, in any letter case. */
+        fun of(code: String?): PaymentMedium? = code?.trim()?.lowercase()?.let { wanted -> entries.firstOrNull { it.code == wanted } }
     }
 }

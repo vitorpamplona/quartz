@@ -107,7 +107,7 @@ class PaymentChecksTest {
             proof: String?,
         ): Set<PaymentProblem> {
             val tag = PaymentProofTag(PaymentMedium.LIGHTNING, reference, proof)
-            return RumorAssembler.assembleRumor(buyer, PaymentReceiptEvent.build(PTag(merchant), "o1", 21_000, listOf(tag))).proofProblems(tag)
+            return RumorAssembler.assembleRumor(buyer, PaymentReceiptEvent.build(PTag(merchant), "o1", 21_000, listOf(tag))).proofProblems(tag, 21_000)
         }
         // A receipt long after the invoice ended still proves the payment.
         assertEquals(emptySet(), check(invoice(), preimage.toHexKey()))

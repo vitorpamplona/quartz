@@ -41,20 +41,20 @@ import com.vitorpamplona.quartz.utils.Hex
 // identity, money and state answer null when their tag appears twice.
 
 /** 64 lower-case hex digits: the only form two keys can be compared in. */
-internal fun isPubKey(value: String): Boolean = Hex.isHex64(value) && value.none { it in 'A'..'F' }
+internal fun isPubKey(value: String): Boolean = Hex.isHexKey(value) && value.none { it in 'A'..'F' }
 
-fun TagArray.orderRecipient(): HexKey? = onlyOne(PTag.TAG_NAME, PTag::parseKey)?.takeIf(::isPubKey)
+internal fun TagArray.orderRecipient(): HexKey? = onlyOne(PTag.TAG_NAME, PTag::parseKey)?.takeIf(::isPubKey)
 
-fun TagArray.orderId(): String? = onlyOne(OrderTag.TAG_NAME, OrderTag::parse)
+internal fun TagArray.orderId(): String? = onlyOne(OrderTag.TAG_NAME, OrderTag::parse)
 
-fun TagArray.orderAmount(): Long? = onlyOne(OrderAmountTag.TAG_NAME, OrderAmountTag::parse)
+internal fun TagArray.orderAmount(): Long? = onlyOne(OrderAmountTag.TAG_NAME, OrderAmountTag::parse)
 
-fun TagArray.orderShipping(): Address? = onlyOne(ShippingTag.TAG_NAME, ShippingTag::parse)
+internal fun TagArray.orderShipping(): Address? = onlyOne(ShippingTag.TAG_NAME, ShippingTag::parse)
 
-fun TagArray.statusCode(): String? = onlyOne(OrderStatusTag.TAG_NAME, OrderStatusTag::parse)
+internal fun TagArray.statusCode(): String? = onlyOne(OrderStatusTag.TAG_NAME, OrderStatusTag::parse)
 
 /** The message's `type`; null when it is absent or when two `type` tags disagree. */
-fun TagArray.messageType(): String? {
+internal fun TagArray.messageType(): String? {
     var type: String? = null
     fastForEach { tag ->
         val found = MessageTypeTag.parse(tag) ?: return@fastForEach
@@ -64,10 +64,10 @@ fun TagArray.messageType(): String? {
     return type
 }
 
-fun TagArray.orderItems(): List<OrderItemTag> = mapNotNull(OrderItemTag::parse)
+internal fun TagArray.orderItems(): List<OrderItemTag> = mapNotNull(OrderItemTag::parse)
 
-fun TagArray.freeFormAddress(): String? = firstNotNullOfOrNull(FreeFormAddressTag::parse)
+internal fun TagArray.freeFormAddress(): String? = firstNotNullOfOrNull(FreeFormAddressTag::parse)
 
-fun TagArray.paymentOptions(): List<PaymentOptionTag> = mapNotNull(PaymentOptionTag::parse)
+internal fun TagArray.paymentOptions(): List<PaymentOptionTag> = mapNotNull(PaymentOptionTag::parse)
 
-fun TagArray.paymentProofs(): List<PaymentProofTag> = mapNotNull(PaymentProofTag::parse)
+internal fun TagArray.paymentProofs(): List<PaymentProofTag> = mapNotNull(PaymentProofTag::parse)

@@ -47,18 +47,18 @@ fun TagArray.carrier() = firstNotNullOfOrNull(CarrierTag::parse)
 
 fun TagArray.duration() = firstNotNullOfOrNull(DurationTag::parse)
 
-fun TagArray.minWeight() = firstNotNullOfOrNull(WeightMinTag::parse)
+internal fun TagArray.minWeight() = firstNotNullOfOrNull(WeightMinTag::parse)
 
-fun TagArray.maxWeight() = firstNotNullOfOrNull(WeightMaxTag::parse)
+internal fun TagArray.maxWeight() = firstNotNullOfOrNull(WeightMaxTag::parse)
 
-fun TagArray.minSize() = firstNotNullOfOrNull(SizeMinTag::parse)
+internal fun TagArray.minSize() = firstNotNullOfOrNull(SizeMinTag::parse)
 
-fun TagArray.maxSize() = firstNotNullOfOrNull(SizeMaxTag::parse)
+internal fun TagArray.maxSize() = firstNotNullOfOrNull(SizeMaxTag::parse)
 
 /** The extra charges per unit; [baseCurrency] is the option's own, for the older form that names none. */
-fun TagArray.unitPrices(baseCurrency: String?): List<UnitPriceTag> = mapNotNull { UnitPriceTag.parse(it, baseCurrency) }
+internal fun TagArray.unitPrices(baseCurrency: String?): List<UnitPriceTag> = mapNotNull { UnitPriceTag.parse(it, baseCurrency) }
 
-fun TagArray.conduitShippingTable() = firstNotNullOfOrNull(ConduitShippingTableTag::parse)
+internal fun TagArray.conduitShippingTable() = firstNotNullOfOrNull(ConduitShippingTableTag::parse)
 
 private inline fun TagArray.collectCodes(parse: (Array<String>) -> List<String>?): List<String> {
     var codes: MutableList<String>? = null

@@ -49,5 +49,5 @@ class Bolt11Invoice(
     val expirySeconds: Long?,
 ) {
     /** When it stops being payable, in Unix seconds: BOLT11 gives an invoice that does not say an hour. */
-    fun expiresAt(): Long = timestamp + (expirySeconds ?: LnInvoiceUtil.DEFAULT_EXPIRY_SECONDS)
+    fun expiresAt(): Long = LnInvoiceUtil.expiryOf(timestamp, expirySeconds)
 }

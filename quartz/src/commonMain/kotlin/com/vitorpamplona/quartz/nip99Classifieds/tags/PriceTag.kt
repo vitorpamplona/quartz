@@ -32,6 +32,17 @@ data class PriceTag(
     /** Whether [amount] is what the spec takes: a non-negative decimal, with no sign, exponent or separator. */
     fun hasValidAmount(): Boolean = DECIMAL.matches(amount)
 
+    /**
+     * Whether [currency] is written as the spec asks: there is one, and a fiat code is in capitals. A
+     * lower-case code can only mean one thing and still prices the listing; `sats` is not fiat.
+     */
+    fun hasValidCurrency(): Boolean {
+        val code = currency?.trim().orEmpty()
+        if (code.isEmpty()) return false
+        val looksIso = code.length == 3 && code.all { it in 'a'..'z' || it in 'A'..'Z' }
+        return !looksIso || code == code.uppercase() || code.uppercase() in BITCOIN_CODES
+    }
+
     /** How often it is charged; null for a one-time price and for a [frequency] that names no period. */
     fun recurrence(): PriceRecurrence? = PriceRecurrence.parse(frequency)
 
@@ -45,6 +56,8 @@ data class PriceTag(
         ) = PriceTag(amount, currency, period.code)
 
         const val TAG_NAME = "price"
+
+        private val BITCOIN_CODES = setOf("SAT", "BTC")
 
         fun parse(tag: Array<String>): PriceTag? {
             ensure(tag.has(1)) { return null }

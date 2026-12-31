@@ -31,7 +31,7 @@ import com.vitorpamplona.quartz.nip01Core.core.fastForEach
  * its own.
  */
 @Immutable
-data class OrderAddress(
+class OrderAddress(
     val name: String? = null,
     val line1: String? = null,
     val line2: String? = null,
@@ -68,6 +68,37 @@ data class OrderAddress(
             part(NOTE, note)
             other.forEach { (suffix, value) -> if (suffix !in KNOWN) part(suffix, value) }
         }
+
+    override fun equals(other: Any?): Boolean =
+        this === other ||
+            (
+                other is OrderAddress &&
+                    name == other.name &&
+                    line1 == other.line1 &&
+                    line2 == other.line2 &&
+                    city == other.city &&
+                    region == other.region &&
+                    postal == other.postal &&
+                    country == other.country &&
+                    note == other.note &&
+                    this.other == other.other
+            )
+
+    override fun hashCode(): Int {
+        var result = name.hashCode()
+        result = 31 * result + line1.hashCode()
+        result = 31 * result + line2.hashCode()
+        result = 31 * result + city.hashCode()
+        result = 31 * result + region.hashCode()
+        result = 31 * result + postal.hashCode()
+        result = 31 * result + country.hashCode()
+        result = 31 * result + note.hashCode()
+        result = 31 * result + other.hashCode()
+        return result
+    }
+
+    /** Without the address: this is where somebody lives, and it has no place in a log. */
+    override fun toString(): String = "OrderAddress(hidden)"
 
     companion object {
         const val TAG_PREFIX = "address_"

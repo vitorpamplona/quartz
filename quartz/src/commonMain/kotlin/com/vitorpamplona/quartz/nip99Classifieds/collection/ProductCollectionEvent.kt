@@ -121,7 +121,7 @@ class ProductCollectionEvent(
 
         private const val PRODUCT_ADDRESS = "30402:"
 
-        @Deprecated("Kept for compiled callers.", level = DeprecationLevel.HIDDEN)
+        @Deprecated("Kept for compiled callers. Removed in 3.0.0.", level = DeprecationLevel.HIDDEN)
         fun build(
             title: String,
             products: List<Address>,

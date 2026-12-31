@@ -28,23 +28,40 @@ import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArrayOrNull
 import com.vitorpamplona.quartz.nip01Core.core.toHexKey
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentMedium
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentOptionTag
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentProofTag
+import com.vitorpamplona.quartz.nipBCOnchainZaps.address.BitcoinUri
 
-/** Why a payment option must not be paid, or why a proof does not prove a payment. */
+/**
+ * Why a payment option must not be paid, or why a proof does not prove a payment. Values may be
+ * added: a `when` over them needs an `else`, and one it does not know is a reason not to pay.
+ */
 enum class PaymentProblem {
-    /** The invoice does not decode, or its checksum is wrong. */
+    /** What should be a Lightning invoice or address is neither: it does not decode, or its checksum is wrong. */
     INVALID_INVOICE,
 
     /** The invoice is for a test network. */
     WRONG_NETWORK,
 
-    /** The invoice names an amount other than the one asked for, to the millisatoshi. */
+    /** The Bitcoin address or `bitcoin:` URI is not one a mainnet wallet can pay. */
+    INVALID_ADDRESS,
+
+    /** The invoice, or the `bitcoin:` URI, names an amount other than the one asked for, to the millisatoshi. */
     AMOUNT_DIFFERS,
+
+    /** The invoice names no amount, so its preimage proves that something was paid but not how much. */
+    AMOUNT_NOT_PROVEN,
+
+    /** The receipt says it paid another amount than the one expected. */
+    RECEIPT_AMOUNT_DIFFERS,
 
     /** The request or the invoice, whichever ends first, has ended. */
     EXPIRED,
 
-    /** The message has no readable amount to compare with. */
+    /** The request's `expiration` is not a time, or appears more than once, so nobody can tell whether it has ended. */
+    INVALID_EXPIRATION,
+
+    /** The message has no amount to compare with: it is missing, repeated or not a number. */
     NO_AMOUNT,
 
     /** The proof is missing. */
@@ -53,7 +70,11 @@ enum class PaymentProblem {
     /** The preimage does not hash to the invoice's payment hash. */
     PREIMAGE_DIFFERS,
 
-    /** Only the medium itself can check this proof: a block explorer, the mint, the provider. */
+    /**
+     * Quartz did not check it, because only the medium can: a block explorer, the mint, the provider,
+     * an LNURL or BOLT12 wallet. Also every medium Quartz does not know. Not a fault in the option or
+     * the proof, but not an approval either: a person decides, never an automatic payment.
+     */
     NOT_CHECKABLE,
 }
 
@@ -88,24 +109,59 @@ private fun MutableSet<PaymentProblem>.addAmountAndNetworkOf(
     if (invoice.network != Bolt11Network.BITCOIN) add(PaymentProblem.WRONG_NETWORK)
     if (amountInSats == null) {
         add(PaymentProblem.NO_AMOUNT)
-    } else if (invoice.amountMsat != null && invoice.amountMsat != amountInSats * MSATS_PER_SAT) {
+    } else if (invoice.amountMsat != null && !isExactly(invoice.amountMsat, amountInSats)) {
         add(PaymentProblem.AMOUNT_DIFFERS)
     }
 }
 
+// Divided rather than multiplied, so that no amount wraps around into the invoice's.
+private fun isExactly(
+    msats: Long,
+    sats: Long,
+): Boolean = msats % MSATS_PER_SAT == 0L && msats / MSATS_PER_SAT == sats
+
 /** See [PaymentReceiptEvent.proofProblems]. */
 internal fun checkProof(
     proof: PaymentProofTag,
-    amountInSats: Long?,
+    expectedSats: Long,
 ): Set<PaymentProblem> {
     if (proof.proof == null) return setOf(PaymentProblem.NO_PROOF)
     if (proof.medium != PaymentMedium.LIGHTNING) return setOf(PaymentProblem.NOT_CHECKABLE)
     val invoice = LnInvoiceUtil.parseInvoice(stripLightningScheme(proof.reference)) ?: return setOf(PaymentProblem.INVALID_INVOICE)
     val problems = LinkedHashSet<PaymentProblem>()
-    problems.addAmountAndNetworkOf(invoice, amountInSats)
+    problems.addAmountAndNetworkOf(invoice, expectedSats)
+    if (invoice.amountMsat == null) problems.add(PaymentProblem.AMOUNT_NOT_PROVEN)
     if (!isPreimageOf(proof.proof, invoice.paymentHash)) problems.add(PaymentProblem.PREIMAGE_DIFFERS)
     return problems
 }
+
+/** See [PaymentRequestEvent.optionProblems]: what is wrong with where [option] sends [amountInSats]. */
+internal fun checkDestination(
+    option: PaymentOptionTag,
+    amountInSats: Long?,
+): Set<PaymentProblem> =
+    when (option.medium) {
+        PaymentMedium.LIGHTNING -> {
+            when {
+                option.lightningAddress() != null -> emptySet()
+                option.bolt12Offer() != null || option.isLnurl() -> setOf(PaymentProblem.NOT_CHECKABLE)
+                else -> setOf(PaymentProblem.INVALID_INVOICE)
+            }
+        }
+
+        PaymentMedium.BITCOIN -> {
+            val uri = BitcoinUri.parseAddressOrUri(option.request)
+            when {
+                uri == null -> setOf(PaymentProblem.INVALID_ADDRESS)
+                uri.amountSats != null && amountInSats != null && uri.amountSats != amountInSats -> setOf(PaymentProblem.AMOUNT_DIFFERS)
+                else -> emptySet()
+            }
+        }
+
+        PaymentMedium.ECASH, PaymentMedium.LNURLCASH, PaymentMedium.FIAT, null -> {
+            setOf(PaymentProblem.NOT_CHECKABLE)
+        }
+    }
 
 /** Whether [preimage], 32 bytes in hex, is the secret behind [paymentHash]: its SHA-256 is that hash. */
 fun isPreimageOf(

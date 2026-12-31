@@ -52,6 +52,9 @@ data class OrderKey(
     /** The other party of the order, as [pubKey] sees it. */
     fun counterpartOf(pubKey: HexKey): HexKey = if (pubKey == merchant) buyer else merchant
 
+    /** The same id with the two parties in each other's place: another order, if the merchant ever bought from the buyer. */
+    fun swapped(): OrderKey = OrderKey(merchant, buyer, orderId)
+
     /** `<buyer>:<merchant>:<order id>`, the form the spec writes. */
     fun toValue(): String = "$buyer:$merchant:$orderId"
 

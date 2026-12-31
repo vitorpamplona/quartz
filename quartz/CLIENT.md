@@ -855,22 +855,33 @@ suspend fun placeOrder(
 
 fun onOrderMessage(
     rumor: Event,
-    knownOrders: Set<OrderKey>,
+    amountsAsked: Map<OrderKey, Long>,
 ) {
     if (rumor !is OrderMessageEvent) return
     // An order is buyer + merchant + id: an id alone proves nothing about who is writing.
-    val order = rumor.orderKeyIn { it in knownOrders } ?: return
+    // Two matches mean both parties used the same id: that message changes neither order.
+    val order = rumor.orderKeysIn { it in amountsAsked }.singleOrNull() ?: return
     if (!rumor.isAuthorizedIn(order) || rumor.problems().isNotEmpty()) return
 
     when (rumor) {
         is PaymentRequestEvent -> rumor.paymentOptions().forEach { println("${it.mediumCode}: ${rumor.optionProblems(it)}") }
+
         is OrderStatusEvent -> println(rumor.status())
+
         is ShippingUpdateEvent -> println(rumor.tracking())
-        is PaymentReceiptEvent -> println(rumor.amountInSats())
+
+        // Against what the merchant asked, never the amount the buyer wrote.
+        is PaymentReceiptEvent -> rumor.paymentProofs().forEach { println(rumor.proofProblems(it, amountsAsked.getValue(order))) }
+
         else -> println(rumor.content)
     }
 }
 ```
+
+Offer to pay only an option with no `optionProblems`, and pay it only once the user approves;
+`NOT_CHECKABLE` means Quartz could not tell. Unsealing throws when an order's `pubkey` is not the
+seal's. Refuse a new order when you already know its `orderKey()?.swapped()`: the same id both ways
+would make later messages ambiguous.
 
 A receipt and its preimage say what the buyer claims: a merchant still checks their own wallet or
 mint. A payment request's `expiration` is its own deadline, not NIP-40 cleanup, so keep the

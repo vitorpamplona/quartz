@@ -130,7 +130,7 @@ class ShippingOptionEvent(
         val currency = price()?.currency
         collector.exactlyOne(DTag.TAG_NAME) { !it.getOrNull(1).isNullOrEmpty() }
         collector.exactlyOne(TitleTag.TAG_NAME) { TitleTag.parse(it) != null }
-        collector.exactlyOne(PriceTag.TAG_NAME) { tag -> PriceTag.parse(tag)?.let { it.hasValidAmount() && !it.currency.isNullOrBlank() } == true }
+        collector.exactlyOne(PriceTag.TAG_NAME) { tag -> PriceTag.parse(tag)?.let { it.hasValidAmount() && it.hasValidCurrency() } == true }
         collector.atLeastOne(CountryTag.TAG_NAME) { CountryTag.parse(it) != null }
         collector.exactlyOne(ServiceTag.TAG_NAME) { ServiceTag.parseService(it) != null }
         collector.atMostOne(WeightMinTag.TAG_NAME) { WeightMinTag.parse(it)?.unit != null }

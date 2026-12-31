@@ -32,7 +32,7 @@ import com.vitorpamplona.quartz.utils.ensure
  * or a Lightning address, a Bitcoin address, a Cashu payment request, whatever the medium takes.
  */
 @Stable
-data class PaymentOptionTag(
+class PaymentOptionTag(
     val mediumCode: String,
     val request: String,
 ) {
@@ -51,10 +51,13 @@ data class PaymentOptionTag(
     fun invoice(): Bolt11Invoice? = bolt11()?.let(LnInvoiceUtil::parseInvoice)
 
     /** The Lightning address (LUD-16) of a Lightning option. A destination: its invoice has to be asked for. */
-    fun lightningAddress(): String? = lightning()?.takeIf { it.count { c -> c == '@' } == 1 && !it.startsWith("@") && !it.endsWith("@") && it.none(Char::isWhitespace) }
+    fun lightningAddress(): String? = lightning()?.takeIf(LIGHTNING_ADDRESS::matches)
 
     /** The BOLT12 offer of a Lightning option. */
     fun bolt12Offer(): String? = lightning()?.takeIf(::isBolt12)
+
+    /** Whether a Lightning option is an LNURL, which only a wallet that speaks it can resolve. */
+    internal fun isLnurl(): Boolean = lightning()?.startsWith("lnurl1", ignoreCase = true) == true
 
     private fun lightning(): String? = if (medium == PaymentMedium.LIGHTNING) stripLightningScheme(request) else null
 
@@ -62,8 +65,26 @@ data class PaymentOptionTag(
 
     fun toTagArray() = assemble(mediumCode, request)
 
+    override fun equals(other: Any?): Boolean =
+        this === other ||
+            (
+                other is PaymentOptionTag &&
+                    mediumCode == other.mediumCode &&
+                    request == other.request
+            )
+
+    override fun hashCode(): Int {
+        var result = mediumCode.hashCode()
+        result = 31 * result + request.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "PaymentOptionTag($mediumCode, $request)"
+
     companion object {
         const val TAG_NAME = "payment"
+
+        private val LIGHTNING_ADDRESS = Regex("[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(:[0-9]{1,5})?")
 
         fun isTag(tag: Array<String>) = parse(tag) != null
 
