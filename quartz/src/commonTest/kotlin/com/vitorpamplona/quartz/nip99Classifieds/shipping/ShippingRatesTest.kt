@@ -125,4 +125,72 @@ class ShippingRatesTest {
         }
         assertNull(ConduitShippingTableTag.parse(arrayOf("conduit_shipping_table", "2")))
     }
+
+    @Test
+    fun aUnitPriceIsWrittenAsItWasRead() {
+        val forms =
+            listOf(
+                arrayOf("price-weight", "0.75", "kg"),
+                arrayOf("price-weight", "0.75", "EUR", "kg"),
+                arrayOf("price-weight", "0.75", "", "kg"),
+            )
+        for (base in listOf(null, "USD")) {
+            for (form in forms) {
+                val read = assertNotNull(UnitPriceTag.parse(form, base))
+                assertEquals(read, UnitPriceTag.parse(read.toTagArray(), base), form.joinToString() + " with " + base)
+            }
+        }
+        assertEquals(listOf("price-weight", "0.75", "kg"), UnitPriceTag.parse(forms[0], null)!!.toTagArray().toList())
+    }
+
+    @Test
+    fun aCurrencyIsNotAUnit() {
+        for (tag in listOf(arrayOf("price-weight", "0.75", "USD"), arrayOf("price-weight", "0.75", "sats"), arrayOf("price-weight", "0.75", "kg", "USD"))) {
+            val event = option(*basic.filterNot { it[0] == "price" }.toTypedArray(), arrayOf("price", "5", "EUR"), tag)
+            assertEquals(emptyList(), event.unitPrices(), tag.joinToString())
+            assertEquals(listOf(Malformed("price-weight", "0.75")), event.problems(), tag.joinToString())
+        }
+        for (unit in listOf("kg", "KG", "kgs", "lb", "lbs", "LBS", "g", "oz", "t", "cm3", "m3", "l", "gal", "ft3", "cup", "km", "mi", "ml", "ton", "cbm")) {
+            assertEquals(unit, UnitPriceTag.parse(arrayOf("price-weight", "0.75", unit), "EUR")?.unit)
+        }
+    }
+
+    @Test
+    fun aBandWithNoReadablePriceHidesTheHeavierOnes() {
+        fun rates(bands: String) = ConduitShippingTableTag.parse(arrayOf("conduit_shipping_table", "2", """{"currency":"USD","domestic":{"rules":[{"country":"US","bands":[$bands]}]}}"""))
+
+        for (price in listOf("\"5\"", "null", "-1", "4.5")) {
+            val table = assertNotNull(rates("""{"maxWeightGrams":500,"priceMinor":100},{"maxWeightGrams":1000,"priceMinor":$price},{"maxWeightGrams":2000,"priceMinor":900}"""), price)
+            assertEquals(100L, table.priceMinor("US", 500), price)
+            assertNull(table.priceMinor("US", 501), price)
+            assertNull(table.priceMinor("US", 1000), price)
+            assertEquals(900L, table.priceMinor("US", 1001), price)
+        }
+        val twice = assertNotNull(rates("""{"maxWeightGrams":500,"priceMinor":100},{"maxWeightGrams":500}"""))
+        assertNull(twice.priceMinor("US", 1), "two answers for one weight")
+        assertNull(rates("""{"maxWeightGrams":500}"""), "no rate at all")
+    }
+
+    @Test
+    fun aHugeValueIsAnAnswerNotACrash() {
+        val digits = "1".repeat(100_000)
+        for (value in listOf(digits, "$digits.$digits", "1.".repeat(50_000), "1x".repeat(50_000))) {
+            for (unit in listOf("kg", "x".repeat(100_000))) {
+                val event = option(*basic, arrayOf("weight-max", value, unit), arrayOf("dim-max", value, unit), arrayOf("price-weight", value, unit))
+                event.problems()
+                event.unitPrices()
+                event.maxWeight()?.inGrams()
+                event.maxSize()?.sidesInCentimeters()
+            }
+        }
+    }
+
+    @Test
+    fun aTableReadTwiceIsTheSame() {
+        val event = option(arrayOf("conduit_shipping_table", "2", table))
+        assertEquals(event.conduitShippingTable(), event.conduitShippingTable())
+        assertEquals(ConduitShippingTableTag.parse(event.tags[0]), event.conduitShippingTable())
+        val none = option(arrayOf("conduit_shipping_table", "2", "{"))
+        repeat(2) { assertNull(none.conduitShippingTable()) }
+    }
 }

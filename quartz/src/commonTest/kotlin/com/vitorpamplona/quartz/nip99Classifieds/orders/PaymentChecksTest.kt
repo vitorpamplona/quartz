@@ -30,8 +30,10 @@ import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentOptionTag
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentProofTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** What must stop a buyer from paying, and a merchant from believing a receipt. */
 class PaymentChecksTest {
@@ -125,5 +127,70 @@ class PaymentChecksTest {
         val first = PaymentProofTag(PaymentMedium.LIGHTNING, invoice(), preimage.toHexKey())
         assertEquals(first.identity(), PaymentProofTag(PaymentMedium.LIGHTNING, "", preimage.toHexKey().uppercase()).identity())
         assertNotEquals(PaymentProofTag(PaymentMedium.ECASH, "m", "cashuA").identity(), PaymentProofTag(PaymentMedium.ECASH, "m", "cashua").identity())
+    }
+
+    @Test
+    fun aHugeValueIsAnAnswerNotACrash() {
+        val long = 100_000
+        val hostile =
+            listOf(
+                "x@a" + ".a".repeat(long),
+                "x".repeat(long) + "@a.com",
+                "x@" + "a".repeat(long),
+                "x@a:" + "1".repeat(long),
+                "@".repeat(long),
+                "ln" + "bc1".repeat(long),
+                "lnbc" + "9".repeat(long) + "1" + "q".repeat(200),
+                "lno1" + "q".repeat(long),
+                "lnurl1" + "q".repeat(long),
+                " ".repeat(long) + "x",
+            )
+        for (value in hostile) {
+            val option = PaymentOptionTag(PaymentMedium.LIGHTNING, value)
+            assertNull(option.lightningAddress(), value.take(20))
+            assertNull(option.invoice(), value.take(20))
+            assertNotEquals(emptySet(), problems(value), value.take(20))
+            for (medium in PaymentMedium.entries) {
+                request(PaymentOptionTag(medium, value)).optionProblems(PaymentOptionTag(medium, value), asked)
+                PaymentProofTag(medium, value, value).identity()
+                PaymentProofTag(medium, value, null).identity()
+            }
+        }
+    }
+
+    @Test
+    fun readsALightningAddress() {
+        fun read(value: String) = PaymentOptionTag(PaymentMedium.LIGHTNING, value).lightningAddress()
+        for (good in listOf("ada@example.com", "a.b+c_d-e@sub.example.com", "ada@localhost:8080", "ADA@Example.com")) assertEquals(good, read(good))
+        assertEquals("ada@example.com", read("lightning:ada@example.com"))
+        for (bad in listOf("@example.com", "ada@", "ada@example..com", "ada@.com", "ada@example.com.", "a@b@c.com", "ada@example.com:", "ada@example.com:123456", "ada@example.com:80:80", "ada@example.com/x", "a da@example.com", "ada")) {
+            assertNull(read(bad), bad)
+        }
+    }
+
+    @Test
+    fun aCashuTokenIsTheSameWithItsScheme() {
+        val bare = PaymentProofTag(PaymentMedium.ECASH, "https://mint.example", "cashuBo2Ft").identity()
+        for (spelled in listOf("cashu:cashuBo2Ft", "CASHU:cashuBo2Ft", "cashu://cashuBo2Ft", " cashu:cashuBo2Ft ")) {
+            assertEquals(bare, PaymentProofTag(PaymentMedium.ECASH, "https://mint.example", spelled).identity(), spelled)
+        }
+        assertNotEquals(bare, PaymentProofTag(PaymentMedium.ECASH, "https://mint.example", "cashubo2ft").identity())
+    }
+
+    @Test
+    fun aMessageToABadKeyIsBetweenNobodyHoweverOftenItIsAsked() {
+        for (bad in listOf(buyer.uppercase(), buyer.dropLast(1), "", "x".repeat(64))) {
+            val message = OrderStatusEvent("11".repeat(32), merchant, asked, arrayOf(arrayOf("p", bad), arrayOf("order", "o1"), arrayOf("type", "3")), "", "")
+            repeat(2) {
+                assertNull(message.recipient(), bad)
+                assertFalse(message.isBetweenPartiesOf(OrderKey(bad, merchant, "o1")), bad)
+            }
+        }
+        val good = OrderStatusEvent("11".repeat(32), merchant, asked, arrayOf(arrayOf("p", buyer), arrayOf("order", "o1"), arrayOf("type", "3")), "", "")
+        repeat(2) {
+            assertEquals(buyer, good.recipient())
+            assertTrue(good.isBetweenPartiesOf(OrderKey(buyer, merchant, "o1")))
+            assertFalse(good.isBetweenPartiesOf(OrderKey(buyer, merchant, "o2")))
+        }
     }
 }

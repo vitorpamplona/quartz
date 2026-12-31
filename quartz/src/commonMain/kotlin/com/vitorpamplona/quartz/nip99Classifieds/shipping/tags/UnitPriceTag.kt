@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip99Classifieds.shipping.tags
 
 import androidx.compose.runtime.Stable
 import com.vitorpamplona.quartz.nip01Core.core.has
+import com.vitorpamplona.quartz.nip99Classifieds.tags.isCurrencyCode
 import com.vitorpamplona.quartz.nip99Classifieds.tags.parseMeasure
 import com.vitorpamplona.quartz.utils.ensure
 
@@ -37,7 +38,8 @@ enum class UnitPriceBasis(
 /**
  * `["price-weight", <price>, <currency>, <unit>]`, and the same for `price-volume` and
  * `price-distance`: [amount] for each [unit] of the package. Gamma's older `[<price>, <unit>]` is
- * read too, with the currency of the option's base price; [currency] is null when that has none.
+ * read too, with the currency of the option's base price; [currency] is null when that has none, and
+ * such a tag is written back in the older form.
  */
 @Stable
 data class UnitPriceTag(
@@ -46,10 +48,7 @@ data class UnitPriceTag(
     val currency: String?,
     val unit: String,
 ) {
-    fun toTagArray(): Array<String> {
-        requireNotNull(currency) { "A price per unit needs a currency" }
-        return arrayOf(basis.tagName, amount, currency, unit)
-    }
+    fun toTagArray(): Array<String> = if (currency == null) arrayOf(basis.tagName, amount, unit) else arrayOf(basis.tagName, amount, currency, unit)
 
     companion object {
         /** [baseCurrency] is the currency of the option's `price`, for the form that names none. */
@@ -64,10 +63,11 @@ data class UnitPriceTag(
             // A blank trailing slot is padding, not a unit.
             val third = tag.getOrNull(3)?.trim().orEmpty()
             val base = baseCurrency?.trim()?.ifEmpty { null }
-            if (third.isNotEmpty()) return UnitPriceTag(basis, tag[1].trim(), second.ifEmpty { base }, third)
-            // One value is the unit, unless it repeats the currency: then the unit is what is missing.
-            ensure(second.isNotEmpty() && !second.equals(base, ignoreCase = true)) { return null }
-            return UnitPriceTag(basis, tag[1].trim(), base, second)
+            // One value is the unit, unless it is a currency: then the unit is what is missing.
+            val unit = third.ifEmpty { second }
+            ensure(unit.isNotEmpty() && !unit.equals(base, ignoreCase = true) && !isCurrencyCode(unit)) { return null }
+            val currency = if (third.isEmpty()) base else second.ifEmpty { base }
+            return UnitPriceTag(basis, tag[1].trim(), currency, unit)
         }
     }
 }

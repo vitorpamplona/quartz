@@ -51,7 +51,7 @@ class PaymentOptionTag(
     fun invoice(): Bolt11Invoice? = bolt11()?.let(LnInvoiceUtil::parseInvoice)
 
     /** The Lightning address (LUD-16) of a Lightning option. A destination: its invoice has to be asked for. */
-    fun lightningAddress(): String? = lightning()?.takeIf(LIGHTNING_ADDRESS::matches)
+    fun lightningAddress(): String? = lightning()?.takeIf(::isLightningAddress)
 
     /** The BOLT12 offer of a Lightning option. */
     fun bolt12Offer(): String? = lightning()?.takeIf(::isBolt12)
@@ -84,7 +84,21 @@ class PaymentOptionTag(
     companion object {
         const val TAG_NAME = "payment"
 
-        private val LIGHTNING_ADDRESS = Regex("[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*(:[0-9]{1,5})?")
+        /** A user of 64 characters, a domain of 253 and a port: nothing longer is an address. */
+        private const val MAX_LIGHTNING_ADDRESS_LENGTH = 64 + 1 + 253 + 6
+
+        /** `user@domain` or `user@domain:port`. By hand: a regex with a repeated group recurses once a label. */
+        private fun isLightningAddress(value: String): Boolean {
+            if (value.length > MAX_LIGHTNING_ADDRESS_LENGTH) return false
+            val at = value.indexOf('@')
+            if (at <= 0 || !(0 until at).all { value[it].isAsciiLetterOrDigit() || value[it] in "._+-" }) return false
+            val host = value.substring(at + 1)
+            val port = host.substringAfter(':', "0")
+            if (port.length !in 1..5 || !port.all { it in '0'..'9' }) return false
+            return host.substringBefore(':').split('.').all { label -> label.isNotEmpty() && label.all { it.isAsciiLetterOrDigit() || it == '-' } }
+        }
+
+        private fun Char.isAsciiLetterOrDigit() = this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9'
 
         fun isTag(tag: Array<String>) = parse(tag) != null
 

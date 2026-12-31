@@ -42,6 +42,9 @@ class StockTag {
             return decimal.toLong()
         }
 
+        /** Whether the tag says a number and it leaves nothing to sell: 0, or less. */
+        internal fun isNoneLeft(tag: Array<String>): Boolean = tag.has(1) && tag[0] == TAG_NAME && tag[1].trim().toDoubleOrNull()?.let { it <= 0 } == true
+
         fun assemble(quantity: Long) = arrayOf(TAG_NAME, quantity.toString())
     }
 }

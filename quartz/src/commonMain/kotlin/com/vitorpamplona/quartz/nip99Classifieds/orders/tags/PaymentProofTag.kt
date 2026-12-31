@@ -55,6 +55,7 @@ class PaymentProofTag(
         return when (medium) {
             PaymentMedium.LIGHTNING -> "$code:proof:${proof.trim().lowercase()}"
             PaymentMedium.BITCOIN -> "$code:proof:${proof.trim().lowercase()}:${normalizedReference()}"
+            PaymentMedium.ECASH -> "$code:proof:${stripCashuScheme(proof)}"
             else -> "$code:proof:${proof.trim()}"
         }
     }
@@ -103,6 +104,12 @@ class PaymentProofTag(
             // A proof with a blank reference is still a proof (ecash with no mint named).
             ensure(tag[2].isNotBlank() || proof != null) { return null }
             return PaymentProofTag(tag[1], tag[2], proof)
+        }
+
+        /** The token without the `cashu:` or `cashu://` some wallets share it with. */
+        private fun stripCashuScheme(token: String): String {
+            val trimmed = token.trim()
+            return if (trimmed.startsWith("cashu:", ignoreCase = true)) trimmed.substring(6).removePrefix("//") else trimmed
         }
 
         fun assemble(

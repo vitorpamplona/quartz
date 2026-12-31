@@ -24,6 +24,7 @@ import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.AddressSerializer
 import com.vitorpamplona.quartz.nip01Core.core.has
 import com.vitorpamplona.quartz.nip01Core.tags.geohash.GeoHashTag
+import com.vitorpamplona.quartz.nip99Classifieds.collectionId
 import com.vitorpamplona.quartz.utils.ensure
 
 /**
@@ -49,7 +50,7 @@ object CollectionReference {
         return Address.parse(tag[1])
     }
 
-    fun assembleLocation(collection: Address) = arrayOf(LocationTag.TAG_NAME, collection.toValue())
+    fun assembleLocation(collection: Address) = arrayOf(LocationTag.TAG_NAME, collectionId(collection))
 
-    fun assembleGeohash(collection: Address) = arrayOf(GeoHashTag.TAG_NAME, collection.toValue())
+    fun assembleGeohash(collection: Address) = arrayOf(GeoHashTag.TAG_NAME, collectionId(collection))
 }

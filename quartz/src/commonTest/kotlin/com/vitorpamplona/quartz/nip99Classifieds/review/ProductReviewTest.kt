@@ -106,4 +106,21 @@ class ProductReviewTest {
         assertFailsWith<IllegalArgumentException> { ProductReviewEvent.build(product, 1.0, categories = mapOf("quality" to 5.0)) }
         assertFailsWith<IllegalArgumentException> { ProductReviewEvent.build(product, 1.0, categories = mapOf("thumb" to 1.0)) }
     }
+
+    @Test
+    fun aListingWithNoNameIsNoSubject() {
+        val nameless = review(arrayOf("d", "a:30402:$merchant:"), thumb)
+        assertNull(nameless.subject())
+        assertEquals(listOf(Malformed("d", "a:30402:$merchant:")), nameless.problems())
+    }
+
+    @Test
+    fun writersRefuseWhatReadersDo() {
+        for (wrong in listOf(product.copy(kind = 30405), product.copy(pubKeyHex = merchant.uppercase()), product.copy(dTag = ""))) {
+            assertFailsWith<IllegalArgumentException>(wrong.toValue()) { ProductReviewEvent.build(wrong, 1.0) }
+        }
+        for (wrong in listOf(merchant.uppercase(), merchant.dropLast(2), "")) {
+            assertFailsWith<IllegalArgumentException>(wrong) { ProductReviewEvent.buildForMerchant(PTag(wrong), 1.0) }
+        }
+    }
 }

@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.containsAllTagNamesWithValues
+import com.vitorpamplona.quartz.nip01Core.core.fastAny
 import com.vitorpamplona.quartz.nip01Core.core.fastMapNotNull
 import com.vitorpamplona.quartz.nip01Core.core.fastMapNotNullTo
 import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
@@ -292,7 +293,7 @@ class ClassifiedsEvent(
         collector.atMostOne(StatusTag.TAG_NAME) { tag -> StatusTag.STATUS.entries.any { it.value == StatusTag.parse(tag) } }
         collector.atMostOne(LocationTag.TAG_NAME) { true }
         collector.atMostOne(GeoHashTag.TAG_NAME) { GeoHashTag.isTagged(it) || CollectionReference.parseGeohash(it) != null }
-        collector.atMostOne(ProductTypeTag.TAG_NAME) { ProductTypeTag.parse(it)?.type != null }
+        collector.atMostOne(ProductTypeTag.TAG_NAME) { ProductTypeTag.isWellFormed(it) }
         collector.atMostOne(VisibilityTag.TAG_NAME) { VisibilityTag.parseVisibility(it) != null }
         collector.atMostOne(StockTag.TAG_NAME) { it.getOrNull(1)?.toDigitsLongOrNull() != null }
         collector.atMostOne(WeightTag.TAG_NAME) { WeightTag.parse(it)?.unit != null }
@@ -319,7 +320,7 @@ class ClassifiedsEvent(
     fun isPurchasable(): Boolean {
         if (dTag().isEmpty() || SINGLE_FOR_PURCHASE.any { tags.countNamed(it) > 1 }) return false
         if (title().isNullOrBlank() || price()?.isPayable() != true) return false
-        if (isHidden() || stock() == 0L || productType()?.isVariable() == true) return false
+        if (isHidden() || tags.fastAny(StockTag::isNoneLeft) || productType()?.isVariable() == true) return false
         val status = status()
         return status == null || status == StatusTag.STATUS.ACTIVE.value
     }

@@ -59,7 +59,7 @@ data class OrderItemTag(
             address: Address,
             quantity: Long,
         ): Array<String> {
-            require(address.kind == LISTING_KIND) { "Not a listing: ${address.toValue()}" }
+            require(address.kind == LISTING_KIND && address.dTag.isNotBlank()) { "Not a listing: ${address.toValue()}" }
             require(quantity > 0) { "Not a quantity: $quantity" }
             return arrayOf(TAG_NAME, address.toValue(), quantity.toString())
         }

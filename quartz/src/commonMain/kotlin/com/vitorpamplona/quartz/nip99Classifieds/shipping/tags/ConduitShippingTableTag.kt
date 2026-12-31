@@ -52,21 +52,34 @@ class ShippingBand(
 
 /** The bands for one [country] (ISO 3166-1 alpha-2, upper case), lightest first. */
 @Immutable
-class ShippingRule(
+class ShippingRule internal constructor(
     val country: String,
     val bands: List<ShippingBand>,
+    /** The weights up to which there is a band whose price could not be read, lightest first. */
+    private val unpriced: List<Long>,
 ) {
+    constructor(country: String, bands: List<ShippingBand>) : this(country, bands, emptyList())
+
+    /** The first band heavy enough. Null when there is none, or its price could not be read: the next one up would overcharge. */
+    internal fun bandFor(weightGrams: Long): ShippingBand? {
+        val band = bands.firstOrNull { weightGrams <= it.maxWeightGrams } ?: return null
+        val unknown = unpriced.firstOrNull { weightGrams <= it }
+        return if (unknown != null && unknown <= band.maxWeightGrams) null else band
+    }
+
     override fun equals(other: Any?): Boolean =
         this === other ||
             (
                 other is ShippingRule &&
                     country == other.country &&
-                    bands == other.bands
+                    bands == other.bands &&
+                    unpriced == other.unpriced
             )
 
     override fun hashCode(): Int {
         var result = country.hashCode()
         result = 31 * result + bands.hashCode()
+        result = 31 * result + unpriced.hashCode()
         return result
     }
 }
@@ -113,7 +126,8 @@ class ConduitShippingTable(
 
     /**
      * What a package of [weightGrams] to [country] costs, in minor units: the first band heavy
-     * enough. Null when it does not ship there or nothing takes that weight; never 0 for unknown.
+     * enough. Null when it does not ship there, nothing takes that weight or the price of the band
+     * that does cannot be read; never 0 for unknown.
      * [subtotalMinor] is the order's items in the same currency, for the free shipping threshold.
      */
     fun priceMinor(
@@ -124,7 +138,7 @@ class ConduitShippingTable(
         val code = country.trim().uppercase()
         for (zone in listOfNotNull(domestic, international)) {
             val rule = zone.rules.firstOrNull { it.country == code } ?: continue
-            val band = rule.bands.firstOrNull { weightGrams <= it.maxWeightGrams } ?: return null
+            val band = rule.bandFor(weightGrams) ?: return null
             val free = zone.freeShippingThresholdMinor
             return if (free != null && subtotalMinor != null && subtotalMinor >= free) 0 else band.priceMinor
         }
@@ -161,7 +175,10 @@ class ConduitShippingTableTag {
 
         fun isTag(tag: Array<String>) = tag.has(2) && tag[0] == TAG_NAME
 
-        /** Null for anything that is not a table with a currency and a rate. Rules and bands that do not parse are left out. */
+        /**
+         * Null for anything that is not a table with a currency and a rate. Rules and bands that do not parse are left out,
+         * but a band whose price alone is unreadable leaves the weights it covers with no price.
+         */
         fun parse(tag: Array<String>): ConduitShippingTable? {
             ensure(isTag(tag)) { return null }
             ensure(tag[2].length <= MAX_JSON_LENGTH) { return null }
@@ -174,7 +191,7 @@ class ConduitShippingTableTag {
             val currency = json.text("currency") ?: return null
             val domestic = zone(json["domestic"])
             val international = zone(json["international"])
-            ensure(domestic != null || international != null) { return null }
+            ensure(listOfNotNull(domestic, international).any { zone -> zone.rules.any { it.bands.isNotEmpty() } }) { return null }
             return ConduitShippingTable(currency, json.text("originCountry")?.uppercase(), domestic, international, json.whole("version") ?: tag[1].toLongOrNull())
         }
 
@@ -188,15 +205,16 @@ class ConduitShippingTableTag {
         private fun rule(element: Any?): ShippingRule? {
             val json = element as? JsonObject ?: return null
             val country = json.text("country")?.uppercase() ?: return null
-            val bands = (json["bands"] as? JsonArray)?.mapNotNull(::band).orEmpty().sortedBy { it.maxWeightGrams }
-            return if (bands.isEmpty()) null else ShippingRule(country, bands)
-        }
-
-        private fun band(element: Any?): ShippingBand? {
-            val json = element as? JsonObject ?: return null
-            val weight = json.whole("maxWeightGrams") ?: return null
-            val price = json.whole("priceMinor") ?: return null
-            return if (weight < 0 || price < 0) null else ShippingBand(weight, price)
+            val bands = ArrayList<ShippingBand>()
+            val unpriced = ArrayList<Long>()
+            for (element in json["bands"] as? JsonArray ?: return null) {
+                val band = element as? JsonObject ?: continue
+                val weight = band.whole("maxWeightGrams")?.takeIf { it >= 0 } ?: continue
+                val price = band.whole("priceMinor")?.takeIf { it >= 0 }
+                if (price == null) unpriced.add(weight) else bands.add(ShippingBand(weight, price))
+            }
+            if (bands.isEmpty() && unpriced.isEmpty()) return null
+            return ShippingRule(country, bands.sortedBy { it.maxWeightGrams }, unpriced.sorted())
         }
 
         private fun JsonObject.text(name: String): String? =

@@ -71,10 +71,10 @@ fun TagArrayBuilder<ClassifiedsEvent>.locationOf(collection: Address) = addUniqu
 fun TagArrayBuilder<ClassifiedsEvent>.geohashOf(collection: Address) = addUnique(CollectionReference.assembleGeohash(collection))
 
 /** Puts the listing in [collections] (kind 30405). */
-fun TagArrayBuilder<ClassifiedsEvent>.collections(collections: List<Address>) = addAll(collections.map { ATag.assemble(it, null) })
+fun TagArrayBuilder<ClassifiedsEvent>.collections(collections: List<Address>) = addAll(collections.map { ATag.assemble(collectionId(it), null) })
 
 /** The `variable` listing a variation belongs to. A variation names exactly one. */
-fun TagArrayBuilder<ClassifiedsEvent>.parentProduct(parent: Address) = add(ATag.assemble(parent, null))
+fun TagArrayBuilder<ClassifiedsEvent>.parentProduct(parent: Address) = add(ATag.assemble(listingId(parent), null))
 
 fun TagArrayBuilder<ClassifiedsEvent>.condition(condition: ConditionTag.CONDITION) = addUnique(condition.toTagArray())
 

@@ -67,4 +67,11 @@ class PaymentPreferenceTest {
         assertNull(profile(removed.content, *removed.tags).paymentPreferenceCode())
         assertFalse("payment_preference" in MetadataEvent.updatePaymentPreference(profile("""{"name":"Ada"}"""), PaymentPreference.ECASH).content)
     }
+
+    @Test
+    fun readsTheFieldHoweverItIsSpelled() {
+        assertEquals("ecash", profile("""{"payment\u005fpreference":"ecash"}""").paymentPreferenceCode())
+        assertNull(profile("""{"about":"my payment_preference is \u0065cash"}""").paymentPreferenceCode())
+        assertNull(profile("""{"name":"Ada"}""").paymentPreferenceCode())
+    }
 }

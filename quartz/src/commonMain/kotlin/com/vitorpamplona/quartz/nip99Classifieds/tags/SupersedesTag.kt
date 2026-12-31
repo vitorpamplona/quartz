@@ -23,6 +23,8 @@ package com.vitorpamplona.quartz.nip99Classifieds.tags
 import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.AddressSerializer
 import com.vitorpamplona.quartz.nip01Core.core.has
+import com.vitorpamplona.quartz.nip99Classifieds.isListing
+import com.vitorpamplona.quartz.nip99Classifieds.listingId
 import com.vitorpamplona.quartz.utils.ensure
 
 /**
@@ -33,19 +35,18 @@ class SupersedesTag {
     companion object {
         const val TAG_NAME = "supersedes"
 
-        private const val LISTING_KIND = 30402
-
         fun isTag(tag: Array<String>) = parse(tag) != null
 
+        /** Null unless it names a listing by a real key: in another spelling a listing could name itself. */
         fun parse(tag: Array<String>): Address? {
             ensure(tag.has(1)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
             ensure(AddressSerializer.isAddressShape(tag[1])) { return null }
-            return Address.parse(tag[1])?.takeIf { it.kind == LISTING_KIND && it.dTag.isNotEmpty() }
+            return Address.parse(tag[1])?.takeIf { it.isListing() }
         }
 
         fun parseAddressId(tag: Array<String>): String? = parse(tag)?.toValue()
 
-        fun assemble(listing: Address) = arrayOf(TAG_NAME, listing.toValue())
+        fun assemble(listing: Address) = arrayOf(TAG_NAME, listingId(listing))
     }
 }

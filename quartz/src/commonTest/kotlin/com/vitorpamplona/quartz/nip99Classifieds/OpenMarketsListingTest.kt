@@ -22,6 +22,7 @@ package com.vitorpamplona.quartz.nip99Classifieds
 
 import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip50Search.SearchableEvent
 import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem.Malformed
 import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem.Missing
@@ -29,6 +30,7 @@ import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem.Repeated
 import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem.SupersedesItself
 import com.vitorpamplona.quartz.nip99Classifieds.OpenMarketsProblem.WrongParentCount
 import com.vitorpamplona.quartz.nip99Classifieds.collection.ProductCollectionEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderItemTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.PackageSizeTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.PricePeriod
 import com.vitorpamplona.quartz.nip99Classifieds.tags.PriceRecurrence
@@ -36,8 +38,10 @@ import com.vitorpamplona.quartz.nip99Classifieds.tags.PriceTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.ProductImageTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.WeightTag
 import com.vitorpamplona.quartz.utils.EventFactory
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -234,5 +238,91 @@ class OpenMarketsListingTest {
         assertEquals("Lisbon", event.location())
         assertEquals(listOf("30406:$merchant:eu-post"), event.shippingOptions().map { it.address.toValue() })
         assertTrue(ProductCollectionEvent.isProductCollection(template.tags))
+    }
+
+    @Test
+    fun aNegativeStockIsNoneLeft() {
+        for (none in listOf("-1", "-0.5", "0.0", " -3 ", "-99999999999999999999")) assertFalse(with(arrayOf("stock", none)).isPurchasable(), none)
+        for (unknown in listOf("em_estoque", "", "-", "0.5", "99999999999999999999")) assertTrue(with(arrayOf("stock", unknown)).isPurchasable(), unknown)
+        assertNull(with(arrayOf("stock", "-1")).stock())
+    }
+
+    @Test
+    fun aFormatIsOneOfTheTwo() {
+        assertEquals(listOf<OpenMarketsProblem>(Malformed("type", "simple")), with(arrayOf("type", "simple", "foo")).problems())
+        for (fine in listOf(arrayOf("type", "simple"), arrayOf("type", "simple", ""), arrayOf("type", "simple", "digital"))) assertEquals(emptyList(), with(fine).problems())
+    }
+
+    @Test
+    fun aListingInCapitalsIsNoListing() {
+        val itself = with(arrayOf("supersedes", "30402:${merchant.uppercase()}:coffee"))
+        assertNull(itself.supersedes())
+        assertEquals(listOf<OpenMarketsProblem>(Malformed("supersedes", "30402:${merchant.uppercase()}:coffee")), itself.problems())
+    }
+
+    @Test
+    fun writersRefuseWhatReadersDo() {
+        fun write(initializer: TagArrayBuilder<ClassifiedsEvent>.() -> Unit) = ClassifiedsEvent.build("Coffee", PriceTag("5", "USD", null), "", initializer = initializer)
+        val listing = Address(30402, merchant, "tea")
+        val collection = Address(30405, merchant, "drinks")
+        write {
+            supersedes(listing)
+            locationOf(collection)
+            geohashOf(collection)
+            collections(listOf(collection))
+            parentProduct(listing)
+        }
+        for (wrong in listOf(collection, listing.copy(pubKeyHex = merchant.uppercase()), listing.copy(dTag = ""))) {
+            assertFailsWith<IllegalArgumentException> { write { supersedes(wrong) } }
+            assertFailsWith<IllegalArgumentException> { write { parentProduct(wrong) } }
+        }
+        for (wrong in listOf(listing, collection.copy(pubKeyHex = merchant.uppercase()))) {
+            assertFailsWith<IllegalArgumentException> { write { locationOf(wrong) } }
+            assertFailsWith<IllegalArgumentException> { write { geohashOf(wrong) } }
+            assertFailsWith<IllegalArgumentException> { write { collections(listOf(wrong)) } }
+        }
+        assertFailsWith<IllegalArgumentException> { OrderItemTag(listing.copy(dTag = " "), 1).toTagArray() }
+    }
+
+    @Test
+    fun aHugeValueIsAnAnswerNotACrash() {
+        val digits = "1".repeat(100_000)
+        for (value in listOf(digits, "$digits.$digits", "1.".repeat(50_000), "P$digits", "a:".repeat(50_000), "-$digits")) {
+            val event =
+                listing(
+                    arrayOf("d", value),
+                    arrayOf("title", value),
+                    arrayOf("price", value, value, value),
+                    arrayOf("stock", value),
+                    arrayOf("weight", value, value),
+                    arrayOf("dim", value, value),
+                    arrayOf("type", value, value),
+                    arrayOf("supersedes", value),
+                    arrayOf("location", value),
+                    arrayOf("image", value, value, value),
+                )
+            event.problems()
+            event.isPurchasable()
+            event.price()?.recurrence()
+        }
+    }
+
+    @Test
+    fun theCoverAndTheUrlsAreTheGallerys() {
+        val orders = listOf(null, "", "0", "1", "1", "2", "-1", "x", "1.5", "${Long.MAX_VALUE}", "99999999999999999999")
+        val random = Random(7)
+        repeat(2_000) { round ->
+            val gallery =
+                List(random.nextInt(6)) { place ->
+                    val url = if (random.nextInt(6) == 0) "" else "https://x.example/$place"
+                    val order = orders[random.nextInt(orders.size)]
+                    if (order == null) arrayOf("image", url) else arrayOf("image", url, "", order)
+                }
+            val event = with(arrayOf("image"), arrayOf("r", "x", "", "0"), *gallery.toTypedArray())
+            val expected = event.productImages().map { it.url }
+            assertEquals(expected, event.images(), "round $round")
+            assertEquals(expected.firstOrNull(), event.image(), "round $round")
+        }
+        assertEquals("b", with(arrayOf("image", "a"), arrayOf("image", "b", "", "3"), arrayOf("image", "c", "", "3")).image())
     }
 }
