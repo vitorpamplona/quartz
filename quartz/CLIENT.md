@@ -804,6 +804,78 @@ Common event kinds you'll work with:
 | 7 | NIP-25 | `ReactionEvent` | Reaction (like, emoji) |
 | 30023 | NIP-23 | `LongFormContentEvent` | Long-form content (articles) |
 
+## Open Markets Orders
+
+Listings (30402), collections, shipping options and reviews are public events in
+`nip99Classifieds/`. Orders are not: they are unsigned kind-16 and kind-17 rumors inside NIP-17 gift
+wraps, and only an unsigned one with the order tags parses as an `OrderMessageEvent`.
+
+```kotlin
+import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
+import com.vitorpamplona.quartz.nip01Core.relay.client.NostrClient
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
+import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
+import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
+import com.vitorpamplona.quartz.nip17Dm.NIP17Factory
+import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderCreationEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderKey
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderMessageEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderStatusEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.PaymentReceiptEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.PaymentRequestEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.ShippingUpdateEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderAddress
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderItemTag
+
+suspend fun placeOrder(
+    client: NostrClient,
+    signer: NostrSigner,
+    listing: ClassifiedsEvent,
+    totalInSats: Long,
+    dmRelays: suspend (HexKey) -> Set<NormalizedRelayUrl>,
+) {
+    if (!listing.isPurchasable()) return
+
+    val order =
+        OrderCreationEvent.build(
+            merchant = PTag(listing.pubKey),
+            items = listOf(OrderItemTag(listing.address(), 1)),
+            amountInSats = totalInSats,
+            address = OrderAddress(name = "Ada Lovelace", line1 = "12 Market St", city = "Miami", country = "US"),
+        )
+
+    // One copy for the merchant and one for the buyer. Never `signer.sign(order)`: a signed kind 16 is a repost.
+    val sent = NIP17Factory().createOrderNIP17(order, signer)
+    sent.wraps.forEach { wrap ->
+        wrap.recipientPubKey()?.let { client.publish(wrap, dmRelays(it)) }
+    }
+}
+
+fun onOrderMessage(
+    rumor: Event,
+    knownOrders: Set<OrderKey>,
+) {
+    if (rumor !is OrderMessageEvent) return
+    // An order is buyer + merchant + id: an id alone proves nothing about who is writing.
+    val order = rumor.orderKeyIn { it in knownOrders } ?: return
+    if (!rumor.isAuthorizedIn(order) || rumor.problems().isNotEmpty()) return
+
+    when (rumor) {
+        is PaymentRequestEvent -> rumor.paymentOptions().forEach { println("${it.mediumCode}: ${rumor.optionProblems(it)}") }
+        is OrderStatusEvent -> println(rumor.status())
+        is ShippingUpdateEvent -> println(rumor.tracking())
+        is PaymentReceiptEvent -> println(rumor.amountInSats())
+        else -> println(rumor.content)
+    }
+}
+```
+
+A receipt and its preimage say what the buyer claims: a merchant still checks their own wallet or
+mint. A payment request's `expiration` is its own deadline, not NIP-40 cleanup, so keep the
+message in the order's history after it passes.
+
 ## Multi-Relay Subscriptions
 
 Subscribe to different filters on different relays:

@@ -21,6 +21,7 @@
 package com.vitorpamplona.quartz.docs
 
 import com.vitorpamplona.quartz.nip01Core.core.Event
+import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.hexToByteArray
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.crypto.verify
@@ -51,15 +52,27 @@ import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.SurgeDns
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSigner
 import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.signers.SignerExceptions
+import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip07BrowserSigner.Nip07Bridge
 import com.vitorpamplona.quartz.nip07BrowserSigner.NostrSignerNip07
 import com.vitorpamplona.quartz.nip07BrowserSigner.awaitAvailable
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
+import com.vitorpamplona.quartz.nip17Dm.NIP17Factory
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fClientHello
 import com.vitorpamplona.quartz.nip5fSocketSigner.Nip5fPermission
 import com.vitorpamplona.quartz.nip5fSocketSigner.UnixSocketConnector
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.Nip5fClient
 import com.vitorpamplona.quartz.nip5fSocketSigner.client.NostrSignerSocket
+import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderCreationEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderKey
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderMessageEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderStatusEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.PaymentReceiptEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.PaymentRequestEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.ShippingUpdateEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderAddress
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderItemTag
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
@@ -443,6 +456,48 @@ private object ClientDocSamples {
 
         // Next visit: the saved key, no prompt
         val restored = NostrSignerNip07(savedPubKey, bridge)
+    }
+
+    suspend fun placeOrder(
+        client: NostrClient,
+        signer: NostrSigner,
+        listing: ClassifiedsEvent,
+        totalInSats: Long,
+        dmRelays: suspend (HexKey) -> Set<NormalizedRelayUrl>,
+    ) {
+        if (!listing.isPurchasable()) return
+
+        val order =
+            OrderCreationEvent.build(
+                merchant = PTag(listing.pubKey),
+                items = listOf(OrderItemTag(listing.address(), 1)),
+                amountInSats = totalInSats,
+                address = OrderAddress(name = "Ada Lovelace", line1 = "12 Market St", city = "Miami", country = "US"),
+            )
+
+        // One copy for the merchant and one for the buyer. Never `signer.sign(order)`: a signed kind 16 is a repost.
+        val sent = NIP17Factory().createOrderNIP17(order, signer)
+        sent.wraps.forEach { wrap ->
+            wrap.recipientPubKey()?.let { client.publish(wrap, dmRelays(it)) }
+        }
+    }
+
+    fun onOrderMessage(
+        rumor: Event,
+        knownOrders: Set<OrderKey>,
+    ) {
+        if (rumor !is OrderMessageEvent) return
+        // An order is buyer + merchant + id: an id alone proves nothing about who is writing.
+        val order = rumor.orderKeyIn { it in knownOrders } ?: return
+        if (!rumor.isAuthorizedIn(order) || rumor.problems().isNotEmpty()) return
+
+        when (rumor) {
+            is PaymentRequestEvent -> rumor.paymentOptions().forEach { println("${it.mediumCode}: ${rumor.optionProblems(it)}") }
+            is OrderStatusEvent -> println(rumor.status())
+            is ShippingUpdateEvent -> println(rumor.tracking())
+            is PaymentReceiptEvent -> println(rumor.amountInSats())
+            else -> println(rumor.content)
+        }
     }
 
     fun multiRelay(

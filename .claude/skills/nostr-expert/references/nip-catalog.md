@@ -99,7 +99,7 @@ grep the class. `ls` of the package root stays the ground truth, and
 | `nip94FileMetadata/` | FileMetadataEvent 1063 |
 | `nip96FileStorage/` | FileServersEvent 10096 |
 | `nip98HttpAuth/` | HTTPAuthorizationEvent 27235 |
-| `nip99Classifieds/` | ClassifiedsEvent 30402, ProductCollectionEvent 30405, ShippingOptionEvent 30406, ProductReviewEvent 31555 |
+| `nip99Classifieds/` | OrderMessageEvent 16, PaymentReceiptEvent 17, ClassifiedsEvent 30402, InactiveClassifiedsEvent 30403, ProductCollectionEvent 30405, ShippingOptionEvent 30406, ProductReviewEvent 31555 |
 | `nipA0VoiceMessages/` | VoiceEvent 1222, VoiceReplyEvent 1244 |
 | `nipA3PaymentTargets/` | PaymentTargetsEvent 10133 |
 | `nipA4PublicMessages/` | PublicMessageEvent 24 |

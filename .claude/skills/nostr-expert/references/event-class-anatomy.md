@@ -195,7 +195,8 @@ the kind's name is not this event's. Then:
 - `KindNames` names the kind after your class; say in a comment that the kind is shared.
 - Document the split in the class KDoc, and in `searchable-kinds.md` when the class is searchable.
 
-`drss/` (30054, 30100, 30101, 30102, 30104, 31985) and `nip99Classifieds/` (30405, 30406) are worked examples.
+`drss/` (30054, 30100, 30101, 30102, 30104, 31985) and `nip99Classifieds/` (30405, 30406,
+and 16/17, whose classes also need the event to be unsigned) are worked examples.
 
 ## Registrations a new kind needs
 
