@@ -31,7 +31,9 @@ fun TagArray.platformLinks() = this.mapNotNull(PlatformLinkTag::parse)
 /**
  * The link that opens [bech32] (a NIP-19 entity: `naddr1…`, `nevent1…`) in this app on [platform], with
  * NIP-89's `<bech32>` filled in. A link made for that entity type comes before one for any type; a link
- * for another type, or with no place for the entity, is not used. A web link has to be `http(s)`.
+ * for another type, or with no place for the entity, is not used. A web link has to be `http(s)`, and no
+ * link on any platform may run code, read files or reach into another app (`javascript:`, `data:`,
+ * `file:`, `content:`, `intent:`, …): anybody can publish a handler.
  */
 fun TagArray.linkTo(
     bech32: String,
@@ -44,7 +46,7 @@ fun TagArray.linkTo(
     fastForEach { tag ->
         val link = PlatformLinkTag.parse(tag) ?: return@fastForEach
         if (link.platform != platform.code || PlatformLinkTag.PLACEHOLDER !in link.uri) return@fastForEach
-        if (platform == PlatformType.WEB && !link.uri.startsWith("https://", true) && !link.uri.startsWith("http://", true)) return@fastForEach
+        if (!isSafeLink(link.uri, platform)) return@fastForEach
         if (link.entityType == type) return link.uri.replace(PlatformLinkTag.PLACEHOLDER, bech32)
         if (link.entityType.isNullOrEmpty() && anyType == null) anyType = link.uri
     }
@@ -52,3 +54,24 @@ fun TagArray.linkTo(
 }
 
 fun TagArray.supportedNips() = this.mapNotNull(SupportedNipTag::parse)
+
+private val SCHEME = Regex("^([A-Za-z][A-Za-z0-9+.-]*):.+")
+
+private val REFUSED_SCHEMES =
+    setOf("javascript", "vbscript", "data", "blob", "file", "filesystem", "content", "intent", "android-app", "about", "view-source", "jar", "chrome")
+
+private fun isSafeLink(
+    uri: String,
+    platform: PlatformType,
+): Boolean {
+    // Browsers skip spaces and line breaks inside a scheme, so `java\nscript:` would run.
+    if (uri.any { it <= ' ' || it == '\u007F' }) return false
+    val scheme =
+        SCHEME
+            .find(uri)
+            ?.groupValues
+            ?.get(1)
+            ?.lowercase() ?: return false
+    if (platform == PlatformType.WEB) return scheme == "https" || scheme == "http"
+    return scheme !in REFUSED_SCHEMES
+}
