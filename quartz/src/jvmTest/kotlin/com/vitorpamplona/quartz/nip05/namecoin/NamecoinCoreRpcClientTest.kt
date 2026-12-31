@@ -38,6 +38,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.InterruptedIOException
 
 class NamecoinCoreRpcClientTest {
     /**
@@ -192,6 +193,28 @@ class NamecoinCoreRpcClientTest {
         assertEquals("Core RPC: Core RPC request setup failed", attempt.message)
         assertFalse(err.message.orEmpty().contains("url-secret"))
         assertFalse(err.message.orEmpty().contains("query-secret"))
+    }
+
+    @Test
+    fun `OkHttp call timeout records a Timeout attempt`() {
+        // OkHttp's callTimeout surfaces as a plain InterruptedIOException("timeout"),
+        // not a SocketTimeoutException; both are timeouts.
+        val http =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(Interceptor { throw InterruptedIOException("timeout") })
+                .build()
+        val client = NamecoinCoreRpcClient(httpClientForUrl = { http })
+        client.setConfig(NamecoinCoreRpcConfig(url = "http://node.example:8336/"))
+
+        val err =
+            assertThrows(NamecoinLookupException.ServersUnreachable::class.java) {
+                runBlocking { client.nameShow("d/example") }
+            }
+
+        val attempt = err.attempts.single()
+        assertEquals(ElectrumxFailureCategory.Timeout, attempt.category)
+        assertEquals("Core RPC: Timed out communicating with server", attempt.message)
     }
 
     @Test

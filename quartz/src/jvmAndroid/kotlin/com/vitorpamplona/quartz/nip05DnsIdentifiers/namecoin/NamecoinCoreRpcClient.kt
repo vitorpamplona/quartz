@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.nip05DnsIdentifiers.namecoin
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -37,9 +38,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.coroutines.executeAsync
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.Socket
-import java.net.SocketTimeoutException
 import java.net.URI
 import java.net.UnknownHostException
 import java.security.KeyStore
@@ -205,8 +206,10 @@ class NamecoinCoreRpcClient(
                 ElectrumxFailureCategory.ConnectionRefused to "Connection refused"
             }
 
-            is SocketTimeoutException -> {
-                ElectrumxFailureCategory.Timeout to "Connection timed out"
+            // SocketTimeoutException (connect/read) and OkHttp's callTimeout,
+            // which throws a plain InterruptedIOException("timeout").
+            is InterruptedIOException -> {
+                ElectrumxFailureCategory.Timeout to "Timed out communicating with server"
             }
 
             is UnknownHostException -> {
@@ -456,7 +459,7 @@ class NamecoinCoreRpcClient(
                         builder.hostnameVerifier { _, _ -> true }
                     }
                     builder.build() to requestBuilder.build()
-                } catch (e: kotlinx.coroutines.CancellationException) {
+                } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     // URL, HTTP-client, and TLS setup all happen before transport
@@ -481,7 +484,7 @@ class NamecoinCoreRpcClient(
                     }
                 } catch (e: NamecoinLookupException) {
                     throw e
-                } catch (e: kotlinx.coroutines.CancellationException) {
+                } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     throw NamecoinLookupException.ServersUnreachable(lastError = e)
