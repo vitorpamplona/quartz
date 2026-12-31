@@ -27870,6 +27870,20 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/Electru
 	public static final fun getTOR_ELECTRUMX_SERVERS ()Ljava/util/List;
 }
 
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory : java/lang/Enum {
+	public static final field Cancelled Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public static final field ConnectionRefused Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public static final field DnsFailure Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public static final field IoError Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public static final field ProtocolError Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public static final field Timeout Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public static final field TlsHandshake Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public static final field Unknown Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public static fun values ()[Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+}
+
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxNameBackend : com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend {
 	public fun <init> (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/IElectrumXClient;Lkotlin/jvm/functions/Function0;)V
 	public fun nameShow (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -27894,6 +27908,26 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/Electru
 	public final fun getPinnedCertsPem ()Ljava/util/List;
 	public final fun getPort ()I
 	public final fun getUsePinnedTrustStore ()Z
+	public final fun getUseSsl ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxServerAttempt {
+	public fun <init> (Ljava/lang/String;IZLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Z
+	public final fun component4 ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;IZLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxServerAttempt;
+	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxServerAttempt;Ljava/lang/String;IZLcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxServerAttempt;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCategory ()Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/ElectrumxFailureCategory;
+	public final fun getEndpoint ()Ljava/lang/String;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPort ()I
 	public final fun getUseSsl ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -28057,10 +28091,18 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/Namecoi
 }
 
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinLookupException$ServersUnreachable : com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinLookupException {
+	public static final field Companion Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinLookupException$ServersUnreachable$Companion;
 	public fun <init> ()V
 	public fun <init> (Ljava/lang/Throwable;)V
 	public synthetic fun <init> (Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/Throwable;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/Throwable;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAttempts ()Ljava/util/List;
 	public final fun getLastError ()Ljava/lang/Throwable;
+	public fun getMessage ()Ljava/lang/String;
+}
+
+public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinLookupException$ServersUnreachable$Companion {
 }
 
 public abstract interface class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinNameBackend {
@@ -28238,10 +28280,12 @@ public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/Namecoi
 
 public final class com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinResolveOutcome$ServersUnreachable : com/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinResolveOutcome {
 	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun copy (Ljava/lang/String;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinResolveOutcome$ServersUnreachable;
 	public static synthetic fun copy$default (Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinResolveOutcome$ServersUnreachable;Ljava/lang/String;ILjava/lang/Object;)Lcom/vitorpamplona/quartz/nip05DnsIdentifiers/namecoin/NamecoinResolveOutcome$ServersUnreachable;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempts ()Ljava/util/List;
 	public final fun getMessage ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
