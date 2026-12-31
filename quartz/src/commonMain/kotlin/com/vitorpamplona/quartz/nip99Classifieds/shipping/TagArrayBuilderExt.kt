@@ -29,8 +29,15 @@ import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.DurationTag
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.RegionTag
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.ServiceTag
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.ShippingService
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.SizeMaxTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.SizeMinTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.UnitPriceTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.WeightMaxTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.WeightMinTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.LocationTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.PackageSizeTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.PriceTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.WeightTag
 
 fun TagArrayBuilder<ShippingOptionEvent>.title(title: String) = addUnique(TitleTag.assemble(title))
 
@@ -49,3 +56,14 @@ fun TagArrayBuilder<ShippingOptionEvent>.duration(duration: DurationTag) = addUn
 fun TagArrayBuilder<ShippingOptionEvent>.location(location: String) = addUnique(LocationTag.assemble(location))
 
 fun TagArrayBuilder<ShippingOptionEvent>.geohash(geohash: String) = addUnique(GeoHashTag.assembleSingle(geohash))
+
+fun TagArrayBuilder<ShippingOptionEvent>.minWeight(weight: WeightTag) = addUnique(WeightMinTag.assemble(weight))
+
+fun TagArrayBuilder<ShippingOptionEvent>.maxWeight(weight: WeightTag) = addUnique(WeightMaxTag.assemble(weight))
+
+fun TagArrayBuilder<ShippingOptionEvent>.minSize(size: PackageSizeTag) = addUnique(SizeMinTag.assemble(size))
+
+fun TagArrayBuilder<ShippingOptionEvent>.maxSize(size: PackageSizeTag) = addUnique(SizeMaxTag.assemble(size))
+
+/** One charge per unit of weight, volume or distance; a second one of the same basis replaces the first. */
+fun TagArrayBuilder<ShippingOptionEvent>.unitPrice(price: UnitPriceTag) = addUnique(price.toTagArray())

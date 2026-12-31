@@ -52,6 +52,7 @@ object ContentFormats {
             30041 to ContentFormat.ASCIIDOC, // PublicationContentEvent
             30063 to ContentFormat.MARKDOWN, // ReleaseArtifactSetEvent
             30402 to ContentFormat.MARKDOWN, // ClassifiedsEvent
+            30403 to ContentFormat.MARKDOWN, // InactiveClassifiedsEvent
             30818 to ContentFormat.DJOT, // WikiArticleEvent
             33953 to ContentFormat.MARKDOWN, // EbookEvent
         )

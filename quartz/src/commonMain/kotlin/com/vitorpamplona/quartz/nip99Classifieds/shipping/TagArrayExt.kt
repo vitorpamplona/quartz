@@ -23,10 +23,16 @@ package com.vitorpamplona.quartz.nip99Classifieds.shipping
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
 import com.vitorpamplona.quartz.nip01Core.core.fastForEach
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.CarrierTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.ConduitShippingTableTag
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.CountryTag
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.DurationTag
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.RegionTag
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.ServiceTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.SizeMaxTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.SizeMinTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.UnitPriceTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.WeightMaxTag
+import com.vitorpamplona.quartz.nip99Classifieds.shipping.tags.WeightMinTag
 
 /** Every country code across all `country` tags: one tag may list many, and clients repeat it. */
 fun TagArray.countries(): List<String> = collectCodes(CountryTag::parse)
@@ -40,6 +46,19 @@ fun TagArray.serviceType() = firstNotNullOfOrNull(ServiceTag::parseService)
 fun TagArray.carrier() = firstNotNullOfOrNull(CarrierTag::parse)
 
 fun TagArray.duration() = firstNotNullOfOrNull(DurationTag::parse)
+
+internal fun TagArray.minWeight() = firstNotNullOfOrNull(WeightMinTag::parse)
+
+internal fun TagArray.maxWeight() = firstNotNullOfOrNull(WeightMaxTag::parse)
+
+internal fun TagArray.minSize() = firstNotNullOfOrNull(SizeMinTag::parse)
+
+internal fun TagArray.maxSize() = firstNotNullOfOrNull(SizeMaxTag::parse)
+
+/** The extra charges per unit; [baseCurrency] is the option's own, for the older form that names none. */
+internal fun TagArray.unitPrices(baseCurrency: String?): List<UnitPriceTag> = mapNotNull { UnitPriceTag.parse(it, baseCurrency) }
+
+internal fun TagArray.conduitShippingTable() = firstNotNullOfOrNull(ConduitShippingTableTag::parse)
 
 private inline fun TagArray.collectCodes(parse: (Array<String>) -> List<String>?): List<String> {
     var codes: MutableList<String>? = null

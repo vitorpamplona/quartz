@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.quartz.docs
 
+import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.crypto.KeyPair
 import com.vitorpamplona.quartz.nip01Core.crypto.verify
@@ -37,7 +38,9 @@ import com.vitorpamplona.quartz.nip01Core.signers.NostrSignerInternal
 import com.vitorpamplona.quartz.nip01Core.store.IEventStore
 import com.vitorpamplona.quartz.nip01Core.store.conformance.ConformanceCorpus
 import com.vitorpamplona.quartz.nip01Core.store.conformance.StoreConformance
+import com.vitorpamplona.quartz.nip01Core.tags.people.PTag
 import com.vitorpamplona.quartz.nip10Notes.TextNoteEvent
+import com.vitorpamplona.quartz.nip17Dm.NIP17Factory
 import com.vitorpamplona.quartz.nip19Bech32.toNpub
 import com.vitorpamplona.quartz.nip85TrustedAssertions.events.EventAssertionEvent
 import com.vitorpamplona.quartz.nip85TrustedAssertions.events.rank
@@ -48,6 +51,13 @@ import com.vitorpamplona.quartz.nip85TrustedAssertions.users.UserAssertionEvent
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.followers
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.hops
 import com.vitorpamplona.quartz.nip85TrustedAssertions.users.rank
+import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderCreationEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderKey
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderMessageEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.PaymentReceiptEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.PaymentRequestEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderItemTag
 import okhttp3.OkHttpClient
 
 /**
@@ -119,5 +129,48 @@ private object AgentSkillSamples {
         StoreConformance.load(candidate, corpus) // yours
         val report = StoreConformance.compare(reference, candidate, StoreConformance.battery(corpus))
         check(report.ok) { report.summary() }
+    }
+
+    suspend fun order(
+        client: NostrClient,
+        signer: NostrSigner,
+        listing: ClassifiedsEvent,
+        totalInSats: Long,
+        dmRelays: suspend (HexKey) -> Set<NormalizedRelayUrl>,
+    ) {
+        if (!listing.isPurchasable()) return
+
+        val order = OrderCreationEvent.build(PTag(listing.pubKey), listOf(OrderItemTag(listing.address(), 1)), totalInSats)
+
+        // Wrapped, never signed: `signer.sign(order)` would publish a repost with the buyer's address in it.
+        NIP17Factory().createOrderNIP17(order, signer).wraps.forEach { wrap ->
+            wrap.recipientPubKey()?.let { client.publish(wrap, dmRelays(it)) }
+        }
+    }
+
+    fun read(
+        rumor: Event,
+        amountsAsked: Map<OrderKey, Long>,
+    ) {
+        if (rumor !is OrderMessageEvent) return
+        val order = rumor.orderKeysIn { it in amountsAsked }.singleOrNull() ?: return
+        if (!rumor.isAuthorizedIn(order) || rumor.problems().isNotEmpty()) return
+
+        when (rumor) {
+            is PaymentRequestEvent -> {
+                val payable = rumor.paymentOptions().filter { rumor.optionProblems(it).isEmpty() }
+                println("ask the user to approve one of ${payable.size}")
+            }
+
+            is PaymentReceiptEvent -> {
+                rumor.paymentProofs().forEach { proof ->
+                    println("${proof.identity()}: ${rumor.proofProblems(proof, amountsAsked.getValue(order))}")
+                }
+            }
+
+            else -> {
+                println(rumor.content)
+            }
+        }
     }
 }

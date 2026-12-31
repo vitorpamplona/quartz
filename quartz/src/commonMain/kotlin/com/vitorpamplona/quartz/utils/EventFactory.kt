@@ -503,8 +503,11 @@ import com.vitorpamplona.quartz.nip94FileMetadata.FileMetadataEvent
 import com.vitorpamplona.quartz.nip96FileStorage.config.FileServersEvent
 import com.vitorpamplona.quartz.nip98HttpAuth.HTTPAuthorizationEvent
 import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
+import com.vitorpamplona.quartz.nip99Classifieds.InactiveClassifiedsEvent
 import com.vitorpamplona.quartz.nip99Classifieds.collection.ProductCollectionEvent
 import com.vitorpamplona.quartz.nip99Classifieds.collection.UnrecognizedKind30405Event
+import com.vitorpamplona.quartz.nip99Classifieds.orders.OrderMessageEvent
+import com.vitorpamplona.quartz.nip99Classifieds.orders.PaymentReceiptEvent
 import com.vitorpamplona.quartz.nip99Classifieds.review.ProductReviewEvent
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.ShippingOptionEvent
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.UnrecognizedKind30406Event
@@ -1470,6 +1473,10 @@ class EventFactory {
                     ClassifiedsEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
+                InactiveClassifiedsEvent.KIND -> {
+                    InactiveClassifiedsEvent(id, pubKey, createdAt, tags, content, sig)
+                }
+
                 // Open Markets kinds 30405/30406: Shopstr reuses both numbers for encrypted carts and buyer
                 // escrow records. Disambiguate by tags and fall back to an Unrecognized class: still
                 // addressable, so stores replace and delete it by `d`, but never indexed.
@@ -1617,8 +1624,14 @@ class EventFactory {
                     FundraiserEvent(id, pubKey, createdAt, tags, content, sig)
                 }
 
+                // Open Markets' order messages reuse kinds 16 and 17, but only as unsigned rumors inside
+                // gift wraps: what a relay serves is signed, and stays a repost or a web reaction.
                 GenericRepostEvent.KIND -> {
-                    GenericRepostEvent(id, pubKey, createdAt, tags, content, sig)
+                    if (sig.isEmpty() && OrderMessageEvent.isOrderMessage(tags)) {
+                        OrderMessageEvent.ofType(id, pubKey, createdAt, tags, content, sig)
+                    } else {
+                        GenericRepostEvent(id, pubKey, createdAt, tags, content, sig)
+                    }
                 }
 
                 CyberspaceBagEvent.KIND -> {
@@ -2497,7 +2510,11 @@ class EventFactory {
                 }
 
                 ExternalReactionEvent.KIND -> {
-                    ExternalReactionEvent(id, pubKey, createdAt, tags, content, sig)
+                    if (sig.isEmpty() && OrderMessageEvent.isPaymentReceipt(tags)) {
+                        PaymentReceiptEvent(id, pubKey, createdAt, tags, content, sig)
+                    } else {
+                        ExternalReactionEvent(id, pubKey, createdAt, tags, content, sig)
+                    }
                 }
 
                 ExternalCitationEvent.KIND -> {

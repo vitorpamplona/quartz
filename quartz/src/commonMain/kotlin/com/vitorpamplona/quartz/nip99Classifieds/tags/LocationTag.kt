@@ -31,6 +31,8 @@ class LocationTag {
             ensure(tag.has(1)) { return null }
             ensure(tag[0] == TAG_NAME) { return null }
             ensure(tag[1].isNotEmpty()) { return null }
+            // An Open Markets product may point at a collection's location: an address is not a place.
+            ensure(!CollectionReference.isReference(tag[1])) { return null }
             return tag[1]
         }
 

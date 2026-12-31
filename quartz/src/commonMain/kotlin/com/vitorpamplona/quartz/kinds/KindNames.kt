@@ -477,6 +477,7 @@ import com.vitorpamplona.quartz.nip94FileMetadata.FileMetadataEvent
 import com.vitorpamplona.quartz.nip96FileStorage.config.FileServersEvent
 import com.vitorpamplona.quartz.nip98HttpAuth.HTTPAuthorizationEvent
 import com.vitorpamplona.quartz.nip99Classifieds.ClassifiedsEvent
+import com.vitorpamplona.quartz.nip99Classifieds.InactiveClassifiedsEvent
 import com.vitorpamplona.quartz.nip99Classifieds.collection.ProductCollectionEvent
 import com.vitorpamplona.quartz.nip99Classifieds.review.ProductReviewEvent
 import com.vitorpamplona.quartz.nip99Classifieds.shipping.ShippingOptionEvent
@@ -639,6 +640,7 @@ object KindNames {
             ChatMessageEvent.KIND to KindName("DM Message", "17"),
             DmRelayListEvent.KIND to KindName("DM Relays", "17"),
             ClassifiedsEvent.KIND to KindName("Classifieds", "99"),
+            InactiveClassifiedsEvent.KIND to KindName("Draft Classified Listing", "99"),
             ProductCollectionEvent.KIND to KindName("Product Collection", "99"),
             ShippingOptionEvent.KIND to KindName("Shipping Option", "99"),
             ProductReviewEvent.KIND to KindName("Product Review", "99"),
@@ -1104,7 +1106,6 @@ object KindNames {
             1971 to KindName("Problem Tracker", null),
             1987 to KindName("AI Embeddings", null),
             2022 to KindName("Coinjoin Pool", null),
-            30403 to KindName("Draft Classified Listing", "99"),
             34128 to KindName("Legacy Website Manifest", "5A"),
         )
 

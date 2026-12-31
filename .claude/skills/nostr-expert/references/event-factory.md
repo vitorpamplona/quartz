@@ -33,7 +33,8 @@ to an `UnrecognizedKind…Event` (38000, 30301/30302, 30405/30406, 38384–38386
 kind every app writes its own way can split on one `d` instead: 30078 builds drss's
 `DrssListenProgressAppDataEvent` for a `d` starting `drss-listen-progress:`, its
 `DrssReadWriteListsEvent` for `d` = `read-write-lists` and the generic `AppSpecificDataEvent` for
-the rest. Unknown kinds round-trip as plain `Event`.
+the rest. Kinds 16 and 17 split on the signature too: an unsigned rumor with the Open Markets order tags is an
+`OrderMessageEvent` subclass, and anything signed stays a repost or a reaction. Unknown kinds round-trip as plain `Event`.
 
 ## Adding a kind — the registrations
 

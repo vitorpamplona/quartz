@@ -87,6 +87,12 @@ data class ProductTypeTag(
             return ProductTypeTag(type, format)
         }
 
+        /** Whether it says a type and, if it has a second value, one of the two formats. */
+        internal fun isWellFormed(tag: Array<String>): Boolean {
+            val format = tag.getOrNull(2)
+            return parse(tag)?.type != null && (format.isNullOrBlank() || ProductFormat.of(format) != null)
+        }
+
         fun assemble(
             type: ProductType?,
             format: ProductFormat?,

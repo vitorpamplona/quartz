@@ -20,23 +20,30 @@
  */
 package com.vitorpamplona.quartz.nip99Classifieds
 
+import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
+import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.geohash.GeoHashTag
 import com.vitorpamplona.quartz.nip23LongContent.tags.ImageTag
 import com.vitorpamplona.quartz.nip23LongContent.tags.PublishedAtTag
 import com.vitorpamplona.quartz.nip23LongContent.tags.SummaryTag
 import com.vitorpamplona.quartz.nip23LongContent.tags.TitleTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.CollectionReference
 import com.vitorpamplona.quartz.nip99Classifieds.tags.ConditionTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.LocationTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.PackageSizeTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.PriceTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.ProductFormat
+import com.vitorpamplona.quartz.nip99Classifieds.tags.ProductImageTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.ProductType
 import com.vitorpamplona.quartz.nip99Classifieds.tags.ProductTypeTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.ShippingOptionTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.SpecTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.StatusTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.StockTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.SupersedesTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.VisibilityTag
+import com.vitorpamplona.quartz.nip99Classifieds.tags.WeightTag
 
 fun TagArrayBuilder<ClassifiedsEvent>.title(title: String) = addUnique(TitleTag.assemble(title))
 
@@ -47,6 +54,27 @@ fun TagArrayBuilder<ClassifiedsEvent>.location(location: String) = addUnique(Loc
 fun TagArrayBuilder<ClassifiedsEvent>.image(imageUrl: String) = add(ImageTag.assemble(imageUrl))
 
 fun TagArrayBuilder<ClassifiedsEvent>.images(imageUrls: List<String>) = addAll(imageUrls.map { ImageTag.assemble(it) })
+
+fun TagArrayBuilder<ClassifiedsEvent>.productImages(images: List<ProductImageTag>) = addAll(images.map { it.toTagArray() })
+
+fun TagArrayBuilder<ClassifiedsEvent>.weight(weight: WeightTag) = addUnique(weight.toTagArray())
+
+fun TagArrayBuilder<ClassifiedsEvent>.packageSize(size: PackageSizeTag) = addUnique(size.toTagArray())
+
+/** Names the listing this one replaces. It has to have another `d`: a listing cannot replace itself. */
+fun TagArrayBuilder<ClassifiedsEvent>.supersedes(listing: Address) = addUnique(SupersedesTag.assemble(listing))
+
+/** Takes the location of [collection] (kind 30405) as this listing's own. */
+fun TagArrayBuilder<ClassifiedsEvent>.locationOf(collection: Address) = addUnique(CollectionReference.assembleLocation(collection))
+
+/** Takes the geohash of [collection] (kind 30405) as this listing's own. */
+fun TagArrayBuilder<ClassifiedsEvent>.geohashOf(collection: Address) = addUnique(CollectionReference.assembleGeohash(collection))
+
+/** Puts the listing in [collections] (kind 30405). */
+fun TagArrayBuilder<ClassifiedsEvent>.collections(collections: List<Address>) = addAll(collections.map { ATag.assemble(collectionId(it), null) })
+
+/** The `variable` listing a variation belongs to. A variation names exactly one. */
+fun TagArrayBuilder<ClassifiedsEvent>.parentProduct(parent: Address) = add(ATag.assemble(listingId(parent), null))
 
 fun TagArrayBuilder<ClassifiedsEvent>.condition(condition: ConditionTag.CONDITION) = addUnique(condition.toTagArray())
 
