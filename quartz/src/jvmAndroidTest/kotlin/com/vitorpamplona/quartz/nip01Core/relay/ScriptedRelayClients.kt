@@ -33,6 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 
 /*
  * Scripted INostrClient fakes shared by the relay-accessory tests. FakePagingRelay (its own file)
@@ -94,6 +95,41 @@ internal class DropsFirst(
                 listener?.onEose(relay, relayFilters)
                 if (closesAfterEose) listener?.onClosed("", relay, relayFilters)
             }
+        }
+    }
+}
+
+/**
+ * Serves [corpus] by id, an event every [everyMs], to at most [limit] `REQ`s at once. One past
+ * that is closed, or ignored when [silent], as a relay does past its subscription limit.
+ */
+internal class LimitsReqs(
+    private val scope: CoroutineScope,
+    private val corpus: List<Event>,
+    private val limit: Int,
+    private val everyMs: Long,
+    private val silent: Boolean = false,
+) : INostrClient by EmptyNostrClient() {
+    private val open = AtomicInteger()
+
+    override fun subscribe(
+        subId: String,
+        filters: Map<NormalizedRelayUrl, List<Filter>>,
+        listener: SubscriptionListener?,
+    ) {
+        val (relay, relayFilters) = filters.entries.single()
+        if (open.incrementAndGet() > limit) {
+            open.decrementAndGet()
+            if (!silent) listener?.onClosed("rate-limited: too many concurrent REQs", relay, relayFilters)
+            return
+        }
+        scope.launch {
+            for (event in corpus.filter { e -> relayFilters.any { it.match(e) } }) {
+                delay(everyMs)
+                listener?.onEvent(event, false, relay, relayFilters)
+            }
+            open.decrementAndGet()
+            listener?.onEose(relay, relayFilters)
         }
     }
 }

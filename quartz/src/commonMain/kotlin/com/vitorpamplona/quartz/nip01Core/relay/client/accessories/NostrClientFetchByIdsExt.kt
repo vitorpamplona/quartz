@@ -35,6 +35,9 @@ import com.vitorpamplona.quartz.nip50Search.SearchQuery
 import com.vitorpamplona.quartz.utils.Log
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.concurrent.Volatile
@@ -77,7 +80,8 @@ import kotlin.concurrent.atomics.incrementAndFetch
  * them), which used to lose every batch in flight. Batches that share a [pace] also stop
  * overlapping from the first drop on; a relay that never drops keeps all of them. A batch the
  * relay closes for good is treated the same way: past its subscription limit a relay refuses
- * the `REQ`s that overlap and serves them alone. A batch that goes silent is asked once more.
+ * the `REQ`s that overlap and serves them alone. Some ignore those instead, so a batch that goes
+ * silent is asked once more, alone too.
  *
  * The list alone does not say whether the relay answered: it is short both when the relay does
  * not have an id and when it never served the batch. [negentropySync] and
@@ -165,7 +169,7 @@ internal suspend fun INostrClient.fetchByIdsAnswered(
             }
 
             RoundEnd.DROPPED -> {
-                pacing.dropped()
+                pacing.stopOverlapping()
                 if (++drops > MAX_DOWNLOAD_DROPS) break
                 pacing.pauseAfterDrop(drops)
             }
@@ -176,13 +180,14 @@ internal suspend fun INostrClient.fetchByIdsAnswered(
                 } else if (!widened && reconciledFrom.narrowsBeyondKinds()) {
                     widened = true
                 } else {
-                    pacing.dropped()
+                    pacing.stopOverlapping()
                     if (++drops > MAX_DOWNLOAD_DROPS) break
                     pacing.pauseAfterDrop(drops)
                 }
             }
 
             RoundEnd.IDLE -> {
+                pacing.stopOverlapping()
                 if (++silences > MAX_DOWNLOAD_SILENCES) break
             }
         }
@@ -197,8 +202,8 @@ private fun Filter?.narrowsBeyondKinds() = this != null && (authors != null || t
 
 /**
  * Shared by the [fetchByIds] batches of one sync against one connection: they run side by
- * side until the relay drops the connection under them or refuses one, and one at a time from
- * then on.
+ * side until the relay drops the connection under them, refuses one or goes silent on one. From
+ * then on they run one at a time, once the ones already running have ended.
  * After [MAX_FAILED_ROUNDS] rounds in a row, across batches, dropped or went silent with no
  * answered round between them, it gives up: a relay that refuses the connection (an HTTP 503
  * at the upgrade puts it in backoff for minutes) would otherwise cost every queued batch a
@@ -220,15 +225,32 @@ class DownloadPace(
     private val failedInARow = AtomicInt(0)
     private val mutex = Mutex()
 
-    /** False once the relay dropped the connection under overlapping downloads, or refused one. */
+    /** False once the relay dropped the connection under overlapping downloads, or refused or ignored one. */
     val overlapping: Boolean get() = !oneAtATime
 
     /** True once too many rounds in a row failed; later rounds are not asked. */
     val gaveUp: Boolean get() = exhausted
 
-    internal suspend fun <T> turn(round: suspend () -> T): T = if (oneAtATime) mutex.withLock { round() } else round()
+    /** Rounds running side by side: a turn taken alone waits for them, or a re-ask meets the crowd that got it refused. */
+    private val sideBySide = MutableStateFlow(0)
 
-    internal fun dropped() {
+    internal suspend fun <T> turn(round: suspend () -> T): T {
+        if (!oneAtATime) {
+            sideBySide.update { it + 1 }
+            try {
+                if (!oneAtATime) return round()
+            } finally {
+                sideBySide.update { it - 1 }
+            }
+        }
+        return mutex.withLock {
+            sideBySide.first { it == 0 }
+            round()
+        }
+    }
+
+    /** The relay dropped, refused or ignored a round: the next ones run one at a time. */
+    internal fun stopOverlapping() {
         oneAtATime = true
     }
 

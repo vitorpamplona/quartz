@@ -47,7 +47,10 @@ import com.vitorpamplona.quartz.testing.preload
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.atomic.AtomicInteger
@@ -372,6 +375,37 @@ class NegentropyDownloadTest {
 
             assertEquals(30, result.needCount)
             assertEquals(29, result.downloaded)
+        }
+
+    /** The re-asks of a refused batch wait for the downloads still running, or they are refused again. */
+    @Test
+    fun aRelayPastItsSubscriptionLimitServesEveryBatch() =
+        runBlocking {
+            assertEquals(40, overlapping(batches = 8, idleTimeoutMs = 5_000) { LimitsReqs(this, it, limit = 2, everyMs = 60) })
+        }
+
+    /** The same, by a relay that ignores what is past its limit. */
+    @Test
+    fun aRelayThatIgnoresReqsPastItsLimitServesEveryBatch() =
+        runBlocking {
+            assertEquals(20, overlapping(batches = 4, idleTimeoutMs = 400) { LimitsReqs(this, it, limit = 2, everyMs = 250, silent = true) })
+        }
+
+    /** How many events came of [batches] of five asked for at once under one pace. */
+    private suspend fun overlapping(
+        batches: Int,
+        idleTimeoutMs: Long,
+        relay: CoroutineScope.(List<Event>) -> LimitsReqs,
+    ): Int =
+        coroutineScope {
+            val events = SyntheticEvents.batch(batches * 5, kind = 1) { author }
+            val client = relay(events)
+            val pace = DownloadPace(pause = {})
+            events
+                .chunked(5)
+                .map { batch -> async { client.fetchByIds(InProcessRelays.DEFAULT_URL, batch.map { it.id }, idleTimeoutMs, pace = pace).size } }
+                .awaitAll()
+                .sum()
         }
 
     /** `EOSE` then `CLOSED` is an answer: the id it left out is not asked for over and over. */
