@@ -23,14 +23,19 @@ package com.vitorpamplona.quartz.nip01Core.relay
 import com.vitorpamplona.quartz.nip01Core.core.Event
 import com.vitorpamplona.quartz.nip01Core.relay.client.EmptyNostrClient
 import com.vitorpamplona.quartz.nip01Core.relay.client.INostrClient
+import com.vitorpamplona.quartz.nip01Core.relay.client.auth.IAuthStatus
+import com.vitorpamplona.quartz.nip01Core.relay.client.auth.RelayAuthSnapshot
 import com.vitorpamplona.quartz.nip01Core.relay.client.listeners.RelayConnectionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.SubscriptionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.testing.FakeRelayClient
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.Message
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
+import kotlinx.collections.immutable.PersistentMap
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
@@ -130,6 +135,62 @@ internal class LimitsReqs(
             }
             open.decrementAndGet()
             listener?.onEose(relay, relayFilters)
+        }
+    }
+}
+
+/**
+ * Serves [corpus] by id to a signed-in reader and answers anyone else through [refuse]. Its
+ * NIP-42 responder signs in on each refusal when [signsIn]. The connection drops under the first
+ * [dropsAfterAuth] signed-in `REQ`s, and the next one starts signed out, as a socket does.
+ */
+internal class GatesReads(
+    private val scope: CoroutineScope,
+    private val corpus: List<Event>,
+    private var dropsAfterAuth: Int = 0,
+    private val signsIn: Boolean = true,
+    private val refuse: suspend (SubscriptionListener, NormalizedRelayUrl, List<Filter>) -> Unit,
+) : INostrClient by EmptyNostrClient() {
+    @Volatile var requests = 0
+
+    @Volatile var signIns = 0
+
+    private val state = MutableStateFlow<PersistentMap<NormalizedRelayUrl, RelayAuthSnapshot>>(persistentMapOf())
+
+    private val responder =
+        object : IAuthStatus {
+            override val authStateFlow = state
+
+            override fun hasFinishedAuthentication(relay: NormalizedRelayUrl) = true
+        }
+
+    override fun authResponders(): Set<IAuthStatus> = if (signsIn) setOf(responder) else emptySet()
+
+    override fun subscribe(
+        subId: String,
+        filters: Map<NormalizedRelayUrl, List<Filter>>,
+        listener: SubscriptionListener?,
+    ) {
+        val (relay, relayFilters) = filters.entries.single()
+        requests++
+        if (listener == null) return
+        scope.launch {
+            if (state.value[relay]?.phase != RelayAuthSnapshot.Phase.AUTHENTICATED) {
+                refuse(listener, relay, relayFilters)
+                // A signature takes a while; a REQ meanwhile is refused too.
+                if (signsIn && state.value[relay] == null) {
+                    signIns++
+                    state.value = state.value.putting(relay, RelayAuthSnapshot(RelayAuthSnapshot.Phase.SIGNING, null))
+                    delay(300)
+                    state.value = state.value.putting(relay, RelayAuthSnapshot(RelayAuthSnapshot.Phase.AUTHENTICATED, null, successCount = 1))
+                }
+            } else if (dropsAfterAuth-- > 0) {
+                state.value = state.value.removing(relay)
+                listener.onCannotConnect(relay, "WebSocket Failure: EOFException", relayFilters)
+            } else {
+                corpus.filter { e -> relayFilters.any { it.match(e) } }.forEach { listener.onEvent(it, false, relay, relayFilters) }
+                listener.onEose(relay, relayFilters, null)
+            }
         }
     }
 }

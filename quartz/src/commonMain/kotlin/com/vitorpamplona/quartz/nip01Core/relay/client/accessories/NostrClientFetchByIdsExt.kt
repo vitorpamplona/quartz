@@ -28,6 +28,7 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.auth.authSuccessMark
 import com.vitorpamplona.quartz.nip01Core.relay.client.auth.awaitAuthOutcome
 import com.vitorpamplona.quartz.nip01Core.relay.client.reqs.SubscriptionListener
 import com.vitorpamplona.quartz.nip01Core.relay.client.single.newSubId
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.EoseMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.MachineReadablePrefix
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
@@ -72,8 +73,10 @@ import kotlin.concurrent.atomics.incrementAndFetch
  *    the events. It is added once the bare `REQ` is refused (`auth-required:` or
  *    `CLOSED`); the ids a reconcile of that filter named all match it.
  *
- * An `auth-required:` refusal is re-asked once, after this client's NIP-42 responder
- * (if it has one) authenticates.
+ * A refusal that asks for a login, `auth-required:` or in the relay's own words, is re-asked once
+ * per connection, after this client's NIP-42 responder (if it has one) authenticates. So is a
+ * batch whose `EOSE` carries NIP-67's `auth` hint: more may be served to a signed-in reader, so
+ * the ids it left out are not known to be missing.
  *
  * A dropped connection is re-asked too, a few times, after a short pause: some relays close
  * the socket once several large downloads stream at once (one `REQ` at a time never trips
@@ -104,16 +107,16 @@ suspend fun INostrClient.fetchByIds(
 /**
  * What [fetchByIds] brought.
  *
- * @property unanswered how many of the ids the relay neither served nor said it was done with
- *   (`EOSE`): refused, dropped or silent to the last ask, so it may hold them. An id an `EOSE`
- *   left out is not one: the relay answered that it has nothing to serve for it.
+ * @property unanswered the ids the relay neither served nor said it was done with (`EOSE`):
+ *   refused, dropped or silent to the last ask, or held back behind an `auth` hint, so it may hold
+ *   them. An id a plain `EOSE` left out is not one: the relay answered that it has nothing for it.
  */
 internal class ByIdAnswer(
     val events: List<Event>,
-    val unanswered: Int,
+    val unanswered: List<HexKey>,
 )
 
-/** [fetchByIds], also saying how many ids the relay never answered for. */
+/** [fetchByIds], also saying which ids the relay never answered for. */
 internal suspend fun INostrClient.fetchByIdsAnswered(
     relay: NormalizedRelayUrl,
     batch: List<HexKey>,
@@ -129,6 +132,7 @@ internal suspend fun INostrClient.fetchByIdsAnswered(
     var missing = batch
 
     var widened = false
+    // Signed in, and re-asked, on this connection already: a refusal after that is of our identity.
     var authed = false
     val search = reconciledFrom?.search
     var withSearch = search != null && !SearchQuery.parse(search).hasText
@@ -141,15 +145,26 @@ internal suspend fun INostrClient.fetchByIdsAnswered(
 
     while (true) {
         val before = collected.size
-        val authMark = authSuccessMark(relay)
+        var authMark = 0
         val filter =
             when {
                 widened -> Filter(ids = missing, authors = reconciledFrom?.authors, kinds = reconciledFrom?.kinds, tags = reconciledFrom?.tags, tagsAll = reconciledFrom?.tagsAll, search = search.takeIf { withSearch })
                 else -> Filter(ids = missing, kinds = reconciledFrom?.kinds, search = search.takeIf { withSearch })
             }
         if (pacing.gaveUp) break
-        val end = pacing.turn { fetchByIdsRound(relay, filter, batchIdleMs, pending, seen, collected) }
-        pacing.record(end)
+        val end =
+            pacing.turn {
+                // Read once it is our turn: a reconnect while we waited starts the count over.
+                authMark = authSuccessMark(relay)
+                fetchByIdsRound(relay, filter, batchIdleMs, pending, seen, collected)
+            }
+
+        suspend fun signedIn(): Boolean {
+            if (authed) return false
+            authed = awaitAuthOutcome(relay, authMark, settleMs = batchIdleMs) == AuthOutcome.AUTHENTICATED
+            return authed
+        }
+
         Log.d("negentropySync") { "${relay.url} asked for ${missing.size} ids, got ${collected.size - before}: $end" }
         when (end) {
             RoundEnd.EOSE -> {
@@ -159,24 +174,30 @@ internal suspend fun INostrClient.fetchByIdsAnswered(
                 }
             }
 
+            RoundEnd.EOSE_AUTH_HINT -> {
+                if (collected.size == before && !signedIn()) break
+            }
+
             RoundEnd.AUTH_REQUIRED -> {
                 if (search != null && !withSearch) {
                     withSearch = true
-                } else {
-                    if (authed || awaitAuthOutcome(relay, authMark, settleMs = batchIdleMs) != AuthOutcome.AUTHENTICATED) break
-                    authed = true
+                } else if (!signedIn()) {
+                    break
                 }
             }
 
             RoundEnd.DROPPED -> {
-                pacing.stopOverlapping()
+                // The next connection starts signed out.
+                authed = false
                 if (++drops > MAX_DOWNLOAD_DROPS) break
                 pacing.pauseAfterDrop(drops)
             }
 
-            RoundEnd.CLOSED -> {
+            RoundEnd.CLOSED, RoundEnd.CLOSED_ASKING_LOGIN -> {
                 if (search != null && !withSearch) {
                     withSearch = true
+                } else if (end == RoundEnd.CLOSED_ASKING_LOGIN && signedIn()) {
+                    // Asked again, signed in.
                 } else if (!widened && reconciledFrom.narrowsBeyondKinds()) {
                     widened = true
                 } else {
@@ -187,7 +208,6 @@ internal suspend fun INostrClient.fetchByIdsAnswered(
             }
 
             RoundEnd.IDLE -> {
-                pacing.stopOverlapping()
                 if (++silences > MAX_DOWNLOAD_SILENCES) break
             }
         }
@@ -195,7 +215,9 @@ internal suspend fun INostrClient.fetchByIdsAnswered(
         missing = missing.filter { it !in seen }
         if (missing.isEmpty()) break
     }
-    return ByIdAnswer(collected, if (answered) 0 else batch.count { it !in seen })
+    val unanswered = if (answered) emptyList() else batch.filter { it !in seen }
+    pacing.batchEnded(answered = unanswered.isEmpty() || collected.isNotEmpty())
+    return ByIdAnswer(collected, unanswered)
 }
 
 private fun Filter?.narrowsBeyondKinds() = this != null && (authors != null || tags != null || tagsAll != null)
@@ -207,7 +229,10 @@ private fun Filter?.narrowsBeyondKinds() = this != null && (authors != null || t
  * After [MAX_FAILED_ROUNDS] rounds in a row, across batches, dropped or went silent with no
  * answered round between them, it gives up: a relay that refuses the connection (an HTTP 503
  * at the upgrade puts it in backoff for minutes) would otherwise cost every queued batch a
- * full idle window, one after another.
+ * full idle window, one after another. The rounds one drop or one crowd fails together count as
+ * one, or a socket dying under many batches would end the sync with none of them asked again.
+ * It gives up too after [MAX_UNANSWERED_BATCHES] batches in a row were asked for every way
+ * [fetchByIds] has and brought nothing: a relay refusing every `REQ` answers each, promptly.
  *
  * @param pause how a dropped round waits before it is asked again, given the milliseconds;
  *   a test passes one that returns at once.
@@ -223,6 +248,7 @@ class DownloadPace(
     private var exhausted = false
 
     private val failedInARow = AtomicInt(0)
+    private val unansweredInARow = AtomicInt(0)
     private val mutex = Mutex()
 
     /** False once the relay dropped the connection under overlapping downloads, or refused or ignored one. */
@@ -231,40 +257,76 @@ class DownloadPace(
     /** True once too many rounds in a row failed; later rounds are not asked. */
     val gaveUp: Boolean get() = exhausted
 
+    /** 1 once rounds failed side by side: they count as one failure. */
+    private val crowdFailed = AtomicInt(0)
+
     /** Rounds running side by side: a turn taken alone waits for them, or a re-ask meets the crowd that got it refused. */
     private val sideBySide = MutableStateFlow(0)
 
-    internal suspend fun <T> turn(round: suspend () -> T): T {
+    /** Runs [round], beside the others or alone, and learns from how it ended. */
+    internal suspend fun turn(round: suspend () -> RoundEnd): RoundEnd {
         if (!oneAtATime) {
             sideBySide.update { it + 1 }
             try {
-                if (!oneAtATime) return round()
+                if (!oneAtATime) return round().also { record(it, alone = false) }
             } finally {
                 sideBySide.update { it - 1 }
             }
         }
         return mutex.withLock {
             sideBySide.first { it == 0 }
-            round()
+            round().also { record(it, alone = true) }
         }
-    }
-
-    /** The relay dropped, refused or ignored a round: the next ones run one at a time. */
-    internal fun stopOverlapping() {
-        oneAtATime = true
     }
 
     internal suspend fun pauseAfterDrop(drops: Int) = pause(DROP_PAUSE_MS * drops)
 
-    internal fun record(end: RoundEnd) {
+    private fun record(
+        end: RoundEnd,
+        alone: Boolean,
+    ) {
         when (end) {
-            RoundEnd.DROPPED, RoundEnd.IDLE -> if (failedInARow.incrementAndFetch() >= MAX_FAILED_ROUNDS) exhausted = true
-            else -> failedInARow.store(0)
+            RoundEnd.DROPPED, RoundEnd.IDLE -> {
+                // Of the rounds that failed side by side, the first counts for all.
+                val counts = alone || crowdFailed.compareAndSet(0, 1)
+                oneAtATime = true
+                if (counts && failedInARow.incrementAndFetch() >= MAX_FAILED_ROUNDS) exhausted = true
+            }
+
+            else -> {
+                failedInARow.store(0)
+            }
+        }
+    }
+
+    /** The relay refused a round: the next ones run one at a time. */
+    internal fun stopOverlapping() {
+        oneAtATime = true
+    }
+
+    /** A batch is through with its asks; [answered] when the relay served any of it, or said it had nothing. */
+    internal fun batchEnded(answered: Boolean) {
+        if (answered) {
+            unansweredInARow.store(0)
+        } else if (unansweredInARow.incrementAndFetch() >= MAX_UNANSWERED_BATCHES) {
+            exhausted = true
         }
     }
 }
 
-internal enum class RoundEnd { EOSE, AUTH_REQUIRED, CLOSED, DROPPED, IDLE }
+internal enum class RoundEnd {
+    EOSE,
+
+    /** An `EOSE` whose NIP-67 hint says a signed-in reader may be served more. */
+    EOSE_AUTH_HINT,
+    AUTH_REQUIRED,
+    CLOSED,
+
+    /** A `CLOSED` asking for a login in the relay's own words, which may be read wrong: a plain [CLOSED] if no login follows. */
+    CLOSED_ASKING_LOGIN,
+    DROPPED,
+    IDLE,
+}
 
 /**
  * One `REQ` of [fetchByIds]: adds what arrives to [collected] and says how the relay
@@ -301,8 +363,14 @@ private suspend fun INostrClient.fetchByIdsRound(
             override fun onEose(
                 relay: NormalizedRelayUrl,
                 forFilters: List<Filter>?,
+            ) = onEose(relay, forFilters, null)
+
+            override fun onEose(
+                relay: NormalizedRelayUrl,
+                forFilters: List<Filter>?,
+                hints: List<String>?,
             ) {
-                done.trySend(RoundEnd.EOSE)
+                done.trySend(if (hints?.contains(EoseMessage.HINT_AUTH) == true) RoundEnd.EOSE_AUTH_HINT else RoundEnd.EOSE)
             }
 
             override fun onClosed(
@@ -311,8 +379,13 @@ private suspend fun INostrClient.fetchByIdsRound(
                 forFilters: List<Filter>?,
             ) {
                 Log.d("negentropySync") { "${relay.url} closed a ${filter.ids?.size}-id download: $message" }
-                val authRequired = MachineReadablePrefix.parse(message) == MachineReadablePrefix.AUTH_REQUIRED
-                done.trySend(if (authRequired) RoundEnd.AUTH_REQUIRED else RoundEnd.CLOSED)
+                done.trySend(
+                    when {
+                        MachineReadablePrefix.parse(message) == MachineReadablePrefix.AUTH_REQUIRED -> RoundEnd.AUTH_REQUIRED
+                        MachineReadablePrefix.asksForLogin(message) -> RoundEnd.CLOSED_ASKING_LOGIN
+                        else -> RoundEnd.CLOSED
+                    },
+                )
             }
 
             override fun onCannotConnect(
@@ -345,3 +418,6 @@ private const val DROP_PAUSE_MS = 1_000L
 
 /** Download rounds in a row, across a sync's batches, that may drop or go silent before it gives up. */
 private const val MAX_FAILED_ROUNDS = 6
+
+/** Batches in a row, across a sync, that may go unanswered to their last ask before it gives up. */
+private const val MAX_UNANSWERED_BATCHES = 3

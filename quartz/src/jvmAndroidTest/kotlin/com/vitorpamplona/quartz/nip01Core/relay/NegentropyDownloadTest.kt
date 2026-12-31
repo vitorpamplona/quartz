@@ -26,8 +26,10 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.DownloadPace
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.NegentropySyncException
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.NegentropySyncResult
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.fetchByIds
+import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.fetchByIdsAnswered
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.negentropySync
 import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.negentropySyncFanOut
+import com.vitorpamplona.quartz.nip01Core.relay.commands.toClient.EoseMessage
 import com.vitorpamplona.quartz.nip01Core.relay.commands.toRelay.ReqCmd
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
@@ -431,6 +433,109 @@ class NegentropyDownloadTest {
             assertEquals(NegentropySyncException.Failure.DOWNLOADS_FAILED, e.failure)
         }
 
+    /** One batch the relay never answers does not cost the ones behind it: they arrive, then the sync fails. */
+    @Test
+    fun aSyncDownloadsPastABatchTheRelayNeverAnswers() =
+        runBlocking {
+            for (fanOut in listOf(false, true)) {
+                val delivered = mutableListOf<String>()
+                val e = assertFailsWith<NegentropySyncException> { sync(1_000, delivered, fanOut, workers = 1) { ClosesIdsWith(it) } }
+
+                assertEquals(NegentropySyncException.Failure.DOWNLOADS_FAILED, e.failure)
+                assertEquals(990, delivered.toSet().size, "every other batch was delivered (fanOut=$fanOut)")
+                assertTrue("10 ids" in e.detail, e.detail)
+            }
+        }
+
+    /** A relay that refuses every download is not asked for each of a hundred batches. */
+    @Test
+    fun aSyncStopsOnceBatchAfterBatchGoesUnanswered() =
+        runBlocking<Unit> {
+            closed.set(Int.MAX_VALUE)
+            listOf(false, true)
+                .map { fanOut ->
+                    async {
+                        val asked = AtomicInteger()
+                        val e = assertFailsWith<NegentropySyncException> { sync(1_000, mutableListOf(), fanOut, workers = 1) { ClosesIds(closed, asked) } }
+
+                        assertEquals(NegentropySyncException.Failure.DOWNLOADS_FAILED, e.failure)
+                        assertEquals(12, asked.get(), "three batches, four times each (fanOut=$fanOut)")
+                    }
+                }.awaitAll()
+        }
+
+    /** A socket that dies under eight overlapping batches failed once, not eight times. */
+    @Test
+    fun aDropUnderManyOverlappingBatchesIsOneFailure() =
+        runBlocking {
+            val events = SyntheticEvents.batch(40, kind = 1) { author }
+            val client = DropsFirst(this, events, drops = 8)
+            val pace = DownloadPace(pause = {})
+
+            val got =
+                events
+                    .chunked(5)
+                    .map { batch -> async { client.fetchByIds(InProcessRelays.DEFAULT_URL, batch.map { it.id }, idleTimeoutMs = 5_000, pace = pace).size } }
+                    .awaitAll()
+
+            assertEquals(40, got.sum())
+            assertFalse(pace.gaveUp)
+        }
+
+    /** The connection we signed in on dropped, and the relay asks again on the next one. */
+    @Test
+    fun aRelayThatAsksForAuthAgainAfterADropIsSignedInToAgain() =
+        runBlocking {
+            val events = SyntheticEvents.batch(30, kind = 1) { author }
+            val client = GatesReads(this, events, dropsAfterAuth = 1) { listener, relay, filters -> listener.onClosed("auth-required: sign in", relay, filters) }
+
+            assertEquals(30, client.fetch(events))
+            assertEquals(2, client.signIns)
+        }
+
+    /** NIP-67: the relay answers what anyone may read, and says a signed-in reader gets more. */
+    @Test
+    fun anEoseAuthHintIsSignedInToAndAskedAgain() =
+        runBlocking {
+            val events = SyntheticEvents.batch(30, kind = 1) { author }
+            val client =
+                GatesReads(this, events) { listener, relay, filters ->
+                    events.take(10).filter { e -> filters.any { it.match(e) } }.forEach { listener.onEvent(it, false, relay, filters) }
+                    listener.onEose(relay, filters, listOf(EoseMessage.HINT_AUTH))
+                }
+
+            assertEquals(30, client.fetch(events))
+            assertEquals(3, client.requests, "what anyone may read, nothing more, then the rest")
+        }
+
+    /** With nobody to sign in, ids held back behind the hint are not ids the relay lacks. */
+    @Test
+    fun anEoseAuthHintNobodyAnswersLeavesTheIdsUnanswered() =
+        runBlocking {
+            val events = SyntheticEvents.batch(30, kind = 1) { author }
+            val client = GatesReads(this, events, signsIn = false) { listener, relay, filters -> listener.onEose(relay, filters, listOf(EoseMessage.HINT_AUTH)) }
+
+            val answer = client.fetchByIdsAnswered(InProcessRelays.DEFAULT_URL, events.map { it.id }, 5_000, null, DownloadPace(pause = {}))
+
+            assertEquals(30, answer.unanswered.size)
+        }
+
+    /** Relays that ask for a login without NIP-01's `auth-required:` word. */
+    @Test
+    fun aRefusalThatAsksForALoginInItsOwnWordsIsSignedInTo() =
+        runBlocking {
+            for (words in listOf("please authenticate first", "restricted: authentication required", "ERROR: you must log in to read")) {
+                val events = SyntheticEvents.batch(30, kind = 1) { author }
+                val client = GatesReads(this, events) { listener, relay, filters -> listener.onClosed(words, relay, filters) }
+
+                assertEquals(30, client.fetch(events), words)
+                assertEquals(1, client.signIns, words)
+                assertEquals(2, client.requests, words)
+            }
+        }
+
+    private suspend fun GatesReads.fetch(events: List<Event>) = fetchByIds(InProcessRelays.DEFAULT_URL, events.map { it.id }, idleTimeoutMs = 5_000, pace = DownloadPace(pause = {})).size
+
     /** The by-id `REQ`s [ClosesIds] still refuses. */
     private val closed = AtomicInteger(1)
 
@@ -504,6 +609,35 @@ class NegentropyDownloadTest {
             hub.getOrCreate(InProcessRelays.DEFAULT_URL).preload(events)
             return withTimeout(20_000) {
                 client.negentropySync(relay = InProcessRelays.DEFAULT_URL, filter = filter, localEntries = local, idleTimeoutMs = 5_000) { onEvent(it.id) }
+            }
+        } finally {
+            client.disconnect()
+            scope.cancel()
+            hub.close()
+        }
+    }
+
+    /** A sync of [count] events in batches of ten, collecting what it delivers, even when it throws. */
+    private suspend fun sync(
+        count: Int,
+        delivered: MutableList<String>,
+        fanOut: Boolean,
+        workers: Int = 8,
+        policy: (refused: String) -> IRelayPolicy,
+    ) {
+        val events = SyntheticEvents.batch(count, kind = 1) { author }
+        val hub = InProcessRelays(defaultPolicy = { policy(events[count / 2].id) })
+        val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        val client = NostrClient(hub, scope)
+        val url = InProcessRelays.DEFAULT_URL
+        try {
+            hub.getOrCreate(url).preload(events)
+            withTimeout(60_000) {
+                if (fanOut) {
+                    negentropySyncFanOut(listOf(client), url, Filter(kinds = listOf(1)), reqsPerClient = workers, fetchBatch = 10, idleTimeoutMs = 5_000) { delivered.add(it.id) }
+                } else {
+                    client.negentropySync(url, Filter(kinds = listOf(1)), maxConcurrentReqs = workers, fetchBatch = 10, idleTimeoutMs = 5_000) { delivered.add(it.id) }
+                }
             }
         } finally {
             client.disconnect()
@@ -598,13 +732,21 @@ class NegentropyDownloadTest {
     /** Closes the first [left] `REQ`s for events by id; quartz's one-id keep-alive is let through. */
     private class ClosesIds(
         private val left: AtomicInteger,
+        private val asked: AtomicInteger = AtomicInteger(),
     ) : PassThroughPolicy() {
         override fun accept(cmd: ReqCmd): PolicyResult<ReqCmd> =
-            if (cmd.filters.any { (it.ids?.size ?: 0) > 1 } && left.getAndDecrement() > 0) {
+            if (cmd.filters.any { (it.ids?.size ?: 0) > 1 } && asked.incrementAndGet() > 0 && left.getAndDecrement() > 0) {
                 PolicyResult.Rejected("rate-limited: too many concurrent REQs")
             } else {
                 PolicyResult.Accepted(cmd)
             }
+    }
+
+    /** Closes every `REQ` that names [refused]. */
+    private class ClosesIdsWith(
+        private val refused: String,
+    ) : PassThroughPolicy() {
+        override fun accept(cmd: ReqCmd): PolicyResult<ReqCmd> = if (cmd.filters.any { refused in it.ids.orEmpty() }) PolicyResult.Rejected("error: could not load") else PolicyResult.Accepted(cmd)
     }
 
     /** Reconciles [gone] but serves every `REQ` without it. */
