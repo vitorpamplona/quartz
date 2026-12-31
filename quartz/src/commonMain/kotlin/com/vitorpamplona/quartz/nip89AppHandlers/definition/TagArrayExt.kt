@@ -21,9 +21,34 @@
 package com.vitorpamplona.quartz.nip89AppHandlers.definition
 
 import com.vitorpamplona.quartz.nip01Core.core.TagArray
+import com.vitorpamplona.quartz.nip01Core.core.fastForEach
+import com.vitorpamplona.quartz.nip89AppHandlers.PlatformType
 import com.vitorpamplona.quartz.nip89AppHandlers.definition.tags.PlatformLinkTag
 import com.vitorpamplona.quartz.nip89AppHandlers.definition.tags.SupportedNipTag
 
 fun TagArray.platformLinks() = this.mapNotNull(PlatformLinkTag::parse)
+
+/**
+ * The link that opens [bech32] (a NIP-19 entity: `naddr1…`, `nevent1…`) in this app on [platform], with
+ * NIP-89's `<bech32>` filled in. A link made for that entity type comes before one for any type; a link
+ * for another type, or with no place for the entity, is not used. A web link has to be `http(s)`.
+ */
+fun TagArray.linkTo(
+    bech32: String,
+    platform: PlatformType,
+): String? {
+    // NIP-19 entities only: whatever else came in would end up in a url somebody opens.
+    if (bech32.isEmpty() || !bech32.all { it in 'a'..'z' || it in '0'..'9' }) return null
+    val type = bech32.substringBeforeLast('1')
+    var anyType: String? = null
+    fastForEach { tag ->
+        val link = PlatformLinkTag.parse(tag) ?: return@fastForEach
+        if (link.platform != platform.code || PlatformLinkTag.PLACEHOLDER !in link.uri) return@fastForEach
+        if (platform == PlatformType.WEB && !link.uri.startsWith("https://", true) && !link.uri.startsWith("http://", true)) return@fastForEach
+        if (link.entityType == type) return link.uri.replace(PlatformLinkTag.PLACEHOLDER, bech32)
+        if (link.entityType.isNullOrEmpty() && anyType == null) anyType = link.uri
+    }
+    return anyType?.replace(PlatformLinkTag.PLACEHOLDER, bech32)
+}
 
 fun TagArray.supportedNips() = this.mapNotNull(SupportedNipTag::parse)

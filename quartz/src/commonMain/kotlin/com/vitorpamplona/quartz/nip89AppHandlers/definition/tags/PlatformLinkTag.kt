@@ -33,6 +33,9 @@ class PlatformLinkTag(
     fun toTagArray() = assemble(platform, uri, entityType)
 
     companion object {
+        /** What NIP-89 says to replace with the entity to open. */
+        const val PLACEHOLDER = "<bech32>"
+
         fun match(tag: Tag): Boolean =
             // Needs at least the platform code and the uri (2 elements). The entity
             // type (index 2) is optional per NIP-89, so a 2-element link still matches.

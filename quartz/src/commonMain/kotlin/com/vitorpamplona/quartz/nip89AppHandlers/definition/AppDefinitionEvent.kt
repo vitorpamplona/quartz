@@ -21,12 +21,14 @@
 package com.vitorpamplona.quartz.nip89AppHandlers.definition
 
 import androidx.compose.runtime.Immutable
+import com.vitorpamplona.quartz.nip01Core.core.Address
 import com.vitorpamplona.quartz.nip01Core.core.BaseAddressableEvent
 import com.vitorpamplona.quartz.nip01Core.core.HexKey
 import com.vitorpamplona.quartz.nip01Core.core.TagArrayBuilder
 import com.vitorpamplona.quartz.nip01Core.core.fastMapNotNullTo
 import com.vitorpamplona.quartz.nip01Core.hints.AddressHintProvider
 import com.vitorpamplona.quartz.nip01Core.hints.types.AddressHint
+import com.vitorpamplona.quartz.nip01Core.relay.normalizer.NormalizedRelayUrl
 import com.vitorpamplona.quartz.nip01Core.signers.eventTemplate
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.ATag
 import com.vitorpamplona.quartz.nip01Core.tags.aTag.aTags
@@ -35,6 +37,7 @@ import com.vitorpamplona.quartz.nip01Core.tags.hashtags.hashtags
 import com.vitorpamplona.quartz.nip01Core.tags.kinds.isTaggedKind
 import com.vitorpamplona.quartz.nip01Core.tags.kinds.kinds
 import com.vitorpamplona.quartz.nip01Core.tags.publishedAt.PublishedAtProvider
+import com.vitorpamplona.quartz.nip19Bech32.entities.NAddress
 import com.vitorpamplona.quartz.nip21UriScheme.toNostrUri
 import com.vitorpamplona.quartz.nip23LongContent.tags.PublishedAtTag
 import com.vitorpamplona.quartz.nip50Search.IndexableFieldVisitor
@@ -138,6 +141,19 @@ class AppDefinitionEvent(
     fun includeKind(kind: Int) = tags.isTaggedKind(kind)
 
     fun platformLinks() = tags.platformLinks()
+
+    /** The link that opens [address] in this app, such as a listing in the shop its seller recommends. See [linkTo]. */
+    fun linkTo(
+        address: Address,
+        platform: PlatformType = PlatformType.WEB,
+        relayHint: NormalizedRelayUrl? = null,
+    ): String? = tags.linkTo(NAddress.create(address.kind, address.pubKeyHex, address.dTag, relayHint), platform)
+
+    /** The link that opens [bech32], a NIP-19 entity without `nostr:`, in this app; null when it has none for it. */
+    fun linkTo(
+        bech32: String,
+        platform: PlatformType = PlatformType.WEB,
+    ): String? = tags.linkTo(bech32, platform)
 
     /** Categories the app declares via `t` tags (e.g. "social", "video"). */
     fun categories() = tags.hashtags()
