@@ -320,7 +320,8 @@ object LnInvoiceUtil {
 
     /**
      * Parses the data part of a BOLT-11 invoice and returns its timestamp, description
-     * and expiry, the first of each when one is repeated. Returns null if the string is not a checksum-valid invoice.
+     * and expiry, the first of each when one is repeated. Returns null if the string is not a checksum-valid invoice
+     * or is over 7089 characters, the most a QR code holds.
      */
     fun parseDetails(invoice: String): Bolt11Details? = parseFields(invoice)?.let { Bolt11Details(it.timestamp, it.description, it.expirySeconds) }
 
@@ -332,7 +333,14 @@ object LnInvoiceUtil {
         val paymentHash: HexKey?,
     )
 
+    /**
+     * The most characters a QR code holds, and lnd's own limit. A payment request comes from a
+     * stranger, and decoding one takes memory many times its size.
+     */
+    private const val MAX_INVOICE_LENGTH = 7089
+
     private fun parseFields(invoice: String): Bolt11Fields? {
+        if (invoice.length > MAX_INVOICE_LENGTH) return null
         try {
             decodeUnlimitedLength(invoice) // checksum must match
         } catch (e: AddressFormatException) {

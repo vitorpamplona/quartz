@@ -151,4 +151,13 @@ class Bolt11InvoiceTest {
             LnInvoiceUtil.findInvoice(text)
         }
     }
+
+    @Test
+    fun anInvoiceNoQrCodeHoldsIsNotOne() {
+        fun invoice(hints: Int) = TestInvoices.of("lnbc210u", hash.hexToByteArray(), 1_700_000_000L, extraFields = List(hints) { 3 to List(1000) { 1 } })
+        assertNotNull(LnInvoiceUtil.parseInvoice(invoice(6)))
+        assertNotNull(LnInvoiceUtil.parseDetails(invoice(6)))
+        assertNull(LnInvoiceUtil.parseInvoice(invoice(7)))
+        assertNull(LnInvoiceUtil.parseDetails(invoice(7)))
+    }
 }

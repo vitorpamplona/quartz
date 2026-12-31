@@ -91,7 +91,8 @@ fun read(
   `NOT_CHECKABLE` means Quartz could not tell, so a person decides.
 - **Check a receipt against the amount the merchant asked**, never the one the buyer wrote, and
   still look in the merchant's own wallet or mint. Count each `PaymentProofTag.identity()` once.
-- **An invoice's `description` and expiry are the first ones it carries**, as in lnd.
+- **An invoice's `description` and expiry are the first ones it carries**, as in lnd. One longer than
+  7089 characters is not read.
 - `isPurchasable()` says whether a listing can be ordered; `problems()` lists what breaks the spec.
   Null means unknown (a shipping cost, a stock, a unit), never zero or free.
 - The writers throw `IllegalArgumentException` for what the readers refuse, such as the wrong kind of

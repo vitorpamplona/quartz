@@ -890,7 +890,7 @@ message in the order's history after it passes.
 What was here before and answers differently now:
 
 - `LnInvoiceUtil.parseDetails` keeps the first description and the first expiry of an invoice that
-  repeats either, as lnd does, instead of the last.
+  repeats either, as lnd does, instead of the last, and answers null for one over 7089 characters.
 - `ClassifiedsEvent.image()` and `images()` follow the seller's sort order when the `image` tags have
   one, instead of the order of the tags.
 - `ProductReviewEvent.build` throws `IllegalArgumentException` for a product that is not a kind-30402

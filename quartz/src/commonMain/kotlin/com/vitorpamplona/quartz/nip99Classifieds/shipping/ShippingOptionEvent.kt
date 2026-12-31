@@ -50,6 +50,7 @@ import com.vitorpamplona.quartz.nip99Classifieds.tags.PackageSizeTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.PriceTag
 import com.vitorpamplona.quartz.nip99Classifieds.tags.WeightTag
 import com.vitorpamplona.quartz.utils.TimeUtils
+import kotlin.concurrent.Volatile
 
 /**
  * An Open Markets shipping option (kind 30406): a `title`, a base `price`, the `country` codes it
@@ -69,6 +70,11 @@ class ShippingOptionEvent(
     sig: HexKey,
 ) : BaseAddressableEvent(id, pubKey, createdAt, KIND, tags, content, sig),
     SearchableEvent {
+    // Up to 100 kB of JSON, read for every listing that names this option.
+    @Volatile private var conduitTableCache: ConduitShippingTable? = null
+
+    @Volatile private var conduitTableParsed = false
+
     // A pickup point is found by where it is, a courier by its name.
     override fun indexableContent() = listOfNotNull(title(), carrier(), content, location()).joinToString("\n")
 
@@ -122,7 +128,13 @@ class ShippingOptionEvent(
     fun unitPrices(): List<UnitPriceTag> = tags.unitPrices(price()?.currency)
 
     /** Conduit's rates by country and weight, which its merchants publish instead of a [price]. */
-    fun conduitShippingTable(): ConduitShippingTable? = tags.conduitShippingTable()
+    fun conduitShippingTable(): ConduitShippingTable? {
+        if (conduitTableParsed) return conduitTableCache
+        val table = tags.conduitShippingTable()
+        conduitTableCache = table
+        conduitTableParsed = true
+        return table
+    }
 
     /** Everything about the option that breaks the Open Markets rules; empty when it is well formed. */
     fun problems(): List<OpenMarketsProblem> {

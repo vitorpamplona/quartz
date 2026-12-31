@@ -187,14 +187,14 @@ class ClassifiedsEvent(
     fun title() = tags.firstNotNullOfOrNull(TitleTag::parse)
 
     /** The first of [images]. */
-    fun image() = images().firstOrNull()
+    fun image() = tags.firstImageUrl()
 
     fun condition() = tags.firstNotNullOfOrNull(ConditionTag::parse)
 
     fun conditionValid() = tags.firstNotNullOfOrNull(ConditionTag::parseCondition)
 
     /** The gallery's urls, in the seller's sort order when they gave one, else in tag order. */
-    fun images() = tags.productImages().map { it.url }
+    fun images() = tags.imageUrls()
 
     /** The gallery with the size and sort order each image declares, in the order of [images]. */
     fun productImages(): List<ProductImageTag> = tags.productImages()
@@ -318,11 +318,12 @@ class ClassifiedsEvent(
      * how the seller takes orders. A tag that decides this and appears twice makes it false.
      */
     fun isPurchasable(): Boolean {
-        if (dTag().isEmpty() || SINGLE_FOR_PURCHASE.any { tags.countNamed(it) > 1 }) return false
-        if (title().isNullOrBlank() || price()?.isPayable() != true) return false
-        if (isHidden() || tags.fastAny(StockTag::isNoneLeft) || productType()?.isVariable() == true) return false
+        // The cheap answers that settle most listings come first, the count of every tag last.
         val status = status()
-        return status == null || status == StatusTag.STATUS.ACTIVE.value
+        if (status != null && status != StatusTag.STATUS.ACTIVE.value) return false
+        if (price()?.isPayable() != true || title().isNullOrBlank() || dTag().isEmpty()) return false
+        if (isHidden() || tags.fastAny(StockTag::isNoneLeft) || productType()?.isVariable() == true) return false
+        return SINGLE_FOR_PURCHASE.none { tags.countNamed(it) > 1 }
     }
 
     private fun PriceTag.isPayable() = hasValidAmount() && !currency.isNullOrBlank()

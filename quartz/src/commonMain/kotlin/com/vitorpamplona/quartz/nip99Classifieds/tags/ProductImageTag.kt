@@ -44,11 +44,14 @@ class ProductImageTag(
 
         fun parse(tag: Array<String>): ProductImageTag? {
             val url = ImageTag.parse(tag) ?: return null
-            return ProductImageTag(url, tag.getOrNull(2)?.let { DimensionTag.parse(it) }, tag.getOrNull(3)?.toDigitsLongOrNull())
+            return ProductImageTag(url, tag.getOrNull(2)?.let { DimensionTag.parse(it) }, orderOf(tag))
         }
 
+        /** The sort order; null when there is none or it is not a non-negative integer. */
+        internal fun orderOf(tag: Array<String>): Long? = tag.getOrNull(3)?.toDigitsLongOrNull()
+
         /** False when the tag has a sort order that is not a non-negative integer. */
-        fun hasValidOrder(tag: Array<String>): Boolean = tag.getOrNull(3).isNullOrEmpty() || tag[3].toDigitsLongOrNull() != null
+        fun hasValidOrder(tag: Array<String>): Boolean = tag.getOrNull(3).isNullOrEmpty() || orderOf(tag) != null
 
         fun assemble(
             url: String,

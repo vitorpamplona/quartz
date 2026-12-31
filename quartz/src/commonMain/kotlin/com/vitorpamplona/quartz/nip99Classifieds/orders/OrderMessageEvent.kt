@@ -33,6 +33,7 @@ import com.vitorpamplona.quartz.nip99Classifieds.ProblemCollector
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.MessageTypeTag
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.OrderTag
 import com.vitorpamplona.quartz.nip99Classifieds.orders.tags.PaymentProofTag
+import kotlin.concurrent.Volatile
 
 /**
  * A private message about an Open Markets order: kind 16, told apart by its `type` tag, or a
@@ -60,8 +61,19 @@ abstract class OrderMessageEvent(
     content: String,
     sig: HexKey,
 ) : BaseDMGroupEvent(id, pubKey, createdAt, kind, tags, content, sig) {
+    // Checked several times for a message each time its conversation is read.
+    @Volatile private var recipientCache: HexKey? = null
+
+    @Volatile private var recipientParsed = false
+
     /** The one user this message is addressed to (`p`); null when it names none, several, or a bad key. */
-    fun recipient(): HexKey? = tags.orderRecipient()
+    fun recipient(): HexKey? {
+        if (recipientParsed) return recipientCache
+        val recipient = tags.orderRecipient()
+        recipientCache = recipient
+        recipientParsed = true
+        return recipient
+    }
 
     /** The raw `order` id; null when it is absent or repeated. Use [orderKey] to look an order up. */
     fun orderId(): String? = tags.orderId()

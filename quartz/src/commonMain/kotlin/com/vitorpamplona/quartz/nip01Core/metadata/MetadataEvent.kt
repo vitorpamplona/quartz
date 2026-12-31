@@ -219,9 +219,16 @@ class MetadataEvent(
      */
     fun paymentPreferenceCode(): String? =
         tags.firstNotNullOfOrNull(PaymentPreferenceTag::parse)
-            ?: (contactMetadataJson()?.get(PaymentPreferenceTag.TAG_NAME) as? JsonPrimitive)
-                ?.takeIf { it.isString && it.content.isNotBlank() }
-                ?.content
+            ?: if (mayNamePaymentPreference()) {
+                (contactMetadataJson()?.get(PaymentPreferenceTag.TAG_NAME) as? JsonPrimitive)
+                    ?.takeIf { it.isString && it.content.isNotBlank() }
+                    ?.content
+            } else {
+                null
+            }
+
+    /** False for most profiles, which spares them the parse. A `\u` escape can spell the field's name another way. */
+    private fun mayNamePaymentPreference() = PaymentPreferenceTag.TAG_NAME in content || "\\u" in content
 
     companion object {
         const val KIND = 0
