@@ -37,6 +37,7 @@ object TestInvoices {
         timestamp: Long,
         expirySeconds: Long? = null,
         expiryGroups: List<Int>? = expirySeconds?.let { seconds -> (3 downTo 0).map { ((seconds shr (5 * it)) and 31).toInt() } },
+        extraFields: List<Pair<Int, List<Int>>> = emptyList(),
     ): String {
         val data = ArrayList<Byte>()
         for (i in 6 downTo 0) data.add(((timestamp shr (5 * i)) and 31).toByte())
@@ -49,6 +50,12 @@ object TestInvoices {
             data.add(0)
             data.add(expiryGroups.size.toByte())
             expiryGroups.forEach { data.add(it.toByte()) }
+        }
+        for ((type, groups) in extraFields) {
+            data.add(type.toByte())
+            data.add((groups.size / 32).toByte())
+            data.add((groups.size % 32).toByte())
+            groups.forEach { data.add(it.toByte()) }
         }
         repeat(104) { data.add(0) }
         return Bech32.encode(hrp, data, Bech32.Encoding.Bech32)
@@ -109,5 +116,27 @@ class Bolt11InvoiceTest {
         assertEquals(chosen.toHexKey(), invoice.paymentHash)
         assertEquals(1_700_000_900L, invoice.expiresAt())
         assertEquals(21_000_000L, invoice.amountMsat)
+    }
+
+    @Test
+    fun aRepeatedFieldCountsOnce() {
+        fun text(value: String) = 13 to Bech32.eight2five(value.encodeToByteArray()).map { it.toInt() }
+
+        val invoice = TestInvoices.of("lnbc210u", hash.hexToByteArray(), 1_700_000_000L, 60, extraFields = listOf(text("coffee"), text("tea"), 6 to listOf(31, 31)))
+        val details = assertNotNull(LnInvoiceUtil.parseDetails(invoice))
+        assertEquals(60L, details.expirySeconds)
+        assertEquals("coffee", details.description)
+        val priced = assertNotNull(LnInvoiceUtil.parseInvoice(invoice))
+        assertEquals(1_700_000_060L, priced.expiresAt())
+        assertEquals("coffee", priced.description)
+    }
+
+    @Test
+    fun aHugeInvoiceIsAnAnswerNotACrash() {
+        for (text in listOf("lnbc" + "9".repeat(100_000), "lnbc" + "9".repeat(100_000) + "1" + "q".repeat(200), "ln" + "bc1".repeat(50_000), "1".repeat(100_000))) {
+            assertNull(LnInvoiceUtil.parseInvoice(text))
+            assertNull(LnInvoiceUtil.parseDetails(text))
+            LnInvoiceUtil.findInvoice(text)
+        }
     }
 }

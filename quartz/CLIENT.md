@@ -887,6 +887,17 @@ A receipt and its preimage say what the buyer claims: a merchant still checks th
 mint. A payment request's `expiration` is its own deadline, not NIP-40 cleanup, so keep the
 message in the order's history after it passes.
 
+Two readers that were here before answer differently now:
+
+- `LnInvoiceUtil.parseDetails` keeps the first description and the first expiry of an invoice that
+  repeats either, as lnd does, instead of the last.
+- `ClassifiedsEvent.image()` and `images()` follow the seller's sort order when the `image` tags have
+  one, instead of the order of the tags.
+
+`AppDefinitionEvent.linkTo` opens a listing in the merchant's own shop (NIP-89). It refuses schemes
+that run code, install, call, write or open files and settings; pass a predicate to allow only
+those your app opens: `linkTo(address, PlatformType.IOS) { it == "https" }`.
+
 ## Multi-Relay Subscriptions
 
 Subscribe to different filters on different relays:

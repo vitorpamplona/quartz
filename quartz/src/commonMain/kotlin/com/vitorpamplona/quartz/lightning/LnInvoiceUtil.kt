@@ -320,7 +320,7 @@ object LnInvoiceUtil {
 
     /**
      * Parses the data part of a BOLT-11 invoice and returns its timestamp, description
-     * and expiry. Returns null if the string is not a checksum-valid invoice.
+     * and expiry, the first of each when one is repeated. Returns null if the string is not a checksum-valid invoice.
      */
     fun parseDetails(invoice: String): Bolt11Details? = parseFields(invoice)?.let { Bolt11Details(it.timestamp, it.description, it.expirySeconds) }
 
@@ -358,6 +358,8 @@ object LnInvoiceUtil {
         // Tagged fields run from after the timestamp to before the 520-bit signature
         // + recovery id (104 values) and the checksum (6 values).
         val fieldsEnd = values.size - 104 - 6
+        // BOLT-11 puts the preferred one of a repeated field first, and lnd reads the first: showing
+        // another description or expiry than the wallet's would mislead whoever approves the payment.
         var description: String? = null
         var expiry: Long? = null
         var paymentHash: HexKey? = null
@@ -372,16 +374,18 @@ object LnInvoiceUtil {
 
             when (type) {
                 TAG_DESCRIPTION -> {
-                    description = fiveBitsToBytes(values, dataStart, dataEnd).decodeToString()
+                    if (description == null) description = fiveBitsToBytes(values, dataStart, dataEnd).decodeToString()
                 }
 
                 TAG_EXPIRY -> {
-                    var seconds = 0L
-                    for (j in dataStart until dataEnd) {
-                        // A field can be longer than a Long: what does not fit is as good as never.
-                        seconds = if (seconds > (Long.MAX_VALUE shr 5)) Long.MAX_VALUE else (seconds shl 5) or values[j].toLong()
+                    if (expiry == null) {
+                        var seconds = 0L
+                        for (j in dataStart until dataEnd) {
+                            // A field can be longer than a Long: what does not fit is as good as never.
+                            seconds = if (seconds > (Long.MAX_VALUE shr 5)) Long.MAX_VALUE else (seconds shl 5) or values[j].toLong()
+                        }
+                        expiry = seconds
                     }
-                    expiry = seconds
                 }
 
                 TAG_PAYMENT_HASH -> {
