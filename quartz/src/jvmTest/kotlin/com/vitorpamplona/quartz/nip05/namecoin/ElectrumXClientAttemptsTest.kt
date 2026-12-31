@@ -163,7 +163,7 @@ class ElectrumXClientAttemptsTest {
                 thread(isDaemon = true) {
                     runCatching {
                         listener.accept().use { Thread.sleep(500) }
-                    }
+                    }.getOrThrow()
                 }
             val client = ElectrumXClient(connectTimeoutMs = 5_000L, readTimeoutMs = 100L)
             val server = ElectrumxServer("127.0.0.1", listener.localPort, useSsl = false)
